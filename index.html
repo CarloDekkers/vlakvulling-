@@ -54,7 +54,7 @@ main{display:grid;gap:16px;padding:4px max(4vw,16px) 40px;grid-template-columns:
 .sw button:focus-visible,.btn:focus-visible,.face:focus-visible,.pat:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .btn{min-height:46px;padding:10px 16px;border-radius:12px;border:2px solid var(--acc);background:var(--acc);color:var(--acc-ink);font:inherit;font-weight:800;cursor:pointer}
-.tk{display:none}
+.tk,.tk2{display:none}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 .btn:disabled{opacity:.5;cursor:default}
 label.btn{display:inline-flex;align-items:center}
@@ -257,6 +257,27 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
  .sw{grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:6px;margin-bottom:8px}.sw button{height:34px}
  .btn{min-height:40px;padding:6px 12px;font-size:14px}
 }
+
+@media (orientation:landscape) and (max-height:500px){
+ #dwarsOnder{display:flex;align-items:center;gap:4px;margin-top:8px;flex-wrap:nowrap}
+ #dwarsOnder>*{margin:0!important}
+ #dwarsOnder .ekTekst,#dwarsOnder .tl{display:none}#dwarsOnder .tk{display:inline!important}
+ #dwarsOnder input[type=color]{width:38px;height:34px;padding:1px}
+ #dwarsOnder .btn{min-height:34px;padding:4px 7px;font-size:11.5px;white-space:nowrap;flex:none!important}
+ #dwarsOnder .tl2{display:none}#dwarsOnder .tk2{display:inline}
+ #dwarsOnder .knRij{flex:none!important}
+}
+@media (orientation:landscape) and (max-height:500px) and (max-width:720px){
+ #dwarsOnder{flex-wrap:wrap}.stage{height:calc(100vh - 200px)!important}
+ #dwarsOnder .row{gap:4px;flex-wrap:nowrap}
+ #dwarsOnder #werkKaart{order:0;padding:0;border:0;background:none;box-shadow:none;margin-left:auto!important}
+ #dwarsOnder #werkKaart .msg{display:none}
+ .stage{height:calc(100vh - 162px)!important}
+ main{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr)}
+ #kleurKaart{padding:8px 10px}
+ .faces{gap:5px;margin:0 0 6px}.face{min-height:32px;padding:2px 8px 2px 2px;font-size:11px}.face i{width:24px;height:24px}
+ .sw{grid-template-columns:repeat(auto-fill,minmax(30px,1fr));gap:5px;margin:0}.sw button{height:30px;border-radius:8px}
+}
 </style>
 </head>
 <body>
@@ -331,6 +352,7 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
  <section class="card">
   <div class="kop"><h2 id="patName">Patroon</h2><span class="niveau" id="niveau"></span></div>
   <div class="stage" id="stage"></div>
+  <div id="dwarsOnder"></div>
   <p class="hint" id="hint">Tik op een vlakje in het patroon. Alle vlakjes van dezelfde soort krijgen de kleur die je kiest.</p>
  </section>
  <div class="stack">
@@ -349,8 +371,8 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
   <section class="card" id="werkKaart">
    <h2>Werkblad</h2>
    <div class="row">
-    <button class="btn" id="make">Werkblad maken</button>
-    <button class="btn ghost" id="logo">Open in LOGO &#8599;</button>
+    <button class="btn" id="make"><span class="tl2">Werkblad maken</span><span class="tk2">Werkblad</span></button>
+    <button class="btn ghost" id="logo"><span class="tl2">Open in LOGO &#8599;</span><span class="tk2">LOGO &#8599;</span></button>
    </div>
    <div class="msg" id="msg" aria-live="polite"></div>
   </section>
@@ -2179,6 +2201,12 @@ $('kleuren').addEventListener('click', async e => {
   cv.addEventListener('pointerup', () => neer = false); }
 ['R', 'G', 'B'].forEach((k, i) => { for (const id of ['k' + k, 'k' + k + 'n']) $(id).addEventListener('input', e => { kKleur[i] = Math.max(0, Math.min(255, Math.round(+e.target.value || 0))); kleurenToon(); }); });
 
+
+// telefoon dwars: eigen kleur, willekeurig/standaard en de werkbladknoppen onder de vlakvulling zetten
+{ const mq = matchMedia('(orientation:landscape) and (max-height:500px)');
+  const delen = [document.querySelector('.ekRij'), document.querySelector('.knRij'), $('werkKaart')].map(el => ({ el, ouder: el.parentNode, na: el.nextSibling }));
+  const zet = () => { if (mq.matches) delen.forEach(d => $('dwarsOnder').appendChild(d.el)); else delen.forEach(d => d.ouder.insertBefore(d.el, d.na)); };
+  mq.addEventListener ? mq.addEventListener('change', zet) : mq.addListener(zet); zet(); }
 window.__test = { PATTERNS, makePDF, logoCode, sheetSVG, angles, figureLayout, opdrSheetOps };
 
 renderAll();
