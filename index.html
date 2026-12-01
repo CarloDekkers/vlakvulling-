@@ -267,16 +267,20 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
  #dwarsOnder .tl2{display:none}#dwarsOnder .tk2{display:inline}
  #dwarsOnder .knRij{flex:none!important}
  #dwarsOnder .row{gap:4px;flex-wrap:nowrap}
- #dwarsOnder #werkKaart{order:0;padding:0;border:0;background:none;box-shadow:none;margin-left:auto!important}
+ #dwarsOnder #werkKaart{order:0;padding:0;border:0;background:none;box-shadow:none}
  #dwarsOnder #werkKaart .msg{display:none}
- .stage{height:min(calc(100vh - 175px),250px)!important}
+ .stage{height:calc(100vh - 172px)!important}
  main{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr)}
  #kleurKaart{padding:8px 10px}
- .faces{gap:5px;margin:0 0 6px}.face{min-height:32px;padding:2px 8px 2px 2px;font-size:11px}.face i{width:24px;height:24px}
+ .faces{gap:5px;margin:0 0 6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.face{flex:none;min-height:32px;padding:2px 8px 2px 2px;font-size:11px}.face i{width:24px;height:24px}
+ #kleurKaart .ekRij,#kleurKaart .knRij{display:inline-flex;margin:8px 0 0!important;gap:5px;flex-wrap:nowrap;vertical-align:middle}
+ #kleurKaart .ekTekst,#kleurKaart .tl{display:none}#kleurKaart .tk{display:inline!important}
+ #kleurKaart input[type=color]{width:38px;height:34px;padding:1px}
+ #kleurKaart .knRij .btn{min-height:34px;padding:4px 9px;font-size:12px;white-space:nowrap}
  .sw{grid-template-columns:repeat(auto-fill,minmax(30px,1fr));gap:5px;margin:0}.sw button{height:30px;border-radius:8px}
 }
 @media (orientation:landscape) and (max-height:500px) and (max-width:720px){
- #dwarsOnder{flex-wrap:wrap}.stage{height:min(calc(100vh - 210px),230px)!important}
+ #dwarsOnder{flex-wrap:wrap}.stage{height:calc(100vh - 172px)!important}
 }
 </style>
 </head>
@@ -2204,7 +2208,7 @@ $('kleuren').addEventListener('click', async e => {
 
 // telefoon dwars: eigen kleur, willekeurig/standaard en de werkbladknoppen onder de vlakvulling zetten
 { const dwars = () => innerWidth > innerHeight && Math.min(innerHeight, screen.height, screen.width) <= 500;
-  const delen = [document.querySelector('.ekRij'), document.querySelector('.knRij'), $('werkKaart')].map(el => ({ el, ouder: el.parentNode, na: el.nextSibling }));
+  const delen = [$('werkKaart')].map(el => ({ el, ouder: el.parentNode, na: el.nextSibling }));
   let nu = null;
   const zet = () => { const d = dwars(); if (d === nu) return; nu = d; document.documentElement.classList.toggle('teldwars', d);
     if (d) delen.forEach(x => $('dwarsOnder').appendChild(x.el)); else delen.forEach(x => x.ouder.insertBefore(x.el, x.na)); };
