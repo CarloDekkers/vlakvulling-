@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-title" content="Vlakvulling">
 <meta name="theme-color" content="#f4efe4">
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-512.png">
 <title>Vlakvulling-werkbladen</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -595,6 +596,7 @@ $('logo').addEventListener('click', async () => {
 window.__test = { PATTERNS, makePDF, logoCode, sheetSVG, angles };
 
 renderAll();
+if (!inClaude && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 if (inClaude) window.claude.use('downloads').then(d => { downloads = d; }).catch(() => {});
 }
 </script>
