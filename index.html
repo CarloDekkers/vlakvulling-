@@ -1513,13 +1513,13 @@ const logoDia = (chip, kop, code, nieuw, tip = '', o = {}) => `<div class="chip 
   <div style="position:absolute;left:110px;right:110px;top:205px;bottom:64px">${logoVak(code, nieuw, 'style="height:100%"', o)}</div>${tip}`;
 
 /* ---------- tekeningen voor de lesdia's ---------- */
-function lesplan(nu) { const L = [['Basisprincipes en berekeningen van LOGO', 1], ['Gebruik maken van herhaling', 1], ['Regelmatige figuren en zelfgelijkvormigheid', 1],
-    ['Vlakvullingen maken (1)', 2], ['Vlakvullingen maken (2)', 2], ['Werken aan de eindopdracht', 3], ['Werken aan de eindopdracht', 3]];
+function lesplan(nu) { const L = [['Basisbeginselen LOGO', 1], ['Zelfgelijkvormigheid', 1], ['Gebruik maken van kleuren', 1],
+    ['Vlakvullingen (deel 1)', 2], ['Vlakvullingen (deel 2)', 2], ['Werken aan de eindopdracht', 3], ['Werken aan de eindopdracht', 3]];
   return titel('Lesplanning', 'Zeven lessen, <span class="goud">&eacute;&eacute;n kunstwerk</span>') + `<div style="position:relative;padding-left:20px">
     <div style="position:absolute;left:47px;top:30px;bottom:30px;width:4px;border-radius:4px;background:linear-gradient(#c97b4f,#7f8c6c,#6f8aa8)"></div>
     ${L.map(([t, f], i) => `<div class="in d${i + 1}" style="display:flex;align-items:center;gap:34px;height:80px">
       <div style="flex:none;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;position:relative;
-        ${i === nu ? 'background:#c97b4f;color:#fff;box-shadow:0 0 0 10px #c97b4f33' : 'background:#fffaf0;color:#2e2a23;border:3px solid ' + ['', '#c97b4f', '#7f8c6c', '#6f8aa8'][f]}${i < nu ? ';opacity:.5' : ''}">${i + 1}</div>
+        ${i === nu ? 'background:#c97b4f;color:#fff;box-shadow:0 0 0 10px #c97b4f33' : 'background:#fffaf0;color:#2e2a23;border:3px solid ' + ['', '#c97b4f', '#7f8c6c', '#6f8aa8'][f]}${i < nu ? ';color:#b5ab99;border-color:#e6d5c6' : ''}">${i + 1}</div>
       <div style="font-size:38px;${i === nu ? 'font-weight:800' : 'color:#6f675a'}${i < nu ? ';opacity:.5' : ''}">${t}</div>
       ${i === nu ? '<div style="font-size:22px;font-weight:800;background:#c97b4f;color:#fff;padding:6px 16px;border-radius:999px;letter-spacing:.08em">VANDAAG</div>' : ''}</div>`).join('')}</div>`; }
 function sSVG(o = {}) {
@@ -1736,6 +1736,7 @@ const werkbladKaart = id => { const P = PATTERNS.find(q => q.id === id); return 
 const pdfKnop = id => `<div class="in d4" style="margin-top:30px"><button data-pdf="${id}" style="font:800 26px Nunito,sans-serif;padding:16px 28px;border-radius:16px;border:0;background:#5f6f4a;color:#fff;cursor:pointer">Werkblad openen (PDF)</button></div>`;
 const controle = 'Klaar? Op de volgende dia<br>kun je je code controleren.';
 const LES2 = [
+  () => lesplan(1),
   () => `<div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 140px">
       <div class="chip in">Les 2</div>
       <h2 class="in d1" style="font-size:92px;margin:0 0 30px;max-width:900px">Zelf&shy;gelijk&shy;<span class="goud">vormigheid</span></h2>
