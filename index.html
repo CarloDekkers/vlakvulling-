@@ -561,6 +561,11 @@ const OPDRACHTEN = [
     weetje: ['Gelijkzijdige driehoek', 'Alle hoeken zijn 60 graden.', 'Alle zijden zijn even lang.'],
     vorm: [[0, 0], [0.5, Math.sqrt(3) / 2], [1, 0]], startTekst: true,
     faces: [{ n: 'Driehoek', c: '#DCE0CF', p: [[0, 0], [1, 0], [0.5, Math.sqrt(3) / 2]] }] },
+  { id: 'o_zeshoek', naam: 'Een regelmatige zeshoek', titel: 'Van code tot kunst: een regelmatige zeshoek', opdracht: 'zeshoek', niveau: 1,
+    tekst: ['Schrijf zelf een programma dat een regelmatige zeshoek tekent.', 'Gebruik een variabele voor de lengte van de zijde.', 'Kies zelf een penkleur en een vulkleur voor de zeshoek.'],
+    weetje: ['Regelmatige zeshoek', 'Alle hoeken zijn 120 graden.', 'Alle zijden zijn even lang.'],
+    vorm: (() => { const c = Math.sqrt(3) / 2; return [[-c, -0.5], [-c, 0.5], [0, 1], [c, 0.5], [c, -0.5], [0, -1]]; })(), startTekst: true,
+    faces: [{ n: 'Zeshoek', c: '#B7C0A2', p: (() => { const c = Math.sqrt(3) / 2; return [[-c, -0.5], [0, -1], [c, -0.5], [c, 0.5], [0, 1], [-c, 0.5]]; })() }] },
   { id: 'o_plus', naam: 'Een plusteken', titel: 'Van code tot kunst: een plusteken', opdracht: 'plus', niveau: 1,
     tekst: ['Maak een plusteken zoals hieronder.', 'De zijde moet variabel zijn. Gebruik daarvoor het commando LEER.', 'Kies zelf een vulkleur.'],
     weetje: ['Plusteken', 'Twaalf zijden, allemaal even lang.', 'Tip: LEER plusteken $zijde ... EIND'],
@@ -943,6 +948,10 @@ function logoCode(P) {
     const vier = P.vorm.length === 4, f = vier ? Math.SQRT1_2 : 0.5, L0 = vier ? 300 : 320;
     return `' ${P.titel}\nWISTEKENING\n\nLEER laag $lengte, $r, $g, $b\n\tVULKLEUR $r, $g, $b\n\tBEGINVORM\n\t\tHERHAAL ${vier ? 4 : 3}\n\t\t\tVOORUIT $lengte\n\t\t\tRECHTS ${vier ? 90 : 120}\n\t\tDOE\n\tEINDVORM\n\t' naar het midden van de eerste zijde, klaar voor de volgende ${vier ? 'vierkant' : 'driehoek'}\n\tVOORUIT $lengte / 2\n\tRECHTS ${vier ? 45 : 60}\nEIND\n\nPEN 0, 0, 0, 1\n${vier ? '' : 'RECHTS 30\n'}` + kl.map((c, i) => `laag ${Math.round(L0 * f ** i * 100) / 100}, ${c}\n`).join('');
   }
+  if (P.opdracht === 'zeshoek') {
+    const n = parseInt(P.faces[0].c.slice(1), 16);
+    return `' ${P.titel}\nWISTEKENING\n\nLEER zeshoek $zijde\n\tPEN 0, 0, 0, 2\n\tVULKLEUR ${n >> 16}, ${n >> 8 & 255}, ${n & 255}\n\tBEGINVORM\n\t\tHERHAAL 6\n\t\t\tVOORUIT $zijde\n\t\t\tRECHTS 60\n\t\tDOE\n\tEINDVORM\nEIND\n\nzeshoek 100\n`;
+  }
   if (P.opdracht === 'sfiguur') {
     const n = parseInt(P.faces[0].c.slice(1), 16);
     return `' ${P.titel}\nWISTEKENING\n\nLEER sfiguur $zijde\n\tPEN 0, 0, 0, 2\n\tVULKLEUR ${n >> 16}, ${n >> 8 & 255}, ${n & 255}\n\tBEGINVORM\n\t\tHERHAAL 2\n\t\t\tVOORUIT $zijde\n\t\t\tRECHTS 90\n\t\t\tVOORUIT $zijde\n\t\t\tLINKS 90\n\t\t\tVOORUIT 2 * $zijde\n\t\t\tRECHTS 90\n\t\t\tVOORUIT 2 * $zijde\n\t\t\tRECHTS 90\n\t\tDOE\n\tEINDVORM\nEIND\n\nsfiguur 60\n`;
@@ -991,7 +1000,7 @@ function renderStage() {
   const st = $('stage'), W = st.clientWidth || 600, Hh = st.clientHeight || 450;
   st.innerHTML = cur.opdracht ? `<svg viewBox="0 0 ${W} ${Hh}" xmlns="http://www.w3.org/2000/svg">${opsSVG(opdrFig(cur, 0, 0, W, Hh, false))}</svg>`
     : tilingSVG(cur, W, Hh, fit(cur, W, Hh, 9), { sel: flash ? sel : null, lw: 0.7 }); flash = false;
-  $('hint').textContent = cur.opdracht ? cur.opdracht === 'overgang' ? 'Tik op het eerste of laatste vierkant en kies een kleur. De vierkanten ertussen lopen vanzelf mee.' : cur.opdracht === 'kubus' ? 'Tik op een bovenkant, linkerkant of rechterkant en kies een kleur.' : cur.overgang ? 'Tik op een vlak en kies de begin- of eindkleur. De kleuren ertussen lopen vanzelf mee.' : cur.opdracht === 'zelfgelijk' ? 'Tik op een laag en kies een kleur. Op het werkblad staat rechts hoe Simon begint.' : `Tik op ${cur.opdracht === 'plus' ? 'het plusteken' : cur.opdracht === 'sfiguur' ? 'het figuur' : 'de driehoek'} en kies een kleur. Het pijltje laat zien hoe Simon start.` : 'Tik op een vlakje in het patroon. Alle vlakjes van dezelfde soort krijgen de kleur die je kiest.';
+  $('hint').textContent = cur.opdracht ? cur.opdracht === 'overgang' ? 'Tik op het eerste of laatste vierkant en kies een kleur. De vierkanten ertussen lopen vanzelf mee.' : cur.opdracht === 'kubus' ? 'Tik op een bovenkant, linkerkant of rechterkant en kies een kleur.' : cur.overgang ? 'Tik op een vlak en kies de begin- of eindkleur. De kleuren ertussen lopen vanzelf mee.' : cur.opdracht === 'zelfgelijk' ? 'Tik op een laag en kies een kleur. Op het werkblad staat rechts hoe Simon begint.' : `Tik op ${cur.opdracht === 'plus' ? 'het plusteken' : cur.opdracht === 'sfiguur' ? 'het figuur' : cur.opdracht === 'zeshoek' ? 'de zeshoek' : 'de driehoek'} en kies een kleur. Het pijltje laat zien hoe Simon start.` : 'Tik op een vlakje in het patroon. Alle vlakjes van dezelfde soort krijgen de kleur die je kiest.';
 }
 function renderFaces() {
   $('patName').textContent = cur.naam; $('niveau').innerHTML = niveauHTML(cur.niveau);
