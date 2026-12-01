@@ -69,7 +69,14 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
 .toprij{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
 .knoprij{gap:8px;justify-content:flex-end;margin-left:auto}
 .knoprij .menuBtn{min-height:46px;padding:4px 12px 4px 4px;gap:8px;font-size:15px}
-.knoprij .menuBtn svg{width:48px;height:34px}.knoprij .menuBtn b{font-size:16px}.knoprij .lesIcoon{width:48px;height:34px}.knoprij .lesIcoon img{width:28px;height:28px}.knoprij .helpIcoon{font-size:22px}
+.knoprij .menuBtn svg{width:48px;height:34px}.knoprij .menuBtn b{font-size:16px}.knoprij .lesIcoon{width:48px;height:34px}.knoprij .lesIcoon img{width:28px;height:28px}.knoprij .slotPanel{max-width:380px;margin-top:12vh;text-align:center}
+.slotIcoon{width:64px;height:64px;margin:4px auto 8px;border-radius:20px;background:linear-gradient(140deg,#e7a77c,#c8d79b);display:flex;align-items:center;justify-content:center;font-size:30px}
+#slotCode{width:100%;font:700 20px Nunito,sans-serif;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);text-align:center;letter-spacing:.08em}
+#slotCode:focus{outline:none;border-color:var(--acc)}
+.slotPanel .schakel{justify-content:center;width:100%}
+.slotPanel.schud{animation:schud .35s}@keyframes schud{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#logo .slot{font-size:.9em;margin-right:4px}.ontgrendeld #logo .slot{display:none}
+.helpIcoon{font-size:22px}
 .kleurIcoon{background:conic-gradient(#c97b4f,#e8c9a9,#c5d3a6,#5f6f4a,#6f9fb8,#b79ccf,#e08a9b,#c97b4f)!important}
 .kgrid{display:grid;grid-template-columns:400px minmax(0,1fr);gap:22px;align-items:start}
 @media(max-width:820px){.kgrid{grid-template-columns:1fr}}
@@ -327,6 +334,17 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
   </div>
  </div>
 </div>
+<div class="ov" id="slotOv" role="dialog" aria-modal="true" aria-labelledby="slotTitel">
+ <div class="panel slotPanel" style="max-width:380px;margin-top:12vh;text-align:center">
+  <div class="slotIcoon" aria-hidden="true">&#128274;</div>
+  <h2 id="slotTitel">Alleen voor de docent</h2>
+  <p class="hint" style="margin:4px 0 14px">Voer de docentcode in om de LOGO-code te openen.</p>
+  <form id="slotForm"><input id="slotCode" type="password" autocomplete="off" placeholder="Docentcode" aria-label="Docentcode">
+   <label class="schakel" style="min-height:36px;font-size:14px;margin-top:6px"><input type="checkbox" id="slotOnthoud" checked> Onthoud op dit apparaat</label>
+   <div class="msg" id="slotMsg" aria-live="polite" style="color:#b8643f;min-height:20px"></div>
+   <div class="row" style="justify-content:flex-end;gap:8px;margin:0"><button type="button" class="btn ghost" data-close>Annuleren</button><button class="btn" type="submit">Openen</button></div></form>
+ </div>
+</div>
 <div class="ov" id="help" role="dialog" aria-modal="true" aria-labelledby="helpTitel">
  <div class="panel" style="max-width:1000px">
   <div class="row"><div class="row" style="gap:10px;margin:0"><button class="btn ghost" id="helpTerug" hidden>&#8592; Alle onderwerpen</button><h2 id="helpTitel">Help</h2></div><button class="btn ghost" data-close>Sluiten</button></div>
@@ -386,7 +404,7 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
    <h2>Werkblad</h2>
    <div class="row">
     <button class="btn" id="make"><span class="tl2">Werkblad maken</span><span class="tk2">Werkblad</span></button>
-    <button class="btn ghost" id="logo"><span class="tl2">Open in LOGO &#8599;</span><span class="tk2">LOGO &#8599;</span></button>
+    <button class="btn ghost" id="logo"><span class="slot" aria-hidden="true">&#128274;</span><span class="tl2">Open in LOGO &#8599;</span><span class="tk2">LOGO &#8599;</span></button>
    </div>
    <div class="msg" id="msg" aria-live="polite"></div>
   </section>
@@ -1455,15 +1473,28 @@ $('share').addEventListener('click', async () => {
   try { await navigator.share({ files: [pdfFile()], title: 'Werkblad ' + cur.naam }); m2(''); }
   catch (e) { if (e && e.name !== 'AbortError') m2('Delen lukte niet. Gebruik Opslaan als PDF.'); }
 });
+// docentcode: een drempel voor leerlingen, geen echte beveiliging (alles draait in de browser)
+const SLOT_HASH = '5ba858c5e6fcc6cc61b448649f7bc07bc5154e3493691e76a1ff3884e582c84e';
+let slotOpen = false; try { slotOpen = localStorage.getItem('docent-ontgrendeld') === SLOT_HASH; } catch (e) {}
+document.documentElement.classList.toggle('ontgrendeld', slotOpen);
+async function slotHash(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t.trim().toLowerCase())); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+let slotLaatst = '';   // hash vooraf uitrekenen, zodat openen binnen de klik gebeurt (anders blokkeert Safari het nieuwe tabblad)
+$('slotCode').addEventListener('input', async () => { const v = $('slotCode').value, h = await slotHash(v); if ($('slotCode').value === v) slotLaatst = h; });
+$('slotForm').addEventListener('submit', async e => { e.preventDefault();
+  if ((slotLaatst || await slotHash($('slotCode').value)) === SLOT_HASH) { slotOpen = true; document.documentElement.classList.add('ontgrendeld');
+    if ($('slotOnthoud').checked) try { localStorage.setItem('docent-ontgrendeld', SLOT_HASH); } catch (er) {}
+    closeOv(); $('slotCode').value = ''; slotLaatst = ''; $('slotMsg').textContent = ''; openInLogo(); }
+  else { $('slotMsg').textContent = 'Die code klopt niet.'; const pn = document.querySelector('.slotPanel'); pn.classList.remove('schud'); void pn.offsetWidth; pn.classList.add('schud'); $('slotCode').select(); } });
+$('logo').addEventListener('click', () => { if (slotOpen) openInLogo(); else { $('slotMsg').textContent = ''; openOv('slotOv'); setTimeout(() => $('slotCode').focus(), 50); } });
 // LOGO-site kan geen code via een link ontvangen: daarom eerst kopiëren en meteen de site openen
-$('logo').addEventListener('click', () => {
+function openInLogo() {
   const kopie = navigator.clipboard ? navigator.clipboard.writeText(logoCode(cur)) : Promise.reject();   // starten zolang deze pagina nog de focus heeft
   const tab = window.open('https://logo-programmeren.nl/', '_blank'); if (tab) tab.opener = null;
   const mac = /Mac|iPhone|iPad/.test(navigator.platform) || /iPad|iPhone/.test(navigator.userAgent), tc = matchMedia('(hover: none)').matches;
   const plak = tc ? 'houd je vinger in het codevak en kies <b>Plakken</b>' : `klik in het codevak, druk <b>${mac ? 'Cmd' : 'Ctrl'}+A</b> en daarna <b>${mac ? 'Cmd' : 'Ctrl'}+V</b>`;
   kopie.then(() => { $('msg').innerHTML = `De code staat klaar${tab ? ' en LOGO is geopend' : ''}. Ga naar <b>Programmeren in LOGO</b>, ${plak} en klik op <b>Uitvoeren</b>.${tab ? '' : ' <a href="https://logo-programmeren.nl/" target="_blank" rel="noopener">Open LOGO</a>'}`; },
     () => { msg('Kopiëren lukte niet in deze weergave.'); });
-});
+}
 
 /* ---------- lesmodus: dia's voor het digibord ---------- */
 function sierpinski(n, x, y, z) {   // driehoek met punt boven, zijde z, linksonder op (x, y)
