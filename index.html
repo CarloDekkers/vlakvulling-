@@ -38,6 +38,12 @@ main{display:grid;gap:16px;padding:4px max(4vw,16px) 40px;grid-template-columns:
 .stage svg{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
 .stage polygon{cursor:pointer}
 .hint{color:var(--soft);font-size:14px;margin:8px 2px 0}
+.kop{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:0 0 8px}.kop h2{margin:0}
+.niveau{display:inline-flex;align-items:center;gap:7px;padding:3px 11px 3px 9px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:700;color:var(--soft);letter-spacing:.02em;white-space:nowrap}
+.niveau i{display:inline-flex;gap:3px}.niveau b{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--acc);display:block}.niveau b.v{background:var(--acc)}
+.pat .niveau{border:0;padding:2px 0 0;font-size:12px;justify-content:center;display:flex}
+.schakel{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:700;cursor:pointer;min-height:44px}
+.schakel input{width:22px;height:22px;accent-color:var(--acc)}
 .faces{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
 .face{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px 4px 4px;border:2px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
 .face i{width:34px;height:34px;border-radius:8px;border:1px solid #0003;display:block}
@@ -82,6 +88,7 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
 <div class="ov" id="sheetOv" role="dialog" aria-modal="true" aria-label="Werkblad">
  <div class="panel">
   <div class="row"><h2>Werkblad</h2><button class="btn ghost" data-close>Sluiten</button></div>
+  <div class="row" style="justify-content:center;margin:0 0 10px"><label class="schakel"><input type="checkbox" id="toonHoeken" checked> Hoeken tonen</label></div>
   <div class="sheet" id="sheet"></div>
   <div class="row" style="justify-content:center;margin:14px 0 0"><button class="btn" id="pdf">Opslaan als PDF</button><button class="btn" id="share" hidden>Delen</button></div>
   <div class="msg" id="msg2" aria-live="polite" style="text-align:center"></div>
@@ -89,7 +96,7 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
 </div>
 <main>
  <section class="card">
-  <h2 id="patName">Patroon</h2>
+  <div class="kop"><h2 id="patName">Patroon</h2><span class="niveau" id="niveau"></span></div>
   <div class="stage" id="stage"></div>
   <p class="hint">Tik op een vlakje in het patroon. Alle vlakjes van dezelfde soort krijgen de kleur die je kiest.</p>
  </section>
@@ -100,6 +107,7 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
    <div class="sw" id="swatches"></div>
    <div class="row">
     <label class="row" style="gap:8px;font-size:14px">Eigen kleur <input type="color" id="custom"></label>
+    <button class="btn ghost" id="random">Willekeurige kleuren</button>
     <button class="btn ghost" id="reset">Standaardkleuren</button>
    </div>
   </section>
@@ -415,6 +423,12 @@ const PATTERNS = [
       { g: 1, p: [[-1.77142,-1.20455],[-1.77142,-0.20455],[-1.77142,0.79545],[-0.03936,-0.20455],[-0.03936,-1.20455],[-0.90539,-1.70455]] },
       { g: 2, p: [[-0.03936,0.79545],[0.82666,1.29545],[0.82666,0.29545]] } ] },
 ];
+const NIVEAU_PER = {
+  1: 'pyr trap doos blok pijl vogel cairo twaalf snub b_treden n_balken',
+  3: 'propeller b_trap b_lkubus e_wind n_spiraal n_wervel n_sikkel n_zwaluw n_haak' };
+const NIVEAUS = ['', 'Eenvoudig', 'Gemiddeld', 'Moeilijk'];
+for (const P of PATTERNS) P.niveau = NIVEAU_PER[1].split(' ').includes(P.id) ? 1 : NIVEAU_PER[3].split(' ').includes(P.id) ? 3 : 2;
+const niveauHTML = n => `<i aria-hidden="true">${[1, 2, 3].map(k => `<b${k <= n ? ' class="v"' : ''}></b>`).join('')}</i>${NIVEAUS[n]}`;
 // alle vlakken tegen de klok in, zodat binnenhoeken eenduidig zijn
 const area = p => p.reduce((s, q, i) => { const r = p[(i + 1) % p.length]; return s + q[0] * r[1] - r[0] * q[1]; }, 0) / 2;
 for (const P of PATTERNS) for (const f of P.faces) { if (P.groups) f.c = P.groups[f.g].c; if (area(f.p) < 0) f.p = f.p.slice().reverse(); f.def = f.c; }
@@ -513,17 +527,21 @@ function figureLayout(P0, x, y, w, h) {
   }
   return { polys, arcs, labels };
 }
-function sheetSVG(P) {
+const titelW = t => [...t].reduce((s, ch) => s + (BOLDW[ch] || (ch === ch.toUpperCase() ? 680 : 540)), 0) / 1000 * 20;
+function sheetSVG(P, toon = true) {
   const W = 595, Hh = 842;
   let s = `<rect width="${W}" height="${Hh}" fill="#fff"/>`;
   s += `<text x="40" y="52" font-size="20" font-weight="800" fill="#2E2A23">${P.naam}</text>`;
+  { const x0 = 40 + titelW(P.naam) + 14;
+    for (let k = 1; k <= 3; k++) s += `<circle cx="${f2(x0 + (k - 1) * 9)}" cy="45" r="3" fill="${k <= P.niveau ? '#5F6F4A' : '#fff'}" stroke="#5F6F4A" stroke-width="1"/>`;
+    s += `<text x="${f2(x0 + 26)}" y="49" font-size="10" fill="#6F675A">${NIVEAUS[P.niveau]}</text>`; }
   s += `<text x="40" y="72" font-size="10" fill="#2E2A23">Naam: ______________________________      Klas: ________</text>`;
   s += `<svg x="40" y="80" width="515" height="322">${tilingSVG(P, 515, 322, fit(P, 515, 322, 22), { lw: 0.4 }).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>`;
   s += `<rect x="40" y="80" width="515" height="322" fill="none" stroke="${LINE}"/>`;
   const L = figureLayout(P, 40, 410, 515, P.compact ? 405 : 380);
   for (const q of L.polys) s += `<polygon points="${q.pts.map(p => p.map(f2).join(',')).join(' ')}" fill="${q.c}" stroke="${LINE}" stroke-width="0.7" stroke-linejoin="round"/>`;
   for (const a of L.arcs) s += `<polyline points="${a.map(p => p.map(f2).join(',')).join(' ')}" fill="none" stroke="#000000" stroke-width="1.1"/>`;
-  for (const l of L.labels) s += `<text x="${f2(l.x)}" y="${f2(l.y + l.fs * 0.36)}" text-anchor="middle" font-size="${l.fs}" font-weight="800" fill="${l.dark ? '#2E2A23' : '#FFFFFF'}">${l.t}</text>`;
+  if (toon) for (const l of L.labels) s += `<text x="${f2(l.x)}" y="${f2(l.y + l.fs * 0.36)}" text-anchor="middle" font-size="${l.fs}" font-weight="800" fill="${l.dark ? '#2E2A23' : '#FFFFFF'}">${l.t}</text>`;
   return `<svg viewBox="0 0 ${W} ${Hh}" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif">${s}</svg>`;
 }
 
@@ -536,7 +554,7 @@ function pdfString(t) {
   return '(' + o + ')';
 }
 const rgb = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255].map(v => v.toFixed(3)).join(' '); };
-function makePDF(P) {
+function makePDF(P, toon = true) {
   const W = 595, Hh = 842, Y = y => (Hh - y).toFixed(2), X = x => x.toFixed(2);
   let c = '1 j 1 J\n';
   const poly = (pts, fill, lw) => { c += `${rgb(fill)} rg ${rgb(LINE)} RG ${lw} w ` +
@@ -545,6 +563,10 @@ function makePDF(P) {
     if (center) x -= [...str].reduce((s, ch) => s + (BOLDW[ch] || 556), 0) / 1000 * size / 2;
     c += `BT ${rgb(col)} rg /${bold ? 'F1' : 'F2'} ${size} Tf ${X(x)} ${Y(y)} Td ${pdfString(str)} Tj ET\n`; };
   text(40, 52, 20, true, P.naam);
+  { const x0 = 40 + titelW(P.naam) + 14;
+    for (let k = 1; k <= 3; k++) { const cx = x0 + (k - 1) * 9, cy = Hh - 45, r = 3, m = 0.5523 * r;
+      c += `${rgb(k <= P.niveau ? '#5F6F4A' : '#FFFFFF')} rg ${rgb('#5F6F4A')} RG 1 w ${X(cx + r)} ${cy} m ${X(cx + r)} ${(cy + m).toFixed(2)} ${X(cx + m)} ${(cy + r).toFixed(2)} ${X(cx)} ${(cy + r).toFixed(2)} c ${X(cx - m)} ${(cy + r).toFixed(2)} ${X(cx - r)} ${(cy + m).toFixed(2)} ${X(cx - r)} ${cy} c ${X(cx - r)} ${(cy - m).toFixed(2)} ${X(cx - m)} ${(cy - r).toFixed(2)} ${X(cx)} ${(cy - r).toFixed(2)} c ${X(cx + m)} ${(cy - r).toFixed(2)} ${X(cx + r)} ${(cy - m).toFixed(2)} ${X(cx + r)} ${cy} c B\n`; }
+    text(x0 + 26, 49, 10, false, NIVEAUS[P.niveau], '#6F675A'); }
   text(40, 72, 10, false, 'Naam: ______________________________      Klas: ________');
   // vlakvulling in kader
   const bx = 40, by = 80, bw = 515, bh = 322, sc = fit(P, bw, bh, 22);
@@ -558,7 +580,7 @@ function makePDF(P) {
   for (const q of L.polys) poly(q.pts, q.c, 0.7);
   c += `${rgb('#2E2A23')} RG 1.1 w\n`;
   for (const a of L.arcs) c += `${rgb('#000000')} RG ` + a.map((p, i) => `${X(p[0])} ${Y(p[1])} ${i ? 'l' : 'm'}`).join(' ') + ' S\n';
-  for (const l of L.labels) text(l.x, l.y + l.fs * 0.36, l.fs, true, l.t, l.dark ? '#2E2A23' : '#FFFFFF', true);
+  if (toon) for (const l of L.labels) text(l.x, l.y + l.fs * 0.36, l.fs, true, l.t, l.dark ? '#2E2A23' : '#FFFFFF', true);
   text(40, 826, 7, false, 'Gemaakt voor Programmeren in LOGO - logo-programmeren.nl', '#8A8275');
 
   const objs = [
@@ -609,14 +631,14 @@ function logoCode(P) {
 const $ = id => document.getElementById(id);
 function renderPicker() {
   $('picker').innerHTML = PATTERNS.map(P =>
-    `<button class="pat" data-id="${P.id}" aria-pressed="${P === cur}">${tilingSVG(P, 180, 120, fit(P, 180, 120, 7), { lw: 0.4 })}${P.naam}</button>`).join('');
+    `<button class="pat" data-id="${P.id}" aria-pressed="${P === cur}">${tilingSVG(P, 180, 120, fit(P, 180, 120, 7), { lw: 0.4 })}${P.naam}<span class="niveau">${niveauHTML(P.niveau)}</span></button>`).join('');
 }
 function renderStage() {
   const st = $('stage'), W = st.clientWidth || 600, Hh = st.clientHeight || 450;
   st.innerHTML = tilingSVG(cur, W, Hh, fit(cur, W, Hh, 9), { sel: flash ? sel : null, lw: 0.7 }); flash = false;
 }
 function renderFaces() {
-  $('patName').textContent = cur.naam;
+  $('patName').textContent = cur.naam; $('niveau').innerHTML = niveauHTML(cur.niveau);
   $('faces').innerHTML = items(cur).map((f, k) =>
     `<button class="face" data-k="${k}" aria-pressed="${k === sel}"><i style="background:${cur.faces[f.k[0]].c}"></i>${f.n}</button>`).join('');
   $('custom').value = cur.faces[items(cur)[sel].k[0]].c.toLowerCase();
@@ -629,7 +651,9 @@ function closeOv() { for (const o of document.querySelectorAll('.ov.on')) o.clas
 for (const o of document.querySelectorAll('.ov')) o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-close]')) closeOv(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOv(); });
 $('menuBtn').addEventListener('click', () => { renderPicker(); openOv('menu'); });
-$('make').addEventListener('click', () => { $('sheet').innerHTML = sheetSVG(cur); $('msg2').textContent = ''; openOv('sheetOv'); });
+const toonH = () => $('toonHoeken').checked;
+$('toonHoeken').addEventListener('change', () => { $('sheet').innerHTML = sheetSVG(cur, toonH()); });
+$('make').addEventListener('click', () => { $('sheet').innerHTML = sheetSVG(cur, toonH()); $('msg2').textContent = ''; openOv('sheetOv'); });
 
 $('swatches').innerHTML = NATUUR.map(c => `<button style="background:${c}" data-c="${c}" aria-label="Kleur ${c}"></button>`).join('');
 $('swatches').addEventListener('click', e => { const c = e.target.closest('button')?.dataset.c; if (c) setColor(c); });
@@ -638,6 +662,17 @@ $('faces').addEventListener('click', e => { const b = e.target.closest('.face');
 $('stage').addEventListener('click', e => { const k = e.target.dataset?.k; if (k == null) return; sel = itemOf(cur, +k); flash = true; renderStage(); renderFaces(); });
 $('picker').addEventListener('click', e => { const b = e.target.closest('.pat'); if (!b) return;
   cur = PATTERNS.find(p => p.id === b.dataset.id); sel = 0; try { localStorage.setItem('vlakvulling-patroon', cur.id); } catch (er) {} closeOv(); renderAll(); });
+$('random').addEventListener('click', () => {
+  const pool = NATUUR.filter(c => c !== '#FFFFFF' && c !== '#2E2A23').sort(() => Math.random() - 0.5), its = items(cur);
+  let kies = pool.slice(0, its.length);
+  while (kies.length < its.length) kies.push(pool[kies.length % pool.length]);
+  if (cur.groups && cur.groups.length === 3 && cur.groups[0].n === 'Bovenkant') {   // 3D: licht boven, donker rechts
+    let t; do { t = pool.sort(() => Math.random() - 0.5).slice(0, 3).sort((a, b) => lum(b) - lum(a)); } while (lum(t[0]) - lum(t[2]) < 0.35);
+    kies = t;
+  }
+  its.forEach((it, i) => { for (const k of it.k) cur.faces[k].c = kies[i]; });
+  save(); flash = false; renderAll();
+});
 $('reset').addEventListener('click', () => { for (const f of cur.faces) f.c = f.def; save(); renderAll(); });
 new ResizeObserver(() => renderStage()).observe($('stage'));
 
@@ -645,12 +680,12 @@ new ResizeObserver(() => renderStage()).observe($('stage'));
 const msg = t => { $('msg').textContent = t; };
 let downloads = null;
 const inClaude = !!(window.claude && window.claude.use);
-const pdfFile = () => new File([makePDF(cur)], `werkblad-${cur.id}.pdf`, { type: 'application/pdf' });
+const pdfFile = () => new File([makePDF(cur, toonH())], `werkblad-${cur.id}.pdf`, { type: 'application/pdf' });
 const m2 = t => { $('msg2').textContent = t; };
 $('pdf').addEventListener('click', async () => {
   if (inClaude) {
     if (!downloads) { m2('Opslaan kan hier niet.'); return; }
-    try { await downloads.save({ filename: `werkblad-${cur.id}.pdf`, data: makePDF(cur) }); m2('Klaar.'); }
+    try { await downloads.save({ filename: `werkblad-${cur.id}${toonH() ? '' : '-leeg'}.pdf`, data: makePDF(cur, toonH()) }); m2('Klaar.'); }
     catch (e) { m2(e && e.code === 'declined' ? 'Opslaan geannuleerd.' : 'Opslaan lukte niet. Probeer het nog eens.'); }
     return;
   }
