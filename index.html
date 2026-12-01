@@ -606,8 +606,8 @@ const OPDRACHTEN = [
     overgang: true, groups: [{ n: 'Beginkleur', c: '#E6DCC3' }, { n: 'Eindkleur', c: '#7E5A45' }],
     faces: [0, 1, 2, 3, 4, 5].map(i => ({ g: i === 0 ? 0 : i === 5 ? 1 : 2, laag: i, p: [[i, 0], [i + 1, 0], [i + 1, 1], [i, 1]] })) },
   { id: 'o_kubus', naam: 'Kubussen stapelen', titel: 'Van code tot kunst: kubussen stapelen', opdracht: 'kubus', niveau: 2,
-    tekst: ['Teken drie rijen van zes kubussen, zoals hieronder.', 'Maak eerst met LEER een commando voor een ruit en een kubus.', 'Kies zelf de kleuren voor de bovenkant, linkerkant en rechterkant.'],
-    weetje: ['Kubus', 'Een kubus bestaat uit drie ruiten.', 'Alle zijden van een ruit zijn even lang.'],
+    tekst: ['Teken drie rijen van zes kubussen, zoals hieronder.', 'Maak eerst met het commando LEER een kubus.', 'Zorg met herhaling ervoor dat er een rij met kubussen ontstaat.', 'Met nog een herhaling krijg je meerdere rijen van kubussen.', 'Kies zelf de kleuren voor de bovenkant, linkerkant en rechterkant.'],
+    weetje: ['Kubus', 'Een kubus bestaat in deze tekening', 'uit drie ruiten.'],
     vorm: (() => { const c = Math.sqrt(3) / 2; return [[0, -1], [0, 0], [c, 0.5], [c, -0.5]]; })(),
     groups: [{ n: 'Bovenkant', c: '#F1EADB' }, { n: 'Linkerkant', c: '#B98E74' }, { n: 'Rechterkant', c: '#56624A' }],
     faces: (() => { const c = Math.sqrt(3) / 2, out = [];
@@ -840,12 +840,12 @@ function opdrSheetOps(P) {
   ops.push({ t: 'text', x: 50, y: 80, size: 10, str: 'Naam: ______________________________      Klas: ________' });
   ops.push({ t: 'text', x: 50, y: 122, size: 13, bold: true, str: 'Opdracht' });
   P.tekst.forEach((r, i) => ops.push({ t: 'text', x: 50, y: 142 + i * 17, size: 11.5, str: r }));
-  const by = P.opdracht === 'zelfgelijk' || P.opdracht === 'kubus' ? 200 : P.opdracht === 'overgang' ? 190 : 180;
+  const by = P.opdracht === 'kubus' ? 228 : P.opdracht === 'zelfgelijk' ? 200 : P.opdracht === 'overgang' ? 190 : 180;
   ops.push({ t: 'box', x: 360, y: by, w: 185, h: 70 });
   P.weetje.forEach((r, i) => ops.push({ t: 'text', x: 370, y: by + 18 + i * 15 + (i ? 2 : 0), size: i ? 10 : 10.5, bold: !i, str: r }));
   if (P.opdracht === 'kubus') {
-    ops.push(...opdrFig(P, 40, 300, 515, 200, true));
-    ops.push(...opdrFig(P, 40, 510, 515, 290, true, true));
+    ops.push(...opdrFig(P, 40, 318, 515, 195, true));
+    ops.push(...opdrFig(P, 40, 520, 515, 285, true, true));
   } else if (P.opdracht === 'overgang') {
     ops.push(...opdrFig(P, 40, 300, 515, 120, true));
     ops.push(...opdrFig(P, 40, 450, 515, 300, true, true));
