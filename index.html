@@ -823,9 +823,9 @@ function sheetSVG(P, toon = true) {
   { const x0 = 40 + titelW(P.naam) + 16;
     for (let k = 1; k <= 3; k++) s += `<circle cx="${f2(x0 + (k - 1) * 9)}" cy="45" r="3" fill="${k <= P.niveau ? '#5F6F4A' : '#fff'}" stroke="#5F6F4A" stroke-width="1"/>`;
     s += `<text x="${f2(x0 + 26)}" y="49" font-size="10" fill="#6F675A">${NIVEAUS[P.niveau]}</text>`; }
-  s += `<text x="40" y="72" font-size="10" fill="#2E2A23">Naam: ______________________________      Klas: ________</text>`;
-  s += `<svg x="40" y="80" width="515" height="322">${tilingSVG(P, 515, 322, fit(P, 515, 322, 22), { lw: 0.4 }).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>`;
-  s += `<rect x="40" y="80" width="515" height="322" fill="none" stroke="${LINE}"/>`;
+  s += `<text x="40" y="84" font-size="10" fill="#2E2A23">Naam: ______________________________      Klas: ________</text>`;
+  s += `<svg x="40" y="94" width="515" height="308">${tilingSVG(P, 515, 308, fit(P, 515, 322, 22), { lw: 0.4 }).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>`;
+  s += `<rect x="40" y="94" width="515" height="308" fill="none" stroke="${LINE}"/>`;
   const L = figureLayout(P, 40, 410, 515, P.compact ? 405 : 380);
   for (const q of L.polys) s += `<polygon points="${q.pts.map(p => p.map(f2).join(',')).join(' ')}" fill="${q.c}" stroke="${LINE}" stroke-width="0.7" stroke-linejoin="round"/>`;
   for (const a of L.arcs) s += `<polyline points="${a.map(p => p.map(f2).join(',')).join(' ')}" fill="none" stroke="#000000" stroke-width="1.1"/>`;
@@ -967,9 +967,9 @@ function makePDF(P, toon = true) {
     for (let k = 1; k <= 3; k++) { const cx = x0 + (k - 1) * 9, cy = Hh - 45, r = 3, m = 0.5523 * r;
       c += `${rgb(k <= P.niveau ? '#5F6F4A' : '#FFFFFF')} rg ${rgb('#5F6F4A')} RG 1 w ${X(cx + r)} ${cy} m ${X(cx + r)} ${(cy + m).toFixed(2)} ${X(cx + m)} ${(cy + r).toFixed(2)} ${X(cx)} ${(cy + r).toFixed(2)} c ${X(cx - m)} ${(cy + r).toFixed(2)} ${X(cx - r)} ${(cy + m).toFixed(2)} ${X(cx - r)} ${cy} c ${X(cx - r)} ${(cy - m).toFixed(2)} ${X(cx - m)} ${(cy - r).toFixed(2)} ${X(cx)} ${(cy - r).toFixed(2)} c ${X(cx + m)} ${(cy - r).toFixed(2)} ${X(cx + r)} ${(cy - m).toFixed(2)} ${X(cx + r)} ${cy} c B\n`; }
     text(x0 + 26, 49, 10, false, NIVEAUS[P.niveau], '#6F675A'); }
-  text(40, 72, 10, false, 'Naam: ______________________________      Klas: ________');
+  text(40, 84, 10, false, 'Naam: ______________________________      Klas: ________');
   // vlakvulling in kader
-  const bx = 40, by = 80, bw = 515, bh = 322, sc = fit(P, bw, bh, 22);
+  const bx = 40, by = 94, bw = 515, bh = 308, sc = fit(P, bw, 322, 22);
   c += `q ${X(bx)} ${Y(by + bh)} ${bw} ${bh} re W n\n`;
   const vb = [-bw / 2 / sc, -bh / 2 / sc, bw / 2 / sc, bh / 2 / sc];
   for (const [ox, oy] of tiles(P, ...vb)) for (const f of P.faces)
