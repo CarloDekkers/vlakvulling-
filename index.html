@@ -163,7 +163,7 @@ const PATTERNS = [
       { n: 'Driehoek', p: [[1,0],[1.5,.5],[1,1]], c: '#3F4A38' },
       { n: 'Boven', p: [[1,1],[1.5,.5],[2,.5],[2,1]], c: '#9AA7A6' },
       { n: 'Onder', p: [[1,0],[2,0],[2,.5],[1.5,.5]], c: '#F1EADB' } ] },
-  { id: 'ruit', naam: 'Ruit-piramides', stap: 100 / Math.SQRT2, figuur: [0, 1, 2], a: [2, 0], b: [0, 2],
+  { id: 'ruit', naam: 'Ruit-piramides', stap: 100 / Math.SQRT2, cellen: 2, figuur: [0, 1, 2], a: [2, 0], b: [0, 2],
     faces: (() => { const k = Math.tan(Math.PI / 6), d = (x, y) => [[[x-1,y],[x,y-k],[x+1,y],[x,y+1]], [[x-1,y],[x,y-1],[x,y-k]], [[x,y-k],[x,y-1],[x+1,y]]];
       const [a1,a2,a3] = d(0,0), [b1,b2,b3] = d(1,-1);
       return [
@@ -178,7 +178,7 @@ const PATTERNS = [
       { n: 'Zijkant rechts', p: [B, dn(B), dn(R), R], c: '#B7C0A2' },
       { n: 'Gat links', p: [hL, hB, hT], c: '#B7C0A2' },
       { n: 'Gat rechts', p: [hT, hB, hR], c: '#56624A' } ]; })() },
-  { id: 'blok', naam: 'Gekantelde blokjes', stap: 30, figuur: [0, 1, 2],
+  { id: 'blok', naam: 'Gekantelde blokjes', stap: 30, cellen: 3, figuur: [0, 1, 2],
     ...(() => { const a = [1, 0], b = [-1, S3], c = [-1, -S3], add = (...v) => v.reduce((s, q) => [s[0] + q[0], s[1] + q[1]], [0, 0]);
       const L1 = add(a, [-b[0], -b[1]]), L2 = add(b, [-c[0], -c[1]]), O = [0, 0];
       const blok = (o, n, cs) => [
@@ -191,6 +191,24 @@ const PATTERNS = [
   { id: 'ring', naam: 'Zeshoekige ringen', stap: 15, compact: { fs: 7.5, r: 6 }, a: [0, -8.660254], b: [-7.5, -4.330127],
     groups: [{ n: 'Gaatjes', c: '#F4EFE4' }, { n: 'Licht', c: '#C9BBA0' }, { n: 'Midden', c: '#8E9B7A' }, { n: 'Donker', c: '#56624A' }],
     faces: RING_FACES },
+  { id: 'bloem', naam: 'Bloemen', stap: 15, cellen: 4, figuur: [0, 1, 2, 3, 4, 5],
+    groups: [{ n: 'Roze licht', c: '#F4BFCB' }, { n: 'Roze donker', c: '#EE8AAA' }, { n: 'Blauw licht', c: '#98C9F2' }, { n: 'Blauw donker', c: '#77A6CF' },
+             { n: 'Groen licht', c: '#8DE3A0' }, { n: 'Groen donker', c: '#5DB86A' }, { n: 'Geel licht', c: '#FBE89A' }, { n: 'Geel donker', c: '#E8C547' }],
+    ...(() => { const v1 = [3, -2 * S3], v2 = [-1.5, -2.5 * S3];
+      const petal = [[0, 0], [1, S3], [0.5, 1.5 * S3], [-0.5, 1.5 * S3], [-1, S3]];
+      const rot = (p, k) => { const t = k * Math.PI / 3, c = Math.cos(t), s = Math.sin(t); return [p[0] * c - p[1] * s, p[0] * s + p[1] * c]; };
+      const faces = [];
+      [[0, 0], v1, v2, [v1[0] + v2[0], v1[1] + v2[1]]].forEach((o, fl) => {
+        for (let k = 0; k < 6; k++) faces.push({ g: fl * 2 + (k % 2), p: petal.map(q => { const r = rot(q, k); return [r[0] + o[0], r[1] + o[1]]; }) });
+      });
+      return { a: [2 * v1[0], 2 * v1[1]], b: [2 * v2[0], 2 * v2[1]], faces }; })() },
+  { id: 'pijl', naam: 'Pijlpunten en vliegers', stap: 60, a: [1, 0], b: [0.5, -H],
+    faces: (() => { const r = 1 / (2 * S3), T = [0, 0], Q = [0.5, -H], M = [0.5, -r];
+      return [
+      { n: 'Pijlpunt', p: [T, [-0.5, -H], [0, -H + r], [0.5, -H]], c: '#1E2A78' },
+      { n: 'Ruit', p: [T, M, [1, 0], [0.5, r]], c: '#E0457B' },
+      { n: 'Vlieger links', p: [T, Q, M], c: '#F3A6C8' },
+      { n: 'Vlieger rechts', p: [M, Q, [1, 0]], c: '#E879A8' } ]; })() },
 ];
 // alle vlakken tegen de klok in, zodat binnenhoeken eenduidig zijn
 const area = p => p.reduce((s, q, i) => { const r = p[(i + 1) % p.length]; return s + q[0] * r[1] - r[0] * q[1]; }, 0) / 2;
@@ -237,7 +255,7 @@ function angles(p) { // binnenhoek per hoekpunt van een veelhoek tegen de klok i
     return { V, start: sb * 180 / Math.PI, ext, deg: Math.round(ext), short: Math.min(la, lb) };
   }).filter(a => Math.abs(a.deg - 180) > 0.5 && a.deg > 0.5 && a.deg < 359.5 && a.short > 1e-6);
 }
-const fit = (P, W, Hh, n) => Math.sqrt(W * Hh / (n * Math.abs(P.a[0] * P.b[1] - P.a[1] * P.b[0])));
+const fit = (P, W, Hh, n) => Math.sqrt(W * Hh * (P.cellen || 1) / (n * Math.abs(P.a[0] * P.b[1] - P.a[1] * P.b[0])));
 const lum = h => { const n = parseInt(h.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; };
 const LINE = '#5C5446';
 
