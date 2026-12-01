@@ -77,18 +77,21 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
 <div class="top">
  <div><h1>Vlakvulling-werkbladen</h1>
  <p style="margin:0;color:var(--soft)">Tik een vlakje aan en geef het een kleur.</p></div>
- <button class="menuBtn" id="menuBtn" aria-haspopup="dialog"><span id="menuThumb"></span><span>Patroon kiezen</span><b aria-hidden="true">&#9662;</b></button>
+ <div class="row" style="gap:10px">
+  <button class="menuBtn" id="menuBtn" aria-haspopup="dialog"><span id="menuThumb"></span><span>Vlakvulling kiezen</span><b aria-hidden="true">&#9662;</b></button>
+  <button class="menuBtn" id="opdrBtn" aria-haspopup="dialog"><span id="opdrThumb"></span><span>Opdrachten</span><b aria-hidden="true">&#9662;</b></button>
+ </div>
 </div>
-<div class="ov" id="menu" role="dialog" aria-modal="true" aria-label="Patroon kiezen">
+<div class="ov" id="menu" role="dialog" aria-modal="true" aria-label="Kies">
  <div class="panel">
-  <div class="row"><h2>Kies een patroon</h2><button class="btn ghost" data-close>Sluiten</button></div>
+  <div class="row"><h2 id="menuTitel">Kies een vlakvulling</h2><button class="btn ghost" data-close>Sluiten</button></div>
   <div class="grid" id="picker"></div>
  </div>
 </div>
 <div class="ov" id="sheetOv" role="dialog" aria-modal="true" aria-label="Werkblad">
  <div class="panel">
   <div class="row"><h2>Werkblad</h2><button class="btn ghost" data-close>Sluiten</button></div>
-  <div class="row" style="justify-content:center;margin:0 0 10px"><label class="schakel"><input type="checkbox" id="toonHoeken" checked> Hoeken tonen</label></div>
+  <div class="row" id="hoekRij" style="justify-content:center;margin:0 0 10px"><label class="schakel"><input type="checkbox" id="toonHoeken" checked> Hoeken tonen</label></div>
   <div class="sheet" id="sheet"></div>
   <div class="row" style="justify-content:center;margin:14px 0 0"><button class="btn" id="pdf">Opslaan als PDF</button><button class="btn" id="share" hidden>Delen</button></div>
   <div class="msg" id="msg2" aria-live="polite" style="text-align:center"></div>
@@ -98,7 +101,7 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
  <section class="card">
   <div class="kop"><h2 id="patName">Patroon</h2><span class="niveau" id="niveau"></span></div>
   <div class="stage" id="stage"></div>
-  <p class="hint">Tik op een vlakje in het patroon. Alle vlakjes van dezelfde soort krijgen de kleur die je kiest.</p>
+  <p class="hint" id="hint">Tik op een vlakje in het patroon. Alle vlakjes van dezelfde soort krijgen de kleur die je kiest.</p>
  </section>
  <div class="stack">
   <section class="card">
@@ -552,14 +555,21 @@ const PATTERNS = [
       { n: 'Vorm 1', c: '#E3C9B8', p: [[-2.6,-2.73333],[-1.6,-2.73333],[-0.6,-1.73333],[0.4,-1.73333],[-0.6,-0.73333],[-0.6,0.26667],[-1.6,0.26667],[0.4,2.26667],[-0.6,2.26667],[-1.6,1.26667],[-2.6,1.26667],[-3.6,2.26667],[-5.6,0.26667],[-4.6,0.26667],[-4.6,-0.73333]] },
       { n: 'Vorm 2', c: '#4F6463', p: [[1.4,-2.73333],[2.4,-2.73333],[3.4,-1.73333],[4.4,-1.73333],[3.4,-0.73333],[3.4,0.26667],[2.4,0.26667],[4.4,2.26667],[3.4,2.26667],[2.4,1.26667],[1.4,1.26667],[0.4,2.26667],[-1.6,0.26667],[-0.6,0.26667],[-0.6,-0.73333]] } ] },
 ];
+const OPDRACHTEN = [
+  { id: 'o_driehoek', naam: 'Een gelijkzijdige driehoek', titel: 'Van code tot kunst: een gelijkzijdige driehoek', opdracht: 'driehoek', niveau: 1,
+    tekst: ['Schrijf zelf een programma dat een gelijkzijdige driehoek tekent.', 'Neem voor de drie zijden van de driehoek een lengte van 100.', 'Kies zelf een penkleur en een vulkleur voor de driehoek.'],
+    weetje: ['Gelijkzijdige driehoek', 'Alle hoeken zijn 60 graden.', 'Alle zijden zijn even lang.'],
+    faces: [{ n: 'Driehoek', c: '#DCE0CF', p: [[0, 0], [1, 0], [0.5, Math.sqrt(3) / 2]] }] },
+];
 const NIVEAU_PER = {
   1: 'v_molen4 v_kast pyr trap doos blok pijl vogel cairo twaalf snub b_treden n_balken',
   3: 'r_haakwiel r_slinger r_kronkel r_draaier r_tandwiel propeller b_trap b_lkubus e_wind n_spiraal n_wervel n_sikkel n_zwaluw n_haak' };
 const NIVEAUS = ['', 'Eenvoudig', 'Gemiddeld', 'Moeilijk'];
-for (const P of PATTERNS) P.niveau = NIVEAU_PER[1].split(' ').includes(P.id) ? 1 : NIVEAU_PER[3].split(' ').includes(P.id) ? 3 : 2;
+for (const P of PATTERNS) if (!P.opdracht) P.niveau = NIVEAU_PER[1].split(' ').includes(P.id) ? 1 : NIVEAU_PER[3].split(' ').includes(P.id) ? 3 : 2;
 const niveauHTML = n => `<i aria-hidden="true">${[1, 2, 3].map(k => `<b${k <= n ? ' class="v"' : ''}></b>`).join('')}</i>${NIVEAUS[n]}`;
 // alle vlakken tegen de klok in, zodat binnenhoeken eenduidig zijn
 const area = p => p.reduce((s, q, i) => { const r = p[(i + 1) % p.length]; return s + q[0] * r[1] - r[0] * q[1]; }, 0) / 2;
+PATTERNS.push(...OPDRACHTEN);
 for (const P of PATTERNS) for (const f of P.faces) { if (P.groups) f.c = P.groups[f.g].c; if (area(f.p) < 0) f.p = f.p.slice().reverse(); f.def = f.c; }
 // 'items' zijn wat je in de app kiest: een vlak, of bij groepen een groep vlakken met dezelfde kleur
 const items = P => P.groups ? P.groups.map((g, i) => ({ n: g.n, k: P.faces.map((f, j) => f.g === i ? j : -1).filter(j => j >= 0) }))
@@ -679,6 +689,7 @@ function figureLayout(P0, x, y, w, h) {
 }
 const titelW = t => [...t].reduce((s, ch) => s + (BOLDW[ch] || 611), 0) / 1000 * 20;
 function sheetSVG(P, toon = true) {
+  if (P.opdracht) return opdrSheetSVG(P);
   const W = 595, Hh = 842;
   let s = `<rect width="${W}" height="${Hh}" fill="#fff"/>`;
   s += `<text x="40" y="52" font-size="20" font-weight="800" fill="#2E2A23">${P.naam}</text>`;
@@ -693,6 +704,46 @@ function sheetSVG(P, toon = true) {
   for (const a of L.arcs) s += `<polyline points="${a.map(p => p.map(f2).join(',')).join(' ')}" fill="none" stroke="#000000" stroke-width="1.1"/>`;
   if (toon) for (const l of L.labels) s += `<text x="${f2(l.x)}" y="${f2(l.y + l.fs * 0.36)}" text-anchor="middle" font-size="${l.fs}" font-weight="800" fill="${l.dark ? '#2E2A23' : '#FFFFFF'}">${l.t}</text>`;
   return `<svg viewBox="0 0 ${W} ${Hh}" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif">${s}</svg>`;
+}
+
+/* ---------- opdrachten: tekening ---------- */
+const GROEN = '#5F6F4A';
+function opdrFig(P, x, y, w, h, groot) {
+  const ops = [], f = P.faces[0];
+  const s = Math.min(w * 0.6, h * 0.66 / (Math.sqrt(3) / 2)), th = s * Math.sqrt(3) / 2, ext = s * 0.27;
+  const Lp = [x + w / 2 - s / 2, y + h / 2 + th / 2 + (groot ? 0 : h * 0.02)], Rp = [Lp[0] + s, Lp[1]], Tp = [Lp[0] + s / 2, Lp[1] - th];
+  ops.push({ t: 'poly', pts: [Lp, Tp, Rp], fill: f.c, lw: groot ? 1.6 : Math.max(0.8, s / 120), k: 0 });
+  const verleng = (A, B) => { const dx = B[0] - A[0], dy = B[1] - A[1], n = Math.hypot(dx, dy); ops.push({ t: 'line', a: B, b: [B[0] + dx / n * ext, B[1] + dy / n * ext], dash: true, lw: groot ? 1.2 : Math.max(0.7, s / 160) }); };
+  verleng(Lp, Tp); verleng(Tp, Rp); verleng(Rp, Lp);
+  const u = groot ? 1 : Math.max(0.35, s / 300);
+  ops.push({ t: 'circle', c: Lp, r: 4 * u, fill: GROEN });
+  ops.push({ t: 'line', a: [Lp[0], Lp[1] - 6 * u], b: [Lp[0], Lp[1] - 29 * u], col: GROEN, lw: 2.2 * u });
+  ops.push({ t: 'poly', pts: [[Lp[0], Lp[1] - 38 * u], [Lp[0] - 6 * u, Lp[1] - 27 * u], [Lp[0] + 6 * u, Lp[1] - 27 * u]], fill: GROEN, lw: 0, geenRand: true });
+  if (groot) ops.push({ t: 'text', x: Lp[0] - 50, y: Lp[1] + 18, size: 9, str: 'start Simon', col: GROEN });
+  return ops;
+}
+function opsSVG(ops) {
+  return ops.map(o => o.t === 'poly' ? `<polygon points="${o.pts.map(p => p.map(f2).join(',')).join(' ')}" fill="${o.fill}"${o.geenRand ? '' : ` stroke="${LINE}" stroke-width="${o.lw}" stroke-linejoin="round"`}${o.k != null ? ` data-k="${o.k}"` : ''}/>`
+    : o.t === 'line' ? `<line x1="${f2(o.a[0])}" y1="${f2(o.a[1])}" x2="${f2(o.b[0])}" y2="${f2(o.b[1])}" stroke="${o.col || LINE}" stroke-width="${o.lw}"${o.dash ? ' stroke-dasharray="4 4"' : ' stroke-linecap="round"'}/>`
+    : o.t === 'circle' ? `<circle cx="${f2(o.c[0])}" cy="${f2(o.c[1])}" r="${f2(o.r)}" fill="${o.fill}"/>`
+    : `<text x="${f2(o.x)}" y="${f2(o.y)}" font-size="${o.size}"${o.bold ? ' font-weight="800"' : ''} fill="${o.col || '#2E2A23'}">${o.str}</text>`).join('');
+}
+function opdrSheetOps(P) {
+  const ops = [], W = 595;
+  ops.push({ t: 'text', x: 50, y: 60, size: 20, bold: true, str: P.titel });
+  ops.push({ t: 'text', x: 50, y: 80, size: 10, str: 'Naam: ______________________________      Klas: ________' });
+  ops.push({ t: 'text', x: 50, y: 122, size: 13, bold: true, str: 'Opdracht' });
+  P.tekst.forEach((r, i) => ops.push({ t: 'text', x: 50, y: 142 + i * 17, size: 11.5, str: r }));
+  ops.push({ t: 'box', x: 360, y: 180, w: 185, h: 70 });
+  P.weetje.forEach((r, i) => ops.push({ t: 'text', x: 370, y: 198 + i * 15 + (i ? 2 : 0), size: i ? 10 : 10.5, bold: !i, str: r }));
+  ops.push(...opdrFig(P, 50, 290, W - 100, 420, true));
+  ops.push({ t: 'text', x: 50, y: 820, size: 7, str: 'Gemaakt voor Programmeren in LOGO - logo-programmeren.nl', col: '#8A8275' });
+  return ops;
+}
+function opdrSheetSVG(P) {
+  const ops = opdrSheetOps(P);
+  const box = ops.filter(o => o.t === 'box').map(o => `<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" rx="6" fill="#F7F1D6" stroke="#C9B97A"/>`).join('');
+  return `<svg viewBox="0 0 595 842" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif"><rect width="595" height="842" fill="#fff"/>${box}${opsSVG(ops.filter(o => o.t !== 'box'))}</svg>`;
 }
 
 /* ---------- PDF (zelf geschreven, Helvetica, A4) ---------- */
@@ -712,6 +763,16 @@ function makePDF(P, toon = true) {
   const text = (x, y, size, bold, str, col = '#2E2A23', center = false) => {
     if (center) x -= [...str].reduce((s, ch) => s + (BOLDW[ch] || 556), 0) / 1000 * size / 2;
     c += `BT ${rgb(col)} rg /${bold ? 'F1' : 'F2'} ${size} Tf ${X(x)} ${Y(y)} Td ${pdfString(str)} Tj ET\n`; };
+  if (P.opdracht) {
+    for (const o of opdrSheetOps(P)) {
+      if (o.t === 'box') c += `${rgb('#F7F1D6')} rg ${rgb('#C9B97A')} RG 1 w ${X(o.x)} ${Y(o.y + o.h)} ${o.w} ${o.h} re B\n`;
+      else if (o.t === 'poly') { if (o.geenRand) c += `${rgb(o.fill)} rg ` + o.pts.map((p, i) => `${X(p[0])} ${Y(p[1])} ${i ? 'l' : 'm'}`).join(' ') + ' h f\n'; else poly(o.pts, o.fill, o.lw); }
+      else if (o.t === 'line') c += `${rgb(o.col || LINE)} RG ${o.lw} w ${o.dash ? '[4 4] 0 d' : '[] 0 d'} ${X(o.a[0])} ${Y(o.a[1])} m ${X(o.b[0])} ${Y(o.b[1])} l S [] 0 d\n`;
+      else if (o.t === 'circle') { const [cx, cy] = [o.c[0], Hh - o.c[1]], r = o.r, m = 0.5523 * r;
+        c += `${rgb(o.fill)} rg ${X(cx + r)} ${cy.toFixed(2)} m ${X(cx + r)} ${(cy + m).toFixed(2)} ${X(cx + m)} ${(cy + r).toFixed(2)} ${X(cx)} ${(cy + r).toFixed(2)} c ${X(cx - m)} ${(cy + r).toFixed(2)} ${X(cx - r)} ${(cy + m).toFixed(2)} ${X(cx - r)} ${cy.toFixed(2)} c ${X(cx - r)} ${(cy - m).toFixed(2)} ${X(cx - m)} ${(cy - r).toFixed(2)} ${X(cx)} ${(cy - r).toFixed(2)} c ${X(cx + m)} ${(cy - r).toFixed(2)} ${X(cx + r)} ${(cy - m).toFixed(2)} ${X(cx + r)} ${cy.toFixed(2)} c f\n`; }
+      else if (o.t === 'text') text(o.x, o.y, o.size, !!o.bold, o.str, o.col || '#2E2A23');
+    }
+  } else {
   text(40, 52, 20, true, P.naam);
   { const x0 = 40 + titelW(P.naam) + 16;
     for (let k = 1; k <= 3; k++) { const cx = x0 + (k - 1) * 9, cy = Hh - 45, r = 3, m = 0.5523 * r;
@@ -732,6 +793,7 @@ function makePDF(P, toon = true) {
   for (const a of L.arcs) c += `${rgb('#000000')} RG ` + a.map((p, i) => `${X(p[0])} ${Y(p[1])} ${i ? 'l' : 'm'}`).join(' ') + ' S\n';
   if (toon) for (const l of L.labels) text(l.x, l.y + l.fs * 0.36, l.fs, true, l.t, l.dark ? '#2E2A23' : '#FFFFFF', true);
   text(40, 826, 7, false, 'Gemaakt voor Programmeren in LOGO - logo-programmeren.nl', '#8A8275');
+  }
 
   const objs = [
     '<< /Type /Catalog /Pages 2 0 R >>',
@@ -751,6 +813,10 @@ function makePDF(P, toon = true) {
 
 /* ---------- LOGO-code ---------- */
 function logoCode(P) {
+  if (P.opdracht === 'driehoek') {
+    const n = parseInt(P.faces[0].c.slice(1), 16);
+    return `' ${P.titel}\nWISTEKENING\nPEN 0, 0, 0, 2\nVULKLEUR ${n >> 16}, ${n >> 8 & 255}, ${n & 255}\n' Simon kijkt omhoog: eerst 30 graden draaien\nRECHTS 30\nBEGINVORM\n\tHERHAAL 3\n\t\tVOORUIT 100\n\t\tRECHTS 120\n\tDOE\nEINDVORM\n`;
+  }
   const st = P.stap, r = v => Math.round(v * 100) / 100, hx = 460, hy = 360;
   const head = (dx, dy) => ((Math.atan2(dx, dy) * 180 / Math.PI) + 360) % 360;
   const rgbL = h => { const n = parseInt(h.slice(1), 16); return `${n >> 16}, ${n >> 8 & 255}, ${n & 255}`; };
@@ -779,13 +845,19 @@ function logoCode(P) {
 
 /* ---------- UI ---------- */
 const $ = id => document.getElementById(id);
+let menuSoort = 'vlak';
+const soort = P => P.opdracht ? 'opdr' : 'vlak';
+const miniSVG = (P, W, H, lw) => P.opdracht ? `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><rect width="${W}" height="${H}" fill="#fff"/>${opsSVG(opdrFig(P, 0, 0, W, H, false))}</svg>` : tilingSVG(P, W, H, fit(P, W, H, W > 100 ? 7 : 3), { lw });
 function renderPicker() {
-  $('picker').innerHTML = PATTERNS.map(P =>
-    `<button class="pat" data-id="${P.id}" aria-pressed="${P === cur}">${tilingSVG(P, 180, 120, fit(P, 180, 120, 7), { lw: 0.4 })}${P.naam}<span class="niveau">${niveauHTML(P.niveau)}</span></button>`).join('');
+  $('menuTitel').textContent = menuSoort === 'opdr' ? 'Kies een opdracht' : 'Kies een vlakvulling';
+  $('picker').innerHTML = PATTERNS.filter(P => soort(P) === menuSoort).map(P =>
+    `<button class="pat" data-id="${P.id}" aria-pressed="${P === cur}">${miniSVG(P, 180, 120, 0.4)}${P.naam}<span class="niveau">${niveauHTML(P.niveau)}</span></button>`).join('');
 }
 function renderStage() {
   const st = $('stage'), W = st.clientWidth || 600, Hh = st.clientHeight || 450;
-  st.innerHTML = tilingSVG(cur, W, Hh, fit(cur, W, Hh, 9), { sel: flash ? sel : null, lw: 0.7 }); flash = false;
+  st.innerHTML = cur.opdracht ? `<svg viewBox="0 0 ${W} ${Hh}" xmlns="http://www.w3.org/2000/svg">${opsSVG(opdrFig(cur, 0, 0, W, Hh, false))}</svg>`
+    : tilingSVG(cur, W, Hh, fit(cur, W, Hh, 9), { sel: flash ? sel : null, lw: 0.7 }); flash = false;
+  $('hint').textContent = cur.opdracht ? 'Tik op de driehoek en kies een kleur. Het pijltje laat zien hoe Simon start.' : 'Tik op een vlakje in het patroon. Alle vlakjes van dezelfde soort krijgen de kleur die je kiest.';
 }
 function renderFaces() {
   $('patName').textContent = cur.naam; $('niveau').innerHTML = niveauHTML(cur.niveau);
@@ -793,17 +865,24 @@ function renderFaces() {
     `<button class="face" data-k="${k}" aria-pressed="${k === sel}"><i style="background:${cur.faces[f.k[0]].c}"></i>${f.n}</button>`).join('');
   $('custom').value = cur.faces[items(cur)[sel].k[0]].c.toLowerCase();
 }
-function renderThumb() { $('menuThumb').innerHTML = tilingSVG(cur, 60, 40, fit(cur, 60, 40, 3), { lw: 0.3 }); }
+let laatst = { vlak: null, opdr: null };
+function renderThumb() {
+  laatst[soort(cur)] = cur;
+  const v = laatst.vlak || PATTERNS[0], o = laatst.opdr || OPDRACHTEN[0];
+  $('menuThumb').innerHTML = miniSVG(v, 60, 40, 0.3); $('opdrThumb').innerHTML = miniSVG(o, 60, 40, 0.3);
+  $('menuBtn').style.borderColor = cur.opdracht ? 'var(--line)' : ''; $('opdrBtn').style.borderColor = cur.opdracht ? '' : 'var(--line)';
+}
 function renderAll() { renderThumb(); renderStage(); renderFaces(); }
 function setColor(c) { for (const k of items(cur)[sel].k) cur.faces[k].c = c.toUpperCase(); save(); flash = true; renderStage(); renderFaces(); renderThumb(); }
 function openOv(id) { $(id).classList.add('on'); document.body.style.overflow = 'hidden'; $(id).querySelector('[data-close]').focus(); }
 function closeOv() { for (const o of document.querySelectorAll('.ov.on')) o.classList.remove('on'); document.body.style.overflow = ''; }
 for (const o of document.querySelectorAll('.ov')) o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-close]')) closeOv(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOv(); });
-$('menuBtn').addEventListener('click', () => { renderPicker(); openOv('menu'); });
+$('menuBtn').addEventListener('click', () => { menuSoort = 'vlak'; renderPicker(); openOv('menu'); });
+$('opdrBtn').addEventListener('click', () => { menuSoort = 'opdr'; renderPicker(); openOv('menu'); });
 const toonH = () => $('toonHoeken').checked;
 $('toonHoeken').addEventListener('change', () => { $('sheet').innerHTML = sheetSVG(cur, toonH()); });
-$('make').addEventListener('click', () => { $('sheet').innerHTML = sheetSVG(cur, toonH()); $('msg2').textContent = ''; openOv('sheetOv'); });
+$('make').addEventListener('click', () => { $('hoekRij').style.display = cur.opdracht ? 'none' : ''; $('sheet').innerHTML = sheetSVG(cur, toonH()); $('msg2').textContent = ''; openOv('sheetOv'); });
 
 $('swatches').innerHTML = NATUUR.map(c => `<button style="background:${c}" data-c="${c}" aria-label="Kleur ${c}"></button>`).join('');
 $('swatches').addEventListener('click', e => { const c = e.target.closest('button')?.dataset.c; if (c) setColor(c); });
@@ -830,12 +909,12 @@ new ResizeObserver(() => renderStage()).observe($('stage'));
 const msg = t => { $('msg').textContent = t; };
 let downloads = null;
 const inClaude = !!(window.claude && window.claude.use);
-const pdfFile = () => new File([makePDF(cur, toonH())], `werkblad-${cur.id}.pdf`, { type: 'application/pdf' });
+const pdfFile = () => new File([makePDF(cur, toonH() || !!cur.opdracht)], `werkblad-${cur.id}.pdf`, { type: 'application/pdf' });
 const m2 = t => { $('msg2').textContent = t; };
 $('pdf').addEventListener('click', async () => {
   if (inClaude) {
     if (!downloads) { m2('Opslaan kan hier niet.'); return; }
-    try { await downloads.save({ filename: `werkblad-${cur.id}${toonH() ? '' : '-leeg'}.pdf`, data: makePDF(cur, toonH()) }); m2('Klaar.'); }
+    try { await downloads.save({ filename: `werkblad-${cur.id}${toonH() || cur.opdracht ? '' : '-leeg'}.pdf`, data: makePDF(cur, toonH() || !!cur.opdracht) }); m2('Klaar.'); }
     catch (e) { m2(e && e.code === 'declined' ? 'Opslaan geannuleerd.' : 'Opslaan lukte niet. Probeer het nog eens.'); }
     return;
   }
