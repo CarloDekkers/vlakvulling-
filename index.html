@@ -104,6 +104,26 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
 .lesbalk span{color:#2e2a23;font:800 22px Nunito,sans-serif;min-width:90px;text-align:center}
 .voortgang{position:absolute;left:0;bottom:0;height:6px;background:linear-gradient(90deg,#c97b4f,#5f6f4a);transition:width .5s}
 .lesnr{position:absolute;right:40px;bottom:26px;font-size:22px;color:#8a8275;font-weight:800;letter-spacing:.1em}
+
+/* nagebouwde LOGO-omgeving voor stap-voor-stap uitleg */
+.logo{position:relative;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 0 0 10px #ffffff,0 30px 70px #5c544640;display:grid;grid-template-columns:400px 1fr;grid-template-rows:58px 1fr 64px;font-family:Arial,Helvetica,sans-serif}
+.logo .kopb{grid-column:1/3;background:#5cb85c;color:#fff;font-weight:700;font-size:30px;display:flex;align-items:center;gap:14px;padding:0 20px;text-shadow:0 1px 2px #0005;box-shadow:0 3px 6px #0003;z-index:1}
+.logo .links{background:#bfe8bb;padding:18px 16px;display:flex;flex-direction:column;gap:12px}
+.logo .code{background:#f2fff0;border:1px solid #7fbf7a;font:600 23px/1.42 "Courier New",monospace;color:#2a4a3a;padding:6px 0;flex:1;overflow:hidden}
+.logo .rg{display:flex;padding-right:10px;transition:background .2s}
+.logo .rg i{font-style:normal;width:44px;text-align:right;padding-right:12px;color:#8aa88a;flex:none;font-weight:400}
+.logo .rg.nieuw{background:#fff37a}
+.logo.lang .code{font-size:20px;line-height:1.32}.logo.lang .rg i{width:40px}
+.logo .rg.nu{background:#5cb85c;color:#fff}.logo .rg.nu i{color:#e8ffe6}.logo .rg.nu .gt,.logo .rg.nu .kl{color:#fff}
+.logo .gt{color:#6e8fae;font-style:italic;font-weight:400}.logo .kl{color:#b0475b;font-style:italic;font-weight:400}
+.logo .knop{display:flex;align-items:center;gap:12px;background:#6cc86a;border:2px solid #4fa64d;border-radius:8px;font:700 23px Arial,sans-serif;color:#17401a;padding:7px 14px;cursor:pointer;box-shadow:inset 0 1px 0 #ffffff80}
+.logo .knop b{width:34px;height:34px;border-radius:50%;background:#e8f4ff;border:2px solid #7fa8d8;display:flex;align-items:center;justify-content:center;font-size:15px;color:#3a6ea8;flex:none}
+.logo .knop:active{transform:translateY(1px)}
+.logo .doekL{position:relative;overflow:hidden;transition:background .4s}
+.logo .doekL svg{position:absolute;inset:0;width:100%;height:100%}
+.logo .uitleg{grid-column:1/3;background:#2e2a23;color:#f6f0e2;display:flex;align-items:center;gap:18px;padding:0 24px;font:700 26px Nunito,sans-serif}
+.logo .uitleg code{background:#5cb85c;color:#fff;border-radius:8px;padding:3px 12px;font:700 22px "Courier New",monospace}
+.memo{position:absolute;background:#fff59a;color:#3b3520;font:700 30px/1.35 Nunito,sans-serif;padding:24px 30px;box-shadow:0 18px 40px #5c544640;transform:rotate(6deg)}
 @media(prefers-reduced-motion:reduce){.in,.zweef,.les .doek::before,.film .speel{animation:none!important;opacity:1;transform:none}}
 </style>
 </head>
@@ -1246,6 +1266,84 @@ const ICOON = {
   blad: '<path d="M12 6 H30 L38 14 V42 H12 Z M30 6 V14 H38 M18 24 H32 M18 31 H32" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>',
   duo: '<circle cx="17" cy="16" r="6" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="33" cy="16" r="6" fill="none" stroke="currentColor" stroke-width="4"/><path d="M6 40 C6 30 28 30 28 40 M22 40 C22 30 44 30 44 40" fill="none" stroke="currentColor" stroke-width="4"/>',
 };
+
+/* ---------- nagebouwde LOGO-omgeving: regel voor regel uitvoeren ---------- */
+const LKLEUR = { ZWART: '#000000', WIT: '#FFFFFF', BLAUW: '#0000FF', GROEN: '#00FF00', CYAAN: '#00FFFF', ROOD: '#FF0000', ORANJE: '#FF8000', PAARS: '#FF00FF', BRUIN: '#A06000', GEEL: '#FFFF00', GRIJS: '#A0A0A0',
+  DONKERBLAUW: '#000080', DONKERGROEN: '#008000', DONKERCYAAN: '#008080', DONKERROOD: '#800000', DONKERPAARS: '#800080', DONKERGRIJS: '#808080' };
+const kleurNaam = k => k.toLowerCase();
+function logoUitleg(c, a) {
+  return { VOORUIT: `Simon loopt ${a} stappen vooruit.`, ACHTERUIT: `Simon loopt ${a} stappen achteruit.`, RECHTS: `Simon draait ${a} graden naar rechts.`, LINKS: `Simon draait ${a} graden naar links.`,
+    PENKLEUR: `Vanaf nu tekent Simon in ${kleurNaam(a)}.`, PENDIKTE: `De lijn wordt ${a} dik.`, VULKLEUR: `De vorm krijgt straks de vulkleur ${kleurNaam(a)}.`,
+    BEGINVORM: 'Simon onthoudt vanaf hier de vorm die hij loopt.', EINDVORM: 'De vorm is klaar en wordt gevuld met de vulkleur.', ACHTERGROND: `De achtergrond wordt ${kleurNaam(a)}.` }[c] || '';
+}
+const turtleSVG = `<g class="sim"><path d="M0 -16 L5 -9 L-5 -9 Z" fill="#c8e64a" stroke="#4a6b12" stroke-width="1"/>
+  <ellipse cx="0" cy="3" rx="9" ry="11" fill="#5aa832" stroke="#2f5d18" stroke-width="1.4"/><path d="M-5 -2 L5 -2 M-6 4 L6 4 M0 -7 L0 13" stroke="#2f5d18" stroke-width="1"/>
+  <circle cx="0" cy="-10" r="3.6" fill="#7cc443" stroke="#2f5d18" stroke-width="1"/><circle cx="-9" cy="-4" r="2.6" fill="#7cc443"/><circle cx="9" cy="-4" r="2.6" fill="#7cc443"/><circle cx="-8" cy="11" r="2.6" fill="#7cc443"/><circle cx="8" cy="11" r="2.6" fill="#7cc443"/></g>`;
+function logoKleurCode(r) {
+  const m = r.match(/^(\s*)(\S+)\s*(.*)$/); if (!m) return '';
+  const [, ins, c, a] = m; const arg = !a ? '' : LKLEUR[a] ? ` <span class="kl">${a}</span>` : ` <span class="gt">${a}</span>`;
+  return `${ins.replace(/ /g, '&nbsp;')}<b>${c}</b>${arg}`;
+}
+const logoVak = (code, nieuw = [], extra = '') => `<div class="logo in d1${code.split('\n').length > 9 ? ' lang' : ''}" data-code="${encodeURIComponent(code)}" ${extra}>
+  <div class="kopb"><img src="icon-192.png" alt="" style="width:40px;height:40px;border-radius:10px">Programmeren in LOGO</div>
+  <div class="links"><div class="code">${code.split('\n').map((r, i) => `<div class="rg${nieuw.includes(i + 1) ? ' nieuw' : ''}"><i>${i + 1}</i><span>${logoKleurCode(r)}</span></div>`).join('')}</div>
+    <div class="knop" data-a="run"><b>&#9654;</b>Uitvoeren</div>
+    <div style="display:flex;gap:12px"><div class="knop" data-a="stap" style="flex:1"><b>&#10074;&#9654;</b>Stap</div><div class="knop" data-a="reset" style="flex:1;background:#d7efd4"><b>&#8634;</b>Opnieuw</div></div></div>
+  <div class="doekL"><svg viewBox="-125 -128 250 224"><g class="teken" transform="scale(1,-1)"></g><g class="schildpad">${turtleSVG}</g></svg></div>
+  <div class="uitleg"><span style="opacity:.6">Druk op <b>Stap</b> of <b>Uitvoeren</b></span></div></div>`;
+function logoMaak(el) {
+  const regels = decodeURIComponent(el.dataset.code).split('\n');
+  const stappen = []; regels.forEach((r, i) => { const m = r.trim().match(/^(\S+)\s*(.*)$/); if (m) stappen.push({ i, c: m[1].toUpperCase(), a: m[2] }); });
+  const g = el.querySelector('.teken'), sp = el.querySelector('.schildpad'), doekL = el.querySelector('.doekL'), uit = el.querySelector('.uitleg'), rg = el.querySelectorAll('.rg');
+  let st, k, bezig = false, stop = false;
+  const zet = () => { sp.setAttribute('transform', `translate(${st.x.toFixed(2)},${(-st.y).toFixed(2)}) rotate(${st.h})`); };
+  const reset = () => { stop = true; st = { x: 0, y: 0, h: 0, pk: '#000000', pd: 1, vk: '#FFFFFF', vorm: null }; k = 0; g.innerHTML = ''; doekL.style.background = '#fff';
+    rg.forEach(r => r.classList.remove('nu')); uit.innerHTML = '<span style="opacity:.6">Druk op <b>Stap</b> of <b>Uitvoeren</b></span>'; zet(); };
+  const wacht = ms => new Promise(r => setTimeout(r, ms));
+  const anim = (dur, f) => new Promise(r => { const t0 = performance.now(); const tik = t => { const u = Math.min(1, (t - t0) / dur); f(u); if (u < 1 && !stop) requestAnimationFrame(tik); else { f(1); r(); } }; requestAnimationFrame(tik); });
+  async function voer(s, snel) {
+    rg.forEach(r => r.classList.remove('nu')); rg[s.i].classList.add('nu');
+    uit.innerHTML = `<code>${s.c}${s.a ? ' ' + s.a : ''}</code><span>${logoUitleg(s.c, s.a)}</span>`;
+    const n = parseFloat(s.a);
+    if (s.c === 'VOORUIT' || s.c === 'ACHTERUIT') {
+      const d = s.c === 'VOORUIT' ? n : -n, r = st.h * Math.PI / 180, x0 = st.x, y0 = st.y, x1 = x0 + d * Math.sin(r), y1 = y0 + d * Math.cos(r);
+      const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      l.setAttribute('x1', x0); l.setAttribute('y1', y0); l.setAttribute('stroke', st.pk); l.setAttribute('stroke-width', st.pd); l.setAttribute('stroke-linecap', 'round'); g.appendChild(l);
+      await anim(snel ? 450 : 900, u => { st.x = x0 + (x1 - x0) * u; st.y = y0 + (y1 - y0) * u; l.setAttribute('x2', st.x); l.setAttribute('y2', st.y); zet(); });
+      if (st.vorm) st.vorm.push([x1, y1]);
+    } else if (s.c === 'RECHTS' || s.c === 'LINKS') {
+      const h0 = st.h, h1 = h0 + (s.c === 'RECHTS' ? n : -n); await anim(snel ? 300 : 600, u => { st.h = h0 + (h1 - h0) * u; zet(); });
+    } else if (s.c === 'PENKLEUR') st.pk = LKLEUR[s.a] || st.pk;
+    else if (s.c === 'PENDIKTE') st.pd = n;
+    else if (s.c === 'VULKLEUR') st.vk = LKLEUR[s.a] || st.vk;
+    else if (s.c === 'ACHTERGROND') doekL.style.background = LKLEUR[s.a] || '#fff';
+    else if (s.c === 'BEGINVORM') st.vorm = [[st.x, st.y]];
+    else if (s.c === 'EINDVORM' && st.vorm) {
+      const pg = document.createElementNS('http://www.w3.org/2000/svg', 'polygon'); pg.setAttribute('points', st.vorm.map(q => q.join(',')).join(' ')); pg.setAttribute('fill', st.vk); pg.style.opacity = 0;
+      g.insertBefore(pg, g.firstChild); st.vorm = null; await anim(500, u => pg.style.opacity = u);
+    }
+    if (!snel) await wacht(['PENKLEUR', 'PENDIKTE', 'VULKLEUR', 'BEGINVORM', 'ACHTERGROND'].includes(s.c) ? 500 : 150);
+  }
+  el.addEventListener('click', async e => { const a = e.target.closest('[data-a]')?.dataset.a; e.stopPropagation(); if (!a) return;
+    if (a === 'reset') { reset(); return; }
+    if (bezig) return; bezig = true; stop = false;
+    if (a === 'stap') { if (k >= stappen.length) reset(), stop = false; await voer(stappen[k++], false); }
+    else { if (k >= stappen.length) { reset(); stop = false; } while (k < stappen.length && !stop) await voer(stappen[k++], true); }
+    if (k >= stappen.length && !stop) uit.innerHTML = '<span>Klaar! Druk op <b>Opnieuw</b> om het nog een keer te zien.</span>';
+    bezig = false; });
+  reset();
+}
+const CODE = {
+  a: 'VOORUIT 100\nRECHTS 90\nVOORUIT 50\nRECHTS 90\nVOORUIT 100\nRECHTS 90\nVOORUIT 50',
+  b: 'PENKLEUR DONKERROOD\nVOORUIT 100\nRECHTS 90\nVOORUIT 50\nRECHTS 90\nVOORUIT 100\nRECHTS 90\nVOORUIT 50',
+  c: 'PENKLEUR DONKERROOD\nPENDIKTE 6\nVOORUIT 100\nRECHTS 90\nVOORUIT 50\nRECHTS 90\nVOORUIT 100\nRECHTS 90\nVOORUIT 50',
+  d: 'PENKLEUR DONKERROOD\nPENDIKTE 6\nVULKLEUR GEEL\nBEGINVORM\n  VOORUIT 100\n  RECHTS 90\n  VOORUIT 50\n  RECHTS 90\n  VOORUIT 100\n  RECHTS 90\n  VOORUIT 50\nEINDVORM',
+  e: 'PENKLEUR DONKERGROEN\nVULKLEUR GROEN\nBEGINVORM\n  VOORUIT 100\n  RECHTS 120\n  VOORUIT 100\n  RECHTS 120\n  VOORUIT 100\nEINDVORM',
+  f: 'ACHTERGROND GRIJS\nPENKLEUR DONKERROOD\nPENDIKTE 6\nVULKLEUR GEEL\nBEGINVORM\n  VOORUIT 100\n  RECHTS 90\n  VOORUIT 50\n  RECHTS 90\n  VOORUIT 100\n  RECHTS 90\n  VOORUIT 50\nEINDVORM',
+};
+const logoDia = (chip, kop, code, nieuw, tip = '') => `<div class="chip in" style="margin-bottom:10px">${chip}</div><h2 class="in d1" style="font-size:54px;margin:0 0 20px">${kop}</h2>
+  <div style="position:absolute;left:110px;right:110px;top:205px;bottom:64px">${logoVak(code, nieuw, 'style="height:100%"')}</div>${tip}`;
+
 const LES = [
   () => `<div style="position:absolute;left:110px;top:200px;width:640px">
       <div class="chip in">Minor vwo-3</div>
@@ -1284,8 +1382,8 @@ const LES = [
         <div style="font-size:38px;${i === nu ? 'font-weight:800' : 'color:#6f675a'}">${t}</div>
         ${i === nu ? '<div style="font-size:22px;font-weight:800;background:#c97b4f;color:#fff;padding:6px 16px;border-radius:999px;letter-spacing:.08em">VANDAAG</div>' : ''}</div>`).join('')}</div>`; },
   () => titel('Voorbeeld eindopdracht', 'De driehoek van <span class="goud">Sierpi&#324;ski</span>') +
-      `<div class="glas in d2" style="padding:44px 40px"><svg viewBox="0 92 1560 228" style="width:100%;display:block">
-        <defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d99a6c"/><stop offset="1" stop-color="#7f8c6c"/></linearGradient></defs>
+      `<div class="in d2" style="padding:50px 40px 44px;border-radius:28px;background:radial-gradient(ellipse 80% 140% at 50% 110%,#5a6b3e,#26321f 60%,#1c2417);box-shadow:0 30px 70px #2e2a2366"><svg viewBox="0 92 1560 228" style="width:100%;display:block">
+        <defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dc9c"/><stop offset=".55" stop-color="#e7a77c"/><stop offset="1" stop-color="#c9774f"/></linearGradient></defs>
         ${[0, 1, 2, 3, 4, 5].map(n => `<g class="stap" fill="url(#sg)">${sierpinski(n, 10 + n * 258, 310, 240)}</g>`).join('')}</svg></div>
       <div class="in d3" style="font-size:30px;color:#6f675a;margin-top:34px">Elke stap: elke driehoek wordt drie kleinere driehoeken. Tik om de volgende stap te zien.</div>`,
   () => titel('Voorbeeld eindopdracht', '') .replace('<h2 class="in d1"></h2>', '') + filmVak('les/film7-poster.jpg', 'les/film7.mp4', 'Sierpi&#324;ski in LOGO'),
@@ -1294,12 +1392,40 @@ const LES = [
       <div class="glas in d3" style="padding:34px;width:300px"><div class="chip" style="font-size:18px;margin-bottom:12px">Naar</div>
         <div style="font-size:36px;font-weight:800;line-height:1.15">M.C. Escher</div><div style="font-size:30px" class="goud">&ldquo;Sterren&rdquo;</div>
         <div style="font-size:22px;color:#8a8275;margin-top:8px">houtgravure</div></div></div>`,
+  () => `<div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 140px">
+      <div class="chip in">Les 1</div>
+      <h2 class="in d1" style="font-size:100px;margin:0 0 30px">De <span class="goud">basisprincipes</span></h2>
+      <div class="in d2" style="font-size:44px;color:#6f675a;max-width:1100px;line-height:1.3">en de berekeningen van de programmeertaal LOGO</div>
+      <div class="in d3" style="position:absolute;right:120px;top:170px;font-size:420px;font-weight:800;line-height:1;color:#5f6f4a;opacity:.12">1</div></div>`,
+  () => { const q = qrcode(0, 'M'); q.addData('https://logo-programmeren.nl/'); q.make(); const n = q.getModuleCount(); let r = '';
+    for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) if (q.isDark(a, b)) r += `<rect x="${b}" y="${a}" width="1.05" height="1.05"/>`;
+    return titel('Aan de slag', 'Open de <span class="goud">programmeeromgeving</span>') + `<div style="display:flex;gap:80px;align-items:center;margin-top:30px">
+      <div class="glas in d2" style="padding:46px 56px;flex:1"><div style="font-size:30px;color:#6f675a;margin-bottom:12px">Ga op je tablet of laptop naar</div>
+        <div style="font-size:72px;font-weight:800;color:#2e2a23;letter-spacing:-.01em">logo-programmeren.nl</div>
+        <div style="font-size:28px;color:#6f675a;margin-top:28px">Of zoek op <b>&ldquo;programmeren in logo&rdquo;</b>.</div></div>
+      <div class="glas in d3" style="padding:30px;text-align:center"><svg viewBox="-2 -2 ${n + 4} ${n + 4}" width="300" height="300" style="display:block;background:#fff;border-radius:12px"><g fill="#2e2a23">${r}</g></svg>
+        <div style="font-size:22px;color:#6f675a;margin-top:12px;font-weight:700">Scan met je tablet</div></div></div>`; },
+  () => logoDia('Je eerste programma', 'Simon loopt en <span class="goud">draait</span>', CODE.a, []),
+  () => logoDia('Kleur', 'Een kleur voor de <span class="goud">pen</span>', CODE.b, [1]),
+  () => logoDia('Dikte', 'Een dikkere <span class="goud">lijn</span>', CODE.c, [2]),
+  () => logoDia('Vullen', 'Een vorm <span class="goud">vullen</span>', CODE.d, [3, 4, 12],
+      `<div class="memo in d4" style="right:130px;top:30px;width:300px;font-size:26px;padding:18px 26px">BEGINVORM<br><span style="opacity:.5">&hellip;&hellip;<br>&hellip;&hellip;</span><br>EINDVORM</div>`),
+  () => { const P = PATTERNS.find(q => q.id === 'o_driehoek');
+    return `<div style="position:absolute;left:110px;top:80px;width:760px">${titel('Opdracht', 'Een <span class="goud">gelijkzijdige</span> driehoek')}
+      <div class="in d2" style="font-size:36px;line-height:1.45;color:#2e2a23">Schrijf nu zelf een programma dat een gelijkzijdige driehoek tekent. Neem voor de drie zijden een lengte van <b>100</b>. Kies zelf een <b>penkleur</b> en een <b>vulkleur</b> voor de driehoek.</div>
+      <div class="memo in d3" style="position:relative;display:inline-block;margin-top:46px;transform:rotate(-3deg);font-size:28px">Gelijkzijdige driehoek<br><span style="font-weight:600">Alle hoeken zijn 60 graden.<br>Alle zijden zijn even lang.</span></div>
+      <div class="in d4" style="margin-top:40px"><button class="knopW" data-pdf="o_driehoek" style="font:800 26px Nunito,sans-serif;padding:16px 28px;border-radius:16px;border:0;background:#5f6f4a;color:#fff;cursor:pointer">Werkblad openen (PDF)</button></div></div>
+      <div class="in d2" style="position:absolute;right:110px;top:60px;width:560px;height:792px;background:#fff;border-radius:10px;box-shadow:0 30px 70px #5c544650;transform:rotate(1.5deg);overflow:hidden">${sheetSVG(P)}</div>`; },
+  () => logoDia('Uitwerking', 'De gelijkzijdige <span class="goud">driehoek</span>', CODE.e, [],
+      `<div class="memo in d4" style="right:130px;top:36px;width:400px;font-size:25px;padding:18px 26px;transform:rotate(3deg)">Waarom 120?<br><span style="font-weight:600">Simon draait de buitenhoek: 180&deg; &minus; 60&deg; = 120&deg;</span></div>`),
+  () => logoDia('Achtergrond', 'Een kleur voor de <span class="goud">achtergrond</span>', CODE.f, [1]),
 ];
 let lesI = 0;
 function lesSchaal() { const d = $('doek'), k = Math.min(innerWidth / 1600, innerHeight / 900); d.style.transform = `scale(${k}) translate(-50%,-50%)`; }
 function lesToon() {
   $('doek').innerHTML = `<div class="dia on">${LES[lesI]()}</div><div class="lesnr">${String(lesI + 1).padStart(2, '0')} / ${String(LES.length).padStart(2, '0')}</div><div class="voortgang" style="width:${(lesI + 1) / LES.length * 100}%"></div>`;
   $('lesTel').textContent = `${lesI + 1} / ${LES.length}`;
+  $('doek').querySelectorAll('.logo').forEach(logoMaak);
 }
 function lesVerder(r) {
   const open = [...$('doek').querySelectorAll('.stap:not(.zie)')];
@@ -1313,7 +1439,9 @@ $('lesDicht').addEventListener('click', lesSluit);
 $('lesVorige').addEventListener('click', () => lesVerder(-1));
 $('lesVolgende').addEventListener('click', () => lesVerder(1));
 $('lesScherm').addEventListener('click', () => document.fullscreenElement ? document.exitFullscreen() : $('les').requestFullscreen?.());
-$('doek').addEventListener('click', e => { if (e.target.closest('video')) return;
+$('doek').addEventListener('click', e => { if (e.target.closest('video') || e.target.closest('.logo')) return;
+  const pk = e.target.closest('[data-pdf]'); if (pk) { const P = PATTERNS.find(q => q.id === pk.dataset.pdf);
+    window.open(URL.createObjectURL(new Blob([makePDF(P, true)], { type: 'application/pdf' })), '_blank'); return; }
   const fv = e.target.closest('.film[data-src]'); if (fv && fv.dataset.src) {   // filmpje starten op het bord
     const b = fv.dataset.src.replace(/\.mp4$/, ''); fv.innerHTML = `<video autoplay controls playsinline><source src="${b}.mp4" type="video/mp4"><source src="${b}.webm" type="video/webm"></video>`; fv.removeAttribute('data-src'); return; } const r = $('doek').getBoundingClientRect(); lesVerder(e.clientX < r.left + r.width / 3 ? -1 : 1); });
 addEventListener('resize', lesSchaal);
