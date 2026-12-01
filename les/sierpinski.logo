@@ -1,0 +1,35 @@
+' Driehoek van Sierpinski met een kleurovergang
+' links terracotta, rechts mosgroen, naar boven oker
+
+LEER driehoek $x, $y, $z
+  ' de kleur hangt af van waar de driehoek staat
+  $u = ($x + 180) / 760
+  $v = ($y + 330) / 658
+  $r = int((204 - 108 * $u) * (1 - $v) + 230 * $v)
+  $g = int((108 + 20 * $u) * (1 - $v) + 182 * $v)
+  $b = int((66 + 16 * $u) * (1 - $v) + 98 * $v)
+  ZETTURTLE $x, $y, 30
+  PENNEER
+  BEGINVORM
+    VULKLEUR $r, $g, $b
+    HERHAAL 3
+      VOORUIT $z
+      RECHTS 120
+    DOE
+  EINDVORM
+  PENOP
+EIND
+
+LEER sierpinski $x, $y, $z, $diepte
+  ALS $diepte = 0
+    driehoek $x, $y, $z
+  ANDERS
+    sierpinski $x, $y, $z / 2, $diepte - 1
+    sierpinski $x + $z / 2, $y, $z / 2, $diepte - 1
+    sierpinski $x + $z / 4, $y + $z * 0.433, $z / 2, $diepte - 1
+  EINDALS
+EIND
+
+PEN 92, 84, 70, 1
+sierpinski -180, -330, 760, 5
+ZETTURTLE 200, 345, 0

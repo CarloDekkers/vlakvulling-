@@ -1238,8 +1238,7 @@ function sierpinski(n, x, y, z) {   // driehoek met punt boven, zijde z, linkson
   const h = z / 2; return sierpinski(n - 1, x, y, h) + sierpinski(n - 1, x + h, y, h) + sierpinski(n - 1, x + h / 2, y - h * 0.866, h);
 }
 const speelKnop = `<div class="speel"><svg width="60" height="60" viewBox="0 0 10 10"><path d="M3.2 2 L8.2 5 L3.2 8 Z" fill="#fff"/></svg></div>`;
-const filmVak = (poster, src, label) => `<div class="film in d2">${src ? `<video src="${src}" poster="${poster}" controls playsinline preload="metadata"></video>`
-  : `<img src="${poster}" alt="Programmeren in LOGO">${speelKnop}<span class="label">${label}</span>`}</div>`;
+const filmVak = (poster, src, label) => `<div class="film in d2" data-src="${src}"><img src="${poster}" alt="Programmeren in LOGO">${speelKnop}<span class="label">${label}</span></div>`;
 const titel = (chip, h) => `<div class="chip in">${chip}</div><h2 class="in d1">${h}</h2>`;
 const ICOON = {
   code: '<path d="M16 14 L6 24 L16 34 M32 14 L42 24 L32 34 M27 10 L21 38" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -1289,9 +1288,9 @@ const LES = [
         <defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d99a6c"/><stop offset="1" stop-color="#7f8c6c"/></linearGradient></defs>
         ${[0, 1, 2, 3, 4, 5].map(n => `<g class="stap" fill="url(#sg)">${sierpinski(n, 10 + n * 258, 310, 240)}</g>`).join('')}</svg></div>
       <div class="in d3" style="font-size:30px;color:#6f675a;margin-top:34px">Elke stap: elke driehoek wordt drie kleinere driehoeken. Tik om de volgende stap te zien.</div>`,
-  () => titel('Voorbeeld eindopdracht', '') .replace('<h2 class="in d1"></h2>', '') + filmVak('les/film7-poster.jpg', '', 'Sierpi&#324;ski in LOGO'),
+  () => titel('Voorbeeld eindopdracht', '') .replace('<h2 class="in d1"></h2>', '') + filmVak('les/film7-poster.jpg', 'les/film7.mp4', 'Sierpi&#324;ski in LOGO'),
   () => titel('Tweede voorbeeld eindopdracht', '').replace('<h2 class="in d1"></h2>', '') + `<div style="display:flex;gap:50px;align-items:center">
-      <div style="flex:none;width:1000px;transform:scale(.94);transform-origin:left center">${filmVak('les/film8-poster.jpg', '', 'Vlakvulling in LOGO')}</div>
+      <div style="flex:none;width:1000px;transform:scale(.94);transform-origin:left center">${filmVak('les/film8-poster.jpg', 'les/film8.mp4', 'Vlakvulling in LOGO')}</div>
       <div class="glas in d3" style="padding:34px;width:300px"><div class="chip" style="font-size:18px;margin-bottom:12px">Naar</div>
         <div style="font-size:36px;font-weight:800;line-height:1.15">M.C. Escher</div><div style="font-size:30px" class="goud">&ldquo;Sterren&rdquo;</div>
         <div style="font-size:22px;color:#8a8275;margin-top:8px">houtgravure</div></div></div>`,
@@ -1314,7 +1313,9 @@ $('lesDicht').addEventListener('click', lesSluit);
 $('lesVorige').addEventListener('click', () => lesVerder(-1));
 $('lesVolgende').addEventListener('click', () => lesVerder(1));
 $('lesScherm').addEventListener('click', () => document.fullscreenElement ? document.exitFullscreen() : $('les').requestFullscreen?.());
-$('doek').addEventListener('click', e => { if (e.target.closest('video')) return; const r = $('doek').getBoundingClientRect(); lesVerder(e.clientX < r.left + r.width / 3 ? -1 : 1); });
+$('doek').addEventListener('click', e => { if (e.target.closest('video')) return;
+  const fv = e.target.closest('.film[data-src]'); if (fv && fv.dataset.src) {   // filmpje starten op het bord
+    const b = fv.dataset.src.replace(/\.mp4$/, ''); fv.innerHTML = `<video autoplay controls playsinline><source src="${b}.mp4" type="video/mp4"><source src="${b}.webm" type="video/webm"></video>`; fv.removeAttribute('data-src'); return; } const r = $('doek').getBoundingClientRect(); lesVerder(e.clientX < r.left + r.width / 3 ? -1 : 1); });
 addEventListener('resize', lesSchaal);
 document.addEventListener('keydown', e => { if (!$('les').classList.contains('on')) return;
   if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); lesVerder(1); }
