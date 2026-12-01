@@ -188,7 +188,7 @@ const PATTERNS = [
       return { a: [3 * L1[0], 3 * L1[1]], b: add(L2, L1),
         faces: [...blok(O, 'Blok 1', ['#C99A87', '#E3C9B8', '#8A6E78']), ...blok(L1, 'Blok 2', ['#E6DCC3', '#F1EADB', '#B98E74']),
                 ...blok(add(L1, L1), 'Blok 3', ['#A0705A', '#C9AE8E', '#5E4E57'])] }; })() },
-  { id: 'ring', naam: 'Zeshoekige ringen', stap: 15, minHoek: 5, a: [0, -8.660254], b: [-7.5, -4.330127],
+  { id: 'ring', naam: 'Zeshoekige ringen', stap: 15, hoekSchaal: 0.72, a: [0, -8.660254], b: [-7.5, -4.330127],
     groups: [{ n: 'Gaatjes', c: '#F4EFE4' }, { n: 'Licht', c: '#C9BBA0' }, { n: 'Midden', c: '#8E9B7A' }, { n: 'Donker', c: '#56624A' }],
     faces: RING_FACES },
 ];
@@ -257,6 +257,7 @@ function arcPts(V, r, a0, ext, n = 24) { const o = [];
   for (let i = 0; i <= n; i++) { const t = (a0 + ext * i / n) * Math.PI / 180; o.push([V[0] + r * Math.cos(t), V[1] + r * Math.sin(t)]); }
   return o; }
 // Eén figuur groot met hoeken: geeft vlakken, bogen en labels in paginacoördinaten (y omlaag)
+const BOLDW = { '0': 556, '1': 556, '2': 556, '3': 556, '4': 556, '5': 556, '6': 556, '7': 556, '8': 556, '9': 556, '°': 400 };
 function figureLayout(P0, x, y, w, h) {
   const P = P0.figuur ? { faces: P0.figuur.map(i => P0.faces[i]) } : P0;
   const [bx0, by0, bx1, by1] = bbox(P), m = 26;
@@ -265,11 +266,26 @@ function figureLayout(P0, x, y, w, h) {
   const T = ([px, py]) => [cx + px * sc, cy - py * sc];
   const polys = P.faces.map(f => ({ pts: f.p.map(T), c: f.c }));
   const arcs = [], labels = [];
+  const k = P0.hoekSchaal || 1, fs = 10.5 * k;
   for (const f of P.faces) if (!f.geenHoek && area(f.p) >= (P0.minHoek || 0)) for (const a of angles(f.p)) {
-    const V = T(a.V), r = Math.max(9, Math.min(17, 0.32 * a.short * sc));
+    const V = T(a.V), r = Math.max(9 * k, Math.min(17 * k, 0.32 * a.short * sc));
     arcs.push(arcPts(V, r, -a.start, -a.ext));   // y omlaag: hoeken spiegelen
-    const mid = -(a.start + a.ext / 2) * Math.PI / 180, d = r + 5 + 700 / Math.min(a.deg, 180);
-    labels.push({ x: V[0] + d * Math.cos(mid), y: V[1] + d * Math.sin(mid), t: a.deg + '°', dark: lum(f.c) > 0.45 });
+    const mid = -(a.start + a.ext / 2) * Math.PI / 180, d = r + k * (5 + 700 / Math.min(a.deg, 180));
+    labels.push({ x: V[0] + d * Math.cos(mid), y: V[1] + d * Math.sin(mid), ux: Math.cos(mid), uy: Math.sin(mid), t: a.deg + '°', fs, dark: lum(f.c) > 0.45 });
+  }
+  // labels die over elkaar vallen een stukje uit elkaar schuiven
+  const wOf = l => [...l.t].reduce((s, ch) => s + (BOLDW[ch] || 556), 0) / 1000 * l.fs;
+  for (let it = 0; it < 80; it++) {
+    let moved = false;
+    for (let i = 0; i < labels.length; i++) for (let j = i + 1; j < labels.length; j++) {
+      const A = labels[i], B = labels[j], ox = (wOf(A) + wOf(B)) / 2 + 1.5 - Math.abs(A.x - B.x), oy = (A.fs + B.fs) / 2 + 1 - Math.abs(A.y - B.y);
+      if (ox > 0 && oy > 0) {
+        let dx = B.x - A.x, dy = B.y - A.y; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+        const st = Math.min(ox, oy, 3) / 2 + 0.3;
+        A.x -= dx * st; A.y -= dy * st; B.x += dx * st; B.y += dy * st; moved = true;
+      }
+    }
+    if (!moved) break;
   }
   return { polys, arcs, labels };
 }
@@ -283,7 +299,7 @@ function sheetSVG(P) {
   const L = figureLayout(P, 40, 420, 515, 380);
   for (const q of L.polys) s += `<polygon points="${q.pts.map(p => p.map(f2).join(',')).join(' ')}" fill="${q.c}" stroke="${LINE}" stroke-width="1" stroke-linejoin="round"/>`;
   for (const a of L.arcs) s += `<polyline points="${a.map(p => p.map(f2).join(',')).join(' ')}" fill="none" stroke="#2E2A23" stroke-width="1.1"/>`;
-  for (const l of L.labels) s += `<text x="${f2(l.x)}" y="${f2(l.y + 3.8)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${l.dark ? '#2E2A23' : '#FFFFFF'}">${l.t}</text>`;
+  for (const l of L.labels) s += `<text x="${f2(l.x)}" y="${f2(l.y + l.fs * 0.36)}" text-anchor="middle" font-size="${l.fs}" font-weight="800" fill="${l.dark ? '#2E2A23' : '#FFFFFF'}">${l.t}</text>`;
   return `<svg viewBox="0 0 ${W} ${Hh}" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif">${s}</svg>`;
 }
 
@@ -296,7 +312,6 @@ function pdfString(t) {
   return '(' + o + ')';
 }
 const rgb = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255].map(v => v.toFixed(3)).join(' '); };
-const BOLDW = { '0': 556, '1': 556, '2': 556, '3': 556, '4': 556, '5': 556, '6': 556, '7': 556, '8': 556, '9': 556, '°': 400 };
 function makePDF(P) {
   const W = 595, Hh = 842, Y = y => (Hh - y).toFixed(2), X = x => x.toFixed(2);
   let c = '1 j 1 J\n';
@@ -319,7 +334,7 @@ function makePDF(P) {
   for (const q of L.polys) poly(q.pts, q.c, 1);
   c += `${rgb('#2E2A23')} RG 1.1 w\n`;
   for (const a of L.arcs) c += a.map((p, i) => `${X(p[0])} ${Y(p[1])} ${i ? 'l' : 'm'}`).join(' ') + ' S\n';
-  for (const l of L.labels) text(l.x, l.y + 3.8, 10.5, true, l.t, l.dark ? '#2E2A23' : '#FFFFFF', true);
+  for (const l of L.labels) text(l.x, l.y + l.fs * 0.36, l.fs, true, l.t, l.dark ? '#2E2A23' : '#FFFFFF', true);
   text(40, 826, 7, false, 'Gemaakt voor Programmeren in LOGO - logo-programmeren.nl', '#8A8275');
 
   const objs = [
