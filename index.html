@@ -566,6 +566,17 @@ const OPDRACHTEN = [
     weetje: ['Plusteken', 'Twaalf zijden, allemaal even lang.', 'Tip: LEER plusteken $zijde ... EIND'],
     vorm: [[1, 0], [1, 1], [0, 1], [0, 2], [1, 2], [1, 3], [2, 3], [2, 2], [3, 2], [3, 1], [2, 1], [2, 0]],
     faces: [{ n: 'Plusteken', c: '#8A6E78', p: [[1, 0], [2, 0], [2, 1], [3, 1], [3, 2], [2, 2], [2, 3], [1, 3], [1, 2], [0, 2], [0, 1], [1, 1]] }] },
+  { id: 'o_zelf', naam: 'Zelfgelijkvormige driehoeken', titel: 'Van code tot kunst: zelfgelijkvormige driehoeken', opdracht: 'zelfgelijk', niveau: 3,
+    tekst: ['Maak een zelfgelijkvormig figuur met gelijkzijdige driehoeken.', 'Links zie je het eindresultaat, rechts hoe Simon begint.', 'Gebruik LEER met een variabele lengte en kies zelf de kleuren.'],
+    weetje: ['Zelfgelijkvormig', 'Elke middelste driehoek is een', 'kleinere kopie van de grotere.'],
+    vorm: [[0, 0], [0.5, Math.sqrt(3) / 2], [1, 0]],
+    groups: [{ n: 'Laag 1', c: '#C9AE8E' }, { n: 'Laag 2', c: '#C99A87' }, { n: 'Laag 3', c: '#B7C0A2' }, { n: 'Laag 4', c: '#8E9B7A' }, { n: 'Laag 5', c: '#6E8584' }, { n: 'Laag 6', c: '#5E4E57' }],
+    faces: (() => { const out = [], mid = (P, Q) => [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2];
+      const stap = (A, B, C, n) => { if (n === 5) { out.push({ g: n, p: [A, C, B] }); return; }
+        const AB = mid(A, B), BC = mid(B, C), CA = mid(C, A);
+        for (const [P, Q, R] of [[A, AB, CA], [AB, B, BC], [CA, BC, C]]) out.push({ g: n, p: [P, R, Q] });
+        stap(AB, BC, CA, n + 1); };
+      stap([0, 0], [0.5, Math.sqrt(3) / 2], [1, 0], 0); return out; })() },
 ];
 const NIVEAU_PER = {
   1: 'v_molen4 v_kast pyr trap doos blok pijl vogel cairo twaalf snub b_treden n_balken',
@@ -714,15 +725,21 @@ function sheetSVG(P, toon = true) {
 
 /* ---------- opdrachten: tekening ---------- */
 const GROEN = '#5F6F4A';
-function opdrFig(P, x, y, w, h, groot) {
-  const ops = [], f = P.faces[0], V = P.vorm;
+function opdrFig(P, x, y, w, h, groot, lijn) {
+  if (P.opdracht === 'zelfgelijk' && !lijn) {
+    const s = Math.min(w * 0.74, h * 0.66 / (Math.sqrt(3) / 2)), th = s * Math.sqrt(3) / 2, x0 = x + w / 2 - s / 2, y0 = y + h / 2 + th / 2;
+    return P.faces.map((f, k) => ({ t: 'poly', pts: f.p.map(([a, b]) => [x0 + a * s, y0 - b * s]), fill: f.c, lw: groot ? 0.7 : Math.max(0.4, s / 400), k }));
+  }
+  const ops = [], f = lijn ? { c: '#FFFFFF', p: P.vorm } : P.faces[0], V = P.vorm;
   const xs = V.map(v => v[0]), ys = V.map(v => v[1]), bw = Math.max(...xs) - Math.min(...xs), bh = Math.max(...ys) - Math.min(...ys);
   const zijde = Math.min(...V.map((v, i) => Math.hypot(V[(i + 1) % V.length][0] - v[0], V[(i + 1) % V.length][1] - v[1])));
-  const sc = Math.min(w * 0.6 / bw, h * 0.66 / bh), ext = zijde * sc * (V.length > 3 ? 0.4 : 0.27);
+  const sc = Math.min(w * (P.opdracht === 'zelfgelijk' ? 0.74 : 0.6) / bw, h * 0.66 / bh), ext = zijde * sc * (V.length > 3 ? 0.4 : 0.27);
   const cx = x + w / 2 - sc * (Math.min(...xs) + Math.max(...xs)) / 2, cy = y + h / 2 + sc * (Math.min(...ys) + Math.max(...ys)) / 2 + (groot ? 0 : h * 0.02);
   const T = ([a, b]) => [cx + a * sc, cy - b * sc], Q = V.map(T);
   const lw = groot ? 1.6 : Math.max(0.8, sc * zijde / 120);
-  ops.push({ t: 'poly', pts: f.p.map(T), fill: f.c, lw, k: 0 });
+  ops.push({ t: 'poly', pts: f.p.map(T), fill: f.c, lw, k: lijn ? null : 0 });
+  if (lijn && P.opdracht === 'zelfgelijk') { const m = (i, j) => T([(V[i][0] + V[j][0]) / 2, (V[i][1] + V[j][1]) / 2]);
+    ops.push({ t: 'poly', pts: [m(0, 1), m(1, 2), m(2, 0)], fill: '#FFFFFF', lw }); }
   Q.forEach((B, i) => { const A = Q[(i + Q.length - 1) % Q.length], dx = B[0] - A[0], dy = B[1] - A[1], n = Math.hypot(dx, dy);
     ops.push({ t: 'line', a: B, b: [B[0] + dx / n * ext, B[1] + dy / n * ext], dash: true, lw: groot ? 1.2 : Math.max(0.7, sc * zijde / 160) }); });
   const S = Q[0], u = groot ? 1 : Math.max(0.35, sc * zijde / 300);
@@ -744,9 +761,13 @@ function opdrSheetOps(P) {
   ops.push({ t: 'text', x: 50, y: 80, size: 10, str: 'Naam: ______________________________      Klas: ________' });
   ops.push({ t: 'text', x: 50, y: 122, size: 13, bold: true, str: 'Opdracht' });
   P.tekst.forEach((r, i) => ops.push({ t: 'text', x: 50, y: 142 + i * 17, size: 11.5, str: r }));
-  ops.push({ t: 'box', x: 360, y: 180, w: 185, h: 70 });
-  P.weetje.forEach((r, i) => ops.push({ t: 'text', x: 370, y: 198 + i * 15 + (i ? 2 : 0), size: i ? 10 : 10.5, bold: !i, str: r }));
-  ops.push(...opdrFig(P, 50, 290, W - 100, 420, true));
+  const by = P.opdracht === 'zelfgelijk' ? 200 : 180;
+  ops.push({ t: 'box', x: 360, y: by, w: 185, h: 70 });
+  P.weetje.forEach((r, i) => ops.push({ t: 'text', x: 370, y: by + 18 + i * 15 + (i ? 2 : 0), size: i ? 10 : 10.5, bold: !i, str: r }));
+  if (P.opdracht === 'zelfgelijk') {
+    ops.push(...opdrFig(P, 30, 250, 270, 400, true));
+    ops.push(...opdrFig(P, 295, 250, 270, 400, true, true));
+  } else ops.push(...opdrFig(P, 50, 290, W - 100, 420, true));
   ops.push({ t: 'text', x: 50, y: 820, size: 7, str: 'Gemaakt voor Programmeren in LOGO - logo-programmeren.nl', col: '#8A8275' });
   return ops;
 }
@@ -827,6 +848,10 @@ function logoCode(P) {
     const n = parseInt(P.faces[0].c.slice(1), 16);
     return `' ${P.titel}\nWISTEKENING\nPEN 0, 0, 0, 2\nVULKLEUR ${n >> 16}, ${n >> 8 & 255}, ${n & 255}\n' Simon kijkt omhoog: eerst 30 graden draaien\nRECHTS 30\nBEGINVORM\n\tHERHAAL 3\n\t\tVOORUIT 100\n\t\tRECHTS 120\n\tDOE\nEINDVORM\n`;
   }
+  if (P.opdracht === 'zelfgelijk') {
+    const kl = P.groups.map((g, i) => P.faces.find(f => f.g === i).c).map(h => { const n = parseInt(h.slice(1), 16); return `${n >> 16}, ${n >> 8 & 255}, ${n & 255}`; });
+    return `' ${P.titel}\nWISTEKENING\n\nLEER laag $lengte, $r, $g, $b\n\tVULKLEUR $r, $g, $b\n\tBEGINVORM\n\t\tHERHAAL 3\n\t\t\tVOORUIT $lengte\n\t\t\tRECHTS 120\n\t\tDOE\n\tEINDVORM\n\t' naar het midden van de eerste zijde, klaar voor de volgende driehoek\n\tVOORUIT $lengte / 2\n\tRECHTS 60\nEIND\n\nPEN 0, 0, 0, 1\nRECHTS 30\n` + kl.map((c, i) => `laag ${320 / 2 ** i}, ${c}\n`).join('');
+  }
   if (P.opdracht === 'plus') {
     const n = parseInt(P.faces[0].c.slice(1), 16);
     return `' ${P.titel}\nWISTEKENING\n\nLEER plusteken $zijde\n\tPEN 0, 0, 0, 2\n\tVULKLEUR ${n >> 16}, ${n >> 8 & 255}, ${n & 255}\n\tBEGINVORM\n\t\tHERHAAL 4\n\t\t\tVOORUIT $zijde\n\t\t\tLINKS 90\n\t\t\tVOORUIT $zijde\n\t\t\tRECHTS 90\n\t\t\tVOORUIT $zijde\n\t\t\tRECHTS 90\n\t\tDOE\n\tEINDVORM\nEIND\n\nplusteken 60\n`;
@@ -871,7 +896,7 @@ function renderStage() {
   const st = $('stage'), W = st.clientWidth || 600, Hh = st.clientHeight || 450;
   st.innerHTML = cur.opdracht ? `<svg viewBox="0 0 ${W} ${Hh}" xmlns="http://www.w3.org/2000/svg">${opsSVG(opdrFig(cur, 0, 0, W, Hh, false))}</svg>`
     : tilingSVG(cur, W, Hh, fit(cur, W, Hh, 9), { sel: flash ? sel : null, lw: 0.7 }); flash = false;
-  $('hint').textContent = cur.opdracht ? `Tik op ${cur.opdracht === 'plus' ? 'het plusteken' : 'de driehoek'} en kies een kleur. Het pijltje laat zien hoe Simon start.` : 'Tik op een vlakje in het patroon. Alle vlakjes van dezelfde soort krijgen de kleur die je kiest.';
+  $('hint').textContent = cur.opdracht ? cur.opdracht === 'zelfgelijk' ? 'Tik op een laag en kies een kleur. Op het werkblad staat rechts hoe Simon begint.' : `Tik op ${cur.opdracht === 'plus' ? 'het plusteken' : 'de driehoek'} en kies een kleur. Het pijltje laat zien hoe Simon start.` : 'Tik op een vlakje in het patroon. Alle vlakjes van dezelfde soort krijgen de kleur die je kiest.';
 }
 function renderFaces() {
   $('patName').textContent = cur.naam; $('niveau').innerHTML = niveauHTML(cur.niveau);
