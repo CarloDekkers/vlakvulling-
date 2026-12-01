@@ -188,7 +188,7 @@ const PATTERNS = [
       return { a: [3 * L1[0], 3 * L1[1]], b: add(L2, L1),
         faces: [...blok(O, 'Blok 1', ['#C99A87', '#E3C9B8', '#8A6E78']), ...blok(L1, 'Blok 2', ['#E6DCC3', '#F1EADB', '#B98E74']),
                 ...blok(add(L1, L1), 'Blok 3', ['#A0705A', '#C9AE8E', '#5E4E57'])] }; })() },
-  { id: 'ring', naam: 'Zeshoekige ringen', stap: 15, hoekSchaal: 0.72, a: [0, -8.660254], b: [-7.5, -4.330127],
+  { id: 'ring', naam: 'Zeshoekige ringen', stap: 15, compact: { fs: 7.5, r: 6 }, a: [0, -8.660254], b: [-7.5, -4.330127],
     groups: [{ n: 'Gaatjes', c: '#F4EFE4' }, { n: 'Licht', c: '#C9BBA0' }, { n: 'Midden', c: '#8E9B7A' }, { n: 'Donker', c: '#56624A' }],
     faces: RING_FACES },
 ];
@@ -260,17 +260,18 @@ function arcPts(V, r, a0, ext, n = 24) { const o = [];
 const BOLDW = { '0': 556, '1': 556, '2': 556, '3': 556, '4': 556, '5': 556, '6': 556, '7': 556, '8': 556, '9': 556, '°': 400 };
 function figureLayout(P0, x, y, w, h) {
   const P = P0.figuur ? { faces: P0.figuur.map(i => P0.faces[i]) } : P0;
-  const [bx0, by0, bx1, by1] = bbox(P), m = 26;
+  const [bx0, by0, bx1, by1] = bbox(P), m = P0.compact ? 12 : 26;
   const sc = Math.min((w - 2 * m) / (bx1 - bx0), (h - 2 * m) / (by1 - by0));
   const cx = x + w / 2 - sc * (bx0 + bx1) / 2, cy = y + h / 2 + sc * (by0 + by1) / 2;
   const T = ([px, py]) => [cx + px * sc, cy - py * sc];
   const polys = P.faces.map(f => ({ pts: f.p.map(T), c: f.c }));
   const arcs = [], labels = [];
-  const k = P0.hoekSchaal || 1, fs = 10.5 * k;
+  const k = P0.hoekSchaal || 1, fs = P0.compact ? P0.compact.fs : 10.5 * k;
   for (const f of P.faces) if (!f.geenHoek && area(f.p) >= (P0.minHoek || 0)) for (const a of angles(f.p)) {
-    const V = T(a.V), r = Math.max(9 * k, Math.min(17 * k, 0.32 * a.short * sc));
-    arcs.push(arcPts(V, r, -a.start, -a.ext));   // y omlaag: hoeken spiegelen
-    const mid = -(a.start + a.ext / 2) * Math.PI / 180, d = r + k * (5 + 700 / Math.min(a.deg, 180));
+    const V = T(a.V), r = P0.compact ? Math.min(P0.compact.r, 0.3 * a.short * sc) : Math.max(9 * k, Math.min(17 * k, 0.32 * a.short * sc));
+    const ap = arcPts(V, r, -a.start, -a.ext); ap.dark = lum(f.c) > 0.45; arcs.push(ap);   // y omlaag: hoeken spiegelen
+    const mid = -(a.start + a.ext / 2) * Math.PI / 180, lw = ([...(a.deg + '°')].reduce((s, ch) => s + (BOLDW[ch] || 556), 0) / 1000 * fs);
+    const d = P0.compact ? Math.max(r + 2.5, (lw / 2 + 1.2) / Math.sin(Math.min(a.ext, 180) * Math.PI / 360) + fs * 0.25) : r + k * (5 + 700 / Math.min(a.deg, 180));
     labels.push({ x: V[0] + d * Math.cos(mid), y: V[1] + d * Math.sin(mid), ux: Math.cos(mid), uy: Math.sin(mid), t: a.deg + '°', fs, dark: lum(f.c) > 0.45 });
   }
   // labels die over elkaar vallen een stukje uit elkaar schuiven
@@ -298,7 +299,7 @@ function sheetSVG(P) {
   s += `<rect x="40" y="80" width="515" height="322" fill="none" stroke="${LINE}"/>`;
   const L = figureLayout(P, 40, 420, 515, 380);
   for (const q of L.polys) s += `<polygon points="${q.pts.map(p => p.map(f2).join(',')).join(' ')}" fill="${q.c}" stroke="${LINE}" stroke-width="1" stroke-linejoin="round"/>`;
-  for (const a of L.arcs) s += `<polyline points="${a.map(p => p.map(f2).join(',')).join(' ')}" fill="none" stroke="#2E2A23" stroke-width="1.1"/>`;
+  for (const a of L.arcs) s += `<polyline points="${a.map(p => p.map(f2).join(',')).join(' ')}" fill="none" stroke="${a.dark ? '#2E2A23' : '#FFFFFF'}" stroke-width="1.1"/>`;
   for (const l of L.labels) s += `<text x="${f2(l.x)}" y="${f2(l.y + l.fs * 0.36)}" text-anchor="middle" font-size="${l.fs}" font-weight="800" fill="${l.dark ? '#2E2A23' : '#FFFFFF'}">${l.t}</text>`;
   return `<svg viewBox="0 0 ${W} ${Hh}" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif">${s}</svg>`;
 }
@@ -333,7 +334,7 @@ function makePDF(P) {
   const L = figureLayout(P, 40, 420, 515, 380);
   for (const q of L.polys) poly(q.pts, q.c, 1);
   c += `${rgb('#2E2A23')} RG 1.1 w\n`;
-  for (const a of L.arcs) c += a.map((p, i) => `${X(p[0])} ${Y(p[1])} ${i ? 'l' : 'm'}`).join(' ') + ' S\n';
+  for (const a of L.arcs) c += `${rgb(a.dark ? '#2E2A23' : '#FFFFFF')} RG ` + a.map((p, i) => `${X(p[0])} ${Y(p[1])} ${i ? 'l' : 'm'}`).join(' ') + ' S\n';
   for (const l of L.labels) text(l.x, l.y + l.fs * 0.36, l.fs, true, l.t, l.dark ? '#2E2A23' : '#FFFFFF', true);
   text(40, 826, 7, false, 'Gemaakt voor Programmeren in LOGO - logo-programmeren.nl', '#8A8275');
 
