@@ -137,6 +137,7 @@ function notchCube(a) {
 }
 const D1 = [-C30, .5], D2 = [C30, .5], D3 = [0, -1];
 const H = S3 / 2;
+const RING_FACES = [{g:3,p:[[0.0,0.0],[-2.5,4.3301],[2.5,4.3301],[5.0,0.0]]},{g:1,p:[[2.5,-4.3301],[-2.5,-4.3301],[0.0,0.0],[5.0,0.0]]},{g:2,p:[[-2.5,-4.3301],[-5.0,0.0],[-2.5,4.3301],[0.0,0.0]]},{g:3,p:[[0.5,-2.5981],[1.0,-1.7321],[2.0,-3.4641],[1.0,-3.4641]]},{g:0,p:[[0.0,-3.4641],[1.0,-3.4641],[0.5,-2.5981]]},{g:2,p:[[2.0,-3.4641],[1.5,-2.5981],[1.0,-1.7321],[2.0,-1.7321],[2.5,-2.5981]]},{g:0,p:[[2.5,-2.5981],[3.0,-1.7321],[2.0,-1.7321]]},{g:3,p:[[-1.0,0.0],[-2.0,0.0],[-2.5,0.866],[-3.0,1.7321],[-2.5,2.5981]]},{g:3,p:[[0.5,-0.866],[2.5,-0.866],[3.5,-0.866],[3.0,-1.7321],[1.0,-1.7321]]},{g:2,p:[[-1.0,-3.4641],[0.0,-1.7321],[0.5,-0.866],[1.0,-1.7321],[0.0,-3.4641]]},{g:2,p:[[0.5,0.866],[0.0,1.7321],[-1.0,3.4641],[0.0,3.4641],[1.0,1.7321]]},{g:1,p:[[1.0,1.7321],[3.0,1.7321],[3.5,0.866],[0.5,0.866]]},{g:1,p:[[1.0,1.7321],[0.5,2.5981],[1.0,3.4641],[2.0,3.4641]]},{g:2,p:[[1.0,1.7321],[1.5,2.5981],[2.0,3.4641],[2.5,2.5981],[2.0,1.7321]]},{g:0,p:[[2.0,1.7321],[3.0,1.7321],[2.5,2.5981]]},{g:1,p:[[-3.0,-1.7321],[-2.0,0.0],[-1.0,0.0],[-2.5,-2.5981]]},{g:0,p:[[-3.0,-1.7321],[-2.5,-0.866],[-3.5,-0.866]]},{g:3,p:[[-4.0,0.0],[-3.0,0.0],[-2.0,0.0],[-2.5,-0.866],[-3.5,-0.866]]},{g:1,p:[[-4.0,0.0],[-3.5,0.866],[-2.5,0.866],[-2.0,0.0]]},{g:0,p:[[-3.5,0.866],[-2.5,0.866],[-3.0,1.7321]]},{g:0,p:[[0.5,2.5981],[1.0,3.4641],[0.0,3.4641]]}];
 const PATTERNS = [
   { id: 'y', naam: 'Y-blokken', stap: 20, figuur: [0, 1, 2], a: [0, 3.5], b: [3.5 * C30, 1.75],
     faces: [
@@ -168,10 +169,36 @@ const PATTERNS = [
       return [
       { n: 'Rij 1: boven', p: a1, c: '#F1EADB' }, { n: 'Rij 1: links', p: a2, c: '#7E5A45' }, { n: 'Rij 1: rechts', p: a3, c: '#A39383' },
       { n: 'Rij 2: boven', p: b1, c: '#C9AE8E' }, { n: 'Rij 2: links', p: b2, c: '#5C4636' }, { n: 'Rij 2: rechts', p: b3, c: '#9AA7A6' } ]; })() },
+  { id: 'doos', naam: 'Doosjes met een gat', stap: 60, a: [S3, 0], b: [C30, -(0.5 + 1 / 3)],
+    faces: (() => { const h = 1 / 3, c = C30, L = [-c, 0], T = [0, .5], R = [c, 0], B = [0, -.5], dn = p => [p[0], p[1] - h];
+      const hL = [-c / 2, 0], hT = [0, .25], hR = [c / 2, 0], hB = [0, -.25];
+      return [
+      { n: 'Bovenkant', p: [L, B, R, T], c: '#F1EADB' },
+      { n: 'Zijkant links', p: [L, dn(L), dn(B), B], c: '#56624A' },
+      { n: 'Zijkant rechts', p: [B, dn(B), dn(R), R], c: '#B7C0A2' },
+      { n: 'Gat links', p: [hL, hB, hT], c: '#B7C0A2' },
+      { n: 'Gat rechts', p: [hT, hB, hR], c: '#56624A' } ]; })() },
+  { id: 'blok', naam: 'Gekantelde blokjes', stap: 30, figuur: [0, 1, 2],
+    ...(() => { const a = [1, 0], b = [-1, S3], c = [-1, -S3], add = (...v) => v.reduce((s, q) => [s[0] + q[0], s[1] + q[1]], [0, 0]);
+      const L1 = add(a, [-b[0], -b[1]]), L2 = add(b, [-c[0], -c[1]]), O = [0, 0];
+      const blok = (o, n, cs) => [
+        { n: `${n}: ruit`, p: [o, add(o, b), add(o, b, c), add(o, c)], c: cs[0] },
+        { n: `${n}: boven`, p: [o, add(o, a), add(o, a, b), add(o, b)], c: cs[1] },
+        { n: `${n}: onder`, p: [o, add(o, c), add(o, c, a), add(o, a)], c: cs[2] } ];
+      return { a: [3 * L1[0], 3 * L1[1]], b: add(L2, L1),
+        faces: [...blok(O, 'Blok 1', ['#C99A87', '#E3C9B8', '#8A6E78']), ...blok(L1, 'Blok 2', ['#E6DCC3', '#F1EADB', '#B98E74']),
+                ...blok(add(L1, L1), 'Blok 3', ['#A0705A', '#C9AE8E', '#5E4E57'])] }; })() },
+  { id: 'ring', naam: 'Zeshoekige ringen', stap: 15, minHoek: 5, a: [0, -8.660254], b: [-7.5, -4.330127],
+    groups: [{ n: 'Gaatjes', c: '#F4EFE4' }, { n: 'Licht', c: '#C9BBA0' }, { n: 'Midden', c: '#8E9B7A' }, { n: 'Donker', c: '#56624A' }],
+    faces: RING_FACES },
 ];
 // alle vlakken tegen de klok in, zodat binnenhoeken eenduidig zijn
 const area = p => p.reduce((s, q, i) => { const r = p[(i + 1) % p.length]; return s + q[0] * r[1] - r[0] * q[1]; }, 0) / 2;
-for (const P of PATTERNS) for (const f of P.faces) { if (area(f.p) < 0) f.p = f.p.slice().reverse(); f.def = f.c; }
+for (const P of PATTERNS) for (const f of P.faces) { if (P.groups) f.c = P.groups[f.g].c; if (area(f.p) < 0) f.p = f.p.slice().reverse(); f.def = f.c; }
+// 'items' zijn wat je in de app kiest: een vlak, of bij groepen een groep vlakken met dezelfde kleur
+const items = P => P.groups ? P.groups.map((g, i) => ({ n: g.n, k: P.faces.map((f, j) => f.g === i ? j : -1).filter(j => j >= 0) }))
+                            : P.faces.map((f, j) => ({ n: f.n, k: [j] }));
+const itemOf = (P, k) => P.groups ? P.faces[k].g : k;
 
 /* ---------- opslag van kleuren ---------- */
 let store = {};
@@ -221,7 +248,7 @@ function tilingSVG(P, W, Hh, scale, opts = {}) {
   let s = '';
   for (const [ox, oy] of tiles(P, ...vb)) P.faces.forEach((f, k) => {
     const pts = f.p.map(([x, y]) => f2(W / 2 + (x + ox) * scale) + ',' + f2(Hh / 2 - (y + oy) * scale)).join(' ');
-    s += `<polygon points="${pts}" fill="${f.c}" data-k="${k}"${opts.sel === k ? ' class="sel"' : ''}/>`;
+    s += `<polygon points="${pts}" fill="${f.c}" data-k="${k}"${opts.sel != null && itemOf(P, k) === opts.sel ? ' class="sel"' : ''}/>`;
   });
   const hl = opts.sel != null ? `<style>.sel{stroke:#fff;stroke-width:3;paint-order:stroke}</style>` : '';
   return `<svg viewBox="0 0 ${W} ${Hh}" xmlns="http://www.w3.org/2000/svg">${hl}<g stroke="${LINE}" stroke-width="${opts.lw ?? 0.8}" stroke-linejoin="round">${s}</g></svg>`;
@@ -238,7 +265,7 @@ function figureLayout(P0, x, y, w, h) {
   const T = ([px, py]) => [cx + px * sc, cy - py * sc];
   const polys = P.faces.map(f => ({ pts: f.p.map(T), c: f.c }));
   const arcs = [], labels = [];
-  for (const f of P.faces) if (!f.geenHoek) for (const a of angles(f.p)) {
+  for (const f of P.faces) if (!f.geenHoek && area(f.p) >= (P0.minHoek || 0)) for (const a of angles(f.p)) {
     const V = T(a.V), r = Math.max(9, Math.min(17, 0.32 * a.short * sc));
     arcs.push(arcPts(V, r, -a.start, -a.ext));   // y omlaag: hoeken spiegelen
     const mid = -(a.start + a.ext / 2) * Math.PI / 180, d = r + 5 + 700 / Math.min(a.deg, 180);
@@ -351,13 +378,13 @@ function renderStage() {
 }
 function renderFaces() {
   $('patName').textContent = cur.naam;
-  $('faces').innerHTML = cur.faces.map((f, k) =>
-    `<button class="face" data-k="${k}" aria-pressed="${k === sel}"><i style="background:${f.c}"></i>${f.n}</button>`).join('');
-  $('custom').value = cur.faces[sel].c.toLowerCase();
+  $('faces').innerHTML = items(cur).map((f, k) =>
+    `<button class="face" data-k="${k}" aria-pressed="${k === sel}"><i style="background:${cur.faces[f.k[0]].c}"></i>${f.n}</button>`).join('');
+  $('custom').value = cur.faces[items(cur)[sel].k[0]].c.toLowerCase();
 }
 function renderThumb() { $('menuThumb').innerHTML = tilingSVG(cur, 60, 40, fit(cur, 60, 40, 3), { lw: 0.3 }); }
 function renderAll() { renderThumb(); renderStage(); renderFaces(); }
-function setColor(c) { cur.faces[sel].c = c.toUpperCase(); save(); renderStage(); renderFaces(); renderThumb(); }
+function setColor(c) { for (const k of items(cur)[sel].k) cur.faces[k].c = c.toUpperCase(); save(); renderStage(); renderFaces(); renderThumb(); }
 function openOv(id) { $(id).classList.add('on'); document.body.style.overflow = 'hidden'; $(id).querySelector('[data-close]').focus(); }
 function closeOv() { for (const o of document.querySelectorAll('.ov.on')) o.classList.remove('on'); document.body.style.overflow = ''; }
 for (const o of document.querySelectorAll('.ov')) o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-close]')) closeOv(); });
@@ -369,7 +396,7 @@ $('swatches').innerHTML = NATUUR.map(c => `<button style="background:${c}" data-
 $('swatches').addEventListener('click', e => { const c = e.target.closest('button')?.dataset.c; if (c) setColor(c); });
 $('custom').addEventListener('input', e => setColor(e.target.value));
 $('faces').addEventListener('click', e => { const b = e.target.closest('.face'); if (!b) return; sel = +b.dataset.k; renderStage(); renderFaces(); });
-$('stage').addEventListener('click', e => { const k = e.target.dataset?.k; if (k == null) return; sel = +k; renderStage(); renderFaces(); });
+$('stage').addEventListener('click', e => { const k = e.target.dataset?.k; if (k == null) return; sel = itemOf(cur, +k); renderStage(); renderFaces(); });
 $('picker').addEventListener('click', e => { const b = e.target.closest('.pat'); if (!b) return;
   cur = PATTERNS.find(p => p.id === b.dataset.id); sel = 0; try { localStorage.setItem('vlakvulling-patroon', cur.id); } catch (er) {} closeOv(); renderAll(); });
 $('reset').addEventListener('click', () => { for (const f of cur.faces) f.c = f.def; save(); renderAll(); });
