@@ -572,11 +572,29 @@ const OPDRACHTEN = [
     vorm: [[0, 0], [0.5, Math.sqrt(3) / 2], [1, 0]],
     groups: [{ n: 'Laag 1', c: '#C9AE8E' }, { n: 'Laag 2', c: '#C99A87' }, { n: 'Laag 3', c: '#B7C0A2' }, { n: 'Laag 4', c: '#8E9B7A' }, { n: 'Laag 5', c: '#6E8584' }, { n: 'Laag 6', c: '#5E4E57' }],
     faces: (() => { const out = [], mid = (P, Q) => [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2];
-      const stap = (A, B, C, n) => { if (n === 5) { out.push({ g: n, p: [A, C, B] }); return; }
+      const stap = (A, B, C, n) => { if (n === 5) { out.push({ g: n, laag: n, p: [A, C, B] }); return; }
         const AB = mid(A, B), BC = mid(B, C), CA = mid(C, A);
-        for (const [P, Q, R] of [[A, AB, CA], [AB, B, BC], [CA, BC, C]]) out.push({ g: n, p: [P, R, Q] });
+        for (const [P, Q, R] of [[A, AB, CA], [AB, B, BC], [CA, BC, C]]) out.push({ g: n, laag: n, p: [P, R, Q] });
         stap(AB, BC, CA, n + 1); };
       stap([0, 0], [0.5, Math.sqrt(3) / 2], [1, 0], 0); return out; })() },
+  { id: 'o_zelfvierkant', naam: 'Zelfgelijkvormige vierkanten', titel: 'Van code tot kunst: zelfgelijkvormige vierkanten', opdracht: 'zelfgelijk', niveau: 3,
+    tekst: ['Maak een zelfgelijkvormig figuur met vierkanten.', 'Links zie je het eindresultaat, rechts hoe Simon begint.', 'Gebruik LEER met een variabele lengte en kies zelf de kleuren.'],
+    weetje: ['Zelfgelijkvormig', 'Elk volgend vierkant is een kleinere,', 'gedraaide kopie van het vorige.'],
+    vorm: [[0, 0], [0, 1], [1, 1], [1, 0]],
+    overgang: true, groups: [{ n: 'Beginkleur', c: '#E6DCC3' }, { n: 'Eindkleur', c: '#56624A' }],
+    faces: (() => { const out = [], mid = (P, Q) => [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2];
+      const G = n => n === 0 ? 0 : n === 6 ? 1 : 2;
+      const stap = (V, n) => { if (n === 6) { out.push({ g: G(n), laag: n, p: V.slice().reverse() }); return; }
+        const M = V.map((v, i) => mid(v, V[(i + 1) % 4]));
+        for (let i = 0; i < 4; i++) out.push({ g: G(n), laag: n, p: [V[(i + 1) % 4], M[i], M[(i + 1) % 4]].reverse() });
+        stap(M, n + 1); };
+      stap([[0, 0], [0, 1], [1, 1], [1, 0]], 0); return out; })() },
+  { id: 'o_overgang', naam: 'Een kleurovergang', titel: 'Van code tot kunst: een kleurovergang', opdracht: 'overgang', niveau: 2,
+    tekst: ['Teken 6 vierkanten naast elkaar en zorg ervoor dat de vulkleur verandert.', 'Gebruik LEER met een variabele zijde en kies zelf een begin- en eindkleur.'],
+    weetje: ['Kleurovergang', 'Verander de vulkleur een beetje', 'bij elk volgend vierkant.'],
+    vorm: [[0, 0], [0, 1], [1, 1], [1, 0]],
+    overgang: true, groups: [{ n: 'Beginkleur', c: '#E6DCC3' }, { n: 'Eindkleur', c: '#7E5A45' }],
+    faces: [0, 1, 2, 3, 4, 5].map(i => ({ g: i === 0 ? 0 : i === 5 ? 1 : 2, laag: i, p: [[i, 0], [i + 1, 0], [i + 1, 1], [i, 1]] })) },
 ];
 const NIVEAU_PER = {
   1: 'v_molen4 v_kast pyr trap doos blok pijl vogel cairo twaalf snub b_treden n_balken',
@@ -587,16 +605,21 @@ const niveauHTML = n => `<i aria-hidden="true">${[1, 2, 3].map(k => `<b${k <= n 
 // alle vlakken tegen de klok in, zodat binnenhoeken eenduidig zijn
 const area = p => p.reduce((s, q, i) => { const r = p[(i + 1) % p.length]; return s + q[0] * r[1] - r[0] * q[1]; }, 0) / 2;
 PATTERNS.push(...OPDRACHTEN);
-for (const P of PATTERNS) for (const f of P.faces) { if (P.groups) f.c = P.groups[f.g].c; if (area(f.p) < 0) f.p = f.p.slice().reverse(); f.def = f.c; }
+for (const P of PATTERNS) for (const f of P.faces) { if (P.groups) f.c = (P.groups[f.g] || P.groups[0]).c; if (area(f.p) < 0) f.p = f.p.slice().reverse(); f.def = f.c; }
 // 'items' zijn wat je in de app kiest: een vlak, of bij groepen een groep vlakken met dezelfde kleur
 const items = P => P.groups ? P.groups.map((g, i) => ({ n: g.n, k: P.faces.map((f, j) => f.g === i ? j : -1).filter(j => j >= 0) }))
                             : P.faces.map((f, j) => ({ n: f.n, k: [j] }));
-const itemOf = (P, k) => P.groups ? P.faces[k].g : k;
+const maxLaag = P => Math.max(...P.faces.map(f => f.laag || 0));
+const itemOf = (P, k) => P.overgang ? (P.faces[k].laag < maxLaag(P) / 2 ? 0 : 1) : P.groups ? P.faces[k].g : k;
+// kleurovergang: middelste vierkanten tussen begin- en eindkleur
+const mix = (a, b, t) => '#' + [0, 1, 2].map(i => { const x = parseInt(a.slice(1 + 2 * i, 3 + 2 * i), 16), y = parseInt(b.slice(1 + 2 * i, 3 + 2 * i), 16); return Math.round(x + (y - x) * t).toString(16).padStart(2, '0'); }).join('').toUpperCase();
+function overgang(P) { if (!P.overgang) return; const m = maxLaag(P), a = P.faces.find(f => f.laag === 0).c, b = P.faces.find(f => f.laag === m).c; P.faces.forEach(f => { f.c = mix(a, b, f.laag / m); }); }
 
 /* ---------- opslag van kleuren ---------- */
 let store = {};
 try { store = JSON.parse(localStorage.getItem('vlakvulling-kleuren-2') || '{}'); } catch (e) {}
 for (const P of PATTERNS) (store[P.id] || []).forEach((c, i) => { if (P.faces[i] && typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)) P.faces[i].c = c; });
+for (const P of PATTERNS) overgang(P);
 const save = () => { try { store = {}; for (const P of PATTERNS) store[P.id] = P.faces.map(f => f.c === f.def ? null : f.c);
   localStorage.setItem('vlakvulling-kleuren-2', JSON.stringify(store)); } catch (e) {} };
 
@@ -726,23 +749,43 @@ function sheetSVG(P, toon = true) {
 /* ---------- opdrachten: tekening ---------- */
 const GROEN = '#5F6F4A';
 function opdrFig(P, x, y, w, h, groot, lijn) {
+  if (P.opdracht === 'overgang' && !lijn) {
+    const z = Math.min(w * 0.94 / 6, h * 0.8), x0 = x + w / 2 - 3 * z, y0 = y + h / 2 + z / 2;
+    return P.faces.map((f, k) => ({ t: 'poly', pts: f.p.map(([a, b]) => [x0 + a * z, y0 - b * z]), fill: f.c, lw: groot ? 1.4 : Math.max(0.6, z / 60), k }));
+  }
   if (P.opdracht === 'zelfgelijk' && !lijn) {
-    const s = Math.min(w * 0.74, h * 0.66 / (Math.sqrt(3) / 2)), th = s * Math.sqrt(3) / 2, x0 = x + w / 2 - s / 2, y0 = y + h / 2 + th / 2;
+    const hv = Math.max(...P.vorm.map(v => v[1])), s = Math.min(w * (hv > 0.9 ? 0.66 : 0.74), h * 0.66 / hv), th = s * hv, x0 = x + w / 2 - s / 2, y0 = y + h / 2 + th / 2;
     return P.faces.map((f, k) => ({ t: 'poly', pts: f.p.map(([a, b]) => [x0 + a * s, y0 - b * s]), fill: f.c, lw: groot ? 0.7 : Math.max(0.4, s / 400), k }));
   }
   const ops = [], f = lijn ? { c: '#FFFFFF', p: P.vorm } : P.faces[0], V = P.vorm;
   const xs = V.map(v => v[0]), ys = V.map(v => v[1]), bw = Math.max(...xs) - Math.min(...xs), bh = Math.max(...ys) - Math.min(...ys);
   const zijde = Math.min(...V.map((v, i) => Math.hypot(V[(i + 1) % V.length][0] - v[0], V[(i + 1) % V.length][1] - v[1])));
-  const sc = Math.min(w * (P.opdracht === 'zelfgelijk' ? 0.74 : 0.6) / bw, h * 0.66 / bh), ext = zijde * sc * (V.length > 3 ? 0.4 : 0.27);
-  const cx = x + w / 2 - sc * (Math.min(...xs) + Math.max(...xs)) / 2, cy = y + h / 2 + sc * (Math.min(...ys) + Math.max(...ys)) / 2 + (groot ? 0 : h * 0.02);
+  const sc = P.opdracht === 'overgang' && lijn ? Math.min(w * 0.3, h * 0.5) : Math.min(w * (P.opdracht === 'zelfgelijk' ? (V.length === 4 ? 0.66 : 0.74) : 0.6) / bw, h * 0.66 / bh), ext = zijde * sc * (V.length > 3 ? 0.4 : 0.27);
+  const cx = x + w / 2 - sc * (Math.min(...xs) + Math.max(...xs) + (P.opdracht === 'overgang' && lijn ? 1 : 0)) / 2, cy = y + h / 2 + sc * (Math.min(...ys) + Math.max(...ys)) / 2 + (groot ? 0 : h * 0.02);
   const T = ([a, b]) => [cx + a * sc, cy - b * sc], Q = V.map(T);
   const lw = groot ? 1.6 : Math.max(0.8, sc * zijde / 120);
   ops.push({ t: 'poly', pts: f.p.map(T), fill: f.c, lw, k: lijn ? null : 0 });
+  if (lijn && P.opdracht === 'overgang') {
+    const Z = [[1, 0], [1, 1], [2, 1], [2, 0]].map(T);
+    ops.push({ t: 'poly', pts: Z, fill: '#FFFFFF', lw });
+    ops.push({ t: 'pijl2', c: Z[0] });
+  }
   if (lijn && P.opdracht === 'zelfgelijk') { const m = (i, j) => T([(V[i][0] + V[j][0]) / 2, (V[i][1] + V[j][1]) / 2]);
-    ops.push({ t: 'poly', pts: [m(0, 1), m(1, 2), m(2, 0)], fill: '#FFFFFF', lw }); }
+    const I = V.map((v, i) => m(i, (i + 1) % V.length));
+    ops.push({ t: 'poly', pts: I, fill: '#FFFFFF', lw });
+    if (V.length === 4) {   // tweede vierkant: ook stippellijntjes en een startpijltje
+      I.forEach((B, i) => { const A = I[(i + 3) % 4], dx = B[0] - A[0], dy = B[1] - A[1], n = Math.hypot(dx, dy);
+        ops.push({ t: 'line', a: B, b: [B[0] + dx / n * ext * 0.7, B[1] + dy / n * ext * 0.7], dash: true, lw: groot ? 1.2 : 0.7 }); });
+      ops.push({ t: 'pijl2', c: I[0] });
+    } }
   Q.forEach((B, i) => { const A = Q[(i + Q.length - 1) % Q.length], dx = B[0] - A[0], dy = B[1] - A[1], n = Math.hypot(dx, dy);
     ops.push({ t: 'line', a: B, b: [B[0] + dx / n * ext, B[1] + dy / n * ext], dash: true, lw: groot ? 1.2 : Math.max(0.7, sc * zijde / 160) }); });
   const S = Q[0], u = groot ? 1 : Math.max(0.35, sc * zijde / 300);
+  const p2 = ops.findIndex(o => o.t === 'pijl2');
+  if (p2 >= 0) { const [C] = ops.splice(p2, 1), c2 = C.c, v = u;
+    ops.push({ t: 'circle', c: c2, r: 3.5 * v, fill: GROEN });
+    ops.push({ t: 'line', a: [c2[0], c2[1] - 6 * v], b: [c2[0], c2[1] - 27 * v], col: GROEN, lw: 2 * v });
+    ops.push({ t: 'poly', pts: [[c2[0], c2[1] - 35 * v], [c2[0] - 5.5 * v, c2[1] - 25 * v], [c2[0] + 5.5 * v, c2[1] - 25 * v]], fill: GROEN, lw: 0, geenRand: true }); }
   ops.push({ t: 'circle', c: S, r: 4 * u, fill: GROEN });
   ops.push({ t: 'line', a: [S[0], S[1] - 6 * u], b: [S[0], S[1] - 29 * u], col: GROEN, lw: 2.2 * u });
   ops.push({ t: 'poly', pts: [[S[0], S[1] - 38 * u], [S[0] - 6 * u, S[1] - 27 * u], [S[0] + 6 * u, S[1] - 27 * u]], fill: GROEN, lw: 0, geenRand: true });
@@ -761,10 +804,13 @@ function opdrSheetOps(P) {
   ops.push({ t: 'text', x: 50, y: 80, size: 10, str: 'Naam: ______________________________      Klas: ________' });
   ops.push({ t: 'text', x: 50, y: 122, size: 13, bold: true, str: 'Opdracht' });
   P.tekst.forEach((r, i) => ops.push({ t: 'text', x: 50, y: 142 + i * 17, size: 11.5, str: r }));
-  const by = P.opdracht === 'zelfgelijk' ? 200 : 180;
+  const by = P.opdracht === 'zelfgelijk' ? 200 : P.opdracht === 'overgang' ? 190 : 180;
   ops.push({ t: 'box', x: 360, y: by, w: 185, h: 70 });
   P.weetje.forEach((r, i) => ops.push({ t: 'text', x: 370, y: by + 18 + i * 15 + (i ? 2 : 0), size: i ? 10 : 10.5, bold: !i, str: r }));
-  if (P.opdracht === 'zelfgelijk') {
+  if (P.opdracht === 'overgang') {
+    ops.push(...opdrFig(P, 40, 300, 515, 120, true));
+    ops.push(...opdrFig(P, 40, 450, 515, 300, true, true));
+  } else if (P.opdracht === 'zelfgelijk') {
     ops.push(...opdrFig(P, 30, 250, 270, 400, true));
     ops.push(...opdrFig(P, 295, 250, 270, 400, true, true));
   } else ops.push(...opdrFig(P, 50, 290, W - 100, 420, true));
@@ -848,9 +894,14 @@ function logoCode(P) {
     const n = parseInt(P.faces[0].c.slice(1), 16);
     return `' ${P.titel}\nWISTEKENING\nPEN 0, 0, 0, 2\nVULKLEUR ${n >> 16}, ${n >> 8 & 255}, ${n & 255}\n' Simon kijkt omhoog: eerst 30 graden draaien\nRECHTS 30\nBEGINVORM\n\tHERHAAL 3\n\t\tVOORUIT 100\n\t\tRECHTS 120\n\tDOE\nEINDVORM\n`;
   }
+  if (P.opdracht === 'overgang') {
+    const c = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; }, a = c(P.faces[0].c), b = c(P.faces[5].c), d = a.map((v, i) => Math.round((b[i] - v) / 5 * 100) / 100);
+    return `' ${P.titel}\nWISTEKENING\n\nLEER vierkant $zijde, $r, $g, $b\n\tVULKLEUR $r, $g, $b\n\tBEGINVORM\n\t\tHERHAAL 4\n\t\t\tVOORUIT $zijde\n\t\t\tRECHTS 90\n\t\tDOE\n\tEINDVORM\n\t' naar de plek van het volgende vierkant\n\tRECHTS 90\n\tVOORUIT $zijde\n\tLINKS 90\nEIND\n\nPEN 0, 0, 0, 2\nZETTURTLE -240, -40, 0\n$r = ${a[0]}\n$g = ${a[1]}\n$b = ${a[2]}\nHERHAAL 6\n\tvierkant 80, int($r), int($g), int($b)\n\t$r = $r + ${d[0]}\n\t$g = $g + ${d[1]}\n\t$b = $b + ${d[2]}\nDOE\n`;
+  }
   if (P.opdracht === 'zelfgelijk') {
-    const kl = P.groups.map((g, i) => P.faces.find(f => f.g === i).c).map(h => { const n = parseInt(h.slice(1), 16); return `${n >> 16}, ${n >> 8 & 255}, ${n & 255}`; });
-    return `' ${P.titel}\nWISTEKENING\n\nLEER laag $lengte, $r, $g, $b\n\tVULKLEUR $r, $g, $b\n\tBEGINVORM\n\t\tHERHAAL 3\n\t\t\tVOORUIT $lengte\n\t\t\tRECHTS 120\n\t\tDOE\n\tEINDVORM\n\t' naar het midden van de eerste zijde, klaar voor de volgende driehoek\n\tVOORUIT $lengte / 2\n\tRECHTS 60\nEIND\n\nPEN 0, 0, 0, 1\nRECHTS 30\n` + kl.map((c, i) => `laag ${320 / 2 ** i}, ${c}\n`).join('');
+    const kl = [...new Set(P.faces.map(f => f.laag))].sort((a, b) => a - b).map(L => P.faces.find(f => f.laag === L).c).map(h => { const n = parseInt(h.slice(1), 16); return `${n >> 16}, ${n >> 8 & 255}, ${n & 255}`; });
+    const vier = P.vorm.length === 4, f = vier ? Math.SQRT1_2 : 0.5, L0 = vier ? 300 : 320;
+    return `' ${P.titel}\nWISTEKENING\n\nLEER laag $lengte, $r, $g, $b\n\tVULKLEUR $r, $g, $b\n\tBEGINVORM\n\t\tHERHAAL ${vier ? 4 : 3}\n\t\t\tVOORUIT $lengte\n\t\t\tRECHTS ${vier ? 90 : 120}\n\t\tDOE\n\tEINDVORM\n\t' naar het midden van de eerste zijde, klaar voor de volgende ${vier ? 'vierkant' : 'driehoek'}\n\tVOORUIT $lengte / 2\n\tRECHTS ${vier ? 45 : 60}\nEIND\n\nPEN 0, 0, 0, 1\n${vier ? '' : 'RECHTS 30\n'}` + kl.map((c, i) => `laag ${Math.round(L0 * f ** i * 100) / 100}, ${c}\n`).join('');
   }
   if (P.opdracht === 'plus') {
     const n = parseInt(P.faces[0].c.slice(1), 16);
@@ -896,7 +947,7 @@ function renderStage() {
   const st = $('stage'), W = st.clientWidth || 600, Hh = st.clientHeight || 450;
   st.innerHTML = cur.opdracht ? `<svg viewBox="0 0 ${W} ${Hh}" xmlns="http://www.w3.org/2000/svg">${opsSVG(opdrFig(cur, 0, 0, W, Hh, false))}</svg>`
     : tilingSVG(cur, W, Hh, fit(cur, W, Hh, 9), { sel: flash ? sel : null, lw: 0.7 }); flash = false;
-  $('hint').textContent = cur.opdracht ? cur.opdracht === 'zelfgelijk' ? 'Tik op een laag en kies een kleur. Op het werkblad staat rechts hoe Simon begint.' : `Tik op ${cur.opdracht === 'plus' ? 'het plusteken' : 'de driehoek'} en kies een kleur. Het pijltje laat zien hoe Simon start.` : 'Tik op een vlakje in het patroon. Alle vlakjes van dezelfde soort krijgen de kleur die je kiest.';
+  $('hint').textContent = cur.opdracht ? cur.opdracht === 'overgang' ? 'Tik op het eerste of laatste vierkant en kies een kleur. De vierkanten ertussen lopen vanzelf mee.' : cur.overgang ? 'Tik op een vlak en kies de begin- of eindkleur. De kleuren ertussen lopen vanzelf mee.' : cur.opdracht === 'zelfgelijk' ? 'Tik op een laag en kies een kleur. Op het werkblad staat rechts hoe Simon begint.' : `Tik op ${cur.opdracht === 'plus' ? 'het plusteken' : 'de driehoek'} en kies een kleur. Het pijltje laat zien hoe Simon start.` : 'Tik op een vlakje in het patroon. Alle vlakjes van dezelfde soort krijgen de kleur die je kiest.';
 }
 function renderFaces() {
   $('patName').textContent = cur.naam; $('niveau').innerHTML = niveauHTML(cur.niveau);
@@ -912,7 +963,7 @@ function renderThumb() {
   $('menuBtn').style.borderColor = cur.opdracht ? 'var(--line)' : ''; $('opdrBtn').style.borderColor = cur.opdracht ? '' : 'var(--line)';
 }
 function renderAll() { renderThumb(); renderStage(); renderFaces(); }
-function setColor(c) { for (const k of items(cur)[sel].k) cur.faces[k].c = c.toUpperCase(); save(); flash = true; renderStage(); renderFaces(); renderThumb(); }
+function setColor(c) { for (const k of items(cur)[sel].k) cur.faces[k].c = c.toUpperCase(); overgang(cur); save(); flash = true; renderStage(); renderFaces(); renderThumb(); }
 function openOv(id) { $(id).classList.add('on'); document.body.style.overflow = 'hidden'; $(id).querySelector('[data-close]').focus(); }
 function closeOv() { for (const o of document.querySelectorAll('.ov.on')) o.classList.remove('on'); document.body.style.overflow = ''; }
 for (const o of document.querySelectorAll('.ov')) o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-close]')) closeOv(); });
@@ -938,10 +989,11 @@ $('random').addEventListener('click', () => {
     let t; do { t = pool.sort(() => Math.random() - 0.5).slice(0, 3).sort((a, b) => lum(b) - lum(a)); } while (lum(t[0]) - lum(t[2]) < 0.35);
     kies = t;
   }
+  if (cur.overgang) { let t; do { t = pool.sort(() => Math.random() - 0.5).slice(0, 2); } while (Math.abs(lum(t[0]) - lum(t[1])) < 0.25); kies = t; }
   its.forEach((it, i) => { for (const k of it.k) cur.faces[k].c = kies[i]; });
-  save(); flash = false; renderAll();
+  overgang(cur); save(); flash = false; renderAll();
 });
-$('reset').addEventListener('click', () => { for (const f of cur.faces) f.c = f.def; save(); renderAll(); });
+$('reset').addEventListener('click', () => { for (const f of cur.faces) f.c = f.def; overgang(cur); save(); renderAll(); });
 new ResizeObserver(() => renderStage()).observe($('stage'));
 
 // PDF en LOGO
