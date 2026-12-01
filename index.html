@@ -209,6 +209,7 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
  <div class="panel" style="max-width:640px">
   <div class="row"><h2>Lessen</h2><button class="btn ghost" data-close>Sluiten</button></div>
   <button class="lesKaart" data-les="1"><span class="nr">1</span><span style="flex:1"><b>Les 1: Basisbeginselen LOGO</b><span>Lopen en draaien, kleuren, vormen vullen, LEER en variabelen, het S-vormpje en je programma opslaan.</span></span></button>
+  <button class="lesKaart" data-les="2" style="margin-top:10px"><span class="nr">2</span><span style="flex:1"><b>Les 2: Zelfgelijkvormigheid</b><span>Het plusteken met HERHAAL, zelfgelijkvormige vierkanten met RGB-kleuren en de eindopdracht met driehoeken.</span></span></button>
   <p class="hint" style="margin-top:12px">Tip: open de les op het digibord en druk op <b>Volledig scherm</b>. Bladeren doe je met tikken of met de pijltjestoetsen. Op een iPhone kan volledig scherm niet; draai de telefoon dan dwars.</p>
  </div>
 </div>
@@ -1366,6 +1367,7 @@ function logoKleurCode(r) {
   const m = r.match(/^(\s*)(\S+)\s*(.*)$/); if (!m) return '&nbsp;';
   const [, ins, c, a] = m, sp = ins.replace(/ /g, '&nbsp;');
   if (c.startsWith("'")) return `${sp}<span class="gt">${r.trim()}</span>`;
+  if (c.startsWith('$')) return sp + r.trim().split(/(\$\w+)/).map(t => t[0] === '$' ? `<span class="var">${t}</span>` : t ? `<span class="gt">${t}</span>` : '').join('');
   const kw = /^[A-Z]+$/.test(c) && (LAFK[c] || ['VOORUIT', 'ACHTERUIT', 'RECHTS', 'LINKS', 'PENKLEUR', 'PENDIKTE', 'VULKLEUR', 'BEGINVORM', 'EINDVORM', 'ACHTERGROND', 'PENOP', 'PENNEER', 'LEER', 'EIND', 'HERHAAL', 'DOE', 'WISTEKENING', 'TURTLEUIT', 'TURTLEAAN', 'SCHRIJF', 'ZETLETTER', 'ZETTURTLE', 'ALS', 'ANDERS', 'EINDALS'].includes(c));
   const arg = !a ? '' : /^"/.test(a) ? ` <span class="tx">${a}</span>` : ' ' + a.split(/(\$\w+|,)/).map(t => !t ? '' : t[0] === '$' ? `<span class="var">${t}</span>` : t === ',' ? ',' : LKLEUR[t.trim()] ? `<span class="kl">${t}</span>` : `<span class="gt">${t}</span>`).join('');
   if (c === 'LEER') { const [nm, ...rest] = a.split(/\s+/); return `${sp}<b>LEER</b> <span class="proc">${nm}</span>${rest.length ? ' ' + rest.join(' ').split(/(\$\w+|,)/).map(t => t[0] === '$' ? `<span class="var">${t}</span>` : t).join('') : ''}`; }
@@ -1382,12 +1384,15 @@ function logoOntleed(code) {
   const R = code.split('\n').map((r, i) => { const t = r.trim(); if (!t || t.startsWith("'")) return { i }; const m = t.match(/^(\S+)\s*(.*)$/); const c = m[1]; return { i, c: LAFK[c.toUpperCase()] || (/^[A-Z]+$/.test(c) ? c : c), a: m[2] }; });
   const procs = {}; for (let k = 0; k < R.length; k++) if (R[k].c === 'LEER') { const [nm, ...rest] = R[k].a.split(/\s+/); let e = k + 1; while (e < R.length && R[e].c !== 'EIND') e++;
     procs[nm.toLowerCase()] = { nm, par: logoSplits(rest.join(' ')).map(p => p.replace('$', '')), s: k, e }; }
-  return { R, procs };
+  return { R, procs, lijn: code.split('\n').map(r => r.trim()) };
 }
 function* logoLoop(P, a, b, env) {
   for (let k = a; k < b; k++) { const r = P.R[k]; if (!r.c) continue;
     if (r.c === 'LEER') { const p = P.procs[r.a.split(/\s+/)[0].toLowerCase()]; yield { i: k, info: `Simon leert de nieuwe opdracht <b>${p.nm}</b>${p.par.length ? ' met ' + p.par.map(q => '$' + q).join(' en ') : ''}. Hij tekent nog niets.` }; k = p.e; continue; }
     if (r.c === 'EIND' || r.c === 'DOE') continue;
+    { const m = (P.lijn[k] || '').match(/^\$(\w+)\s*=\s*(.+)$/);   // toewijzing, bijvoorbeeld $lengte = $lengte*0.5
+      if (m) { const oud = env[m[1]], v = logoWaarde(m[2], env); env[m[1]] = v;
+        yield { i: k, info: oud === undefined ? `<b>$${m[1]}</b> krijgt de waarde <b>${getal(v)}</b>.` : `<b>$${m[1]}</b> was ${getal(oud)} en wordt nu <b>${getal(v)}</b>.` }; continue; } }
     if (r.c === 'HERHAAL') { const n = Math.round(logoWaarde(r.a, env)); let d = 1, e = k + 1; for (; e < b; e++) { if (P.R[e].c === 'HERHAAL') d++; if (P.R[e].c === 'DOE' && !--d) break; }
       for (let q = 1; q <= n; q++) { yield { i: k, info: `Herhaling ${q} van ${n}.` }; yield* logoLoop(P, k + 1, e, env); } k = e; continue; }
     const p = P.procs[r.c.toLowerCase()];
@@ -1534,7 +1539,7 @@ function downloadsHTML() {
     <div style="padding:8px 0">${[['s_vorm_sanne.logo', 'zojuist', true], ['werkblad-o_driehoek.pdf', 'gisteren'], ['foto_klas.jpg', 'vorige week']].map(([n, t, a]) =>
       `<div style="display:flex;align-items:center;gap:14px;padding:9px 18px;font-size:21px;${a ? 'background:#ffe0c8;box-shadow:inset 6px 0 0 #c97b4f;font-weight:800' : 'color:#8a8275'}"><span style="font-size:24px">${a ? '&#128196;' : '&#128462;'}</span><span style="flex:1">${n}</span><span style="font-size:17px">${t}</span></div>`).join('')}</div></div>`; }
 
-const LES = [
+const LES1 = [
   () => `<div style="position:absolute;left:110px;top:200px;width:640px">
       <div class="chip in">Minor vwo-3</div>
       <h2 class="in d1" style="font-size:118px;margin:0 0 34px">Tekenen<br>met <span class="goud">Simon</span></h2>
@@ -1660,6 +1665,146 @@ const LES = [
         <div style="font-size:22px;color:#6f675a;margin-top:14px;line-height:1.4">Later weer openen: <b>MENU &rarr; Programma laden &rarr; Bestand uploaden</b>.<br>Je kunt het bestand ook inleveren of mailen.</div>
         <div style="font-size:21px;color:#6f675a;margin-top:12px;padding-top:12px;border-top:2px dashed #ddd2bd"><b style="color:#2e2a23">Tip:</b> met <b>MENU &rarr; Tekening opslaan</b> download je de <b>tekening</b> als plaatje.</div></div></div>`,
 ];
+const CODE2 = {
+  p0: "VU 50\nRS 90\nVU 50\nRS 90\nVU 50\nLS 90\n\nVU 50\nRS 90\nVU 50\nRS 90\nVU 50\nLS 90\n\nVU 50\nRS 90\nVU 50\nRS 90\nVU 50\nLS 90\n\nVU 50\nRS 90\nVU 50\nRS 90\nVU 50\nLS 90",
+  p1: "VULKLEUR DONKERBLAUW\nBEGINVORM\n  VU 50\n  RS 90\n  VU 50\n  RS 90\n  VU 50\n  LS 90\n\n  VU 50\n  RS 90\n  VU 50\n  RS 90\n  VU 50\n  LS 90\n\n  VU 50\n  RS 90\n  VU 50\n  RS 90\n  VU 50\n  LS 90\n\n  VU 50\n  RS 90\n  VU 50\n  RS 90\n  VU 50\n  LS 90\nEINDVORM",
+  p2: "LEER plus $d\n  VULKLEUR DONKERBLAUW\n  BEGINVORM\n    VU $d\n    RS 90\n    VU $d\n    RS 90\n    VU $d\n    LS 90\n\n    VU $d\n    RS 90\n    VU $d\n    RS 90\n    VU $d\n    LS 90\n\n    VU $d\n    RS 90\n    VU $d\n    RS 90\n    VU $d\n    LS 90\n\n    VU $d\n    RS 90\n    VU $d\n    RS 90\n    VU $d\n    LS 90\n  EINDVORM\nEIND\nplus 50",
+  p3: "LEER plus $d\n  VULKLEUR DONKERBLAUW\n  BEGINVORM\n    HERHAAL 4\n      VU $d\n      RS 90\n      VU $d\n      RS 90\n      VU $d\n      LS 90\n    DOE\n  EINDVORM\nEIND\nplus 50",
+  v1: "LEER vierkant $lengte\n  HERHAAL 4\n    VU $lengte\n    RS 90\n  DOE\nEIND\nvierkant 300",
+  v2: "LEER vierkant $lengte\n  HERHAAL 4\n    VU $lengte\n    RS 90\n  DOE\n  VU 0.5*$lengte\n  RS 45\nEIND\nvierkant 300",
+  v3: "LEER vierkanten $lengte\n  HERHAAL 4\n    VU $lengte\n    RS 90\n  DOE\n  VU 0.5*$lengte\n  RS 45\n  $lengte = $lengte*0.5*sqrt(2)\nEIND\nvierkanten 300",
+  v4: "LEER vierkanten $lengte\n  HERHAAL 3\n    HERHAAL 4\n      VU $lengte\n      RS 90\n    DOE\n    VU 0.5*$lengte\n    RS 45\n    $lengte = $lengte*0.5*sqrt(2)\n  DOE\nEIND\nvierkanten 300",
+  v4b: "LEER vierkanten $lengte\n  HERHAAL 7\n    HERHAAL 4\n      VU $lengte\n      RS 90\n    DOE\n    VU 0.5*$lengte\n    RS 45\n    $lengte = $lengte*0.5*sqrt(2)\n  DOE\nEIND\nvierkanten 300",
+  v5: "LEER vierkanten $lengte\n  HERHAAL 7\n    VULKLEUR BLAUW\n    BEGINVORM\n    HERHAAL 4\n      VU $lengte\n      RS 90\n    DOE\n    EINDVORM\n    VU 0.5*$lengte\n    RS 45\n    $lengte = $lengte*0.5*sqrt(2)\n  DOE\nEIND\nvierkanten 300",
+  v6: "LEER vierkanten $lengte\n  HERHAAL 7\n    VULKLEUR 255, 192, 203\n    BEGINVORM\n    HERHAAL 4\n      VU $lengte\n      RS 90\n    DOE\n    EINDVORM\n    VU 0.5*$lengte\n    RS 45\n    $lengte = $lengte*0.5*sqrt(2)\n  DOE\nEIND\nvierkanten 300",
+  v7: "LEER vierkanten $lengte\n  $r = 255\n  HERHAAL 7\n    VULKLEUR $r, 192, 203\n    BEGINVORM\n    HERHAAL 4\n      VU $lengte\n      RS 90\n    DOE\n    EINDVORM\n    VU 0.5*$lengte\n    RS 45\n    $lengte = $lengte*0.5*sqrt(2)\n    $r = $r-20\n  DOE\nEIND\nvierkanten 300",
+  d1: "RS 30\nHERHAAL 3\n  VU 300\n  RS 120\nDOE",
+  d2: "RS 30\nHERHAAL 3\n  VU 300\n  RS 120\nDOE\nVU 150\nRS 60",
+  d3: "LEER driehoeken $lengte\n  HERHAAL 3\n    VU $lengte\n    RS 120\n  DOE\n  VU 0.5*$lengte\n  RS 60\nEIND\nRS 30\ndriehoeken 300",
+  d4: "LEER driehoeken $lengte\n  HERHAAL 3\n    VU $lengte\n    RS 120\n  DOE\n  VU 0.5*$lengte\n  RS 60\n  $lengte = $lengte*0.5\n  HERHAAL 3\n    VU $lengte\n    RS 120\n  DOE\nEIND\nRS 30\ndriehoeken 300",
+  d5: "LEER driehoeken $lengte\n  HERHAAL 4\n    HERHAAL 3\n      VU $lengte\n      RS 120\n    DOE\n    VU 0.5*$lengte\n    RS 60\n    $lengte = $lengte*0.5\n  DOE\nEIND\nRS 30\ndriehoeken 300",
+  d6: "LEER driehoeken $lengte\n  $G = 82\n  HERHAAL 4\n    VULKLEUR 180, $G, 205\n    BEGINVORM\n    HERHAAL 3\n      VU $lengte\n      RS 120\n    DOE\n    EINDVORM\n    VU 0.5*$lengte\n    RS 60\n    $lengte = $lengte*0.5\n    $G = $G+30\n  DOE\nEIND\nRS 30\ndriehoeken 300",
+};
+/* ---------- les 2: zelfgelijkvormigheid ---------- */
+function plusSVG(z = 90) {   // plusteken met maten en startpunt
+  const P = [[0, 0], [0, z], [z, z], [z, 0], [2 * z, 0], [2 * z, -z], [z, -z], [z, -2 * z], [0, -2 * z], [0, -z], [-z, -z], [-z, 0]];
+  let s = `<polygon points="${P.map(p => p[0] + ',' + -p[1]).join(' ')}" fill="none" stroke="#2e2a23" stroke-width="3"/>`;
+  for (const [x, y] of [[z / 2, -z - 18], [2 * z + 30, z / 2 + 10], [z / 2, 2 * z + 44], [-z - 34, z / 2 + 10]]) s += `<text x="${x}" y="${y}" text-anchor="middle" font-size="30" font-weight="800" fill="#c97b4f">50</text>`;
+  s += `<text x="${z / 2}" y="${2 * z + 100}" text-anchor="middle" font-size="26" font-weight="700" fill="#6f675a">Alle 12 zijden zijn 50</text>`;
+  s += '<circle cx="0" cy="0" r="10" fill="#c97b4f"/><path d="M-30 -8 V-56 M-41 -44 L-30 -58 L-19 -44" fill="none" stroke="#c97b4f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="-34" y="42" text-anchor="middle" font-size="24" font-weight="800" fill="#c97b4f">start</text>';
+  return `<svg viewBox="${-z - 80} ${-z - 70} ${3 * z + 170} ${3 * z + 200}" width="470" style="display:block">${s}</svg>`; }
+function vierkDiagram() {   // begin- en eindstand, halve lengte, 45 graden
+  const L = 300, h = L / 2;
+  return `<svg viewBox="-170 -350 540 460" width="540" style="display:block">
+    <rect x="0" y="-300" width="300" height="300" fill="none" stroke="#2e2a23" stroke-width="3"/>
+    <polygon points="0,-150 150,-300 300,-150 150,0" fill="#c97b4f22" stroke="#c97b4f" stroke-width="3"/>
+    <path d="M-28 0 V-150" stroke="#5f6f4a" stroke-width="4" marker-end="url(#pijlG)"/><path d="M-36 0 h16 M-36 -150 h16" stroke="#5f6f4a" stroke-width="3"/>
+    <text x="-42" y="-62" text-anchor="end" font-size="24" font-weight="800" fill="#5f6f4a">&frac12; lengte</text>
+    <path d="M0 -150 l0 -44" stroke="#5f6f4a" stroke-width="3" stroke-dasharray="5 5"/><path d="M0 -194 A44 44 0 0 1 31 -181" fill="none" stroke="#c97b4f" stroke-width="3"/><text x="16" y="-202" font-size="22" font-weight="800" fill="#c97b4f">45&deg;</text>
+    <circle cx="0" cy="0" r="8" fill="#5f6f4a"/><text x="-40" y="6" text-anchor="end" font-size="20" font-weight="700" fill="#5f6f4a">beginstand</text>
+    <circle cx="0" cy="-150" r="8" fill="#c97b4f"/><text x="-40" y="-150" text-anchor="end" font-size="20" font-weight="700" fill="#c97b4f">eindstand</text>
+    <path d="M0 40 H300" stroke="#8a8275" stroke-width="2"/><text x="150" y="70" text-anchor="middle" font-size="22" font-weight="700" fill="#8a8275">lengte</text>
+    <defs><marker id="pijlG" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#5f6f4a"/></marker></defs></svg>`; }
+function vierkPyth() {
+  return `<svg viewBox="-70 -350 440 410" width="500" style="display:block">
+    <rect x="0" y="-300" width="300" height="300" fill="none" stroke="#2e2a23" stroke-width="3"/>
+    <polygon points="0,-150 150,-300 300,-150 150,0" fill="none" stroke="#8a8275" stroke-width="2" stroke-dasharray="6 6"/>
+    <polygon points="0,-150 0,-300 150,-300" fill="#e7a77c44"/>
+    <path d="M0 -150 V-300 H150" fill="none" stroke="#5f6f4a" stroke-width="6"/><path d="M0 -150 L150 -300" stroke="#c97b4f" stroke-width="7"/>
+    <text x="-14" y="-218" text-anchor="end" font-size="24" font-weight="800" fill="#5f6f4a">&frac12;L</text><text x="75" y="-312" text-anchor="middle" font-size="24" font-weight="800" fill="#5f6f4a">&frac12;L</text>
+    <text x="86" y="-206" font-size="24" font-weight="800" fill="#c97b4f">&frac12;L&middot;&radic;2</text></svg>`; }
+function drieDiagram() {
+  const L = 300, H = L * Math.sqrt(3) / 2, A = [0, 0], B = [L / 2, -H], C = [L, 0], mAB = [L / 4, -H / 2], mBC = [3 * L / 4, -H / 2], mAC = [L / 2, 0];
+  const pt = p => p.map(f2).join(',');
+  return `<svg viewBox="-180 -320 590 400" width="560" style="display:block">
+    <polygon points="${pt(A)} ${pt(B)} ${pt(C)}" fill="none" stroke="#2e2a23" stroke-width="3"/>
+    <polygon points="${pt(mAB)} ${pt(mBC)} ${pt(mAC)}" fill="#c97b4f22" stroke="#c97b4f" stroke-width="3" stroke-dasharray="8 6"/>
+    <path d="M${pt(A)} L${pt(mAB)}" stroke="#5f6f4a" stroke-width="7"/>
+    <text x="${f2(L / 8 - 20)}" y="${f2(-H / 4)}" text-anchor="end" font-size="24" font-weight="800" fill="#5f6f4a">&frac12; lengte</text>
+    <path d="M${f2(mAB[0] + 0.5 * 40)} ${f2(mAB[1] - 0.866 * 40)} A40 40 0 0 1 ${f2(mAB[0] + 40)} ${f2(mAB[1])}" fill="none" stroke="#c97b4f" stroke-width="3"/>
+    <path d="M${pt(mAB)} l${f2(0.5 * 60)} ${f2(-0.866 * 60)}" stroke="#8a8275" stroke-width="2" stroke-dasharray="5 5"/>
+    <text x="${f2(mAB[0] + 44)}" y="${f2(mAB[1] - 28)}" font-size="22" font-weight="800" fill="#c97b4f">60&deg;</text>
+    <circle cx="0" cy="0" r="8" fill="#5f6f4a"/><text x="-12" y="34" text-anchor="end" font-size="20" font-weight="700" fill="#5f6f4a">beginstand</text>
+    <circle cx="${f2(mAB[0])}" cy="${f2(mAB[1])}" r="8" fill="#c97b4f"/><text x="${f2(mAB[0] - 14)}" y="${f2(mAB[1] + 6)}" text-anchor="end" font-size="20" font-weight="700" fill="#c97b4f">eindstand</text>
+    <path d="M0 34 H300" stroke="#8a8275" stroke-width="2"/><text x="150" y="60" text-anchor="middle" font-size="22" font-weight="700" fill="#8a8275">lengte</text></svg>`; }
+const kleurKaart = () => `<div class="glas in d3" style="position:absolute;right:110px;top:110px;width:560px;padding:30px 34px"><div class="chip" style="font-size:18px;margin-bottom:16px">Standaardkleuren in LOGO</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 22px">${Object.entries(LKLEUR).map(([n, c]) => `<div style="display:flex;align-items:center;gap:12px;font:700 19px 'Courier New',monospace"><i style="width:30px;height:30px;border-radius:8px;background:${c};border:1px solid #0003;flex:none"></i>${n}</div>`).join('')}</div></div>`;
+const opdrachtDia = (chip, kop, punten, rechts, memo = '') => `<div style="position:absolute;left:110px;top:80px;width:740px">${titel(chip, kop)}
+  <div class="in d2" style="font-size:33px;line-height:1.5">${punten.map((p, i) => `<div style="display:flex;gap:18px;margin-bottom:14px"><b style="color:#c97b4f">${i + 1}</b><span>${p}</span></div>`).join('')}</div>
+  ${memo ? `<div class="memo in d3" style="position:relative;display:inline-block;margin-top:22px;transform:rotate(-2deg);font-size:26px">${memo}</div>` : ''}</div>${rechts}`;
+const werkbladKaart = id => { const P = PATTERNS.find(q => q.id === id); return `<div class="in d2" style="position:absolute;right:110px;top:60px;width:560px;height:792px;background:#fff;border-radius:10px;box-shadow:0 30px 70px #5c544650;transform:rotate(1.5deg);overflow:hidden">${sheetSVG(P)}</div>`; };
+const pdfKnop = id => `<div class="in d4" style="margin-top:30px"><button data-pdf="${id}" style="font:800 26px Nunito,sans-serif;padding:16px 28px;border-radius:16px;border:0;background:#5f6f4a;color:#fff;cursor:pointer">Werkblad openen (PDF)</button></div>`;
+const controle = 'Klaar? Op de volgende dia<br>kun je je code controleren.';
+const LES2 = [
+  () => `<div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 140px">
+      <div class="chip in">Les 2</div>
+      <h2 class="in d1" style="font-size:92px;margin:0 0 30px;max-width:900px">Zelf&shy;gelijk&shy;<span class="goud">vormigheid</span></h2>
+      <div class="in d2" style="font-size:40px;color:#6f675a;max-width:820px">Herhalen, verkleinen en opnieuw beginnen</div>
+      <div class="in d3" style="position:absolute;right:100px;top:230px"><div class="zweef" style="width:430px;height:430px;border-radius:40px;overflow:hidden;box-shadow:0 30px 70px #5c544640;background:#fff">${logoTeken(CODE2.d6.replace(/driehoeken 300$/, 'driehoeken 300\nTURTLEUIT')).replace('<svg ', '<svg width="430" height="430" ')}</div></div></div>`,
+  // ---- herhaling: het plusteken ----
+  () => opdrachtDia('Opdracht 1', 'Teken een <span class="goud">plusteken</span>', ['Elke zijde is <b>50</b> stappen.', 'Een <b>zwarte pen</b> met de <b>normale dikte</b>: daar hoef je niets voor te typen.', 'Nog <b>geen vulkleur</b> en nog <b>geen LEER</b>.', 'Simon begint bij de <b>stip</b> en kijkt <b>omhoog</b>.'],
+      `<div class="glas in d2" style="position:absolute;right:110px;top:110px;padding:24px">${plusSVG()}</div>`, controle),
+  () => logoDia('Controleren', 'Zo teken je het <span class="goud">plusteken</span>', CODE2.p0, []),
+  () => opdrachtDia('Opdracht 2', 'Geef het plusteken een <span class="goud">kleur</span>', ['Kies zelf een <b>vulkleur</b>.', 'Weet je nog welke drie regels je daarvoor nodig hebt?'], kleurKaart(), 'VULKLEUR <i>kleur</i><br>BEGINVORM<br><span style="opacity:.55">&hellip;&hellip;</span><br>EINDVORM'),
+  () => logoDia('Controleren', 'Het plusteken met een <span class="goud">vulkleur</span>', CODE2.p1, [1, 2, 30]),
+  () => opdrachtDia('Opdracht 3', 'Maak het plusteken <span class="goud">variabel</span>', ['Leer Simon het woord <b>plus</b> met <b>LEER &hellip; EIND</b>.', 'Gebruik een variabele <b class="goud">$d</b> voor de lengte van de zijde.', 'Roep het plusteken aan met een getal, bijvoorbeeld <code style="font:700 30px \'Courier New\',monospace;color:#4f8a5f">plus 50</code>.'],
+      `<div class="glas in d2" style="position:absolute;right:110px;top:140px;padding:34px 40px;width:520px;font-size:30px;line-height:1.6"><div class="chip" style="font-size:18px;margin-bottom:10px;display:flex">Weet je het nog?</div>LEER <i>naam</i> <span style="color:#c0392b">$variabele</span><br><span style="opacity:.55">&hellip;&hellip;</span><br>EIND<br><i>naam</i> 50</div>`, controle),
+  () => logoDia('Controleren', 'Het plusteken met <span class="goud">$d</span>', CODE2.p2, [1, 32, 33], '', { anders: [4, 6, 8, 11, 13, 15, 18, 20, 22, 25, 27, 29], keuzes: [['plus 30', CODE2.p2.replace(/plus 50$/, 'plus 30')], ['plus 50', CODE2.p2], ['plus 80', CODE2.p2.replace(/plus 50$/, 'plus 80')]] }),
+  () => titel('Herhalen', 'Vier keer <span class="goud">hetzelfde</span>') + `<div style="display:flex;gap:60px;align-items:center">
+      <div class="in d2" style="display:grid;grid-template-columns:1fr 1fr;gap:18px">${[0, 1, 2, 3].map(i => `<div class="glas stap" style="padding:18px 26px;font:700 24px/1.5 'Courier New',monospace;color:#2e2a23;border-left:8px solid ${['#c97b4f', '#7f8c6c', '#6f8aa8', '#b5614a'][i]}">VU <span style="color:#c0392b">$d</span><br>RS 90<br>VU <span style="color:#c0392b">$d</span><br>RS 90<br>VU <span style="color:#c0392b">$d</span><br>LS 90</div>`).join('')}</div>
+      <div style="font-size:70px;color:#c97b4f" class="in d3">&rarr;</div>
+      <div class="glas in d4" style="padding:30px 36px;font:700 28px/1.55 'Courier New',monospace"><span style="background:#ffe0c8;padding:2px 8px;border-radius:6px">HERHAAL 4</span><br>&nbsp;&nbsp;VU <span style="color:#c0392b">$d</span><br>&nbsp;&nbsp;RS 90<br>&nbsp;&nbsp;VU <span style="color:#c0392b">$d</span><br>&nbsp;&nbsp;RS 90<br>&nbsp;&nbsp;VU <span style="color:#c0392b">$d</span><br>&nbsp;&nbsp;LS 90<br><span style="background:#ffe0c8;padding:2px 8px;border-radius:6px">DOE</span></div></div>`,
+  () => logoDia('HERHAAL &hellip; DOE', 'Het plusteken met <span class="goud">HERHAAL</span>', CODE2.p3, [4, 11],
+      `<div class="memo in d4" style="right:130px;top:24px;width:480px;font-size:22px;padding:14px 22px;transform:rotate(2deg)">HERHAAL 4 &hellip; DOE: Simon doet de regels ertussen 4 keer. Van 33 regels naar 14!</div>`),
+  // ---- zelfgelijkvormige vierkanten ----
+  () => titel('Zelfgelijkvormigheid', 'We gaan dit figuur <span class="goud">namaken</span>') + `<div style="display:flex;gap:60px;align-items:center">
+      <div class="glas in d2" style="width:560px;height:560px;padding:20px">${logoTeken(CODE2.v7).replace('<svg ', '<svg width="520" height="520" ')}</div>
+      <div class="in d3" style="font-size:34px;line-height:1.5;max-width:560px">Steeds hetzelfde vierkant, maar <b>kleiner</b> en een beetje <b>gedraaid</b>.<br><br>Een figuur die bestaat uit kleinere kopie&euml;n van zichzelf heet <b class="goud">zelfgelijkvormig</b>.</div></div>`,
+  () => logoDia('Stap 1', 'Eerst &eacute;&eacute;n <span class="goud">vierkant</span>', CODE2.v1, []),
+  () => titel('Stap 2', 'Zet Simon goed voor het <span class="goud">volgende vierkant</span>') + `<div style="display:flex;gap:60px;align-items:center">
+      <div class="glas in d2" style="padding:26px">${vierkDiagram()}</div>
+      <div style="flex:1">
+        <div class="glas stap" style="padding:22px 30px;margin-bottom:18px;font-size:30px">Simon loopt een <b>halve zijde</b> omhoog:<br><code style="font:700 30px 'Courier New',monospace;color:#c0392b">VU 0.5*$lengte</code></div>
+        <div class="glas stap" style="padding:22px 30px;font-size:30px">Dan draait hij <b>45&deg;</b> naar rechts:<br><code style="font:700 30px 'Courier New',monospace;color:#c0392b">RS 45</code></div></div></div>`,
+  () => logoDia('Stap 2', 'Simon staat <span class="goud">goed</span>', CODE2.v2, [6, 7]),
+  () => titel('Stap 3', 'Hoe lang is het <span class="goud">volgende vierkant</span>?') + `<div style="display:flex;gap:60px;align-items:center">
+      <div class="glas in d2" style="padding:26px">${vierkPyth()}</div>
+      <div style="flex:1;font-size:36px;font-weight:800;line-height:1.3">
+        <div class="glas stap" style="padding:22px 30px;margin-bottom:16px">Pythagoras: de schuine zijde is <span class="goud">&frac12; &times; lengte &times; &radic;2</span></div>
+        <div class="stap" style="font-size:28px;font-weight:700;color:#6f675a;margin-bottom:12px">In LOGO maak je de lengte zo kleiner:</div>
+        <div class="stap"><code style="font:700 32px 'Courier New',monospace;background:#fff;padding:8px 16px;border-radius:12px;color:#c0392b;display:inline-block">$lengte = $lengte*0.5*sqrt(2)</code></div></div></div>`,
+  () => logoDia('Stap 3', 'De lengte wordt <span class="goud">kleiner</span>', CODE2.v3, [8], `<div class="memo in d4" style="right:130px;top:24px;width:440px;font-size:22px;padding:14px 22px;transform:rotate(2deg)">Je ziet nog niets veranderen: Simon onthoudt alleen de nieuwe lengte. Let op de uitleg onderin!</div>`, { anders: [1, 10] }),
+  () => logoDia('Stap 4', 'Herhalen: steeds een <span class="goud">kleiner vierkant</span>', CODE2.v4, [2, 10], '', { keuzes: [['HERHAAL 3', CODE2.v4], ['HERHAAL 7', CODE2.v4b]] }),
+  () => logoDia('Stap 5', 'Een <span class="goud">vulkleur</span> erbij', CODE2.v5, [3, 4, 9], `<div class="memo in d4" style="right:130px;top:24px;width:430px;font-size:22px;padding:14px 22px;transform:rotate(2deg)">Alles is nu blauw. Hoe krijgen we elk vierkant een eigen kleur?</div>`),
+  () => titel('RGB-kleuren', 'Maak je <span class="goud">eigen kleur</span>') + `<div style="display:flex;gap:50px;align-items:center">
+      <div style="flex:1">${[['Rood', '#c0392b', 255], ['Groen', '#2f7a33', 192], ['Blauw', '#2a5db0', 203]].map(([n, c, v]) => `<div class="glas stap" style="padding:18px 26px;margin-bottom:14px;display:flex;align-items:center;gap:20px">
+          <b style="width:110px;font-size:30px;color:${c}">${n}</b><div style="flex:1;height:18px;border-radius:9px;background:linear-gradient(90deg,#000,${c})"></div><code style="font:700 28px 'Courier New',monospace;width:70px;text-align:right">${v}</code></div>`).join('')}
+        <div class="stap" style="font-size:26px;color:#6f675a;margin-top:8px">Elk getal is van <b>0</b> tot en met <b>255</b>. Zet komma's tussen de drie getallen.</div></div>
+      <div class="glas in d3" style="padding:30px;text-align:center;width:440px"><div style="width:300px;height:200px;border-radius:20px;background:rgb(255,192,203);margin:0 auto 18px;box-shadow:inset 0 0 0 1px #0002"></div>
+        <code style="font:700 24px 'Courier New',monospace;white-space:nowrap">VULKLEUR 255, 192, 203</code><div style="font-size:22px;color:#6f675a;margin-top:8px">roze</div></div></div>`,
+  () => logoDia('Stap 6', 'Een eigen <span class="goud">RGB-kleur</span>', CODE2.v6, [], '', { anders: [3] }),
+  () => logoDia('Stap 7', 'Elk vierkant een <span class="goud">andere kleur</span>', CODE2.v7, [2, 14], `<div class="memo in d4" style="right:130px;top:24px;width:470px;font-size:21px;padding:14px 22px;transform:rotate(2deg)"><b>$r</b> is een <b>teller</b> voor het rood. Na elk vierkant wordt <b>$r</b> 20 kleiner, dus de kleur verandert.</div>`, { anders: [4] }),
+  // ---- eindopdracht: zelfgelijkvormige driehoeken ----
+  () => `<div style="position:absolute;left:110px;top:80px;width:760px">${titel('Eindopdracht les 2', 'Zelfgelijkvormige <span class="goud">driehoeken</span>')}
+      <div class="in d2" style="font-size:34px;line-height:1.5">Maak een zelfgelijkvormig figuur met <b>gelijkzijdige driehoeken</b>. We doen het samen, stap voor stap.</div>
+      <div class="memo in d3" style="position:relative;display:inline-block;margin-top:34px;transform:rotate(-2deg);font-size:27px">Gelijkzijdige driehoek<br><span style="font-weight:600">Alle hoeken zijn 60 graden.<br>Alle zijden zijn even lang.</span></div>
+      ${pdfKnop('o_zelf')}</div>${werkbladKaart('o_zelf')}`,
+  () => opdrachtDia('Stap 1', 'Teken eerst <span class="goud">&eacute;&eacute;n driehoek</span>', ['Een gelijkzijdige driehoek met zijde <b>300</b>.', 'Met een <b>zwarte lijn</b>: nog <b>geen vulkleur</b>.', 'Nog <b>geen LEER</b>. HERHAAL mag wel!', 'Begin met <code style="font:700 30px \'Courier New\',monospace">RS 30</code>, dan ligt de onderkant plat.'],
+      `<div class="glas in d2" style="position:absolute;right:110px;top:150px;padding:24px;width:520px;height:480px">${logoTeken(CODE2.d1).replace('<svg ', '<svg width="472" height="432" ')}</div>`, controle),
+  () => logoDia('Controleren', 'Zo teken je de <span class="goud">driehoek</span>', CODE2.d1, []),
+  () => titel('Stap 2', 'Zet Simon goed voor de <span class="goud">volgende driehoek</span>') + `<div style="display:flex;gap:50px;align-items:center">
+      <div class="glas in d2" style="padding:26px">${drieDiagram()}</div>
+      <div style="flex:1">
+        <div class="glas stap" style="padding:22px 30px;margin-bottom:18px;font-size:30px">Simon loopt naar de <b>helft van de zijde</b>:<br><code style="font:700 30px 'Courier New',monospace;color:#c0392b">VU 150</code> <span style="font-size:24px;color:#6f675a">(de helft van 300)</span></div>
+        <div class="glas stap" style="padding:22px 30px;font-size:30px">Dan draait hij <b>60&deg;</b> naar rechts:<br><code style="font:700 30px 'Courier New',monospace;color:#c0392b">RS 60</code></div></div></div>`,
+  () => logoDia('Stap 2', 'Simon staat <span class="goud">goed</span>', CODE2.d2, [6, 7]),
+  () => logoDia('Stap 3', 'Maak de lengte <span class="goud">variabel</span>', CODE2.d3, [1, 8, 10], `<div class="memo in d4" style="right:130px;top:24px;width:430px;font-size:22px;padding:14px 22px;transform:rotate(2deg)">300 wordt <b>$lengte</b>,<br>en 150 wordt <b>0.5*$lengte</b>.</div>`, { anders: [3, 6] }),
+  () => logoDia('Stap 4', 'Verklein en teken <span class="goud">opnieuw</span>', CODE2.d4, [8, 9, 10, 11, 12], `<div class="memo in d4" style="right:130px;top:24px;width:440px;font-size:22px;padding:14px 22px;transform:rotate(2deg)">De nieuwe driehoek is <b>half zo groot</b>:<br><code style="font:700 21px 'Courier New',monospace">$lengte = $lengte*0.5</code></div>`),
+  () => logoDia('Stap 5', 'En nu met <span class="goud">HERHAAL</span>', CODE2.d5, [2, 10], `<div class="memo in d4" style="right:130px;top:24px;width:440px;font-size:22px;padding:14px 22px;transform:rotate(2deg)">Driehoek tekenen, goed zetten, verkleinen: en dat 4 keer!</div>`),
+  () => logoDia('Stap 6', 'Kleur met een <span class="goud">teller</span>', CODE2.d6, [2, 4, 5, 10, 14], `<div class="memo in d4" style="right:130px;top:24px;width:470px;font-size:21px;padding:14px 22px;transform:rotate(2deg)"><b>$G</b> is de teller voor het groen. Elke driehoek wordt <b>$G</b> 30 groter: de kleur wordt steeds lichter.</div>`),
+];
+const LESSEN = { 1: LES1, 2: LES2 };
+let LES = LES1;
 let lesI = 0;
 const aanraak = matchMedia('(hover: none)').matches;
 function lesSchaal() {   // dia passend maken; op een touchscreen blijft de knoppenbalk zichtbaar, dus daar ruimte voor houden
@@ -1680,7 +1825,7 @@ function lesVerder(r) {
   if (r < 0) $('doek').querySelectorAll('.stap').forEach(e => e.classList.add('zie'));
 }
 $('lesBtn').addEventListener('click', () => openOv('lessen'));
-$('lessen').addEventListener('click', e => { if (!e.target.closest('[data-les]')) return; closeOv(); lesI = 0; $('les').classList.add('on'); document.body.style.overflow = 'hidden'; lesSchaal(); lesToon(); });
+$('lessen').addEventListener('click', e => { const k = e.target.closest('[data-les]'); if (!k) return; closeOv(); LES = LESSEN[k.dataset.les] || LES1; lesI = 0; $('les').classList.add('on'); document.body.style.overflow = 'hidden'; lesSchaal(); lesToon(); });
 const fsNu = () => document.fullscreenElement || document.webkitFullscreenElement;
 const fsUit = () => (document.exitFullscreen || document.webkitExitFullscreen || (() => {})).call(document);
 const fsKan = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
