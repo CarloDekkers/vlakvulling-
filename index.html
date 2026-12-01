@@ -84,8 +84,14 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
 .hcode{background:#f2fff0;border:2px solid #7fbf7a;border-radius:14px;padding:10px 0 12px;font:600 15px/1.55 "Courier New",monospace;color:#2a4a3a;position:relative}
 .hcode>div{display:flex;padding-right:10px;white-space:pre}.hcode i{font-style:normal;width:34px;text-align:right;padding-right:10px;color:#8aa88a;font-weight:400;flex:none}
 .hcode .gt{color:#6e8fae;font-style:italic;font-weight:400}.hcode .kl{color:#7c8fa6;font-style:italic;font-weight:400}.hcode .var{color:#c0392b;font-style:italic}.hcode .proc{color:#4f8a5f;font-weight:400}
-.hkopie{margin:10px 12px 0 44px;min-height:38px;padding:6px 12px;font-size:14px;background:#fff}
 .hdoek{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#fff;height:300px}.hdoek svg{width:100%;height:100%;display:block}
+.hrun{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 14px;align-items:start}
+@media(max-width:640px){.hrun{grid-template-columns:1fr}}
+.hknoppen{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.hknoppen .btn{min-height:42px;padding:6px 14px;font-size:15px}
+.hrun .hcode{max-height:300px;overflow-y:auto;scroll-behavior:smooth}
+.hrun .rg{transition:background .2s}.hrun .rg.nu{background:#5cb85c;color:#fff}.hrun .rg.nu i,.hrun .rg.nu .gt,.hrun .rg.nu .kl,.hrun .rg.nu .var,.hrun .rg.nu .proc{color:#fff}
+.hzin{grid-column:1/-1;background:#2e2a23;color:#f6f0e2;border-radius:12px;padding:10px 16px;font-size:16px;min-height:44px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hzin code{background:#5cb85c;color:#fff;border-radius:7px;padding:2px 10px;font:700 15px "Courier New",monospace}.hzin small{opacity:.65}
 .hkleuren{display:flex;flex-wrap:wrap;gap:8px}.hkleuren span{display:inline-flex;align-items:center;gap:8px;font:700 13px "Courier New",monospace;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 4px}
 .hkleuren i{width:24px;height:24px;border-radius:50%;border:1px solid #0003}
 .htip{margin-top:18px;background:light-dark(#fff3e8,#3a2e25);border-left:6px solid #c97b4f;border-radius:12px;padding:12px 16px;font-size:15px;line-height:1.55}
@@ -1771,17 +1777,20 @@ function helpOnderwerp(id) {
   $('helpTitel').textContent = t.titel; $('helpTerug').hidden = false;
   $('helpInhoud').innerHTML = `<div class="hdetail"><p class="huitleg">${t.uitleg}</p>
     <div class="htabel">${t.cmd.map(([a, b, c]) => `<div><code>${a}</code>${b ? `<code class="afk" title="afkorting">${b}</code>` : ''}<span>${c}</span></div>`).join('')}</div>
-    ${t.code ? `<h4>Voorbeeld</h4><div class="hvb"><div class="hcode">${t.code.split('\n').map((r, i) => `<div><i>${i + 1}</i><span>${logoKleurCode(r)}</span></div>`).join('')}
-      <button class="btn ghost hkopie" data-code="${encodeURIComponent(t.code)}">Kopieer code</button></div><div class="hdoek">${logoTeken(t.code)}</div></div>` : ''}
+    ${t.code ? `<h4>Voorbeeld</h4><div class="hrun" data-code="${encodeURIComponent(t.code)}">
+      <div class="hlinks"><div class="hcode code"></div>
+        <div class="hknoppen"><button class="btn" data-a="run">&#9654; Uitvoeren</button><button class="btn ghost" data-a="stap">&#10074;&#9654; Stap</button><button class="btn ghost" data-a="reset" aria-label="Opnieuw">&#8634;</button></div></div>
+      <div class="hdoek doekL"><svg><g class="vulling"></g><g class="teken"></g><g class="schildpad">${turtleSVG}</g></svg></div>
+      <div class="uitleg hzin"></div></div>` : ''}
     ${t.plaatje ? `<img src="${t.plaatje}" alt="" style="width:100%;max-width:560px;border-radius:14px;box-shadow:0 10px 26px #0002;margin-top:6px">` : ''}
     ${t.extra ? t.extra() : ''}${t.tip ? `<div class="htip"><b>Tip</b> ${t.tip}</div>` : ''}</div>`;
   $('helpInhoud').scrollTop = 0; $('help').scrollTop = 0;
+  $('helpInhoud').querySelectorAll('.hrun').forEach(logoMaak);
 }
 $('helpBtn').addEventListener('click', () => { helpLijst(); openOv('help'); });
 $('helpTerug').addEventListener('click', helpLijst);
 $('helpInhoud').addEventListener('click', async e => {
   const k = e.target.closest('[data-h]'); if (k) { helpOnderwerp(k.dataset.h); return; }
-  const c = e.target.closest('.hkopie'); if (c) { try { await navigator.clipboard.writeText(decodeURIComponent(c.dataset.code)); c.textContent = 'Gekopieerd!'; } catch (er) { c.textContent = 'Kopiëren lukte niet'; } setTimeout(() => c.textContent = 'Kopieer code', 1600); }
 });
 
 window.__test = { PATTERNS, makePDF, logoCode, sheetSVG, angles, figureLayout, opdrSheetOps };
