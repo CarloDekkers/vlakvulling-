@@ -112,7 +112,11 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
 .logo .code{background:#f2fff0;border:1px solid #7fbf7a;font:600 23px/1.42 "Courier New",monospace;color:#2a4a3a;padding:6px 0;flex:1;overflow:hidden}
 .logo .rg{display:flex;padding-right:10px;transition:background .2s}
 .logo .rg i{font-style:normal;width:44px;text-align:right;padding-right:12px;color:#8aa88a;flex:none;font-weight:400}
-.logo .rg.nieuw{background:#fff37a}
+.logo .rg{position:relative}
+.logo .rg.nieuw{background:linear-gradient(90deg,#ffe0c8,#fff3e8 75%,#fff3e800);box-shadow:inset 6px 0 0 #c97b4f;animation:nieuwPuls 1.4s .7s 2 ease-in-out}
+.logo .rg.nieuw::after{content:"NIEUW";position:absolute;right:8px;top:50%;transform:translateY(-50%);font:800 13px/1 Nunito,sans-serif;letter-spacing:.1em;background:#c97b4f;color:#fff;border-radius:999px;padding:5px 10px;box-shadow:0 2px 6px #c97b4f66}
+@keyframes nieuwPuls{50%{background:linear-gradient(90deg,#f6c7a3,#ffe6d3 75%,#fff3e800);box-shadow:inset 10px 0 0 #c97b4f}}
+.logo .rg.nieuw.nu{animation:none;background:#5cb85c!important;box-shadow:inset 6px 0 0 #c97b4f}
 .logo.lang .code{font-size:20px;line-height:1.32}.logo.lang .rg i{width:40px}
 .logo .rg.nu{background:#5cb85c;color:#fff}.logo .rg.nu i{color:#e8ffe6}.logo .rg.nu .gt,.logo .rg.nu .kl{color:#fff}
 .logo .gt{color:#6e8fae;font-style:italic;font-weight:400}.logo .kl{color:#b0475b;font-style:italic;font-weight:400}
@@ -1337,9 +1341,9 @@ const CODE = {
   a: 'VOORUIT 100\nRECHTS 90\nVOORUIT 50\nRECHTS 90\nVOORUIT 100\nRECHTS 90\nVOORUIT 50',
   b: 'PENKLEUR DONKERROOD\nVOORUIT 100\nRECHTS 90\nVOORUIT 50\nRECHTS 90\nVOORUIT 100\nRECHTS 90\nVOORUIT 50',
   c: 'PENKLEUR DONKERROOD\nPENDIKTE 6\nVOORUIT 100\nRECHTS 90\nVOORUIT 50\nRECHTS 90\nVOORUIT 100\nRECHTS 90\nVOORUIT 50',
-  d: 'PENKLEUR DONKERROOD\nPENDIKTE 6\nVULKLEUR GEEL\nBEGINVORM\n  VOORUIT 100\n  RECHTS 90\n  VOORUIT 50\n  RECHTS 90\n  VOORUIT 100\n  RECHTS 90\n  VOORUIT 50\nEINDVORM',
-  e: 'PENKLEUR DONKERGROEN\nVULKLEUR GROEN\nBEGINVORM\n  VOORUIT 100\n  RECHTS 120\n  VOORUIT 100\n  RECHTS 120\n  VOORUIT 100\nEINDVORM',
-  f: 'ACHTERGROND GRIJS\nPENKLEUR DONKERROOD\nPENDIKTE 6\nVULKLEUR GEEL\nBEGINVORM\n  VOORUIT 100\n  RECHTS 90\n  VOORUIT 50\n  RECHTS 90\n  VOORUIT 100\n  RECHTS 90\n  VOORUIT 50\nEINDVORM',
+  d: 'PENKLEUR DONKERROOD\nPENDIKTE 6\nVULKLEUR ORANJE\nBEGINVORM\n  VOORUIT 100\n  RECHTS 90\n  VOORUIT 50\n  RECHTS 90\n  VOORUIT 100\n  RECHTS 90\n  VOORUIT 50\nEINDVORM',
+  e: 'PENKLEUR ZWART\nVULKLEUR DONKERGROEN\nBEGINVORM\n  VOORUIT 100\n  RECHTS 120\n  VOORUIT 100\n  RECHTS 120\n  VOORUIT 100\nEINDVORM',
+  f: 'ACHTERGROND GRIJS\nPENKLEUR DONKERROOD\nPENDIKTE 6\nVULKLEUR ORANJE\nBEGINVORM\n  VOORUIT 100\n  RECHTS 90\n  VOORUIT 50\n  RECHTS 90\n  VOORUIT 100\n  RECHTS 90\n  VOORUIT 50\nEINDVORM',
 };
 const logoDia = (chip, kop, code, nieuw, tip = '') => `<div class="chip in" style="margin-bottom:10px">${chip}</div><h2 class="in d1" style="font-size:54px;margin:0 0 20px">${kop}</h2>
   <div style="position:absolute;left:110px;right:110px;top:205px;bottom:64px">${logoVak(code, nieuw, 'style="height:100%"')}</div>${tip}`;
@@ -1401,8 +1405,9 @@ const LES = [
     for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) if (q.isDark(a, b)) r += `<rect x="${b}" y="${a}" width="1.05" height="1.05"/>`;
     return titel('Aan de slag', 'Open de <span class="goud">programmeeromgeving</span>') + `<div style="display:flex;gap:80px;align-items:center;margin-top:30px">
       <div class="glas in d2" style="padding:46px 56px;flex:1"><div style="font-size:30px;color:#6f675a;margin-bottom:12px">Ga op je tablet of laptop naar</div>
-        <div style="font-size:72px;font-weight:800;color:#2e2a23;letter-spacing:-.01em">logo-programmeren.nl</div>
-        <div style="font-size:28px;color:#6f675a;margin-top:28px">Of zoek op <b>&ldquo;programmeren in logo&rdquo;</b>.</div></div>
+        <a href="https://logo-programmeren.nl/" target="_blank" rel="noopener" style="display:block;white-space:nowrap;font-size:56px;font-weight:800;color:#2e2a23;text-decoration:none"><span style="border-bottom:6px solid #c97b4f;padding-bottom:4px">https://logo-programmeren.nl</span></a>
+        <a href="https://logo-programmeren.nl/" target="_blank" rel="noopener" style="display:inline-block;margin-top:30px;font:800 26px Nunito,sans-serif;background:#5f6f4a;color:#fff;border-radius:14px;padding:12px 24px;text-decoration:none">Openen &#8599;</a>
+        <div style="font-size:28px;color:#6f675a;margin-top:30px">Typ het adres in je browser, scan de QR-code, of zoek op <b>&ldquo;programmeren in logo&rdquo;</b>.</div></div>
       <div class="glas in d3" style="padding:30px;text-align:center"><svg viewBox="-2 -2 ${n + 4} ${n + 4}" width="300" height="300" style="display:block;background:#fff;border-radius:12px"><g fill="#2e2a23">${r}</g></svg>
         <div style="font-size:22px;color:#6f675a;margin-top:12px;font-weight:700">Scan met je tablet</div></div></div>`; },
   () => logoDia('Je eerste programma', 'Simon loopt en <span class="goud">draait</span>', CODE.a, []),
@@ -1439,7 +1444,7 @@ $('lesDicht').addEventListener('click', lesSluit);
 $('lesVorige').addEventListener('click', () => lesVerder(-1));
 $('lesVolgende').addEventListener('click', () => lesVerder(1));
 $('lesScherm').addEventListener('click', () => document.fullscreenElement ? document.exitFullscreen() : $('les').requestFullscreen?.());
-$('doek').addEventListener('click', e => { if (e.target.closest('video') || e.target.closest('.logo')) return;
+$('doek').addEventListener('click', e => { if (e.target.closest('video') || e.target.closest('.logo') || e.target.closest('a')) return;
   const pk = e.target.closest('[data-pdf]'); if (pk) { const P = PATTERNS.find(q => q.id === pk.dataset.pdf);
     window.open(URL.createObjectURL(new Blob([makePDF(P, true)], { type: 'application/pdf' })), '_blank'); return; }
   const fv = e.target.closest('.film[data-src]'); if (fv && fv.dataset.src) {   // filmpje starten op het bord
