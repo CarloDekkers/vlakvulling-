@@ -83,7 +83,7 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
 @media(max-width:640px){.hvb{grid-template-columns:1fr}}
 .hcode{background:#f2fff0;border:2px solid #7fbf7a;border-radius:14px;padding:10px 0 12px;font:600 15px/1.55 "Courier New",monospace;color:#2a4a3a;position:relative}
 .hcode>div{display:flex;padding-right:10px;white-space:pre}.hcode i{font-style:normal;width:34px;text-align:right;padding-right:10px;color:#8aa88a;font-weight:400;flex:none}
-.hcode .gt{color:#6e8fae;font-style:italic;font-weight:400}.hcode .kl{color:#7c8fa6;font-style:italic;font-weight:400}.hcode .var{color:#c0392b;font-style:italic}.hcode .proc{color:#4f8a5f;font-weight:400}
+.hcode .gt{color:#6e8fae;font-style:italic;font-weight:400}.hcode .tx,.logo .tx{color:#b0475b;font-weight:400}.hcode .kl{color:#7c8fa6;font-style:italic;font-weight:400}.hcode .var{color:#c0392b;font-style:italic}.hcode .proc{color:#4f8a5f;font-weight:400}
 .hdoek{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#fff;height:300px}.hdoek svg{width:100%;height:100%;display:block}
 .hrun{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 14px;align-items:start}
 @media(max-width:640px){.hrun{grid-template-columns:1fr}}
@@ -1366,8 +1366,8 @@ function logoKleurCode(r) {
   const m = r.match(/^(\s*)(\S+)\s*(.*)$/); if (!m) return '&nbsp;';
   const [, ins, c, a] = m, sp = ins.replace(/ /g, '&nbsp;');
   if (c.startsWith("'")) return `${sp}<span class="gt">${r.trim()}</span>`;
-  const kw = /^[A-Z]+$/.test(c) && (LAFK[c] || ['VOORUIT', 'ACHTERUIT', 'RECHTS', 'LINKS', 'PENKLEUR', 'PENDIKTE', 'VULKLEUR', 'BEGINVORM', 'EINDVORM', 'ACHTERGROND', 'PENOP', 'PENNEER', 'LEER', 'EIND', 'HERHAAL', 'DOE'].includes(c));
-  const arg = !a ? '' : ' ' + a.split(/(\$\w+|,)/).map(t => !t ? '' : t[0] === '$' ? `<span class="var">${t}</span>` : t === ',' ? ',' : LKLEUR[t.trim()] ? `<span class="kl">${t}</span>` : `<span class="gt">${t}</span>`).join('');
+  const kw = /^[A-Z]+$/.test(c) && (LAFK[c] || ['VOORUIT', 'ACHTERUIT', 'RECHTS', 'LINKS', 'PENKLEUR', 'PENDIKTE', 'VULKLEUR', 'BEGINVORM', 'EINDVORM', 'ACHTERGROND', 'PENOP', 'PENNEER', 'LEER', 'EIND', 'HERHAAL', 'DOE', 'WISTEKENING', 'TURTLEUIT', 'TURTLEAAN', 'SCHRIJF', 'ZETLETTER', 'ZETTURTLE', 'ALS', 'ANDERS', 'EINDALS'].includes(c));
+  const arg = !a ? '' : /^"/.test(a) ? ` <span class="tx">${a}</span>` : ' ' + a.split(/(\$\w+|,)/).map(t => !t ? '' : t[0] === '$' ? `<span class="var">${t}</span>` : t === ',' ? ',' : LKLEUR[t.trim()] ? `<span class="kl">${t}</span>` : `<span class="gt">${t}</span>`).join('');
   if (c === 'LEER') { const [nm, ...rest] = a.split(/\s+/); return `${sp}<b>LEER</b> <span class="proc">${nm}</span>${rest.length ? ' ' + rest.join(' ').split(/(\$\w+|,)/).map(t => t[0] === '$' ? `<span class="var">${t}</span>` : t).join('') : ''}`; }
   return kw ? `${sp}<b>${c}</b>${arg}` : `${sp}<span class="proc">${c}</span>${arg}`;
 }
@@ -1376,7 +1376,7 @@ function logoUitleg(c, a, v) {
   return { VOORUIT: `Simon loopt ${getal(v)} stappen vooruit.${x}`, ACHTERUIT: `Simon loopt ${getal(v)} stappen achteruit.${x}`, RECHTS: `Simon draait ${getal(v)} graden naar rechts.${x}`,
     LINKS: `Simon draait ${getal(v)} graden naar links.${x}`, PENKLEUR: `Vanaf nu tekent Simon in ${a.toLowerCase()}.`, PENDIKTE: `De lijn wordt ${getal(v)} dik.`,
     VULKLEUR: `De vorm krijgt straks de vulkleur ${a.toLowerCase()}.`, BEGINVORM: 'Simon onthoudt vanaf hier de vorm die hij loopt.', EINDVORM: 'De vorm is klaar en wordt gevuld met de vulkleur.',
-    ACHTERGROND: `De achtergrond wordt ${a.toLowerCase()}.`, PENOP: 'De pen gaat omhoog: Simon loopt zonder te tekenen.', PENNEER: 'De pen gaat weer neer: Simon tekent weer.' }[c] || '';
+    ACHTERGROND: `De achtergrond wordt ${a.toLowerCase()}.`, WISTEKENING: 'De tekening wordt helemaal leeg gemaakt.', TURTLEUIT: 'Simon wordt onzichtbaar. Hij tekent nog wel.', TURTLEAAN: 'Simon is weer zichtbaar.', SCHRIJF: `Simon schrijft ${a} in de richting waarin hij kijkt.`, ZETLETTER: 'De letters krijgen een ander lettertype en een andere grootte.', PENOP: 'De pen gaat omhoog: Simon loopt zonder te tekenen.', PENNEER: 'De pen gaat weer neer: Simon tekent weer.' }[c] || '';
 }
 function logoOntleed(code) {
   const R = code.split('\n').map((r, i) => { const t = r.trim(); if (!t || t.startsWith("'")) return { i }; const m = t.match(/^(\S+)\s*(.*)$/); const c = m[1]; return { i, c: LAFK[c.toUpperCase()] || (/^[A-Z]+$/.test(c) ? c : c), a: m[2] }; });
@@ -1395,6 +1395,7 @@ function* logoLoop(P, a, b, env) {
       yield { i: k, info: `Simon voert <b>${p.nm}</b> uit${p.par.length ? ' met ' + p.par.map((q, j) => `$${q} = ${getal(w[j])}`).join(' en ') : ''}.`, call: true };
       yield* logoLoop(P, p.s + 1, p.e, e2); yield { i: p.e, info: `<b>${p.nm}</b> is klaar. Simon gaat verder.` }; continue; }
     const num = ['VOORUIT', 'ACHTERUIT', 'RECHTS', 'LINKS', 'PENDIKTE'].includes(r.c);
+    if (r.c === 'ZETLETTER') { const d = logoSplits(r.a); yield { i: k, c: r.c, a: r.a, v: d[1] ? logoWaarde(d[1], env) : 16 }; continue; }
     yield { i: k, c: r.c, a: r.a, v: num ? logoWaarde(r.a, env) : null, kleur: ['PENKLEUR', 'VULKLEUR', 'ACHTERGROND'].includes(r.c) ? logoKleur(r.a, env) : null };
   }
 }
@@ -1432,7 +1433,7 @@ function logoMaak(el) {
   }
   const zet = () => sp.setAttribute('transform', `translate(${st.x.toFixed(2)},${(-st.y).toFixed(2)}) rotate(${st.h}) scale(${sch.toFixed(2)})`);
   const reset = () => { stop = true; tel++; st = { x: 0, y: 0, h: 0, pk: '#000000', pd: 1, vk: '#FFFFFF', vorm: null, pen: true }; it = logoLoop(P, 0, P.R.length, {}); k = null;
-    g.innerHTML = ''; gv.innerHTML = ''; doekL.style.background = '#fff'; rg.forEach(r => r.classList.remove('nu')); cv.scrollTop = 0;
+    g.innerHTML = ''; gv.innerHTML = ''; sp.style.display = ''; doekL.style.background = '#fff'; rg.forEach(r => r.classList.remove('nu')); cv.scrollTop = 0;
     uit.innerHTML = '<span style="opacity:.6">Druk op <b>Stap</b> of <b>Uitvoeren</b></span>'; zet(); };
   const wacht = ms => new Promise(r => setTimeout(r, ms));
   const anim = (dur, f) => new Promise(r => { const t0 = performance.now(), mijn = tel; const tik = t => { if (mijn !== tel) return r(); const u = Math.min(1, (t - t0) / dur); f(u); if (u < 1) requestAnimationFrame(tik); else r(); }; requestAnimationFrame(tik); });
@@ -1458,13 +1459,20 @@ function logoMaak(el) {
     else if (s.c === 'ACHTERGROND') doekL.style.background = s.kleur;
     else if (s.c === 'PENOP') st.pen = false;
     else if (s.c === 'PENNEER') st.pen = true;
+    else if (s.c === 'WISTEKENING') { g.innerHTML = ''; gv.innerHTML = ''; }
+    else if (s.c === 'TURTLEUIT') sp.style.display = 'none';
+    else if (s.c === 'TURTLEAAN') sp.style.display = '';
+    else if (s.c === 'ZETLETTER') st.fs = s.v;
+    else if (s.c === 'SCHRIJF') { const t = document.createElementNS(NS, 'text'); t.textContent = s.a.replace(/^"|"$/g, ''); t.setAttribute('x', st.x); t.setAttribute('y', -st.y);
+      t.setAttribute('transform', `rotate(${st.h} ${st.x} ${-st.y})`); t.setAttribute('font-size', st.fs || 16); t.setAttribute('font-family', 'Arial,sans-serif'); t.setAttribute('fill', st.pk);
+      t.style.opacity = 0; g.appendChild(t); await anim(400 * tp, u => t.style.opacity = u); }
     else if (s.c === 'BEGINVORM') st.vorm = [[st.x, st.y]];
     else if (s.c === 'EINDVORM' && st.vorm) {
       const pg = document.createElementNS(NS, 'polygon'); pg.setAttribute('points', st.vorm.map(q => q[0] + ',' + -q[1]).join(' ')); pg.setAttribute('fill', st.vk); pg.style.opacity = 0;
       g.appendChild(pg); const ln = [...g.querySelectorAll('line')].slice(-(st.vorm.length - 1)); ln.forEach(l => g.appendChild(l)); st.vorm = null;
       await anim(450 * tp, u => pg.style.opacity = u);
     }
-    if (!snel) await wacht(['PENKLEUR', 'PENDIKTE', 'VULKLEUR', 'BEGINVORM', 'ACHTERGROND', 'PENOP', 'PENNEER'].includes(s.c) ? 500 : 150);
+    if (!snel) await wacht(['PENKLEUR', 'PENDIKTE', 'VULKLEUR', 'BEGINVORM', 'ACHTERGROND', 'PENOP', 'PENNEER', 'WISTEKENING', 'TURTLEUIT', 'TURTLEAAN', 'ZETLETTER'].includes(s.c) ? 500 : 150);
   }
   async function stapje(snel) { if (!k) { const n = it.next(); if (n.done) return false; k = n.value; } const s = k; k = null; await voer(s, snel); return true; }
   async function doe(a) {
@@ -1707,7 +1715,7 @@ let lesMuisT; $('les').addEventListener('mousemove', () => { $('les').classList.
 /* ---------- Help: uitleg van de LOGO-opdrachten ---------- */
 function logoTeken(code) {   // tekent het eindresultaat van een programma als SVG (zonder animatie)
   const P = logoOntleed(code); let x = 0, y = 0, h = 0, pk = '#000000', pd = 1, vk = '#FFFFFF', bg = '#FFFFFF', pen = true, vorm = null;
-  const lijnen = [], vlakken = []; let x0 = 0, x1 = 0, y0 = 0, y1 = 0;
+  const lijnen = [], vlakken = [], teksten = []; let x0 = 0, x1 = 0, y0 = 0, y1 = 0, zicht = true, fs = 16;
   for (const s of logoLoop(P, 0, P.R.length, {})) {
     if (s.c === 'VOORUIT' || s.c === 'ACHTERUIT') { const d = s.c === 'VOORUIT' ? s.v : -s.v, nx = x + d * Math.sin(h * Math.PI / 180), ny = y + d * Math.cos(h * Math.PI / 180);
       if (pen) lijnen.push([x, y, nx, ny, pk, pd]); x = nx; y = ny; if (vorm) vorm.push([x, y]);
@@ -1715,6 +1723,8 @@ function logoTeken(code) {   // tekent het eindresultaat van een programma als S
     else if (s.c === 'RECHTS') h += s.v; else if (s.c === 'LINKS') h -= s.v;
     else if (s.c === 'PENKLEUR') pk = s.kleur; else if (s.c === 'VULKLEUR') vk = s.kleur; else if (s.c === 'ACHTERGROND') bg = s.kleur;
     else if (s.c === 'PENDIKTE') pd = s.v; else if (s.c === 'PENOP') pen = false; else if (s.c === 'PENNEER') pen = true;
+    else if (s.c === 'WISTEKENING') { lijnen.length = 0; vlakken.length = 0; teksten.length = 0; } else if (s.c === 'TURTLEUIT') zicht = false; else if (s.c === 'TURTLEAAN') zicht = true;
+    else if (s.c === 'ZETLETTER') fs = s.v; else if (s.c === 'SCHRIJF') teksten.push([x, y, h, s.a.replace(/^"|"$/g, ''), pk, fs]);
     else if (s.c === 'BEGINVORM') vorm = [[x, y]];
     else if (s.c === 'EINDVORM' && vorm) { vlakken.push([vorm, vk, lijnen.length]); vorm = null; }
   }
@@ -1723,8 +1733,9 @@ function logoTeken(code) {   // tekent het eindresultaat van een programma als S
   const lijn = ([a, b, c, d, k, t]) => `<line x1="${f2(a)}" y1="${f2(-b)}" x2="${f2(c)}" y2="${f2(-d)}" stroke="${k}" stroke-width="${t}" stroke-linecap="round"/>`;
   for (const [pts, k, n] of vlakken) { while (li < n - (pts.length - 1)) out += lijn(lijnen[li++]); out += `<polygon points="${pts.map(q => f2(q[0]) + ',' + f2(-q[1])).join(' ')}" fill="${k}"/>`; }
   while (li < lijnen.length) out += lijn(lijnen[li++]);
+  for (const [a, b, r, t, k, f] of teksten) out += `<text x="${f2(a)}" y="${f2(-b)}" transform="rotate(${r} ${f2(a)} ${f2(-b)})" font-size="${f}" font-family="Arial,sans-serif" fill="${k}">${t}</text>`;
   const sc = Math.max(0.8, Math.max(w, hh) / 260);
-  return `<svg viewBox="${f2(cx - w / 2)} ${f2(-cy - hh / 2)} ${f2(w)} ${f2(hh)}" style="background:${bg}">${out}<g transform="translate(${f2(x)},${f2(-y)}) rotate(${h}) scale(${sc.toFixed(2)})">${turtleSVG}</g></svg>`;
+  return `<svg viewBox="${f2(cx - w / 2)} ${f2(-cy - hh / 2)} ${f2(w)} ${f2(hh)}" style="background:${bg}">${out}${zicht ? `<g transform="translate(${f2(x)},${f2(-y)}) rotate(${h}) scale(${sc.toFixed(2)})">${turtleSVG}</g>` : ''}</svg>`;
 }
 const HELP = [
   { id: 'lopen', icoon: '&#8593;', titel: 'Vooruit en achteruit', kort: ['VOORUIT', 'ACHTERUIT'],
@@ -1767,6 +1778,26 @@ const HELP = [
     cmd: [['LEER vierkant $zijde', '', 'Het vierkant krijgt een variabele $zijde.'], ['VU $zijde', '', 'Simon loopt zo ver als $zijde.'], ['VU 2*$zijde', '', 'Rekenen mag: twee keer zo ver.'], ['vierkant 80', '', 'De aanroep: $zijde wordt 80.'], ['LEER huis $breedte, $hoogte', '', 'Twee variabelen? Zet er een komma tussen, ook bij de aanroep: huis 50, 100.']],
     code: 'LEER vierkant $zijde\n  HERHAAL 4\n    VU $zijde\n    RS 90\n  DOE\nEIND\nvierkant 30\nvierkant 60\nvierkant 90',
     tip: 'Rekenen: <code>+ - * /</code>, en ook <code>sqrt(2)</code> voor de wortel. Schrijf een kommagetal met een punt: <code>0.5</code>.' },
+  { id: 'getal', icoon: '1.5', titel: 'Getallen en rekenen', kort: ['0.5', '+ - * /', '( )'],
+    uitleg: 'In LOGO schrijf je een kommagetal met een <b>punt</b>, net als op een rekenmachine: <code>0.5</code> en niet <code>0,5</code>. De komma gebruikt LOGO om getallen van elkaar te scheiden, bijvoorbeeld bij <code>huis 50, 100</code>. Je mag overal sommen typen; Simon rekent ze eerst uit.',
+    cmd: [['VU 0.5*80', '', 'Een half keer 80: Simon loopt 40 stappen.'], ['VU 100/3', '', 'Delen: 33,3 stappen.'], ['VU 2*40+20', '', 'Eerst keer, dan plus: 100 stappen.'], ['VU 2*(40+20)', '', 'Met haakjes eerst plus: 120 stappen.']],
+    code: 'VU 0.5*80\nRS 90\nVU 2*(40+20)\nRS 90\nVU 100/3',
+    tip: 'Typ je toch <code>VU 0,5</code>? Dan zegt LOGO <b>&ldquo;Onjuist aantal parameters&rdquo;</b>: het denkt dat je twee getallen geeft, 0 en 5.' },
+  { id: 'wortel', icoon: '&radic;', titel: 'Wortel', kort: ['sqrt( )'],
+    uitleg: 'De wortel schrijf je in LOGO als <code>sqrt( )</code>, van het Engelse <i>square root</i>. Je hebt de wortel bijvoorbeeld nodig voor de <b>diagonaal van een vierkant</b>: met de stelling van Pythagoras is die zijde &times; &radic;2.',
+    cmd: [['sqrt(2)', '', 'De wortel uit 2 &asymp; 1.414.'], ['VU 80*sqrt(2)', '', 'De diagonaal van een vierkant met zijde 80.'], ['VU sqrt(30*30+40*40)', '', 'Pythagoras: de schuine zijde bij 30 en 40 is 50.']],
+    code: 'VU 80\nRS 90\nVU 80\nRS 135\nVU 80*sqrt(2)',
+    tip: 'Diagonaal van een vierkant = zijde &times; &radic;2. Simon draait hier 135&deg;: 180&deg; &minus; 45&deg;.' },
+  { id: 'gonio', icoon: '&ang;', titel: 'Goniometrie', kort: ['sin', 'cos', 'tan', 'rad( )'],
+    uitleg: 'Met <b>sinus</b>, <b>cosinus</b> en <b>tangens</b> reken je lengtes uit in een rechthoekige driehoek. Let op: LOGO rekent met <b>radialen</b>. Zet de graden daarom altijd in <code>rad( )</code>: <code>cos(rad(30))</code> is de cosinus van 30 graden.',
+    cmd: [['sin(rad(30))', '', 'sin = overstaande zijde / schuine zijde. Uitkomst: 0.5.'], ['cos(rad(60))', '', 'cos = aanliggende zijde / schuine zijde. Uitkomst: 0.5.'], ['tan(rad(45))', '', 'tan = overstaande zijde / aanliggende zijde. Uitkomst: 1.'], ['VU 50/cos(rad(30))', '', 'Een schuine dakrand bij een helling van 30&deg; en een halve breedte van 50.']],
+    code: 'VULKLEUR DONKERROOD\nBEGINVORM\n  RS 90\n  VU 100\n  LS 150\n  VU 50/cos(rad(30))\n  LS 60\n  VU 50/cos(rad(30))\nEINDVORM',
+    tip: 'Ezelsbruggetje: <b>SOS CAS TOA</b>. Vergeet je <code>rad( )</code>, dan denkt LOGO dat 30 radialen bedoeld zijn en klopt je tekening niet.' },
+  { id: 'handig', icoon: '&#10024;', titel: 'Handige opdrachten', kort: ['WISTEKENING', 'TURTLEUIT', 'SCHRIJF', "'"],
+    uitleg: 'Een paar opdrachten die je tekening mooier en je programma duidelijker maken.',
+    cmd: [['WISTEKENING', '', 'Maakt de tekening helemaal leeg. Handig bovenaan je programma.'], ['TURTLEUIT', '', 'Verbergt Simon, zodat je tekening er aan het eind mooi uitziet. TURTLEAAN laat hem weer zien.'], ['SCHRIJF "Hallo"', '', 'Simon schrijft tekst op zijn plek, in de richting waarin hij kijkt. Zet de tekst tussen aanhalingstekens.'], ['ZETLETTER "cartoon", 40', '', 'Kies een lettertype en de grootte van de letters voor SCHRIJF.'], ["' mijn opmerking", '', 'Een regel die met een apostrof begint, is commentaar. Simon slaat die regel over.']],
+    code: "' Een vierkant met een naam erboven\nWISTEKENING\nVULKLEUR ORANJE\nBEGINVORM\n  HERHAAL 4\n    VU 60\n    RS 90\n  DOE\nEINDVORM\nPENOP\nVU 80\nPENNEER\nSCHRIJF \"Mijn vierkant\"\nTURTLEUIT",
+    tip: 'Kijkt Simon omhoog, zoals aan het begin, dan staat de tekst gewoon recht. Draait Simon eerst <code>RS 90</code>, dan loopt de tekst van boven naar beneden.' },
   { id: 'opslaan', icoon: '&#128190;', titel: 'Opslaan', kort: ['MENU', 'Opslaan', 'Downloaden'],
     uitleg: 'Klik in de LOGO-omgeving op <b>MENU</b> en dan op <b>Programma opslaan</b>. Typ een naam zonder spaties.',
     cmd: [['Opslaan', '', 'Het programma blijft in de browser op dit apparaat. Terugvinden: MENU &rarr; Programma laden.'], ['Downloaden', '', 'Je krijgt een bestand in de map Downloads. Openen: MENU &rarr; Programma laden &rarr; Bestand uploaden.'], ['Tekening opslaan', '', 'Download je tekening als plaatje.']],
