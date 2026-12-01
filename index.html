@@ -318,7 +318,7 @@ function sheetSVG(P) {
   s += `<rect x="40" y="80" width="515" height="322" fill="none" stroke="${LINE}"/>`;
   const L = figureLayout(P, 40, 420, 515, 380);
   for (const q of L.polys) s += `<polygon points="${q.pts.map(p => p.map(f2).join(',')).join(' ')}" fill="${q.c}" stroke="${LINE}" stroke-width="0.7" stroke-linejoin="round"/>`;
-  for (const a of L.arcs) s += `<polyline points="${a.map(p => p.map(f2).join(',')).join(' ')}" fill="none" stroke="${a.dark ? '#2E2A23' : '#FFFFFF'}" stroke-width="1.1"/>`;
+  for (const a of L.arcs) s += `<polyline points="${a.map(p => p.map(f2).join(',')).join(' ')}" fill="none" stroke="#000000" stroke-width="1.1"/>`;
   for (const l of L.labels) s += `<text x="${f2(l.x)}" y="${f2(l.y + l.fs * 0.36)}" text-anchor="middle" font-size="${l.fs}" font-weight="800" fill="${l.dark ? '#2E2A23' : '#FFFFFF'}">${l.t}</text>`;
   return `<svg viewBox="0 0 ${W} ${Hh}" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif">${s}</svg>`;
 }
@@ -353,7 +353,7 @@ function makePDF(P) {
   const L = figureLayout(P, 40, 420, 515, 380);
   for (const q of L.polys) poly(q.pts, q.c, 0.7);
   c += `${rgb('#2E2A23')} RG 1.1 w\n`;
-  for (const a of L.arcs) c += `${rgb(a.dark ? '#2E2A23' : '#FFFFFF')} RG ` + a.map((p, i) => `${X(p[0])} ${Y(p[1])} ${i ? 'l' : 'm'}`).join(' ') + ' S\n';
+  for (const a of L.arcs) c += `${rgb('#000000')} RG ` + a.map((p, i) => `${X(p[0])} ${Y(p[1])} ${i ? 'l' : 'm'}`).join(' ') + ' S\n';
   for (const l of L.labels) text(l.x, l.y + l.fs * 0.36, l.fs, true, l.t, l.dark ? '#2E2A23' : '#FFFFFF', true);
   text(40, 826, 7, false, 'Gemaakt voor Programmeren in LOGO - logo-programmeren.nl', '#8A8275');
 
