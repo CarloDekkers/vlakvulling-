@@ -269,7 +269,7 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
  #dwarsOnder .row{gap:4px;flex-wrap:nowrap}
  #dwarsOnder #werkKaart{order:0;padding:0;border:0;background:none;box-shadow:none}
  #dwarsOnder #werkKaart .msg{display:none}
- .stage{height:calc(100vh - 172px)!important}
+ .stage{height:calc(100vh - 128px)!important}
  main{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr)}
  #kleurKaart{padding:8px 10px}
  .faces{gap:5px;margin:0 0 6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.face{flex:none;min-height:32px;padding:2px 8px 2px 2px;font-size:11px}.face i{width:24px;height:24px}
@@ -280,7 +280,17 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
  .sw{grid-template-columns:repeat(auto-fill,minmax(30px,1fr));gap:5px;margin:0}.sw button{height:30px;border-radius:8px}
 }
 @media (orientation:landscape) and (max-height:500px) and (max-width:720px){
- #dwarsOnder{flex-wrap:wrap}.stage{height:calc(100vh - 172px)!important}
+ #dwarsOnder{flex-wrap:wrap}.stage{height:calc(100vh - 128px)!important}
+}
+
+@media (orientation:landscape) and (max-height:500px){
+ #kleurKaart>#werkKaart{display:block;margin-top:8px;padding:0;border:0;background:none;box-shadow:none}
+ #kleurKaart>#werkKaart>h2,#kleurKaart>#werkKaart .msg:empty{display:none}
+ #kleurKaart>#werkKaart .msg{font-size:11px;margin-top:4px}
+ #kleurKaart>#werkKaart .row{gap:6px;flex-wrap:nowrap}
+ #kleurKaart>#werkKaart .btn{flex:1;min-height:36px;padding:4px 10px;font-size:13px}
+ #kleurKaart>#werkKaart .tl2{display:inline}#kleurKaart>#werkKaart .tk2{display:none}
+ #dwarsOnder{display:none}
 }
 </style>
 </head>
@@ -2211,7 +2221,7 @@ $('kleuren').addEventListener('click', async e => {
   const delen = [$('werkKaart')].map(el => ({ el, ouder: el.parentNode, na: el.nextSibling }));
   let nu = null;
   const zet = () => { const d = dwars(); if (d === nu) return; nu = d; document.documentElement.classList.toggle('teldwars', d);
-    if (d) delen.forEach(x => $('dwarsOnder').appendChild(x.el)); else delen.forEach(x => x.ouder.insertBefore(x.el, x.na)); };
+    if (d) delen.forEach(x => $('kleurKaart').appendChild(x.el)); else delen.forEach(x => x.ouder.insertBefore(x.el, x.na)); };
   addEventListener('resize', zet); addEventListener('orientationchange', () => setTimeout(zet, 200)); zet(); }
 window.__test = { PATTERNS, makePDF, logoCode, sheetSVG, angles, figureLayout, opdrSheetOps };
 
