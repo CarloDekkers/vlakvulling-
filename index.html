@@ -64,6 +64,33 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
 .menuBtn svg{width:60px;height:40px;border-radius:8px;display:block}
 .menuBtn b{font-size:20px;line-height:1}
 .lesIcoon{width:60px;height:40px;border-radius:8px;background:#e9e1cf;display:flex;align-items:center;justify-content:center}.lesIcoon img{width:34px;height:34px;border-radius:8px}
+.helpIcoon{font:800 26px Nunito,sans-serif;color:#fff;background:linear-gradient(140deg,#c97b4f,#5f6f4a)}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,44%),1fr));gap:12px}
+.hkaart{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;border:2px solid var(--line);border-radius:18px;background:var(--card);padding:16px;cursor:pointer;color:var(--ink);font:inherit;animation:hIn .4s ease-out both;transition:transform .15s,box-shadow .15s,border-color .15s}
+.hkaart:hover,.hkaart:focus-visible{transform:translateY(-3px);border-color:var(--acc);box-shadow:0 10px 24px #0002;outline:none}
+.hkaart b{font-size:18px}
+.hicoon{width:46px;height:46px;border-radius:14px;background:linear-gradient(140deg,#e7a77c,#c8d79b);color:#2e2a23;display:flex;align-items:center;justify-content:center;font:800 24px Nunito,sans-serif}
+.hchips{display:flex;flex-wrap:wrap;gap:5px}.hchips code,.htabel code{font:700 13px "Courier New",monospace;background:light-dark(#efe7d6,#3a352b);padding:3px 7px;border-radius:7px}
+@keyframes hIn{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){.hkaart{animation:none}}
+.hdetail{animation:hIn .35s ease-out}
+.huitleg{font-size:17px;line-height:1.6;margin:0 0 16px;max-width:760px}
+.htabel{display:grid;gap:8px;margin-bottom:18px}
+.htabel div{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.htabel code{font-size:15px}.htabel code.afk{background:var(--acc);color:var(--acc-ink)}.htabel span{color:var(--soft);font-size:15px;flex:1 1 220px}
+.hdetail h4{margin:18px 0 8px;font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.hvb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:640px){.hvb{grid-template-columns:1fr}}
+.hcode{background:#f2fff0;border:2px solid #7fbf7a;border-radius:14px;padding:10px 0 12px;font:600 15px/1.55 "Courier New",monospace;color:#2a4a3a;position:relative}
+.hcode>div{display:flex;padding-right:10px;white-space:pre}.hcode i{font-style:normal;width:34px;text-align:right;padding-right:10px;color:#8aa88a;font-weight:400;flex:none}
+.hcode .gt{color:#6e8fae;font-style:italic;font-weight:400}.hcode .kl{color:#7c8fa6;font-style:italic;font-weight:400}.hcode .var{color:#c0392b;font-style:italic}.hcode .proc{color:#4f8a5f;font-weight:400}
+.hkopie{margin:10px 12px 0 44px;min-height:38px;padding:6px 12px;font-size:14px;background:#fff}
+.hdoek{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#fff;height:300px}.hdoek svg{width:100%;height:100%;display:block}
+.hkleuren{display:flex;flex-wrap:wrap;gap:8px}.hkleuren span{display:inline-flex;align-items:center;gap:8px;font:700 13px "Courier New",monospace;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 4px}
+.hkleuren i{width:24px;height:24px;border-radius:50%;border:1px solid #0003}
+.htip{margin-top:18px;background:light-dark(#fff3e8,#3a2e25);border-left:6px solid #c97b4f;border-radius:12px;padding:12px 16px;font-size:15px;line-height:1.55}
+.htip b{color:#c97b4f;margin-right:6px}.htip code{font:700 14px "Courier New",monospace;background:#fff;color:#c0392b;padding:1px 6px;border-radius:6px}
+#help h2{font-size:22px}
 .lesKaart{display:flex;gap:18px;align-items:center;width:100%;text-align:left;border:2px solid var(--line);border-radius:16px;background:var(--card);padding:14px;cursor:pointer;color:var(--ink);font:inherit}
 .lesKaart:hover,.lesKaart:focus-visible{border-color:var(--acc);outline:none;box-shadow:0 0 0 2px var(--acc)}
 .lesKaart .nr{flex:none;width:64px;height:64px;border-radius:14px;background:var(--acc);color:var(--acc-ink);font-size:30px;font-weight:800;display:flex;align-items:center;justify-content:center}
@@ -162,7 +189,14 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
  <div class="row" style="gap:10px">
   <button class="menuBtn" id="menuBtn" aria-haspopup="dialog"><span id="menuThumb"></span><span>Vlakvulling kiezen</span><b aria-hidden="true">&#9662;</b></button>
   <button class="menuBtn" id="opdrBtn" aria-haspopup="dialog"><span id="opdrThumb"></span><span>Opdrachten</span><b aria-hidden="true">&#9662;</b></button>
+  <button class="menuBtn" id="helpBtn" aria-haspopup="dialog"><span class="lesIcoon helpIcoon" aria-hidden="true">?</span><span>Help</span><b aria-hidden="true">&#9662;</b></button>
   <button class="menuBtn" id="lesBtn" aria-haspopup="dialog"><span class="lesIcoon" aria-hidden="true"><img src="icon-192.png" alt=""></span><span>Lessen</span><b aria-hidden="true">&#9662;</b></button>
+ </div>
+</div>
+<div class="ov" id="help" role="dialog" aria-modal="true" aria-labelledby="helpTitel">
+ <div class="panel" style="max-width:1000px">
+  <div class="row"><div class="row" style="gap:10px;margin:0"><button class="btn ghost" id="helpTerug" hidden>&#8592; Alle onderwerpen</button><h2 id="helpTitel">Help</h2></div><button class="btn ghost" data-close>Sluiten</button></div>
+  <div id="helpInhoud"></div>
  </div>
 </div>
 <div class="ov" id="lessen" role="dialog" aria-modal="true" aria-label="Lessen">
@@ -1658,6 +1692,97 @@ document.addEventListener('keydown', e => { if (!$('les').classList.contains('on
   else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); lesVerder(-1); }
   else if (e.key === 'Escape' && !document.fullscreenElement) lesSluit(); });
 let lesMuisT; $('les').addEventListener('mousemove', () => { $('les').classList.add('muis'); clearTimeout(lesMuisT); lesMuisT = setTimeout(() => $('les').classList.remove('muis'), 2000); });
+
+/* ---------- Help: uitleg van de LOGO-opdrachten ---------- */
+function logoTeken(code) {   // tekent het eindresultaat van een programma als SVG (zonder animatie)
+  const P = logoOntleed(code); let x = 0, y = 0, h = 0, pk = '#000000', pd = 1, vk = '#FFFFFF', bg = '#FFFFFF', pen = true, vorm = null;
+  const lijnen = [], vlakken = []; let x0 = 0, x1 = 0, y0 = 0, y1 = 0;
+  for (const s of logoLoop(P, 0, P.R.length, {})) {
+    if (s.c === 'VOORUIT' || s.c === 'ACHTERUIT') { const d = s.c === 'VOORUIT' ? s.v : -s.v, nx = x + d * Math.sin(h * Math.PI / 180), ny = y + d * Math.cos(h * Math.PI / 180);
+      if (pen) lijnen.push([x, y, nx, ny, pk, pd]); x = nx; y = ny; if (vorm) vorm.push([x, y]);
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    else if (s.c === 'RECHTS') h += s.v; else if (s.c === 'LINKS') h -= s.v;
+    else if (s.c === 'PENKLEUR') pk = s.kleur; else if (s.c === 'VULKLEUR') vk = s.kleur; else if (s.c === 'ACHTERGROND') bg = s.kleur;
+    else if (s.c === 'PENDIKTE') pd = s.v; else if (s.c === 'PENOP') pen = false; else if (s.c === 'PENNEER') pen = true;
+    else if (s.c === 'BEGINVORM') vorm = [[x, y]];
+    else if (s.c === 'EINDVORM' && vorm) { vlakken.push([vorm, vk, lijnen.length]); vorm = null; }
+  }
+  const m = 26, w = Math.max(160, x1 - x0 + 2 * m), hh = Math.max(140, y1 - y0 + 2 * m), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  let out = '', li = 0;
+  const lijn = ([a, b, c, d, k, t]) => `<line x1="${f2(a)}" y1="${f2(-b)}" x2="${f2(c)}" y2="${f2(-d)}" stroke="${k}" stroke-width="${t}" stroke-linecap="round"/>`;
+  for (const [pts, k, n] of vlakken) { while (li < n - (pts.length - 1)) out += lijn(lijnen[li++]); out += `<polygon points="${pts.map(q => f2(q[0]) + ',' + f2(-q[1])).join(' ')}" fill="${k}"/>`; }
+  while (li < lijnen.length) out += lijn(lijnen[li++]);
+  const sc = Math.max(0.8, Math.max(w, hh) / 260);
+  return `<svg viewBox="${f2(cx - w / 2)} ${f2(-cy - hh / 2)} ${f2(w)} ${f2(hh)}" style="background:${bg}">${out}<g transform="translate(${f2(x)},${f2(-y)}) rotate(${h}) scale(${sc.toFixed(2)})">${turtleSVG}</g></svg>`;
+}
+const HELP = [
+  { id: 'lopen', icoon: '&#8593;', titel: 'Vooruit en achteruit', kort: ['VOORUIT', 'ACHTERUIT'],
+    uitleg: 'Simon loopt een aantal stappen in de richting waarin hij kijkt. Bij de start staat Simon in het midden en kijkt hij <b>omhoog</b>. Terwijl hij loopt, tekent hij een lijn.',
+    cmd: [['VOORUIT 100', 'VU 100', 'Simon loopt 100 stappen vooruit.'], ['ACHTERUIT 50', 'AU 50', 'Simon loopt 50 stappen achteruit. Hij blijft dezelfde kant op kijken.']],
+    code: 'VOORUIT 100\nACHTERUIT 40', tip: 'Je mag ook een som gebruiken: <code>VU 2*50</code>.' },
+  { id: 'draaien', icoon: '&#8635;', titel: 'Rechts en links', kort: ['RECHTS', 'LINKS'],
+    uitleg: 'Simon draait op zijn plek een aantal <b>graden</b>. Hij loopt daarbij niet en tekent niets. Een hele draai is 360 graden.',
+    cmd: [['RECHTS 90', 'RS 90', 'Simon draait 90 graden naar rechts.'], ['LINKS 45', 'LS 45', 'Simon draait 45 graden naar links.']],
+    code: 'VU 100\nRS 90\nVU 60\nLS 90\nVU 40',
+    tip: 'Let op: bij een hoek in een figuur draait Simon de <b>buitenhoek</b>. Is de hoek in de figuur 60&deg;, dan draait Simon 180&deg; &minus; 60&deg; = <b>120&deg;</b>.' },
+  { id: 'kleur', icoon: '&#127912;', titel: 'Kleuren', kort: ['PENKLEUR', 'VULKLEUR', 'ACHTERGROND'],
+    uitleg: 'Met kleuren maak je je tekening mooi. Je kiest een <b>standaardkleur</b> met een naam, of je maakt zelf een kleur met <b>RGB</b>: drie getallen van 0 tot 255 voor <span style="color:#c0392b">rood</span>, <span style="color:#2f7a33">groen</span> en <span style="color:#2a5db0">blauw</span>.',
+    cmd: [['PENKLEUR ROOD', 'PK ROOD', 'De kleur van de lijnen.'], ['VULKLEUR GEEL', '', 'De kleur waarmee een vorm gevuld wordt (zie Vorm vullen).'], ['ACHTERGROND GRIJS', '', 'De kleur van het hele tekenvlak.'], ['PENKLEUR 230, 120, 40', '', 'Een eigen kleur met RGB: rood, groen, blauw.']],
+    code: 'ACHTERGROND 245, 239, 228\nPENKLEUR DONKERBLAUW\nPENDIKTE 4\nVULKLEUR 230, 160, 120\nBEGINVORM\n  VU 80\n  RS 90\n  VU 80\n  RS 90\n  VU 80\n  RS 90\n  VU 80\nEINDVORM',
+    extra: () => `<h4>Standaardkleuren</h4><div class="hkleuren">${Object.entries(LKLEUR).map(([n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join('')}</div>
+      <h4>Een paar RGB-kleuren</h4><div class="hkleuren">${[['255, 0, 0', '#FF0000'], ['0, 128, 0', '#008000'], ['255, 200, 0', '#FFC800'], ['230, 160, 120', '#E6A078'], ['120, 140, 100', '#788C64'], ['60, 60, 60', '#3C3C3C']].map(([r, c]) => `<span><i style="background:${c}"></i>${r}</span>`).join('')}</div>` },
+  { id: 'pen', icoon: '&#9998;', titel: 'De pen', kort: ['PENDIKTE', 'PENOP', 'PENNEER'],
+    uitleg: 'Simon tekent met een pen. Je kunt de pen <b>dikker</b> maken, en je kunt de pen <b>optillen</b> zodat Simon kan lopen zonder te tekenen. Zo kun je Simon naar een nieuwe plek brengen.',
+    cmd: [['PENDIKTE 6', '', 'De lijn wordt 6 dik. Normaal is 1.'], ['PENOP', '', 'De pen gaat omhoog: Simon loopt zonder te tekenen.'], ['PENNEER', '', 'De pen gaat weer neer: Simon tekent weer.']],
+    code: 'PENDIKTE 6\nVU 60\nPENOP\nVU 40\nPENNEER\nVU 60',
+    tip: 'Vergeet na <code>PENOP</code> niet <code>PENNEER</code>, anders tekent Simon niets meer.' },
+  { id: 'vorm', icoon: '&#9724;', titel: 'Vorm vullen', kort: ['BEGINVORM', 'EINDVORM'],
+    uitleg: 'Wil je een figuur inkleuren? Kies eerst een <b>VULKLEUR</b>. Zet daarna <b>BEGINVORM</b> voor de stappen en <b>EINDVORM</b> erna. Simon onthoudt de vorm die hij loopt en kleurt die aan het eind in.',
+    cmd: [['VULKLEUR GROEN', '', 'Kies eerst de vulkleur.'], ['BEGINVORM', '', 'Vanaf hier onthoudt Simon de vorm.'], ['EINDVORM', '', 'De vorm wordt gevuld met de vulkleur.']],
+    code: 'PENKLEUR ZWART\nVULKLEUR DONKERGROEN\nBEGINVORM\n  VU 100\n  RS 120\n  VU 100\n  RS 120\n  VU 100\nEINDVORM',
+    tip: 'De laatste zijde hoef je niet te lopen: EINDVORM maakt de vorm zelf dicht.' },
+  { id: 'herhaal', icoon: '&#8634;', titel: 'Herhalen', kort: ['HERHAAL', 'DOE'],
+    uitleg: 'Moet Simon iets een paar keer achter elkaar doen? Dan hoef je het niet steeds opnieuw te typen. Zet de regels tussen <b>HERHAAL</b> en <b>DOE</b>. Het getal achter HERHAAL zegt hoe vaak.',
+    cmd: [['HERHAAL 4', '', 'Doe de regels hieronder 4 keer.'], ['DOE', '', 'Hier eindigt de herhaling.']],
+    code: 'VULKLEUR ORANJE\nBEGINVORM\n  HERHAAL 6\n    VU 60\n    RS 60\n  DOE\nEINDVORM',
+    tip: 'Een regelmatige veelhoek met <i>n</i> hoeken: <code>HERHAAL n</code> met <code>RS 360/n</code>. Dit voorbeeld is een zeshoek: 360 / 6 = 60.' },
+  { id: 'leer', icoon: '&#128218;', titel: 'Eigen opdracht', kort: ['LEER', 'EIND'],
+    uitleg: 'Met <b>LEER</b> leer je Simon een nieuw woord, bijvoorbeeld <i>vierkant</i>. Alles tot <b>EIND</b> hoort bij dat woord. Simon tekent dan nog niets! Pas als je het woord los typt (de <b>aanroep</b>), voert Simon het uit. Zo kun je een figuur zo vaak tekenen als je wilt.',
+    cmd: [['LEER vierkant', '', 'Simon leert het woord vierkant.'], ['EIND', '', 'Klaar met leren.'], ['vierkant', '', 'De aanroep: nu tekent Simon het vierkant.']],
+    code: 'LEER vierkant\n  HERHAAL 4\n    VU 50\n    RS 90\n  DOE\nEIND\nvierkant\nRS 45\nvierkant',
+    tip: 'Kies een duidelijke naam zonder spaties, bijvoorbeeld <code>s_vorm</code> of <code>huis</code>.' },
+  { id: 'var', icoon: '$', titel: 'Variabelen', kort: ['$zijde', '2*$zijde'],
+    uitleg: 'Een <b>variabele</b> is een naam voor een getal. Hij begint altijd met een <b>$</b>. Zet de variabele achter de naam bij LEER. Bij de aanroep geef je het getal. Zo teken je dezelfde figuur in elke maat.',
+    cmd: [['LEER vierkant $zijde', '', 'Het vierkant krijgt een variabele $zijde.'], ['VU $zijde', '', 'Simon loopt zo ver als $zijde.'], ['VU 2*$zijde', '', 'Rekenen mag: twee keer zo ver.'], ['vierkant 80', '', 'De aanroep: $zijde wordt 80.'], ['LEER huis $breedte, $hoogte', '', 'Twee variabelen? Zet er een komma tussen, ook bij de aanroep: huis 50, 100.']],
+    code: 'LEER vierkant $zijde\n  HERHAAL 4\n    VU $zijde\n    RS 90\n  DOE\nEIND\nvierkant 30\nvierkant 60\nvierkant 90',
+    tip: 'Rekenen: <code>+ - * /</code>, en ook <code>sqrt(2)</code> voor de wortel. Schrijf een kommagetal met een punt: <code>0.5</code>.' },
+  { id: 'opslaan', icoon: '&#128190;', titel: 'Opslaan', kort: ['MENU', 'Opslaan', 'Downloaden'],
+    uitleg: 'Klik in de LOGO-omgeving op <b>MENU</b> en dan op <b>Programma opslaan</b>. Typ een naam zonder spaties.',
+    cmd: [['Opslaan', '', 'Het programma blijft in de browser op dit apparaat. Terugvinden: MENU &rarr; Programma laden.'], ['Downloaden', '', 'Je krijgt een bestand in de map Downloads. Openen: MENU &rarr; Programma laden &rarr; Bestand uploaden.'], ['Tekening opslaan', '', 'Download je tekening als plaatje.']],
+    plaatje: 'les/opslaan-naam.png' },
+];
+function helpLijst() {
+  $('helpInhoud').innerHTML = `<p class="hint" style="margin:0 0 14px">Kies een onderwerp. Je ziet een uitleg, een voorbeeld en wat Simon dan tekent.</p><div class="hgrid">${HELP.map((t, i) =>
+    `<button class="hkaart" data-h="${t.id}" style="animation-delay:${i * 40}ms"><span class="hicoon">${t.icoon}</span><b>${t.titel}</b><span class="hchips">${t.kort.map(k => `<code>${k}</code>`).join('')}</span></button>`).join('')}</div>`;
+  $('helpTitel').textContent = 'Help'; $('helpTerug').hidden = true;
+}
+function helpOnderwerp(id) {
+  const t = HELP.find(q => q.id === id);
+  $('helpTitel').textContent = t.titel; $('helpTerug').hidden = false;
+  $('helpInhoud').innerHTML = `<div class="hdetail"><p class="huitleg">${t.uitleg}</p>
+    <div class="htabel">${t.cmd.map(([a, b, c]) => `<div><code>${a}</code>${b ? `<code class="afk" title="afkorting">${b}</code>` : ''}<span>${c}</span></div>`).join('')}</div>
+    ${t.code ? `<h4>Voorbeeld</h4><div class="hvb"><div class="hcode">${t.code.split('\n').map((r, i) => `<div><i>${i + 1}</i><span>${logoKleurCode(r)}</span></div>`).join('')}
+      <button class="btn ghost hkopie" data-code="${encodeURIComponent(t.code)}">Kopieer code</button></div><div class="hdoek">${logoTeken(t.code)}</div></div>` : ''}
+    ${t.plaatje ? `<img src="${t.plaatje}" alt="" style="width:100%;max-width:560px;border-radius:14px;box-shadow:0 10px 26px #0002;margin-top:6px">` : ''}
+    ${t.extra ? t.extra() : ''}${t.tip ? `<div class="htip"><b>Tip</b> ${t.tip}</div>` : ''}</div>`;
+  $('helpInhoud').scrollTop = 0; $('help').scrollTop = 0;
+}
+$('helpBtn').addEventListener('click', () => { helpLijst(); openOv('help'); });
+$('helpTerug').addEventListener('click', helpLijst);
+$('helpInhoud').addEventListener('click', async e => {
+  const k = e.target.closest('[data-h]'); if (k) { helpOnderwerp(k.dataset.h); return; }
+  const c = e.target.closest('.hkopie'); if (c) { try { await navigator.clipboard.writeText(decodeURIComponent(c.dataset.code)); c.textContent = 'Gekopieerd!'; } catch (er) { c.textContent = 'Kopiëren lukte niet'; } setTimeout(() => c.textContent = 'Kopieer code', 1600); }
+});
 
 window.__test = { PATTERNS, makePDF, logoCode, sheetSVG, angles, figureLayout, opdrSheetOps };
 
