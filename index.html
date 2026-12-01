@@ -644,6 +644,14 @@ const OPDRACHTEN = [
     tweede: (() => { const c = Math.sqrt(3) / 2; return [[2 * c, 0.5], [2 * c, 1.5], [3 * c, 2], [4 * c, 1.5], [4 * c, 0.5], [3 * c, 0]]; })(),
     overgang: true, groups: [{ n: 'Beginkleur', c: '#DCE0CF' }, { n: 'Eindkleur', c: '#4F6463' }],
     faces: [0, 1, 2, 3, 4, 5].map(i => { const c = Math.sqrt(3) / 2, d = 2 * c * i; return { g: i === 0 ? 0 : i === 5 ? 1 : 2, laag: i, p: [[d, 0.5], [d + c, 0], [d + 2 * c, 0.5], [d + 2 * c, 1.5], [d + c, 2], [d, 1.5]] }; }) },
+  { id: 'o_bloem', naam: 'Een bloem van vierkanten', titel: 'Van code tot kunst: een bloem van vierkanten', opdracht: 'overgang', bloem: true, niveau: 1,
+    tekst: ['Teken 6 vierkanten die steeds een stukje draaien, zodat er een bloem ontstaat.', 'Zorg ervoor dat de vulkleur bij elk vierkant verandert.', 'Gebruik LEER met een variabele zijde en kies zelf een begin- en eindkleur.'],
+    weetje: ['Bloem van vierkanten', 'Alle vierkanten beginnen', 'in hetzelfde punt.'],
+    vorm: [[0, 0], [0, 1], [1, 1], [1, 0]],
+    tweede: (() => { const d = a => [Math.sin(a * Math.PI / 180), Math.cos(a * Math.PI / 180)]; const u = d(60), r = d(150); return [[0, 0], u, [u[0] + r[0], u[1] + r[1]], r]; })(),
+    overgang: true, groups: [{ n: 'Beginkleur', c: '#E6DCC3' }, { n: 'Eindkleur', c: '#A0705A' }],
+    faces: [0, 1, 2, 3, 4, 5].map(i => { const d = a => [Math.sin(a * Math.PI / 180), Math.cos(a * Math.PI / 180)], u = d(60 * i), r = d(60 * i + 90);
+      return { g: i === 0 ? 0 : i === 5 ? 1 : 2, laag: i, p: [[0, 0], u, [u[0] + r[0], u[1] + r[1]], r] }; }) },
   { id: 'o_kubus', naam: 'Kubussen stapelen', titel: 'Van code tot kunst: kubussen stapelen', opdracht: 'kubus', niveau: 2,
     tekst: ['Teken drie rijen van zes kubussen, zoals hieronder.', 'Maak eerst met het commando LEER een kubus.', 'Zorg met herhaling ervoor dat er een rij met kubussen ontstaat.', 'Met nog een herhaling krijg je meerdere rijen van kubussen.', 'Kies zelf de kleuren voor de bovenkant, linkerkant en rechterkant.'],
     weetje: ['Kubus', 'Een kubus bestaat in deze tekening', 'uit drie ruiten.'],
@@ -817,7 +825,7 @@ function opdrFig(P, x, y, w, h, groot, lijn) {
   }
   if (P.opdracht === 'overgang' && !lijn) {
     const all = P.faces.flatMap(f => f.p), ax = all.map(q => q[0]), ay = all.map(q => q[1]);
-    const z = Math.min(w * 0.94 / (Math.max(...ax) - Math.min(...ax)), h * 0.8 / (Math.max(...ay) - Math.min(...ay)));
+    const z = Math.min(w * (P.bloem ? 0.74 : 0.94) / (Math.max(...ax) - Math.min(...ax)), h * (P.bloem ? 0.66 : 0.8) / (Math.max(...ay) - Math.min(...ay)));
     const x0 = x + w / 2 - z * (Math.min(...ax) + Math.max(...ax)) / 2, y0 = y + h / 2 + z * (Math.min(...ay) + Math.max(...ay)) / 2;
     return P.faces.map((f, k) => ({ t: 'poly', pts: f.p.map(([a, b]) => [x0 + a * z, y0 - b * z]), fill: f.c, lw: groot ? 1.4 : Math.max(0.6, z / 60), k }));
   }
@@ -830,8 +838,9 @@ function opdrFig(P, x, y, w, h, groot, lijn) {
   const ops = [], f = lijn ? { c: '#FFFFFF', p: P.vorm } : P.faces[0], V = P.vorm;
   const xs = V.map(v => v[0]), ys = V.map(v => v[1]), bw = Math.max(...xs) - Math.min(...xs), bh = Math.max(...ys) - Math.min(...ys);
   const zijde = Math.min(...V.map((v, i) => Math.hypot(V[(i + 1) % V.length][0] - v[0], V[(i + 1) % V.length][1] - v[1])));
-  const sc = P.opdracht === 'kubus' && lijn ? Math.min(w * 0.17, h * 0.3) : P.opdracht === 'overgang' && lijn ? (P.tweede ? Math.min(w * 0.18, h * 0.27) : Math.min(w * 0.3, h * 0.5)) : Math.min(w * (P.opdracht === 'zelfgelijk' ? (V.length === 3 ? 0.74 : V.length === 4 ? 0.66 : 0.62) : 0.6) / bw, h * 0.66 / bh), ext = zijde * sc * (V.length > 3 ? 0.4 : 0.27);
-  const cx = x + w / 2 - sc * (P.opdracht === 'kubus' && lijn ? 0 : Math.min(...xs) + Math.max(...xs) + (P.opdracht === 'overgang' && lijn ? (P.tweede ? Math.sqrt(3) : 1) : 0)) / 2, cy = y + h / 2 + sc * (P.opdracht === 'kubus' && lijn ? 0 : Math.min(...ys) + Math.max(...ys)) / 2 + (groot ? 0 : h * 0.02);
+  const sc = P.opdracht === 'kubus' && lijn ? Math.min(w * 0.17, h * 0.3) : P.opdracht === 'overgang' && lijn ? (P.tweede ? (() => { const A = V.concat(P.tweede), ax = A.map(q => q[0]), ay = A.map(q => q[1]); return Math.min(w * 0.55 / (Math.max(...ax) - Math.min(...ax)), h * 0.62 / (Math.max(...ay) - Math.min(...ay))); })() : Math.min(w * 0.3, h * 0.5)) : Math.min(w * (P.opdracht === 'zelfgelijk' ? (V.length === 3 ? 0.74 : V.length === 4 ? 0.66 : 0.62) : 0.6) / bw, h * 0.66 / bh), ext = zijde * sc * (V.length > 3 ? 0.4 : 0.27);
+  const AB = lijn && P.tweede ? V.concat(P.tweede) : V, abx = AB.map(q => q[0]), aby = AB.map(q => q[1]);
+  const cx = x + w / 2 - sc * (P.opdracht === 'kubus' && lijn ? 0 : P.tweede && lijn ? Math.min(...abx) + Math.max(...abx) : Math.min(...xs) + Math.max(...xs) + (P.opdracht === 'overgang' && lijn ? 1 : 0)) / 2, cy = y + h / 2 + sc * (P.opdracht === 'kubus' && lijn ? 0 : P.tweede && lijn ? Math.min(...aby) + Math.max(...aby) : Math.min(...ys) + Math.max(...ys)) / 2 + (groot ? 0 : h * 0.02);
   const T = ([a, b]) => [cx + a * sc, cy - b * sc], Q = V.map(T);
   const lw = groot ? 1.6 : Math.max(0.8, sc * zijde / 120);
   ops.push({ t: 'poly', pts: f.p.map(T), fill: f.c, lw, k: lijn ? null : 0 });
@@ -846,7 +855,7 @@ function opdrFig(P, x, y, w, h, groot, lijn) {
   }
   if (lijn && P.opdracht === 'overgang') {
     const Z = (P.tweede || [[1, 0], [1, 1], [2, 1], [2, 0]]).map(T);
-    ops.push({ t: 'poly', pts: Z, fill: '#FFFFFF', lw });
+    Z.forEach((A, i) => ops.push({ t: 'line', a: A, b: Z[(i + 1) % Z.length], lw }));
     ops.push({ t: 'pijl2', c: Z[0] });
   }
   if (lijn && P.opdracht === 'zelfgelijk') { const m = (i, j) => T([(V[i][0] + V[j][0]) / 2, (V[i][1] + V[j][1]) / 2]);
@@ -880,10 +889,13 @@ function opdrSheetOps(P) {
   ops.push({ t: 'text', x: 50, y: 80, size: 10, str: 'Naam: ______________________________      Klas: ________' });
   ops.push({ t: 'text', x: 50, y: 122, size: 13, bold: true, str: 'Opdracht' });
   P.tekst.forEach((r, i) => ops.push({ t: 'text', x: 50, y: 142 + i * 17, size: 11.5, str: r }));
-  const by = P.opdracht === 'kubus' ? 228 : P.opdracht === 'zelfgelijk' ? 200 : P.opdracht === 'overgang' ? 190 : 180;
+  const by = P.opdracht === 'kubus' ? 228 : P.opdracht === 'zelfgelijk' || P.bloem ? 200 : P.opdracht === 'overgang' ? 190 : 180;
   ops.push({ t: 'box', x: 360, y: by, w: 185, h: 70 });
   P.weetje.forEach((r, i) => ops.push({ t: 'text', x: 370, y: by + 18 + i * 15 + (i ? 2 : 0), size: i ? 10 : 10.5, bold: !i, str: r }));
-  if (P.opdracht === 'kubus') {
+  if (P.bloem) {
+    ops.push(...opdrFig(P, 30, 250, 270, 400, true));
+    ops.push(...opdrFig(P, 295, 250, 270, 400, true, true));
+  } else if (P.opdracht === 'kubus') {
     ops.push(...opdrFig(P, 40, 318, 515, 195, true));
     ops.push(...opdrFig(P, 40, 520, 515, 285, true, true));
   } else if (P.opdracht === 'overgang') {
@@ -978,6 +990,10 @@ function logoCode(P) {
     const z = 40, w = Math.round(Math.sqrt(3) * z * 100) / 100, h = Math.round(Math.sqrt(3) / 2 * z * 100) / 100;
     return `' ${P.titel}\nWISTEKENING\nPEN 0, 0, 0, 1\n\nLEER ruit $z\n\tBEGINVORM\n\t\tHERHAAL 2\n\t\t\tVOORUIT $z\n\t\t\tRECHTS 60\n\t\t\tVOORUIT $z\n\t\t\tRECHTS 120\n\t\tDOE\n\tEINDVORM\nEIND\n\n' Simon staat op de onderste punt van de kubus en kijkt omhoog\nLEER kubus $z\n\tVULKLEUR ${kl[2]}\n\truit $z\n\tLINKS 60\n\tVULKLEUR ${kl[1]}\n\truit $z\n\tVOORUIT $z\n\tRECHTS 60\n\tVOORUIT $z\n\tRECHTS 60\n\tVULKLEUR ${kl[0]}\n\truit $z\n\t' terug naar de onderste punt\n\tRECHTS 120\n\tVOORUIT $z\n\tLINKS 60\n\tVOORUIT $z\n\tLINKS 120\nEIND\n\n` +
       [0, 1, 2].map(r => `ZETTURTLE ${Math.round((-200 + r * h) * 100) / 100}, ${-80 + r * 1.5 * z}, 0\nHERHAAL 6\n\tkubus ${z}\n\tPENOP\n\tRECHTS 90\n\tVOORUIT ${w}\n\tLINKS 90\n\tPENNEER\nDOE\n`).join('');
+  }
+  if (P.bloem) {
+    const c = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; }, a = c(P.faces[0].c), b = c(P.faces[5].c), d = a.map((v, i) => Math.round((b[i] - v) / 5 * 100) / 100);
+    return `' ${P.titel}\nWISTEKENING\n\nLEER vierkant $zijde, $r, $g, $b\n\tVULKLEUR $r, $g, $b\n\tBEGINVORM\n\t\tHERHAAL 4\n\t\t\tVOORUIT $zijde\n\t\t\tRECHTS 90\n\t\tDOE\n\tEINDVORM\n\t' een stukje draaien voor het volgende vierkant\n\tRECHTS 60\nEIND\n\nPEN 0, 0, 0, 2\n$r = ${a[0]}\n$g = ${a[1]}\n$b = ${a[2]}\nHERHAAL 6\n\tvierkant 120, int($r), int($g), int($b)\n\t$r = $r + ${d[0]}\n\t$g = $g + ${d[1]}\n\t$b = $b + ${d[2]}\nDOE\n`;
   }
   if (P.opdracht === 'overgang' && P.tweede) {
     const c = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; }, a = c(P.faces[0].c), b = c(P.faces[5].c), d = a.map((v, i) => Math.round((b[i] - v) / 5 * 100) / 100);
