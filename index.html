@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vlakvulling">
+<meta name="theme-color" content="#f4efe4">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>Vlakvulling-werkbladen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rustig, praktisch lesmateriaal voor een docent
+   IDEA: een werktafel met tegels en verfstalen
+   PICTURE: de vlakvulling zelf, groot en aantikbaar
+   COLOUR and TYPE: zand, klei en mos; Nunito, vriendelijk en goed leesbaar
+   LAYOUT: patroonkeuze bovenaan, patroon groot, verfstalen en knoppen eronder; breed: naast elkaar */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f4efe4,#1d1b16);--card:light-dark(#fffaf0,#29261f);--ink:light-dark(#2e2a23,#efe7d6);
+ --soft:light-dark(#6f675a,#b9ae9b);--line:light-dark(#ddd2bd,#433d32);--acc:light-dark(#5f6f4a,#a9bb8c);--acc-ink:light-dark(#fff,#1d1b16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.1;margin:0 0 4px;font-weight:800;text-wrap:balance}
+header p{margin:0;color:var(--soft)}
+h2{font-size:18px;margin:0 0 8px;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.pat{border:2px solid var(--line);border-radius:14px;background:var(--card);padding:6px;cursor:pointer;text-align:center;color:var(--ink);font:inherit;font-size:14px;font-weight:700}
+.pat svg{display:block;width:100%;aspect-ratio:3/2;height:auto;border-radius:9px;margin-bottom:4px}
+.pat[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+main{display:grid;gap:16px;padding:4px max(4vw,16px) 40px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.stage{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#fff}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+.stage polygon{cursor:pointer}
+.hint{color:var(--soft);font-size:14px;margin:8px 2px 0}
+.faces{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.face{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px 4px 4px;border:2px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.face i{width:34px;height:34px;border-radius:8px;border:1px solid #0003;display:block}
+.face[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;margin-bottom:10px}
+.sw button{height:44px;border-radius:10px;border:1px solid #0003;cursor:pointer}
+.sw button:focus-visible,.btn:focus-visible,.face:focus-visible,.pat:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{min-height:46px;padding:10px 16px;border-radius:12px;border:2px solid var(--acc);background:var(--acc);color:var(--acc-ink);font:inherit;font-weight:800;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+label.btn{display:inline-flex;align-items:center}
+input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-radius:10px;background:none;padding:2px}
+.sheet{aspect-ratio:595/842;width:min(100%,560px);margin:0 auto;background:#fff;border-radius:6px;border:1px solid var(--line);box-shadow:0 6px 24px #0002}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:20px max(4vw,16px) 12px}
+.menuBtn{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 16px 6px 6px;border:2px solid var(--acc);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
+.menuBtn svg{width:60px;height:40px;border-radius:8px;display:block}
+.menuBtn b{font-size:20px;line-height:1}
+.ov{position:fixed;inset:0;z-index:10;background:#0007;display:none;padding:max(3vh,12px) max(3vw,10px);overflow:auto}
+.ov.on{display:block}
+.panel{background:var(--bg);border-radius:20px;padding:16px;max-width:900px;margin:0 auto;box-shadow:0 10px 40px #0005}
+.panel .row{justify-content:space-between;margin-bottom:12px}
+.panel h2{margin:0}
+
+.sheet svg{width:100%;height:100%;display:block}
+.msg{min-height:22px;font-size:14px;color:var(--soft);margin-top:8px}
+.stack{display:grid;gap:16px}
+</style>
+</head>
+<body>
+<div class="top">
+ <div><h1>Vlakvulling-werkbladen</h1>
+ <p style="margin:0;color:var(--soft)">Tik een vlakje aan en geef het een kleur.</p></div>
+ <button class="menuBtn" id="menuBtn" aria-haspopup="dialog"><span id="menuThumb"></span><span>Patroon kiezen</span><b aria-hidden="true">&#9662;</b></button>
+</div>
+<div class="ov" id="menu" role="dialog" aria-modal="true" aria-label="Patroon kiezen">
+ <div class="panel">
+  <div class="row"><h2>Kies een patroon</h2><button class="btn ghost" data-close>Sluiten</button></div>
+  <div class="grid" id="picker"></div>
+ </div>
+</div>
+<div class="ov" id="sheetOv" role="dialog" aria-modal="true" aria-label="Werkblad">
+ <div class="panel">
+  <div class="row"><h2>Werkblad</h2><button class="btn ghost" data-close>Sluiten</button></div>
+  <div class="sheet" id="sheet"></div>
+  <div class="row" style="justify-content:center;margin:14px 0 0"><button class="btn" id="pdf">Opslaan als PDF</button><button class="btn" id="share" hidden>Delen</button></div>
+  <div class="msg" id="msg2" aria-live="polite" style="text-align:center"></div>
+ </div>
+</div>
+<main>
+ <section class="card">
+  <h2 id="patName">Patroon</h2>
+  <div class="stage" id="stage"></div>
+  <p class="hint">Tik op een vlakje in het patroon. Alle vlakjes van dezelfde soort krijgen de kleur die je kiest.</p>
+ </section>
+ <div class="stack">
+  <section class="card">
+   <h2>Kleuren</h2>
+   <div class="faces" id="faces"></div>
+   <div class="sw" id="swatches"></div>
+   <div class="row">
+    <label class="row" style="gap:8px;font-size:14px">Eigen kleur <input type="color" id="custom"></label>
+    <button class="btn ghost" id="reset">Standaardkleuren</button>
+   </div>
+  </section>
+  <section class="card">
+   <h2>Werkblad</h2>
+   <div class="row">
+    <button class="btn" id="make">Werkblad maken</button>
+    <button class="btn ghost" id="logo">Kopieer LOGO-code</button>
+   </div>
+   <div class="msg" id="msg" aria-live="polite"></div>
+  </section>
+ </div>
+</main>
+<script>
+{
+const C30 = Math.cos(Math.PI / 6), S3 = Math.sqrt(3);
+const NATUUR = ['#F1EADB','#E6DCC3','#D8C7A6','#C9AE8E','#B98E74','#A0705A','#7E5A45','#5C4636',
+                '#DCE0CF','#B7C0A2','#8E9B7A','#6F7D63','#56624A','#3F4A38','#C7CFCF','#9AA7A6',
+                '#6E8584','#4F6463','#E3C9B8','#C99A87','#8A6E78','#5E4E57','#FFFFFF','#2E2A23'];
+
+/* ---------- patronen: coördinaten met y omhoog; 'stap' = LOGO-stappen per eenheid ---------- */
+const iso = (x, y, z) => [(x - y) * C30, z - (x + y) / 2];
+function chevron(O, u, v, L) {
+  const p = (a, b) => [O[0] + a * u[0] + b * v[0], O[1] + a * u[1] + b * v[1]];
+  return [p(0, 0), p(L, 0), p(L, 1), p(1, 1), p(1, L), p(0, L)];
+}
+function notchCube(a) {
+  const q = 1 - a, P = pts => pts.map(p => iso(...p));
+  return [
+    { n: 'Bovenkant', p: P([[0,0,1],[1,0,1],[1,q,1],[q,q,1],[q,1,1],[0,1,1]]) },
+    { n: 'Linkerkant', p: P([[0,1,0],[0,1,1],[q,1,1],[q,1,q],[1,1,q],[1,1,0]]) },
+    { n: 'Rechterkant', p: P([[1,0,0],[1,1,0],[1,1,q],[1,q,q],[1,q,1],[1,0,1]]) },
+    ...(() => { const T = [0, a], UR = [a * C30, a / 2], LR = [a * C30, -a / 2], B = [0, -a], LL = [-a * C30, -a / 2], UL = [-a * C30, a / 2], O = [0, 0];
+      return [{ n: 'Klein: boven', p: [T, UL, O, UR] }, { n: 'Klein: links', p: [UL, LL, B, O] }, { n: 'Klein: rechts', p: [O, B, LR, UR] }]; })(),
+  ];
+}
+const D1 = [-C30, .5], D2 = [C30, .5], D3 = [0, -1];
+const H = S3 / 2;
+const PATTERNS = [
+  { id: 'y', naam: 'Y-blokken', stap: 20, figuur: [0, 1, 2], a: [0, 3.5], b: [3.5 * C30, 1.75],
+    faces: [
+      { n: 'Boven', p: chevron([0,0], D1, D2, 2.5), c: '#E6DCC3' },
+      { n: 'Links', p: chevron([0,0], D1, D3, 2.5), c: '#B98E74' },
+      { n: 'Rechts', p: chevron([0,0], D2, D3, 2.5), c: '#8E9B7A' },
+      { n: 'Driehoekje links', p: [[-1.5 * C30, 1.75], [-C30, 1.5], [-C30, 2]], c: '#3F4A38', geenHoek: true },
+      { n: 'Driehoekje rechts', p: [[C30, 1.5], [1.5 * C30, 1.75], [C30, 2]], c: '#3F4A38', geenHoek: true } ] },
+  { id: 'pyr', naam: 'Driehoek-piramides', stap: 100, a: [1, 0], b: [.5, H],
+    faces: (() => { const A=[.5,H],B=[0,0],Cc=[1,0],G=[.5,H/3],D=[1.5,H],G2=[1,2*H/3];
+      return [
+      { n: 'Op: links', p: [A,B,G], c: '#F1EADB' },
+      { n: 'Op: rechts', p: [A,G,Cc], c: '#C9AE8E' },
+      { n: 'Op: onder', p: [B,Cc,G], c: '#8A6E78' },
+      { n: 'Neer: boven', p: [A,G2,D], c: '#E3C9B8' },
+      { n: 'Neer: links', p: [A,Cc,G2], c: '#B7C0A2' },
+      { n: 'Neer: rechts', p: [G2,Cc,D], c: '#6F7D63' } ]; })() },
+  { id: 'kubus', naam: 'Kubus met inkeping', stap: 100, a: [S3, 0], b: [S3 / 2, 1.5],
+    faces: notchCube(0.6).map((f, i) => ({ ...f, c: ['#D8C7A6','#F1EADB','#6F7D63','#E6DCC3','#3F4A38','#9AA7A6'][i] })) },
+  { id: 'trap', naam: 'Vierkanten met driehoek', stap: 100, a: [2, 0], b: [1, -1],
+    faces: [
+      { n: 'Vierkant', p: [[0,0],[1,0],[1,1],[0,1]], c: '#DCE0CF' },
+      { n: 'Driehoek', p: [[1,0],[1.5,.5],[1,1]], c: '#3F4A38' },
+      { n: 'Boven', p: [[1,1],[1.5,.5],[2,.5],[2,1]], c: '#9AA7A6' },
+      { n: 'Onder', p: [[1,0],[2,0],[2,.5],[1.5,.5]], c: '#F1EADB' } ] },
+  { id: 'ruit', naam: 'Ruit-piramides', stap: 100 / Math.SQRT2, figuur: [0, 1, 2], a: [2, 0], b: [0, 2],
+    faces: (() => { const k = Math.tan(Math.PI / 6), d = (x, y) => [[[x-1,y],[x,y-k],[x+1,y],[x,y+1]], [[x-1,y],[x,y-1],[x,y-k]], [[x,y-k],[x,y-1],[x+1,y]]];
+      const [a1,a2,a3] = d(0,0), [b1,b2,b3] = d(1,-1);
+      return [
+      { n: 'Rij 1: boven', p: a1, c: '#F1EADB' }, { n: 'Rij 1: links', p: a2, c: '#7E5A45' }, { n: 'Rij 1: rechts', p: a3, c: '#A39383' },
+      { n: 'Rij 2: boven', p: b1, c: '#C9AE8E' }, { n: 'Rij 2: links', p: b2, c: '#5C4636' }, { n: 'Rij 2: rechts', p: b3, c: '#9AA7A6' } ]; })() },
+];
+// alle vlakken tegen de klok in, zodat binnenhoeken eenduidig zijn
+const area = p => p.reduce((s, q, i) => { const r = p[(i + 1) % p.length]; return s + q[0] * r[1] - r[0] * q[1]; }, 0) / 2;
+for (const P of PATTERNS) for (const f of P.faces) { if (area(f.p) < 0) f.p = f.p.slice().reverse(); f.def = f.c; }
+
+/* ---------- opslag van kleuren ---------- */
+let store = {};
+try { store = JSON.parse(localStorage.getItem('vlakvulling-kleuren') || '{}'); } catch (e) {}
+for (const P of PATTERNS) (store[P.id] || []).forEach((c, i) => { if (P.faces[i] && /^#[0-9a-f]{6}$/i.test(c)) P.faces[i].c = c; });
+const save = () => { try { store = {}; for (const P of PATTERNS) store[P.id] = P.faces.map(f => f.c);
+  localStorage.setItem('vlakvulling-kleuren', JSON.stringify(store)); } catch (e) {} };
+
+let cur = PATTERNS[0], sel = 0;
+try { const k = localStorage.getItem('vlakvulling-patroon'); cur = PATTERNS.find(p => p.id === k) || cur; } catch (e) {}
+
+/* ---------- meetkunde ---------- */
+function tiles(P, x0, y0, x1, y1) {
+  // alle roosterpunten waarvan een kopie het venster kan raken
+  const [ax, ay] = P.a, [bx, by] = P.b, det = ax * by - ay * bx;
+  let rad = 0; for (const f of P.faces) for (const [x, y] of f.p) rad = Math.max(rad, Math.hypot(x, y));
+  const cs = [[x0 - rad, y0 - rad], [x1 + rad, y0 - rad], [x0 - rad, y1 + rad], [x1 + rad, y1 + rad]]
+    .map(([x, y]) => [(x * by - y * bx) / det, (ax * y - ay * x) / det]);
+  const lo = i => Math.floor(Math.min(...cs.map(c => c[i]))) - 1, hi = i => Math.ceil(Math.max(...cs.map(c => c[i]))) + 1;
+  const out = [];
+  for (let i = lo(0); i <= hi(0); i++) for (let j = lo(1); j <= hi(1); j++) {
+    const ox = i * ax + j * bx, oy = i * ay + j * by;
+    if (ox > x0 - rad && ox < x1 + rad && oy > y0 - rad && oy < y1 + rad) out.push([ox, oy]);
+  }
+  return out;
+}
+function bbox(P) { let a = [1e9, 1e9, -1e9, -1e9];
+  for (const f of P.faces) for (const [x, y] of f.p) a = [Math.min(a[0], x), Math.min(a[1], y), Math.max(a[2], x), Math.max(a[3], y)];
+  return a; }
+function angles(p) { // binnenhoek per hoekpunt van een veelhoek tegen de klok in
+  return p.map((V, i) => {
+    const A = p[(i + p.length - 1) % p.length], B = p[(i + 1) % p.length];
+    const sb = Math.atan2(B[1] - V[1], B[0] - V[0]), sa = Math.atan2(A[1] - V[1], A[0] - V[0]);
+    let ext = (sa - sb) * 180 / Math.PI; ext = ((ext % 360) + 360) % 360;
+    const la = Math.hypot(A[0] - V[0], A[1] - V[1]), lb = Math.hypot(B[0] - V[0], B[1] - V[1]);
+    return { V, start: sb * 180 / Math.PI, ext, deg: Math.round(ext), short: Math.min(la, lb) };
+  }).filter(a => Math.abs(a.deg - 180) > 0.5);
+}
+const fit = (P, W, Hh, n) => Math.sqrt(W * Hh / (n * Math.abs(P.a[0] * P.b[1] - P.a[1] * P.b[0])));
+const lum = h => { const n = parseInt(h.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; };
+const LINE = '#5C5446';
+
+/* ---------- SVG ---------- */
+const f2 = v => +v.toFixed(2);
+function tilingSVG(P, W, Hh, scale, opts = {}) {
+  const vb = [-W / 2 / scale, -Hh / 2 / scale, W / 2 / scale, Hh / 2 / scale];
+  let s = '';
+  for (const [ox, oy] of tiles(P, ...vb)) P.faces.forEach((f, k) => {
+    const pts = f.p.map(([x, y]) => f2(W / 2 + (x + ox) * scale) + ',' + f2(Hh / 2 - (y + oy) * scale)).join(' ');
+    s += `<polygon points="${pts}" fill="${f.c}" data-k="${k}"${opts.sel === k ? ' class="sel"' : ''}/>`;
+  });
+  const hl = opts.sel != null ? `<style>.sel{stroke:#fff;stroke-width:3;paint-order:stroke}</style>` : '';
+  return `<svg viewBox="0 0 ${W} ${Hh}" xmlns="http://www.w3.org/2000/svg">${hl}<g stroke="${LINE}" stroke-width="${opts.lw ?? 0.8}" stroke-linejoin="round">${s}</g></svg>`;
+}
+function arcPts(V, r, a0, ext, n = 24) { const o = [];
+  for (let i = 0; i <= n; i++) { const t = (a0 + ext * i / n) * Math.PI / 180; o.push([V[0] + r * Math.cos(t), V[1] + r * Math.sin(t)]); }
+  return o; }
+// Eén figuur groot met hoeken: geeft vlakken, bogen en labels in paginacoördinaten (y omlaag)
+function figureLayout(P0, x, y, w, h) {
+  const P = P0.figuur ? { faces: P0.figuur.map(i => P0.faces[i]) } : P0;
+  const [bx0, by0, bx1, by1] = bbox(P), m = 26;
+  const sc = Math.min((w - 2 * m) / (bx1 - bx0), (h - 2 * m) / (by1 - by0));
+  const cx = x + w / 2 - sc * (bx0 + bx1) / 2, cy = y + h / 2 + sc * (by0 + by1) / 2;
+  const T = ([px, py]) => [cx + px * sc, cy - py * sc];
+  const polys = P.faces.map(f => ({ pts: f.p.map(T), c: f.c }));
+  const arcs = [], labels = [];
+  for (const f of P.faces) if (!f.geenHoek) for (const a of angles(f.p)) {
+    const V = T(a.V), r = Math.max(9, Math.min(17, 0.32 * a.short * sc));
+    arcs.push(arcPts(V, r, -a.start, -a.ext));   // y omlaag: hoeken spiegelen
+    const mid = -(a.start + a.ext / 2) * Math.PI / 180, d = r + 5 + 700 / Math.min(a.deg, 180);
+    labels.push({ x: V[0] + d * Math.cos(mid), y: V[1] + d * Math.sin(mid), t: a.deg + '°', dark: lum(f.c) > 0.45 });
+  }
+  return { polys, arcs, labels };
+}
+function sheetSVG(P) {
+  const W = 595, Hh = 842;
+  let s = `<rect width="${W}" height="${Hh}" fill="#fff"/>`;
+  s += `<text x="40" y="52" font-size="20" font-weight="800" fill="#2E2A23">${P.naam}</text>`;
+  s += `<text x="40" y="72" font-size="10" fill="#2E2A23">Naam: ______________________________      Klas: ________</text>`;
+  s += `<svg x="40" y="80" width="515" height="322">${tilingSVG(P, 515, 322, fit(P, 515, 322, 22), { lw: 0.5 }).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>`;
+  s += `<rect x="40" y="80" width="515" height="322" fill="none" stroke="${LINE}"/>`;
+  const L = figureLayout(P, 40, 420, 515, 380);
+  for (const q of L.polys) s += `<polygon points="${q.pts.map(p => p.map(f2).join(',')).join(' ')}" fill="${q.c}" stroke="${LINE}" stroke-width="1" stroke-linejoin="round"/>`;
+  for (const a of L.arcs) s += `<polyline points="${a.map(p => p.map(f2).join(',')).join(' ')}" fill="none" stroke="#2E2A23" stroke-width="1.1"/>`;
+  for (const l of L.labels) s += `<text x="${f2(l.x)}" y="${f2(l.y + 3.8)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${l.dark ? '#2E2A23' : '#FFFFFF'}">${l.t}</text>`;
+  return `<svg viewBox="0 0 ${W} ${Hh}" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif">${s}</svg>`;
+}
+
+/* ---------- PDF (zelf geschreven, Helvetica, A4) ---------- */
+function pdfString(t) {
+  let o = '';
+  for (const ch of t) { const c = ch.charCodeAt(0);
+    if (ch === '(' || ch === ')' || ch === '\\') o += '\\' + ch;
+    else if (c < 128) o += ch; else if (c < 256) o += '\\' + c.toString(8).padStart(3, '0'); else o += '?'; }
+  return '(' + o + ')';
+}
+const rgb = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255].map(v => v.toFixed(3)).join(' '); };
+const BOLDW = { '0': 556, '1': 556, '2': 556, '3': 556, '4': 556, '5': 556, '6': 556, '7': 556, '8': 556, '9': 556, '°': 400 };
+function makePDF(P) {
+  const W = 595, Hh = 842, Y = y => (Hh - y).toFixed(2), X = x => x.toFixed(2);
+  let c = '1 j 1 J\n';
+  const poly = (pts, fill, lw) => { c += `${rgb(fill)} rg ${rgb(LINE)} RG ${lw} w ` +
+    pts.map((p, i) => `${X(p[0])} ${Y(p[1])} ${i ? 'l' : 'm'}`).join(' ') + ' h B\n'; };
+  const text = (x, y, size, bold, str, col = '#2E2A23', center = false) => {
+    if (center) x -= [...str].reduce((s, ch) => s + (BOLDW[ch] || 556), 0) / 1000 * size / 2;
+    c += `BT ${rgb(col)} rg /${bold ? 'F1' : 'F2'} ${size} Tf ${X(x)} ${Y(y)} Td ${pdfString(str)} Tj ET\n`; };
+  text(40, 52, 20, true, P.naam);
+  text(40, 72, 10, false, 'Naam: ______________________________      Klas: ________');
+  // vlakvulling in kader
+  const bx = 40, by = 80, bw = 515, bh = 322, sc = fit(P, bw, bh, 22);
+  c += `q ${X(bx)} ${Y(by + bh)} ${bw} ${bh} re W n\n`;
+  const vb = [-bw / 2 / sc, -bh / 2 / sc, bw / 2 / sc, bh / 2 / sc];
+  for (const [ox, oy] of tiles(P, ...vb)) for (const f of P.faces)
+    poly(f.p.map(([x, y]) => [bx + bw / 2 + (x + ox) * sc, by + bh / 2 - (y + oy) * sc]), f.c, 0.5);
+  c += 'Q\n' + `${rgb(LINE)} RG 1 w ${X(bx)} ${Y(by + bh)} ${bw} ${bh} re S\n`;
+  // één figuur met hoeken
+  const L = figureLayout(P, 40, 420, 515, 380);
+  for (const q of L.polys) poly(q.pts, q.c, 1);
+  c += `${rgb('#2E2A23')} RG 1.1 w\n`;
+  for (const a of L.arcs) c += a.map((p, i) => `${X(p[0])} ${Y(p[1])} ${i ? 'l' : 'm'}`).join(' ') + ' S\n';
+  for (const l of L.labels) text(l.x, l.y + 3.8, 10.5, true, l.t, l.dark ? '#2E2A23' : '#FFFFFF', true);
+  text(40, 826, 7, false, 'Gemaakt voor Programmeren in LOGO - logo-programmeren.nl', '#8A8275');
+
+  const objs = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${Hh}] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+    `<< /Length ${c.length} >>\nstream\n${c}endstream`,
+  ];
+  let out = '%PDF-1.4\n', offs = [];
+  objs.forEach((o, i) => { offs.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+  const xref = out.length;
+  out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + offs.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('');
+  out += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return new Uint8Array([...out].map(ch => ch.charCodeAt(0)));
+}
+
+/* ---------- LOGO-code ---------- */
+function logoCode(P) {
+  const st = P.stap, r = v => Math.round(v * 100) / 100, hx = 460, hy = 360;
+  const head = (dx, dy) => ((Math.atan2(dx, dy) * 180 / Math.PI) + 360) % 360;
+  const rgbL = h => { const n = parseInt(h.slice(1), 16); return `${n >> 16}, ${n >> 8 & 255}, ${n & 255}`; };
+  let s = `' ${P.naam} - gemaakt met Vlakvulling-werkbladen\nWISTEKENING\nTURTLEUIT\nPEN ${rgbL(LINE)}, 1\n`;
+  const procs = P.faces.map((f, k) => {
+    // met de klok mee lopen: dan zijn alle bochten RECHTS (180 - binnenhoek)
+    const p = f.p.slice().reverse(), n = p.length;
+    let b = `LEER vlak${k + 1} $x, $y\n\tVULKLEUR ${rgbL(f.c)}\n`;
+    const h0 = head(p[1][0] - p[0][0], p[1][1] - p[0][1]);
+    b += `\tZETTURTLE $x + ${r(p[0][0] * st)}, $y + ${r(p[0][1] * st)}, ${r(h0)}\n\tBEGINVORM\n`;
+    let h = h0;
+    for (let i = 0; i < n; i++) {
+      const A = p[i], B = p[(i + 1) % n], Cc = p[(i + 2) % n];
+      b += `\t\tVOORUIT ${r(Math.hypot(B[0] - A[0], B[1] - A[1]) * st)}\n`;
+      if (i < n - 1) { const hn = head(Cc[0] - B[0], Cc[1] - B[1]); let t = ((hn - h) % 360 + 540) % 360 - 180;
+        b += t >= 0 ? `\t\tRECHTS ${r(t)}\n` : `\t\tLINKS ${r(-t)}\n`; h = hn; }
+    }
+    return b + '\tEINDVORM\nEIND\n';
+  });
+  let calls = '';
+  for (const [ox, oy] of tiles(P, -hx / st, -hy / st, hx / st, hy / st))
+    calls += `figuur ${r(ox * st)}, ${r(oy * st)}\n`;
+  s += calls + `\nLEER figuur $x, $y\n` + P.faces.map((f, k) => `\tvlak${k + 1} $x, $y\n`).join('') + 'EIND\n\n' + procs.join('\n');
+  return s;
+}
+
+/* ---------- UI ---------- */
+const $ = id => document.getElementById(id);
+function renderPicker() {
+  $('picker').innerHTML = PATTERNS.map(P =>
+    `<button class="pat" data-id="${P.id}" aria-pressed="${P === cur}">${tilingSVG(P, 180, 120, fit(P, 180, 120, 7), { lw: 0.4 })}${P.naam}</button>`).join('');
+}
+function renderStage() {
+  const st = $('stage'), W = st.clientWidth || 600, Hh = st.clientHeight || 450;
+  st.innerHTML = tilingSVG(cur, W, Hh, fit(cur, W, Hh, 9), { sel, lw: 0.9 });
+}
+function renderFaces() {
+  $('patName').textContent = cur.naam;
+  $('faces').innerHTML = cur.faces.map((f, k) =>
+    `<button class="face" data-k="${k}" aria-pressed="${k === sel}"><i style="background:${f.c}"></i>${f.n}</button>`).join('');
+  $('custom').value = cur.faces[sel].c.toLowerCase();
+}
+function renderThumb() { $('menuThumb').innerHTML = tilingSVG(cur, 60, 40, fit(cur, 60, 40, 3), { lw: 0.3 }); }
+function renderAll() { renderThumb(); renderStage(); renderFaces(); }
+function setColor(c) { cur.faces[sel].c = c.toUpperCase(); save(); renderStage(); renderFaces(); renderThumb(); }
+function openOv(id) { $(id).classList.add('on'); document.body.style.overflow = 'hidden'; $(id).querySelector('[data-close]').focus(); }
+function closeOv() { for (const o of document.querySelectorAll('.ov.on')) o.classList.remove('on'); document.body.style.overflow = ''; }
+for (const o of document.querySelectorAll('.ov')) o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-close]')) closeOv(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOv(); });
+$('menuBtn').addEventListener('click', () => { renderPicker(); openOv('menu'); });
+$('make').addEventListener('click', () => { $('sheet').innerHTML = sheetSVG(cur); $('msg2').textContent = ''; openOv('sheetOv'); });
+
+$('swatches').innerHTML = NATUUR.map(c => `<button style="background:${c}" data-c="${c}" aria-label="Kleur ${c}"></button>`).join('');
+$('swatches').addEventListener('click', e => { const c = e.target.closest('button')?.dataset.c; if (c) setColor(c); });
+$('custom').addEventListener('input', e => setColor(e.target.value));
+$('faces').addEventListener('click', e => { const b = e.target.closest('.face'); if (!b) return; sel = +b.dataset.k; renderStage(); renderFaces(); });
+$('stage').addEventListener('click', e => { const k = e.target.dataset?.k; if (k == null) return; sel = +k; renderStage(); renderFaces(); });
+$('picker').addEventListener('click', e => { const b = e.target.closest('.pat'); if (!b) return;
+  cur = PATTERNS.find(p => p.id === b.dataset.id); sel = 0; try { localStorage.setItem('vlakvulling-patroon', cur.id); } catch (er) {} closeOv(); renderAll(); });
+$('reset').addEventListener('click', () => { for (const f of cur.faces) f.c = f.def; save(); renderAll(); });
+new ResizeObserver(() => renderStage()).observe($('stage'));
+
+// PDF en LOGO
+const msg = t => { $('msg').textContent = t; };
+let downloads = null;
+const inClaude = !!(window.claude && window.claude.use);
+const pdfFile = () => new File([makePDF(cur)], `werkblad-${cur.id}.pdf`, { type: 'application/pdf' });
+const m2 = t => { $('msg2').textContent = t; };
+$('pdf').addEventListener('click', async () => {
+  if (inClaude) {
+    if (!downloads) { m2('Opslaan kan hier niet.'); return; }
+    try { await downloads.save({ filename: `werkblad-${cur.id}.pdf`, data: makePDF(cur) }); m2('Klaar.'); }
+    catch (e) { m2(e && e.code === 'declined' ? 'Opslaan geannuleerd.' : 'Opslaan lukte niet. Probeer het nog eens.'); }
+    return;
+  }
+  const url = URL.createObjectURL(pdfFile()), a = document.createElement('a');
+  a.href = url; a.download = `werkblad-${cur.id}.pdf`; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000); m2('De PDF is opgeslagen.');
+});
+// Delen: alleen buiten Claude en alleen als het apparaat bestanden kan delen
+try { if (!inClaude && navigator.canShare && navigator.canShare({ files: [new File(['x'], 't.pdf', { type: 'application/pdf' })] })) $('share').hidden = false; } catch (e) {}
+$('share').addEventListener('click', async () => {
+  try { await navigator.share({ files: [pdfFile()], title: 'Werkblad ' + cur.naam }); m2(''); }
+  catch (e) { if (e && e.name !== 'AbortError') m2('Delen lukte niet. Gebruik Opslaan als PDF.'); }
+});
+$('logo').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(logoCode(cur)); msg('LOGO-code staat op het klembord. Plak hem in Programmeren in LOGO.'); }
+  catch (e) { msg('Kopiëren lukte niet in deze weergave.'); }
+});
+window.__test = { PATTERNS, makePDF, logoCode, sheetSVG, angles };
+
+renderAll();
+if (inClaude) window.claude.use('downloads').then(d => { downloads = d; }).catch(() => {});
+}
+</script>
+</body>
+</html>
