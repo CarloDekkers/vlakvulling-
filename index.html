@@ -255,7 +255,7 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
    <h2>Werkblad</h2>
    <div class="row">
     <button class="btn" id="make">Werkblad maken</button>
-    <button class="btn ghost" id="logo">Kopieer LOGO-code</button>
+    <button class="btn ghost" id="logo">Open in LOGO &#8599;</button>
    </div>
    <div class="msg" id="msg" aria-live="polite"></div>
   </section>
@@ -1215,7 +1215,7 @@ function logoCode(P) {
   const st = P.stap, r = v => Math.round(v * 100) / 100, hx = 460, hy = 360;
   const head = (dx, dy) => ((Math.atan2(dx, dy) * 180 / Math.PI) + 360) % 360;
   const rgbL = h => { const n = parseInt(h.slice(1), 16); return `${n >> 16}, ${n >> 8 & 255}, ${n & 255}`; };
-  let s = `' ${P.naam} - gemaakt met Vlakvulling-werkbladen\nWISTEKENING\nTURTLEUIT\nPEN ${rgbL(LINE)}, 1\n`;
+  let s = `' ${P.naam} - gemaakt met Tekenen met Simon\nWISTEKENING\nTURTLEUIT\nPEN ${rgbL(LINE)}, 1\n`;
   const procs = P.faces.map((f, k) => {
     // met de klok mee lopen: dan zijn alle bochten RECHTS (180 - binnenhoek)
     const p = f.p.slice().reverse(), n = p.length;
@@ -1324,9 +1324,14 @@ $('share').addEventListener('click', async () => {
   try { await navigator.share({ files: [pdfFile()], title: 'Werkblad ' + cur.naam }); m2(''); }
   catch (e) { if (e && e.name !== 'AbortError') m2('Delen lukte niet. Gebruik Opslaan als PDF.'); }
 });
-$('logo').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(logoCode(cur)); msg('LOGO-code staat op het klembord. Plak hem in Programmeren in LOGO.'); }
-  catch (e) { msg('Kopiëren lukte niet in deze weergave.'); }
+// LOGO-site kan geen code via een link ontvangen: daarom eerst kopiëren en meteen de site openen
+$('logo').addEventListener('click', () => {
+  const kopie = navigator.clipboard ? navigator.clipboard.writeText(logoCode(cur)) : Promise.reject();   // starten zolang deze pagina nog de focus heeft
+  const tab = window.open('https://logo-programmeren.nl/', '_blank'); if (tab) tab.opener = null;
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform) || /iPad|iPhone/.test(navigator.userAgent), tc = matchMedia('(hover: none)').matches;
+  const plak = tc ? 'houd je vinger in het codevak en kies <b>Plakken</b>' : `klik in het codevak, druk <b>${mac ? 'Cmd' : 'Ctrl'}+A</b> en daarna <b>${mac ? 'Cmd' : 'Ctrl'}+V</b>`;
+  kopie.then(() => { $('msg').innerHTML = `De code staat klaar${tab ? ' en LOGO is geopend' : ''}. Ga naar <b>Programmeren in LOGO</b>, ${plak} en klik op <b>Uitvoeren</b>.${tab ? '' : ' <a href="https://logo-programmeren.nl/" target="_blank" rel="noopener">Open LOGO</a>'}`; },
+    () => { msg('Kopiëren lukte niet in deze weergave.'); });
 });
 
 /* ---------- lesmodus: dia's voor het digibord ---------- */
