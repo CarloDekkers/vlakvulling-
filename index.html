@@ -54,6 +54,7 @@ main{display:grid;gap:16px;padding:4px max(4vw,16px) 40px;grid-template-columns:
 .sw button:focus-visible,.btn:focus-visible,.face:focus-visible,.pat:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .btn{min-height:46px;padding:10px 16px;border-radius:12px;border:2px solid var(--acc);background:var(--acc);color:var(--acc-ink);font:inherit;font-weight:800;cursor:pointer}
+.tk{display:none}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 .btn:disabled{opacity:.5;cursor:default}
 label.btn{display:inline-flex;align-items:center}
@@ -211,6 +212,33 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
 .hint3{display:flex;align-items:center;gap:12px;background:#ffe0c8;border:2px dashed #c97b4f;border-radius:10px;margin:4px 0;padding:2px 10px}.hint3 i{flex:1;font:italic 700 20px Nunito,sans-serif;color:#b8643f}.hint3 b{width:30px;height:30px;border-radius:50%;background:#c97b4f;color:#fff;font:800 17px/30px Nunito,sans-serif;text-align:center}
 .memo{position:absolute;background:#fff59a;color:#3b3520;font:700 30px/1.35 Nunito,sans-serif;padding:24px 30px;box-shadow:0 18px 40px #5c544640;transform:rotate(6deg)}
 @media(prefers-reduced-motion:reduce){.in,.zweef,.film .speel{animation:none!important;opacity:1;transform:none}}
+
+/* telefoon rechtop: compacte weergave (iPad, computer en telefoon dwars blijven zoals ze zijn) */
+@media (max-width:600px) and (orientation:portrait){
+ .top{padding:10px 12px 6px}
+ .top h1{font-size:23px}.top .sub{font-size:12px;letter-spacing:.12em}
+ .knoprij{position:fixed;z-index:5;right:8px;top:74px;flex-direction:column;gap:8px;margin:0}
+ .knoprij .menuBtn{width:52px;height:52px;min-height:0;padding:3px;justify-content:center;border-radius:14px;box-shadow:0 4px 12px #0002}
+ .knoprij .menuBtn>span:nth-child(2),.knoprij .menuBtn>b{display:none}
+ .knoprij .menuBtn svg,.knoprij .lesIcoon{width:42px;height:42px;border-radius:10px}
+ .knoprij .menuBtn svg{object-fit:cover}
+ main{padding:2px 70px 96px 10px;gap:10px}
+ main .card{padding:10px;border-radius:14px}
+ .kop{margin-bottom:6px}.kop h2{font-size:16px}.niveau{font-size:11px;padding:2px 8px}
+ #hint,#kleurKaart>h2,#werkKaart>h2{display:none}
+ .stack{gap:10px}
+ #kleurKaart{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+ #kleurKaart .faces{width:100%;flex-wrap:nowrap;overflow-x:auto;margin:0;padding-bottom:2px;scrollbar-width:none}
+ #kleurKaart .face{flex:none;min-height:40px;padding:3px 10px 3px 3px;font-size:13px}#kleurKaart .face i{width:30px;height:30px}
+ #kleurKaart .sw{width:100%;display:grid;grid-template-rows:repeat(2,40px);grid-auto-flow:column;grid-auto-columns:40px;gap:6px;overflow-x:auto;margin:0;scrollbar-width:none}
+ #kleurKaart .sw button{height:40px}
+ .ekRij,.knRij{margin:0!important;gap:6px;flex-wrap:nowrap}.ekTekst,.tl{display:none}.tk{display:inline!important}.knRij{flex:1;min-width:0}.knRij .btn{flex:1;white-space:nowrap;padding:6px 6px!important}
+ #kleurKaart input[type=color]{width:44px;height:40px}
+ .knRij .btn{min-height:40px;padding:6px 10px;font-size:13px}
+ #werkKaart{position:fixed;z-index:5;left:0;right:0;bottom:0;border-radius:18px 18px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px #0002}
+ #werkKaart .row{flex-wrap:nowrap}#werkKaart .btn{flex:1;min-height:48px;padding:8px 10px;font-size:15px}
+ #werkKaart .msg{min-height:0;margin-top:6px;font-size:12px}#werkKaart .msg:empty{display:none}
+}
 </style>
 </head>
 <body>
@@ -288,19 +316,19 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
   <p class="hint" id="hint">Tik op een vlakje in het patroon. Alle vlakjes van dezelfde soort krijgen de kleur die je kiest.</p>
  </section>
  <div class="stack">
-  <section class="card">
+  <section class="card" id="kleurKaart">
    <h2>Kleuren</h2>
    <div class="faces" id="faces"></div>
    <div class="sw" id="swatches"></div>
-   <div class="row" style="margin-bottom:10px">
-    <label class="row" style="gap:8px;font-size:14px">Eigen kleur <input type="color" id="custom"></label>
+   <div class="row ekRij" style="margin-bottom:10px">
+    <label class="row" style="gap:8px;font-size:14px"><span class="ekTekst">Eigen kleur</span> <input type="color" id="custom" aria-label="Eigen kleur"></label>
    </div>
-   <div class="row">
-    <button class="btn ghost" id="random">Willekeurige kleuren</button>
-    <button class="btn ghost" id="reset">Standaardkleuren</button>
+   <div class="row knRij">
+    <button class="btn ghost" id="random"><span class="tl">Willekeurige kleuren</span><span class="tk">&#127922; Willekeurig</span></button>
+    <button class="btn ghost" id="reset"><span class="tl">Standaardkleuren</span><span class="tk">&#8634; Standaard</span></button>
    </div>
   </section>
-  <section class="card">
+  <section class="card" id="werkKaart">
    <h2>Werkblad</h2>
    <div class="row">
     <button class="btn" id="make">Werkblad maken</button>
