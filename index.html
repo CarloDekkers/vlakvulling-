@@ -226,7 +226,7 @@ for (const P of PATTERNS) (store[P.id] || []).forEach((c, i) => { if (P.faces[i]
 const save = () => { try { store = {}; for (const P of PATTERNS) store[P.id] = P.faces.map(f => f.c === f.def ? null : f.c);
   localStorage.setItem('vlakvulling-kleuren-2', JSON.stringify(store)); } catch (e) {} };
 
-let cur = PATTERNS[0], sel = 0;
+let cur = PATTERNS[0], sel = 0, flash = false;
 try { const k = localStorage.getItem('vlakvulling-patroon'); cur = PATTERNS.find(p => p.id === k) || cur; } catch (e) {}
 
 /* ---------- meetkunde ---------- */
@@ -269,7 +269,7 @@ function tilingSVG(P, W, Hh, scale, opts = {}) {
     const pts = f.p.map(([x, y]) => f2(W / 2 + (x + ox) * scale) + ',' + f2(Hh / 2 - (y + oy) * scale)).join(' ');
     s += `<polygon points="${pts}" fill="${f.c}" data-k="${k}"${opts.sel != null && itemOf(P, k) === opts.sel ? ' class="sel"' : ''}/>`;
   });
-  const hl = opts.sel != null ? `<style>.sel{stroke:#fff;stroke-width:3;paint-order:stroke}</style>` : '';
+  const hl = opts.sel != null ? `<style>.sel{stroke:#fff;stroke-width:3;paint-order:stroke;animation:uit 1.4s ease-in forwards}@keyframes uit{to{stroke:${LINE};stroke-width:${opts.lw ?? 0.8}}}@media(prefers-reduced-motion:reduce){.sel{animation-duration:.01s;animation-delay:1s}}</style>` : '';
   return `<svg viewBox="0 0 ${W} ${Hh}" xmlns="http://www.w3.org/2000/svg">${hl}<g stroke="${LINE}" stroke-width="${opts.lw ?? 0.8}" stroke-linejoin="round">${s}</g></svg>`;
 }
 function arcPts(V, r, a0, ext, n = 24) { const o = [];
@@ -409,7 +409,7 @@ function renderPicker() {
 }
 function renderStage() {
   const st = $('stage'), W = st.clientWidth || 600, Hh = st.clientHeight || 450;
-  st.innerHTML = tilingSVG(cur, W, Hh, fit(cur, W, Hh, 9), { sel, lw: 0.9 });
+  st.innerHTML = tilingSVG(cur, W, Hh, fit(cur, W, Hh, 9), { sel: flash ? sel : null, lw: 0.9 }); flash = false;
 }
 function renderFaces() {
   $('patName').textContent = cur.naam;
@@ -419,7 +419,7 @@ function renderFaces() {
 }
 function renderThumb() { $('menuThumb').innerHTML = tilingSVG(cur, 60, 40, fit(cur, 60, 40, 3), { lw: 0.3 }); }
 function renderAll() { renderThumb(); renderStage(); renderFaces(); }
-function setColor(c) { for (const k of items(cur)[sel].k) cur.faces[k].c = c.toUpperCase(); save(); renderStage(); renderFaces(); renderThumb(); }
+function setColor(c) { for (const k of items(cur)[sel].k) cur.faces[k].c = c.toUpperCase(); save(); flash = true; renderStage(); renderFaces(); renderThumb(); }
 function openOv(id) { $(id).classList.add('on'); document.body.style.overflow = 'hidden'; $(id).querySelector('[data-close]').focus(); }
 function closeOv() { for (const o of document.querySelectorAll('.ov.on')) o.classList.remove('on'); document.body.style.overflow = ''; }
 for (const o of document.querySelectorAll('.ov')) o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-close]')) closeOv(); });
@@ -430,8 +430,8 @@ $('make').addEventListener('click', () => { $('sheet').innerHTML = sheetSVG(cur)
 $('swatches').innerHTML = NATUUR.map(c => `<button style="background:${c}" data-c="${c}" aria-label="Kleur ${c}"></button>`).join('');
 $('swatches').addEventListener('click', e => { const c = e.target.closest('button')?.dataset.c; if (c) setColor(c); });
 $('custom').addEventListener('input', e => setColor(e.target.value));
-$('faces').addEventListener('click', e => { const b = e.target.closest('.face'); if (!b) return; sel = +b.dataset.k; renderStage(); renderFaces(); });
-$('stage').addEventListener('click', e => { const k = e.target.dataset?.k; if (k == null) return; sel = itemOf(cur, +k); renderStage(); renderFaces(); });
+$('faces').addEventListener('click', e => { const b = e.target.closest('.face'); if (!b) return; sel = +b.dataset.k; flash = true; renderStage(); renderFaces(); });
+$('stage').addEventListener('click', e => { const k = e.target.dataset?.k; if (k == null) return; sel = itemOf(cur, +k); flash = true; renderStage(); renderFaces(); });
 $('picker').addEventListener('click', e => { const b = e.target.closest('.pat'); if (!b) return;
   cur = PATTERNS.find(p => p.id === b.dataset.id); sel = 0; try { localStorage.setItem('vlakvulling-patroon', cur.id); } catch (er) {} closeOv(); renderAll(); });
 $('reset').addEventListener('click', () => { for (const f of cur.faces) f.c = f.def; save(); renderAll(); });
