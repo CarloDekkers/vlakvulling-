@@ -852,10 +852,7 @@ function opdrFig(P, x, y, w, h, groot, lijn) {
     ops.push({ t: 'line', a: B, b: [B[0] + dx / n * ext, B[1] + dy / n * ext], dash: true, lw: groot ? 1.2 : Math.max(0.7, sc * zijde / 160) }); });
   const S = Q[0], u = groot ? 1 : Math.max(0.35, sc * zijde / 300);
   const p2 = ops.findIndex(o => o.t === 'pijl2');
-  if (p2 >= 0) { const [C] = ops.splice(p2, 1), c2 = C.c, v = u;
-    ops.push({ t: 'circle', c: c2, r: 3.5 * v, fill: GROEN });
-    ops.push({ t: 'line', a: [c2[0], c2[1] - 6 * v], b: [c2[0], c2[1] - 27 * v], col: GROEN, lw: 2 * v });
-    ops.push({ t: 'poly', pts: [[c2[0], c2[1] - 35 * v], [c2[0] - 5.5 * v, c2[1] - 25 * v], [c2[0] + 5.5 * v, c2[1] - 25 * v]], fill: GROEN, lw: 0, geenRand: true }); }
+  if (p2 >= 0) ops.splice(p2, 1);   // alleen het pijltje waar Simon begint
   ops.push({ t: 'circle', c: S, r: 4 * u, fill: GROEN });
   ops.push({ t: 'line', a: [S[0], S[1] - 6 * u], b: [S[0], S[1] - 29 * u], col: GROEN, lw: 2.2 * u });
   ops.push({ t: 'poly', pts: [[S[0], S[1] - 38 * u], [S[0] - 6 * u, S[1] - 27 * u], [S[0] + 6 * u, S[1] - 27 * u]], fill: GROEN, lw: 0, geenRand: true });
