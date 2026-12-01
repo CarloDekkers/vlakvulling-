@@ -105,8 +105,10 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
    <h2>Kleuren</h2>
    <div class="faces" id="faces"></div>
    <div class="sw" id="swatches"></div>
-   <div class="row">
+   <div class="row" style="margin-bottom:10px">
     <label class="row" style="gap:8px;font-size:14px">Eigen kleur <input type="color" id="custom"></label>
+   </div>
+   <div class="row">
     <button class="btn ghost" id="random">Willekeurige kleuren</button>
     <button class="btn ghost" id="reset">Standaardkleuren</button>
    </div>
@@ -494,7 +496,7 @@ function arcPts(V, r, a0, ext, n = 24) { const o = [];
   for (let i = 0; i <= n; i++) { const t = (a0 + ext * i / n) * Math.PI / 180; o.push([V[0] + r * Math.cos(t), V[1] + r * Math.sin(t)]); }
   return o; }
 // Eén figuur groot met hoeken: geeft vlakken, bogen en labels in paginacoördinaten (y omlaag)
-const BOLDW = { '0': 556, '1': 556, '2': 556, '3': 556, '4': 556, '5': 556, '6': 556, '7': 556, '8': 556, '9': 556, '°': 400 };
+const BOLDW = {" ": 278, "!": 333, "\"": 474, "#": 556, "$": 556, "%": 889, "&": 722, "'": 238, "(": 333, ")": 333, "*": 389, "+": 584, ",": 278, "-": 333, ".": 278, "/": 278, ":": 333, ";": 333, "?": 611, "A": 722, "B": 722, "C": 722, "D": 722, "E": 667, "F": 611, "G": 778, "H": 722, "I": 278, "J": 556, "K": 722, "L": 611, "M": 833, "N": 722, "O": 778, "P": 667, "Q": 778, "R": 722, "S": 667, "T": 611, "U": 722, "V": 667, "W": 944, "X": 667, "Y": 667, "Z": 611, "a": 556, "b": 611, "c": 556, "d": 611, "e": 556, "f": 333, "g": 611, "h": 611, "i": 278, "j": 278, "k": 556, "l": 278, "m": 889, "n": 611, "o": 611, "p": 611, "q": 611, "r": 389, "s": 556, "t": 333, "u": 611, "v": 556, "w": 778, "x": 556, "y": 556, "z": 500, "°": 400, "0": 556, "1": 556, "2": 556, "3": 556, "4": 556, "5": 556, "6": 556, "7": 556, "8": 556, "9": 556};  // Helvetica-Bold breedtes
 function figureLayout(P0, x, y, w, h) {
   const P = P0.figuur ? { faces: P0.figuur.map(i => P0.faces[i]) } : P0;
   const [bx0, by0, bx1, by1] = bbox(P), m = P0.compact ? 12 : 26;
@@ -507,32 +509,53 @@ function figureLayout(P0, x, y, w, h) {
   for (const f of P.faces) if (!f.geenHoek && area(f.p) >= (P0.minHoek || 0)) for (const a of angles(f.p)) {
     const V = T(a.V), r = P0.compact ? Math.min(P0.compact.r, 0.3 * a.short * sc) : Math.max(9 * k, Math.min(17 * k, 0.32 * a.short * sc));
     const ap = arcPts(V, r, -a.start, -a.ext); ap.dark = lum(f.c) > 0.45; arcs.push(ap);   // y omlaag: hoeken spiegelen
-    const mid = -(a.start + a.ext / 2) * Math.PI / 180, lw = ([...(a.deg + '°')].reduce((s, ch) => s + (BOLDW[ch] || 556), 0) / 1000 * fs);
-    const d = P0.compact ? Math.max(r + 2.5, (lw / 2 + 1.2) / Math.sin(Math.min(a.ext, 180) * Math.PI / 360) + fs * 0.25) : r + k * (5 + 700 / Math.min(a.deg, 180));
-    labels.push({ x: V[0] + d * Math.cos(mid), y: V[1] + d * Math.sin(mid), ux: Math.cos(mid), uy: Math.sin(mid), t: a.deg + '°', fs, dark: lum(f.c) > 0.45 });
+    const lw = [...(a.deg + '°')].reduce((s, ch) => s + (BOLDW[ch] || 556), 0) / 1000 * fs, lh = fs * 0.78;
+    const a0 = -a.start - a.ext, mid = (a0 + a.ext / 2) * Math.PI / 180, ux = Math.cos(mid), uy = Math.sin(mid);
+    const inWig = (px, py) => { const t = ((Math.atan2(py - V[1], px - V[0]) * 180 / Math.PI - a0) % 360 + 360) % 360; return t > 2 && t < a.ext - 2; };
+    let d = r + 1;
+    for (; d < r + 70; d += 0.5) {
+      const qx = V[0] + d * ux, qy = V[1] + d * uy, hw = lw / 2 + 0.8, hh = lh / 2 + 0.8;
+      const hoeken = [[qx - hw, qy - hh], [qx + hw, qy - hh], [qx + hw, qy + hh], [qx - hw, qy + hh]];
+      const nx = Math.max(qx - hw, Math.min(V[0], qx + hw)), ny = Math.max(qy - hh, Math.min(V[1], qy + hh));
+      if (Math.hypot(nx - V[0], ny - V[1]) < r + 1.8) continue;          // niet door het eigen boogje
+      if (a.ext < 180 && !hoeken.every(([px, py]) => inWig(px, py))) continue;   // binnen de hoek blijven
+      break;
+    }
+    labels.push({ x: V[0] + d * ux, y: V[1] + d * uy, w: lw, h: lh, V, r, t: a.deg + '°', fs, dark: lum(f.c) > 0.45 });
   }
-  // labels die over elkaar vallen een stukje uit elkaar schuiven
-  const wOf = l => [...l.t].reduce((s, ch) => s + (BOLDW[ch] || 556), 0) / 1000 * l.fs;
-  for (let it = 0; it < 80; it++) {
+  // getallen mogen niet over elkaar of over een (ander) boogje vallen
+  const cirkels = labels.map(l => ({ V: l.V, r: l.r }));
+  for (let it = 0; it < 150; it++) {
     let moved = false;
-    for (let i = 0; i < labels.length; i++) for (let j = i + 1; j < labels.length; j++) {
-      const A = labels[i], B = labels[j], ox = (wOf(A) + wOf(B)) / 2 + 1.5 - Math.abs(A.x - B.x), oy = (A.fs + B.fs) / 2 + 1 - Math.abs(A.y - B.y);
-      if (ox > 0 && oy > 0) {
-        let dx = B.x - A.x, dy = B.y - A.y; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
-        const st = Math.min(ox, oy, 3) / 2 + 0.3;
-        A.x -= dx * st; A.y -= dy * st; B.x += dx * st; B.y += dy * st; moved = true;
+    for (let i = 0; i < labels.length; i++) {
+      const A = labels[i];
+      for (let j = i + 1; j < labels.length; j++) {
+        const B = labels[j], ox = (A.w + B.w) / 2 + 1.5 - Math.abs(A.x - B.x), oy = (A.h + B.h) / 2 + 1.2 - Math.abs(A.y - B.y);
+        if (ox > 0 && oy > 0) {
+          let dx = B.x - A.x, dy = B.y - A.y; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+          const st = Math.min(ox, oy, 2) / 2 + 0.2;
+          A.x -= dx * st; A.y -= dy * st; B.x += dx * st; B.y += dy * st; moved = true;
+        }
+      }
+      for (const c of cirkels) {
+        const nx = Math.max(A.x - A.w / 2, Math.min(c.V[0], A.x + A.w / 2)), ny = Math.max(A.y - A.h / 2, Math.min(c.V[1], A.y + A.h / 2));
+        const dd = Math.hypot(nx - c.V[0], ny - c.V[1]);
+        if (dd < c.r + 1.2) {
+          let dx = A.x - c.V[0], dy = A.y - c.V[1]; const L = Math.hypot(dx, dy) || 1;
+          const st = Math.min(c.r + 1.2 - dd, 2) + 0.2; A.x += dx / L * st; A.y += dy / L * st; moved = true;
+        }
       }
     }
     if (!moved) break;
   }
   return { polys, arcs, labels };
 }
-const titelW = t => [...t].reduce((s, ch) => s + (BOLDW[ch] || (ch === ch.toUpperCase() ? 680 : 540)), 0) / 1000 * 20;
+const titelW = t => [...t].reduce((s, ch) => s + (BOLDW[ch] || 611), 0) / 1000 * 20;
 function sheetSVG(P, toon = true) {
   const W = 595, Hh = 842;
   let s = `<rect width="${W}" height="${Hh}" fill="#fff"/>`;
   s += `<text x="40" y="52" font-size="20" font-weight="800" fill="#2E2A23">${P.naam}</text>`;
-  { const x0 = 40 + titelW(P.naam) + 14;
+  { const x0 = 40 + titelW(P.naam) + 16;
     for (let k = 1; k <= 3; k++) s += `<circle cx="${f2(x0 + (k - 1) * 9)}" cy="45" r="3" fill="${k <= P.niveau ? '#5F6F4A' : '#fff'}" stroke="#5F6F4A" stroke-width="1"/>`;
     s += `<text x="${f2(x0 + 26)}" y="49" font-size="10" fill="#6F675A">${NIVEAUS[P.niveau]}</text>`; }
   s += `<text x="40" y="72" font-size="10" fill="#2E2A23">Naam: ______________________________      Klas: ________</text>`;
@@ -563,7 +586,7 @@ function makePDF(P, toon = true) {
     if (center) x -= [...str].reduce((s, ch) => s + (BOLDW[ch] || 556), 0) / 1000 * size / 2;
     c += `BT ${rgb(col)} rg /${bold ? 'F1' : 'F2'} ${size} Tf ${X(x)} ${Y(y)} Td ${pdfString(str)} Tj ET\n`; };
   text(40, 52, 20, true, P.naam);
-  { const x0 = 40 + titelW(P.naam) + 14;
+  { const x0 = 40 + titelW(P.naam) + 16;
     for (let k = 1; k <= 3; k++) { const cx = x0 + (k - 1) * 9, cy = Hh - 45, r = 3, m = 0.5523 * r;
       c += `${rgb(k <= P.niveau ? '#5F6F4A' : '#FFFFFF')} rg ${rgb('#5F6F4A')} RG 1 w ${X(cx + r)} ${cy} m ${X(cx + r)} ${(cy + m).toFixed(2)} ${X(cx + m)} ${(cy + r).toFixed(2)} ${X(cx)} ${(cy + r).toFixed(2)} c ${X(cx - m)} ${(cy + r).toFixed(2)} ${X(cx - r)} ${(cy + m).toFixed(2)} ${X(cx - r)} ${cy} c ${X(cx - r)} ${(cy - m).toFixed(2)} ${X(cx - m)} ${(cy - r).toFixed(2)} ${X(cx)} ${(cy - r).toFixed(2)} c ${X(cx + m)} ${(cy - r).toFixed(2)} ${X(cx + r)} ${(cy - m).toFixed(2)} ${X(cx + r)} ${cy} c B\n`; }
     text(x0 + 26, 49, 10, false, NIVEAUS[P.niveau], '#6F675A'); }
@@ -703,7 +726,7 @@ $('logo').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(logoCode(cur)); msg('LOGO-code staat op het klembord. Plak hem in Programmeren in LOGO.'); }
   catch (e) { msg('Kopiëren lukte niet in deze weergave.'); }
 });
-window.__test = { PATTERNS, makePDF, logoCode, sheetSVG, angles };
+window.__test = { PATTERNS, makePDF, logoCode, sheetSVG, angles, figureLayout };
 
 renderAll();
 if (!inClaude && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
