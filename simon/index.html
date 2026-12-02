@@ -354,6 +354,7 @@ body.ipadKlein .btn{min-height:40px;padding:7px 13px}
 body.ipad main{padding-bottom:14px}
 @media (min-width:601px) and (max-width:700px) and (min-height:501px){ body.ipad .knoprij{gap:4px} body.ipad .knoprij .menuBtn{font-size:11.5px;padding:2px 6px 2px 2px;gap:3px;flex-shrink:0} body.ipad .knoprij .menuBtn svg,body.ipad .knoprij .lesIcoon{width:26px;height:26px} }   /* opengevouwen iPhone staand */
 @media (min-width:1001px) and (max-width:1100px) and (orientation:portrait){ body.ipad .knoprij{gap:6px;flex-wrap:nowrap} body.ipad .knoprij .menuBtn{padding:3px 9px 3px 3px;gap:6px;font-size:14px;white-space:nowrap} body.ipad .knoprij .menuBtn>b{display:none} }   /* iPad Pro 13 staand: menu op één regel */
+body.ipadGroot #kleurKaart .knRij,body.ipadGroot #werkKaart .row{flex-wrap:nowrap;gap:8px}body.ipadGroot #kleurKaart .knRij .btn,body.ipadGroot #werkKaart .row .btn{font-size:13px;padding:8px 12px;white-space:nowrap}   /* iPad Pro 13 staand */
 body.ipadKop .top{padding-top:10px;padding-bottom:8px}body.ipadKop .top h1{font-size:26px}body.ipadKop .top .sub{display:none}
 body.ipadKort #werkKaart .msg:empty{display:none}
 body.ipadKop .knoprij{gap:6px;flex-wrap:nowrap}body.ipadKop .knoprij .menuBtn{padding:3px 9px 3px 3px;gap:6px;font-size:14px;white-space:nowrap}body.ipadKop .knoprij .menuBtn>b{display:none}
@@ -708,6 +709,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script>
 {
 const C30 = Math.cos(Math.PI / 6), S3 = Math.sqrt(3);
+const EXTRA_KLEUREN = ['#E8C9A9','#C97B4F','#9C4A3A','#D4C29A','#B39B72','#8A6E4B','#C2DCE6','#6F9FB8','#36607A','#A8C6C0','#6F9C94','#3F6E66'];   // alleen op de grote iPad staand
 const NATUUR = ['#F1EADB','#E6DCC3','#D8C7A6','#C9AE8E','#B98E74','#A0705A','#7E5A45','#5C4636',
                 '#DCE0CF','#B7C0A2','#8E9B7A','#6F7D63','#56624A','#3F4A38','#C7CFCF','#9AA7A6',
                 '#6E8584','#4F6463','#E3C9B8','#C99A87','#8A6E78','#5E4E57','#FFFFFF','#2E2A23'];
@@ -1909,7 +1911,10 @@ $('swatches').innerHTML = NATUUR.map(c => `<button style="background:${c}" data-
 const IPAD = /iPad|iPhone/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);   // iPad en ook de opvouwbare iPhone (open: breder dan 600)
 const passSw = () => { const el = $('swatches'), st = $('stage'); el.style.height = ''; st.style.removeProperty('height');
   el.style.gridTemplateColumns = ''; el.classList.remove('swKlein');
-  document.body.classList.remove('ipadKort', 'ipadKlein', 'ipadKop', 'ipadMini'); document.body.classList.toggle('ipad', IPAD); st.style.removeProperty('aspect-ratio');
+  document.body.classList.remove('ipadKort', 'ipadKlein', 'ipadKop', 'ipadMini');
+  const groot = IPAD && innerWidth >= 1000 && innerHeight >= 900 && innerHeight > innerWidth;   // iPad Pro 13 staand: extra kleurrijen
+  document.body.classList.toggle('ipadGroot', groot); el.querySelectorAll('.extra').forEach(b => b.remove());
+  if (groot) el.insertAdjacentHTML('beforeend', EXTRA_KLEUREN.map(c => `<button class="extra" style="background:${c}" data-c="${c}" aria-label="Kleur ${c}"></button>`).join('')); document.body.classList.toggle('ipad', IPAD); st.style.removeProperty('aspect-ratio');
   if (IPAD && innerWidth > 600 && innerHeight > 500) {   // iPad: alles in beeld. Eerst koppen en uitleg weg, dan kleinere vakjes, dan het tekenvak lager
     const te = () => Math.ceil(Math.max(...[...document.querySelectorAll('main>*')].map(e => e.getBoundingClientRect().bottom)) + scrollY + 15 - innerHeight);
     if (te() > 0) document.body.classList.add('ipadKort');
