@@ -348,8 +348,11 @@ body.ipadKort #kleurKaart{display:flex;flex-wrap:wrap;align-items:center;gap:8px
 body.ipadKort #kleurKaart .ekRij,body.ipadKort #kleurKaart .knRij{margin:0!important}
 body.ipadKlein .face{min-height:36px;font-size:13px}body.ipadKlein .face i{width:26px;height:26px}body.ipadKlein .faces{gap:6px}
 body.ipadKlein .sw{gap:6px;grid-template-columns:repeat(auto-fill,minmax(36px,1fr))}body.ipadKlein .sw button{height:34px}
+body.ipadMini .sw{gap:4px;grid-template-columns:repeat(auto-fill,minmax(26px,1fr))}body.ipadMini .sw button{height:24px;border-radius:6px}body.ipadMini .face{min-height:30px}body.ipadMini .faces{gap:5px}body.ipadMini .btn{min-height:34px;padding:5px 10px}body.ipadMini main{gap:12px}
+body.ipadMini #werkKaart .tl2{display:none}body.ipadMini #werkKaart .tk2{display:inline}body.ipadMini #werkKaart .row{flex-wrap:nowrap}body.ipadMini #custom{height:30px}
 body.ipadKlein .btn{min-height:40px;padding:7px 13px}
 body.ipad main{padding-bottom:14px}
+@media (min-width:601px) and (max-width:700px) and (min-height:501px){ body.ipad .knoprij{gap:4px} body.ipad .knoprij .menuBtn{font-size:11.5px;padding:2px 6px 2px 2px;gap:3px;flex-shrink:0} body.ipad .knoprij .menuBtn svg,body.ipad .knoprij .lesIcoon{width:26px;height:26px} }   /* opengevouwen iPhone staand */
 body.ipadKop .top{padding-top:10px;padding-bottom:8px}body.ipadKop .top h1{font-size:26px}body.ipadKop .top .sub{display:none}
 body.ipadKort #werkKaart .msg:empty{display:none}
 body.ipadKop .knoprij{gap:6px;flex-wrap:nowrap}body.ipadKop .knoprij .menuBtn{padding:3px 9px 3px 3px;gap:6px;font-size:14px;white-space:nowrap}body.ipadKop .knoprij .menuBtn>b{display:none}
@@ -1902,15 +1905,16 @@ $('make').addEventListener('click', () => { $('hoekRij').style.display = cur.opd
 $('swatches').innerHTML = NATUUR.map(c => `<button style="background:${c}" data-c="${c}" aria-label="Kleur ${c}"></button>`).join('');
 // iPhone staand: alles moet in beeld passen. Het kleurvak krijgt zoveel hele rijen als er ruimte is (2 tot 4);
 // past het dan nog niet, dan wordt het tekenvak iets lager.
-const IPAD = /iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const IPAD = /iPad|iPhone/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);   // iPad en ook de opvouwbare iPhone (open: breder dan 600)
 const passSw = () => { const el = $('swatches'), st = $('stage'); el.style.height = ''; st.style.removeProperty('height');
   el.style.gridTemplateColumns = ''; el.classList.remove('swKlein');
-  document.body.classList.remove('ipadKort', 'ipadKlein', 'ipadKop'); document.body.classList.toggle('ipad', IPAD); st.style.removeProperty('aspect-ratio');
+  document.body.classList.remove('ipadKort', 'ipadKlein', 'ipadKop', 'ipadMini'); document.body.classList.toggle('ipad', IPAD); st.style.removeProperty('aspect-ratio');
   if (IPAD && innerWidth > 600 && innerHeight > 500) {   // iPad: alles in beeld. Eerst koppen en uitleg weg, dan kleinere vakjes, dan het tekenvak lager
     const te = () => Math.ceil(Math.max(...[...document.querySelectorAll('main>*')].map(e => e.getBoundingClientRect().bottom)) + scrollY + 15 - innerHeight);
     if (te() > 0) document.body.classList.add('ipadKort');
     if (te() > 0) document.body.classList.add('ipadKlein');
     if (te() > 0) document.body.classList.add('ipadKop');
+    if (te() > 0 && /iPhone/.test(navigator.userAgent)) document.body.classList.add('ipadMini');   // opengevouwen iPhone liggend
     for (let k = 0; k < 3 && te() > 0; k++) { const voor = te(); st.style.setProperty('aspect-ratio', 'auto');
       st.style.setProperty('height', Math.max(200, st.clientHeight - te() - (k ? 1 : 0)) + 'px', 'important');
       if (te() >= voor) { st.style.removeProperty('height'); st.style.removeProperty('aspect-ratio'); break; } }
