@@ -1955,16 +1955,22 @@ function logoMaak(el) {
     if (!snel) await wacht(['PENKLEUR', 'PENDIKTE', 'VULKLEUR', 'BEGINVORM', 'ACHTERGROND', 'PENOP', 'PENNEER', 'WISTEKENING', 'TURTLEUIT', 'TURTLEAAN', 'ZETLETTER'].includes(s.c) ? 500 : 150);
   }
   async function stapje(snel) { if (!k) { const n = it.next(); if (n.done) return false; k = n.value; } const s = k; k = null; await voer(s, snel); return true; }
+  // loopt: de tekening die nu bezig is. Opnieuw of een andere keuze wacht tot die echt gestopt is,
+  // anders maakt de oude tekening nog een stapje af en begint de nieuwe op de verkeerde plek.
+  let loopt = Promise.resolve();
+  async function stopNu() { tel++; await loopt; }
   async function doe(a) {
-    if (a === 'reset') { reset(); return; }
+    if (a === 'reset') { await stopNu(); reset(); return; }
     if (bezig) return; bezig = true; stop = false; const mijn = tel;
-    if (a === 'stap') { if (!(await stapje(false))) { reset(); await stapje(false); } }
-    else { let n = it.next(); if (n.done) { reset(); n = it.next(); } k = n.value; while (mijn === tel && await stapje(true)); }
-    if (mijn === tel) { const n = it.next(); if (n.done) { uit.innerHTML = '<span>Klaar! Druk op <b>Opnieuw</b> om het nog een keer te zien.</span>'; it = (function* () {})(); } else k = n.value; }
-    bezig = false;
+    loopt = (async () => {
+      if (a === 'stap') { if (!(await stapje(false))) { reset(); await stapje(false); } }
+      else { let n = it.next(); if (n.done) { reset(); n = it.next(); } k = n.value; while (mijn === tel && await stapje(true)); }
+      if (mijn === tel) { const n = it.next(); if (n.done) { uit.innerHTML = '<span>Klaar! Druk op <b>Opnieuw</b> om het nog een keer te zien.</span>'; it = (function* () {})(); } else k = n.value; }
+    })();
+    try { await loopt; } finally { bezig = false; }
   }
   el.addEventListener('click', async e => { e.stopPropagation();
-    const kb = e.target.closest('.keuzes button'); if (kb) { el.querySelectorAll('.keuzes button').forEach(b => b.classList.toggle('aan', b === kb)); tel++; bezig = false; laad(decodeURIComponent(kb.dataset.code)); reset(); doe('run'); return; }
+    const kb = e.target.closest('.keuzes button'); if (kb) { el.querySelectorAll('.keuzes button').forEach(b => b.classList.toggle('aan', b === kb)); await stopNu(); laad(decodeURIComponent(kb.dataset.code)); reset(); doe('run'); return; }
     const a = e.target.closest('[data-a]')?.dataset.a; if (a) doe(a); });
   laad(decodeURIComponent(el.dataset.code)); reset();
 }
