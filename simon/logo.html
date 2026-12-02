@@ -105,6 +105,35 @@ input.chip{width:220px}
   .kn{padding:8px 0;flex:1;justify-content:center;font-size:19px;min-width:0}
   .kn .tk{display:none}
 }
+/* iPhone dwars: icoontjes in een smalle kolom links, programma en tekenvel naast elkaar, alles in beeld */
+@media (orientation:landscape) and (max-height:500px){
+  body{flex-direction:row;height:100vh;height:100dvh;overflow:hidden}
+  .top{flex-direction:column;flex-wrap:nowrap;align-items:center;gap:6px;padding:6px 5px;padding-left:max(5px,env(safe-area-inset-left));border-bottom:0;border-right:1px solid var(--line);overflow-y:auto}
+  .top .logo{width:34px;height:34px;border-radius:9px}
+  .top>div{display:none}
+  .top nav{margin:0;width:auto;flex-direction:column;flex-wrap:nowrap;gap:4px;overflow:visible;padding:0}
+  .kn{width:40px;height:34px;padding:0;justify-content:center;font-size:17px;border-radius:10px;flex:none}
+  .kn .tk{display:none}
+  main{flex:1;min-width:0;height:100%;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:6px;padding:6px;padding-right:max(6px,env(safe-area-inset-right))}
+  #pDoek{order:0;height:auto;min-height:0}#pCode{height:auto;min-height:0}
+  .paneel{border-radius:12px}
+  .kop{padding:4px 8px;gap:6px;flex-wrap:nowrap}.kop b{font-size:13px}
+  .chip{font-size:11px;padding:2px 6px}input.chip{width:100%;max-width:150px}
+  #richting{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kl{padding:4px 8px;font-size:13px}.kop .bt{display:none}
+  #kleur,#code,.goot{font-size:12px;line-height:18px}#nuLijn{height:18px}
+  .goot{padding:6px 5px 20px 6px}#kleur,#code{padding:6px 10px 20px 6px}
+  .balk{padding:5px 6px;gap:5px;flex-wrap:nowrap}
+  .groot{padding:6px 10px;font-size:14px;border-radius:10px}
+  #stap .bt,#stop .bt{display:none}
+  .snel{gap:3px;font-size:12px;min-width:0}.snel input{width:100%;min-width:40px;max-width:110px}
+  .uitleg{min-height:0;padding:5px 10px;font-size:12px;line-height:1.3}
+  .uitleg code{font-size:11px;padding:2px 6px}
+  .rugzak{top:6px;right:6px;padding:5px 8px;font-size:11px}
+}
+@media (orientation:landscape) and (max-height:500px) and (max-width:700px){
+  #run .bt{display:none}#run{padding:6px 14px}.groot{padding:6px 9px}
+}
 </style>
 </head>
 <body>
@@ -115,7 +144,7 @@ input.chip{width:220px}
     <a class="kn" href="./" id="terug" title="Terug naar Tekenen met Simon" style="text-decoration:none;color:inherit" aria-label="Terug naar de app"><i>&#8592;</i><span class="tk"> App</span></a>
     <button class="kn" id="nieuw" aria-label="Nieuw programma"><i>&#128196;</i><span class="tk"> Nieuw</span></button>
     <button class="kn" id="openBtn" aria-label="Openen"><i>&#128194;</i><span class="tk"> Openen</span></button>
-    <button class="kn vol" id="bewaar" aria-label="Opslaan"><i>&#128190;</i><span class="tk"> Opslaan</span></button>
+    <button class="kn" id="bewaar" aria-label="Opslaan"><i>&#128190;</i><span class="tk"> Opslaan</span></button>
     <button class="kn" id="plaatje" aria-label="Plaatje van je tekening"><i>&#128444;&#65039;</i><span class="tk"> Plaatje</span></button>
     <button class="kn" id="kleurBtn" aria-label="Kleuren"><i>&#127912;</i><span class="tk"> Kleuren</span></button>
     <button class="kn" id="helpBtn" aria-label="Help"><i>?</i><span class="tk"> Help</span></button>
@@ -126,15 +155,15 @@ input.chip{width:220px}
     <div class="kop"><b>Programma</b><input class="chip" id="naam" value="mijn_tekening" aria-label="Naam van het programma" spellcheck="false"></div>
     <div class="ed" id="ed"><div class="goot" id="goot"></div><div class="vlak"><div id="nuLijn"></div><pre id="kleur" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="LOGO-code"></textarea></div></div>
     <div class="balk">
-      <button class="groot run" id="run">&#9654; Uitvoeren</button>
-      <button class="groot" id="stap">&#10074;&#9654; Stap</button>
-      <button class="groot" id="stop" disabled>&#9632; Stop</button>
+      <button class="groot run" id="run">&#9654;<span class="bt"> Uitvoeren</span></button>
+      <button class="groot" id="stap" aria-label="Stap">&#10074;&#9654;<span class="bt"> Stap</span></button>
+      <button class="groot" id="stop" aria-label="Stop" disabled>&#9632;<span class="bt"> Stop</span></button>
       <label class="snel" title="Snelheid">&#128034;<input type="range" id="snel" min="0" max="100" value="50" aria-label="Snelheid">&#128007;</label>
     </div>
   </section>
   <section class="paneel" id="pDoek">
     <div class="kop"><b>Tekenvel</b><span class="chip st" id="richting">Simon kijkt omhoog &middot; 0&deg;</span>
-      <div class="rechts"><button class="kl" id="wis">&#8634; Opnieuw</button><button class="kl" id="raster">&#9638; Raster</button></div></div>
+      <div class="rechts"><button class="kl" id="wis" aria-label="Opnieuw">&#8634;<span class="bt"> Opnieuw</span></button><button class="kl" id="raster" aria-label="Raster">&#9638;<span class="bt"> Raster</span></button></div></div>
     <div class="doek" id="doek">
       <svg id="svg" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="stip" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="0" cy="0" r="1.1" fill="#d8cfbd"/></pattern></defs>
         <rect id="rasterVlak" x="-5000" y="-5000" width="10000" height="10000" fill="url(#stip)" style="display:none"/>
