@@ -1921,7 +1921,7 @@ const passSw = () => { const el = $('swatches'), st = $('stage'); el.style.heigh
       if (te() >= voor) { st.style.removeProperty('height'); st.style.removeProperty('aspect-ratio'); break; } }
     if (innerWidth >= 1000 && innerHeight >= 900 && te() < -40) {   // grote iPad (Pro 13): lege ruimte onderaan gebruiken voor een groter tekenvak
       const h0 = st.getBoundingClientRect().height; st.style.setProperty('aspect-ratio', 'auto'); st.style.setProperty('height', h0 + 'px', 'important');
-      for (let k = 0; k < 4 && Math.abs(te()) > 2; k++) st.style.setProperty('height', Math.max(h0, st.getBoundingClientRect().height - te()) + 'px', 'important'); }
+      for (let k = 0; k < 4 && Math.abs(te()) > 2 && st.getBoundingClientRect().height < st.getBoundingClientRect().width * 1.3 - 1; k++) st.style.setProperty('height', Math.min(st.getBoundingClientRect().width * 1.3, Math.max(h0, st.getBoundingClientRect().height - te())) + 'px', 'important'); }
     return; }
   if (matchMedia('(orientation:landscape) and (max-height:500px)').matches) {   // iPhone liggend: zoveel rijen kleuren als past
     const te = () => document.documentElement.scrollHeight - innerHeight, n = el.children.length;
