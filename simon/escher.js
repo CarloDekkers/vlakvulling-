@@ -18,14 +18,6 @@ const ESCHER = {
    "tekst": "Escher zelf aan het werk, een jaar voor zijn dood. Je ziet hoe hij een vlakvulling ontwerpt en een houtsnede maakt."
   },
   {
-   "yt": "sx90YZt4X38",
-   "titel": "Van Rossem vertelt: Escher in Baarn",
-   "wie": "RTV Utrecht",
-   "duur": "15 min",
-   "taal": "Nederlands",
-   "tekst": "Maarten van Rossem vertelt over het leven van Escher, die jarenlang in Baarn woonde."
-  },
-  {
    "yt": "ul7gtJWM2YU",
    "titel": "Escher: het oneindige zoeken",
    "wie": "Nederlands Film Festival",
