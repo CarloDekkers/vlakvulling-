@@ -891,6 +891,11 @@ const OPDRACHTEN = [
     weetje: ['Trap', 'Drie treden, elke trede is even', 'hoog als breed.'],
     vorm: [[0, 0], [0, 1], [1, 1], [1, 2], [2, 2], [2, 3], [3, 3], [3, 0]],
     faces: [{ n: 'Trap', c: '#8E9B7A', p: [[0, 0], [0, 1], [1, 1], [1, 2], [2, 2], [2, 3], [3, 3], [3, 0]] }] },
+  { id: 'o_zesster', naam: 'Een zespuntige ster', titel: 'Van code tot kunst: een zespuntige ster', opdracht: 'zesster', niveau: 2,
+    tekst: ['Maak de ster hieronder.', 'De zijde moet variabel zijn. Gebruik daarvoor het commando LEER.', 'Gebruik HERHAAL en kies zelf een vulkleur.'],
+    weetje: ['Zespuntige ster', 'Twaalf zijden, allemaal even lang.', 'Tip: zes keer hetzelfde stukje.'],
+    vorm: [[0, 0], [0.0, 1.0], [-0.866025, 1.5], [0.0, 2.0], [0.0, 3.0], [0.866025, 2.5], [1.732051, 3.0], [1.732051, 2.0], [2.598076, 1.5], [1.732051, 1.0], [1.732051, -0.0], [0.866025, 0.5]],
+    faces: [{ n: 'Ster', c: '#9FB37A', p: [[0, 0], [0.0, 1.0], [-0.866025, 1.5], [0.0, 2.0], [0.0, 3.0], [0.866025, 2.5], [1.732051, 3.0], [1.732051, 2.0], [2.598076, 1.5], [1.732051, 1.0], [1.732051, -0.0], [0.866025, 0.5]] }] },
   { id: 'o_zelf', naam: 'Zelfgelijkvormige driehoeken', titel: 'Van code tot kunst: zelfgelijkvormige driehoeken', opdracht: 'zelfgelijk', niveau: 3,
     tekst: ['Maak een zelfgelijkvormig figuur met gelijkzijdige driehoeken.', 'Links zie je het eindresultaat, rechts hoe Simon begint.', 'Gebruik LEER met een variabele lengte en kies zelf de kleuren.'],
     weetje: ['Zelfgelijkvormig', 'Elke middelste driehoek is een', 'kleinere kopie van de grotere.'],
@@ -1354,6 +1359,7 @@ function logoCode(P) {
   if (P.opdracht === 'vijfhoek') return leer('vijfhoek', ['HERHAAL 5', '\tVOORUIT $zijde', '\tRECHTS 72', 'DOE'], 'vijfhoek 100', "\t' Simon kijkt omhoog: eerst een stukje naar links draaien\n\tLINKS 18\n");
   if (P.opdracht === 'achthoek') return leer('achthoek', ['HERHAAL 8', '\tVOORUIT $zijde', '\tRECHTS 45', 'DOE'], 'achthoek 70');
   if (P.opdracht === 'tfiguur') return leer('tfiguur', ['VOORUIT 2 * $zijde', 'LINKS 90', 'VOORUIT $zijde', 'RECHTS 90', 'VOORUIT $zijde', 'RECHTS 90', 'VOORUIT 3 * $zijde', 'RECHTS 90', 'VOORUIT $zijde', 'RECHTS 90', 'VOORUIT $zijde', 'LINKS 90', 'VOORUIT 2 * $zijde', 'RECHTS 90', 'VOORUIT $zijde', 'RECHTS 90'], 'tfiguur 60');
+  if (P.opdracht === 'zesster') return leer('ster', ['HERHAAL 6', '\tVOORUIT $zijde', '\tLINKS 60', '\tVOORUIT $zijde', '\tRECHTS 120', 'DOE'], 'ster 60');
   if (P.opdracht === 'trap') return leer('trap', ['HERHAAL 3', '\tVOORUIT $zijde', '\tRECHTS 90', '\tVOORUIT $zijde', '\tLINKS 90', 'DOE', 'RECHTS 180', 'VOORUIT 3 * $zijde', 'RECHTS 90', 'VOORUIT 3 * $zijde', 'RECHTS 90'], 'trap 60');
   if (P.opdracht === 'zeshoek') {
     const n = parseInt(P.faces[0].c.slice(1), 16);
@@ -1407,7 +1413,7 @@ function renderStage() {
   const st = $('stage'), W = st.clientWidth || 600, Hh = st.clientHeight || 450;
   st.innerHTML = cur.opdracht ? `<svg viewBox="0 0 ${W} ${Hh}" xmlns="http://www.w3.org/2000/svg">${opsSVG(opdrFig(cur, 0, 0, W, Hh, false))}</svg>`
     : tilingSVG(cur, W, Hh, fit(cur, W, Hh, 9), { sel: flash ? sel : null, lw: 0.7 }); flash = false;
-  $('hint').textContent = cur.opdracht ? cur.opdracht === 'overgang' ? 'Tik op het eerste of laatste vierkant en kies een kleur. De vierkanten ertussen lopen vanzelf mee.' : cur.opdracht === 'kubus' ? 'Tik op een bovenkant, linkerkant of rechterkant en kies een kleur.' : cur.opdracht === 'ster' ? 'Tik op een ruit en kies een kleur. Ruiten van dezelfde soort kleuren mee.' : cur.overgang ? 'Tik op een vlak en kies de begin- of eindkleur. De kleuren ertussen lopen vanzelf mee.' : cur.opdracht === 'zelfgelijk' ? 'Tik op een laag en kies een kleur. Op het werkblad staat rechts hoe Simon begint.' : `Tik op ${cur.opdracht === 'plus' ? 'het plusteken' : cur.opdracht === 'sfiguur' ? 'het figuur' : cur.opdracht === 'zeshoek' ? 'de zeshoek' : cur.opdracht === 'vijfhoek' ? 'de vijfhoek' : cur.opdracht === 'achthoek' ? 'de achthoek' : cur.opdracht === 'trap' ? 'de trap' : cur.opdracht === 'tfiguur' ? 'het figuur' : 'de driehoek'} en kies een kleur. Het pijltje laat zien hoe Simon start.` : 'Tik op een vlakje in het patroon. Alle vlakjes van dezelfde soort krijgen de kleur die je kiest.';
+  $('hint').textContent = cur.opdracht ? cur.opdracht === 'overgang' ? 'Tik op het eerste of laatste vierkant en kies een kleur. De vierkanten ertussen lopen vanzelf mee.' : cur.opdracht === 'kubus' ? 'Tik op een bovenkant, linkerkant of rechterkant en kies een kleur.' : cur.opdracht === 'ster' ? 'Tik op een ruit en kies een kleur. Ruiten van dezelfde soort kleuren mee.' : cur.overgang ? 'Tik op een vlak en kies de begin- of eindkleur. De kleuren ertussen lopen vanzelf mee.' : cur.opdracht === 'zelfgelijk' ? 'Tik op een laag en kies een kleur. Op het werkblad staat rechts hoe Simon begint.' : `Tik op ${cur.opdracht === 'plus' ? 'het plusteken' : cur.opdracht === 'sfiguur' ? 'het figuur' : cur.opdracht === 'zeshoek' ? 'de zeshoek' : cur.opdracht === 'vijfhoek' ? 'de vijfhoek' : cur.opdracht === 'achthoek' ? 'de achthoek' : cur.opdracht === 'trap' ? 'de trap' : cur.opdracht === 'zesster' ? 'de ster' : cur.opdracht === 'tfiguur' ? 'het figuur' : 'de driehoek'} en kies een kleur. Het pijltje laat zien hoe Simon start.` : 'Tik op een vlakje in het patroon. Alle vlakjes van dezelfde soort krijgen de kleur die je kiest.';
 }
 function renderFaces() {
   $('patName').textContent = cur.naam; $('niveau').innerHTML = niveauHTML(cur.niveau);
