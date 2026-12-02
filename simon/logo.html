@@ -68,6 +68,7 @@ input.chip{width:220px}
 /* overlays */
 .ov{position:fixed;inset:0;background:#2e2a2399;display:none;align-items:flex-start;justify-content:center;padding:6vh 14px;z-index:20;overflow:auto}
 .ov.open{display:flex}
+#assen.sterk line{stroke:#9b8c70}
 .ov .pan{background:var(--panel);border-radius:20px;max-width:760px;width:100%;padding:22px 24px;box-shadow:0 20px 60px #0004}
 .ov h2{margin:0 0 6px;font-size:24px}.ov p{margin:6px 0 12px;color:var(--zacht)}
 .ov .sluit{float:right;border:0;background:#ece4d2;border-radius:10px;padding:6px 12px;font-weight:800}
@@ -190,127 +191,17 @@ input.chip{width:220px}
   <div class="knoprij"><label class="groot" id="openLbl" style="cursor:pointer">&#128193; Bestand openen<input type="file" id="open" accept=".logo,.txt,text/plain" hidden></label><button class="groot" data-sluit style="margin-left:auto">&#8617; Annuleren</button></div>
 </div></div>
 
+<div class="ov" id="vraagOv" role="dialog" aria-label="Simon vraagt iets"><div class="pan" style="max-width:520px">
+  <h2 id="vraagKop">&#10067; Simon vraagt iets</h2>
+  <p id="vraagTekst" style="font-size:18px;color:var(--ink,#2e2a23);white-space:pre-wrap"></p>
+  <label class="naamrij" id="vraagRij"><input id="vraagIn" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Je antwoord"></label>
+  <div class="knoprij"><button class="groot run" id="vraagOk" style="margin-left:auto">OK</button></div>
+</div></div>
+
 <iframe id="appLaag" title="Kleuren en help" hidden></iframe>
 
+<script src="logo-motor.js"></script>
 <script>
-const f2 = v => +v.toFixed(2);
-const LKLEUR = { ZWART: '#000000', WIT: '#FFFFFF', BLAUW: '#0000FF', GROEN: '#00FF00', CYAAN: '#00FFFF', ROOD: '#FF0000', ORANJE: '#FF8000', PAARS: '#FF00FF', BRUIN: '#A06000', GEEL: '#FFFF00', GRIJS: '#A0A0A0',
-  DONKERBLAUW: '#000080', DONKERGROEN: '#008000', DONKERCYAAN: '#008080', DONKERROOD: '#800000', DONKERPAARS: '#800080', DONKERGRIJS: '#808080' };
-const LAFK = { VU: 'VOORUIT', AU: 'ACHTERUIT', RS: 'RECHTS', LS: 'LINKS', PK: 'PENKLEUR', PD: 'PENDIKTE', PO: 'PENOP', PN: 'PENNEER', HH: 'HERHAAL', LR: 'LEER' };
-const LF = { sqrt: Math.sqrt, cos: Math.cos, sin: Math.sin, tan: Math.tan, abs: Math.abs, int: Math.trunc, round: Math.round, rad: d => d * Math.PI / 180 };
-const getal = v => (Math.round(v * 10) / 10).toString().replace('.', ',');
-function logoSplits(a) { const o = []; let d = 0, b = ''; for (const ch of a) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && !d) { o.push(b.trim()); b = ''; } else b += ch; } if (b.trim()) o.push(b.trim()); return o; }
-let logoMis = null;   // bij het nakijken: variabelen die nog geen waarde hebben
-function logoWaarde(x, env) {
-  const js = x.replace(/\$(\w+)/g, (m, n) => { if (env[n] === undefined && logoMis) logoMis.push(n); return '(' + (env[n] ?? 0) + ')'; }).replace(/\b(sqrt|cos|sin|tan|abs|int|rad|round)\b/gi, f => 'F.' + f.toLowerCase());
-  return Function('F', '"use strict";return (' + js + ')')(LF);
-}
-function logoVoorw(a, env) { return logoWaarde(a.replace(/<>/g, '!=').replace(/([^<>!=])=(?!=)/g, '$1==').replace(/\bEN\b/gi, '&&').replace(/\bOF\b/gi, '||').replace(/\bNIET\b/gi, '!'), env); }
-function logoKleur(a, env) { if (LKLEUR[a.toUpperCase()]) return LKLEUR[a.toUpperCase()];
-  const d = logoSplits(a).map(v => Math.max(0, Math.min(255, Math.round(logoWaarde(v, env))))); return d.length === 3 ? `rgb(${d.join(',')})` : '#000000'; }
-function logoKleurCode(r) {
-  const m = r.match(/^(\s*)(\S+)\s*(.*)$/); if (!m) return '&nbsp;';
-  const [, ins, c, a] = m, sp = ins.replace(/ /g, '&nbsp;');
-  if (c.startsWith("'")) return `${sp}<span class="gt">${r.trim()}</span>`;
-  if (c.startsWith('$')) return sp + r.trim().split(/(\$\w+)/).map(t => t[0] === '$' ? `<span class="var">${t}</span>` : t ? `<span class="gt">${t}</span>` : '').join('');
-  const kw = /^[A-Z]+$/.test(c) && (LAFK[c] || ['VOORUIT', 'ACHTERUIT', 'RECHTS', 'LINKS', 'PENKLEUR', 'PENDIKTE', 'VULKLEUR', 'BEGINVORM', 'EINDVORM', 'ACHTERGROND', 'PENOP', 'PENNEER', 'PEN', 'LEER', 'EIND', 'HERHAAL', 'DOE', 'WISTEKENING', 'TURTLEUIT', 'TURTLEAAN', 'SCHRIJF', 'ZETLETTER', 'ZETTURTLE', 'ALS', 'ANDERS', 'EINDALS'].includes(c));
-  const arg = !a ? '' : /^"/.test(a) ? ` <span class="tx">${a}</span>` : ' ' + a.split(/(\$\w+|,)/).map(t => !t ? '' : t[0] === '$' ? `<span class="var">${t}</span>` : t === ',' ? ',' : LKLEUR[t.trim()] ? `<span class="kl">${t}</span>` : `<span class="gt">${t}</span>`).join('');
-  if (c === 'LEER') { const [nm, ...rest] = a.split(/\s+/); return `${sp}<b>LEER</b> <span class="proc">${nm}</span>${rest.length ? ' ' + rest.join(' ').split(/(\$\w+|,)/).map(t => t[0] === '$' ? `<span class="var">${t}</span>` : t).join('') : ''}`; }
-  return kw ? `${sp}<b>${c}</b>${arg}` : `${sp}<span class="proc">${c}</span>${arg}`;
-}
-function logoUitleg(c, a, v) {
-  const x = /[$*/()]/.test(a) ? ` <small>(${a} = ${getal(v)})</small>` : '';
-  return { VOORUIT: `Simon loopt ${getal(v)} stappen vooruit.${x}`, ACHTERUIT: `Simon loopt ${getal(v)} stappen achteruit.${x}`, RECHTS: `Simon draait ${getal(v)} graden naar rechts.${x}`,
-    LINKS: `Simon draait ${getal(v)} graden naar links.${x}`, PENKLEUR: `Vanaf nu tekent Simon in ${a.toLowerCase()}.`, PENDIKTE: `De lijn wordt ${getal(v)} dik.`,
-    VULKLEUR: `De vorm krijgt straks de vulkleur ${a.toLowerCase()}.`, BEGINVORM: 'Simon onthoudt vanaf hier de vorm die hij loopt.', EINDVORM: 'De vorm is klaar en wordt gevuld met de vulkleur.',
-    ACHTERGROND: `De achtergrond wordt ${a.toLowerCase()}.`, WISTEKENING: 'De tekening wordt helemaal leeg gemaakt.', TURTLEUIT: 'Simon wordt onzichtbaar. Hij tekent nog wel.', TURTLEAAN: 'Simon is weer zichtbaar.', SCHRIJF: `Simon schrijft ${a} in de richting waarin hij kijkt.`, ZETLETTER: 'De letters krijgen een ander lettertype en een andere grootte.', PEN: `Simon krijgt een nieuwe pen: andere kleur${v != null ? ' en dikte ' + getal(v) : ''}.`, PENOP: 'De pen gaat omhoog: Simon loopt zonder te tekenen.', PENNEER: 'De pen gaat weer neer: Simon tekent weer.' }[c] || '';
-}
-const LKW = ['VOORUIT', 'ACHTERUIT', 'RECHTS', 'LINKS', 'PENKLEUR', 'PENDIKTE', 'VULKLEUR', 'BEGINVORM', 'EINDVORM', 'ACHTERGROND', 'PENOP', 'PENNEER', 'PEN', 'LEER', 'EIND', 'HERHAAL', 'DOE', 'WISTEKENING', 'TURTLEUIT', 'TURTLEAAN', 'SCHRIJF', 'ZETLETTER', 'ZETTURTLE', 'ALS', 'ANDERS', 'EINDALS'];
-function logoOntleed(code) {
-  const R = code.split('\n').map((r, i) => { const t = r.trim(); if (!t || t.startsWith("'")) return { i }; const m = t.match(/^(\S+)\s*(.*)$/); const c = m[1]; const C = c.toUpperCase(); return { i, c: LAFK[C] || (LKW.includes(C) ? C : c), a: m[2] }; });
-  const procs = {}; for (let k = 0; k < R.length; k++) if (R[k].c === 'LEER') { const [nm, ...rest] = R[k].a.split(/\s+/); let e = k + 1; while (e < R.length && R[e].c !== 'EIND') e++;
-    procs[nm.toLowerCase()] = { nm, par: logoSplits(rest.join(' ')).map(p => p.replace('$', '')), s: k, e }; }
-  return { R, procs, lijn: code.split('\n').map(r => r.trim()) };
-}
-function* logoLoop(P, a, b, env) {
-  for (let k = a; k < b; k++) { const r = P.R[k]; if (!r.c) continue;
-    if (r.c === 'LEER') { const p = P.procs[r.a.split(/\s+/)[0].toLowerCase()]; yield { i: k, info: `Simon leert de nieuwe opdracht <b>${p.nm}</b>${p.par.length ? ' met ' + p.par.map(q => '$' + q).join(' en ') : ''}. Hij tekent nog niets.` }; k = p.e; continue; }
-    if (r.c === 'EIND' || r.c === 'DOE' || r.c === 'ANDERS' || r.c === 'EINDALS') continue;
-    if (r.c === 'ALS') { let d = 1, e = k + 1, an = -1; for (; e < b; e++) { const c = P.R[e].c; if (c === 'ALS') d++; else if (c === 'ANDERS' && d === 1) an = e; else if (c === 'EINDALS' && !--d) break; }
-      const w = !!logoVoorw(r.a, env);
-      yield { env, i: k, info: `<b>ALS ${r.a.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</b>: dat is ${w ? '<b>waar</b>' : '<b>niet waar</b>'}${w ? '.' : an >= 0 ? ', dus Simon gaat naar ANDERS.' : ', dus Simon slaat dit over.'}` };
-      if (w) yield* logoLoop(P, k + 1, an < 0 ? e : an, env); else if (an >= 0) yield* logoLoop(P, an + 1, e, env);
-      k = e; continue; }
-    { const m = (P.lijn[k] || '').match(/^\$(\w+)\s*=\s*(.+)$/);   // toewijzing, bijvoorbeeld $lengte = $lengte*0.5
-      if (m) { const oud = env[m[1]], v = logoWaarde(m[2], env); env[m[1]] = v;
-        yield { env, i: k, info: oud === undefined ? `<b>$${m[1]}</b> krijgt de waarde <b>${getal(v)}</b>.` : `<b>$${m[1]}</b> was ${getal(oud)} en wordt nu <b>${getal(v)}</b>.` }; continue; } }
-    if (r.c === 'HERHAAL') { const n = Math.round(logoWaarde(r.a, env)); let d = 1, e = k + 1; for (; e < b; e++) { if (P.R[e].c === 'HERHAAL') d++; if (P.R[e].c === 'DOE' && !--d) break; }
-      for (let q = 1; q <= n; q++) { yield { env, i: k, info: `Herhaling ${q} van ${n}.` }; yield* logoLoop(P, k + 1, e, env); } k = e; continue; }
-    const p = P.procs[r.c.toLowerCase()];
-    if (p) { const w = logoSplits(r.a).map(v => logoWaarde(v, env)), e2 = {}; p.par.forEach((q, j) => e2[q] = w[j]);
-      yield { env: e2, i: k, info: `Simon voert <b>${p.nm}</b> uit${p.par.length ? ' met ' + p.par.map((q, j) => `$${q} = ${getal(w[j])}`).join(' en ') : ''}.`, call: true };
-      yield* logoLoop(P, p.s + 1, p.e, e2); yield { env, klaar: true, i: p.e, info: `<b>${p.nm}</b> is klaar. Simon gaat verder.` }; continue; }
-    const num = ['VOORUIT', 'ACHTERUIT', 'RECHTS', 'LINKS', 'PENDIKTE'].includes(r.c);
-    if (r.c === 'PEN') { const d = logoSplits(r.a); yield { env, i: k, c: r.c, a: r.a, kleur: logoKleur(d.slice(0, 3).join(', '), env), v: d[3] != null ? logoWaarde(d[3], env) : null }; continue; }
-    if (r.c === 'ZETTURTLE') { yield { env, i: k, c: r.c, a: r.a, v: logoSplits(r.a).map(q => logoWaarde(q, env)) }; continue; }
-    if (r.c === 'ZETLETTER') { const d = logoSplits(r.a); yield { env, i: k, c: r.c, a: r.a, v: d[1] ? logoWaarde(d[1], env) : 16 }; continue; }
-    yield { env, i: k, c: r.c, a: r.a, v: num ? logoWaarde(r.a, env) : null, kleur: ['PENKLEUR', 'VULKLEUR', 'ACHTERGROND'].includes(r.c) ? logoKleur(r.a, env) : null };
-  }
-}
-const turtleSVG = '';
-function logoTeken(code) {   // tekent het eindresultaat van een programma als SVG (zonder animatie)
-  const P = logoOntleed(code); let x = 0, y = 0, h = 0, pk = '#000000', pd = 1, vk = '#FFFFFF', bg = '#FFFFFF', pen = true, vorm = null;
-  const lijnen = [], vlakken = [], teksten = []; let x0 = 0, x1 = 0, y0 = 0, y1 = 0, zicht = true, fs = 16;
-  for (const s of logoLoop(P, 0, P.R.length, {})) {
-    if (s.c === 'VOORUIT' || s.c === 'ACHTERUIT') { const d = s.c === 'VOORUIT' ? s.v : -s.v, nx = x + d * Math.sin(h * Math.PI / 180), ny = y + d * Math.cos(h * Math.PI / 180);
-      if (pen) lijnen.push([x, y, nx, ny, pk, pd]); x = nx; y = ny; if (vorm) vorm.push([x, y]);
-      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-    else if (s.c === 'RECHTS') h += s.v; else if (s.c === 'LINKS') h -= s.v;
-    else if (s.c === 'PENKLEUR') pk = s.kleur; else if (s.c === 'VULKLEUR') vk = s.kleur; else if (s.c === 'ACHTERGROND') bg = s.kleur;
-    else if (s.c === 'PENDIKTE') pd = s.v; else if (s.c === 'PEN') { pk = s.kleur; if (s.v != null) pd = s.v; } else if (s.c === 'PENOP') pen = false; else if (s.c === 'PENNEER') pen = true;
-    else if (s.c === 'WISTEKENING') { lijnen.length = 0; vlakken.length = 0; teksten.length = 0; } else if (s.c === 'TURTLEUIT') zicht = false; else if (s.c === 'TURTLEAAN') zicht = true;
-    else if (s.c === 'ZETTURTLE') { [x = x, y = y, h = h] = s.v; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-    else if (s.c === 'ZETLETTER') fs = s.v; else if (s.c === 'SCHRIJF') teksten.push([x, y, h, s.a.replace(/^"|"$/g, ''), pk, fs]);
-    else if (s.c === 'BEGINVORM') vorm = [[x, y]];
-    else if (s.c === 'EINDVORM' && vorm) { vlakken.push([vorm, vk, lijnen.length]); const a = vorm[vorm.length - 1], b = vorm[0];
-      if (pen && vorm.length > 2 && Math.hypot(a[0] - b[0], a[1] - b[1]) > 0.01) lijnen.push([a[0], a[1], b[0], b[1], pk, pd]); vorm = null; }
-  }
-  const m = 26, w = Math.max(160, x1 - x0 + 2 * m), hh = Math.max(140, y1 - y0 + 2 * m), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-  let out = '', li = 0;
-  const lijn = ([a, b, c, d, k, t]) => `<line x1="${f2(a)}" y1="${f2(-b)}" x2="${f2(c)}" y2="${f2(-d)}" stroke="${k}" stroke-width="${t}" stroke-linecap="round"/>`;
-  for (const [pts, k, n] of vlakken) { while (li < n - (pts.length - 1)) out += lijn(lijnen[li++]); out += `<polygon points="${pts.map(q => f2(q[0]) + ',' + f2(-q[1])).join(' ')}" fill="${k}"/>`; }
-  while (li < lijnen.length) out += lijn(lijnen[li++]);
-  for (const [a, b, r, t, k, f] of teksten) out += `<text x="${f2(a)}" y="${f2(-b)}" transform="rotate(${r} ${f2(a)} ${f2(-b)})" font-size="${f}" font-family="Arial,sans-serif" fill="${k}">${t}</text>`;
-  const sc = Math.max(0.8, Math.max(w, hh) / 260);
-  return `<svg viewBox="${f2(cx - w / 2)} ${f2(-cy - hh / 2)} ${f2(w)} ${f2(hh)}" style="background:${bg}">${out}${zicht ? `<g transform="translate(${f2(x)},${f2(-y)}) rotate(${h}) scale(${sc.toFixed(2)})">${turtleSVG}</g>` : ''}</svg>`;
-}
-function logoControle(code) {   // zoekt dingen die in LOGO fout gaan, en tekent het resultaat
-  const P = logoOntleed(code), meld = [], zeg = (r, t, e = 'let') => { if (!meld.some(m => m.r === r && m.t === t)) meld.push({ r, t, e }); };
-  const tel = { ALS: 0, EINDALS: 0, HERHAAL: 0, DOE: 0, LEER: 0, EIND: 0, BEGINVORM: 0, EINDVORM: 0 };
-  P.R.forEach((r, k) => { if (!r.c) return; const n = k + 1;
-    if (tel[r.c] !== undefined) tel[r.c]++;
-    if (/^\$\w+\s*=/.test(P.lijn[k])) return;
-    if (!LKW.includes(r.c) && !P.procs[r.c.toLowerCase()]) zeg(n, `<b>${r.c}</b> is geen LOGO-opdracht en ook geen eigen procedure (LEER). Typfout?`, 'fout');
-    const p = P.procs[r.c.toLowerCase()];
-    if (p && r.c !== 'LEER') { const w = logoSplits(r.a).length; if (w !== p.par.length) zeg(n, `<b>${p.nm}</b> heeft ${p.par.length} getal${p.par.length === 1 ? '' : 'len'} nodig, maar krijgt er ${w}. Vergeten komma?`, 'fout'); }
-    if (['VOORUIT', 'ACHTERUIT', 'RECHTS', 'LINKS', 'PENDIKTE', 'HERHAAL'].includes(r.c) && logoSplits(r.a).length > 1) zeg(n, 'Hier staat een komma in een getal. Gebruik een <b>punt</b>, zoals 0.5.', 'fout'); });
-  if (tel.HERHAAL !== tel.DOE) zeg(0, `Er staan ${tel.HERHAAL} keer HERHAAL en ${tel.DOE} keer DOE. Die moeten gelijk zijn.`, 'fout');
-  if (tel.ALS !== tel.EINDALS) zeg(0, `Er staan ${tel.ALS} keer ALS en ${tel.EINDALS} keer EINDALS. Die moeten gelijk zijn.`, 'fout');
-  if (tel.LEER !== tel.EIND) zeg(0, `Er staan ${tel.LEER} keer LEER en ${tel.EIND} keer EIND. Die moeten gelijk zijn.`, 'fout');
-  if (tel.BEGINVORM !== tel.EINDVORM) zeg(0, `Er staan ${tel.BEGINVORM} keer BEGINVORM en ${tel.EINDVORM} keer EINDVORM.`);
-  let svg = '', stappen = 0, nu = 0;
-  if (!meld.some(m => m.e === 'fout' && !m.r)) {
-    logoMis = [];
-    try { for (const s of logoLoop(P, 0, P.R.length, {})) { nu = s.i + 1;
-        if (logoMis.length) { logoMis.forEach(v => zeg(nu, `<b>$${v}</b> heeft hier nog geen waarde. Een procedure kan niet in het rugzakje van een andere kijken: geef het getal mee.`)); logoMis.length = 0; }
-        if (++stappen > 200000) throw new Error('lang'); }
-      logoMis = null; svg = logoTeken(code);
-    } catch (er) { logoMis = null; zeg(nu, er.message === 'lang' ? 'Het programma stopt niet (of is heel erg lang). Klopt een HERHAAL wel?' : 'Hier kan de app niet verder rekenen. Kijk naar de getallen en variabelen op deze regel.', 'fout'); }
-  }
-  meld.sort((a, b) => a.r - b.r);
-  return { meld, svg, ok: !meld.length, fout: meld.some(m => m.e === 'fout') };
-}
-
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -328,7 +219,7 @@ const SIMON = `<g><ellipse cx="-10" cy="-8" rx="5" ry="4" fill="#8fb46a"/><ellip
 const WOORD = new Set([...LKW, ...Object.keys(LAFK)]);
 function kleurRegel(r) {
   if (/^\s*'/.test(r)) return `<span class="o">${esc(r)}</span>`;
-  return r.split(/(\$\w+|"[^"]*"?|\b\d+(?:\.\d+)?\b|[A-Za-z_][\w]*)/).map((t, j) => {
+  return r.split(/(\$\w+|"(?:[^"\\]|\\.)*"?|\b\d+(?:\.\d+)?\b|[A-Za-z_][\w]*)/).map((t, j) => {
     if (!t) return ''; if (j % 2 === 0) return esc(t);
     if (t[0] === '$') return `<span class="v">${t}</span>`;
     if (t[0] === '"') return `<span class="t">${esc(t)}</span>`;
@@ -336,7 +227,8 @@ function kleurRegel(r) {
     const T = t.toUpperCase();
     if (WOORD.has(T)) return `<span class="k">${t}</span>`;
     if (LKLEUR[T]) return `<span class="c">${t}</span>`;
-    if (/^(sqrt|cos|sin|tan|abs|int|rad|round)$/i.test(t)) return t;
+    if (/^(optekening|en|of|niet)$/i.test(t)) return `<span class="k">${t}</span>`;
+    if (new RegExp(`^(${LFN})$`, 'i').test(t)) return t;
     return `<span class="p">${t}</span>`; }).join('');
 }
 let meldRegels = {};
@@ -354,7 +246,7 @@ ta.addEventListener('keydown', e => {
   else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('run').click(); }
   else if (e.key === 'Enter' && !e.shiftKey) {   // inspringen behouden
     const v = ta.value, s = ta.selectionStart, begin = v.lastIndexOf('\n', s - 1) + 1, ins = v.slice(begin, s).match(/^\s*/)[0];
-    const r = v.slice(begin, s).trim().toUpperCase(); const extra = /^(HERHAAL|LEER|BEGINVORM|HH|LR)\b/.test(r) ? '  ' : '';
+    const r = v.slice(begin, s).trim().toUpperCase(); const extra = /^(HERHAAL|LEER|BEGINVORM|HH|LR|BV|ZOLANG|ZG|ALS|AS|ANDERS|AD)\b/.test(r) ? '  ' : '';
     if (ins || extra) { e.preventDefault(); document.execCommand('insertText', false, '\n' + ins + extra); } }
 });
 new ResizeObserver(() => teken_ed()).observe(ed);
@@ -368,12 +260,20 @@ const H = v => ((Math.round(v) % 360) + 360) % 360;
 function richting() { const h = H(st.h); const w = { 0: 'omhoog', 90: 'naar rechts', 180: 'omlaag', 270: 'naar links' }[h];
   $('richting').innerHTML = w ? `Simon kijkt ${w} &middot; ${h}&deg;` : `Simon draait ${h}&deg;`; }
 function zet() { schild.setAttribute('transform', `translate(${st.x.toFixed(2)},${(-st.y).toFixed(2)}) rotate(${st.h}) scale(${sch.toFixed(2)})`); schild.style.display = st.zicht ? '' : 'none'; richting(); }
-function wisDoek() { st = { x: 0, y: 0, h: 0, pk: '#000000', pd: 1, vk: '#FFFFFF', vorm: null, pen: true, zicht: true, fs: 16 }; teken.innerHTML = ''; $('doek').style.background = '#fff'; schild.innerHTML = SIMON; zet(); }
+function wisDoek() { st = { x: 0, y: 0, h: 0, pk: '#000000', pd: 1, vk: '#FFFFFF', vorm: null, pen: true, zicht: true, fs: 20, font: 'Arial,sans-serif' }; teken.innerHTML = ''; $('doek').style.background = '#fff'; schild.innerHTML = SIMON; assen(false); zet(); }
+// ASSENAAN / ASSENUIT; zonder opdracht volgen de assen de rasterknop
+function assen(aan) { const a = $('assen'); a.classList.toggle('sterk', aan); a.style.display = aan || $('raster').classList.contains('aan') ? '' : 'none'; }
+// venster voor VRAAG en BERICHT: wacht tot de leerling op OK drukt
+function venster(tekst, invoer) { return new Promise(klaar => { const o = $('vraagOv'), i = $('vraagIn'); $('vraagTekst').textContent = tekst; i.value = ''; $('vraagRij').style.display = invoer ? '' : 'none';
+  $('vraagKop').innerHTML = invoer ? '&#10067; Simon vraagt iets' : '&#128172; Bericht van Simon'; o.classList.add('open'); setTimeout(() => (invoer ? i : $('vraagOk')).focus(), 50);
+  const ok = () => { o.classList.remove('open'); $('vraagOk').onclick = i.onkeydown = null; klaar(i.value); };
+  $('vraagOk').onclick = ok; i.onkeydown = e => { if (e.key === 'Enter') ok(); }; }); }
 function pas(P) {   // proefrit: hoe groot wordt de tekening? (zelfde aanpak als in de app)
   let x = 0, y = 0, h = 0, x0 = -150, x1 = 150, y0 = -120, y1 = 120, n = 0;
-  try { for (const s of logoLoop(P, 0, P.R.length, {})) { if (++n > 300000) break; if (s.c === 'RECHTS') h += s.v; if (s.c === 'LINKS') h -= s.v;
+  try { for (const s of logoLoop(P, 0, P.R.length, {})) { if (++n > 300000) break; if (s.c === 'VRAAG') s.env.__t.antwoord = 100; if (s.c === 'RECHTS') h += s.v; if (s.c === 'LINKS') h -= s.v;
     if (s.c === 'ZETTURTLE') { [x = x, y = y, h = h] = s.v; }
-    if (s.c === 'VOORUIT' || s.c === 'ACHTERUIT') { const d = s.c === 'VOORUIT' ? s.v : -s.v; x += d * Math.sin(h * Math.PI / 180); y += d * Math.cos(h * Math.PI / 180); }
+    if (s.c === 'WISTEKENING') x = y = h = 0;
+    if (s.c === 'VOORUIT' || s.c === 'ACHTERUIT') { const d = s.c === 'VOORUIT' ? s.v : -s.v; [x, y] = s.naar || [x + d * Math.sin(h * Math.PI / 180), y + d * Math.cos(h * Math.PI / 180)]; }
     x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } } catch (e) {}
   const r = $('doek').getBoundingClientRect(), m = 40;
   let w = x1 - x0 + 2 * m, hh = y1 - y0 + 2 * m; const asp = r.width / Math.max(1, r.height);
@@ -417,9 +317,14 @@ async function voer(s, tempo, uitgebreid) {
   if (s.klaar) stapel.pop();
   if (tempo || uitgebreid) { toon(s.i); rugzak(s.env); }
   if (s.info) { if (uitgebreid) zeg(`<span>${s.info}</span>`); return; }
-  if (uitgebreid) zeg(`<code>${esc(s.c)}${s.a ? ' ' + esc(s.a) : ''}</code><span>${logoUitleg(s.c, s.a, s.v) || ''}</span>`);
+  const nm = s.naam || s.c;
+  if (uitgebreid) zeg(`<code>${esc(nm)}${s.a ? ' ' + esc(s.a) : ''}</code><span>${logoUitleg(nm, s.a, s.v) || ''}</span>`);
+  if (s.c === 'VRAAG') { zet(); toon(s.i); s.env.__t.antwoord = await venster(s.vraag, true); return; }
+  if (s.c === 'BERICHT') { zet(); toon(s.i); await venster(s.tekst, false); return; }
+  if (s.c === 'WACHT') { zet(); await pauze(s.v); return; }
+  if (s.c === 'ASSENAAN' || s.c === 'ASSENUIT') { assen(s.c === 'ASSENAAN'); return; }
   if (s.c === 'VOORUIT' || s.c === 'ACHTERUIT') {
-    const d = s.c === 'VOORUIT' ? s.v : -s.v, r = st.h * Math.PI / 180, x0 = st.x, y0 = st.y, x1 = x0 + d * Math.sin(r), y1 = y0 + d * Math.cos(r);
+    const d = s.c === 'VOORUIT' ? s.v : -s.v, r = st.h * Math.PI / 180, x0 = st.x, y0 = st.y, [x1, y1] = s.naar || [x0 + d * Math.sin(r), y0 + d * Math.cos(r)];
     let l = null; if (st.pen) { l = document.createElementNS(NS, 'line'); l.setAttribute('x1', x0.toFixed(2)); l.setAttribute('y1', (-y0).toFixed(2)); l.setAttribute('x2', x0.toFixed(2)); l.setAttribute('y2', (-y0).toFixed(2)); l.setAttribute('stroke', st.pk); l.setAttribute('stroke-width', st.pd); l.setAttribute('stroke-linecap', 'round'); teken.appendChild(l); }
     await anim(tempo ? Math.min(900, Math.max(200, Math.abs(d) * 6)) * tempo : 0, u => { st.x = x0 + (x1 - x0) * u; st.y = y0 + (y1 - y0) * u; if (l) { l.setAttribute('x2', st.x.toFixed(2)); l.setAttribute('y2', (-st.y).toFixed(2)); } if (tempo) zet(); });
     st.x = x1; st.y = y1; if (st.vorm) st.vorm.push([x1, y1]);
@@ -427,12 +332,12 @@ async function voer(s, tempo, uitgebreid) {
   else if (s.c === 'PENKLEUR') st.pk = s.kleur; else if (s.c === 'PEN') { st.pk = s.kleur; if (s.v != null) st.pd = s.v; } else if (s.c === 'PENDIKTE') st.pd = s.v; else if (s.c === 'VULKLEUR') st.vk = s.kleur;
   else if (s.c === 'ACHTERGROND') $('doek').style.background = s.kleur;
   else if (s.c === 'PENOP') st.pen = false; else if (s.c === 'PENNEER') st.pen = true;
-  else if (s.c === 'WISTEKENING') teken.innerHTML = '';
+  else if (s.c === 'WISTEKENING') { teken.innerHTML = ''; Object.assign(st, { x: 0, y: 0, h: 0, pk: '#000000', pd: 1, vk: '#FFFFFF', vorm: null, pen: true }); }
   else if (s.c === 'TURTLEUIT') st.zicht = false; else if (s.c === 'TURTLEAAN') st.zicht = true;
-  else if (s.c === 'ZETLETTER') st.fs = s.v;
+  else if (s.c === 'ZETLETTER') { st.fs = s.v; st.font = s.font; }
   else if (s.c === 'ZETTURTLE') { [st.x = st.x, st.y = st.y, st.h = st.h] = s.v; }
-  else if (s.c === 'SCHRIJF') { const t = document.createElementNS(NS, 'text'); t.textContent = s.a.replace(/^"|"$/g, ''); t.setAttribute('x', st.x); t.setAttribute('y', -st.y);
-    t.setAttribute('transform', `rotate(${st.h} ${st.x} ${-st.y})`); t.setAttribute('font-size', st.fs); t.setAttribute('font-family', 'Arial,sans-serif'); t.setAttribute('fill', st.pk); teken.appendChild(t); }
+  else if (s.c === 'SCHRIJF') { const t = document.createElementNS(NS, 'text'); t.textContent = s.tekst; t.setAttribute('x', st.x); t.setAttribute('y', -st.y);
+    t.setAttribute('transform', `rotate(${st.h} ${st.x} ${-st.y})`); t.setAttribute('font-size', st.fs); t.setAttribute('font-family', st.font); t.setAttribute('fill', st.pk); teken.appendChild(t); }
   else if (s.c === 'BEGINVORM') st.vorm = [[st.x, st.y]];
   else if (s.c === 'EINDVORM' && st.vorm) {
     const pg = document.createElementNS(NS, 'polygon'); pg.setAttribute('points', st.vorm.map(q => q[0].toFixed(2) + ',' + (-q[1]).toFixed(2)).join(' ')); pg.setAttribute('fill', st.vk);
@@ -486,7 +391,7 @@ $('run').addEventListener('click', uitvoeren);
 $('stap').addEventListener('click', stap);
 $('stop').addEventListener('click', () => { stop = true; });
 $('wis').addEventListener('click', () => { stopNu(); loopt = false; knoppen(); wisDoek(); klaarVoorStart(); });
-$('raster').addEventListener('click', e => { const aan = e.currentTarget.classList.toggle('aan'); $('rasterVlak').style.display = aan ? '' : 'none'; $('assen').style.display = aan ? '' : 'none'; });
+$('raster').addEventListener('click', e => { const aan = e.currentTarget.classList.toggle('aan'); $('rasterVlak').style.display = aan ? '' : 'none'; assen($('assen').classList.contains('sterk')); });
 
 /* ---------- bestanden ---------- */
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -536,7 +441,7 @@ $('plaatje').addEventListener('click', async () => {
 
 /* ---------- vensters ---------- */
 const openOv = id => $(id).classList.add('open');
-const closeOv = () => document.querySelectorAll('.ov.open').forEach(o => o.classList.remove('open'));
+const closeOv = () => document.querySelectorAll('.ov.open:not(#vraagOv)').forEach(o => o.classList.remove('open'));
 // Kleuren en Help komen uit de app zelf (index.html?alleen=1), zodat ze precies hetzelfde zijn
 const laag = $('appLaag');
 let laagKlaar = null;
