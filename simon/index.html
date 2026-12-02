@@ -525,14 +525,12 @@ if (/[?&]alleen=/.test(location.search)) document.documentElement.classList.add(
 .eKaart:hover,.eKaart:focus-visible{border-color:var(--acc)}
 .eKaart b{font-size:15.5px;line-height:1.25}.eKaart span{color:var(--soft);font-size:13px;line-height:1.35}
 .ePlaat{display:block;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#fff;margin-bottom:4px}.ePlaat svg{width:100%;height:100%;display:block}
-.eFilm{display:flex!important;align-items:center;justify-content:center;aspect-ratio:16/9;border-radius:10px;background:linear-gradient(140deg,#3b4a5a,#1f262e);color:#fff!important;font-size:34px!important;margin-bottom:4px}
 .eIcoon{font-size:30px!important;line-height:1.2}
 #escher .panel>.row:first-child{flex-wrap:nowrap}#escher .panel>.row:first-child>.row{flex-wrap:nowrap;min-width:0;flex:1}#escherTitel{min-width:0;line-height:1.2}#escher [data-close],#escherTerug{flex:none}
 @media (max-width:600px){#escherTitel{font-size:16px}}
 .eLink{margin-top:auto;padding-top:4px;color:var(--acc)!important;font-weight:800}
 .eDetail{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
 .eGroot{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px #0002}.eGroot svg{width:100%;height:auto;max-height:62vh;display:block}
-.eVideo{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}.eVideo iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .eTekst p{margin:0 0 14px;font-size:16px;line-height:1.55}.eTekst .btn{margin:0 8px 8px 0}
 @media (max-width:760px){.eDetail{grid-template-columns:1fr}}
 @media (max-width:600px) and (orientation:portrait){.eGrid{grid-template-columns:1fr 1fr;gap:8px}.eKaart{padding:7px;border-radius:12px}.eKaart b{font-size:14px}.eKaart>span:not(.ePlaat):not(.eFilm):not(.eIcoon):not(.eLink){font-size:12px}
@@ -3134,7 +3132,7 @@ function lesVerder(r) {
 }
 $('lesBtn').addEventListener('click', () => openOv('lessen'));
 
-/* ---------- Escher: films, vlakvullingen en onmogelijke figuren die Simon zelf tekent, en beroemde prenten ---------- */
+/* ---------- Escher: vlakvullingen en onmogelijke figuren die Simon zelf tekent, en beroemde prenten ---------- */
 const escherPlaat = {};
 const escherSVG = item => escherPlaat[item.id] ??= logoTeken(item.code + '\nTURTLEUIT');
 function escherLijst() {
@@ -3142,18 +3140,11 @@ function escherLijst() {
   $('escherTitel').textContent = 'M.C. Escher'; $('escherTerug').hidden = true;
   $('escherInhoud').innerHTML = `<div class="eKop"><img src="escher-portret.jpg" alt="Portret van M.C. Escher" onerror="this.remove()"><div><b>Maurits Cornelis Escher (1898&ndash;1972)</b>
       <p>Escher was een Nederlandse kunstenaar. Hij maakte houtsneden en litho&rsquo;s van vlakvullingen met dieren, van spiegelingen en van onmogelijke gebouwen. Wiskundigen over de hele wereld zijn dol op zijn werk.</p><span class="hint" style="font-size:11px">Foto: Hans Peters / Anefo, Nationaal Archief (1971), CC0</span></div></div>
-    <h3>&#127916; Films</h3><div class="eGrid">${E.films.map((f, i) => `<button class="eKaart" data-efilm="${i}"><span class="eFilm" aria-hidden="true">&#9654;</span><b>${f.titel}</b><span>${f.wie} &middot; ${f.duur} &middot; ${f.taal}</span></button>`).join('')}</div>
     <h3>&#128031; Vlakvullingen in de stijl van Escher</h3><p class="hint">Eigen ontwerpen met dieren, net als Escher ze maakte. Tik erop: Simon tekent ze met een LOGO-programma.</p><div class="eGrid">${E.vlak.map(tekening).join('')}</div>
     <h3>&#9651; Onmogelijke figuren</h3><p class="hint">Figuren die op papier kloppen, maar in het echt niet kunnen bestaan. Ook deze tekent Simon zelf.</p><div class="eGrid">${E.onmogelijk.map(tekening).join('')}</div>
     <h3>&#128444; Beroemde prenten van Escher</h3><p class="hint">Tik op een prent: hij opent meteen op de offici&euml;le Escher-site. Tik daar op de afbeelding om hem groter te zien. Op de prenten zit nog auteursrecht, daarom staan ze niet in de app zelf.</p>
     <div class="eGrid">${E.prenten.map(p => `<a class="eKaart" href="${p.url}" target="_blank" rel="noopener"><span class="eIcoon" aria-hidden="true">${p.icoon}</span><b>${p.naam}</b><span>${p.jaar}, ${p.soort}</span><span>${p.tekst}</span><span class="eLink">Bekijk de prent &#8599;</span></a>`).join('')}</div>`;
   $('escherInhoud').scrollTop = 0; $('escher').scrollTop = 0;
-}
-function escherFilm(i) {
-  const f = ESCHER.films[i]; $('escherTitel').textContent = f.titel; $('escherTerug').hidden = false;
-  $('escherInhoud').innerHTML = `<div class="eDetail"><div class="eVideo"><iframe src="https://www.youtube-nocookie.com/embed/${f.yt}?autoplay=1&rel=0" title="${f.titel}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
-    <div class="eTekst"><p>${f.tekst}</p><p class="hint">${f.wie} &middot; ${f.duur} &middot; ${f.taal}. De film komt van YouTube.</p></div></div>`;
-  $('escher').scrollTop = 0;
 }
 function escherTekening(id) {
   const item = [...ESCHER.vlak, ...ESCHER.onmogelijk].find(q => q.id === id); $('escherTitel').textContent = item.naam; $('escherTerug').hidden = false;
@@ -3165,7 +3156,6 @@ function escherTekening(id) {
 $('escherBtn').addEventListener('click', () => { escherLijst(); openOv('escher'); });
 $('escherTerug').addEventListener('click', escherLijst);
 $('escherInhoud').addEventListener('click', e => {
-  const f = e.target.closest('[data-efilm]'); if (f) { escherFilm(+f.dataset.efilm); return; }
   const t = e.target.closest('[data-eteken]'); if (t) { escherTekening(t.dataset.eteken); return; }
   const s = e.target.closest('[data-esimon]'); if (s) { const item = [...ESCHER.vlak, ...ESCHER.onmogelijk].find(q => q.id === s.dataset.esimon); openInSimon(item.code, 'escher_' + item.id, true); }
 });

@@ -234,7 +234,7 @@ function logoControle(code) {   // zoekt dingen die in LOGO fout gaan, en tekent
   const b = s => `<b>${logoEsc(s)}</b>`, namen = Object.values(P.procs).map(p => p.nm);
   let blokFout = false;
   // 1. blokken die niet goed sluiten: HERHAAL/ZOLANG-DOE, ALS-EINDALS, LEER-EIND, BEGINVORM-EINDVORM
-  const SLUIT = { HERHAAL: 'DOE', ZOLANG: 'DOE', ALS: 'EINDALS', LEER: 'EIND', BEGINVORM: 'EINDVORM' }, stapel = [];
+  const SLUIT = { HERHAAL: 'DOE', ZOLANG: 'DOE', ALS: 'EINDALS', LEER: 'EIND', BEGINVORM: 'EINDVORM' }, stapel = [], kruis = {};
   const mist = o => { const r = o.k + 1; if (o.gemeld) return;
     if (o.c === 'HERHAAL' || o.c === 'ZOLANG') { zeg(r, `Deze ${b(o.c)} heeft geen ${b('DOE')}. Waar moet ik stoppen met herhalen?`, 'fout'); blokFout = true; }
     else if (o.c === 'ALS') { zeg(r, `Deze ${b('ALS')} heeft geen ${b('EINDALS')}. Waar houdt de ALS op?`, 'fout'); blokFout = true; }
@@ -247,12 +247,20 @@ function logoControle(code) {   // zoekt dingen die in LOGO fout gaan, en tekent
     if (c === 'ANDERS' && !stapel.some(o => o.c === 'ALS')) { zeg(k + 1, `Hier staat ${b('ANDERS')}, maar ik zie geen ${b('ALS')} die erbij hoort.`, 'fout'); blokFout = true; return; }
     if (!['DOE', 'EINDALS', 'EIND', 'EINDVORM'].includes(c)) return;
     let j = stapel.length - 1; while (j >= 0 && SLUIT[stapel[j].c] !== c) j--;
+    if (j < 0 && kruis[c]) { kruis[c]--; return; }   // hoort bij een blok dat al als 'door elkaar' gemeld is
     if (j < 0) { const bij = { DOE: 'HERHAAL</b> of <b>ZOLANG', EINDALS: 'ALS', EIND: 'LEER', EINDVORM: 'BEGINVORM' }[c];
       zeg(k + 1, `Hier staat een ${b(c)}, maar ik zie geen <b>${bij}</b> die erbij hoort.`, c === 'EINDVORM' ? 'let' : 'fout'); if (c !== 'EINDVORM') blokFout = true; return; }
-    while (stapel.length - 1 > j) mist(stapel.pop()); stapel.pop(); });
+    while (stapel.length - 1 > j) { const o = stapel.pop(), sl = SLUIT[o.c];
+      // sluit dit blok later nog? Dan lopen de blokken door elkaar
+      let later = false; for (let q = k + 1, d = 0; q < P.R.length; q++) { const cq = P.R[q].c; if (cq === o.c) d++; else if (cq === sl) { if (d) d--; else { later = true; break; } } }
+      if (later && !o.gemeld) { kruis[sl] = (kruis[sl] || 0) + 1; blokFout = true;
+        zeg(k + 1, `Hier sluit je de ${b(stapel[j].c)} van regel ${stapel[j].k + 1} af met ${b(c)}, maar de ${b(o.c)} van regel ${o.k + 1} is dan nog open. De blokken lopen door elkaar: wat je als laatste begint, moet je als eerste afsluiten.`, 'fout'); }
+      else mist(o); }
+    stapel.pop(); });
   stapel.forEach(mist);
   // 2. elke regel apart bekijken
   P.R.forEach((r, k) => { if (!r.c) return; const n = k + 1, oorspr = (P.lijn[k].match(/^\S+/) || [''])[0];
+    if (r.c !== 'LEER' && P.procs[oorspr.toLowerCase()] && (LAFK[oorspr.toUpperCase()] || LKW.includes(oorspr.toUpperCase()))) return;   // al gemeld bij de LEER
     const toew = P.lijn[k].match(/^\$(\w+)\s*=\s*(.*)$/);
     let reken = null;   // het stuk van de regel waarin gerekend wordt
     if (toew) { if (!toew[2].trim()) { zeg(n, `Welke waarde moet ${b('$' + toew[1])} krijgen? Bijvoorbeeld ${b('$' + toew[1] + ' = 100')}.`, 'fout'); return; } reken = toew[2]; }
@@ -265,7 +273,12 @@ function logoControle(code) {   // zoekt dingen die in LOGO fout gaan, en tekent
         zeg(n, l ? `Het woord ${b(oorspr)} ken ik niet. Bedoel je ${b(l)}?` : `Het woord ${b(oorspr)} ken ik niet. Wil je een eigen opdracht maken? Leer het me dan eerst met ${b('LEER')}.`, 'fout'); }
       return; }
     const p = P.procs[r.c.toLowerCase()];
-    if (r.c === 'LEER' || ['DOE', 'EIND', 'EINDALS', 'ANDERS', 'BEGINVORM', 'EINDVORM', 'PENOP', 'PENNEER', 'TURTLEUIT', 'TURTLEAAN', 'WISTEKENING', 'NAARBEGIN', 'ASSENAAN', 'ASSENUIT', 'STOP'].includes(r.c)) return;
+    if (r.c === 'LEER') { const nm = (r.a.split(/\s+/)[0] || ''), NM = nm.toUpperCase();
+      if (!nm) zeg(n, `Hoe heet je nieuwe opdracht? Na ${b('LEER')} hoort een naam, bijvoorbeeld ${b('LEER vierkant')}.`, 'fout');
+      else if (LAFK[NM]) zeg(n, `De naam ${b(nm)} kan ik niet gebruiken: ${b(NM)} is al de afkorting van ${b(LAFK[NM])}. Kies een andere naam.`, 'fout');
+      else if (LKW.includes(NM)) zeg(n, `De naam ${b(nm)} kan ik niet gebruiken: ${b(NM)} is al een LOGO-opdracht. Kies een andere naam.`, 'fout');
+      return; }
+    if (['DOE', 'EIND', 'EINDALS', 'ANDERS', 'BEGINVORM', 'EINDVORM', 'PENOP', 'PENNEER', 'TURTLEUIT', 'TURTLEAAN', 'WISTEKENING', 'NAARBEGIN', 'ASSENAAN', 'ASSENUIT', 'STOP'].includes(r.c)) return;
     if (!r.a.trim() && LVRAAG[r.c]) { zeg(n, `${LVRAAG[r.c]} Na ${b(oorspr)} hoort ${LKLEURCMD.includes(r.c) ? 'een kleur' : r.c === 'ALS' || r.c === 'ZOLANG' ? 'een voorwaarde' : 'een getal'}, bijvoorbeeld ${b(oorspr + ' ' + LVB[r.c])}.`, 'fout'); return; }
     if (p) { const w = r.a.trim() ? logoSplits(r.a).length : 0, m = p.par.length, vb = `${p.nm} ${Array(m).fill('50').join(', ')}`;
       if (w < m) zeg(n, `${b(p.nm)} wil ${m} getal${m === 1 ? '' : 'len'}, maar ik krijg er ${w}. Bijvoorbeeld: ${b(vb)}`, 'fout');

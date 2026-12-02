@@ -1,31 +1,5 @@
 /* Inhoud van het Escher-menu. De vlakvullingen en onmogelijke figuren zijn LOGO-programma's die Simon zelf tekent. */
 const ESCHER = {
- "films": [
-  {
-   "yt": "4TG15bxuUBc",
-   "titel": "Wie was Escher?",
-   "wie": "Clipphanger",
-   "duur": "1:35",
-   "taal": "Nederlands",
-   "tekst": "Een kort filmpje over wie Escher was en wat zijn kunst zo bijzonder maakt."
-  },
-  {
-   "yt": "Ty1twivydVA",
-   "titel": "Adventures in Perception (1971)",
-   "wie": "film van Han van Gelder",
-   "duur": "20 min",
-   "taal": "Engels",
-   "tekst": "Escher zelf aan het werk, een jaar voor zijn dood. Je ziet hoe hij een vlakvulling ontwerpt en een houtsnede maakt."
-  },
-  {
-   "yt": "ul7gtJWM2YU",
-   "titel": "Escher: het oneindige zoeken",
-   "wie": "Nederlands Film Festival",
-   "duur": "2 min",
-   "taal": "Nederlands",
-   "tekst": "De trailer van de film over Escher (2018), met Eschers eigen woorden uit zijn brieven."
-  }
- ],
  "vlak": [
   {
    "id": "vissen",
