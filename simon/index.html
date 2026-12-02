@@ -1967,8 +1967,8 @@ function openInSimon(code, naam, start, snel) {   // code doorgeven aan de eigen
   try { localStorage.setItem('simon:logo-overdracht', JSON.stringify({ code, naam, start: !!start, snel })); } catch (e) {}
   location.href = 'logo.html';
 }
-const SNEL_VLAK = 84;   // snelheid waarmee een vlakvulling meteen getekend wordt (sneller dan de standaard 50, je ziet Simon nog werken)
-function openInLogo() { openInSimon(logoCode(cur), (cur.naam || cur.id || 'vlakvulling').toString().toLowerCase().replace(/[^a-z0-9]+/g, '_'), !cur.opdracht, SNEL_VLAK); }
+const SNEL_VLAK = 84, SNEL_OPDR = 50;   // snelheid waarmee Simon meteen gaat tekenen: vlakvulling vlot, opdracht op normaal tempo (je ziet elke stap)
+function openInLogo() { openInSimon(logoCode(cur), (cur.naam || cur.id || 'vlakvulling').toString().toLowerCase().replace(/[^a-z0-9]+/g, '_'), true, cur.opdracht ? SNEL_OPDR : SNEL_VLAK); }
 
 /* ---------- lesmodus: dia's voor het digibord ---------- */
 function sierpinski(n, x, y, z) {   // driehoek met punt boven, zijde z, linksonder op (x, y)
