@@ -129,6 +129,11 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
 .htip{margin-top:18px;background:light-dark(#fff3e8,#3a2e25);border-left:6px solid #c97b4f;border-radius:12px;padding:12px 16px;font-size:15px;line-height:1.55}
 .htip b{color:#c97b4f;margin-right:6px}.htip code{font:700 14px "Courier New",monospace;background:#fff;color:#c0392b;padding:1px 6px;border-radius:6px}
 #help h2{font-size:22px}
+.variant{flex:none;display:flex;flex-direction:column;gap:4px;padding:4px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.variant button{font:700 12px Nunito,sans-serif;letter-spacing:.02em;white-space:nowrap;border:0;border-radius:8px;padding:6px 10px;background:transparent;color:var(--soft);cursor:pointer;transition:background .15s,color .15s}
+.variant button[aria-checked=true]{background:var(--acc);color:var(--acc-ink);box-shadow:0 2px 6px #0002}
+.variant button:hover{color:var(--ink)}.variant button[aria-checked=true]:hover{color:var(--acc-ink)}
+@media(max-width:520px){.lesKeuze{flex-wrap:wrap}.lesKeuze .variant{flex-direction:row;width:100%}.lesKeuze .variant button{flex:1}}
 .lesKaart{display:flex;gap:18px;align-items:center;width:100%;text-align:left;border:2px solid var(--line);border-radius:16px;background:var(--card);padding:14px;cursor:pointer;color:var(--ink);font:inherit}
 .lesKaart:hover,.lesKaart:focus-visible{border-color:var(--acc);outline:none;box-shadow:0 0 0 2px var(--acc)}
 .lesKaart .nr{flex:none;width:64px;height:64px;border-radius:14px;background:var(--acc);color:var(--acc-ink);font-size:30px;font-weight:800;display:flex;align-items:center;justify-content:center}
@@ -354,7 +359,8 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
 <div class="ov" id="lessen" role="dialog" aria-modal="true" aria-label="Lessen">
  <div class="panel" style="max-width:640px">
   <div class="row"><h2>Lessen</h2><button class="btn ghost" data-close>Sluiten</button></div>
-  <button class="lesKaart" data-les="1"><span class="nr">1</span><span style="flex:1"><b>Les 1: Basisbeginselen LOGO</b><span>Lopen en draaien, kleuren, vormen vullen, LEER en variabelen, het S-vormpje en je programma opslaan.</span></span></button>
+  <div class="lesKaart lesKeuze" data-les="1" role="button" tabindex="0"><span class="nr">1</span><span style="flex:1"><b>Les 1: Basisbeginselen LOGO</b><span>Lopen en draaien, kleuren, vormen vullen, LEER en variabelen, een eigen figuur en je programma opslaan.</span></span>
+   <span class="variant" role="radiogroup" aria-label="Kies de variant van les 1"><button type="button" role="radio" data-var="1" aria-checked="true">Zeshoek &middot; S-vorm</button><button type="button" role="radio" data-var="1b" aria-checked="false">Vijfhoek &middot; trap</button></span></div>
   <button class="lesKaart" data-les="2" style="margin-top:10px"><span class="nr">2</span><span style="flex:1"><b>Les 2: Zelfgelijkvormigheid</b><span>Het plusteken met HERHAAL, zelfgelijkvormige vierkanten en de eindopdracht met driehoeken. Alles nog in zwart-wit.</span></span></button>
   <button class="lesKaart" data-les="3" style="margin-top:10px"><span class="nr">3</span><span style="flex:1"><b>Les 3: Gebruik maken van kleuren</b><span>RGB-kleuren, de knop Kleuren, een kleur die verandert met een teller, en de driehoek van les 2 in kleur.</span></span></button>
   <p class="hint" style="margin-top:12px">Tip: open de les op het digibord en druk op <b>Volledig scherm</b>. Bladeren doe je met tikken of met de pijltjestoetsen. Op een iPhone kan volledig scherm niet; draai de telefoon dan dwars.</p>
@@ -2032,7 +2038,70 @@ const LES3 = [
         <div class="stap glas" style="padding:18px 24px;margin-bottom:14px">Klik in de lijst op <code style="font:700 24px 'Courier New',monospace">zelfgelijkvormigheid_driehoek</code> om hem te <b>overschrijven</b>.</div>
         <div class="stap glas" style="padding:18px 24px">Klik op <b>Opslaan</b>.</div></div></div>`,
 ];
-const LESSEN = { 1: LES1, 2: LES2, 3: LES3 };
+const CODE1B = {
+  t0: "VU 50\nRS 90\nVU 50\nLS 90\n\nVU 50\nRS 90\nVU 50\nLS 90\n\nVU 50\nRS 90\nVU 50\nLS 90\n\nRS 180\nVU 150\nRS 90\nVU 150\nRS 90",
+  t1: "VULKLEUR DONKERGROEN\nBEGINVORM\n  VU 50\n  RS 90\n  VU 50\n  LS 90\n\n  VU 50\n  RS 90\n  VU 50\n  LS 90\n\n  VU 50\n  RS 90\n  VU 50\n  LS 90\n\n  RS 180\n  VU 150\n  RS 90\n  VU 150\n  RS 90\nEINDVORM",
+  t2: "LEER trap\n  VULKLEUR DONKERGROEN\n  BEGINVORM\n    VU 50\n    RS 90\n    VU 50\n    LS 90\n\n    VU 50\n    RS 90\n    VU 50\n    LS 90\n\n    VU 50\n    RS 90\n    VU 50\n    LS 90\n\n    RS 180\n    VU 150\n    RS 90\n    VU 150\n    RS 90\n  EINDVORM\nEIND\ntrap",
+  t3: "LEER trap $zijde\n  VULKLEUR DONKERGROEN\n  BEGINVORM\n    VU $zijde\n    RS 90\n    VU $zijde\n    LS 90\n\n    VU $zijde\n    RS 90\n    VU $zijde\n    LS 90\n\n    VU $zijde\n    RS 90\n    VU $zijde\n    LS 90\n\n    RS 180\n    VU 3*$zijde\n    RS 90\n    VU 3*$zijde\n    RS 90\n  EINDVORM\nEIND\ntrap 50",
+  t4: "LEER trap $zijde\n  VULKLEUR DONKERGROEN\n  BEGINVORM\n    VU $zijde\n    RS 90\n    VU $zijde\n    LS 90\n\n    VU $zijde\n    RS 90\n    VU $zijde\n    LS 90\n\n    VU $zijde\n    RS 90\n    VU $zijde\n    LS 90\n\n    RS 180\n    VU 3*$zijde\n    RS 90\n    VU 3*$zijde\n    RS 90\n  EINDVORM\nEIND\ntrap 25\nPENOP\nRS 90\nVU 100\nLS 90\nPENNEER\ntrap 50\nPENOP\nRS 90\nVU 180\nLS 90\nPENNEER\ntrap 80",
+  v5: "LEER regelmatigevijfhoek $zijde\n  PENKLEUR DONKERBLAUW\n  VULKLEUR DONKERCYAAN\n  BEGINVORM\n    VOORUIT $zijde\n    RECHTS 72\n    VOORUIT $zijde\n    RECHTS 72\n    VOORUIT $zijde\n    RECHTS 72\n    VOORUIT $zijde\n  EINDVORM\nEIND\nregelmatigevijfhoek 100",
+};
+/* ---------- les 1, variant: regelmatige vijfhoek en trap ---------- */
+function trapSVG(o = {}) {   // trap met maten of variabelen en startpunt
+  const z = 90, P = [[0, 0], [0, -z], [z, -z], [z, -2 * z], [2 * z, -2 * z], [2 * z, -3 * z], [3 * z, -3 * z], [3 * z, 0]];
+  let s = `<polygon points="${P.map(p => p.join(',')).join(' ')}" fill="${o.vars ? '#008000' : 'none'}" stroke="#2e2a23" stroke-width="${o.vars ? 2 : 3}"/>`;
+  const L = [[[-16, -z / 2], 'end', 1], [[z / 2 - 6, -z - 22], 'middle', 1], [[3 * z + 16, -1.5 * z], 'start', 3], [[1.5 * z, 40], 'middle', 3]];
+  for (const [[x, y], a, n] of L) { const t = o.vars ? (n === 3 ? '3*$zijde' : '$zijde') : String(n * 50);
+    s += `<text x="${x}" y="${y + 9}" text-anchor="${a}" font-size="${o.vars ? 27 : 32}" font-weight="800" fill="${n === 3 ? '#c97b4f' : '#5f6f4a'}" font-family="${o.vars ? 'Courier New,monospace' : 'Nunito,sans-serif'}">${t}</text>`; }
+  if (!o.vars) s += '<circle cx="0" cy="0" r="10" fill="#c97b4f"/><path d="M-80 -8 V-62 M-91 -50 L-80 -64 L-69 -50" fill="none" stroke="#c97b4f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="-80" y="40" text-anchor="middle" font-size="24" font-weight="800" fill="#c97b4f">start</text>';
+  return `<svg viewBox="-140 -320 580 395" width="${o.vars ? 560 : 600}" style="display:block">${s}</svg>`; }
+const VIJF_DIAS = [
+  () => { const P = PATTERNS.find(q => q.id === 'o_vijfhoek');
+    return `<div style="position:absolute;left:110px;top:80px;width:760px">${titel('Opdracht', 'Een regelmatige <span class="goud">vijfhoek</span>')}
+      <div class="in d2" style="font-size:36px;line-height:1.45">Schrijf nu zelf een programma dat een regelmatige vijfhoek tekent. Gebruik een <b>variabele</b> voor de lengte van de zijde. Kies zelf een <b>penkleur</b> en een <b>vulkleur</b>.</div>
+      <div class="memo in d3" style="position:relative;display:inline-block;margin-top:46px;transform:rotate(-3deg);font-size:28px">Regelmatige vijfhoek<br><span style="font-weight:600">Alle hoeken zijn 108 graden.<br>Alle zijden zijn even lang.</span></div>
+      <div class="in d4" style="margin-top:40px"><button data-pdf="o_vijfhoek" style="font:800 26px Nunito,sans-serif;padding:16px 28px;border-radius:16px;border:0;background:#5f6f4a;color:#fff;cursor:pointer">Werkblad openen (PDF)</button></div></div>
+      <div class="in d2" style="position:absolute;right:110px;top:60px;width:560px;height:792px;background:#fff;border-radius:10px;box-shadow:0 30px 70px #5c544650;transform:rotate(1.5deg);overflow:hidden">${sheetSVG(P)}</div>`; },
+  () => logoDia('Uitwerking', 'De regelmatige <span class="goud">vijfhoek</span>', CODE1B.v5, [],
+      `<div class="memo in d4" style="right:130px;top:30px;width:420px;font-size:24px;padding:16px 24px;transform:rotate(3deg)">Waarom 72?<br><span style="font-weight:600">Buitenhoek: 180&deg; &minus; 108&deg; = 72&deg;<br>De laatste zijde maakt EINDVORM.</span></div>`),
+];
+const TRAP_DIAS = [
+  () => `<div style="position:absolute;left:110px;top:80px;width:720px">${titel('Opdracht 1', 'Teken deze <span class="goud">trap</span>')}
+      <div class="in d2" style="font-size:34px;line-height:1.5">
+        <div style="display:flex;gap:18px;margin-bottom:16px"><b style="color:#c97b4f">1</b><span>Gebruik een <b>zwarte pen</b> met de <b>normale dikte</b>.<br><small style="color:#6f675a;font-size:26px">Dat is standaard: daar hoef je niets voor te typen.</small></span></div>
+        <div style="display:flex;gap:18px;margin-bottom:16px"><b style="color:#c97b4f">2</b><span>Nog <b>geen vulkleur</b>: alleen de lijnen.</span></div>
+        <div style="display:flex;gap:18px;margin-bottom:16px"><b style="color:#c97b4f">3</b><span>Simon begint bij de <b>stip</b> en kijkt <b>omhoog</b>.</span></div></div>
+      <div class="memo in d3" style="position:relative;display:inline-block;margin-top:26px;transform:rotate(-2deg);font-size:26px">Klaar? Op de volgende dia<br>kun je je code controleren.</div></div>
+      <div class="glas in d2" style="position:absolute;right:110px;top:90px;padding:24px">${trapSVG()}</div>`,
+  () => logoDia('Controleren', 'Zo teken je de <span class="goud">trap</span>', CODE1B.t0, []),
+  () => `<div style="position:absolute;left:110px;top:80px;width:820px">${titel('Opdracht 2', 'Geef de trap een <span class="goud">kleur</span>')}
+      <div class="in d2" style="font-size:34px;line-height:1.5">Kies zelf een <b>vulkleur</b>. Weet je nog welke drie regels je daarvoor nodig hebt?</div>
+      <div class="memo in d3" style="position:relative;display:inline-block;margin-top:34px;transform:rotate(-2deg);font-size:28px">VULKLEUR <i>kleur</i><br>BEGINVORM<br><span style="opacity:.55">&hellip;&hellip;</span><br>EINDVORM</div></div>
+      <div class="glas in d3" style="position:absolute;right:110px;top:110px;width:560px;padding:30px 34px"><div class="chip" style="font-size:18px;margin-bottom:16px">Standaardkleuren in LOGO</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 22px">${Object.entries(LKLEUR).map(([n, c]) => `<div style="display:flex;align-items:center;gap:12px;font:700 19px 'Courier New',monospace"><i style="width:30px;height:30px;border-radius:8px;background:${c};border:1px solid #0003;flex:none"></i>${n}</div>`).join('')}</div></div>`,
+  () => logoDia('Controleren', 'De trap met een <span class="goud">vulkleur</span>', CODE1B.t1, [1, 2, 23]),
+  () => logoDia('LEER &hellip; EIND', 'Leer Simon het woord <span class="goud">trap</span>', CODE1B.t2, [1, 25, 26],
+      `<div class="memo in d4" style="right:130px;top:22px;width:520px;font-size:21px;padding:14px 22px;transform:rotate(2deg);line-height:1.45"><b>LEER trap</b> &ndash; Simon leert een nieuw woord<br><b>EIND</b> &ndash; klaar met leren<br><b>trap</b> &ndash; nu tekent Simon de trap echt</div>`),
+  () => titel('Variabelen', 'E&eacute;n trap, <span class="goud">elke maat</span>') + `<div style="display:flex;gap:70px;align-items:center">
+      <div class="glas in d2" style="padding:30px">${trapSVG({ vars: true })}</div>
+      <div style="flex:1">
+        <div class="stap glas" style="padding:22px 30px;margin-bottom:18px;font-size:30px"><b class="goud">$zijde</b> is de <b>korte</b> zijde: &eacute;&eacute;n trede.</div>
+        <div class="stap glas" style="padding:22px 30px;margin-bottom:18px;font-size:30px">De <b>lange</b> zijde is drie keer zo lang: <code style="font:700 30px 'Courier New',monospace;color:#c0392b">3*$zijde</code></div>
+        <div class="stap glas" style="padding:22px 30px;font-size:30px;display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+          <code style="font:700 30px 'Courier New',monospace;background:#5cb85c;color:#fff;padding:4px 14px;border-radius:10px">trap 50</code>&rarr;
+          <span><b>$zijde</b> = 50</span>&rarr;<span><b>3*$zijde</b> = 150</span></div></div></div>`,
+  () => logoDia('Variabelen', 'De trap met <span class="goud">$zijde</span>', CODE1B.t3, [1, 26],
+      `<div class="memo in d4" style="right:130px;top:24px;width:400px;font-size:22px;padding:14px 22px;transform:rotate(2deg)">Probeer andere maten met de knoppen bovenin!</div>`,
+      { anders: [4, 6, 9, 11, 14, 16, 20, 22], keuzes: [['trap 25', CODE1B.t3.replace(/trap 50$/, 'trap 25')], ['trap 50', CODE1B.t3], ['trap 80', CODE1B.t3.replace(/trap 50$/, 'trap 80')], ['drie maten', CODE1B.t4]] }),
+];
+const LES1B = (() => { let s = false; return LES1.flatMap(f => { const t = f.toString();
+  if (t.includes("'o_zeshoek'")) return VIJF_DIAS;
+  if (t.includes('CODE.z,')) return [];
+  if (/S-vormpje|sSVG|CODE\.s\d/.test(t)) { if (s) return []; s = true; return TRAP_DIAS; }
+  if (t.includes('s_vorm_sanne') || t.includes('downloadsHTML') || t.includes('opslaan-naam.png') || t.includes('opslaan-laden.png'))
+    return [() => f().replace(/s_vorm_sanne/g, 'trap_sanne').replace('les/opslaan-naam.png', 'les/opslaan-naam-trap.png').replace('les/opslaan-laden.png', 'les/opslaan-laden-trap.png')];
+  return [f]; }); })();
+const LESSEN = { 1: LES1, '1b': LES1B, 2: LES2, 3: LES3 };
 let LES = LES1;
 let lesI = 0;
 const aanraak = matchMedia('(hover: none)').matches;
@@ -2054,7 +2123,12 @@ function lesVerder(r) {
   if (r < 0) $('doek').querySelectorAll('.stap').forEach(e => e.classList.add('zie'));
 }
 $('lesBtn').addEventListener('click', () => openOv('lessen'));
-$('lessen').addEventListener('click', e => { const k = e.target.closest('[data-les]'); if (!k) return; closeOv(); LES = LESSEN[k.dataset.les] || LES1; lesI = 0; $('les').classList.add('on'); document.body.style.overflow = 'hidden'; lesSchaal(); lesToon(); });
+let les1Var = '1'; try { les1Var = localStorage.getItem('les1-variant') === '1b' ? '1b' : '1'; } catch (e) {}
+const les1VarZet = v => { les1Var = v; document.querySelectorAll('.variant [data-var]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.var === v))); try { localStorage.setItem('les1-variant', v); } catch (e) {} };
+les1VarZet(les1Var);
+$('lessen').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.lesKeuze')) { e.preventDefault(); e.target.click(); } });
+$('lessen').addEventListener('click', e => { const vb = e.target.closest('[data-var]'); if (vb) { e.stopPropagation(); les1VarZet(vb.dataset.var); return; }
+  const k = e.target.closest('[data-les]'); if (!k) return; closeOv(); LES = LESSEN[k.dataset.les === '1' ? les1Var : k.dataset.les] || LES1; lesI = 0; $('les').classList.add('on'); document.body.style.overflow = 'hidden'; lesSchaal(); lesToon(); });
 const fsNu = () => document.fullscreenElement || document.webkitFullscreenElement;
 const fsUit = () => (document.exitFullscreen || document.webkitExitFullscreen || (() => {})).call(document);
 const fsKan = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
