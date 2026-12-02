@@ -1316,11 +1316,18 @@ function sheetSVG(P, toon = true) {
 
 /* ---------- opdrachten: tekening ---------- */
 const GROEN = '#5F6F4A';
+const binnen = ([x, y], Q) => { let c = false; for (let i = 0, j = Q.length - 1; i < Q.length; j = i++) if ((Q[i][1] > y) !== (Q[j][1] > y) && x < (Q[j][0] - Q[i][0]) * (y - Q[i][1]) / (Q[j][1] - Q[i][1]) + Q[i][0]) c = !c; return c; };
 function opdrFig(P, x, y, w, h, groot, lijn) {
   if (P.opdracht === 'samen') {   // figuur uit meerdere delen: in kleur, of als lijntekening met startpijl
     const all = P.faces.flatMap(f => f.p), x0b = Math.min(...all.map(q => q[0])), x1b = Math.max(...all.map(q => q[0])), y0b = Math.min(...all.map(q => q[1])), y1b = Math.max(...all.map(q => q[1]));
     const z = Math.min(w * 0.8 / (x1b - x0b), h * 0.78 / (y1b - y0b)), ox = x + w / 2 - z * (x0b + x1b) / 2, oy = y + h / 2 + z * (y0b + y1b) / 2, T = ([a, b]) => [ox + a * z, oy - b * z];
     const ops = P.faces.map((f, k) => ({ t: 'poly', pts: f.p.map(T), fill: lijn ? '#FFFFFF' : f.c, lw: groot ? (lijn ? 1.6 : 0.9) : Math.max(0.4, z / 60), k: lijn ? null : k }));
+    if (lijn) {   // stippellijntjes bij elke hoek, in de looprichting: daar zie je de buitenhoek die Simon draait
+      for (const f of P.faces) { const Q = f.p.map(T);
+        Q.forEach((B, i) => { const A = Q[(i + Q.length - 1) % Q.length], dx = B[0] - A[0], dy = B[1] - A[1], n = Math.hypot(dx, dy), e = Math.min(n * 0.32, z * 0.3);
+          const M = [B[0] + dx / n * e * 0.6, B[1] + dy / n * e * 0.6];
+          if (P.faces.some(g => g !== f && binnen(M, g.p.map(T)))) return;   // niet door een ander deel heen
+          ops.push({ t: 'line', a: B, b: [B[0] + dx / n * e, B[1] + dy / n * e], dash: true, lw: groot ? 1 : 0.6 }); }); } }
     if (lijn) { const S = T(P.start), u = groot ? 1 : Math.max(0.35, z / 300);
       ops.push({ t: 'circle', c: S, r: 4 * u, fill: GROEN }, { t: 'line', a: [S[0], S[1] - 6 * u], b: [S[0], S[1] - 29 * u], col: GROEN, lw: 2.2 * u },
         { t: 'poly', pts: [[S[0], S[1] - 38 * u], [S[0] - 6 * u, S[1] - 27 * u], [S[0] + 6 * u, S[1] - 27 * u]], fill: GROEN, lw: 0, geenRand: true }); }
