@@ -243,7 +243,8 @@ function logoTeken(code) {   // tekent het eindresultaat van een programma als S
     else if (s.c === 'ZETTURTLE') { [x = x, y = y, h = h] = s.v; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     else if (s.c === 'ZETLETTER') fs = s.v; else if (s.c === 'SCHRIJF') teksten.push([x, y, h, s.a.replace(/^"|"$/g, ''), pk, fs]);
     else if (s.c === 'BEGINVORM') vorm = [[x, y]];
-    else if (s.c === 'EINDVORM' && vorm) { vlakken.push([vorm, vk, lijnen.length]); vorm = null; }
+    else if (s.c === 'EINDVORM' && vorm) { vlakken.push([vorm, vk, lijnen.length]); const a = vorm[vorm.length - 1], b = vorm[0];
+      if (pen && vorm.length > 2 && Math.hypot(a[0] - b[0], a[1] - b[1]) > 0.01) lijnen.push([a[0], a[1], b[0], b[1], pk, pd]); vorm = null; }
   }
   const m = 26, w = Math.max(160, x1 - x0 + 2 * m), hh = Math.max(140, y1 - y0 + 2 * m), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
   let out = '', li = 0;
@@ -406,8 +407,13 @@ async function voer(s, tempo, uitgebreid) {
   else if (s.c === 'BEGINVORM') st.vorm = [[st.x, st.y]];
   else if (s.c === 'EINDVORM' && st.vorm) {
     const pg = document.createElementNS(NS, 'polygon'); pg.setAttribute('points', st.vorm.map(q => q[0].toFixed(2) + ',' + (-q[1]).toFixed(2)).join(' ')); pg.setAttribute('fill', st.vk);
-    const ln = [...teken.querySelectorAll('line')].slice(-(st.vorm.length - 1)); teken.insertBefore(pg, ln[0] || null); st.vorm = null;
-    if (tempo) { pg.style.opacity = 0; await anim(350 * tempo, u => pg.style.opacity = u); }
+    const ln = [...teken.querySelectorAll('line')].slice(-(st.vorm.length - 1)); teken.insertBefore(pg, ln[0] || null);
+    // EINDVORM tekent ook de laatste zijde, terug naar het begin van de vorm
+    const a = st.vorm[st.vorm.length - 1], b = st.vorm[0]; let sl = null;
+    if (st.pen && st.vorm.length > 2 && Math.hypot(a[0] - b[0], a[1] - b[1]) > 0.01) { sl = document.createElementNS(NS, 'line'); sl.setAttribute('x1', a[0].toFixed(2)); sl.setAttribute('y1', (-a[1]).toFixed(2)); sl.setAttribute('x2', b[0].toFixed(2)); sl.setAttribute('y2', (-b[1]).toFixed(2));
+      sl.setAttribute('stroke', st.pk); sl.setAttribute('stroke-width', st.pd); sl.setAttribute('stroke-linecap', 'round'); teken.appendChild(sl); }
+    st.vorm = null;
+    if (tempo) { pg.style.opacity = 0; if (sl) sl.style.opacity = 0; await anim(350 * tempo, u => { pg.style.opacity = u; if (sl) sl.style.opacity = u; }); }
   }
   if (tempo) zet();
 }
