@@ -358,6 +358,78 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
 
 @media (max-width:600px) and (orientation:portrait) and (max-height:700px){ #kVlak{height:40px} .kstalen button{width:30px;height:30px} #kVoorbeeld{width:38px;height:38px} }
 @media (orientation:landscape) and (max-height:500px) and (max-width:950px){ .kregels .btn code{font-size:9.3px} #kleuren .kgrid{grid-template-columns:290px minmax(0,1fr)} }
+
+/* Help: past zonder verticaal scrollen; onderwerpen als compacte tegels, uitleg naast het voorbeeld */
+#help{padding:max(1.5vh,8px) max(2vw,8px);overflow:hidden}
+#help .panel{max-width:1180px;max-height:calc(100vh - max(3vh,16px));max-height:calc(100dvh - max(3vh,16px));display:flex;flex-direction:column;padding:14px 16px;overflow:hidden}
+#help .panel>.row{margin-bottom:8px}#help .panel>.row .btn{min-height:38px;padding:6px 14px}
+#helpInhoud{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin}
+#helpInhoud>.hint{margin:0 0 10px!important;font-size:13px}
+.hgrid{grid-template-columns:repeat(auto-fill,minmax(205px,1fr))!important;gap:10px!important}
+.hkaart{flex-direction:row!important;align-items:center!important;gap:10px!important;padding:10px 12px!important;border-radius:14px!important;flex-wrap:wrap}
+.hkaart .hicoon{width:38px;height:38px;border-radius:11px;font-size:19px;flex:none}
+.hkaart b{font-size:15px!important;flex:1;min-width:0}
+.hkaart .hchips{width:100%;gap:4px}.hkaart .hchips code{font-size:11px;padding:2px 6px}
+.hdetail.heeftvb{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:18px;align-items:start}
+.huitleg{font-size:15px!important;line-height:1.5!important;margin:0 0 10px!important}
+.htabel{gap:6px!important;margin-bottom:10px!important}.htabel div{padding:7px 12px!important;gap:6px 10px!important}.htabel code{font-size:13px!important}.htabel span{font-size:13.5px!important;flex-basis:180px!important}
+.hdetail h4{margin:10px 0 6px!important;font-size:12px!important}.hvbkol>h4:first-child{margin-top:0!important}
+.htip{margin-top:10px!important;padding:9px 13px!important;font-size:13.5px!important}
+.hkleuren{gap:5px!important}.hkleuren span{font-size:11px!important;padding:2px 9px 2px 2px!important}.hkleuren i{width:18px!important;height:18px!important}
+.hrun{gap:10px!important}
+.hrun .hcode{font-size:13px!important;line-height:1.45!important;max-height:290px!important;padding:6px 0 8px!important}.hrun .hcode i{width:28px!important}
+.hknoppen{margin-top:8px!important;gap:6px!important}.hknoppen .btn{min-height:36px!important;padding:4px 10px!important;font-size:13.5px!important}
+.hdoek{height:250px!important}
+.hzin{font-size:14px!important;min-height:38px!important;padding:8px 12px!important}.hzin code{font-size:13px!important}
+/* telefoon rechtop */
+@media (max-width:600px) and (orientation:portrait){
+ #help .panel{padding:10px 12px}#help .panel>.row{margin-bottom:6px}#help h2{font-size:18px!important}
+ #helpInhoud>.hint{display:none}
+ .hgrid{grid-template-columns:1fr 1fr!important;gap:7px!important}
+ .hkaart{padding:7px 8px!important;gap:7px!important}.hkaart .hicoon{width:30px;height:30px;font-size:15px;border-radius:9px}.hkaart b{font-size:13px!important}
+ .hkaart .hchips code{font-size:9.5px;padding:1px 5px}
+ .hdetail.heeftvb{grid-template-columns:1fr;gap:8px}
+ .hrun{grid-template-columns:1fr 1fr!important}.hrun .hcode{font-size:11px!important;max-height:200px!important}.hdoek{height:200px!important}
+ .hknoppen .btn{font-size:12px!important;padding:3px 7px!important}
+}
+/* telefoon dwars */
+@media (orientation:landscape) and (max-height:500px){
+ #help{padding:6px 10px}#help .panel{padding:8px 12px;max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px)}
+ #help .panel>.row{margin-bottom:4px}#help h2{font-size:16px!important}#help .panel>.row .btn{min-height:32px;padding:3px 12px;font-size:13px}
+ #helpInhoud>.hint{display:none}
+ .hgrid{grid-template-columns:repeat(4,1fr)!important;gap:6px!important}
+ .hkaart{padding:5px 8px!important;gap:6px!important}.hkaart .hicoon{width:26px;height:26px;font-size:13px;border-radius:8px}.hkaart b{font-size:12px!important}
+ .hkaart .hchips{display:none}
+ .huitleg{font-size:13px!important}.htabel span{font-size:12px!important}
+ .hrun .hcode{font-size:10.5px!important;max-height:170px!important}.hdoek{height:170px!important}
+ .hknoppen .btn{min-height:30px!important;font-size:12px!important}
+}
+
+.htabs{display:none}
+@media (max-width:600px) and (orientation:portrait),(orientation:landscape) and (max-height:500px){
+ .htabs{display:flex;gap:4px;padding:3px;margin:0 0 8px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+ .htabs button{flex:1;font:800 13px Nunito,sans-serif;border:0;border-radius:9px;padding:7px;background:transparent;color:var(--soft);cursor:pointer}
+ .htabs button[aria-selected=true]{background:var(--acc);color:var(--acc-ink)}
+ .hdetail.heeftvb{display:block!important}.hdetail.tab-t .hvbkol,.hdetail.tab-v .htekst{display:none}.hvbkol>h4{display:none}
+}
+@media (max-width:600px) and (orientation:portrait){ .hrun{grid-template-columns:1fr!important}.hrun .hcode{max-height:none!important}.hdoek{height:230px!important} .hlinks{display:grid;grid-template-columns:1fr} }
+@media (orientation:landscape) and (max-height:500px){ .hrun{grid-template-columns:1fr 1fr!important}.hzin{grid-column:1/-1} .hrun .hcode{max-height:190px!important}.hdoek{height:190px!important}.hzin{min-height:30px!important;font-size:12px!important;padding:5px 10px!important} }
+
+@media (max-width:600px) and (orientation:portrait){ .hdoek{height:200px!important} .hrun .hcode{font-size:10.5px!important;line-height:1.38!important} .hzin{font-size:12px!important;min-height:32px!important;padding:5px 10px!important} }
+@media (max-width:600px) and (orientation:portrait) and (max-height:700px){
+ .hkaart{padding:5px 7px!important}.hkaart .hicoon{width:26px;height:26px}.hgrid{gap:5px!important}
+ .huitleg{font-size:13px!important;line-height:1.4!important}.htabel div{padding:5px 9px!important}.htabel code{font-size:11.5px!important}.htabel span{font-size:12px!important}
+ .htip{font-size:12px!important;padding:6px 10px!important}.hkleuren span{font-size:9.5px!important}.hkleuren i{width:14px!important;height:14px!important}
+ .hdoek{height:170px!important}.hrun .hcode{font-size:9.8px!important}
+}
+@media (orientation:landscape) and (max-height:500px){
+ .huitleg{font-size:12px!important;line-height:1.35!important;margin-bottom:6px!important}.htabel{gap:3px!important;margin-bottom:6px!important}.htabel div{padding:3px 8px!important}.htabel code{font-size:11px!important}.htabel span{font-size:11px!important}
+ .htip{font-size:11px!important;padding:5px 9px!important;margin-top:6px!important}.hdetail h4{margin:6px 0 4px!important;font-size:10px!important}
+ .hkleuren{gap:3px!important}.hkleuren span{font-size:9px!important;padding:1px 6px 1px 1px!important}.hkleuren i{width:13px!important;height:13px!important}
+ .htekst{column-count:2;column-gap:14px}.htekst>*{break-inside:avoid}
+ .hvbkol img{max-height:calc(100vh - 110px);width:auto!important}
+ .hrun .hcode{font-size:9.5px!important;line-height:1.3!important}
+}
 </style>
 </head>
 <body>
@@ -2405,20 +2477,23 @@ function helpLijst() {
 function helpOnderwerp(id) {
   const t = HELP.find(q => q.id === id);
   $('helpTitel').textContent = t.titel; $('helpTerug').hidden = false;
-  $('helpInhoud').innerHTML = `<div class="hdetail"><p class="huitleg">${t.uitleg}</p>
+  $('helpInhoud').innerHTML = `${t.code || t.plaatje ? '<div class="htabs" role="tablist"><button role="tab" data-tab="t" aria-selected="true">Uitleg</button><button role="tab" data-tab="v" aria-selected="false">&#9654; Voorbeeld</button></div>' : ''}<div class="hdetail tab-t${t.code || t.plaatje ? ' heeftvb' : ''}"><div class="htekst"><p class="huitleg">${t.uitleg}</p>
     <div class="htabel">${t.cmd.map(([a, b, c]) => `<div><code>${a}</code>${b ? `<code class="afk" title="afkorting">${b}</code>` : ''}<span>${c}</span></div>`).join('')}</div>
-    ${t.code ? `<h4>Voorbeeld</h4><div class="hrun" data-code="${encodeURIComponent(t.code)}">
+    ${t.extra ? t.extra() : ''}${t.tip ? `<div class="htip"><b>Tip</b> ${t.tip}</div>` : ''}</div>
+    ${t.code ? `<div class="hvbkol"><h4>Voorbeeld</h4><div class="hrun" data-code="${encodeURIComponent(t.code)}">
       <div class="hlinks"><div class="hcode code"></div>
         <div class="hknoppen"><button class="btn" data-a="run">&#9654; Uitvoeren</button><button class="btn ghost" data-a="stap">&#10074;&#9654; Stap</button><button class="btn ghost" data-a="reset" aria-label="Opnieuw">&#8634;</button></div></div>
       <div class="hdoek doekL"><svg><g class="vulling"></g><g class="teken"></g><g class="schildpad">${turtleSVG}</g></svg></div>
-      <div class="uitleg hzin"></div></div>` : ''}
-    ${t.plaatje ? `<img src="${t.plaatje}" alt="" style="width:100%;max-width:560px;border-radius:14px;box-shadow:0 10px 26px #0002;margin-top:6px">` : ''}
-    ${t.extra ? t.extra() : ''}${t.tip ? `<div class="htip"><b>Tip</b> ${t.tip}</div>` : ''}</div>`;
+      <div class="uitleg hzin"></div></div></div>` : ''}
+    ${t.plaatje ? `<div class="hvbkol"><img src="${t.plaatje}" alt="" style="width:100%;max-width:560px;border-radius:14px;box-shadow:0 10px 26px #0002"></div>` : ''}</div>`;
   $('helpInhoud').scrollTop = 0; $('help').scrollTop = 0;
   $('helpInhoud').querySelectorAll('.hrun').forEach(logoMaak);
 }
 $('helpBtn').addEventListener('click', () => { helpLijst(); openOv('help'); });
 $('helpTerug').addEventListener('click', helpLijst);
+$('helpInhoud').addEventListener('click', e => { const tb = e.target.closest('[data-tab]'); if (!tb) return;
+  $('helpInhoud').querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b === tb)));
+  const d = $('helpInhoud').querySelector('.hdetail'); d.classList.toggle('tab-t', tb.dataset.tab === 't'); d.classList.toggle('tab-v', tb.dataset.tab === 'v'); $('helpInhoud').scrollTop = 0; });
 $('helpInhoud').addEventListener('click', async e => {
   const k = e.target.closest('[data-h]'); if (k) { helpOnderwerp(k.dataset.h); return; }
 });
