@@ -519,6 +519,7 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
    <span class="variant" role="radiogroup" aria-label="Kies de variant van les 3"><button type="button" role="radio" data-var="3" data-voor="3" aria-checked="true">Vierkant</button><button type="button" role="radio" data-var="3b" data-voor="3" aria-checked="false">Vijfhoek</button></span></div>
   <button class="lesKaart" data-les="4" style="margin-top:10px"><span class="nr">4</span><span style="flex:1"><b>Les 4: Patronen op een rij</b><span>Zeshoeken en vierkanten op een rij met een kleurverloop, en groeiende vierkanten.</span></span></button>
   <button class="lesKaart" data-les="5" style="margin-top:10px"><span class="nr">5</span><span style="flex:1"><b>Les 5: Vlakvullingen (deel 1)</b><span>Een vlakvulling van zeshoeken, stap voor stap, en daarna zelf een vlakvulling van vierkanten.</span></span></button>
+  <button class="lesKaart" data-les="6" style="margin-top:10px"><span class="nr">6</span><span style="flex:1"><b>Les 6: Vlakvullingen (deel 2)</b><span>Zelf een vlakvulling van pijlen bouwen, stap voor stap, en hoe variabelen in procedures werken.</span></span></button>
   </div>
   <p class="hint" style="margin-top:12px">Tip: open de les op het digibord en druk op <b>Volledig scherm</b>. Bladeren doe je met tikken of met de pijltjestoetsen. Op een iPhone kan volledig scherm niet; draai de telefoon dan dwars.</p>
  </div>
@@ -1138,6 +1139,12 @@ const OPDRACHTEN = [
     tweede: (() => { const c = Math.sqrt(3) / 2; return [[2 * c, 0.5], [2 * c, 1.5], [3 * c, 2], [4 * c, 1.5], [4 * c, 0.5], [3 * c, 0]]; })(),
     overgang: true, groups: [{ n: 'Beginkleur', c: '#DCE0CF' }, { n: 'Eindkleur', c: '#4F6463' }],
     faces: [0, 1, 2, 3, 4, 5].map(i => { const c = Math.sqrt(3) / 2, d = 2 * c * i; return { g: i === 0 ? 0 : i === 5 ? 1 : 2, laag: i, p: [[d, 0.5], [d + c, 0], [d + 2 * c, 0.5], [d + 2 * c, 1.5], [d + c, 2], [d, 1.5]] }; }) },
+  { id: 'o_pijlen', naam: 'Een vlakvulling van pijlen', titel: 'Van code tot kunst: een vlakvulling van pijlen', opdracht: 'samen', niveau: 3, start: [0, 0], lijnFaces: [{ p: [[0, 0], [0, 1], [0.866, 1.5], [1.7321, 1], [1.7321, 0], [0.866, 0.5]] }],
+    tekst: ['Maak de vlakvulling hieronder na. Zorg voor een variabele lengte.', 'Maak procedures voor een pijl, een rij en de vlakvulling.', 'Kies zelf de kleuren, bijvoorbeeld een andere kleur per rij.'],
+    weetje: ['Vlakvulling van pijlen', 'Zes even lange zijden.', 'Hoeken van 60 en 120 graden.'],
+    groups: [{ n: 'Rij 1', c: '#E6D6AA' }, { n: 'Rij 2', c: '#C9AE8E' }, { n: 'Rij 3', c: '#A0705A' }],
+    faces: [{g: 0, p: [[0.0, 0], [0.0, 1], [0.866, 1.5], [1.7321, 1], [1.7321, 0], [0.866, 0.5]]}, {g: 0, p: [[1.7321, 0], [1.7321, 1], [2.5981, 1.5], [3.4641, 1], [3.4641, 0], [2.5981, 0.5]]}, {g: 0, p: [[3.4641, 0], [3.4641, 1], [4.3301, 1.5], [5.1962, 1], [5.1962, 0], [4.3301, 0.5]]}, {g: 0, p: [[5.1962, 0], [5.1962, 1], [6.0622, 1.5], [6.9282, 1], [6.9282, 0], [6.0622, 0.5]]}, {g: 1, p: [[0.0, 1], [0.0, 2], [0.866, 2.5], [1.7321, 2], [1.7321, 1], [0.866, 1.5]]}, {g: 1, p: [[1.7321, 1], [1.7321, 2], [2.5981, 2.5], [3.4641, 2], [3.4641, 1], [2.5981, 1.5]]}, {g: 1, p: [[3.4641, 1], [3.4641, 2], [4.3301, 2.5], [5.1962, 2], [5.1962, 1], [4.3301, 1.5]]}, {g: 1, p: [[5.1962, 1], [5.1962, 2], [6.0622, 2.5], [6.9282, 2], [6.9282, 1], [6.0622, 1.5]]}, {g: 2, p: [[0.0, 2], [0.0, 3], [0.866, 3.5], [1.7321, 3], [1.7321, 2], [0.866, 2.5]]}, {g: 2, p: [[1.7321, 2], [1.7321, 3], [2.5981, 3.5], [3.4641, 3], [3.4641, 2], [2.5981, 2.5]]}, {g: 2, p: [[3.4641, 2], [3.4641, 3], [4.3301, 3.5], [5.1962, 3], [5.1962, 2], [4.3301, 2.5]]}, {g: 2, p: [[5.1962, 2], [5.1962, 3], [6.0622, 3.5], [6.9282, 3], [6.9282, 2], [6.0622, 2.5]]}],
+    logo: k => `LEER pijl $z\n\tBEGINVORM\n\t\tVOORUIT $z\n\t\tRECHTS 60\n\t\tVOORUIT $z\n\t\tRECHTS 60\n\t\tVOORUIT $z\n\t\tRECHTS 60\n\t\tVOORUIT $z\n\t\tRECHTS 120\n\t\tVOORUIT $z\n\t\tLINKS 60\n\t\tVOORUIT $z\n\t\tRECHTS 120\n\tEINDVORM\nEIND\n\nLEER rij $z\n\tHERHAAL 4\n\t\tpijl $z\n\t\tRECHTS 60\n\t\tVOORUIT $z\n\t\tRECHTS 60\n\t\tVOORUIT $z\n\t\tLINKS 120\n\tDOE\n\tPENOP\n\tHERHAAL 4\n\t\tLINKS 60\n\t\tVOORUIT $z\n\t\tLINKS 60\n\t\tVOORUIT $z\n\t\tRECHTS 120\n\tDOE\n\tPENNEER\nEIND\n\nPENOP\nLINKS 90\nVOORUIT 170\nLINKS 90\nVOORUIT 90\nRECHTS 180\nPENNEER\nVULKLEUR ${k[0]}\nrij 50\nVOORUIT 50\nVULKLEUR ${k[1]}\nrij 50\nVOORUIT 50\nVULKLEUR ${k[2]}\nrij 50\n` },
   { id: 'o_bloem', naam: 'Een bloem van vierkanten', titel: 'Van code tot kunst: een bloem van vierkanten', opdracht: 'overgang', bloem: true, niveau: 1,
     tekst: ['Teken 6 vierkanten die steeds een stukje draaien, zodat er een bloem ontstaat.', 'Zorg ervoor dat de vulkleur bij elk vierkant verandert.', 'Gebruik LEER met een variabele zijde en kies zelf een begin- en eindkleur.'],
     weetje: ['Bloem van vierkanten', 'Alle vierkanten beginnen', 'in hetzelfde punt.'],
@@ -1347,14 +1354,14 @@ const GROEN = '#5F6F4A';
 const binnen = ([x, y], Q) => { let c = false; for (let i = 0, j = Q.length - 1; i < Q.length; j = i++) if ((Q[i][1] > y) !== (Q[j][1] > y) && x < (Q[j][0] - Q[i][0]) * (y - Q[i][1]) / (Q[j][1] - Q[i][1]) + Q[i][0]) c = !c; return c; };
 function opdrFig(P, x, y, w, h, groot, lijn) {
   if (P.opdracht === 'samen') {   // figuur uit meerdere delen: in kleur, of als lijntekening met startpijl
-    const all = P.faces.flatMap(f => f.p), x0b = Math.min(...all.map(q => q[0])), x1b = Math.max(...all.map(q => q[0])), y0b = Math.min(...all.map(q => q[1])), y1b = Math.max(...all.map(q => q[1]));
+    const FS = lijn && P.lijnFaces ? P.lijnFaces : P.faces, all = FS.flatMap(f => f.p), x0b = Math.min(...all.map(q => q[0])), x1b = Math.max(...all.map(q => q[0])), y0b = Math.min(...all.map(q => q[1])), y1b = Math.max(...all.map(q => q[1]));
     const z = Math.min(w * 0.8 / (x1b - x0b), h * 0.78 / (y1b - y0b)), ox = x + w / 2 - z * (x0b + x1b) / 2, oy = y + h / 2 + z * (y0b + y1b) / 2, T = ([a, b]) => [ox + a * z, oy - b * z];
-    const ops = P.faces.map((f, k) => ({ t: 'poly', pts: f.p.map(T), fill: lijn ? '#FFFFFF' : f.c, lw: groot ? (lijn ? 1.6 : 0.9) : Math.max(0.4, z / 60), k: lijn ? null : k }));
+    const ops = FS.map((f, k) => ({ t: 'poly', pts: f.p.map(T), fill: lijn ? '#FFFFFF' : f.c, lw: groot ? (lijn ? 1.6 : 0.9) : Math.max(0.4, z / 60), k: lijn ? null : k }));
     if (lijn) {   // stippellijntjes bij elke hoek, in de looprichting: daar zie je de buitenhoek die Simon draait
-      for (const f of P.faces) { const Q = f.p.map(T);
+      for (const f of FS) { const Q = f.p.map(T);
         Q.forEach((B, i) => { const A = Q[(i + Q.length - 1) % Q.length], dx = B[0] - A[0], dy = B[1] - A[1], n = Math.hypot(dx, dy), e = Math.min(n * 0.32, z * 0.3);
           const M = [B[0] + dx / n * e * 0.6, B[1] + dy / n * e * 0.6];
-          if (P.faces.some(g => g !== f && binnen(M, g.p.map(T)))) return;   // niet door een ander deel heen
+          if (FS.some(g => g !== f && binnen(M, g.p.map(T)))) return;   // niet door een ander deel heen
           ops.push({ t: 'line', a: B, b: [B[0] + dx / n * e, B[1] + dy / n * e], dash: true, lw: groot ? 1 : 0.6 }); }); } }
     if (lijn) { const S = T(P.start), u = groot ? 1 : Math.max(0.35, z / 300);
       ops.push({ t: 'circle', c: S, r: 4 * u, fill: GROEN }, { t: 'line', a: [S[0], S[1] - 6 * u], b: [S[0], S[1] - 29 * u], col: GROEN, lw: 2.2 * u },
@@ -2718,7 +2725,83 @@ const VIERK_VV = [
 const titel5 = titelDia(5, 'Vlakvullingen <span class="goud">(deel 1)</span>', 'Rij na rij een heel vlak vullen', () => logoTeken(CODEVV.c7 + '\nTURTLEUIT').replace('<svg ', '<svg width="400" height="400" '));
 N_LES4.splice(0, N_LES4.length, () => lesplan(3), titel4, ...LES3_RIJ, OPSLAAN_RIJ, ...GROEI_DIAS, OPSLAAN_GROEI);
 const N_LES5 = [() => lesplan(4), titel5, ...VV_DIAS, ...VIERK_VV];
-const LESSEN = { 1: LES1, '1b': LES1B, 2: N_LES2, '2b': N_LES2B, 3: N_LES3, '3b': N_LES3B, 4: N_LES4, 5: N_LES5 };
+const CODEP = {
+  p1: "PENOP\nLS 90\nVU 260\nLS 90\nVU 140\nRS 180\nPENNEER\n\nVU 50\nRS 60\nVU 50\nRS 60\nVU 50\nRS 60\nVU 50\nRS 120\nVU 50\nLS 60\nVU 50\nRS 120",
+  p2: "PENOP\nLS 90\nVU 260\nLS 90\nVU 140\nRS 180\nPENNEER\n\nLEER pijl $zijde\n  VU $zijde\n  RS 60\n  VU $zijde\n  RS 60\n  VU $zijde\n  RS 60\n  VU $zijde\n  RS 120\n  VU $zijde\n  LS 60\n  VU $zijde\n  RS 120\nEIND\n\npijl 50",
+  p3: "PENOP\nLS 90\nVU 260\nLS 90\nVU 140\nRS 180\nPENNEER\n\nLEER pijl $zijde\n  VU $zijde\n  RS 60\n  VU $zijde\n  RS 60\n  VU $zijde\n  RS 60\n  VU $zijde\n  RS 120\n  VU $zijde\n  LS 60\n  VU $zijde\n  RS 120\nEIND\n\nLEER rij $zijde\n  HERHAAL 6\n    pijl $zijde\n    RS 60\n    VU $zijde\n    RS 60\n    VU $zijde\n    LS 120\n  DOE\nEIND\n\nrij 50",
+  p4: "PENOP\nLS 90\nVU 260\nLS 90\nVU 140\nRS 180\nPENNEER\n\nLEER pijl $zijde\n  VULKLEUR 230, 200, 140\n  BEGINVORM\n    VU $zijde\n    RS 60\n    VU $zijde\n    RS 60\n    VU $zijde\n    RS 60\n    VU $zijde\n    RS 120\n    VU $zijde\n    LS 60\n    VU $zijde\n    RS 120\n  EINDVORM\nEIND\n\nLEER rij $zijde\n  HERHAAL 6\n    pijl $zijde\n    RS 60\n    VU $zijde\n    RS 60\n    VU $zijde\n    LS 120\n  DOE\nEIND\n\nrij 50",
+  p5: "PENOP\nLS 90\nVU 260\nLS 90\nVU 140\nRS 180\nPENNEER\n\nLEER pijl $zijde, $licht\n  VULKLEUR $licht, $licht-30, $licht-90\n  BEGINVORM\n    VU $zijde\n    RS 60\n    VU $zijde\n    RS 60\n    VU $zijde\n    RS 60\n    VU $zijde\n    RS 120\n    VU $zijde\n    LS 60\n    VU $zijde\n    RS 120\n  EINDVORM\nEIND\n\nLEER rij $zijde\n  $L = 230\n  HERHAAL 6\n    pijl $zijde, $L\n    RS 60\n    VU $zijde\n    RS 60\n    VU $zijde\n    LS 120\n    $L = $L-20\n  DOE\nEIND\n\nrij 50",
+  p6: "PENOP\nLS 90\nVU 260\nLS 90\nVU 140\nRS 180\nPENNEER\n\nLEER pijl $zijde, $licht\n  VULKLEUR $licht, $licht-30, $licht-90\n  BEGINVORM\n    VU $zijde\n    RS 60\n    VU $zijde\n    RS 60\n    VU $zijde\n    RS 60\n    VU $zijde\n    RS 120\n    VU $zijde\n    LS 60\n    VU $zijde\n    RS 120\n  EINDVORM\nEIND\n\nLEER rij $zijde\n  $L = 230\n  HERHAAL 6\n    pijl $zijde, $L\n    RS 60\n    VU $zijde\n    RS 60\n    VU $zijde\n    LS 120\n    $L = $L-20\n  DOE\n  PENOP\n  HERHAAL 6\n    LS 60\n    VU $zijde\n    LS 60\n    VU $zijde\n    RS 120\n  DOE\n  PENNEER\nEIND\n\nrij 50",
+  p7: "PENOP\nLS 90\nVU 260\nLS 90\nVU 140\nRS 180\nPENNEER\n\nLEER pijl $zijde, $licht\n  VULKLEUR $licht, $licht-30, $licht-90\n  BEGINVORM\n    VU $zijde\n    RS 60\n    VU $zijde\n    RS 60\n    VU $zijde\n    RS 60\n    VU $zijde\n    RS 120\n    VU $zijde\n    LS 60\n    VU $zijde\n    RS 120\n  EINDVORM\nEIND\n\nLEER rij $zijde\n  $L = 230\n  HERHAAL 6\n    pijl $zijde, $L\n    RS 60\n    VU $zijde\n    RS 60\n    VU $zijde\n    LS 120\n    $L = $L-20\n  DOE\n  PENOP\n  HERHAAL 6\n    LS 60\n    VU $zijde\n    LS 60\n    VU $zijde\n    RS 120\n  DOE\n  PENNEER\nEIND\n\nrij 50\nVU 50\nrij 50",
+  p8: "PENOP\nLS 90\nVU 260\nLS 90\nVU 140\nRS 180\nPENNEER\n\nLEER pijl $zijde, $licht\n  VULKLEUR $licht, $licht-30, $licht-90\n  BEGINVORM\n    VU $zijde\n    RS 60\n    VU $zijde\n    RS 60\n    VU $zijde\n    RS 60\n    VU $zijde\n    RS 120\n    VU $zijde\n    LS 60\n    VU $zijde\n    RS 120\n  EINDVORM\nEIND\n\nLEER rij $zijde\n  $L = 230\n  HERHAAL 6\n    pijl $zijde, $L\n    RS 60\n    VU $zijde\n    RS 60\n    VU $zijde\n    LS 120\n    $L = $L-20\n  DOE\n  PENOP\n  HERHAAL 6\n    LS 60\n    VU $zijde\n    LS 60\n    VU $zijde\n    RS 120\n  DOE\n  PENNEER\nEIND\n\nLEER vlakvulling $zijde\n  HERHAAL 4\n    rij $zijde\n    VU $zijde\n  DOE\nEIND\n\nvlakvulling 50",
+};
+/* ---------- les 6: vlakvulling van pijlen, en uitleg over variabelen in procedures ---------- */
+const pijlPunten = (x, y, z) => { const c = z * Math.sqrt(3) / 2; return [[x, y], [x, y - z], [x + c, y - 1.5 * z], [x + 2 * c, y - z], [x + 2 * c, y], [x + c, y - z / 2]]; };
+const pijlPoly = (x, y, z, st) => `<polygon points="${pijlPunten(x, y, z).map(p => p.map(f2).join(',')).join(' ')}" ${st}/>`;
+function pijlZetSVG() {
+  const z = 110, c = z * Math.sqrt(3) / 2; let s = pijlPoly(0, 0, z, 'fill="#fff" stroke="#2e2a23" stroke-width="2.5"') + pijlPoly(2 * c, 0, z, 'fill="#fff" stroke="#cfcbc3" stroke-width="2" stroke-dasharray="6 6"');
+  s += `<path d="M0 0 L${f2(c)} ${f2(-z / 2)} L${f2(2 * c)} 0" fill="none" stroke="#c97b4f" stroke-width="7" stroke-linejoin="round"/>`;
+  for (const [x, t] of [[c / 2, '1'], [1.5 * c, '2']]) s += `<circle cx="${f2(x)}" cy="${f2(-z / 4 + 30)}" r="15" fill="#c97b4f"/><text x="${f2(x)}" y="${f2(-z / 4 + 37)}" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">${t}</text>`;
+  s += `<circle cx="0" cy="0" r="9" fill="#5f6f4a"/><text x="-16" y="8" text-anchor="end" font-size="21" font-weight="700" fill="#5f6f4a">begin</text>`;
+  s += `<circle cx="${f2(2 * c)}" cy="0" r="9" fill="#c97b4f"/>`;
+  s += `<circle cx="${f2(2 * c + 30)}" cy="-30" r="15" fill="#c97b4f"/><text x="${f2(2 * c + 30)}" y="-23" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">3</text>`;
+  return `<svg viewBox="-110 -200 ${f2(4 * c + 220)} 290" width="660" style="display:block">${s}</svg>`; }
+function pijlRijSVG() {
+  const z = 60, c = z * Math.sqrt(3) / 2, n = 4; let s = '';
+  for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) s += pijlPoly(i * 2 * c, -r * z, z, r ? 'fill="#fff" stroke="#c97b4f" stroke-width="2" stroke-dasharray="6 5"' : 'fill="#fff" stroke="#2e2a23" stroke-width="2.5"');
+  let terug = `M${f2(n * 2 * c)} 0`; for (let i = n; i > 0; i--) terug += ` L${f2((2 * i - 1) * c)} ${f2(-z / 2)} L${f2((2 * i - 2) * c)} 0`;
+  s += `<path d="${terug}" fill="none" stroke="#5f6f4a" stroke-width="5" stroke-dasharray="10 8"/>`;
+  s += `<path d="M0 0 V${-z}" stroke="#c97b4f" stroke-width="7"/><text x="-14" y="${-z / 2 + 8}" text-anchor="end" font-size="20" font-weight="800" fill="#c97b4f">VU $zijde</text>`;
+  s += `<circle cx="${f2(n * 2 * c)}" cy="0" r="9" fill="#5f6f4a"/><text x="${f2(n * 2 * c + 14)}" y="8" font-size="19" font-weight="700" fill="#5f6f4a">einde rij</text>`;
+  s += `<text x="${f2(n * c)}" y="48" text-anchor="middle" font-size="20" font-weight="700" fill="#5f6f4a">terug langs de onderkant, met PENOP</text>`;
+  return `<svg viewBox="-150 -170 ${f2(n * 2 * c + 280)} 240" width="680" style="display:block">${s}</svg>`; }
+const rugzak = (n, kleur, vars) => `<div style="border:4px solid ${kleur};border-radius:20px;padding:16px 22px;background:#ffffffc0">
+  <code style="font:800 32px 'Courier New',monospace;color:${kleur}">&#127890; ${n}</code><div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap">${vars.map(v => `<span style="font:700 25px 'Courier New',monospace;background:${kleur}22;border-radius:8px;padding:3px 10px">${v}</span>`).join('')}</div></div>`;
+const pijlTussen = t => `<div style="font:700 24px 'Courier New',monospace;color:#6f675a;text-align:center;padding:8px 0">&darr; ${t}</div>`;
+const variabelenDia = (figuur, aanroep) => () => titel('Belangrijk', 'Elke procedure heeft zijn <span class="goud">eigen variabelen</span>') + `<div style="display:flex;gap:44px;align-items:center">
+      <div class="in d2" style="width:520px;flex:none">${rugzak('vlakvulling', '#c97b4f', ['$zijde = 50'])}${pijlTussen('rij $zijde')}${rugzak('rij', '#6f8aa8', ['$zijde = 50', '$L = 230'])}${pijlTussen(aanroep)}${rugzak(figuur, '#5f6f4a', ['$zijde = 50', '$licht = 230'])}</div>
+      <div style="flex:1;font-size:24px;line-height:1.42">
+        <div class="glas stap" style="padding:14px 20px;margin-bottom:10px">Elke procedure heeft een eigen <b>rugzakje</b> met variabelen. Bij de aanroep geef je de <b>getallen</b> mee.</div>
+        <div class="glas stap" style="padding:14px 20px;margin-bottom:10px"><b>Regel 1:</b> geef evenveel getallen mee als er variabelen achter LEER staan, in <b>dezelfde volgorde</b>, met een komma ertussen.</div>
+        <div class="glas stap" style="padding:14px 20px;margin-bottom:10px"><b>Regel 2:</b> een procedure kan niet in het rugzakje van een andere kijken. Daarom geeft <b>rij</b> de teller <b>$L</b> mee aan <b>${figuur}</b>.</div>
+        <div class="glas stap" style="padding:14px 20px"><b>Regel 3:</b> de namen mogen verschillen, het gaat om het getal. Maar <b>dezelfde naam</b> (zoals $zijde overal) is wel zo duidelijk.</div></div></div>`;
+const pijlOpdr = (stap, kop, punten, code, top = 220) => opdrachtDia(stap, kop, punten, rijResultaat(code, 520, 240).replace('class="glas in d2" style="padding:20px"', `class="glas in d2" style="position:absolute;right:110px;top:${top}px;padding:20px"`), controle);
+const LES6_DIAS = [
+  () => `<div style="position:absolute;left:110px;top:80px;width:760px">${titel('Opdracht', 'Een vlakvulling van <span class="goud">pijlen</span>')}
+      <div class="in d2" style="font-size:30px;line-height:1.5">Maak deze vlakvulling na. De pijl heeft <b>zes even lange zijden</b> en alleen hoeken van <b>60&deg;</b> en <b>120&deg;</b>. We doen het samen, stap voor stap.</div>
+      ${pdfKnop('o_pijlen')}</div>${werkbladKaart('o_pijlen')}`,
+  () => pijlOpdr('Stap 1', 'Teken &eacute;&eacute;n <span class="goud">pijl</span>', ['Simon begint <b>linksonder</b> en kijkt omhoog.', 'Elke zijde is <b>50</b>.', 'Nog met een <b>zwarte lijn</b> en nog <b>zonder LEER</b>.', 'Kijk goed: waar draait Simon <b>rechts</b> en waar <b>links</b>?'], CODEP.p1),
+  () => logoDia('Controleren', 'E&eacute;n <span class="goud">pijl</span>', CODEP.p1, [], `<div class="memo in d4" style="right:130px;top:24px;width:440px;font-size:22px;padding:14px 22px;transform:rotate(2deg)">Vijf keer naar rechts en &eacute;&eacute;n keer <b>LS 60</b>: daar zit de inham onder in de pijl.</div>`),
+  () => pijlOpdr('Stap 2', 'Maak er een <span class="goud">procedure</span> van', ['Zet de pijl in <b>LEER pijl $zijde</b> &hellip; <b>EIND</b>.', 'Vervang 50 door <b>$zijde</b>.', 'Roep hem aan met <code style="font:700 30px \'Courier New\',monospace;color:#4f8a5f">pijl 50</code>.'], CODEP.p2),
+  () => logoDia('Controleren', 'De procedure <span class="goud">pijl</span>', CODEP.p2, [9, 22, 24], '', { anders: [10, 12, 14, 16, 18, 20] }),
+  () => titel('Stap 3', 'Naar de <span class="goud">volgende pijl</span>') + `<div style="display:flex;gap:40px;align-items:center">
+      <div class="glas in d2" style="padding:20px;flex:none">${pijlZetSVG()}</div>
+      <div style="flex:1;font-size:25px;line-height:1.45">
+        <div class="glas stap" style="padding:16px 22px;margin-bottom:12px">Na de pijl staat Simon weer <b>linksonder</b>. De volgende pijl begint <b>rechtsonder</b>.</div>
+        <div class="glas stap" style="padding:16px 22px;margin-bottom:12px">Hij loopt over de <b>twee onderste zijden</b>: <b style="color:#c97b4f">1</b> RS 60, VU en <b style="color:#c97b4f">2</b> nog eens RS 60, VU.</div>
+        <div class="glas stap" style="padding:16px 22px"><b style="color:#c97b4f">3</b> Met <b>LS 120</b> kijkt hij weer omhoog.</div></div></div>`,
+  () => pijlOpdr('Stap 3', 'De procedure <span class="goud">rij</span>', ['Maak <b>LEER rij $zijde</b> met <b>HERHAAL 6</b>.', 'Daarin: <b>pijl $zijde</b> en daarna Simon goed zetten.', 'Roep hem aan met <code style="font:700 30px \'Courier New\',monospace;color:#4f8a5f">rij 50</code>.'], CODEP.p3),
+  () => logoDia('Controleren', 'Een rij <span class="goud">pijlen</span>', CODEP.p3, [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35]),
+  () => pijlOpdr('Stap 4', 'Een <span class="goud">vulkleur</span>', ['Zet <b>BEGINVORM</b> en <b>EINDVORM</b> in de procedure <b>pijl</b>.', 'Zet ook een <b>VULKLEUR</b> in de procedure.', 'Kies een kleur met de knop <b>Kleuren</b>.'], CODEP.p4),
+  () => logoDia('Controleren', 'Alle pijlen <span class="goud">dezelfde kleur</span>', CODEP.p4, [10, 11, 24]),
+  () => pijlOpdr('Stap 5', 'Een <span class="goud">kleurverloop</span>', ['Geef <b>pijl</b> een tweede variabele: <b>LEER pijl $zijde, $licht</b>.', 'Zet in <b>rij</b> een teller: <b>$L = 230</b>, en na elke pijl <b>$L = $L-20</b>.', 'Geef de teller mee: <b>pijl $zijde, $L</b>.'], CODEP.p5),
+  () => logoDia('Controleren', 'Een rij met een <span class="goud">kleurverloop</span>', CODEP.p5, [28, 36], `<div class="memo in d4" style="right:130px;top:24px;width:440px;font-size:21px;padding:14px 22px;transform:rotate(2deg)"><b>$L</b> hoort bij <b>rij</b>. Met <b>pijl $zijde, $L</b> komt het getal in <b>$licht</b> van de pijl.</div>`, { anders: [9, 10, 30] }),
+  () => titel('Stap 6', 'Goed zetten voor de <span class="goud">volgende rij</span>') + `<div style="display:flex;gap:40px;align-items:center">
+      <div class="glas in d2" style="padding:20px;flex:none">${pijlRijSVG()}</div>
+      <div style="flex:1;font-size:25px;line-height:1.45">
+        <div class="glas stap" style="padding:16px 22px;margin-bottom:12px"><b>Terug:</b> aan het eind van <b>rij</b> loopt Simon met <b>PENOP</b> dezelfde zigzag terug: LS 60, VU, LS 60, VU, RS 120. En dat 6 keer.</div>
+        <div class="glas stap" style="padding:16px 22px">Daarna <b>omhoog</b>: de volgende rij past er <b>recht boven</b>. Simon loopt gewoon <b>VU $zijde</b>.</div></div></div>`,
+  () => logoDia('Controleren', 'Simon komt <span class="goud">terug</span>', CODEP.p6, [38, 39, 40, 41, 42, 43, 44, 45, 46]),
+  () => logoDia('Controleren', 'Twee <span class="goud">rijen</span>', CODEP.p7, [50, 51]),
+  () => pijlOpdr('Stap 7', 'De procedure <span class="goud">vlakvulling</span>', ['Maak <b>LEER vlakvulling $zijde</b> met <b>HERHAAL 4</b>.', 'Daarin: <b>rij $zijde</b> en daarna <b>VU $zijde</b>.', 'Roep aan met <code style="font:700 30px \'Courier New\',monospace;color:#4f8a5f">vlakvulling 50</code>.'], CODEP.p8, 190),
+  () => logoDia('Controleren', 'De vlakvulling van <span class="goud">pijlen</span>', CODEP.p8, [49, 50, 51, 52, 53, 54, 56]),
+  variabelenDia('pijl', 'pijl $zijde, $L'),
+  opslaanDia('vlakvulling_pijlen', 'les/opslaan-vlakvulling_vierkanten.png', 'left:31%;top:62%;width:66%;height:10%', 'left:3%;top:75%;width:21%;height:11%', 'Sla je vlakvulling van pijlen op. In de laatste lessen ga je zelf een kunstwerk maken!'),
+];
+const titel6 = titelDia(6, 'Vlakvullingen <span class="goud">(deel 2)</span>', 'Zelf een vlakvulling bouwen, stap voor stap', () => logoTeken(CODEP.p8 + '\nTURTLEUIT').replace('<svg ', '<svg width="400" height="400" '));
+const N_LES6 = [() => lesplan(5), titel6, ...LES6_DIAS];
+{ const i = N_LES5.findIndex(f => f.toString().includes('CODEVV.c5')); N_LES5.splice(i + 1, 0, variabelenDia('zeshoek', 'zeshoek $zijde, $L')); }
+const LESSEN = { 1: LES1, '1b': LES1B, 2: N_LES2, '2b': N_LES2B, 3: N_LES3, '3b': N_LES3B, 4: N_LES4, 5: N_LES5, 6: N_LES6 };
 let LES = LES1;
 let lesI = 0;
 const aanraak = matchMedia('(hover: none)').matches;
