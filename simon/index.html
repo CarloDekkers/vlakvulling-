@@ -502,6 +502,15 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
  #lessen .lesgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}#lessen .lesgrid .lesKaart{margin-top:0!important}
 }
 </style>
+<script>
+// Simon programmeert laadt deze pagina met ?alleen=1 om alleen Kleuren of Help te tonen
+if (/[?&]alleen=/.test(location.search)) document.documentElement.classList.add('alleen');
+</script>
+<style>
+:root.alleen{color-scheme:light!important}
+.alleen,.alleen body{background:transparent!important}
+.alleen body>:not(#kleuren):not(#help){display:none!important}
+</style>
 </head>
 <body>
 <div class="top">
@@ -511,8 +520,6 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
   <div class="row knoprij">
    <button class="menuBtn" id="menuBtn" aria-haspopup="dialog"><span id="menuThumb"></span><span>Vlakvulling kiezen</span><b aria-hidden="true">&#9662;</b></button>
    <button class="menuBtn" id="opdrBtn" aria-haspopup="dialog"><span id="opdrThumb"></span><span>Opdrachten</span><b aria-hidden="true">&#9662;</b></button>
-   <button class="menuBtn" id="kleurBtn" aria-haspopup="dialog"><span class="lesIcoon kleurIcoon" aria-hidden="true"></span><span>Kleuren</span><b aria-hidden="true">&#9662;</b></button>
-   <button class="menuBtn" id="helpBtn" aria-haspopup="dialog"><span class="lesIcoon helpIcoon" aria-hidden="true">?</span><span>Help</span><b aria-hidden="true">&#9662;</b></button>
    <button class="menuBtn" id="lesBtn" aria-haspopup="dialog"><span class="lesIcoon" aria-hidden="true"><img src="lessen.png" alt=""></span><span>Lessen</span><b aria-hidden="true">&#9662;</b></button>
    <a class="menuBtn" id="progBtn" href="logo.html" title="Zelf programmeren" style="text-decoration:none;color:inherit"><span class="lesIcoon progIcoon" aria-hidden="true"><img src="icon-192.png" alt=""></span><span>Programmeren</span></a>
    <button class="menuBtn" id="inlevBtn" aria-haspopup="dialog" title="Inleveringen bekijken (docent)"><span class="lesIcoon nakijkIcoon" aria-hidden="true">&#10003;<i class="slot">&#128274;</i></span><span class="nkTekst">Nakijken</span></button>
@@ -527,7 +534,6 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
    <div class="kkies">
     <div class="kkeuze"><div id="kVoorbeeld"></div><div><div class="kcodegroot" id="kCode"></div><div class="hint" id="kNaam" style="margin:2px 0 0"></div></div></div>
     <div class="kregels" id="kRegels"></div>
-    <a class="hint" href="logo.html" style="display:inline-block;margin-top:8px;color:var(--acc);font-weight:800">Open Simon programmeert &#8594;</a>
     <h4>Of maak je eigen kleur</h4>
     <canvas id="kVlak" width="360" height="160" aria-label="Kleurvlak: klik om een kleur te kiezen"></canvas>
     <div class="kschuif"><label style="color:#c0392b">R</label><input type="range" id="kR" min="0" max="255"><input type="number" id="kRn" min="0" max="255"></div>
@@ -1717,7 +1723,8 @@ function renderThumb() {
 function renderAll() { renderThumb(); renderStage(); renderFaces(); }
 function setColor(c) { for (const k of items(cur)[sel].k) cur.faces[k].c = c.toUpperCase(); overgang(cur); save(); flash = true; renderStage(); renderFaces(); renderThumb(); }
 function openOv(id) { $(id).classList.add('on'); document.body.style.overflow = 'hidden'; $(id).querySelector('[data-close]').focus(); }
-function closeOv() { for (const o of document.querySelectorAll('.ov.on')) o.classList.remove('on'); document.body.style.overflow = ''; }
+function closeOv() { for (const o of document.querySelectorAll('.ov.on')) o.classList.remove('on'); document.body.style.overflow = ''; if (ALLEEN) parent.postMessage('simon-dicht', '*'); }
+const ALLEEN = document.documentElement.classList.contains('alleen');
 for (const o of document.querySelectorAll('.ov')) o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-close]')) closeOv(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOv(); });
 $('menuBtn').addEventListener('click', () => { menuSoort = 'vlak'; renderPicker(); openOv('menu'); });
@@ -1896,7 +1903,7 @@ function logoMaak(el) {
         x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
     const m = 30, w = Math.max(250, x1 - x0 + 2 * m), hh = Math.max(224, y1 - y0 + 2 * m), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
     svg.setAttribute('viewBox', `${(cx - w / 2).toFixed(1)} ${(-cy - hh / 2).toFixed(1)} ${w.toFixed(1)} ${hh.toFixed(1)}`);
-    sch = Math.max(1, Math.max(w / 250, hh / 224) * 0.8); snelheid = n > 60 ? 4 : n > 30 ? 2 : 1;
+    sch = Math.max(0.7, Math.max(w / 250, hh / 224) * 0.56);   // schildpadje in de lessen iets kleiner snelheid = n > 60 ? 4 : n > 30 ? 2 : 1;
   }
   const zet = () => sp.setAttribute('transform', `translate(${st.x.toFixed(2)},${(-st.y).toFixed(2)}) rotate(${st.h}) scale(${sch.toFixed(2)})`);
   const reset = () => { stop = true; tel++; st = { x: 0, y: 0, h: 0, pk: '#000000', pd: 1, vk: '#FFFFFF', vorm: null, pen: true }; it = logoLoop(P, 0, P.R.length, {}); k = null;
@@ -2297,8 +2304,8 @@ const LES3 = [
       <div class="glas in d3" style="flex:1;padding:20px 28px;display:grid;grid-template-columns:1fr 1fr;gap:6px 36px">${RGBVB.map(([n, r, g, b]) => `<div style="display:flex;align-items:center;gap:16px;padding:7px 0;border-bottom:1px solid #0001">
         <i style="width:46px;height:34px;border-radius:9px;background:rgb(${r},${g},${b});border:1px solid #0002;flex:none"></i><span style="flex:1;font-size:24px">${n}</span><code style="font:700 22px 'Courier New',monospace">${r}, ${g}, ${b}</code></div>`).join('')}</div></div>`,
   () => titel('Tip', 'Kies je kleur met de knop <span class="goud">Kleuren</span>') + `<div style="display:grid;grid-template-columns:860px 1fr;gap:44px;align-items:start">
-      <div class="schot in d2" style="border-radius:20px"><img src="les/kleuren-knop.png" alt="Het kleurenscherm in de app"></div>
-      <div style="font-size:28px;line-height:1.45">${['Open <b>Tekenen met Simon</b> en klik bovenin op <b>Kleuren</b>.', 'Kies een kleur uit een palet, of maak je eigen kleur.', 'Klik op <b>Kopieer VULKLEUR</b>.', 'Ga naar <b>Programmeren</b> en <b>plak</b> de regel in je programma (Ctrl+V).'].map((t, i) => `<div class="stap glas" style="padding:16px 22px;margin-bottom:12px;display:flex;gap:16px"><b style="color:#c97b4f">${i + 1}</b><span>${t}</span></div>`).join('')}</div></div>`,
+      <div class="schot in d2" style="border-radius:20px"><img src="les/kleuren-knop.png" alt="Het kleurenscherm in Simon programmeert"></div>
+      <div style="font-size:28px;line-height:1.45">${['Klik in <b>Simon programmeert</b> bovenin op <b>Kleuren</b>.', 'Kies een kleur uit een palet, of maak je eigen kleur.', 'Klik op <b>Kopieer VULKLEUR</b>.', 'Klik op <b>Sluiten</b> en <b>plak</b> de regel in je programma (Ctrl+V).'].map((t, i) => `<div class="stap glas" style="padding:16px 22px;margin-bottom:12px;display:flex;gap:16px"><b style="color:#c97b4f">${i + 1}</b><span>${t}</span></div>`).join('')}</div></div>`,
   // ---- het vierkant krijgt kleur ----
   () => logoDia('Terug naar les 2', 'De vierkanten, nog in <span class="goud">zwart-wit</span>', CODE2.v4b, []),
   () => logoDia('Stap 1', 'Een <span class="goud">vulkleur</span> erbij', CODE2.v5, [3, 4, 9], `<div class="memo in d4" style="right:130px;top:24px;width:440px;font-size:22px;padding:14px 22px;transform:rotate(2deg)"><b>VULKLEUR</b> en <b>BEGINVORM</b> komen v&oacute;&oacute;r het vierkant, <b>EINDVORM</b> erna. Maar nu is alles blauw&hellip;</div>`),
@@ -2314,7 +2321,7 @@ const LES3 = [
       <div class="stap zie"><div class="stapnr">2</div><div class="schot"><img src="les/driehoek-laden.png" alt="Programma laden"><i class="ring" style="left:4.3%;top:27.0%;width:17.6%;height:41.9%"></i></div>
         <p>Klik op <code>zelfgelijkvormigheid_driehoek</code>. Je programma van vorige les staat weer klaar.</p></div></div>`,
   () => `<div style="position:absolute;left:110px;top:80px;width:720px">${titel('Opdracht', 'Geef je driehoek <span class="goud">kleur</span>')}
-      <div class="in d2" style="font-size:30px;line-height:1.45">Doe hetzelfde als bij de vierkanten. Kies je kleuren met de knop <b>Kleuren</b> in Tekenen met Simon.</div>
+      <div class="in d2" style="font-size:30px;line-height:1.45">Doe hetzelfde als bij de vierkanten. Kies je kleuren met de knop <b>Kleuren</b> in Simon programmeert.</div>
       <div class="memo in d3" style="position:relative;display:inline-block;margin-top:28px;transform:rotate(-2deg);font-size:24px;line-height:1.5">Tip: een teller voor het <b>groen</b> geeft mooie paarse tinten. Begin met <b>$G = 82</b> en tel er steeds <b>30</b> bij op.</div></div>
       <div class="glas in d2" style="position:absolute;right:110px;top:70px;width:640px;padding:24px 30px;font:700 22px/1.62 'Courier New',monospace">
         <div>LEER driehoeken <span style="color:#c0392b">$lengte</span></div>
@@ -3043,14 +3050,14 @@ const LES7_DIAS = [
         <div style="font-size:22px;color:#6f675a;margin-top:12px;font-weight:700">Scan met je camera</div></div></div>`; },
   () => titel('De app', 'Wat kun je met de <span class="goud">app</span>?') + `<div style="display:grid;grid-template-columns:860px 1fr;gap:44px;align-items:start">
       <div class="schot in d2" style="border-radius:20px"><img src="les/app-hoofdscherm.png" alt="Het beginscherm van de app"></div>
-      <div>${puntGlas(['<b>Vlakvulling kiezen:</b> zoek jullie vlakvulling op. Tik op een vlakje om andere kleuren te proberen.', '<b>Kleuren:</b> kies een kleur en kopieer de regel voor LOGO.', '<b>Help:</b> uitleg over alle LOGO-opdrachten, met voorbeelden.', '<b>Lessen:</b> kijk terug hoe het ging. In les 5 en 6 hebben we precies zo een vlakvulling gemaakt!'], 24)}</div></div>`,
+      <div>${puntGlas(['<b>Vlakvulling kiezen:</b> zoek jullie vlakvulling op. Tik op een vlakje om andere kleuren te proberen.', '<b>Programmeren:</b> hier schrijf je je LOGO-programma. Daar vind je ook <b>Kleuren</b> en <b>Help</b>.', '<b>Lessen:</b> kijk terug hoe het ging. In les 5 en 6 hebben we precies zo een vlakvulling gemaakt!'], 24)}</div></div>`,
   () => titel('De app', 'Kleuren kiezen met de knop <span class="goud">Kleuren</span>') + `<div style="display:grid;grid-template-columns:720px 1fr;gap:44px;align-items:start">
-      <div class="schot in d2" style="border-radius:20px"><img src="les/kleuren-knop.png" alt="Het kleurenscherm in de app"></div>
-      <div>${puntGlas(['Klik bovenin op <b>Kleuren</b>.', 'Kies een kleur uit een palet, of maak je <b>eigen kleur</b> met de schuifjes.', 'Klik op <b>Kopieer</b> bij de regel die je nodig hebt: <b>VULKLEUR</b> (de binnenkant), <b>PENKLEUR</b> (de lijnen) of <b>ACHTERGROND</b>.', 'Ga naar <b>Programmeren</b> en <b>plak</b> de regel in je programma (Ctrl+V).', 'Voor een kleurverloop: klik op <b>Alleen de getallen</b>.'], 23)}</div></div>`,
+      <div class="schot in d2" style="border-radius:20px"><img src="les/kleuren-knop.png" alt="Het kleurenscherm in Simon programmeert"></div>
+      <div>${puntGlas(['Tik in de app op <b>Programmeren</b> en klik daar bovenin op <b>Kleuren</b>.', 'Kies een kleur uit een palet, of maak je <b>eigen kleur</b> met de schuifjes.', 'Klik op <b>Kopieer</b> bij de regel die je nodig hebt: <b>VULKLEUR</b> (de binnenkant), <b>PENKLEUR</b> (de lijnen) of <b>ACHTERGROND</b>.', 'Klik op <b>Sluiten</b> en <b>plak</b> de regel in je programma (Ctrl+V).', 'Voor een kleurverloop: klik op <b>Alleen de getallen</b>.'], 23)}</div></div>`,
   () => titel('De app', 'Vastgelopen? Kijk bij <span class="goud">Help</span>') + `<div style="display:grid;grid-template-columns:600px 1fr;gap:40px;align-items:start">
       <div><div class="schot in d2" style="border-radius:18px;margin-bottom:22px"><img src="les/app-help.png" alt="Het helpscherm met alle onderwerpen"></div>
         <div class="schot in d3" style="border-radius:18px"><img src="les/app-help-onderwerp.png" alt="Een onderwerp in de help"></div></div>
-      <div>${puntGlas(['Klik bovenin op <b>Help</b> en kies een <b>onderwerp</b>, bijvoorbeeld <b>Herhalen</b> of <b>Variabelen</b>.', 'Je ziet een korte <b>uitleg</b> en een <b>voorbeeld</b>.', 'Druk op <b>Uitvoeren</b> of <b>Stap</b>: dan zie je wat Simon tekent.', 'Weet je het dan nog niet? Vraag het eerst aan je <b>maatje</b>, dan aan een ander tweetal, en dan pas aan de docent.'], 24)}</div></div>`,
+      <div>${puntGlas(['Klik in <b>Simon programmeert</b> bovenin op <b>Help</b> en kies een <b>onderwerp</b>, bijvoorbeeld <b>Herhalen</b> of <b>Variabelen</b>.', 'Je ziet een korte <b>uitleg</b> en een <b>voorbeeld</b>.', 'Druk op <b>Uitvoeren</b> of <b>Stap</b>: dan zie je wat Simon tekent.', 'Weet je het dan nog niet? Vraag het eerst aan je <b>maatje</b>, dan aan een ander tweetal, en dan pas aan de docent.'], 24)}</div></div>`,
   () => titel('Zo pak je het aan', 'Stap voor stap naar een <span class="goud">vlakvulling</span>') + `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px">
       ${stapKaart(1, 'De figuur in zwart-wit', 'Teken &eacute;&eacute;n figuur, nog zonder LEER. Kijk op het werkblad: waar begint Simon en welke hoeken draait hij?', 'VU 50 &middot; RS 60')}
       ${stapKaart(2, 'Maak er een LEER van', 'Zet de figuur in een procedure met een variabele zijde.', 'LEER figuur $zijde')}
@@ -3244,7 +3251,7 @@ function helpOnderwerp(id) {
   $('helpInhoud').scrollTop = 0; $('help').scrollTop = 0;
   $('helpInhoud').querySelectorAll('.hrun').forEach(logoMaak);
 }
-$('helpBtn').addEventListener('click', () => { helpLijst(); openOv('help'); });
+const toonHelp = () => { helpLijst(); openOv('help'); };
 $('helpTerug').addEventListener('click', helpLijst);
 $('helpInhoud').addEventListener('click', e => { const tb = e.target.closest('[data-tab]'); if (!tb) return;
   $('helpInhoud').querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b === tb)));
@@ -3367,7 +3374,9 @@ function kleurenToon(naam) {
   $('kRegels').innerHTML = ['VULKLEUR', 'PENKLEUR', 'ACHTERGROND'].map(c => `<button class="btn ghost" data-kopie="${c} ${r}, ${g}, ${b}"><code>${c} ${r}, ${g}, ${b}</code><span>Kopieer</span></button>`).join('')
     + `<button class="btn ghost" data-kopie="${r}, ${g}, ${b}"><code>${r}, ${g}, ${b}</code><span>Alleen de getallen</span></button>`;
 }
-$('kleurBtn').addEventListener('click', () => { if (!$('kPaletten').innerHTML) kleurenBouw(); kleurenToon(); openOv('kleuren'); });
+const toonKleuren = () => { if (!$('kPaletten').innerHTML) kleurenBouw(); kleurenToon(); openOv('kleuren'); };
+// Kleuren en Help zitten in Simon programmeert: die laadt deze pagina met ?alleen=1 en vraagt welk venster
+if (ALLEEN) addEventListener('message', e => { if (e.source !== parent) return; if (e.data === 'simon-kleuren') toonKleuren(); else if (e.data === 'simon-help') toonHelp(); });
 $('kleuren').addEventListener('click', async e => {
   const st = e.target.closest('[data-c]'); if (st) { kKleur = hex2rgb(st.dataset.c); kleurenToon(st.dataset.naam); return; }
   const kp = e.target.closest('[data-kopie]'); if (kp) { const sp = kp.querySelector('span'), oud = sp.textContent;
@@ -3393,7 +3402,7 @@ $('kleuren').addEventListener('click', async e => {
 window.__test = { PATTERNS, makePDF, logoCode, sheetSVG, angles, figureLayout, opdrSheetOps };
 
 renderAll();
-if (!inClaude && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if (!inClaude && !ALLEEN && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 if (inClaude) window.claude.use('downloads').then(d => { downloads = d; }).catch(() => {});
 }
 </script>

@@ -69,12 +69,9 @@ input.chip{width:220px}
 .ov .pan{background:var(--panel);border-radius:20px;max-width:760px;width:100%;padding:22px 24px;box-shadow:0 20px 60px #0004}
 .ov h2{margin:0 0 6px;font-size:24px}.ov p{margin:6px 0 12px;color:var(--zacht)}
 .ov .sluit{float:right;border:0;background:#ece4d2;border-radius:10px;padding:6px 12px;font-weight:800}
-.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.kgrid button{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:#fffdf8;border-radius:10px;padding:6px 8px;font:700 12px var(--mono);text-align:left}
-.kgrid i{width:24px;height:24px;border-radius:6px;border:1px solid #0002;flex:none}
-.soort{display:flex;gap:6px;margin:10px 0}
-.eigen{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
-.eigen input[type=color]{width:54px;height:40px;border:0;background:none;padding:0}
+/* Kleuren en Help: de vensters van de app zelf, als laag over de programmeeromgeving */
+#appLaag{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:40;background:transparent;color-scheme:light}
+#appLaag[hidden]{display:none}
 /* opslaan en laden */
 .lijst{display:flex;flex-wrap:wrap;gap:12px;align-content:flex-start;min-height:190px;max-height:46vh;overflow:auto;background:#fffdf8;border:1.5px solid var(--line);border-radius:14px;padding:14px;margin:12px 0 16px}
 .lijst .leeg{color:#a89f8f;margin:auto;font-size:15px}
@@ -84,11 +81,6 @@ input.chip{width:220px}
 .pkaart .weg{position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;background:#2e2a23;color:#fff;font:800 16px Nunito,sans-serif;display:flex;align-items:center;justify-content:center}
 .naamrij{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}.naamrij input{flex:1;min-width:200px;font:600 16px var(--mono);padding:10px 12px;border-radius:10px;border:1.5px solid #cdbf9f;background:#fff}
 .knoprij{display:flex;gap:10px;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--line)}
-table.help{border-collapse:collapse;width:100%;font-size:14px}
-table.help td{border-top:1px solid var(--line);padding:7px 6px;vertical-align:top}
-table.help td:first-child{font:700 13px var(--mono);color:var(--mosd);white-space:nowrap}
-table.help td:nth-child(2){font:13px var(--mono);color:var(--zacht);white-space:nowrap}
-table.help tr.kop td{border:0;padding-top:14px;font:800 12px Nunito,sans-serif;letter-spacing:.12em;color:var(--acc);text-transform:uppercase}
 @media (max-width:900px){
   main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
   #pDoek{order:-1}
@@ -146,15 +138,6 @@ table.help tr.kop td{border:0;padding-top:14px;font:800 12px Nunito,sans-serif;l
   </section>
 </main>
 
-<div class="ov" id="kleurOv" role="dialog" aria-label="Kleuren"><div class="pan">
-  <button class="sluit" data-sluit>Sluiten</button>
-  <h2>Kleuren</h2>
-  <p>Kies waarvoor de kleur is en tik op een kleur. Simon zet de regel op de plek van je cursor.</p>
-  <div class="soort" id="soort"><button class="kl aan" data-s="PENKLEUR">PENKLEUR</button><button class="kl" data-s="VULKLEUR">VULKLEUR</button><button class="kl" data-s="ACHTERGROND">ACHTERGROND</button></div>
-  <div class="kgrid" id="kgrid"></div>
-  <div class="eigen"><b>Eigen kleur:</b><input type="color" id="eigenKleur" value="#c97b4f"><code class="chip" id="eigenCode"></code><button class="groot" id="eigenZet">Zet in programma</button></div>
-</div></div>
-
 <div class="ov" id="opslaanOv" role="dialog" aria-label="Programma opslaan"><div class="pan">
   <h2>&#128190; Programma opslaan</h2>
   <p>Geef je programma een naam en kies <b>Opslaan</b> of <b>Downloaden</b>. Of tik op een programma dat je al hebt opgeslagen om het te overschrijven.</p>
@@ -170,13 +153,7 @@ table.help tr.kop td{border:0;padding-top:14px;font:800 12px Nunito,sans-serif;l
   <div class="knoprij"><label class="groot" id="openLbl" style="cursor:pointer">&#128193; Bestand openen<input type="file" id="open" accept=".logo,.txt,text/plain" hidden></label><button class="groot" data-sluit style="margin-left:auto">&#8617; Annuleren</button></div>
 </div></div>
 
-<div class="ov" id="helpOv" role="dialog" aria-label="Help"><div class="pan">
-  <button class="sluit" data-sluit>Sluiten</button>
-  <h2>Help: de opdrachten</h2>
-  <p>Simon begint in het midden en kijkt omhoog. Schrijf elke opdracht op een eigen regel. Getallen met een komma schrijf je met een <b>punt</b>, zoals 0.5.</p>
-  <table class="help" id="helpTabel"></table>
-  <p style="margin-top:16px">Sneltoets: <b>Ctrl + Enter</b> (of <b>&#8984; + Enter</b>) is Uitvoeren.</p>
-</div></div>
+<iframe id="appLaag" title="Kleuren en help" hidden></iframe>
 
 <script>
 const f2 = v => +v.toFixed(2);
@@ -509,36 +486,21 @@ $('plaatje').addEventListener('click', async () => {
   await img.decode(); const x = c.getContext('2d'); x.fillStyle = getComputedStyle($('doek')).backgroundColor; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
   c.toBlob(b => { download(b, bestandsnaam() + '.png'); zeg('<span>Het plaatje van je tekening is opgeslagen.</span>'); }, 'image/png'); });
 
-/* ---------- kleuren ---------- */
-let soort = 'PENKLEUR';
-function voegIn(regel) { closeOv(); ta.focus(); const v = ta.value, s = ta.selectionStart, begin = v.lastIndexOf('\n', s - 1) + 1, ins = (v.slice(begin).match(/^\s*/) || [''])[0];
-  const leeg = !v.slice(begin, v.indexOf('\n', s) < 0 ? v.length : v.indexOf('\n', s)).trim();
-  ta.setSelectionRange(begin, begin); document.execCommand('insertText', false, ins + regel + (leeg ? '' : '\n')); if (leeg) {} teken_ed(); }
-$('kgrid').innerHTML = Object.entries(LKLEUR).map(([n, k]) => `<button data-k="${n}"><i style="background:${k}"></i>${n}</button>`).join('');
-$('kgrid').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) voegIn(`${soort} ${b.dataset.k}`); });
-$('soort').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; soort = b.dataset.s; $('soort').querySelectorAll('button').forEach(k => k.classList.toggle('aan', k === b)); eigen(); });
-const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(', ');
-const eigen = () => $('eigenCode').textContent = `${soort} ${rgb($('eigenKleur').value)}`;
-$('eigenKleur').addEventListener('input', eigen); eigen();
-$('eigenZet').addEventListener('click', () => voegIn($('eigenCode').textContent));
 
-/* ---------- help ---------- */
-const HULP = [['Lopen en draaien'], ['VOORUIT 100', 'VU 100', 'Simon loopt 100 stappen vooruit en tekent een lijn.'], ['ACHTERUIT 50', 'AU 50', 'Simon loopt 50 stappen achteruit.'],
-  ['RECHTS 90', 'RS 90', 'Simon draait 90 graden naar rechts.'], ['LINKS 45', 'LS 45', 'Simon draait 45 graden naar links.'],
-  ['PENOP', 'PO', 'Simon loopt zonder te tekenen.'], ['PENNEER', 'PN', 'Simon tekent weer.'], ['ZETTURTLE 0, 0, 0', '', 'Simon springt naar een plek (x, y) en kijkt in een richting.'],
-  ['Kleur en vorm'], ['PEN 0, 0, 0, 2', '', 'Pen in één keer: kleur (rood, groen, blauw) en dikte.'], ['PENKLEUR ROOD', 'PK ROOD', 'De lijnen worden rood. Ook met getallen: PENKLEUR 200, 120, 80.'], ['PENDIKTE 4', 'PD 4', 'De lijnen worden 4 dik.'],
-  ['VULKLEUR ORANJE', '', 'De kleur waarmee een vorm gevuld wordt.'], ['BEGINVORM ... EINDVORM', '', 'Alles wat Simon hiertussen loopt, wordt een gevulde vorm.'],
-  ['ACHTERGROND GRIJS', '', 'Het tekenvel krijgt een kleur.'], ['WISTEKENING', '', 'Het tekenvel wordt leeg.'], ['TURTLEUIT / TURTLEAAN', '', 'Simon wordt onzichtbaar of weer zichtbaar.'],
-  ['SCHRIJF "Hallo"', '', 'Simon schrijft tekst.'], ['Herhalen en zelf opdrachten maken'], ['HERHAAL 4 ... DOE', 'HH 4', 'Alles tussen HERHAAL en DOE gebeurt 4 keer.'],
-  ['LEER vierkant ... EIND', '', 'Je leert Simon een nieuwe opdracht: vierkant.'], ['LEER vierkant $zijde', '', 'Een opdracht met een variabele. Gebruik hem met: vierkant 50'],
-  ['$lengte = $lengte * 0.5', '', 'Een variabele een nieuwe waarde geven.']];
-$('helpTabel').innerHTML = HULP.map(r => r.length === 1 ? `<tr class="kop"><td colspan="3">${r[0]}</td></tr>` : `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${r[2]}</td></tr>`).join('');
 
 /* ---------- vensters ---------- */
 const openOv = id => $(id).classList.add('open');
 const closeOv = () => document.querySelectorAll('.ov.open').forEach(o => o.classList.remove('open'));
-$('kleurBtn').addEventListener('click', () => openOv('kleurOv'));
-$('helpBtn').addEventListener('click', () => openOv('helpOv'));
+// Kleuren en Help komen uit de app zelf (index.html?alleen=1), zodat ze precies hetzelfde zijn
+const laag = $('appLaag');
+let laagKlaar = null;
+function laagLaad() { if (!laagKlaar) laagKlaar = new Promise(r => { laag.addEventListener('load', r, { once: true }); laag.src = 'index.html?alleen=1'; }); return laagKlaar; }
+async function laagToon(wat) { closeOv(); await laagLaad(); laag.hidden = false; laag.contentWindow.postMessage('simon-' + wat, '*'); laag.focus(); }
+addEventListener('message', e => { if (e.source === laag.contentWindow && e.data === 'simon-dicht') { laag.hidden = true; ta.focus({ preventScroll: true }); } });
+$('kleurBtn').addEventListener('click', () => laagToon('kleuren'));
+$('helpBtn').addEventListener('click', () => laagToon('help'));
+// alvast op de achtergrond laden, dan openen Kleuren en Help meteen
+(window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => laagLaad());
 document.querySelectorAll('.ov').forEach(o => o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-sluit]')) closeOv(); }));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOv(); });
 
