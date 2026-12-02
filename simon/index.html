@@ -572,10 +572,10 @@ if (/[?&]alleen=/.test(location.search)) document.documentElement.classList.add(
   <div class="lesKaart lesKeuze" data-les="3" role="button" tabindex="0" style="margin-top:10px"><span class="nr">3</span><span style="flex:1"><b>Les 3: Zelfgelijkvormigheid en kleur</b><span>Zelfgelijkvormige figuren, de eindopdracht met driehoeken, RGB-kleuren en een teller voor de kleur.</span></span>
    <span class="variant" role="radiogroup" aria-label="Kies de variant van les 3"><button type="button" role="radio" data-var="3" data-voor="3" aria-checked="true">Vierkant</button><button type="button" role="radio" data-var="3b" data-voor="3" aria-checked="false">Vijfhoek</button></span></div>
   <button class="lesKaart" data-les="4" style="margin-top:10px"><span class="nr">4</span><span style="flex:1"><b>Les 4: Patronen op een rij</b><span>Zeshoeken en vierkanten op een rij met een kleurverloop, en groeiende vierkanten.</span></span></button>
-  <button class="lesKaart" data-les="5" style="margin-top:10px"><span class="nr">5</span><span style="flex:1"><b>Les 5: Vlakvullingen (deel 1)</b><span>Een vlakvulling van zeshoeken, stap voor stap, en daarna zelf een vlakvulling van vierkanten.</span></span></button>
-  <div class="lesKaart lesKeuze" data-les="6" role="button" tabindex="0" style="margin-top:10px"><span class="nr">6</span><span style="flex:1"><b>Les 6: Vlakvullingen (deel 2)</b><span>Zelf een vlakvulling bouwen, stap voor stap, en hoe variabelen in procedures werken.</span></span>
-   <span class="variant" role="radiogroup" aria-label="Kies de variant van les 6"><button type="button" role="radio" data-var="6" data-voor="6" aria-checked="true">Pijlen</button><button type="button" role="radio" data-var="6b" data-voor="6" aria-checked="false">Puzzelstukjes</button></span></div>
-  <button class="lesKaart" data-les="7" style="margin-top:10px"><span class="nr">7</span><span style="flex:1"><b>Les 7: De eindopdracht</b><span>Samen een vlakvulling programmeren: het werkblad, de app, de help en hoe je het stap voor stap aanpakt.</span></span></button>
+  <div class="lesKaart lesKeuze" data-les="5" role="button" tabindex="0" style="margin-top:10px"><span class="nr">5</span><span style="flex:1"><b>Les 5: Vlakvullingen</b><span>Een vlakvulling stap voor stap voorgedaan, en daarna zelf een vlakvulling bouwen. De tweede variant is moeilijker.</span></span>
+   <span class="variant" role="radiogroup" aria-label="Kies de variant van les 5"><button type="button" role="radio" data-var="5" data-voor="5" aria-checked="true">Zeshoek &middot; vierkanten</button><button type="button" role="radio" data-var="5b" data-voor="5" aria-checked="false">Pijlen &middot; puzzelstukjes</button></span></div>
+  <button class="lesKaart" data-les="6" style="margin-top:10px"><span class="nr">6</span><span style="flex:1"><b>Les 6: De eindopdracht</b><span>Samen een vlakvulling programmeren: het werkblad, de app, de help en hoe je het stap voor stap aanpakt.</span></span></button>
+  <button class="lesKaart" data-les="7" style="margin-top:10px"><span class="nr">7</span><span style="flex:1"><b>Les 7: Werken aan de eindopdracht</b><span>Samen met je klasgenoot verder werken aan de eindopdracht voor je portfolio.</span></span></button>
   </div>
   <p class="hint" style="margin-top:12px">Tip: open de les op het digibord en druk op <b>Volledig scherm</b>. Bladeren doe je met tikken of met de pijltjestoetsen. Op een iPhone kan volledig scherm niet; draai de telefoon dan dwars.</p>
  </div>
@@ -1995,8 +1995,8 @@ const logoDia = (chip, kop, code, nieuw, tip = '', o = {}) => `<div class="chip 
 
 /* ---------- tekeningen voor de lesdia's ---------- */
 function lesplan(nu) { const L = [['Basisbeginselen LOGO', 1], ['Samengestelde figuren', 1], ['Zelfgelijkvormigheid en kleur', 1], ['Patronen op een rij', 1],
-    ['Vlakvullingen (deel 1)', 2], ['Vlakvullingen (deel 2)', 2], ['Werken aan de eindopdracht', 3], ['Werken aan de eindopdracht', 3]];
-  return titel('Lesplanning', 'Acht lessen, <span class="goud">&eacute;&eacute;n kunstwerk</span>') + `<div style="position:relative;padding-left:20px">
+    ['Vlakvullingen', 2], ['De eindopdracht', 3], ['Werken aan de eindopdracht', 3]];
+  return titel('Lesplanning', 'Zeven lessen, <span class="goud">&eacute;&eacute;n kunstwerk</span>') + `<div style="position:relative;padding-left:20px">
     <div style="position:absolute;left:47px;top:30px;bottom:30px;width:4px;border-radius:4px;background:linear-gradient(#c97b4f,#7f8c6c,#6f8aa8)"></div>
     ${L.map(([t, f], i) => `<div class="in d${Math.min(i + 1, 7)}" style="display:flex;align-items:center;gap:34px;height:70px">
       <div style="flex:none;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;position:relative;
@@ -2810,9 +2810,9 @@ const VIERK_VV = [
   () => opdrachtDia('Stap 4', 'De procedure <span class="goud">vlakvulling</span>', ['Maak <b>LEER vlakvulling $zijde</b> met <b>HERHAAL 3</b>.', 'Daarin: een <b>rij</b>, en dan naar de volgende rij.', 'Gebruik <b>$zijde</b> en <b>0.5*$zijde</b> in plaats van 60 en 30.'],
       rijResultaat(CODE45.w4, 520, 300).replace('class="glas in d2" style="padding:20px"', 'class="glas in d2" style="position:absolute;right:110px;top:180px;padding:20px"'), controle),
   () => logoDia('Controleren', 'De vlakvulling van <span class="goud">vierkanten</span>', CODE45.w4, [33, 34, 35, 36, 37, 38, 39, 40, 41, 43]),
-  opslaanDia('vlakvulling_vierkanten', 'les/opslaan-vlakvulling_vierkanten.png', 'left:29.9%;top:68.8%;width:67.7%;height:11.3%', 'left:2.4%;top:84.3%;width:17.8%;height:12.2%', 'Sla je vlakvulling op. Volgende les maken we nog meer vlakvullingen.'),
+  opslaanDia('vlakvulling_vierkanten', 'les/opslaan-vlakvulling_vierkanten.png', 'left:29.9%;top:68.8%;width:67.7%;height:11.3%', 'left:2.4%;top:84.3%;width:17.8%;height:12.2%', 'Sla je vlakvulling op. In de laatste lessen ga je zelf een kunstwerk maken!'),
 ];
-const titel5 = titelDia(5, 'Vlakvullingen <span class="goud">(deel 1)</span>', 'Rij na rij een heel vlak vullen', () => logoTeken(CODEVV.c7 + '\nTURTLEUIT').replace('<svg ', '<svg width="400" height="400" '));
+const titel5 = titelDia(5, '<span class="goud">Vlakvullingen</span>', 'Rij na rij een heel vlak vullen', () => logoTeken(CODEVV.c7 + '\nTURTLEUIT').replace('<svg ', '<svg width="400" height="400" '));
 N_LES4.splice(0, N_LES4.length, () => lesplan(3), titel4, ...LES3_RIJ, OPSLAAN_RIJ, ...GROEI_DIAS, OPSLAAN_GROEI);
 const N_LES5 = [() => lesplan(4), titel5, ...VV_DIAS, ...VIERK_VV];
 const CODEP = {
@@ -2888,8 +2888,6 @@ const LES6_DIAS = [
   variabelenDia('pijl', 'pijl $zijde, $L'),
   opslaanDia('vlakvulling_pijlen', 'les/opslaan-vlakvulling_pijlen.png', 'left:29.9%;top:68.8%;width:67.7%;height:11.3%', 'left:2.4%;top:84.3%;width:17.8%;height:12.2%', 'Sla je vlakvulling van pijlen op. In de laatste lessen ga je zelf een kunstwerk maken!'),
 ];
-const titel6 = titelDia(6, 'Vlakvullingen <span class="goud">(deel 2)</span>', 'Zelf een vlakvulling bouwen, stap voor stap', () => logoTeken(CODEP.p8 + '\nTURTLEUIT').replace('<svg ', '<svg width="400" height="400" '));
-const N_LES6 = [() => lesplan(5), titel6, ...LES6_DIAS];
 const CODEPZ = {
   z1: "PENOP\nLS 90\nVU 240\nLS 90\nVU 160\nRS 180\nPENNEER\n\nVU 50\nRS 90\nVU 25\nLS 90\nVU 50\nRS 90\nVU 25\nRS 90\nVU 25\nLS 90\nVU 50\nRS 90\nVU 25\nRS 90\nVU 25\nLS 90\nVU 50\nRS 90\nVU 25\nRS 90\nVU 25\nLS 90\nVU 25\nLS 90\nVU 25\nRS 90\nVU 25\nRS 90",
   z2: "PENOP\nLS 90\nVU 240\nLS 90\nVU 160\nRS 180\nPENNEER\n\nLEER stuk $zijde\n  VU 2*$zijde\n  RS 90\n  VU $zijde\n  LS 90\n  HERHAAL 3\n    VU 2*$zijde\n    RS 90\n    VU $zijde\n    RS 90\n    VU $zijde\n    LS 90\n  DOE\n  VU $zijde\n  LS 90\n  VU $zijde\n  RS 90\n  VU $zijde\n  RS 90\nEIND\n\nstuk 25",
@@ -2960,7 +2958,7 @@ function puzKleurSVG() {   // vier rijen: elke rij begint met de volgende kleur
 const puzOpdr = (stap, kop, punten, code, top = 220) => opdrachtDia(stap, kop, punten, rijResultaat(code, 520, 260).replace('class="glas in d2" style="padding:20px"', `class="glas in d2" style="position:absolute;right:110px;top:${top}px;padding:20px"`), controle);
 const LES6B_DIAS = [
   () => `<div style="position:absolute;left:110px;top:80px;width:760px">${titel('Opdracht', 'Een vlakvulling van <span class="goud">puzzelstukjes</span>')}
-      <div class="in d2" style="font-size:30px;line-height:1.5">Maak deze vlakvulling na. Het puzzelstukje heeft alleen <b>rechte hoeken</b>. De stukjes vallen precies in elkaar, en stukjes die tegen elkaar aan liggen hebben nooit dezelfde kleur. We doen het samen, stap voor stap.</div>
+      <div class="in d2" style="font-size:30px;line-height:1.5">Maak deze vlakvulling na. Het puzzelstukje heeft alleen <b>rechte hoeken</b>. De stukjes vallen precies in elkaar, en stukjes die tegen elkaar aan liggen hebben nooit dezelfde kleur. Je doet het zelf, stap voor stap, net als de vierkanten.</div>
       ${pdfKnop('o_puzzel')}</div>${werkbladKaart('o_puzzel')}`,
   () => titel('Kijk goed', 'Het <span class="goud">puzzelstukje</span>') + `<div style="display:flex;gap:44px;align-items:center">
       <div class="glas in d2" style="padding:20px;flex:none">${puzUitlegSVG()}</div>
@@ -3030,8 +3028,26 @@ const LES6B_DIAS = [
     regel3: 'de namen mogen verschillen, het gaat om het getal. In <b>rij</b> heet het <b>$a</b>, in <b>stuk</b> heet hetzelfde getal <b>$rood</b>.' }),
   opslaanDia('vlakvulling_puzzel', 'les/opslaan-vlakvulling_puzzel.png', 'left:29.9%;top:68.8%;width:67.7%;height:11.3%', 'left:2.4%;top:84.3%;width:17.8%;height:12.2%', 'Sla je vlakvulling van puzzelstukjes op. In de laatste lessen ga je zelf een kunstwerk maken!'),
 ];
-const titel6b = titelDia(6, 'Vlakvullingen <span class="goud">(deel 2)</span>', 'Puzzelstukjes die precies in elkaar vallen', () => logoTeken(CODEPZ.z8 + '\nTURTLEUIT').replace('<svg ', '<svg width="400" height="400" '));
-const N_LES6B = [() => lesplan(5), titel6b, ...LES6B_DIAS];
+/* ---------- les 5, variant 2: de pijlen voordoen, daarna zelf de puzzelstukjes ---------- */
+const alsStap = (f, stap) => () => f().replace('>Controleren</div>', `>${stap}</div>`);
+const PIJL_UITLEG = [
+  VV_DIAS[0],
+  () => titel('Vlakvulling', 'We gaan deze vlakvulling <span class="goud">namaken</span>') + `<div style="display:flex;gap:50px;align-items:center">
+      <div class="glas in d2" style="padding:20px">${logoTeken(CODEP.p8 + '\nTURTLEUIT').replace('<svg ', '<svg width="720" height="420" ')}</div>
+      <div class="in d3" style="font-size:30px;line-height:1.5;max-width:440px"><b>Vier rijen</b> van zes pijlen. De pijl heeft <b>zes even lange zijden</b> en alleen hoeken van <b>60&deg;</b> en <b>120&deg;</b>. Elke rij past <b>recht boven</b> de vorige: de punt valt precies in de inham.</div></div>`,
+  () => titel('Het plan', 'Drie procedures, <span class="goud">in elkaar</span>') + `<div style="display:flex;gap:50px;align-items:center">
+      <div class="in d2" style="width:960px">${planKaart('vlakvulling', '= 4 keer een rij, en daarna omhoog naar de volgende rij', '#c97b4f', planKaart('rij', '= 6 keer een pijl, en daarna terug naar het begin', '#6f8aa8', planKaart('pijl', '= 6 zijden, 5 keer RS en 1 keer LS', '#5f6f4a')))}</div>
+      <div class="in d3" style="font-size:28px;line-height:1.5;max-width:420px">Hetzelfde plan als bij de zeshoeken!<br><br>We bouwen het weer <b>van binnen naar buiten</b>: eerst de pijl, dan de rij, dan de vlakvulling.</div></div>`,
+  alsStap(LES6_DIAS[2], 'Stap 1'), alsStap(LES6_DIAS[4], 'Stap 2'), LES6_DIAS[5], alsStap(LES6_DIAS[7], 'Stap 3'),
+  alsStap(LES6_DIAS[9], 'Stap 4'), alsStap(LES6_DIAS[11], 'Stap 5'), LES6_DIAS[12], alsStap(LES6_DIAS[13], 'Stap 6'), alsStap(LES6_DIAS[14], 'Stap 6'),
+  alsStap(LES6_DIAS[16], 'Stap 7'), LES6_DIAS[17],
+  () => `<div style="position:absolute;left:110px;top:80px;width:800px">${titel('Nu jij', 'Zelf een <span class="goud">moeilijkere</span> vlakvulling')}
+      <div class="in d2" style="font-size:31px;line-height:1.5">Je hebt gezien hoe de pijlen gaan. Nu ga je het <b>zelf</b> doen, met <b>puzzelstukjes</b>.</div>
+      <div style="margin-top:26px">${['Het plan is <b>hetzelfde</b>: een figuur, een rij, terug naar het begin, de volgende rij en de vlakvulling.', 'Het puzzelstukje heeft <b>meer hoeken</b> en de kleuren zijn lastiger. Daarom is dit de moeilijkere variant.', 'Bij elke stap staat wat je moet doen. Op de dia erna kun je je code <b>controleren</b>.'].map((t, i) => `<div class="glas stap" style="padding:16px 22px;margin-bottom:12px;display:flex;gap:16px;font-size:26px;line-height:1.42"><b style="color:#c97b4f">${i + 1}</b><span>${t}</span></div>`).join('')}</div></div>
+      <div class="glas in d3" style="position:absolute;right:110px;top:200px;padding:20px">${logoTeken(CODEPZ.z8 + '\nTURTLEUIT').replace('<svg ', '<svg width="520" height="460" ')}</div>`,
+];
+const titel5b = titelDia(5, '<span class="goud">Vlakvullingen</span>', 'Pijlen voordoen, puzzelstukjes zelf bouwen', () => logoTeken(CODEPZ.z8 + '\nTURTLEUIT').replace('<svg ', '<svg width="400" height="400" '));
+const N_LES5B = [() => lesplan(4), titel5b, ...PIJL_UITLEG, ...LES6B_DIAS];
 /* ---------- les 7: de eindopdracht ---------- */
 const stapKaart = (nr, kop, tekst, code = '') => `<div class="glas stap" style="padding:18px 22px;display:flex;gap:18px;align-items:flex-start">
   <div style="flex:none;width:50px;height:50px;border-radius:50%;background:#c97b4f;color:#fff;display:flex;align-items:center;justify-content:center;font:800 25px Nunito,sans-serif">${nr}</div>
@@ -3061,7 +3077,7 @@ const LES7_DIAS = [
         <div style="font-size:22px;color:#6f675a;margin-top:12px;font-weight:700">Scan met je camera</div></div></div>`; },
   () => titel('De app', 'Wat kun je met de <span class="goud">app</span>?') + `<div style="display:grid;grid-template-columns:860px 1fr;gap:44px;align-items:start">
       <div class="schot in d2" style="border-radius:20px"><img src="les/app-hoofdscherm.png" alt="Het beginscherm van de app"></div>
-      <div>${puntGlas(['<b>Vlakvulling kiezen:</b> zoek jullie vlakvulling op. Tik op een vlakje om andere kleuren te proberen.', '<b>Programmeren:</b> hier schrijf je je LOGO-programma. Daar vind je ook <b>Kleuren</b> en <b>Help</b>.', '<b>Lessen:</b> kijk terug hoe het ging. In les 5 en 6 hebben we precies zo een vlakvulling gemaakt!'], 24)}</div></div>`,
+      <div>${puntGlas(['<b>Vlakvulling kiezen:</b> zoek jullie vlakvulling op. Tik op een vlakje om andere kleuren te proberen.', '<b>Programmeren:</b> hier schrijf je je LOGO-programma. Daar vind je ook <b>Kleuren</b> en <b>Help</b>.', '<b>Lessen:</b> kijk terug hoe het ging. In les 5 hebben we precies zo een vlakvulling gemaakt!'], 24)}</div></div>`,
   () => titel('De app', 'Kleuren kiezen met de knop <span class="goud">Kleuren</span>') + `<div style="display:grid;grid-template-columns:720px 1fr;gap:44px;align-items:start">
       <div class="schot in d2" style="border-radius:20px"><img src="les/kleuren-knop.png" alt="Het kleurenscherm in Simon programmeert"></div>
       <div>${puntGlas(['Tik in de app op <b>Programmeren</b> en klik daar bovenin op <b>Kleuren</b>.', 'Kies een kleur uit een palet, of maak je <b>eigen kleur</b> met de schuifjes.', 'Klik op <b>Kopieer</b> bij de regel die je nodig hebt: <b>VULKLEUR</b> (de binnenkant), <b>PENKLEUR</b> (de lijnen) of <b>ACHTERGROND</b>.', 'Klik op <b>Sluiten</b> en <b>plak</b> de regel in je programma (Ctrl+V).', 'Voor een kleurverloop: klik op <b>Alleen de getallen</b>.'], 23)}</div></div>`,
@@ -3082,16 +3098,23 @@ const LES7_DIAS = [
       ${stapKaart('&#128269;', 'Begin klein', 'Eerst &eacute;&eacute;n figuur, dan twee, dan een rij. Niet alles tegelijk!')}
       ${stapKaart('&#128218;', 'Kijk terug', 'Weet je niet hoe het moet? Bij <b>Lessen</b> in de app staan alle stappen nog een keer.')}</div>`,
   () => titel('Planning', 'Twee lessen, <span class="goud">&eacute;&eacute;n kunstwerk</span>') + `<div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;max-width:1450px">
-      <div class="glas in d2" style="padding:30px 34px"><div style="font:800 34px Nunito,sans-serif;color:#c97b4f;margin-bottom:14px">Les 7 &middot; vandaag</div>
+      <div class="glas in d2" style="padding:30px 34px"><div style="font:800 34px Nunito,sans-serif;color:#c97b4f;margin-bottom:14px">Les 6 &middot; vandaag</div>
         <div style="font-size:27px;line-height:1.6">&#9675; Namen op het werkblad<br>&#9675; Stap 1: de figuur in zwart-wit<br>&#9675; Stap 2: een LEER<br>&#9675; Stap 3: een rij<br>&#9675; Opslaan!</div></div>
-      <div class="glas in d3" style="padding:30px 34px"><div style="font:800 34px Nunito,sans-serif;color:#5f6f4a;margin-bottom:14px">Les 8 &middot; volgende keer</div>
+      <div class="glas in d3" style="padding:30px 34px"><div style="font:800 34px Nunito,sans-serif;color:#5f6f4a;margin-bottom:14px">Les 7 &middot; volgende keer</div>
         <div style="font-size:27px;line-height:1.6">&#9675; Stap 4: kleur erbij<br>&#9675; Stap 5: de vlakvulling<br>&#9675; Stap 6: opslaan en inleveren<br>&#9675; Niet af? Dan wordt het huiswerk</div></div></div>
     <div class="in d4" style="margin-top:40px;font:800 44px Nunito,sans-serif;color:#2e2a23">Aan de slag, en veel plezier! &#128034;</div>`,
 ];
-const titel7 = titelDia(7, 'De <span class="goud">eindopdracht</span>', 'Samen een vlakvulling programmeren', () => logoTeken(CODEVV.c7 + '\nTURTLEUIT').replace('<svg ', '<svg width="400" height="400" '));
-const N_LES7 = [() => lesplan(6), titel7, ...LES7_DIAS];
+const titel6 = titelDia(6, 'De <span class="goud">eindopdracht</span>', 'Samen een vlakvulling programmeren', () => logoTeken(CODEVV.c7 + '\nTURTLEUIT').replace('<svg ', '<svg width="400" height="400" '));
+const N_LES6 = [() => lesplan(5), titel6, ...LES7_DIAS];
+/* ---------- les 7: verder werken aan de eindopdracht (één dia) ---------- */
+const N_LES7 = [() => `<div style="position:absolute;left:110px;top:80px;width:800px"><div class="chip in" style="margin-bottom:10px">Les 7</div>
+      <h2 class="in d1" style="font-size:62px;line-height:1.1;margin:0 0 34px">Werken aan je <span class="goud">eindopdracht</span></h2>
+      ${puntGlas(['Ga samen met je <b>partner</b> of <b>klasgenoot</b> verder aan jullie eindopdracht.', 'Open jullie programma met <b>Openen</b> en ga verder waar je gebleven was.', 'Nog te doen? <b>Kleur</b> erbij, de <b>vlakvulling</b> en <b>opslaan</b>.', 'Klaar? Lever het in voor je <b>portfolio</b>. Niet af? Dan wordt het <b>huiswerk</b>.'], 28)}
+      <div class="in d5" style="margin-top:26px;font:800 40px Nunito,sans-serif;color:#2e2a23">Veel plezier! &#128034;</div></div>
+    <div class="glas in d3" style="position:absolute;right:110px;top:230px;padding:22px">${logoTeken(CODEVV.c7 + '\nTURTLEUIT').replace('<svg ', '<svg width="500" height="340" ')}</div>
+    <div class="memo in d4" style="right:140px;top:640px;width:440px;font-size:24px;transform:rotate(2deg)">Vastgelopen? Kijk bij <b>Help</b> in de programmeeromgeving, of bij <b>Lessen</b>: daar staan alle stappen nog een keer.</div>`];
 { const i = N_LES5.findIndex(f => f.toString().includes('CODEVV.c5')); N_LES5.splice(i + 1, 0, variabelenDia('zeshoek', 'zeshoek $zijde, $L')); }
-const LESSEN = { 1: LES1, '1b': LES1B, 2: N_LES2, '2b': N_LES2B, 3: N_LES3, '3b': N_LES3B, 4: N_LES4, 5: N_LES5, 6: N_LES6, '6b': N_LES6B, 7: N_LES7 };
+const LESSEN = { 1: LES1, '1b': LES1B, 2: N_LES2, '2b': N_LES2B, 3: N_LES3, '3b': N_LES3B, 4: N_LES4, 5: N_LES5, '5b': N_LES5B, 6: N_LES6, 7: N_LES7 };
 let LES = LES1;
 let lesI = 0;
 const aanraak = matchMedia('(hover: none)').matches;
@@ -3115,7 +3138,7 @@ function lesVerder(r) {
 $('lesBtn').addEventListener('click', () => openOv('lessen'));
 const lesVar = {};   // gekozen variant per les, onthouden op dit apparaat
 const lesVarZet = (les, v) => { lesVar[les] = v; document.querySelectorAll(`.variant [data-voor="${les}"]`).forEach(b => b.setAttribute('aria-checked', String(b.dataset.var === v))); try { localStorage.setItem('simon:' + 'les' + les + '-variant', v); } catch (e) {} };
-for (const les of ['1', '2', '3', '6']) { let v = les; try { const w = localStorage.getItem('simon:' + 'les' + les + '-variant'); if (w === les + 'b') v = w; } catch (e) {} lesVarZet(les, v); }
+for (const les of ['1', '2', '3', '5']) { let v = les; try { const w = localStorage.getItem('simon:' + 'les' + les + '-variant'); if (w === les + 'b') v = w; } catch (e) {} lesVarZet(les, v); }
 $('lessen').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.lesKeuze')) { e.preventDefault(); e.target.click(); } });
 $('lessen').addEventListener('click', e => { const vb = e.target.closest('[data-var]'); if (vb) { e.stopPropagation(); lesVarZet(vb.dataset.voor, vb.dataset.var); return; }
   const k = e.target.closest('[data-les]'); if (!k) return; closeOv(); LES = LESSEN[lesVar[k.dataset.les] || k.dataset.les] || LES1; lesI = 0; $('les').classList.add('on'); document.body.style.overflow = 'hidden'; lesSchaal(); lesToon(); });

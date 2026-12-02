@@ -129,7 +129,7 @@ input.chip{width:220px}
       <button class="groot run" id="run">&#9654; Uitvoeren</button>
       <button class="groot" id="stap">&#10074;&#9654; Stap</button>
       <button class="groot" id="stop" disabled>&#9632; Stop</button>
-      <label class="snel" title="Snelheid">&#128034;<input type="range" id="snel" min="1" max="5" value="3">&#128007;</label>
+      <label class="snel" title="Snelheid">&#128034;<input type="range" id="snel" min="0" max="100" value="50" aria-label="Snelheid">&#128007;</label>
     </div>
   </section>
   <section class="paneel" id="pDoek">
@@ -427,15 +427,18 @@ async function uitvoeren() {
   loopt = true; stop = false; knoppen(); const mijn = ++tel; let s = null;
   try {
     while (!stop && mijn === tel) {
+      // schuif 0..100 loopt geleidelijk van heel langzaam (schildpad) naar flitsen (haas).
+      // 0..80: elke stap geanimeerd, steeds korter; 80..100: steeds meer stappen per beeldje.
       const sn = +$('snel').value;
-      if (sn >= 5) {   // flitsen: veel stappen per beeldje
-        const t0 = performance.now();
-        while (performance.now() - t0 < 25) { s = volgende(); if (!s) break; await voer(s, 0, false); }
-        zet(); if (!s) break; await pauze(0); continue; }
+      if (sn > 80) {
+        const per = Math.round(Math.pow(2, (sn - 80) / 2.5)), t0 = performance.now(); let n = 0;
+        while (n < per && performance.now() - t0 < 25) { s = volgende(); if (!s) break; await voer(s, 0, false); n++; }
+        zet(); if (!s) break; await new Promise(r => requestAnimationFrame(r)); continue; }
       s = volgende(); if (!s) break;
-      await voer(s, [0, 1.6, 0.8, 0.35, 0.12][sn - 1] * 1, sn <= 2);
-      if (sn <= 2 && s.info) await pauze(sn === 1 ? 500 : 250);
-      else if (sn <= 2 && !['VOORUIT', 'ACHTERUIT', 'RECHTS', 'LINKS'].includes(s.c)) await pauze(sn === 1 ? 300 : 120);
+      const m = 1.6 * Math.pow(0.03 / 1.6, sn / 80), uitg = sn <= 30;
+      await voer(s, m, uitg);
+      if (uitg && s.info) await pauze(320 * m);
+      else if (uitg && !['VOORUIT', 'ACHTERUIT', 'RECHTS', 'LINKS'].includes(s.c)) await pauze(190 * m);
     }
     if (!stop && mijn === tel) klaar();
     else if (stop) { zeg('<span>Simon is gestopt. Druk op <b>Uitvoeren</b> om verder te gaan, of op <b>Opnieuw</b> om opnieuw te beginnen.</span>'); }
