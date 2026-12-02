@@ -391,7 +391,7 @@ async function voer(s, tempo, uitgebreid) {
   if (uitgebreid) zeg(`<code>${esc(s.c)}${s.a ? ' ' + esc(s.a) : ''}</code><span>${logoUitleg(s.c, s.a, s.v) || ''}</span>`);
   if (s.c === 'VOORUIT' || s.c === 'ACHTERUIT') {
     const d = s.c === 'VOORUIT' ? s.v : -s.v, r = st.h * Math.PI / 180, x0 = st.x, y0 = st.y, x1 = x0 + d * Math.sin(r), y1 = y0 + d * Math.cos(r);
-    let l = null; if (st.pen) { l = document.createElementNS(NS, 'line'); l.setAttribute('x1', x0.toFixed(2)); l.setAttribute('y1', (-y0).toFixed(2)); l.setAttribute('stroke', st.pk); l.setAttribute('stroke-width', st.pd); l.setAttribute('stroke-linecap', 'round'); teken.appendChild(l); }
+    let l = null; if (st.pen) { l = document.createElementNS(NS, 'line'); l.setAttribute('x1', x0.toFixed(2)); l.setAttribute('y1', (-y0).toFixed(2)); l.setAttribute('x2', x0.toFixed(2)); l.setAttribute('y2', (-y0).toFixed(2)); l.setAttribute('stroke', st.pk); l.setAttribute('stroke-width', st.pd); l.setAttribute('stroke-linecap', 'round'); teken.appendChild(l); }
     await anim(tempo ? Math.min(900, Math.max(200, Math.abs(d) * 6)) * tempo : 0, u => { st.x = x0 + (x1 - x0) * u; st.y = y0 + (y1 - y0) * u; if (l) { l.setAttribute('x2', st.x.toFixed(2)); l.setAttribute('y2', (-st.y).toFixed(2)); } if (tempo) zet(); });
     st.x = x1; st.y = y1; if (st.vorm) st.vorm.push([x1, y1]);
   } else if (s.c === 'RECHTS' || s.c === 'LINKS') { const h0 = st.h, h1 = h0 + (s.c === 'RECHTS' ? s.v : -s.v); await anim(tempo ? 450 * tempo : 0, u => { st.h = h0 + (h1 - h0) * u; if (tempo) zet(); }); st.h = h1; }

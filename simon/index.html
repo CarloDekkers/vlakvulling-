@@ -1888,7 +1888,7 @@ function logoVak(code, nieuw = [], extra = '', o = {}) {
 }
 function logoMaak(el) {
   const g = el.querySelector('.teken'), gv = el.querySelector('.vulling'), sp = el.querySelector('.schildpad'), svg = el.querySelector('svg'), doekL = el.querySelector('.doekL'), uit = el.querySelector('.uitleg'), cv = el.querySelector('.code');
-  let P, rg, st, it, k, bezig = false, stop = false, tel = 0, sch = 1, snelheid = 1;
+  let P, rg, st, it, k, af = false, bezig = false, stop = false, tel = 0, sch = 1, snelheid = 1;
   const NS = 'http://www.w3.org/2000/svg';
   function laad(code) {
     el.dataset.code = encodeURIComponent(code); P = logoOntleed(code);
@@ -1906,7 +1906,7 @@ function logoMaak(el) {
     sch = Math.max(0.52, Math.max(w / 250, hh / 224) * 0.42);   // schildpadje in de lessen iets kleiner snelheid = n > 60 ? 4 : n > 30 ? 2 : 1;
   }
   const zet = () => sp.setAttribute('transform', `translate(${st.x.toFixed(2)},${(-st.y).toFixed(2)}) rotate(${st.h}) scale(${sch.toFixed(2)})`);
-  const reset = () => { stop = true; tel++; st = { x: 0, y: 0, h: 0, pk: '#000000', pd: 1, vk: '#FFFFFF', vorm: null, pen: true }; it = logoLoop(P, 0, P.R.length, {}); k = null;
+  const reset = () => { stop = true; tel++; af = false; st = { x: 0, y: 0, h: 0, pk: '#000000', pd: 1, vk: '#FFFFFF', vorm: null, pen: true }; it = logoLoop(P, 0, P.R.length, {}); k = null;
     g.innerHTML = ''; gv.innerHTML = ''; sp.style.display = ''; doekL.style.background = '#fff'; rg.forEach(r => r.classList.remove('nu')); cv.scrollTop = 0;
     uit.innerHTML = '<span style="opacity:.6">Druk op <b>Stap</b> of <b>Uitvoeren</b></span>'; zet(); };
   const wacht = ms => new Promise(r => setTimeout(r, ms));
@@ -1920,7 +1920,7 @@ function logoMaak(el) {
     const tp = snel ? 1 / snelheid : 1;
     if (s.c === 'VOORUIT' || s.c === 'ACHTERUIT') {
       const d = s.c === 'VOORUIT' ? s.v : -s.v, r = st.h * Math.PI / 180, x0 = st.x, y0 = st.y, x1 = x0 + d * Math.sin(r), y1 = y0 + d * Math.cos(r);
-      let l = null; if (st.pen) { l = document.createElementNS(NS, 'line'); l.setAttribute('x1', x0); l.setAttribute('y1', -y0); l.setAttribute('stroke', st.pk); l.setAttribute('stroke-width', st.pd); l.setAttribute('stroke-linecap', 'round'); g.appendChild(l); }
+      let l = null; if (st.pen) { l = document.createElementNS(NS, 'line'); l.setAttribute('x1', x0); l.setAttribute('y1', -y0); l.setAttribute('x2', x0); l.setAttribute('y2', -y0); l.setAttribute('stroke', st.pk); l.setAttribute('stroke-width', st.pd); l.setAttribute('stroke-linecap', 'round'); g.appendChild(l); }
       const dur = Math.min(900, Math.max(250, Math.abs(d) * 7)) * (snel ? 0.55 : 1) * tp;
       await anim(dur, u => { st.x = x0 + (x1 - x0) * u; st.y = y0 + (y1 - y0) * u; if (l) { l.setAttribute('x2', st.x); l.setAttribute('y2', -st.y); } zet(); });
       st.x = x1; st.y = y1; if (l) { l.setAttribute('x2', x1); l.setAttribute('y2', -y1); } zet();
@@ -1959,15 +1959,20 @@ function logoMaak(el) {
   // anders maakt de oude tekening nog een stapje af en begint de nieuwe op de verkeerde plek.
   let loopt = Promise.resolve();
   async function stopNu() { tel++; await loopt; }
+  // af: de tekening is helemaal klaar. Uitvoeren of Stap begint dan eerst met een schoon tekenvel.
+  // Uitvoeren terwijl Simon nog tekent: ook dan schoon opnieuw beginnen.
   async function doe(a) {
     if (a === 'reset') { await stopNu(); reset(); return; }
-    if (bezig) return; bezig = true; stop = false; const mijn = tel;
-    loopt = (async () => {
-      if (a === 'stap') { if (!(await stapje(false))) { reset(); await stapje(false); } }
-      else { let n = it.next(); if (n.done) { reset(); n = it.next(); } k = n.value; while (mijn === tel && await stapje(true)); }
-      if (mijn === tel) { const n = it.next(); if (n.done) { uit.innerHTML = '<span>Klaar! Druk op <b>Opnieuw</b> om het nog een keer te zien.</span>'; it = (function* () {})(); } else k = n.value; }
+    if (bezig) { if (a !== 'run') return; await stopNu(); reset(); }
+    bezig = true; stop = false;
+    const dit = loopt = (async () => {
+      if (af) reset();
+      const mijn = tel;
+      if (a === 'stap') await stapje(false);
+      else while (mijn === tel && await stapje(true));
+      if (mijn === tel && !k) { const n = it.next(); if (n.done) { af = true; uit.innerHTML = '<span>Klaar! Druk op <b>Uitvoeren</b> of <b>Opnieuw</b> om het nog een keer te zien.</span>'; } else k = n.value; }
     })();
-    try { await loopt; } finally { bezig = false; }
+    try { await dit; } finally { if (loopt === dit) bezig = false; }
   }
   el.addEventListener('click', async e => { e.stopPropagation();
     const kb = e.target.closest('.keuzes button'); if (kb) { el.querySelectorAll('.keuzes button').forEach(b => b.classList.toggle('aan', b === kb)); await stopNu(); laad(decodeURIComponent(kb.dataset.code)); reset(); doe('run'); return; }
