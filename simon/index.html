@@ -3142,12 +3142,13 @@ function escherLijst() {
       <p>Escher was een Nederlandse kunstenaar. Hij maakte houtsneden en litho&rsquo;s van vlakvullingen met dieren, van spiegelingen en van onmogelijke gebouwen. Wiskundigen over de hele wereld zijn dol op zijn werk.</p><span class="hint" style="font-size:11px">Foto: Hans Peters / Anefo, Nationaal Archief (1971), CC0</span></div></div>
     <h3>&#128031; Vlakvullingen in de stijl van Escher</h3><p class="hint">Eigen ontwerpen met dieren, net als Escher ze maakte. Tik erop: Simon tekent ze met een LOGO-programma.</p><div class="eGrid">${E.vlak.map(tekening).join('')}</div>
     <h3>&#9651; Onmogelijke figuren</h3><p class="hint">Figuren die op papier kloppen, maar in het echt niet kunnen bestaan. Ook deze tekent Simon zelf.</p><div class="eGrid">${E.onmogelijk.map(tekening).join('')}</div>
+    <h3>&#8734; Bijzondere wiskundefiguren</h3><p class="hint">Deze zijn niet van Escher, maar wel net zo verrassend: figuren uit de wiskunde en de kunst. Simon tekent ze met recursie, toeval, de gulden hoek en sinus.</p><div class="eGrid">${E.wiskunde.map(tekening).join('')}</div>
     <h3>&#128444; Beroemde prenten van Escher</h3><p class="hint">Tik op een prent: hij opent meteen op de offici&euml;le Escher-site. Tik daar op de afbeelding om hem groter te zien. Op de prenten zit nog auteursrecht, daarom staan ze niet in de app zelf.</p>
     <div class="eGrid">${E.prenten.map(p => `<a class="eKaart" href="${p.url}" target="_blank" rel="noopener"><span class="eIcoon" aria-hidden="true">${p.icoon}</span><b>${p.naam}</b><span>${p.jaar}, ${p.soort}</span><span>${p.tekst}</span><span class="eLink">Bekijk de prent &#8599;</span></a>`).join('')}</div>`;
   $('escherInhoud').scrollTop = 0; $('escher').scrollTop = 0;
 }
 function escherTekening(id) {
-  const item = [...ESCHER.vlak, ...ESCHER.onmogelijk].find(q => q.id === id); $('escherTitel').textContent = item.naam; $('escherTerug').hidden = false;
+  const item = [...ESCHER.vlak, ...ESCHER.onmogelijk, ...ESCHER.wiskunde].find(q => q.id === id); $('escherTitel').textContent = item.naam; $('escherTerug').hidden = false;
   $('escherInhoud').innerHTML = `<div class="eDetail"><div class="eGroot">${escherSVG(item)}</div>
     <div class="eTekst"><p>${item.tekst}</p><button class="btn" data-esimon="${id}">&#9654; Laat Simon het tekenen</button>
     <p class="hint" style="margin-top:8px">Je ziet het hele LOGO-programma in de programmeeromgeving. Pas het aan: andere kleuren, meer rijen, of je eigen dier!</p></div></div>`;
@@ -3157,7 +3158,7 @@ $('escherBtn').addEventListener('click', () => { escherLijst(); openOv('escher')
 $('escherTerug').addEventListener('click', escherLijst);
 $('escherInhoud').addEventListener('click', e => {
   const t = e.target.closest('[data-eteken]'); if (t) { escherTekening(t.dataset.eteken); return; }
-  const s = e.target.closest('[data-esimon]'); if (s) { const item = [...ESCHER.vlak, ...ESCHER.onmogelijk].find(q => q.id === s.dataset.esimon); openInSimon(item.code, 'escher_' + item.id, true); }
+  const s = e.target.closest('[data-esimon]'); if (s) { const item = [...ESCHER.vlak, ...ESCHER.onmogelijk, ...ESCHER.wiskunde].find(q => q.id === s.dataset.esimon); openInSimon(item.code, 'escher_' + item.id, true); }
 });
 const lesVar = {};   // gekozen variant per les, onthouden op dit apparaat
 const lesVarZet = (les, v) => { lesVar[les] = v; document.querySelectorAll(`.variant [data-voor="${les}"]`).forEach(b => b.setAttribute('aria-checked', String(b.dataset.var === v))); try { localStorage.setItem('simon:' + 'les' + les + '-variant', v); } catch (e) {} };
