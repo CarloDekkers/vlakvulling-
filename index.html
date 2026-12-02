@@ -509,7 +509,7 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
    <span class="variant" role="radiogroup" aria-label="Kies de variant van les 2"><button type="button" role="radio" data-var="2" data-voor="2" aria-checked="true">Plus &middot; kubus</button><button type="button" role="radio" data-var="2b" data-voor="2" aria-checked="false">Ster &middot; dennenboom</button></span></div>
   <div class="lesKaart lesKeuze" data-les="3" role="button" tabindex="0" style="margin-top:10px"><span class="nr">3</span><span style="flex:1"><b>Les 3: Zelfgelijkvormigheid en kleur</b><span>Zelfgelijkvormige figuren, de eindopdracht met driehoeken, RGB-kleuren en een teller voor de kleur.</span></span>
    <span class="variant" role="radiogroup" aria-label="Kies de variant van les 3"><button type="button" role="radio" data-var="3" data-voor="3" aria-checked="true">Vierkant</button><button type="button" role="radio" data-var="3b" data-voor="3" aria-checked="false">Vijfhoek</button></span></div>
-  <button class="lesKaart" data-les="4" style="margin-top:10px"><span class="nr">4</span><span style="flex:1"><b>Les 4: Patronen op een rij</b><span>Zeshoeken en vierkanten naast elkaar, met een kleurverloop in natuurtinten.</span></span></button>
+  <button class="lesKaart" data-les="4" style="margin-top:10px"><span class="nr">4</span><span style="flex:1"><b>Les 4: Patronen op een rij</b><span>Zeshoeken en vierkanten op een rij met een kleurverloop, en een eerste vlakvulling van zeshoeken.</span></span></button>
   </div>
   <p class="hint" style="margin-top:12px">Tip: open de les op het digibord en druk op <b>Volledig scherm</b>. Bladeren doe je met tikken of met de pijltjestoetsen. Op een iPhone kan volledig scherm niet; draai de telefoon dan dwars.</p>
  </div>
@@ -2579,6 +2579,73 @@ const N_LES2B = [() => lesplan(1), titel2b, ...sterDias, ...BOOM_DIAS];
 const N_LES3 = [() => lesplan(2), titel3, ...zelfV, ...driehoekDias, ...kleurA.map(terug), ...geefA, opslaanD];
 const N_LES3B = [() => lesplan(2), titel3b, ...zelfQ, ...driehoekDias, ...kleurB.map(terug), ...geefB, opslaanD];
 const N_LES4 = [() => lesplan(3), titel4, ...LES3_RIJ];
+const CODEVV = {
+  c1: "PENOP\nLS 90\nVU 280\nLS 90\nVU 120\nRS 180\nPENNEER\n\nLEER zeshoek $zijde\n  HERHAAL 6\n    VU $zijde\n    RS 60\n  DOE\nEIND\n\nzeshoek 50",
+  c2: "PENOP\nLS 90\nVU 280\nLS 90\nVU 120\nRS 180\nPENNEER\n\nLEER zeshoek $zijde\n  HERHAAL 6\n    VU $zijde\n    RS 60\n  DOE\nEIND\n\nLEER rij $zijde\n  HERHAAL 6\n    zeshoek $zijde\n    RS 120\n    VU $zijde\n    LS 60\n    VU $zijde\n    LS 60\n  DOE\nEIND\n\nrij 50",
+  c3: "PENOP\nLS 90\nVU 280\nLS 90\nVU 120\nRS 180\nPENNEER\n\nLEER zeshoek $zijde\n  HERHAAL 6\n    VU $zijde\n    RS 60\n  DOE\nEIND\n\nLEER rij $zijde\n  HERHAAL 6\n    zeshoek $zijde\n    RS 120\n    VU $zijde\n    LS 60\n    VU $zijde\n    LS 60\n  DOE\n  PENOP\n  HERHAAL 6\n    LS 120\n    VU $zijde\n    RS 60\n    VU $zijde\n    RS 60\n  DOE\n  PENNEER\nEIND\n\nrij 50",
+  c4: "PENOP\nLS 90\nVU 280\nLS 90\nVU 120\nRS 180\nPENNEER\n\nLEER zeshoek $zijde\n  HERHAAL 6\n    VU $zijde\n    RS 60\n  DOE\nEIND\n\nLEER rij $zijde\n  HERHAAL 6\n    zeshoek $zijde\n    RS 120\n    VU $zijde\n    LS 60\n    VU $zijde\n    LS 60\n  DOE\n  PENOP\n  HERHAAL 6\n    LS 120\n    VU $zijde\n    RS 60\n    VU $zijde\n    RS 60\n  DOE\n  PENNEER\nEIND\n\nrij 50\nVU 50\nRS 60\nVU 50\nLS 60\nrij 50",
+  c5: "PENOP\nLS 90\nVU 280\nLS 90\nVU 120\nRS 180\nPENNEER\n\nLEER zeshoek $zijde\n  HERHAAL 6\n    VU $zijde\n    RS 60\n  DOE\nEIND\n\nLEER rij $zijde\n  HERHAAL 6\n    zeshoek $zijde\n    RS 120\n    VU $zijde\n    LS 60\n    VU $zijde\n    LS 60\n  DOE\n  PENOP\n  HERHAAL 6\n    LS 120\n    VU $zijde\n    RS 60\n    VU $zijde\n    RS 60\n  DOE\n  PENNEER\nEIND\n\nLEER vlakvulling $zijde\n  HERHAAL 3\n    rij $zijde\n    VU $zijde\n    RS 60\n    VU $zijde\n    LS 60\n  DOE\nEIND\n\nvlakvulling 50",
+  c6: "PENOP\nLS 90\nVU 280\nLS 90\nVU 120\nRS 180\nPENNEER\n\nLEER zeshoek $zijde\n  VULKLEUR 170, 200, 150\n  BEGINVORM\n    HERHAAL 6\n      VU $zijde\n      RS 60\n    DOE\n  EINDVORM\nEIND\n\nLEER rij $zijde\n  HERHAAL 6\n    zeshoek $zijde\n    RS 120\n    VU $zijde\n    LS 60\n    VU $zijde\n    LS 60\n  DOE\n  PENOP\n  HERHAAL 6\n    LS 120\n    VU $zijde\n    RS 60\n    VU $zijde\n    RS 60\n  DOE\n  PENNEER\nEIND\n\nLEER vlakvulling $zijde\n  HERHAAL 3\n    rij $zijde\n    VU $zijde\n    RS 60\n    VU $zijde\n    LS 60\n  DOE\nEIND\n\nvlakvulling 50",
+  c7: "PENOP\nLS 90\nVU 280\nLS 90\nVU 120\nRS 180\nPENNEER\n\nLEER zeshoek $zijde, $licht\n  VULKLEUR $licht-40, $licht-10, $licht-60\n  BEGINVORM\n    HERHAAL 6\n      VU $zijde\n      RS 60\n    DOE\n  EINDVORM\nEIND\n\nLEER rij $zijde\n  $L = 210\n  HERHAAL 6\n    zeshoek $zijde, $L\n    RS 120\n    VU $zijde\n    LS 60\n    VU $zijde\n    LS 60\n    $L = $L-22\n  DOE\n  PENOP\n  HERHAAL 6\n    LS 120\n    VU $zijde\n    RS 60\n    VU $zijde\n    RS 60\n  DOE\n  PENNEER\nEIND\n\nLEER vlakvulling $zijde\n  HERHAAL 3\n    rij $zijde\n    VU $zijde\n    RS 60\n    VU $zijde\n    LS 60\n  DOE\nEIND\n\nvlakvulling 50",
+};
+/* ---------- les 4, vervolg: een vlakvulling van zeshoeken ---------- */
+const zesPunten = (x, y, z) => { const c = z * Math.sqrt(3) / 2; return [[x, y], [x, y - z], [x + c, y - 1.5 * z], [x + 2 * c, y - z], [x + 2 * c, y], [x + c, y + z / 2]]; };
+const zesPoly = (x, y, z, st) => `<polygon points="${zesPunten(x, y, z).map(p => p.map(f2).join(',')).join(' ')}" ${st}/>`;
+function terugSVG() {   // een rij van vier zeshoeken: heen getekend, terug met de pen omhoog
+  const z = 60, c = z * Math.sqrt(3) / 2, n = 4; let s = '';
+  for (let i = 0; i < n; i++) s += zesPoly(i * 2 * c, 0, z, 'fill="#fff" stroke="#2e2a23" stroke-width="2.5"');
+  let terug = `M${f2(n * 2 * c)} 0`; for (let i = n; i > 0; i--) terug += ` L${f2((2 * i - 1) * c)} ${f2(z / 2)} L${f2((2 * i - 2) * c)} 0`;
+  s += `<path d="${terug}" fill="none" stroke="#5f6f4a" stroke-width="5" stroke-dasharray="10 8"/>`;
+  s += `<circle cx="${f2(n * 2 * c)}" cy="0" r="9" fill="#c97b4f"/><text x="${f2(n * 2 * c + 14)}" y="-10" font-size="20" font-weight="800" fill="#c97b4f">einde van de rij</text>`;
+  s += `<circle cx="0" cy="0" r="9" fill="#5f6f4a"/><text x="-14" y="8" text-anchor="end" font-size="20" font-weight="800" fill="#5f6f4a">begin</text>`;
+  s += `<text x="${f2(n * c)}" y="${f2(z / 2 + 46)}" text-anchor="middle" font-size="21" font-weight="700" fill="#5f6f4a">terug langs de onderkant, met PENOP</text>`;
+  return `<svg viewBox="-90 -140 ${f2(n * 2 * c + 280)} 260" width="760" style="display:block">${s}</svg>`; }
+function omhoogSVG() {   // van het begin van de rij naar het begin van de volgende rij
+  const z = 100, c = z * Math.sqrt(3) / 2; let s = '';
+  s += zesPoly(0, 0, z, 'fill="#fff" stroke="#2e2a23" stroke-width="2.5"') + zesPoly(2 * c, 0, z, 'fill="#fff" stroke="#cfcbc3" stroke-width="2"');
+  s += zesPoly(c, -1.5 * z, z, 'fill="#c97b4f18" stroke="#c97b4f" stroke-width="2.5" stroke-dasharray="8 6"');
+  s += `<path d="M0 0 L0 ${-z} L${f2(c)} ${-1.5 * z}" fill="none" stroke="#5f6f4a" stroke-width="7" stroke-linejoin="round"/>`;
+  s += `<text x="-14" y="${-z / 2 + 8}" text-anchor="end" font-size="22" font-weight="800" fill="#5f6f4a">1 VU $zijde</text>`;
+  s += `<text x="${f2(c / 2 - 14)}" y="${-1.25 * z - 12}" text-anchor="end" font-size="22" font-weight="800" fill="#5f6f4a">2 RS 60, VU $zijde</text>`;
+  s += `<circle cx="0" cy="0" r="9" fill="#5f6f4a"/><text x="-14" y="26" text-anchor="end" font-size="19" font-weight="700" fill="#5f6f4a">begin rij 1</text>`;
+  s += `<circle cx="${f2(c)}" cy="${-1.5 * z}" r="9" fill="#c97b4f"/><path d="M${f2(c)} ${-1.5 * z - 12} v-46 m-10 12 l10 -14 l10 14" fill="none" stroke="#c97b4f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+  s += `<text x="${f2(3 * c + 20)}" y="${-2 * z}" font-size="22" font-weight="800" fill="#c97b4f">begin rij 2</text><text x="${f2(3 * c + 20)}" y="${-2 * z + 28}" font-size="20" font-weight="700" fill="#c97b4f">3 LS 60: weer omhoog</text>`;
+  s += `<path d="M${f2(3 * c + 14)} ${-2 * z + 4} L${f2(c + 16)} ${-1.5 * z}" stroke="#c97b4f" stroke-width="2" stroke-dasharray="4 4"/>`;
+  return `<svg viewBox="-250 ${-3.15 * z} 800 ${3.3 * z + 40}" width="780" style="display:block">${s}</svg>`; }
+const planKaart = (naam, wat, kleur, inner = '') => `<div style="border:4px solid ${kleur};border-radius:22px;padding:22px 26px;background:#ffffffc0">
+  <div><code style="font:800 36px 'Courier New',monospace;color:${kleur}">${naam}</code></div><div style="font-size:28px;color:#4f4a40;margin-top:4px">${wat}</div>${inner ? `<div style="margin-top:18px">${inner}</div>` : ''}</div>`;
+const VV_DIAS = [
+  () => { const vb = ['y', 'bloem', 'trap'].map(id => PATTERNS.find(q => q.id === id)).filter(Boolean);
+    return titel('Vlakvulling', 'Wat is een <span class="goud">vlakvulling</span>?') + `<div style="display:flex;gap:50px;align-items:center">
+      <div class="in d2" style="font-size:34px;line-height:1.5;max-width:640px">Een <b>vlakvulling</b> is een patroon dat je eindeloos kunt doortekenen. Het is opgebouwd uit <b>steeds dezelfde figuren</b>, zonder gaten en zonder dat ze over elkaar liggen.</div>
+      <div style="display:flex;flex-direction:column;gap:16px">${vb.map((P, i) => `<div class="glas in d${i + 2}" style="padding:10px;width:420px;height:150px;overflow:hidden">${tilingSVG(P, 400, 130, fit(P, 400, 130, 10), { lw: 0.6 })}</div>`).join('')}</div></div>`; },
+  () => titel('Vlakvulling', 'We gaan deze vlakvulling <span class="goud">namaken</span>') + `<div style="display:flex;gap:50px;align-items:center">
+      <div class="glas in d2" style="padding:20px">${logoTeken(CODEVV.c7 + '\nTURTLEUIT').replace('<svg ', '<svg width="720" height="420" ')}</div>
+      <div class="in d3" style="font-size:30px;line-height:1.5;max-width:440px"><b>Drie rijen</b> van zes zeshoeken. Elke rij ligt een halve zeshoek naar rechts, en past precies in de vorige rij.</div></div>`,
+  () => titel('Het plan', 'Drie procedures, <span class="goud">in elkaar</span>') + `<div style="display:flex;gap:50px;align-items:center">
+      <div class="in d2" style="width:960px">${planKaart('vlakvulling', '= 3 keer een rij, en daarna naar de volgende rij', '#c97b4f', planKaart('rij', '= 6 keer een zeshoek, en daarna terug naar het begin', '#6f8aa8', planKaart('zeshoek', '= 6 keer VU en RS 60', '#5f6f4a')))}</div>
+      <div class="in d3" style="font-size:28px;line-height:1.5;max-width:420px">Elke procedure gebruikt de procedure die erin zit.<br><br>We bouwen ze <b>van binnen naar buiten</b>: eerst de zeshoek, dan de rij, dan de vlakvulling.</div></div>`,
+  () => logoDia('Stap 1', 'De procedure <span class="goud">zeshoek</span>', CODEVV.c1, [], `<div class="memo in d4" style="right:130px;top:24px;width:440px;font-size:22px;padding:14px 22px;transform:rotate(2deg)">Simon begint <b>linksonder</b>, ver genoeg naar links en naar beneden voor de hele vlakvulling.</div>`),
+  () => logoDia('Stap 2', 'De procedure <span class="goud">rij</span>', CODEVV.c2, [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 27], `<div class="memo in d4" style="right:130px;top:24px;width:460px;font-size:22px;padding:14px 22px;transform:rotate(2deg)">Dit kennen we al: zeshoek tekenen en Simon goed zetten, 6 keer. Maar kijk waar Simon <b>eindigt</b>&hellip;</div>`),
+  () => titel('Stap 3', 'Na de rij: <span class="goud">terug naar het begin</span>') + `<div style="display:flex;gap:40px;align-items:center">
+      <div class="glas in d2" style="padding:24px;flex:none">${terugSVG()}</div>
+      <div style="flex:1;font-size:25px;line-height:1.45">
+        <div class="glas stap" style="padding:16px 22px;margin-bottom:12px">Na de rij staat Simon <b>helemaal rechts</b>. Voor de volgende rij moet hij weer naar <b>links</b>.</div>
+        <div class="glas stap" style="padding:16px 22px;margin-bottom:12px">Hij loopt <b>dezelfde weg terug</b>, maar dan gespiegeld: LS 120, VU, RS 60, VU, RS 60. En dat 6 keer.</div>
+        <div class="glas stap" style="padding:16px 22px">Met <b>PENOP</b> tekent hij niets. Zet daarna <b>PENNEER</b>.</div></div></div>`,
+  () => logoDia('Stap 3', 'De rij brengt Simon <span class="goud">terug</span>', CODEVV.c3, [25, 26, 27, 28, 29, 30, 31, 32, 33], `<div class="memo in d4" style="right:130px;top:24px;width:460px;font-size:22px;padding:14px 22px;transform:rotate(2deg)">Handig: na <b>rij</b> staat Simon weer precies waar hij begon. Kijk maar met <b>Stap</b>!</div>`),
+  () => titel('Stap 4', 'Naar het begin van de <span class="goud">volgende rij</span>') + `<div style="display:flex;gap:40px;align-items:center">
+      <div class="glas in d2" style="padding:20px;flex:none">${omhoogSVG()}</div>
+      <div style="flex:1;font-size:25px;line-height:1.45">
+        <div class="glas stap" style="padding:16px 22px;margin-bottom:12px">De volgende rij begint <b>bovenop</b> de eerste zeshoek, een halve zeshoek naar rechts.</div>
+        <div class="glas stap" style="padding:16px 22px;margin-bottom:12px">Simon loopt over <b>twee zijden</b> van de eerste zeshoek: <b>VU</b>, dan <b>RS 60</b> en weer <b>VU</b>.</div>
+        <div class="glas stap" style="padding:16px 22px">Met <b>LS 60</b> kijkt hij weer omhoog: klaar voor de volgende rij.</div></div></div>`,
+  () => logoDia('Stap 4', 'Twee <span class="goud">rijen</span>', CODEVV.c4, [37, 38, 39, 40, 41], `<div class="memo in d4" style="right:130px;top:24px;width:420px;font-size:22px;padding:14px 22px;transform:rotate(2deg)">Rij, naar boven, rij. Dat gaan we nu <b>herhalen</b>.</div>`),
+  () => logoDia('Stap 5', 'De procedure <span class="goud">vlakvulling</span>', CODEVV.c5, [36, 37, 38, 39, 40, 41, 42, 43, 44, 46], `<div class="memo in d4" style="right:130px;top:24px;width:440px;font-size:22px;padding:14px 22px;transform:rotate(2deg)"><b>HERHAAL 3</b>: een rij en naar boven. Met <b>vlakvulling 50</b> tekent Simon alles.</div>`),
+  () => logoDia('Stap 6', 'Een <span class="goud">vulkleur</span>', CODEVV.c6, [10, 11, 16], `<div class="memo in d4" style="right:130px;top:24px;width:420px;font-size:22px;padding:14px 22px;transform:rotate(2deg)">De kleur hoort in de procedure <b>zeshoek</b>: elke zeshoek is een eigen gesloten vorm.</div>`),
+  () => logoDia('Stap 7', 'Een <span class="goud">kleurverloop</span>', CODEVV.c7, [20, 28], `<div class="memo in d4" style="right:130px;top:18px;width:500px;font-size:20px;padding:12px 20px;transform:rotate(2deg);line-height:1.45">De teller <b>$L</b> staat in de procedure <b>rij</b>: elke rij begint weer licht en wordt naar rechts steeds donkerder.</div>`, { anders: [9, 10, 22] }),
+];
+N_LES4.push(...VV_DIAS);
 const LESSEN = { 1: LES1, '1b': LES1B, 2: N_LES2, '2b': N_LES2B, 3: N_LES3, '3b': N_LES3B, 4: N_LES4 };
 let LES = LES1;
 let lesI = 0;
