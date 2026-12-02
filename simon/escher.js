@@ -102,34 +102,16 @@ const ESCHER = {
    "code": "' De sneeuwvlok van Koch.\n' Elke rechte lijn wordt een lijn met een puntje erin.\n' Daarna krijgt elk stukje weer een puntje, en zo verder.\n\nLEER koch $lengte, $diepte\n  ALS $diepte = 0\n    VOORUIT $lengte\n  ANDERS\n    koch $lengte / 3, $diepte - 1\n    LINKS 60\n    koch $lengte / 3, $diepte - 1\n    RECHTS 120\n    koch $lengte / 3, $diepte - 1\n    LINKS 60\n    koch $lengte / 3, $diepte - 1\n  EINDALS\nEIND\n\nACHTERGROND 30, 50, 90\nPENKLEUR 255, 255, 255\nVULKLEUR 200, 225, 245\nTURTLEUIT\nPENOP\nZETTURTLE -150, 87, 90\nPENNEER\nBEGINVORM\nHERHAAL 3\n  koch 300, 4\n  RECHTS 120\nDOE\nEINDVORM\n"
   },
   {
-   "id": "sierpinski",
-   "naam": "Driehoek van Sierpinski",
-   "tekst": "Een driehoek bestaat uit drie kleinere driehoeken, en elk daarvan weer uit drie nog kleinere. Het gat in het midden blijft leeg. Bedacht door de Poolse wiskundige Wac&lstrok;aw Sierpi&nacute;ski.",
-   "code": "' De driehoek van Sierpinski.\n' Een driehoek bestaat uit drie kleinere driehoeken,\n' en elk daarvan weer uit drie nog kleinere. Het gat in het midden blijft leeg.\n\nLEER driehoek $z, $diepte\n  ALS $diepte = 0\n    BEGINVORM\n    HERHAAL 3\n      VOORUIT $z\n      RECHTS 120\n    DOE\n    EINDVORM\n  ANDERS\n    driehoek $z / 2, $diepte - 1\n    VOORUIT $z / 2\n    driehoek $z / 2, $diepte - 1\n    RECHTS 120\n    VOORUIT $z / 2\n    LINKS 120\n    driehoek $z / 2, $diepte - 1\n    LINKS 120\n    VOORUIT $z / 2\n    RECHTS 120\n  EINDALS\nEIND\n\nTURTLEUIT\nPENKLEUR 120, 60, 40\nVULKLEUR 230, 150, 110\nPENOP\nZETTURTLE -200, -170, 30\nPENNEER\ndriehoek 400, 5\n"
-  },
-  {
    "id": "zonnebloem",
    "naam": "Zonnebloem",
    "tekst": "Elke pit draait 137,5 graden verder dan de vorige: de <b>gulden hoek</b>. Zo groeien de pitten in een echte zonnebloem. Verander 137.5 eens in 137 of 138 en kijk wat er gebeurt!",
    "code": "' Een zonnebloem.\n' Elke pit draait 137,5 graden verder dan de vorige: de gulden hoek.\n' Zo groeien pitten in een echte zonnebloem. Probeer eens 137 of 138!\n\nLEER pit $grootte\n  BEGINVORM\n  HERHAAL 8\n    VOORUIT $grootte\n    RECHTS 45\n  DOE\n  EINDVORM\nEIND\n\nLEER blaadje\n  VULKLEUR 245, 195, 40\n  BEGINVORM\n  HERHAAL 2\n    HERHAAL 9\n      VOORUIT 9\n      RECHTS 10\n    DOE\n    RECHTS 90\n  DOE\n  EINDVORM\nEIND\n\nTURTLEUIT\nPENKLEUR 120, 80, 20\n' eerst de gele blaadjes rondom\n$teller = 0\nHERHAAL 24\n  PENOP\n  NAARBEGIN\n  RECHTS 15 * $teller\n  VOORUIT 95\n  LINKS 45\n  PENNEER\n  blaadje\n  $teller = $teller + 1\nDOE\n\n' dan de pitten in het hart\nPENKLEUR 60, 35, 10\n$n = 1\nHERHAAL 260\n  $hoek = $n * 137.5\n  $r = 5.6 * sqrt($n)\n  VULKLEUR 110 + $n / 4, 70 + $n / 6, 20\n  PENOP\n  LOOPNAAR $r * sin(rad($hoek)), $r * cos(rad($hoek))\n  RICHTING 0\n  PENNEER\n  pit 2.6\n  $n = $n + 1\nDOE\n"
   },
   {
-   "id": "spiraal",
-   "naam": "Gulden spiraal",
-   "tekst": "Elk vierkant is zo groot als de twee vorige samen: 1, 1, 2, 3, 5, 8, 13 ... Dat zijn de getallen van <b>Fibonacci</b>. Met een kwart cirkel in elk vierkant krijg je een slakkenhuis.",
-   "code": "' De gulden spiraal.\n' De vierkanten zijn steeds zo groot als de twee vorige samen:\n' 1, 1, 2, 3, 5, 8, 13, 21 ... Dat zijn de getallen van Fibonacci.\n' In elk vierkant tekent Simon een kwart cirkel. Zo ontstaat een slakkenhuis.\n\nLEER vierkant $z\n  PENKLEUR 150, 140, 120\n  PENDIKTE 1\n  HERHAAL 4\n    VOORUIT $z\n    RECHTS 90\n  DOE\nEIND\n\nLEER kwart $z\n  PENKLEUR 200, 90, 40\n  PENDIKTE 3\n  ' een kwart cirkel van 18 stukjes. Draai eerst een half stapje,\n  ' dan komt Simon precies in de andere hoek van het vierkant uit.\n  RECHTS 2.5\n  HERHAAL 18\n    VOORUIT $z * 0.0872\n    RECHTS 5\n  DOE\n  LINKS 2.5\nEIND\n\nTURTLEUIT\n$a = 4\n$b = 4\nHERHAAL 9\n  vierkant $a\n  kwart $a\n  $c = $a + $b\n  $a = $b\n  $b = $c\nDOE\n"
-  },
-  {
    "id": "rozet",
    "naam": "Regenboogrozet",
    "tekst": "Simon tekent 36 cirkels en draait na elke cirkel 10 graden. De kleur rekent hij uit met <b>sinus</b>, zo loopt hij rond als een regenboog.",
    "code": "' Een rozet van cirkels in alle kleuren van de regenboog.\n' Simon tekent 36 cirkels en draait na elke cirkel 10 graden.\n' De kleur rekent Simon uit met sinus: zo loopt hij rond als een regenboog.\n\nLEER cirkel\n  HERHAAL 36\n    VOORUIT 9\n    RECHTS 10\n  DOE\nEIND\n\nTURTLEUIT\nPENDIKTE 2\n$i = 0\nHERHAAL 36\n  PENKLEUR 128 + 127 * sin(rad($i * 10)), 128 + 127 * sin(rad($i * 10 + 120)), 128 + 127 * sin(rad($i * 10 + 240))\n  cirkel\n  RECHTS 10\n  $i = $i + 1\nDOE\n"
-  },
-  {
-   "id": "mondriaan",
-   "naam": "In de stijl van Mondriaan",
-   "tekst": "Simon deelt het vlak steeds in twee&euml;n, op een plek die hij met <b>rnd</b> (toeval) kiest, en kleurt sommige vakken rood, geel of blauw. Druk nog eens op Uitvoeren: elke keer een ander schilderij! Piet Mondriaan was een Nederlandse schilder.",
-   "code": "' Een schilderij in de stijl van Piet Mondriaan.\n' Simon deelt een vlak steeds willekeurig in tweeen, en kleurt sommige vakken.\n' Druk nog eens op Uitvoeren: je krijgt elke keer een ander schilderij!\n\nLEER vak $x, $y, $b, $h\n  $k = int(rnd(9))\n  VULKLEUR 245, 242, 232\n  ALS $k = 0\n    VULKLEUR 210, 40, 30\n  EINDALS\n  ALS $k = 1\n    VULKLEUR 245, 200, 40\n  EINDALS\n  ALS $k = 2\n    VULKLEUR 30, 60, 160\n  EINDALS\n  PENOP\n  LOOPNAAR $x, $y\n  PENNEER\n  BEGINVORM\n  LOOPNAAR $x + $b, $y\n  LOOPNAAR $x + $b, $y + $h\n  LOOPNAAR $x, $y + $h\n  EINDVORM\nEIND\n\nLEER verdeel $x, $y, $b, $h, $diepte\n  ALS $diepte = 0 OF ($b < 70 EN $h < 70)\n    vak $x, $y, $b, $h\n  ANDERS\n    ALS $b > $h\n      $d = $b * (0.3 + rnd(0.4))\n      verdeel $x, $y, $d, $h, $diepte - 1\n      verdeel $x + $d, $y, $b - $d, $h, $diepte - 1\n    ANDERS\n      $d = $h * (0.3 + rnd(0.4))\n      verdeel $x, $y, $b, $d, $diepte - 1\n      verdeel $x, $y + $d, $b, $h - $d, $diepte - 1\n    EINDALS\n  EINDALS\nEIND\n\nTURTLEUIT\nPENKLEUR ZWART\nPENDIKTE 7\nverdeel -200, -200, 400, 400, 4\n"
   }
  ],
  "prenten": [
