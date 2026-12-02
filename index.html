@@ -3292,6 +3292,8 @@ async function inlevLees(files) {
   INLEV.sort((a, b) => a.naam.localeCompare(b.naam, 'nl')); inlevLijst();
 }
 $('inlevBtn').addEventListener('click', () => metSlot(() => { closeOv(); inlevLijst(); openOv('inlev'); }));
+// iPhone/iPad kennen het bestandstype .logo niet en maken zulke bestanden grijs als er een filter op staat: daar geen filter
+if (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) $('inlevFile').removeAttribute('accept');
 $('inlevFile').addEventListener('change', e => { inlevLees([...e.target.files]); e.target.value = ''; });
 const drop = $('inlevDrop');
 ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
