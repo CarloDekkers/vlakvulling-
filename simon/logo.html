@@ -479,7 +479,7 @@ try { over = JSON.parse(localStorage.getItem(OVER) || 'null'); localStorage.remo
 let oud = null;   // het programma dat er stond: met Terug haal je het weer terug
 if (over && over.code) { if (code0.trim() && code0 !== over.code) oud = code0; code0 = over.code; naam0 = over.naam || 'uit_de_app'; }
 ta.value = code0; vorig = { v: code0, sel: 0 }; if (oud) onthoud(oud, 0); $('naam').value = naam0; teken_ed(); wisDoek(); pas(logoOntleed(code0)); zet(); klaarVoorStart();
-if (over && over.code && over.start) { $('snel').value = 88; setTimeout(uitvoeren, 400); }
+if (over && over.code && over.start) { $('snel').value = +over.snel > 0 && +over.snel <= 100 ? +over.snel : 88; setTimeout(uitvoeren, 400); }
 else if (over && over.code) zeg(`<span>De code uit de app staat klaar. Druk op <b>Uitvoeren</b> om Simon te laten tekenen.</span>`);
 if (location.protocol === 'https:' && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>

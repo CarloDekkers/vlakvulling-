@@ -338,7 +338,10 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
  #kleurKaart input[type=color]{width:38px;height:34px;padding:1px}
  #kleurKaart .knRij .btn{min-height:34px;padding:4px 9px;font-size:12px;white-space:nowrap}
  .sw{grid-template-columns:repeat(auto-fill,minmax(30px,1fr));gap:5px;margin:0}.sw button{height:30px;border-radius:8px}
+ #kleurKaart>h2{display:none}   /* net als staand: de kop 'Kleuren' weg, zo past er een rij kleuren meer */
+ .sw.swKlein{gap:4px}.sw.swKlein button{height:22px;border-radius:6px}
 }
+@media (orientation:landscape) and (max-height:500px) and (max-width:640px){ .top .sub{display:none} }   /* iPhone SE liggend: ondertitel botst met de knoppen */
 @media (orientation:landscape) and (max-height:500px) and (max-width:720px){
  #dwarsOnder{flex-wrap:wrap}.stage{height:calc(100vh - 128px)!important}
 }
@@ -1886,7 +1889,14 @@ $('make').addEventListener('click', () => { $('hoekRij').style.display = cur.opd
 $('swatches').innerHTML = NATUUR.map(c => `<button style="background:${c}" data-c="${c}" aria-label="Kleur ${c}"></button>`).join('');
 // iPhone staand: alles moet in beeld passen. Het kleurvak krijgt zoveel hele rijen als er ruimte is (2 tot 4);
 // past het dan nog niet, dan wordt het tekenvak iets lager.
-const passSw = () => { const el = $('swatches'), st = $('stage'); el.style.height = ''; st.style.height = '';
+const passSw = () => { const el = $('swatches'), st = $('stage'); el.style.height = ''; st.style.removeProperty('height');
+  el.style.gridTemplateColumns = ''; el.classList.remove('swKlein');
+  if (matchMedia('(orientation:landscape) and (max-height:500px)').matches) {   // iPhone liggend: zoveel rijen kleuren als past
+    const te = () => document.documentElement.scrollHeight - innerHeight, n = el.children.length;
+    for (const r of [4, 3, 2]) { el.style.gridTemplateColumns = `repeat(${Math.ceil(n / r)},minmax(0,1fr))`; if (te() <= 0) return; }
+    el.classList.add('swKlein');
+    for (let k = 0; k < 3 && te() > 0; k++) st.style.setProperty('height', Math.max(90, st.clientHeight - te() - (k ? 1 : 0)) + 'px', 'important');
+    return; }
   if (!matchMedia('(max-width:600px) and (orientation:portrait)').matches) return;
   const te = () => document.documentElement.scrollHeight - innerHeight;
   let rij = Math.max(2, Math.min(4, Math.floor((el.clientHeight + 6) / 46))); el.style.height = (rij * 46 - 6) + 'px';
@@ -1953,11 +1963,12 @@ let slotNa = openInLogo;   // wat er na de juiste docentcode gebeurt
 const metSlot = f => { if (slotOpen) f(); else { slotNa = f; $('slotMsg').textContent = ''; closeOv(); openOv('slotOv'); setTimeout(() => $('slotCode').focus(), 50); } };
 $('logo').addEventListener('click', () => metSlot(openInLogo));
 // LOGO-site kan geen code via een link ontvangen: daarom eerst kopiëren en meteen de site openen
-function openInSimon(code, naam, start) {   // code doorgeven aan de eigen programmeeromgeving (start: meteen laten tekenen)
-  try { localStorage.setItem('simon:logo-overdracht', JSON.stringify({ code, naam, start: !!start })); } catch (e) {}
+function openInSimon(code, naam, start, snel) {   // code doorgeven aan de eigen programmeeromgeving (start: meteen laten tekenen, snel: stand van de snelheidsschuif)
+  try { localStorage.setItem('simon:logo-overdracht', JSON.stringify({ code, naam, start: !!start, snel })); } catch (e) {}
   location.href = 'logo.html';
 }
-function openInLogo() { openInSimon(logoCode(cur), (cur.naam || cur.id || 'vlakvulling').toString().toLowerCase().replace(/[^a-z0-9]+/g, '_')); }
+const SNEL_VLAK = 84;   // snelheid waarmee een vlakvulling meteen getekend wordt (sneller dan de standaard 50, je ziet Simon nog werken)
+function openInLogo() { openInSimon(logoCode(cur), (cur.naam || cur.id || 'vlakvulling').toString().toLowerCase().replace(/[^a-z0-9]+/g, '_'), !cur.opdracht, SNEL_VLAK); }
 
 /* ---------- lesmodus: dia's voor het digibord ---------- */
 function sierpinski(n, x, y, z) {   // driehoek met punt boven, zijde z, linksonder op (x, y)
