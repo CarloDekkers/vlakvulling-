@@ -117,6 +117,20 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
 .hcode>div{display:flex;padding-right:10px;white-space:pre}.hcode i{font-style:normal;width:34px;text-align:right;padding-right:10px;color:#8aa88a;font-weight:400;flex:none}
 .hcode .gt{color:#6e8fae;font-style:italic;font-weight:400}.hcode .tx,.logo .tx{color:#b0475b;font-weight:400}.hcode .kl{color:#7c8fa6;font-style:italic;font-weight:400}.hcode .var{color:#c0392b;font-style:italic}.hcode .proc{color:#4f8a5f;font-weight:400}
 .hdoek{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#fff;height:300px}.hdoek svg{width:100%;height:100%;display:block}
+.inlevDrop{display:flex;flex-direction:column;align-items:center;gap:4px;padding:26px 16px;border:3px dashed var(--line);border-radius:18px;background:var(--card);cursor:pointer;text-align:center;transition:border-color .15s,background .15s}
+.inlevDrop.over,.inlevDrop:hover{border-color:var(--acc);background:#fffaf0}.inlevDrop b{font-size:18px}.inlevDrop span{color:var(--soft)}
+.inlevGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.inlevKaart{display:flex;flex-direction:column;text-align:left;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:10px;cursor:pointer;font:inherit;color:inherit;transition:transform .15s,box-shadow .15s}
+.inlevKaart:hover{transform:translateY(-2px);box-shadow:0 8px 20px #0002}
+.inlevKaart .duim{height:150px;border-radius:10px;overflow:hidden;background:#fff;border:1px solid #0001;display:flex;align-items:center;justify-content:center}.inlevKaart .duim svg{width:100%;height:100%}
+.inlevKaart b{margin:8px 2px 2px;font-size:15px;word-break:break-word}
+.inlevStatus{display:inline-block;font:700 12px Nunito,sans-serif;border-radius:999px;padding:3px 10px;margin:2px}
+.inlevStatus.ok{background:#e1eed9;color:#3f6b2f}.inlevStatus.let{background:#fbe8cf;color:#8a5a1e}.inlevStatus.fout{background:#f6d6cf;color:#9c3a2a}
+.inlevMeld{list-style:none;padding:0;margin:8px 0 12px;display:flex;flex-direction:column;gap:6px}
+.inlevMeld li{border-radius:10px;padding:8px 12px;font-size:14px;background:#fbe8cf;color:#5e3f14}.inlevMeld li.fout{background:#f6d6cf;color:#6e2618}.inlevMeld li.ok{background:#e1eed9;color:#2f4f22}
+#inlevDetail .hrun .hcode{max-height:60vh}
+.inlevKlaar{position:absolute;inset:0;background:#fff;display:flex;flex-direction:column;border-radius:inherit;z-index:2}.inlevKlaar svg{flex:1;width:100%;min-height:0}.inlevKlaar span{font-size:12px;color:var(--soft);padding:6px 10px;text-align:center}
+#inlevDetail .rg.melding{background:#fbe8cf}
 .hrun{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 14px;align-items:start}
 @media(max-width:640px){.hrun{grid-template-columns:1fr}}
 .hknoppen{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.hknoppen .btn{min-height:42px;padding:6px 14px;font-size:15px}
@@ -526,7 +540,20 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
    <span class="variant" role="radiogroup" aria-label="Kies de variant van les 6"><button type="button" role="radio" data-var="6" data-voor="6" aria-checked="true">Pijlen</button><button type="button" role="radio" data-var="6b" data-voor="6" aria-checked="false">Puzzelstukjes</button></span></div>
   <button class="lesKaart" data-les="7" style="margin-top:10px"><span class="nr">7</span><span style="flex:1"><b>Les 7: De eindopdracht</b><span>Samen een vlakvulling programmeren: het werkblad, de app, de help en hoe je het stap voor stap aanpakt.</span></span></button>
   </div>
+  <button class="btn ghost" id="inlevBtn" style="margin-top:12px;width:100%;justify-content:center"><span aria-hidden="true">&#128274;</span> Inleveringen bekijken <span style="font-weight:600;opacity:.7">(docent)</span></button>
   <p class="hint" style="margin-top:12px">Tip: open de les op het digibord en druk op <b>Volledig scherm</b>. Bladeren doe je met tikken of met de pijltjestoetsen. Op een iPhone kan volledig scherm niet; draai de telefoon dan dwars.</p>
+ </div>
+</div>
+<div class="ov" id="inlev" role="dialog" aria-modal="true" aria-labelledby="inlevTitel">
+ <div class="panel" style="max-width:1180px">
+  <div class="row"><h2 id="inlevTitel">Inleveringen bekijken</h2><button class="btn ghost" data-close>Sluiten</button></div>
+  <div id="inlevLijst">
+   <label id="inlevDrop" class="inlevDrop"><input type="file" id="inlevFile" accept=".logo,.txt,text/plain" multiple hidden>
+    <span style="font-size:34px" aria-hidden="true">&#128229;</span><b>Sleep de .logo-bestanden hierheen</b><span>of <u>kies bestanden</u>. Je kunt er meerdere tegelijk kiezen.</span></label>
+   <p class="hint" style="margin:8px 2px 14px">De bestanden blijven op dit apparaat. Er wordt niets verstuurd of bewaard: sluit je de app, dan zijn ze weg uit dit overzicht.</p>
+   <div class="row" id="inlevBalk" hidden><b id="inlevAantal"></b><button class="btn ghost" id="inlevLeeg">Alles weghalen</button></div>
+   <div id="inlevGrid" class="inlevGrid"></div></div>
+  <div id="inlevDetail" hidden></div>
  </div>
 </div>
 <div class="ov" id="menu" role="dialog" aria-modal="true" aria-label="Kies">
@@ -1724,9 +1751,11 @@ $('slotCode').addEventListener('input', async () => { const v = $('slotCode').va
 $('slotForm').addEventListener('submit', async e => { e.preventDefault();
   if ((slotLaatst || await slotHash($('slotCode').value)) === SLOT_HASH) { slotOpen = true; document.documentElement.classList.add('ontgrendeld');
     if ($('slotOnthoud').checked) try { localStorage.setItem('docent-ontgrendeld', SLOT_HASH); } catch (er) {}
-    closeOv(); $('slotCode').value = ''; slotLaatst = ''; $('slotMsg').textContent = ''; openInLogo(); }
+    closeOv(); $('slotCode').value = ''; slotLaatst = ''; $('slotMsg').textContent = ''; const na = slotNa; slotNa = openInLogo; na(); }
   else { $('slotMsg').textContent = 'Die code klopt niet.'; const pn = document.querySelector('.slotPanel'); pn.classList.remove('schud'); void pn.offsetWidth; pn.classList.add('schud'); $('slotCode').select(); } });
-$('logo').addEventListener('click', () => { if (slotOpen) openInLogo(); else { $('slotMsg').textContent = ''; openOv('slotOv'); setTimeout(() => $('slotCode').focus(), 50); } });
+let slotNa = openInLogo;   // wat er na de juiste docentcode gebeurt
+const metSlot = f => { if (slotOpen) f(); else { slotNa = f; $('slotMsg').textContent = ''; closeOv(); openOv('slotOv'); setTimeout(() => $('slotCode').focus(), 50); } };
+$('logo').addEventListener('click', () => metSlot(openInLogo));
 // LOGO-site kan geen code via een link ontvangen: daarom eerst kopiëren en meteen de site openen
 function openInLogo() {
   const kopie = navigator.clipboard ? navigator.clipboard.writeText(logoCode(cur)) : Promise.reject();   // starten zolang deze pagina nog de focus heeft
@@ -1759,8 +1788,9 @@ const LAFK = { VU: 'VOORUIT', AU: 'ACHTERUIT', RS: 'RECHTS', LS: 'LINKS', PK: 'P
 const LF = { sqrt: Math.sqrt, cos: Math.cos, sin: Math.sin, tan: Math.tan, abs: Math.abs, int: Math.trunc, round: Math.round, rad: d => d * Math.PI / 180 };
 const getal = v => (Math.round(v * 10) / 10).toString().replace('.', ',');
 function logoSplits(a) { const o = []; let d = 0, b = ''; for (const ch of a) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && !d) { o.push(b.trim()); b = ''; } else b += ch; } if (b.trim()) o.push(b.trim()); return o; }
+let logoMis = null;   // bij het nakijken: variabelen die nog geen waarde hebben
 function logoWaarde(x, env) {
-  const js = x.replace(/\$(\w+)/g, (m, n) => '(' + (env[n] ?? 0) + ')').replace(/\b(sqrt|cos|sin|tan|abs|int|rad|round)\b/gi, f => 'F.' + f.toLowerCase());
+  const js = x.replace(/\$(\w+)/g, (m, n) => { if (env[n] === undefined && logoMis) logoMis.push(n); return '(' + (env[n] ?? 0) + ')'; }).replace(/\b(sqrt|cos|sin|tan|abs|int|rad|round)\b/gi, f => 'F.' + f.toLowerCase());
   return Function('F', '"use strict";return (' + js + ')')(LF);
 }
 function logoKleur(a, env) { if (LKLEUR[a.toUpperCase()]) return LKLEUR[a.toUpperCase()];
@@ -1782,8 +1812,9 @@ function logoUitleg(c, a, v) {
     VULKLEUR: `De vorm krijgt straks de vulkleur ${a.toLowerCase()}.`, BEGINVORM: 'Simon onthoudt vanaf hier de vorm die hij loopt.', EINDVORM: 'De vorm is klaar en wordt gevuld met de vulkleur.',
     ACHTERGROND: `De achtergrond wordt ${a.toLowerCase()}.`, WISTEKENING: 'De tekening wordt helemaal leeg gemaakt.', TURTLEUIT: 'Simon wordt onzichtbaar. Hij tekent nog wel.', TURTLEAAN: 'Simon is weer zichtbaar.', SCHRIJF: `Simon schrijft ${a} in de richting waarin hij kijkt.`, ZETLETTER: 'De letters krijgen een ander lettertype en een andere grootte.', PENOP: 'De pen gaat omhoog: Simon loopt zonder te tekenen.', PENNEER: 'De pen gaat weer neer: Simon tekent weer.' }[c] || '';
 }
+const LKW = ['VOORUIT', 'ACHTERUIT', 'RECHTS', 'LINKS', 'PENKLEUR', 'PENDIKTE', 'VULKLEUR', 'BEGINVORM', 'EINDVORM', 'ACHTERGROND', 'PENOP', 'PENNEER', 'LEER', 'EIND', 'HERHAAL', 'DOE', 'WISTEKENING', 'TURTLEUIT', 'TURTLEAAN', 'SCHRIJF', 'ZETLETTER', 'ZETTURTLE', 'ALS', 'ANDERS', 'EINDALS'];
 function logoOntleed(code) {
-  const R = code.split('\n').map((r, i) => { const t = r.trim(); if (!t || t.startsWith("'")) return { i }; const m = t.match(/^(\S+)\s*(.*)$/); const c = m[1]; return { i, c: LAFK[c.toUpperCase()] || (/^[A-Z]+$/.test(c) ? c : c), a: m[2] }; });
+  const R = code.split('\n').map((r, i) => { const t = r.trim(); if (!t || t.startsWith("'")) return { i }; const m = t.match(/^(\S+)\s*(.*)$/); const c = m[1]; const C = c.toUpperCase(); return { i, c: LAFK[C] || (LKW.includes(C) ? C : c), a: m[2] }; });
   const procs = {}; for (let k = 0; k < R.length; k++) if (R[k].c === 'LEER') { const [nm, ...rest] = R[k].a.split(/\s+/); let e = k + 1; while (e < R.length && R[e].c !== 'EIND') e++;
     procs[nm.toLowerCase()] = { nm, par: logoSplits(rest.join(' ')).map(p => p.replace('$', '')), s: k, e }; }
   return { R, procs, lijn: code.split('\n').map(r => r.trim()) };
@@ -1802,6 +1833,7 @@ function* logoLoop(P, a, b, env) {
       yield { i: k, info: `Simon voert <b>${p.nm}</b> uit${p.par.length ? ' met ' + p.par.map((q, j) => `$${q} = ${getal(w[j])}`).join(' en ') : ''}.`, call: true };
       yield* logoLoop(P, p.s + 1, p.e, e2); yield { i: p.e, info: `<b>${p.nm}</b> is klaar. Simon gaat verder.` }; continue; }
     const num = ['VOORUIT', 'ACHTERUIT', 'RECHTS', 'LINKS', 'PENDIKTE'].includes(r.c);
+    if (r.c === 'ZETTURTLE') { yield { i: k, c: r.c, a: r.a, v: logoSplits(r.a).map(q => logoWaarde(q, env)) }; continue; }
     if (r.c === 'ZETLETTER') { const d = logoSplits(r.a); yield { i: k, c: r.c, a: r.a, v: d[1] ? logoWaarde(d[1], env) : 16 }; continue; }
     yield { i: k, c: r.c, a: r.a, v: num ? logoWaarde(r.a, env) : null, kleur: ['PENKLEUR', 'VULKLEUR', 'ACHTERGROND'].includes(r.c) ? logoKleur(r.a, env) : null };
   }
@@ -1832,6 +1864,7 @@ function logoMaak(el) {
     // proefrit: hoe groot wordt de tekening?
     let x = 0, y = 0, h = 0, x0 = 0, x1 = 0, y0 = 0, y1 = 0, n = 0;
     for (const s of logoLoop(P, 0, P.R.length, {})) { n++; if (s.c === 'RECHTS') h += s.v; if (s.c === 'LINKS') h -= s.v;
+      if (s.c === 'ZETTURTLE') { [x = x, y = y, h = h] = s.v; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
       if (s.c === 'VOORUIT' || s.c === 'ACHTERUIT') { const d = s.c === 'VOORUIT' ? s.v : -s.v; x += d * Math.sin(h * Math.PI / 180); y += d * Math.cos(h * Math.PI / 180);
         x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
     const m = 30, w = Math.max(250, x1 - x0 + 2 * m), hh = Math.max(224, y1 - y0 + 2 * m), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
@@ -1870,6 +1903,7 @@ function logoMaak(el) {
     else if (s.c === 'TURTLEUIT') sp.style.display = 'none';
     else if (s.c === 'TURTLEAAN') sp.style.display = '';
     else if (s.c === 'ZETLETTER') st.fs = s.v;
+    else if (s.c === 'ZETTURTLE') { [st.x = st.x, st.y = st.y, st.h = st.h] = s.v; zet(); }
     else if (s.c === 'SCHRIJF') { const t = document.createElementNS(NS, 'text'); t.textContent = s.a.replace(/^"|"$/g, ''); t.setAttribute('x', st.x); t.setAttribute('y', -st.y);
       t.setAttribute('transform', `rotate(${st.h} ${st.x} ${-st.y})`); t.setAttribute('font-size', st.fs || 16); t.setAttribute('font-family', 'Arial,sans-serif'); t.setAttribute('fill', st.pk);
       t.style.opacity = 0; g.appendChild(t); await anim(400 * tp, u => t.style.opacity = u); }
@@ -3083,6 +3117,7 @@ function logoTeken(code) {   // tekent het eindresultaat van een programma als S
     else if (s.c === 'PENKLEUR') pk = s.kleur; else if (s.c === 'VULKLEUR') vk = s.kleur; else if (s.c === 'ACHTERGROND') bg = s.kleur;
     else if (s.c === 'PENDIKTE') pd = s.v; else if (s.c === 'PENOP') pen = false; else if (s.c === 'PENNEER') pen = true;
     else if (s.c === 'WISTEKENING') { lijnen.length = 0; vlakken.length = 0; teksten.length = 0; } else if (s.c === 'TURTLEUIT') zicht = false; else if (s.c === 'TURTLEAAN') zicht = true;
+    else if (s.c === 'ZETTURTLE') { [x = x, y = y, h = h] = s.v; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     else if (s.c === 'ZETLETTER') fs = s.v; else if (s.c === 'SCHRIJF') teksten.push([x, y, h, s.a.replace(/^"|"$/g, ''), pk, fs]);
     else if (s.c === 'BEGINVORM') vorm = [[x, y]];
     else if (s.c === 'EINDVORM' && vorm) { vlakken.push([vorm, vk, lijnen.length]); vorm = null; }
@@ -3189,6 +3224,90 @@ $('helpInhoud').addEventListener('click', e => { const tb = e.target.closest('[d
   const d = $('helpInhoud').querySelector('.hdetail'); d.classList.toggle('tab-t', tb.dataset.tab === 't'); d.classList.toggle('tab-v', tb.dataset.tab === 'v'); $('helpInhoud').scrollTop = 0; });
 $('helpInhoud').addEventListener('click', async e => {
   const k = e.target.closest('[data-h]'); if (k) { helpOnderwerp(k.dataset.h); return; }
+});
+
+
+/* ---------- inleveringen bekijken: .logo-bestanden van leerlingen openen en nakijken (alleen op dit apparaat) ---------- */
+let inlevNu = 0;
+const INLEV = [];   // { naam, code, meld: [{ r, t, e }], svg }
+function logoControle(code) {   // zoekt dingen die in LOGO fout gaan, en tekent het resultaat
+  const P = logoOntleed(code), meld = [], zeg = (r, t, e = 'let') => { if (!meld.some(m => m.r === r && m.t === t)) meld.push({ r, t, e }); };
+  const tel = { HERHAAL: 0, DOE: 0, LEER: 0, EIND: 0, BEGINVORM: 0, EINDVORM: 0 };
+  P.R.forEach((r, k) => { if (!r.c) return; const n = k + 1;
+    if (tel[r.c] !== undefined) tel[r.c]++;
+    if (/^\$\w+\s*=/.test(P.lijn[k])) return;
+    if (['ALS', 'ANDERS', 'EINDALS'].includes(r.c)) zeg(n, '<b>ALS</b> kan de app niet uitvoeren. Controleer dit programma in LOGO.');
+    else if (!LKW.includes(r.c) && !P.procs[r.c.toLowerCase()]) zeg(n, `<b>${r.c}</b> is geen LOGO-opdracht en ook geen eigen procedure (LEER). Typfout?`, 'fout');
+    const p = P.procs[r.c.toLowerCase()];
+    if (p && r.c !== 'LEER') { const w = logoSplits(r.a).length; if (w !== p.par.length) zeg(n, `<b>${p.nm}</b> heeft ${p.par.length} getal${p.par.length === 1 ? '' : 'len'} nodig, maar krijgt er ${w}. Vergeten komma?`, 'fout'); }
+    if (['VOORUIT', 'ACHTERUIT', 'RECHTS', 'LINKS', 'PENDIKTE', 'HERHAAL'].includes(r.c) && logoSplits(r.a).length > 1) zeg(n, 'Hier staat een komma in een getal. Gebruik een <b>punt</b>, zoals 0.5.', 'fout'); });
+  if (tel.HERHAAL !== tel.DOE) zeg(0, `Er staan ${tel.HERHAAL} keer HERHAAL en ${tel.DOE} keer DOE. Die moeten gelijk zijn.`, 'fout');
+  if (tel.LEER !== tel.EIND) zeg(0, `Er staan ${tel.LEER} keer LEER en ${tel.EIND} keer EIND. Die moeten gelijk zijn.`, 'fout');
+  if (tel.BEGINVORM !== tel.EINDVORM) zeg(0, `Er staan ${tel.BEGINVORM} keer BEGINVORM en ${tel.EINDVORM} keer EINDVORM.`);
+  let svg = '', stappen = 0, nu = 0;
+  if (!meld.some(m => m.e === 'fout' && !m.r)) {
+    logoMis = [];
+    try { for (const s of logoLoop(P, 0, P.R.length, {})) { nu = s.i + 1;
+        if (logoMis.length) { logoMis.forEach(v => zeg(nu, `<b>$${v}</b> heeft hier nog geen waarde. Een procedure kan niet in het rugzakje van een andere kijken: geef het getal mee.`)); logoMis.length = 0; }
+        if (++stappen > 200000) throw new Error('lang'); }
+      logoMis = null; svg = logoTeken(code);
+    } catch (er) { logoMis = null; zeg(nu, er.message === 'lang' ? 'Het programma stopt niet (of is heel erg lang). Klopt een HERHAAL wel?' : 'Hier kan de app niet verder rekenen. Kijk naar de getallen en variabelen op deze regel.', 'fout'); }
+  }
+  meld.sort((a, b) => a.r - b.r);
+  return { meld, svg, ok: !meld.length, fout: meld.some(m => m.e === 'fout') };
+}
+const inlevNaam = n => n.replace(/\.(logo|txt)$/i, '').replace(/[_-]+/g, ' ');
+const inlevStatus = c => c.ok ? '<span class="inlevStatus ok">&#10003; Tekent zonder meldingen</span>' : c.fout ? `<span class="inlevStatus fout">&#10007; ${c.meld.length} fout${c.meld.length === 1 ? '' : 'en'}</span>` : `<span class="inlevStatus let">&#9888; ${c.meld.length} melding${c.meld.length === 1 ? '' : 'en'}</span>`;
+function inlevLijst() {
+  $('inlevDetail').hidden = true; $('inlevLijst').hidden = false;
+  $('inlevBalk').hidden = !INLEV.length; $('inlevAantal').textContent = INLEV.length === 1 ? '1 programma' : INLEV.length + ' programma’s';
+  $('inlevGrid').innerHTML = INLEV.map((f, i) => `<button class="inlevKaart" data-i="${i}"><div class="duim">${f.c.svg || '<span style="color:var(--soft);font-size:13px;padding:10px;text-align:center">Geen tekening</span>'}</div><b>${inlevNaam(f.naam)}</b><div>${inlevStatus(f.c)}</div></button>`).join('');
+}
+function inlevToon(i) {
+  const f = INLEV[i]; if (!f) return; inlevNu = i; const ml = f.c.meld;
+  $('inlevLijst').hidden = true; const d = $('inlevDetail'); d.hidden = false;
+  d.innerHTML = `<div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn ghost" data-terug>&larr; Overzicht</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" data-ga="${i - 1}" ${i ? '' : 'disabled'}>&lsaquo; Vorige</button><button class="btn ghost" data-ga="${i + 1}" ${i < INLEV.length - 1 ? '' : 'disabled'}>Volgende &rsaquo;</button></div></div>
+    <h3 style="margin:6px 2px 2px;font-size:22px">${inlevNaam(f.naam)}</h3><div style="margin:0 0 4px">${inlevStatus(f.c)} <span class="hint">${f.naam} &middot; ${f.code.split('\n').length} regels</span></div>
+    <ul class="inlevMeld">${ml.length ? ml.map(m => `<li class="${m.e}">${m.r ? `<b>Regel ${m.r}:</b> ` : ''}${m.t}</li>`).join('') : '<li class="ok">Geen meldingen gevonden. Druk op <b>Uitvoeren</b> om Simon te zien tekenen.</li>'}</ul>
+    <div class="row" style="justify-content:flex-start;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button class="btn" data-kopie2>Kopieer code</button><button class="btn ghost" data-inlogo>Open in LOGO &#8599;</button><span class="hint" id="inlevMsg" aria-live="polite"></span></div>
+    ${f.c.fout && !f.c.svg ? '' : `<div class="hrun" data-code="${encodeURIComponent(f.code)}">
+      <div class="hlinks"><div class="hcode code"></div>
+        <div class="hknoppen"><button class="btn" data-a="run">&#9654; Uitvoeren</button><button class="btn ghost" data-a="stap">&#10074;&#9654; Stap</button><button class="btn ghost" data-a="reset" aria-label="Opnieuw">&#8634;</button></div></div>
+      <div class="hdoek doekL"><svg><g class="vulling"></g><g class="teken"></g><g class="schildpad">${turtleSVG}</g></svg></div>
+      <div class="uitleg hzin"></div></div>`}
+    ${f.c.fout && !f.c.svg ? `<pre style="background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;max-height:60vh;overflow:auto;font:14px/1.45 'Courier New',monospace">${f.code.split('\n').map((r, k) => `<span style="color:#b5ab99">${String(k + 1).padStart(3)}</span>  ${r.replace(/&/g, '&amp;').replace(/</g, '&lt;')}`).join('\n')}</pre>` : ''}`;
+  const h = d.querySelector('.hrun'); if (h) { logoMaak(h);
+    const dk = h.querySelector('.hdoek'); dk.style.position = 'relative';
+    if (f.c.svg) { dk.insertAdjacentHTML('beforeend', `<div class="inlevKlaar">${f.c.svg}<span>Eindresultaat &middot; druk op <b>Uitvoeren</b> of <b>Stap</b> om Simon te zien tekenen</span></div>`);
+      h.querySelectorAll('[data-a]').forEach(k => k.addEventListener('click', () => { const o = dk.querySelector('.inlevKlaar'); if (o) o.remove(); }, { capture: true })); } const rg = h.querySelectorAll('.rg'); ml.forEach(m => m.r && rg[m.r - 1] && rg[m.r - 1].classList.add('melding')); }
+  $('inlev').scrollTop = 0;
+}
+async function inlevLees(files) {
+  for (const fl of files) { if (!/\.(logo|txt)$/i.test(fl.name) && fl.type && fl.type !== 'text/plain') continue;
+    const code = (await fl.text()).replace(/\r\n?/g, '\n'), c = logoControle(code), oud = INLEV.findIndex(f => f.naam === fl.name);
+    const item = { naam: fl.name, code, c }; if (oud >= 0) INLEV[oud] = item; else INLEV.push(item); }
+  INLEV.sort((a, b) => a.naam.localeCompare(b.naam, 'nl')); inlevLijst();
+}
+$('inlevBtn').addEventListener('click', () => metSlot(() => { closeOv(); inlevLijst(); openOv('inlev'); }));
+$('inlevFile').addEventListener('change', e => { inlevLees([...e.target.files]); e.target.value = ''; });
+const drop = $('inlevDrop');
+['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => inlevLees([...e.dataTransfer.files]));
+$('inlev').addEventListener('dragover', e => e.preventDefault()); $('inlev').addEventListener('drop', e => { e.preventDefault(); if (!drop.contains(e.target)) inlevLees([...e.dataTransfer.files]); });
+$('inlevLeeg').addEventListener('click', () => { INLEV.length = 0; inlevLijst(); });
+$('inlevGrid').addEventListener('click', e => { const k = e.target.closest('[data-i]'); if (k) inlevToon(+k.dataset.i); });
+$('inlevDetail').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return; const i = inlevNu;
+  if (t.dataset.terug !== undefined) inlevLijst();
+  else if (t.dataset.ga !== undefined) inlevToon(+t.dataset.ga);
+  else if (t.dataset.kopie2 !== undefined || t.dataset.inlogo !== undefined) {
+    const code = INLEV[i].code, kopie = navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject();
+    let tab = null; if (t.dataset.inlogo !== undefined) { tab = window.open('https://logo-programmeren.nl/', '_blank'); if (tab) tab.opener = null; }
+    kopie.then(() => { $('inlevMsg').innerHTML = t.dataset.inlogo !== undefined ? 'De code staat op het klembord. Plak hem in LOGO en klik op <b>Uitvoeren</b>.' : 'De code staat op het klembord.'; },
+      () => { $('inlevMsg').textContent = 'Kopiëren lukte niet in deze weergave.'; });
+  }
 });
 
 /* ---------- Kleuren: palet en kleurenkiezer met RGB-code om te kopiëren ---------- */
