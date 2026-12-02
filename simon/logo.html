@@ -75,6 +75,15 @@ input.chip{width:220px}
 .soort{display:flex;gap:6px;margin:10px 0}
 .eigen{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
 .eigen input[type=color]{width:54px;height:40px;border:0;background:none;padding:0}
+/* opslaan en laden */
+.lijst{display:flex;flex-wrap:wrap;gap:12px;align-content:flex-start;min-height:190px;max-height:46vh;overflow:auto;background:#fffdf8;border:1.5px solid var(--line);border-radius:14px;padding:14px;margin:12px 0 16px}
+.lijst .leeg{color:#a89f8f;margin:auto;font-size:15px}
+.pkaart{position:relative;width:122px;border:1.5px solid var(--line);background:#f6f0e2;border-radius:12px;padding:6px;text-align:left;font:700 12px/1.3 var(--mono);color:var(--ink);word-break:break-all}
+.pkaart:hover{border-color:var(--acc)}
+.pkaart img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:8px;margin-bottom:6px}
+.pkaart .weg{position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;background:#2e2a23;color:#fff;font:800 16px Nunito,sans-serif;display:flex;align-items:center;justify-content:center}
+.naamrij{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}.naamrij input{flex:1;min-width:200px;font:600 16px var(--mono);padding:10px 12px;border-radius:10px;border:1.5px solid #cdbf9f;background:#fff}
+.knoprij{display:flex;gap:10px;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--line)}
 table.help{border-collapse:collapse;width:100%;font-size:14px}
 table.help td{border-top:1px solid var(--line);padding:7px 6px;vertical-align:top}
 table.help td:first-child{font:700 13px var(--mono);color:var(--mosd);white-space:nowrap}
@@ -105,8 +114,8 @@ table.help tr.kop td{border:0;padding-top:14px;font:800 12px Nunito,sans-serif;l
   <nav>
     <a class="kn" href="./" id="terug" title="Terug naar Tekenen met Simon" style="text-decoration:none;color:inherit"><i>&#8592;</i> App</a>
     <button class="kn" id="nieuw"><i>&#128196;</i> Nieuw</button>
-    <label class="kn" id="openLbl" style="cursor:pointer"><i>&#128194;</i> Openen<input type="file" id="open" accept=".logo,.txt,text/plain" hidden></label>
-    <button class="kn vol" id="bewaar"><i>&#11015;</i> Opslaan</button>
+    <button class="kn" id="openBtn"><i>&#128194;</i> Openen</button>
+    <button class="kn vol" id="bewaar"><i>&#128190;</i> Opslaan</button>
     <button class="kn" id="plaatje"><i>&#128444;</i> Plaatje</button>
     <button class="kn" id="kleurBtn"><i>&#127912;</i> Kleuren</button>
     <button class="kn" id="helpBtn"><i>?</i> Help</button>
@@ -146,6 +155,21 @@ table.help tr.kop td{border:0;padding-top:14px;font:800 12px Nunito,sans-serif;l
   <div class="eigen"><b>Eigen kleur:</b><input type="color" id="eigenKleur" value="#c97b4f"><code class="chip" id="eigenCode"></code><button class="groot" id="eigenZet">Zet in programma</button></div>
 </div></div>
 
+<div class="ov" id="opslaanOv" role="dialog" aria-label="Programma opslaan"><div class="pan">
+  <h2>&#128190; Programma opslaan</h2>
+  <p>Geef je programma een naam en kies <b>Opslaan</b> of <b>Downloaden</b>. Of tik op een programma dat je al hebt opgeslagen om het te overschrijven.</p>
+  <div class="lijst" id="opslaanLijst"></div>
+  <label class="naamrij"><b>Naam van het programma:</b><input id="opslaanNaam" spellcheck="false" autocapitalize="off" autocomplete="off"></label>
+  <div class="knoprij"><button class="groot run" id="doeOpslaan">&#128190; Opslaan</button><button class="groot" id="doeDownload">&#11015; Downloaden</button><button class="groot" data-sluit style="margin-left:auto">&#8617; Annuleren</button></div>
+</div></div>
+
+<div class="ov" id="ladenOv" role="dialog" aria-label="Programma laden"><div class="pan">
+  <h2>&#128194; Programma laden</h2>
+  <p>Kies een opgeslagen programma, of open een LOGO-bestand van je apparaat.</p>
+  <div class="lijst" id="ladenLijst"></div>
+  <div class="knoprij"><label class="groot" id="openLbl" style="cursor:pointer">&#128193; Bestand openen<input type="file" id="open" accept=".logo,.txt,text/plain" hidden></label><button class="groot" data-sluit style="margin-left:auto">&#8617; Annuleren</button></div>
+</div></div>
+
 <div class="ov" id="helpOv" role="dialog" aria-label="Help"><div class="pan">
   <button class="sluit" data-sluit>Sluiten</button>
   <h2>Help: de opdrachten</h2>
@@ -167,6 +191,7 @@ function logoWaarde(x, env) {
   const js = x.replace(/\$(\w+)/g, (m, n) => { if (env[n] === undefined && logoMis) logoMis.push(n); return '(' + (env[n] ?? 0) + ')'; }).replace(/\b(sqrt|cos|sin|tan|abs|int|rad|round)\b/gi, f => 'F.' + f.toLowerCase());
   return Function('F', '"use strict";return (' + js + ')')(LF);
 }
+function logoVoorw(a, env) { return logoWaarde(a.replace(/<>/g, '!=').replace(/([^<>!=])=(?!=)/g, '$1==').replace(/\bEN\b/gi, '&&').replace(/\bOF\b/gi, '||').replace(/\bNIET\b/gi, '!'), env); }
 function logoKleur(a, env) { if (LKLEUR[a.toUpperCase()]) return LKLEUR[a.toUpperCase()];
   const d = logoSplits(a).map(v => Math.max(0, Math.min(255, Math.round(logoWaarde(v, env))))); return d.length === 3 ? `rgb(${d.join(',')})` : '#000000'; }
 function logoKleurCode(r) {
@@ -196,7 +221,12 @@ function logoOntleed(code) {
 function* logoLoop(P, a, b, env) {
   for (let k = a; k < b; k++) { const r = P.R[k]; if (!r.c) continue;
     if (r.c === 'LEER') { const p = P.procs[r.a.split(/\s+/)[0].toLowerCase()]; yield { i: k, info: `Simon leert de nieuwe opdracht <b>${p.nm}</b>${p.par.length ? ' met ' + p.par.map(q => '$' + q).join(' en ') : ''}. Hij tekent nog niets.` }; k = p.e; continue; }
-    if (r.c === 'EIND' || r.c === 'DOE') continue;
+    if (r.c === 'EIND' || r.c === 'DOE' || r.c === 'ANDERS' || r.c === 'EINDALS') continue;
+    if (r.c === 'ALS') { let d = 1, e = k + 1, an = -1; for (; e < b; e++) { const c = P.R[e].c; if (c === 'ALS') d++; else if (c === 'ANDERS' && d === 1) an = e; else if (c === 'EINDALS' && !--d) break; }
+      const w = !!logoVoorw(r.a, env);
+      yield { env, i: k, info: `<b>ALS ${r.a.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</b>: dat is ${w ? '<b>waar</b>' : '<b>niet waar</b>'}${w ? '.' : an >= 0 ? ', dus Simon gaat naar ANDERS.' : ', dus Simon slaat dit over.'}` };
+      if (w) yield* logoLoop(P, k + 1, an < 0 ? e : an, env); else if (an >= 0) yield* logoLoop(P, an + 1, e, env);
+      k = e; continue; }
     { const m = (P.lijn[k] || '').match(/^\$(\w+)\s*=\s*(.+)$/);   // toewijzing, bijvoorbeeld $lengte = $lengte*0.5
       if (m) { const oud = env[m[1]], v = logoWaarde(m[2], env); env[m[1]] = v;
         yield { env, i: k, info: oud === undefined ? `<b>$${m[1]}</b> krijgt de waarde <b>${getal(v)}</b>.` : `<b>$${m[1]}</b> was ${getal(oud)} en wordt nu <b>${getal(v)}</b>.` }; continue; } }
@@ -241,16 +271,16 @@ function logoTeken(code) {   // tekent het eindresultaat van een programma als S
 }
 function logoControle(code) {   // zoekt dingen die in LOGO fout gaan, en tekent het resultaat
   const P = logoOntleed(code), meld = [], zeg = (r, t, e = 'let') => { if (!meld.some(m => m.r === r && m.t === t)) meld.push({ r, t, e }); };
-  const tel = { HERHAAL: 0, DOE: 0, LEER: 0, EIND: 0, BEGINVORM: 0, EINDVORM: 0 };
+  const tel = { ALS: 0, EINDALS: 0, HERHAAL: 0, DOE: 0, LEER: 0, EIND: 0, BEGINVORM: 0, EINDVORM: 0 };
   P.R.forEach((r, k) => { if (!r.c) return; const n = k + 1;
     if (tel[r.c] !== undefined) tel[r.c]++;
     if (/^\$\w+\s*=/.test(P.lijn[k])) return;
-    if (['ALS', 'ANDERS', 'EINDALS'].includes(r.c)) zeg(n, '<b>ALS</b> kent Simon in deze proefversie nog niet.', 'fout');
-    else if (!LKW.includes(r.c) && !P.procs[r.c.toLowerCase()]) zeg(n, `<b>${r.c}</b> is geen LOGO-opdracht en ook geen eigen procedure (LEER). Typfout?`, 'fout');
+    if (!LKW.includes(r.c) && !P.procs[r.c.toLowerCase()]) zeg(n, `<b>${r.c}</b> is geen LOGO-opdracht en ook geen eigen procedure (LEER). Typfout?`, 'fout');
     const p = P.procs[r.c.toLowerCase()];
     if (p && r.c !== 'LEER') { const w = logoSplits(r.a).length; if (w !== p.par.length) zeg(n, `<b>${p.nm}</b> heeft ${p.par.length} getal${p.par.length === 1 ? '' : 'len'} nodig, maar krijgt er ${w}. Vergeten komma?`, 'fout'); }
     if (['VOORUIT', 'ACHTERUIT', 'RECHTS', 'LINKS', 'PENDIKTE', 'HERHAAL'].includes(r.c) && logoSplits(r.a).length > 1) zeg(n, 'Hier staat een komma in een getal. Gebruik een <b>punt</b>, zoals 0.5.', 'fout'); });
   if (tel.HERHAAL !== tel.DOE) zeg(0, `Er staan ${tel.HERHAAL} keer HERHAAL en ${tel.DOE} keer DOE. Die moeten gelijk zijn.`, 'fout');
+  if (tel.ALS !== tel.EINDALS) zeg(0, `Er staan ${tel.ALS} keer ALS en ${tel.EINDALS} keer EINDALS. Die moeten gelijk zijn.`, 'fout');
   if (tel.LEER !== tel.EIND) zeg(0, `Er staan ${tel.LEER} keer LEER en ${tel.EIND} keer EIND. Die moeten gelijk zijn.`, 'fout');
   if (tel.BEGINVORM !== tel.EINDVORM) zeg(0, `Er staan ${tel.BEGINVORM} keer BEGINVORM en ${tel.EINDVORM} keer EINDVORM.`);
   let svg = '', stappen = 0, nu = 0;
@@ -438,13 +468,38 @@ $('raster').addEventListener('click', e => { const aan = e.currentTarget.classLi
 /* ---------- bestanden ---------- */
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 if (isIOS) $('open').removeAttribute('accept');
-$('open').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+$('open').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; closeOv();
   zetCode(await f.text(), f.name.replace(/\.(logo|txt)$/i, '')); zeg(`<span><b>${esc(f.name)}</b> is geopend. Druk op <b>Uitvoeren</b>.</span>`); });
 const bestandsnaam = () => ($('naam').value.trim().replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, '_') || 'mijn_tekening');
 function download(blob, naam) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = naam; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
-$('bewaar').addEventListener('click', () => { const naam = bestandsnaam() + '.logo';
-  download(new Blob([ta.value], { type: 'text/plain' }), naam);
-  zeg(`<span><b>${esc(naam)}</b> is opgeslagen in je downloads. Je kunt het ook openen in Programmeren in LOGO.</span>`); });
+/* opslaan in de app (op dit apparaat) en downloaden als bestand */
+const PROG = 'simon:programmas';
+const progs = () => { try { return JSON.parse(localStorage.getItem(PROG) || '{}'); } catch (e) { return {}; } };
+const zetProgs = p => { try { localStorage.setItem(PROG, JSON.stringify(p)); return true; } catch (e) { return false; } };
+const naamVan = v => v.trim().replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, '_');
+async function duimpje(code) {   // klein plaatje van de tekening
+  try { const s = logoTeken(code).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="180" preserveAspectRatio="xMidYMid meet" ');
+    const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); await img.decode();
+    const c = document.createElement('canvas'); c.width = 240; c.height = 180; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 240, 180); x.drawImage(img, 0, 0, 240, 180);
+    return c.toDataURL('image/png'); } catch (e) { return ''; } }
+function kaarten(el, wegKnop) { const p = progs(), n = Object.keys(p).sort((a, b) => (p[b].t || 0) - (p[a].t || 0));
+  el.innerHTML = n.length ? n.map(k => `<button class="pkaart" data-p="${esc(k)}"><img src="${p[k].img || ''}" alt="">${esc(k)}${wegKnop ? `<span class="weg" data-weg="${esc(k)}" title="Verwijderen">&times;</span>` : ''}</button>`).join('') : '<div class="leeg">Nog geen programma&rsquo;s opgeslagen&hellip;</div>'; }
+$('bewaar').addEventListener('click', () => { kaarten($('opslaanLijst'), false); $('opslaanNaam').value = $('naam').value; openOv('opslaanOv'); setTimeout(() => $('opslaanNaam').focus(), 50); });
+$('opslaanNaam').addEventListener('keydown', e => { if (e.key === 'Enter') $('doeOpslaan').click(); });
+$('opslaanLijst').addEventListener('click', e => { const k = e.target.closest('[data-p]'); if (k) $('opslaanNaam').value = k.dataset.p; });
+$('doeOpslaan').addEventListener('click', async () => { const n = naamVan($('opslaanNaam').value); if (!n) { $('opslaanNaam').focus(); return; }
+  const p = progs(); if (p[n] && !confirm(`Er is al een programma ${n}. Wil je het overschrijven?`)) return;
+  p[n] = { code: ta.value, t: Date.now(), img: await duimpje(ta.value) };
+  if (!zetProgs(p)) { p[n].img = ''; if (!zetProgs(p)) { alert('Opslaan lukte niet: het geheugen van de app is vol. Kies Downloaden.'); return; } }
+  $('naam').value = n; bewaar(); closeOv(); zeg(`<span><b>${esc(n)}</b> is opgeslagen in de app. Terugvinden: <b>Openen</b>.</span>`); });
+$('doeDownload').addEventListener('click', () => { const n = naamVan($('opslaanNaam').value) || 'mijn_tekening';
+  download(new Blob([ta.value], { type: 'text/plain' }), n + '.logo'); $('naam').value = n; bewaar(); closeOv();
+  zeg(`<span><b>${esc(n)}.logo</b> staat in je downloads. Je kunt het bestand inleveren, mailen of later weer openen.</span>`); });
+$('openBtn').addEventListener('click', () => { kaarten($('ladenLijst'), true); openOv('ladenOv'); });
+$('ladenLijst').addEventListener('click', e => { const w = e.target.closest('[data-weg]');
+  if (w) { e.stopPropagation(); if (confirm(`${w.dataset.weg} verwijderen uit de app?`)) { const p = progs(); delete p[w.dataset.weg]; zetProgs(p); kaarten($('ladenLijst'), true); } return; }
+  const k = e.target.closest('[data-p]'); if (!k) return; const p = progs()[k.dataset.p]; if (!p) return;
+  closeOv(); zetCode(p.code, k.dataset.p); zeg(`<span><b>${esc(k.dataset.p)}</b> is geladen. Druk op <b>Uitvoeren</b>.</span>`); });
 $('nieuw').addEventListener('click', () => { if (ta.value.trim() && !confirm('Een nieuw programma beginnen? Sla je huidige programma eerst op als je het wilt bewaren.')) return;
   zetCode('', 'mijn_tekening'); ta.focus(); });
 $('plaatje').addEventListener('click', async () => {
