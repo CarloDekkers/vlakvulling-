@@ -1966,7 +1966,9 @@ const passSw = () => { const el = $('swatches'), st = $('stage'); el.style.heigh
   while (te() <= 0 && rij < 6) { rij++; el.style.height = (rij * 46 - 6) + 'px'; if (te() > 16) { rij--; el.style.height = (rij * 46 - 6) + 'px'; break; } }   // rijen erbij zolang het past (tekenvak mag daarvoor 16px lager)
   const kol = Math.max(1, Math.floor((el.clientWidth + 6) / 46)), erbij = Math.min(EXTRA_KLEUREN.length, rij * kol - el.children.length);   // rijen netjes vol maken
   if (erbij > 0) el.insertAdjacentHTML('beforeend', EXTRA_KLEUREN.slice(0, erbij).map(c => `<button class="extra" style="background:${c}" data-c="${c}" aria-label="Kleur ${c}"></button>`).join(''));
-  for (let k = 0; k < 3 && te() > 0; k++) { const h = st.getBoundingClientRect().height, t = te(); st.style.setProperty('aspect-ratio', 'auto'); st.style.height = Math.max(90, h - t - (k ? 1 : 0)) + 'px'; } };   // lager, maar even breed
+  for (let k = 0; k < 3 && te() > 0; k++) { const h = st.getBoundingClientRect().height, t = te(); st.style.setProperty('aspect-ratio', 'auto'); st.style.height = Math.max(90, h - t - (k ? 1 : 0)) + 'px'; }   // lager, maar even breed
+  const over = Math.floor($('werkKaart').getBoundingClientRect().top - $('kleurKaart').getBoundingClientRect().bottom - 6);   // overgebleven ruimte: tekenvak iets hoger
+  if (over > 2) { const h = st.getBoundingClientRect().height; st.style.setProperty('aspect-ratio', 'auto'); st.style.height = (h + over) + 'px'; if (te() > 0) st.style.height = (h + over - te()) + 'px'; } };
 window.passSw = passSw; passSw(); addEventListener('resize', passSw); addEventListener('load', passSw); addEventListener('orientationchange', () => setTimeout(passSw, 200));
 $('swatches').addEventListener('click', e => { const c = e.target.closest('button')?.dataset.c; if (c) setColor(c); });
 $('custom').addEventListener('input', e => setColor(e.target.value));
