@@ -487,10 +487,11 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
   <div class="row"><h2>Lessen</h2><button class="btn ghost" data-close>Sluiten</button></div>
   <div class="lesKaart lesKeuze" data-les="1" role="button" tabindex="0"><span class="nr">1</span><span style="flex:1"><b>Les 1: Basisbeginselen LOGO</b><span>Lopen en draaien, kleuren, vormen vullen, LEER en variabelen, een eigen figuur en je programma opslaan.</span></span>
    <span class="variant" role="radiogroup" aria-label="Kies de variant van les 1"><button type="button" role="radio" data-var="1" data-voor="1" aria-checked="true">Zeshoek &middot; S-vorm</button><button type="button" role="radio" data-var="1b" data-voor="1" aria-checked="false">Vijfhoek &middot; trap</button></span></div>
-  <div class="lesKaart lesKeuze" data-les="2" role="button" tabindex="0" style="margin-top:10px"><span class="nr">2</span><span style="flex:1"><b>Les 2: Zelfgelijkvormigheid</b><span>Een figuur met HERHAAL, zelfgelijkvormige figuren en de eindopdracht met driehoeken. Alles nog in zwart-wit.</span></span>
-   <span class="variant" role="radiogroup" aria-label="Kies de variant van les 2"><button type="button" role="radio" data-var="2" data-voor="2" aria-checked="true">Plus &middot; vierkant</button><button type="button" role="radio" data-var="2b" data-voor="2" aria-checked="false">Ster &middot; vijfhoek</button></span></div>
-  <div class="lesKaart lesKeuze" data-les="3" role="button" tabindex="0" style="margin-top:10px"><span class="nr">3</span><span style="flex:1"><b>Les 3: Gebruik maken van kleuren</b><span>RGB-kleuren, de knop Kleuren, een teller voor de kleur, de driehoek van les 2 in kleur, en zeshoeken en vierkanten op een rij.</span></span>
+  <div class="lesKaart lesKeuze" data-les="2" role="button" tabindex="0" style="margin-top:10px"><span class="nr">2</span><span style="flex:1"><b>Les 2: Samengestelde figuren</b><span>Een figuur met HERHAAL, en een figuur van meerdere gesloten vormen met LEER en kleuren.</span></span>
+   <span class="variant" role="radiogroup" aria-label="Kies de variant van les 2"><button type="button" role="radio" data-var="2" data-voor="2" aria-checked="true">Plus &middot; kubus</button><button type="button" role="radio" data-var="2b" data-voor="2" aria-checked="false">Ster &middot; dennenboom</button></span></div>
+  <div class="lesKaart lesKeuze" data-les="3" role="button" tabindex="0" style="margin-top:10px"><span class="nr">3</span><span style="flex:1"><b>Les 3: Zelfgelijkvormigheid en kleur</b><span>Zelfgelijkvormige figuren, de eindopdracht met driehoeken, RGB-kleuren en een teller voor de kleur.</span></span>
    <span class="variant" role="radiogroup" aria-label="Kies de variant van les 3"><button type="button" role="radio" data-var="3" data-voor="3" aria-checked="true">Vierkant</button><button type="button" role="radio" data-var="3b" data-voor="3" aria-checked="false">Vijfhoek</button></span></div>
+  <button class="lesKaart" data-les="4" style="margin-top:10px"><span class="nr">4</span><span style="flex:1"><b>Les 4: Patronen op een rij</b><span>Zeshoeken en vierkanten naast elkaar, met een kleurverloop in natuurtinten.</span></span></button>
   <p class="hint" style="margin-top:12px">Tip: open de les op het digibord en druk op <b>Volledig scherm</b>. Bladeren doe je met tikken of met de pijltjestoetsen. Op een iPhone kan volledig scherm niet; draai de telefoon dan dwars.</p>
  </div>
 </div>
@@ -1861,11 +1862,11 @@ const logoDia = (chip, kop, code, nieuw, tip = '', o = {}) => `<div class="chip 
   <div style="position:absolute;left:110px;right:110px;top:205px;bottom:64px">${logoVak(code, nieuw, 'style="height:100%"', o)}</div>${tip}`;
 
 /* ---------- tekeningen voor de lesdia's ---------- */
-function lesplan(nu) { const L = [['Basisbeginselen LOGO', 1], ['Zelfgelijkvormigheid', 1], ['Gebruik maken van kleuren', 1],
+function lesplan(nu) { const L = [['Basisbeginselen LOGO', 1], ['Samengestelde figuren', 1], ['Zelfgelijkvormigheid en kleur', 1], ['Patronen op een rij', 1],
     ['Vlakvullingen (deel 1)', 2], ['Vlakvullingen (deel 2)', 2], ['Werken aan de eindopdracht', 3], ['Werken aan de eindopdracht', 3]];
-  return titel('Lesplanning', 'Zeven lessen, <span class="goud">&eacute;&eacute;n kunstwerk</span>') + `<div style="position:relative;padding-left:20px">
+  return titel('Lesplanning', 'Acht lessen, <span class="goud">&eacute;&eacute;n kunstwerk</span>') + `<div style="position:relative;padding-left:20px">
     <div style="position:absolute;left:47px;top:30px;bottom:30px;width:4px;border-radius:4px;background:linear-gradient(#c97b4f,#7f8c6c,#6f8aa8)"></div>
-    ${L.map(([t, f], i) => `<div class="in d${i + 1}" style="display:flex;align-items:center;gap:34px;height:80px">
+    ${L.map(([t, f], i) => `<div class="in d${Math.min(i + 1, 7)}" style="display:flex;align-items:center;gap:34px;height:70px">
       <div style="flex:none;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;position:relative;
         ${i === nu ? 'background:#c97b4f;color:#fff;box-shadow:0 0 0 10px #c97b4f33' : 'background:#fffaf0;color:#2e2a23;border:3px solid ' + ['', '#c97b4f', '#7f8c6c', '#6f8aa8'][f]}${i < nu ? ';color:#b5ab99;border-color:#e6d5c6' : ''}">${i + 1}</div>
       <div style="font-size:38px;${i === nu ? 'font-weight:800' : 'color:#6f675a'}${i < nu ? ';opacity:.5' : ''}">${t}</div>
@@ -2458,7 +2459,101 @@ const LES3B = LES3.flatMap(f => { const t = f.toString();
   if (t.includes('Een kleur die')) return [() => f().replace(/Na elk vierkant/g, 'Na elke vijfhoek').replace(/elk vierkant/g, 'elke vijfhoek').replace(/vierkant (\d)/g, 'vijfhoek $1').replace(/na elk vierkant/g, 'na elke vijfhoek')];
   if (t.includes('bij de vierkanten')) return [() => f().replace('bij de vierkanten', 'bij de vijfhoeken')];
   return [f]; });
-const LESSEN = { 1: LES1, '1b': LES1B, 2: LES2, '2b': LES2B, 3: LES3, '3b': LES3B };
+const CODEL2 = {
+  k1: "LS 60\nHERHAAL 2\n  VU 80\n  RS 120\n  VU 80\n  RS 60\nDOE",
+  k2: "LEER ruit $z\n  HERHAAL 2\n    VU $z\n    RS 120\n    VU $z\n    RS 60\n  DOE\nEIND\n\nLS 60\nruit 80\nRS 120\nruit 80\nRS 120\nruit 80",
+  k3: "LEER ruit $z\n  BEGINVORM\n    HERHAAL 2\n      VU $z\n      RS 120\n      VU $z\n      RS 60\n    DOE\n  EINDVORM\nEIND\n\nLS 60\nVULKLEUR 230, 214, 170\nruit 80\nRS 120\nVULKLEUR 92, 70, 54\nruit 80\nRS 120\nVULKLEUR 160, 112, 90\nruit 80",
+  b1: "LEER stam $b, $h\n  HERHAAL 2\n    VU $h\n    RS 90\n    VU $b\n    RS 90\n  DOE\nEIND\n\nstam 30, 50",
+  b2: "LEER stam $b, $h\n  BEGINVORM\n    HERHAAL 2\n      VU $h\n      RS 90\n      VU $b\n      RS 90\n    DOE\n  EINDVORM\nEIND\n\nVULKLEUR 126, 90, 69\nstam 30, 50",
+  b3: "LEER stam $b, $h\n  BEGINVORM\n    HERHAAL 2\n      VU $h\n      RS 90\n      VU $b\n      RS 90\n    DOE\n  EINDVORM\nEIND\nLEER driehoek $z\n  RS 30\n  VU $z\n  RS 120\n  VU $z\n  RS 120\n  VU $z\n  RS 90\nEIND\n\nVULKLEUR 126, 90, 69\nstam 30, 50\nPENOP\nVU 50\nLS 90\nVU 45\nRS 90\nPENNEER\ndriehoek 120",
+  b4: "LEER stam $b, $h\n  BEGINVORM\n    HERHAAL 2\n      VU $h\n      RS 90\n      VU $b\n      RS 90\n    DOE\n  EINDVORM\nEIND\nLEER driehoek $z\n  BEGINVORM\n    RS 30\n    VU $z\n    RS 120\n    VU $z\n    RS 120\n    VU $z\n    RS 90\n  EINDVORM\nEIND\n\nVULKLEUR 126, 90, 69\nstam 30, 50\nPENOP\nVU 50\nLS 90\nVU 45\nRS 90\nPENNEER\nVULKLEUR 86, 98, 74\ndriehoek 120",
+  b5: "LEER stam $b, $h\n  BEGINVORM\n    HERHAAL 2\n      VU $h\n      RS 90\n      VU $b\n      RS 90\n    DOE\n  EINDVORM\nEIND\nLEER driehoek $z\n  BEGINVORM\n    RS 30\n    VU $z\n    RS 120\n    VU $z\n    RS 120\n    VU $z\n    RS 90\n  EINDVORM\nEIND\n\nVULKLEUR 126, 90, 69\nstam 30, 50\nPENOP\nVU 50\nLS 90\nVU 45\nRS 90\nPENNEER\nVULKLEUR 86, 98, 74\ndriehoek 120\nPENOP\nRS 90\nVU 15\nLS 90\nVU 50\nPENNEER\nVULKLEUR 111, 125, 99\ndriehoek 90\nPENOP\nRS 90\nVU 15\nLS 90\nVU 45\nPENNEER\nVULKLEUR 142, 155, 122\ndriehoek 60",
+};
+/* ---------- nieuwe indeling: les 2 samengestelde figuren, les 3 zelfgelijkvormigheid en kleur, les 4 patronen op een rij ---------- */
+const kubusRuit = (h, z) => { const P = [[0, 0]]; let x = 0, y = 0, a = h; for (const [d, t] of [[1, 120], [1, 60], [1, 120], [1, 60]]) { x += z * Math.sin(a * Math.PI / 180); y -= z * Math.cos(a * Math.PI / 180); P.push([x, y]); a += t; } P.pop(); return P; };
+function dichtSVG() {   // links: één vorm met lijnen erin; rechts: drie gesloten ruiten
+  const z = 90, R = [kubusRuit(300, z), kubusRuit(60, z), kubusRuit(180, z)], pt = p => p.map(f2).join(',');
+  const zes = [R[0][1], R[0][2], R[0][3], R[1][2], R[1][3], R[2][2]].length ? [R[2][1], R[0][1], R[0][2], R[1][2], R[1][3], R[2][2]] : [];
+  const buiten = [R[0][1], R[0][2], R[1][1], R[1][2], R[2][2], R[2][3]];
+  const links = `<polygon points="${buiten.map(pt).join(' ')}" fill="#a0705a" stroke="#2e2a23" stroke-width="3"/>${R.map(r => `<path d="M0 0 L${pt(r[1])}" stroke="#2e2a23" stroke-width="3"/>`).join('')}`;
+  const kl = ['#e6d6aa', '#5c4636', '#a0705a'], rechts = R.map((r, i) => `<polygon points="${r.map(pt).join(' ')}" fill="${kl[i]}" stroke="#2e2a23" stroke-width="3"/>`).join('');
+  return `<div style="display:flex;gap:40px;align-items:flex-start">
+    <div style="text-align:center"><svg viewBox="-100 -105 200 210" width="260">${links}</svg><div style="font-size:24px;font-weight:800;color:#b8643f;margin-top:10px">&#10007; E&eacute;n vorm</div><div style="font-size:20px;color:#6f675a">alles krijgt &eacute;&eacute;n kleur</div></div>
+    <div style="text-align:center"><svg viewBox="-100 -105 200 210" width="260">${rechts}</svg><div style="font-size:24px;font-weight:800;color:#5f6f4a;margin-top:10px">&#10003; Drie dichte ruiten</div><div style="font-size:20px;color:#6f675a">elke ruit een eigen kleur</div></div></div>`; }
+function boomUitSVG() {   // de vier delen los van elkaar, elk een gesloten figuur
+  const tri = (x, y, w, c) => `<polygon points="${f2(x)},${f2(-y)} ${f2(x + w / 2)},${f2(-y - w * 0.866)} ${f2(x + w)},${f2(-y)}" fill="${c}" stroke="#2e2a23" stroke-width="2.5"/>`;
+  return `<svg viewBox="-110 -290 330 310" width="380" style="display:block">
+    <rect x="-15" y="-50" width="30" height="50" fill="#7e5a45" stroke="#2e2a23" stroke-width="2.5"/>
+    ${tri(-60, 70, 120, '#56624a')}${tri(-45, 145, 90, '#6f7d63')}${tri(-30, 215, 60, '#8e9b7a')}
+    ${[[0, -25, '1'], [0, -100, '2'], [0, -168, '3'], [0, -235, '4']].map(([x, y, n]) => `<circle cx="${x + 90}" cy="${y}" r="15" fill="#c97b4f"/><text x="${x + 90}" y="${y + 6}" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">${n}</text>`).join('')}</svg>`; }
+const KUBUS_DIAS = [
+  () => titel('Samengesteld', 'Een <span class="goud">kubus</span> van drie ruiten') + `<div style="display:flex;gap:60px;align-items:center">
+      <div class="glas in d2" style="padding:20px;width:420px;height:420px">${logoTeken(CODEL2.k3 + '\nTURTLEUIT').replace('<svg ', '<svg width="380" height="380" ')}</div>
+      <div class="in d3" style="font-size:31px;line-height:1.5;max-width:620px">Een kubus bestaat in deze tekening uit <b>drie ruiten</b>: een lichte, een middelste en een donkere. Zo lijkt hij <b>3D</b>.<br><br>We bouwen hem op in stappen: eerst &eacute;&eacute;n ruit, dan drie ruiten met LEER, en dan de kleuren.</div></div>`,
+  () => opdrachtDia('Opdracht 1', 'Teken &eacute;&eacute;n <span class="goud">ruit</span>', ['Simon begint in het <b>midden</b> van de kubus en kijkt omhoog.', 'Draai eerst <b>LS 60</b>.', 'Teken de bovenste ruit met zijden van <b>80</b>. Gebruik <b>HERHAAL 2</b>.', 'Nog met een <b>zwarte lijn</b>: geen vulkleur.'],
+      `<div class="glas in d2" style="position:absolute;right:110px;top:140px;padding:24px;width:460px;height:400px">${logoTeken(CODEL2.k1).replace('<svg ', '<svg width="412" height="352" ')}</div>`, controle),
+  () => logoDia('Controleren', 'E&eacute;n <span class="goud">ruit</span>', CODEL2.k1, [], `<div class="memo in d4" style="right:130px;top:24px;width:420px;font-size:22px;padding:14px 22px;transform:rotate(2deg)">De hoeken van de ruit: <b>120&deg;</b> en <b>60&deg;</b>. Simon draait dus <b>RS 120</b> en <b>RS 60</b>.</div>`),
+  () => opdrachtDia('Opdracht 2', 'Drie ruiten met <span class="goud">LEER</span>', ['Maak van de ruit een procedure: <b>LEER ruit $z</b> &hellip; <b>EIND</b>.', 'Roep de ruit <b>drie keer</b> aan: <code style="font:700 30px \'Courier New\',monospace;color:#4f8a5f">ruit 80</code>.', 'Draai tussendoor <b>RS 120</b>.'],
+      `<div class="glas in d2" style="position:absolute;right:110px;top:140px;padding:24px;width:460px;height:400px">${logoTeken(CODEL2.k2).replace('<svg ', '<svg width="412" height="352" ')}</div>`, controle),
+  () => logoDia('Controleren', 'De kubus in <span class="goud">zwart-wit</span>', CODEL2.k2, [1, 8, 11, 13, 15], '', { anders: [2, 3, 4, 5, 6, 7] }),
+  () => titel('Belangrijk', 'Elk vlak moet <span class="goud">dicht</span> zijn') + `<div style="display:flex;gap:50px;align-items:center">
+      <div class="glas in d2" style="padding:30px">${dichtSVG()}</div>
+      <div style="flex:1;font-size:27px;line-height:1.45">
+        <div class="glas stap" style="padding:18px 24px;margin-bottom:14px">Simon kleurt precies de vorm die hij loopt tussen <b>BEGINVORM</b> en <b>EINDVORM</b>.</div>
+        <div class="glas stap" style="padding:18px 24px;margin-bottom:14px">Wil je <b>drie kleuren</b>? Dan heb je <b>drie vormen</b> nodig, die elk helemaal <b>dicht</b> zijn.</div>
+        <div class="glas stap" style="padding:18px 24px">Daarom zetten we BEGINVORM en EINDVORM <b>in de procedure ruit</b>: elke ruit wordt dan een eigen gesloten vlak.</div></div></div>`,
+  () => opdrachtDia('Opdracht 3', 'Geef de kubus <span class="goud">drie kleuren</span>', ['Zet <b>BEGINVORM</b> en <b>EINDVORM</b> in de procedure <b>ruit</b>.', 'Zet een <b>VULKLEUR</b> v&oacute;&oacute;r elke aanroep van <b>ruit 80</b>.', 'Kies een <b>lichte</b>, een <b>donkere</b> en een <b>middelste</b> tint. Gebruik de knop <b>Kleuren</b>.'],
+      `<div class="glas in d2" style="position:absolute;right:110px;top:140px;padding:24px;width:460px;height:400px">${logoTeken(CODEL2.k3 + '\nTURTLEUIT').replace('<svg ', '<svg width="412" height="352" ')}</div>`, controle),
+  () => logoDia('Controleren', 'De kubus in <span class="goud">drie kleuren</span>', CODEL2.k3, [2, 9, 13, 16, 19], `<div class="memo in d4" style="right:130px;top:24px;width:440px;font-size:22px;padding:14px 22px;transform:rotate(2deg)">Licht boven, donker rechts, midden links: zo lijkt het licht van linksboven te komen.</div>`),
+];
+const BOOM_DIAS = [
+  () => titel('Samengesteld', 'Een <span class="goud">dennenboom</span>') + `<div style="display:flex;gap:60px;align-items:center">
+      <div class="glas in d2" style="padding:20px;width:420px;height:420px">${logoTeken(CODEL2.b5 + '\nTURTLEUIT').replace('<svg ', '<svg width="380" height="380" ')}</div>
+      <div class="in d3" style="font-size:31px;line-height:1.5;max-width:620px">De boom bestaat uit <b>vier gesloten figuren</b>: een stam en drie driehoeken in verschillende maten.<br><br>We maken eerst de stam, dan &eacute;&eacute;n driehoek, en dan de hele boom.</div></div>`,
+  () => titel('Belangrijk', 'Vier figuren, elk <span class="goud">dicht</span>') + `<div style="display:flex;gap:60px;align-items:center">
+      <div class="glas in d2" style="padding:24px">${boomUitSVG()}</div>
+      <div style="flex:1;font-size:27px;line-height:1.45">
+        <div class="glas stap" style="padding:18px 24px;margin-bottom:14px">Elke figuur krijgt een <b>eigen kleur</b>. Daarom moet elke figuur een <b>gesloten vorm</b> zijn tussen BEGINVORM en EINDVORM.</div>
+        <div class="glas stap" style="padding:18px 24px;margin-bottom:14px">De figuren staan <b>op elkaar</b>. Tussendoor zet je Simon op zijn plek met <b>PENOP</b>, zonder te tekenen.</div>
+        <div class="glas stap" style="padding:18px 24px">Daarna weer <b>PENNEER</b>, en de volgende figuur.</div></div></div>`,
+  () => opdrachtDia('Opdracht 1', 'Begin met de <span class="goud">stam</span>', ['Maak een procedure met <b>twee variabelen</b>: <b>LEER stam $b, $h</b>.', '$b is de breedte, $h de hoogte. Gebruik <b>HERHAAL 2</b>.', 'Roep hem aan met <code style="font:700 30px \'Courier New\',monospace;color:#4f8a5f">stam 30, 50</code>.', 'Nog met een <b>zwarte lijn</b>.'],
+      `<div class="glas in d2" style="position:absolute;right:110px;top:140px;padding:24px;width:460px;height:400px">${logoTeken(CODEL2.b1).replace('<svg ', '<svg width="412" height="352" ')}</div>`, controle),
+  () => logoDia('Controleren', 'De <span class="goud">stam</span>', CODEL2.b1, []),
+  () => opdrachtDia('Opdracht 2', 'Geef de stam een <span class="goud">kleur</span>', ['Zet <b>BEGINVORM</b> en <b>EINDVORM</b> in de procedure <b>stam</b>.', 'Zet een bruine <b>VULKLEUR</b> v&oacute;&oacute;r de aanroep.'],
+      `<div class="glas in d2" style="position:absolute;right:110px;top:140px;padding:24px;width:460px;height:400px">${logoTeken(CODEL2.b2).replace('<svg ', '<svg width="412" height="352" ')}</div>`, controle),
+  () => logoDia('Controleren', 'Een bruine <span class="goud">stam</span>', CODEL2.b2, [2, 9, 12]),
+  () => opdrachtDia('Opdracht 3', 'De onderste <span class="goud">driehoek</span>', ['Maak <b>LEER driehoek $z</b>: een gelijkzijdige driehoek met een platte onderkant.', 'Zet Simon met <b>PENOP</b> linksonder de driehoek: <b>VU 50, LS 90, VU 45, RS 90</b>.', 'Teken <code style="font:700 30px \'Courier New\',monospace;color:#4f8a5f">driehoek 120</code>, eerst in zwart-wit.'],
+      `<div class="glas in d2" style="position:absolute;right:110px;top:140px;padding:24px;width:460px;height:400px">${logoTeken(CODEL2.b3).replace('<svg ', '<svg width="412" height="352" ')}</div>`, controle),
+  () => logoDia('Controleren', 'Stam en <span class="goud">driehoek</span>', CODEL2.b3, [11, 12, 13, 14, 15, 16, 17, 18, 19, 23, 24, 25, 26, 27, 28, 29]),
+  () => logoDia('Kleur', 'Ook de driehoek een <span class="goud">kleur</span>', CODEL2.b4, [12, 20, 31], `<div class="memo in d4" style="right:130px;top:24px;width:420px;font-size:22px;padding:14px 22px;transform:rotate(2deg)">Net als bij de stam: BEGINVORM en EINDVORM <b>in</b> de procedure, VULKLEUR <b>ervoor</b>.</div>`),
+  () => opdrachtDia('Opdracht 4', 'Maak de boom <span class="goud">af</span>', ['Teken nog twee driehoeken: <b>driehoek 90</b> en <b>driehoek 60</b>.', 'Zet Simon steeds goed met PENOP: <b>15</b> naar rechts en omhoog.', 'Kies drie <b>groentinten</b>: donker onder, licht boven.'],
+      `<div class="glas in d2" style="position:absolute;right:110px;top:140px;padding:24px;width:460px;height:400px">${logoTeken(CODEL2.b5 + '\nTURTLEUIT').replace('<svg ', '<svg width="412" height="352" ')}</div>`, controle),
+  () => logoDia('Controleren', 'De <span class="goud">dennenboom</span>', CODEL2.b5, [33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48]),
+];
+const deel = (arr, van, tot) => { const S = f => f.toString(), i = arr.findIndex(f => S(f).includes(van)); const j = tot ? arr.findIndex((f, k) => k > i && S(f).includes(tot)) : arr.length; return arr.slice(i, j < 0 ? arr.length : j); };
+const titelDia = (nr, kop, sub, beeld) => () => `<div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 140px">
+      <div class="chip in">Les ${nr}</div><h2 class="in d1" style="font-size:84px;margin:0 0 30px;max-width:860px">${kop}</h2>
+      <div class="in d2" style="font-size:38px;color:#6f675a;max-width:760px">${sub}</div>
+      <div class="in d3" style="position:absolute;right:110px;top:250px"><div class="zweef" style="width:400px;height:400px;border-radius:40px;overflow:hidden;box-shadow:0 30px 70px #5c544640;background:#fff">${beeld()}</div></div></div>`;
+const plusDias = deel(LES2, "Teken een <span class=\"goud\">plusteken", "We gaan dit figuur"), sterDias = deel(LES2B, "Teken een <span class=\"goud\">ster", "We gaan dit figuur");
+const zelfV = deel(LES2, "We gaan dit figuur", "Eindopdracht les 2"), zelfQ = deel(LES2B, "We gaan dit figuur", "Eindopdracht les 2");
+const driehoekDias = deel(LES2, "Eindopdracht les 2", "Sla je driehoek <span").map(f => { const t = f.toString(); return t.includes("Eindopdracht les 2") ? () => f().replace('Eindopdracht les 2', 'Eindopdracht les 3') : f; });
+const opslaanDriehoek = LES2.find(f => f.toString().includes("Sla je driehoek <span")), opslaanD = () => opslaanDriehoek().replace('Volgende les ga je met deze driehoek verder. Dan geven we hem <b>kleur</b>!', 'Zo heb je je driehoek ook in de volgende les nog.');
+const kleurA = deel(LES3, "Elke kleur is een mix", "Haal je <span"), kleurB = deel(LES3B, "Elke kleur is een mix", "Haal je <span");
+const geefA = LES3.slice(LES3.findIndex(f => f.toString().includes("Haal je <span")) + 1, LES3.findIndex(f => f.toString().includes("Sla je driehoek weer")));
+const geefB = LES3B.slice(LES3B.findIndex(f => f.toString().includes("Haal je <span")) + 1, LES3B.findIndex(f => f.toString().includes("Sla je driehoek weer")));
+const terug = f => { const t = f.toString(); return /Terug naar les 2/.test(t) ? () => f().replace('Terug naar les 2', 'Nog in zwart-wit') : f; };
+const titel2 = titelDia(2, 'Samengestelde <span class="goud">figuren</span>', 'Herhalen met HERHAAL en figuren bouwen met LEER', () => logoTeken(CODEL2.k3 + '\nTURTLEUIT').replace('<svg ', '<svg width="400" height="400" '));
+const titel2b = titelDia(2, 'Samengestelde <span class="goud">figuren</span>', 'Herhalen met HERHAAL en figuren bouwen met LEER', () => logoTeken(CODEL2.b5 + '\nTURTLEUIT').replace('<svg ', '<svg width="400" height="400" '));
+const titel3 = titelDia(3, 'Zelfgelijkvormigheid<br>en <span class="goud">kleur</span>', 'Herhalen, verkleinen en kleuren met een teller', () => logoTeken(CODE2.v7 + '\nTURTLEUIT').replace('<svg ', '<svg width="400" height="400" '));
+const titel3b = titelDia(3, 'Zelfgelijkvormigheid<br>en <span class="goud">kleur</span>', 'Herhalen, verkleinen en kleuren met een teller', () => logoTeken(CODE3B.q7 + '\nTURTLEUIT').replace('<svg ', '<svg width="400" height="400" '));
+const titel4 = titelDia(4, 'Patronen op een <span class="goud">rij</span>', 'Figuren naast elkaar, met een kleurverloop', () => logoTeken(CODERIJ.z5 + '\nTURTLEUIT').replace('<svg ', '<svg width="400" height="400" '));
+const N_LES2 = [() => lesplan(1), titel2, ...plusDias, ...KUBUS_DIAS];
+const N_LES2B = [() => lesplan(1), titel2b, ...sterDias, ...BOOM_DIAS];
+const N_LES3 = [() => lesplan(2), titel3, ...zelfV, ...driehoekDias, ...kleurA.map(terug), ...geefA, opslaanD];
+const N_LES3B = [() => lesplan(2), titel3b, ...zelfQ, ...driehoekDias, ...kleurB.map(terug), ...geefB, opslaanD];
+const N_LES4 = [() => lesplan(3), titel4, ...LES3_RIJ];
+const LESSEN = { 1: LES1, '1b': LES1B, 2: N_LES2, '2b': N_LES2B, 3: N_LES3, '3b': N_LES3B, 4: N_LES4 };
 let LES = LES1;
 let lesI = 0;
 const aanraak = matchMedia('(hover: none)').matches;
