@@ -489,7 +489,8 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
    <span class="variant" role="radiogroup" aria-label="Kies de variant van les 1"><button type="button" role="radio" data-var="1" data-voor="1" aria-checked="true">Zeshoek &middot; S-vorm</button><button type="button" role="radio" data-var="1b" data-voor="1" aria-checked="false">Vijfhoek &middot; trap</button></span></div>
   <div class="lesKaart lesKeuze" data-les="2" role="button" tabindex="0" style="margin-top:10px"><span class="nr">2</span><span style="flex:1"><b>Les 2: Zelfgelijkvormigheid</b><span>Een figuur met HERHAAL, zelfgelijkvormige figuren en de eindopdracht met driehoeken. Alles nog in zwart-wit.</span></span>
    <span class="variant" role="radiogroup" aria-label="Kies de variant van les 2"><button type="button" role="radio" data-var="2" data-voor="2" aria-checked="true">Plus &middot; vierkant</button><button type="button" role="radio" data-var="2b" data-voor="2" aria-checked="false">Ster &middot; vijfhoek</button></span></div>
-  <button class="lesKaart" data-les="3" style="margin-top:10px"><span class="nr">3</span><span style="flex:1"><b>Les 3: Gebruik maken van kleuren</b><span>RGB-kleuren, de knop Kleuren, een kleur die verandert met een teller, en de driehoek van les 2 in kleur.</span></span></button>
+  <div class="lesKaart lesKeuze" data-les="3" role="button" tabindex="0" style="margin-top:10px"><span class="nr">3</span><span style="flex:1"><b>Les 3: Gebruik maken van kleuren</b><span>RGB-kleuren, de knop Kleuren, een kleur die verandert met een teller, en de driehoek van les 2 in kleur.</span></span>
+   <span class="variant" role="radiogroup" aria-label="Kies de variant van les 3"><button type="button" role="radio" data-var="3" data-voor="3" aria-checked="true">Vierkant</button><button type="button" role="radio" data-var="3b" data-voor="3" aria-checked="false">Vijfhoek</button></span></div>
   <p class="hint" style="margin-top:12px">Tip: open de les op het digibord en druk op <b>Volledig scherm</b>. Bladeren doe je met tikken of met de pijltjestoetsen. Op een iPhone kan volledig scherm niet; draai de telefoon dan dwars.</p>
  </div>
 </div>
@@ -2323,7 +2324,21 @@ const LES2B = (() => { let pl = false, vk = false; return LES2.flatMap(f => { co
   if (/plusteken|plusSVG|CODE2\.p\d|Vier keer/.test(t)) { if (pl) return []; pl = true; return STER_DIAS; }
   if (/vierkant|CODE2\.v\d|vierkDiagram|vierkPyth/.test(t)) { if (vk) return []; vk = true; return VIJFZ_DIAS; }
   return [f]; }); })();
-const LESSEN = { 1: LES1, '1b': LES1B, 2: LES2, '2b': LES2B, 3: LES3 };
+const CODE3B = {
+  q5: "LEER vijfhoeken $lengte\n  HERHAAL 10\n    VULKLEUR BLAUW\n    BEGINVORM\n    HERHAAL 5\n      VU $lengte\n      RS 72\n    DOE\n    EINDVORM\n    VU 0.5*$lengte\n    RS 36\n    $lengte = $lengte*0.809\n  DOE\nEIND\nLS 18\nvijfhoeken 200",
+  q6: "LEER vijfhoeken $lengte\n  HERHAAL 10\n    VULKLEUR 255, 192, 203\n    BEGINVORM\n    HERHAAL 5\n      VU $lengte\n      RS 72\n    DOE\n    EINDVORM\n    VU 0.5*$lengte\n    RS 36\n    $lengte = $lengte*0.809\n  DOE\nEIND\nLS 18\nvijfhoeken 200",
+  q7: "LEER vijfhoeken $lengte\n  $r = 255\n  HERHAAL 10\n    VULKLEUR $r, 192, 203\n    BEGINVORM\n    HERHAAL 5\n      VU $lengte\n      RS 72\n    DOE\n    EINDVORM\n    VU 0.5*$lengte\n    RS 36\n    $lengte = $lengte*0.809\n    $r = $r-20\n  DOE\nEIND\nLS 18\nvijfhoeken 200",
+};
+/* ---------- les 3, variant: de vijfhoeken krijgen kleur ---------- */
+const LES3B = LES3.flatMap(f => { const t = f.toString();
+  if (t.includes('CODE2.v4b')) return [() => logoDia('Terug naar les 2', 'De vijfhoeken, nog in <span class="goud">zwart-wit</span>', CODE2B.q4b, [])];
+  if (t.includes('CODE2.v5')) return [() => logoDia('Stap 1', 'Een <span class="goud">vulkleur</span> erbij', CODE3B.q5, [3, 4, 9], `<div class="memo in d4" style="right:130px;top:24px;width:440px;font-size:22px;padding:14px 22px;transform:rotate(2deg)"><b>VULKLEUR</b> en <b>BEGINVORM</b> komen v&oacute;&oacute;r de vijfhoek, <b>EINDVORM</b> erna. Maar nu is alles blauw&hellip;</div>`)];
+  if (t.includes('CODE2.v6')) return [() => logoDia('Stap 2', 'Een eigen <span class="goud">RGB-kleur</span>', CODE3B.q6, [], `<div class="memo in d4" style="right:130px;top:24px;width:400px;font-size:22px;padding:14px 22px;transform:rotate(2deg)">BLAUW wordt <b>255, 192, 203</b>: roze. Nog steeds allemaal dezelfde kleur.</div>`, { anders: [3] })];
+  if (t.includes('CODE2.v7')) return [() => logoDia('Stap 3', 'Elke vijfhoek een <span class="goud">andere kleur</span>', CODE3B.q7, [2, 14], `<div class="memo in d4" style="right:130px;top:24px;width:440px;font-size:21px;padding:14px 22px;transform:rotate(2deg)">Druk op <b>Stap</b> en kijk onderin: <b>$r</b> wordt steeds 20 kleiner.</div>`, { anders: [4] })];
+  if (t.includes('Een kleur die')) return [() => f().replace(/Na elk vierkant/g, 'Na elke vijfhoek').replace(/elk vierkant/g, 'elke vijfhoek').replace(/vierkant (\d)/g, 'vijfhoek $1').replace(/na elk vierkant/g, 'na elke vijfhoek')];
+  if (t.includes('bij de vierkanten')) return [() => f().replace('bij de vierkanten', 'bij de vijfhoeken')];
+  return [f]; });
+const LESSEN = { 1: LES1, '1b': LES1B, 2: LES2, '2b': LES2B, 3: LES3, '3b': LES3B };
 let LES = LES1;
 let lesI = 0;
 const aanraak = matchMedia('(hover: none)').matches;
@@ -2347,7 +2362,7 @@ function lesVerder(r) {
 $('lesBtn').addEventListener('click', () => openOv('lessen'));
 const lesVar = {};   // gekozen variant per les, onthouden op dit apparaat
 const lesVarZet = (les, v) => { lesVar[les] = v; document.querySelectorAll(`.variant [data-voor="${les}"]`).forEach(b => b.setAttribute('aria-checked', String(b.dataset.var === v))); try { localStorage.setItem('les' + les + '-variant', v); } catch (e) {} };
-for (const les of ['1', '2']) { let v = les; try { const w = localStorage.getItem('les' + les + '-variant'); if (w === les + 'b') v = w; } catch (e) {} lesVarZet(les, v); }
+for (const les of ['1', '2', '3']) { let v = les; try { const w = localStorage.getItem('les' + les + '-variant'); if (w === les + 'b') v = w; } catch (e) {} lesVarZet(les, v); }
 $('lessen').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.lesKeuze')) { e.preventDefault(); e.target.click(); } });
 $('lessen').addEventListener('click', e => { const vb = e.target.closest('[data-var]'); if (vb) { e.stopPropagation(); lesVarZet(vb.dataset.voor, vb.dataset.var); return; }
   const k = e.target.closest('[data-les]'); if (!k) return; closeOv(); LES = LESSEN[lesVar[k.dataset.les] || k.dataset.les] || LES1; lesI = 0; $('les').classList.add('on'); document.body.style.overflow = 'hidden'; lesSchaal(); lesToon(); });
