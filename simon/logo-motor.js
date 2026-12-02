@@ -199,30 +199,116 @@ function logoTeken(code) {   // tekent het eindresultaat van een programma als S
   const sc = Math.max(0.8, Math.max(w, hh) / 260);
   return `<svg viewBox="${f2(cx - w / 2)} ${f2(-cy - hh / 2)} ${f2(w)} ${f2(hh)}" style="background:${bg}">${out}${zicht ? `<g transform="translate(${f2(x)},${f2(-y)}) rotate(${h}) scale(${sc.toFixed(2)})">${logoSimon}</g>` : ''}</svg>`;
 }
+/* ---------- foutmeldingen: Simon vertelt zelf wat er mis is (alleen een hint, geen oplossing) ---------- */
+const LENG = { FORWARD: 'VOORUIT', FD: 'VOORUIT', BACK: 'ACHTERUIT', BK: 'ACHTERUIT', BACKWARD: 'ACHTERUIT', RIGHT: 'RECHTS', RT: 'RECHTS', LEFT: 'LINKS', LT: 'LINKS',
+  REPEAT: 'HERHAAL', PENUP: 'PENOP', PU: 'PENOP', PENDOWN: 'PENNEER', TO: 'LEER', END: 'EIND', SETPENCOLOR: 'PENKLEUR', SETPC: 'PENKLEUR', PENCOLOR: 'PENKLEUR', COLOR: 'PENKLEUR',
+  SETPENSIZE: 'PENDIKTE', PENSIZE: 'PENDIKTE', SETWIDTH: 'PENDIKTE', HIDETURTLE: 'TURTLEUIT', HT: 'TURTLEUIT', SHOWTURTLE: 'TURTLEAAN', CLEARSCREEN: 'WISTEKENING', CS: 'WISTEKENING',
+  CLEAN: 'WISTEKENING', CLEAR: 'WISTEKENING', HOME: 'NAARBEGIN', IF: 'ALS', ELSE: 'ANDERS', ENDIF: 'EINDALS', WHILE: 'ZOLANG', PRINT: 'SCHRIJF', LABEL: 'SCHRIJF', WRITE: 'SCHRIJF',
+  SETXY: 'LOOPNAAR', SETPOS: 'LOOPNAAR', GOTO: 'LOOPNAAR', SETX: 'ZETX', SETY: 'ZETY', SETHEADING: 'RICHTING', SETH: 'RICHTING', WAIT: 'WACHT', BEGINFILL: 'BEGINVORM', ENDFILL: 'EINDVORM',
+  SETFILLCOLOR: 'VULKLEUR', FILLCOLOR: 'VULKLEUR', SETBACKGROUND: 'ACHTERGROND', SETBG: 'ACHTERGROND', BACKGROUND: 'ACHTERGROND', ASK: 'VRAAG', MESSAGE: 'BERICHT', DO: 'DOE', LOOP: 'HERHAAL' };
+const LVRAAG = { VOORUIT: 'Hoe ver moet ik vooruit?', ACHTERUIT: 'Hoe ver moet ik achteruit?', RECHTS: 'Hoeveel graden moet ik naar rechts draaien?', LINKS: 'Hoeveel graden moet ik naar links draaien?',
+  HERHAAL: 'Hoe vaak moet ik het herhalen?', PENDIKTE: 'Hoe dik moet mijn pen worden?', WACHT: 'Hoe lang moet ik wachten?', RICHTING: 'Welke kant moet ik op kijken?',
+  ZETX: 'Naar welke x moet ik?', ZETY: 'Naar welke y moet ik?', LOOPNAAR: 'Naar welk punt moet ik lopen?', RICHTINGNAAR: 'Naar welk punt moet ik kijken?', ZETTURTLE: 'Waar moet ik gaan staan?',
+  PENKLEUR: 'Welke kleur moet mijn pen krijgen?', VULKLEUR: 'Met welke kleur moet ik inkleuren?', ACHTERGROND: 'Welke kleur moet de achtergrond krijgen?',
+  ZOLANG: 'Hoe lang moet ik doorgaan?', ALS: 'Wat moet ik controleren?' };
+const LVB = { VOORUIT: '100', ACHTERUIT: '100', RECHTS: '90', LINKS: '90', HERHAAL: '4', PENDIKTE: '3', WACHT: '500', RICHTING: '90', ZETX: '50', ZETY: '50', LOOPNAAR: '50, 100',
+  RICHTINGNAAR: '50, 100', ZETTURTLE: '0, 0, 90', PENKLEUR: 'ROOD', VULKLEUR: 'GEEL', ACHTERGROND: 'BLAUW', ZOLANG: '$i < 10', ALS: '$a > 5' };
+const LGETAL = ['VOORUIT', 'ACHTERUIT', 'RECHTS', 'LINKS', 'PENDIKTE', 'HERHAAL', 'RICHTING', 'ZETX', 'ZETY', 'WACHT'];
+const LREKEN = [...LGETAL, 'LOOPNAAR', 'RICHTINGNAAR', 'ZETTURTLE', 'ALS', 'ZOLANG', 'SCHRIJF'];
+const LKLEURCMD = ['PENKLEUR', 'VULKLEUR', 'ACHTERGROND'];
+function logoAfstand(a, b) { const d = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const q = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; } }
+  return d[b.length]; }
+function logoLijkt(w, lijst) { const W = w.toUpperCase(); let best = null, bd = 9;
+  for (const k of lijst) { const d = logoAfstand(W, k.toUpperCase()); if (d < bd) { bd = d; best = k; } }
+  return best && bd <= (W.length <= 3 ? 1 : W.length <= 6 ? 2 : 3) && bd < W.length ? best : null; }
+// losse woorden in een rekensom (niet tussen aanhalingstekens, niet na een $)
+function logoWoorden(a) { const o = []; let q = false;
+  for (let i = 0; i < a.length; i++) { const ch = a[i]; if (ch === '\\' && q) { i++; continue; } if (ch === '"') { q = !q; continue; } if (q) continue;
+    if (/[A-Za-z_]/.test(ch) && !/[\w$.]/.test(a[i - 1] || '')) { const m = a.slice(i).match(/^[A-Za-z_]\w*/)[0]; o.push({ w: m, f: /^\s*\(/.test(a.slice(i + m.length)) }); i += m.length - 1; } }
+  return o; }
+function logoHaakjes(a) { let d = 0, q = false; for (const ch of a) { if (ch === '"') q = !q; if (q) continue; if (ch === '(') d++; if (ch === ')') d--; if (d < 0) return -1; } return d; }
+const LMAG = new Set([...LFN.split('|'), ...Object.keys(LKLEUR).map(k => k.toLowerCase()), 'optekening', 'en', 'of', 'niet', 'true', 'false']);
 function logoControle(code) {   // zoekt dingen die in LOGO fout gaan, en tekent het resultaat
   const P = logoOntleed(code), meld = [], zeg = (r, t, e = 'let') => { if (!meld.some(m => m.r === r && m.t === t)) meld.push({ r, t, e }); };
-  const tel = { ALS: 0, EINDALS: 0, HERHAAL: 0, ZOLANG: 0, DOE: 0, LEER: 0, EIND: 0, BEGINVORM: 0, EINDVORM: 0 };
-  P.R.forEach((r, k) => { if (!r.c) return; const n = k + 1;
-    if (tel[r.c] !== undefined) tel[r.c]++;
-    if (/^\$\w+\s*=/.test(P.lijn[k])) return;
-    if (!LKW.includes(r.c) && !P.procs[r.c.toLowerCase()]) zeg(n, `<b>${logoEsc(r.c)}</b> is geen LOGO-opdracht en ook geen eigen procedure (LEER). Typfout?`, 'fout');
+  const b = s => `<b>${logoEsc(s)}</b>`, namen = Object.values(P.procs).map(p => p.nm);
+  let blokFout = false;
+  // 1. blokken die niet goed sluiten: HERHAAL/ZOLANG-DOE, ALS-EINDALS, LEER-EIND, BEGINVORM-EINDVORM
+  const SLUIT = { HERHAAL: 'DOE', ZOLANG: 'DOE', ALS: 'EINDALS', LEER: 'EIND', BEGINVORM: 'EINDVORM' }, stapel = [];
+  const mist = o => { const r = o.k + 1; if (o.gemeld) return;
+    if (o.c === 'HERHAAL' || o.c === 'ZOLANG') { zeg(r, `Deze ${b(o.c)} heeft geen ${b('DOE')}. Waar moet ik stoppen met herhalen?`, 'fout'); blokFout = true; }
+    else if (o.c === 'ALS') { zeg(r, `Deze ${b('ALS')} heeft geen ${b('EINDALS')}. Waar houdt de ALS op?`, 'fout'); blokFout = true; }
+    else if (o.c === 'LEER') { zeg(r, `Deze ${b('LEER')} heeft geen ${b('EIND')}. Waar houdt de opdracht ${b((P.R[o.k].a.split(/\s+/)[0]) || '')} op?`, 'fout'); blokFout = true; }
+    else zeg(r, `Je begint hier een vorm, maar ik zie geen ${b('EINDVORM')}. Dan weet ik niet wanneer ik moet inkleuren.`); };
+  P.R.forEach((r, k) => { if (!r.c) return; const c = LKW.includes(r.c) ? r.c : LENG[r.c.toUpperCase()] || r.c;
+    if (c === 'LEER') { const oud = stapel.findIndex(o => o.c === 'LEER');
+      if (oud >= 0) { zeg(k + 1, `Je maakt hier een nieuwe ${b('LEER')}, maar de vorige (regel ${stapel[oud].k + 1}) is nog niet klaar. Zet daar eerst ${b('EIND')} neer.`, 'fout'); blokFout = true; stapel[oud].gemeld = true; } }
+    if (SLUIT[c]) { stapel.push({ c, k }); return; }
+    if (c === 'ANDERS' && !stapel.some(o => o.c === 'ALS')) { zeg(k + 1, `Hier staat ${b('ANDERS')}, maar ik zie geen ${b('ALS')} die erbij hoort.`, 'fout'); blokFout = true; return; }
+    if (!['DOE', 'EINDALS', 'EIND', 'EINDVORM'].includes(c)) return;
+    let j = stapel.length - 1; while (j >= 0 && SLUIT[stapel[j].c] !== c) j--;
+    if (j < 0) { const bij = { DOE: 'HERHAAL</b> of <b>ZOLANG', EINDALS: 'ALS', EIND: 'LEER', EINDVORM: 'BEGINVORM' }[c];
+      zeg(k + 1, `Hier staat een ${b(c)}, maar ik zie geen <b>${bij}</b> die erbij hoort.`, c === 'EINDVORM' ? 'let' : 'fout'); if (c !== 'EINDVORM') blokFout = true; return; }
+    while (stapel.length - 1 > j) mist(stapel.pop()); stapel.pop(); });
+  stapel.forEach(mist);
+  // 2. elke regel apart bekijken
+  P.R.forEach((r, k) => { if (!r.c) return; const n = k + 1, oorspr = (P.lijn[k].match(/^\S+/) || [''])[0];
+    const toew = P.lijn[k].match(/^\$(\w+)\s*=\s*(.*)$/);
+    let reken = null;   // het stuk van de regel waarin gerekend wordt
+    if (toew) { if (!toew[2].trim()) { zeg(n, `Welke waarde moet ${b('$' + toew[1])} krijgen? Bijvoorbeeld ${b('$' + toew[1] + ' = 100')}.`, 'fout'); return; } reken = toew[2]; }
+    else if (/^\$/.test(oorspr)) { zeg(n, `Wil je ${b(oorspr)} een waarde geven? Schrijf dan bijvoorbeeld ${b(oorspr + ' = 100')}.`, 'fout'); return; }
+    else if (!LKW.includes(r.c) && !P.procs[r.c.toLowerCase()]) {
+      const W = oorspr.toUpperCase(), plak = W.match(/^([A-Z]+?)(-?[\d.(].*)$/), kort = plak && (LAFK[plak[1]] || (LKW.includes(plak[1]) ? plak[1] : null));
+      if (kort) zeg(n, `Ik lees ${b(oorspr)} als één woord. Moet er een spatie tussen ${b(oorspr.slice(0, plak[1].length))} en ${b(oorspr.slice(plak[1].length))}?`, 'fout');
+      else if (LENG[W]) zeg(n, `${b(oorspr)} is Engels. Ik spreek Nederlands: zeg maar ${b(LENG[W])}.`, 'fout');
+      else { const l = logoLijkt(oorspr, [...LKW, ...namen]);
+        zeg(n, l ? `Het woord ${b(oorspr)} ken ik niet. Bedoel je ${b(l)}?` : `Het woord ${b(oorspr)} ken ik niet. Wil je een eigen opdracht maken? Leer het me dan eerst met ${b('LEER')}.`, 'fout'); }
+      return; }
     const p = P.procs[r.c.toLowerCase()];
-    if (p && r.c !== 'LEER') { const w = logoSplits(r.a).length; if (w !== p.par.length) zeg(n, `<b>${p.nm}</b> heeft ${p.par.length} getal${p.par.length === 1 ? '' : 'len'} nodig, maar krijgt er ${w}. Vergeten komma?`, 'fout'); }
-    if (['VOORUIT', 'ACHTERUIT', 'RECHTS', 'LINKS', 'PENDIKTE', 'HERHAAL', 'RICHTING', 'ZETX', 'ZETY', 'WACHT'].includes(r.c) && logoSplits(r.a).length > 1) zeg(n, 'Hier staat een komma in een getal. Gebruik een <b>punt</b>, zoals 0.5.', 'fout');
-    if (r.c === 'GEEFDOOR' && !P.R.some((q, j) => q.c === 'LEER' && j < k && P.procs[q.a.split(/\s+/)[0].toLowerCase()].e > k)) zeg(n, '<b>GEEFDOOR</b> kan alleen binnen een <b>LEER</b> &hellip; <b>EIND</b>.', 'fout'); });
-  if (tel.HERHAAL + tel.ZOLANG !== tel.DOE) zeg(0, `Er staan ${tel.HERHAAL + tel.ZOLANG} keer HERHAAL of ZOLANG en ${tel.DOE} keer DOE. Die moeten gelijk zijn.`, 'fout');
-  if (tel.ALS !== tel.EINDALS) zeg(0, `Er staan ${tel.ALS} keer ALS en ${tel.EINDALS} keer EINDALS. Die moeten gelijk zijn.`, 'fout');
-  if (tel.LEER !== tel.EIND) zeg(0, `Er staan ${tel.LEER} keer LEER en ${tel.EIND} keer EIND. Die moeten gelijk zijn.`, 'fout');
-  if (tel.BEGINVORM !== tel.EINDVORM) zeg(0, `Er staan ${tel.BEGINVORM} keer BEGINVORM en ${tel.EINDVORM} keer EINDVORM.`);
+    if (r.c === 'LEER' || ['DOE', 'EIND', 'EINDALS', 'ANDERS', 'BEGINVORM', 'EINDVORM', 'PENOP', 'PENNEER', 'TURTLEUIT', 'TURTLEAAN', 'WISTEKENING', 'NAARBEGIN', 'ASSENAAN', 'ASSENUIT', 'STOP'].includes(r.c)) return;
+    if (!r.a.trim() && LVRAAG[r.c]) { zeg(n, `${LVRAAG[r.c]} Na ${b(oorspr)} hoort ${LKLEURCMD.includes(r.c) ? 'een kleur' : r.c === 'ALS' || r.c === 'ZOLANG' ? 'een voorwaarde' : 'een getal'}, bijvoorbeeld ${b(oorspr + ' ' + LVB[r.c])}.`, 'fout'); return; }
+    if (p) { const w = r.a.trim() ? logoSplits(r.a).length : 0, m = p.par.length, vb = `${p.nm} ${Array(m).fill('50').join(', ')}`;
+      if (w < m) zeg(n, `${b(p.nm)} wil ${m} getal${m === 1 ? '' : 'len'}, maar ik krijg er ${w}. Bijvoorbeeld: ${b(vb)}`, 'fout');
+      else if (w > m) zeg(n, `${b(p.nm)} wil ${m} getal${m === 1 ? '' : 'len'}, maar ik krijg er ${w}.${m ? ' Staat er een komma te veel?' : ''}`, 'fout');
+      reken = r.a; }
+    if (LGETAL.includes(r.c) && logoSplits(r.a).length > 1) { zeg(n, `Ik zie een komma in een getal. Ik reken met een punt: schrijf ${b(logoSplits(r.a).join('.'))}.`, 'fout'); return; }
+    if (r.c === 'GEEFDOOR' && !P.R.some((q, j) => q.c === 'LEER' && j < k && P.procs[q.a.split(/\s+/)[0].toLowerCase()].e > k)) zeg(n, `${b('GEEFDOOR')} kan ik alleen gebruiken binnen een ${b('LEER')} &hellip; ${b('EIND')}.`, 'fout');
+    if (LREKEN.includes(r.c)) reken = r.a;
+    if (LKLEURCMD.includes(r.c) || r.c === 'PEN') { const d = logoSplits(r.a), kl = r.c === 'PEN' ? (d.length >= 3 ? d.slice(0, 3) : d.slice(0, 1)) : d;
+      if (kl.length === 1 && /^[A-Za-z]\w*$/.test(kl[0]) && !LKLEUR[kl[0].toUpperCase()]) { zeg(n, `De kleur ${b(kl[0])} ken ik niet. Kijk bij de knop ${b('Kleuren')}, of gebruik drie getallen, zoals ${b('128, 0, 128')}.`, 'fout'); return; }
+      if (r.c !== 'PEN' && kl.length !== 1 && kl.length !== 3) { zeg(n, `Een kleur maak je met drie getallen: rood, groen en blauw. Hier staan er ${kl.length}.`, 'fout'); return; }
+      if (kl.length === 3) kl.forEach(v => { const g = +v; if (/^-?\d+(\.\d+)?$/.test(v.trim()) && (g > 255 || g < 0)) zeg(n, `Kleurgetallen gaan van 0 tot 255. ${b(v.trim())} is te ${g > 255 ? 'groot' : 'klein'}.`); });
+      reken = kl.length === 3 ? kl.join(', ') : null; if (r.c === 'PEN' && d.length !== 3) reken = [reken, d[d.length >= 3 ? 3 : 1]].filter(Boolean).join(', '); }
+    if (reken == null) return;
+    const h = logoHaakjes(reken);
+    if (h > 0) { zeg(n, `Hier staat een haakje ${b('(')} dat niet wordt gesloten. Bij elk ${b('(')} hoort een ${b(')')}.`, 'fout'); return; }
+    if (h < 0) { zeg(n, `Hier staat een haakje ${b(')')} te veel. Bij elk ${b(')')} hoort eerst een ${b('(')}.`, 'fout'); return; }
+    for (const { w, f } of logoWoorden(reken)) { const W = w.toUpperCase();
+      if (LMAG.has(w.toLowerCase())) continue;
+      if (f) { zeg(n, `De rekenfunctie ${b(w)} ken ik niet. Ik ken ${LFN.split('|').join(', ')}.`, 'fout'); break; }
+      if (LKW.includes(W) || LAFK[W]) { zeg(n, `Op deze regel staan twee opdrachten. Zet ${b(w)} op een nieuwe regel.`, 'fout'); break; }
+      zeg(n, `Ik ken ${b(w)} niet. Bedoel je de variabele ${b('$' + w)}? Een variabele begint altijd met een ${b('$')}.`, 'fout'); break; }
+  });
+  // 3. het programma uitproberen
   let svg = '', stappen = 0, nu = 0;
-  if (!meld.some(m => m.e === 'fout' && !m.r)) {
+  const binnen = r => Object.values(P.procs).find(p => p.s < r - 1 && p.e > r - 1);
+  if (!blokFout && !meld.some(m => m.e === 'fout')) {
     logoMis = []; const t0 = Date.now();
     try { for (const s of logoLoop(P, 0, P.R.length, {})) { nu = s.i + 1;
-        if (logoMis.length) { logoMis.forEach(v => zeg(nu, `<b>$${v}</b> heeft hier nog geen waarde. Een procedure kan niet in het rugzakje van een andere kijken: geef het getal mee.`)); logoMis.length = 0; }
+        if (logoMis.length) { const pr = binnen(nu); logoMis.forEach(v => zeg(nu, pr && s.env.__ouder ? `Binnen ${b(pr.nm)} ken ik ${b('$' + v)} niet. Geef het getal mee als je ${b(pr.nm)} gebruikt.` : `${b('$' + v)} heeft nog geen waarde. Geef hem eerst een waarde, bijvoorbeeld ${b('$' + v + ' = 100')}.`)); logoMis.length = 0; }
+        if (s.v != null && typeof s.v === 'number' && !isFinite(s.v) || Array.isArray(s.v) && s.v.some(v => !isFinite(v)) || s.naar && s.naar.some(v => !isFinite(v)))
+          throw new Error(/\/\s*[^/]/.test(P.R[s.i].a || '') ? 'nul' : 'reken');
         if (++stappen > 200000 || (!(stappen & 255) && Date.now() - t0 > 2500)) throw new Error('lang'); }
       logoMis = null; svg = logoTeken(code);
-    } catch (er) { logoMis = null; zeg(nu, er.message === 'lang' ? 'Het programma stopt niet (of is heel erg lang). Klopt een HERHAAL of ZOLANG wel?' : 'Hier kan de app niet verder rekenen. Kijk naar de getallen en variabelen op deze regel.', 'fout'); }
+    } catch (er) { logoMis = null;
+      if (er.message === 'lang' || er instanceof RangeError) {   // welke herhaling stopt er niet?
+        let lus = null; P.R.forEach((q, k) => { if ((q.c === 'ZOLANG' || q.c === 'HERHAAL') && k < nu && logoDoe(P, k, P.R.length) >= nu - 1) lus = { c: q.c, k }; });
+        if (er instanceof RangeError || !lus) zeg(nu, 'Ik blijf maar doorgaan en stop niet! Roept een opdracht zichzelf steeds weer aan?', 'fout');
+        else if (lus.c === 'ZOLANG') zeg(lus.k + 1, `Ik blijf maar doorgaan en stop niet! Kijk naar deze ${b('ZOLANG')}: wordt die ooit onwaar?`, 'fout');
+        else zeg(lus.k + 1, `Ik moet zo vaak herhalen dat ik nooit klaar ben. Is het getal bij deze ${b('HERHAAL')} niet te groot?`, 'fout'); }
+      else if (er.message === 'nul') zeg(nu, 'Delen door 0 kan ik niet! Kijk naar de deling op deze regel.', 'fout');
+      else zeg(nu, 'Op deze regel kan ik niet verder rekenen. Kijk naar de getallen en variabelen.', 'fout'); }
   }
-  meld.sort((a, b) => a.r - b.r);
+  meld.sort((a, c) => (a.e === 'fout' ? 0 : 1) - (c.e === 'fout' ? 0 : 1) || a.r - c.r);
   return { meld, svg, ok: !meld.length, fout: meld.some(m => m.e === 'fout') };
 }
