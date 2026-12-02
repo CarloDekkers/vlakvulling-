@@ -93,7 +93,7 @@ const ESCHER = {
    "soort": "houtsnede",
    "icoon": "&#128038;",
    "tekst": "Witte vogels vliegen naar de nacht, zwarte vogels naar de dag. Daartussen worden akkers langzaam vogels.",
-   "url": "https://mcescher.com/gallery/switzerland-belgium/"
+   "url": "https://mcescher.com/lw-303/"
   },
   {
    "naam": "Hand met spiegelende bol",
@@ -101,7 +101,7 @@ const ESCHER = {
    "soort": "litho",
    "icoon": "&#128302;",
    "tekst": "Escher tekent zichzelf, gespiegeld in een glazen bol die hij in zijn hand houdt.",
-   "url": "https://mcescher.com/gallery/lithograph/"
+   "url": "https://mcescher.com/lw-268/"
   },
   {
    "naam": "Tekenen",
@@ -109,7 +109,7 @@ const ESCHER = {
    "soort": "litho",
    "icoon": "&#9997;",
    "tekst": "Twee handen die elkaar tekenen. Welke hand was er het eerst?",
-   "url": "https://mcescher.com/gallery/lithograph/"
+   "url": "https://mcescher.com/lw-355/"
   },
   {
    "naam": "Relativiteit",
@@ -117,7 +117,7 @@ const ESCHER = {
    "soort": "litho",
    "icoon": "&#129692;",
    "tekst": "Een gebouw met trappen in drie richtingen. Wat voor de een de vloer is, is voor de ander de muur.",
-   "url": "https://mcescher.com/gallery/lithograph/"
+   "url": "https://mcescher.com/lw-389/"
   },
   {
    "naam": "Belvédère",
@@ -125,7 +125,7 @@ const ESCHER = {
    "soort": "litho",
    "icoon": "&#127984;",
    "tekst": "Een torentje waarvan de pilaren voor en achter tegelijk staan. Een onmogelijk gebouw.",
-   "url": "https://mcescher.com/gallery/lithograph/"
+   "url": "https://mcescher.com/lw-426/"
   },
   {
    "naam": "Klimmen en dalen",
@@ -133,7 +133,7 @@ const ESCHER = {
    "soort": "litho",
    "icoon": "&#128694;",
    "tekst": "Monniken lopen eindeloos rond over de trap van Penrose.",
-   "url": "https://mcescher.com/gallery/lithograph/"
+   "url": "https://mcescher.com/lw-435/"
   },
   {
    "naam": "Waterval",
@@ -141,7 +141,7 @@ const ESCHER = {
    "soort": "litho",
    "icoon": "&#127754;",
    "tekst": "Water stroomt omlaag en komt toch weer boven uit. Gebouwd met driehoeken van Penrose.",
-   "url": "https://mcescher.com/gallery/lithograph/"
+   "url": "https://mcescher.com/lw-439/"
   }
  ]
 };
