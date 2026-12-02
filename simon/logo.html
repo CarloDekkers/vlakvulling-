@@ -36,6 +36,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:18px;
 input.chip{width:220px}
 .chip.st{font-family:Nunito,sans-serif;font-weight:700;color:var(--zacht)}
 .kop .rechts{margin-left:auto;display:flex;gap:6px}
+#undo{font-size:15px}#undo:disabled{opacity:.4}
 .kl{border:0;background:#f1eadb;border-radius:9px;padding:6px 10px;font-weight:700;font-size:13px;color:var(--zacht)}
 .kl.aan{background:var(--mos);color:#fff}
 /* editor */
@@ -153,7 +154,8 @@ input.chip{width:220px}
 </header>
 <main>
   <section class="paneel" id="pCode">
-    <div class="kop"><b>Programma</b><input class="chip" id="naam" value="mijn_tekening" aria-label="Naam van het programma" spellcheck="false"></div>
+    <div class="kop"><b>Programma</b><input class="chip" id="naam" value="mijn_tekening" aria-label="Naam van het programma" spellcheck="false">
+      <div class="rechts"><button class="kl" id="undo" aria-label="Ongedaan maken" title="Ongedaan maken (Ctrl+Z)" disabled>&#8630;<span class="bt"> Terug</span></button></div></div>
     <div class="ed" id="ed"><div class="goot" id="goot"></div><div class="vlak"><div id="nuLijn"></div><pre id="kleur" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="LOGO-code"></textarea></div></div>
     <div class="balk">
       <button class="groot run" id="run">&#9654;<span class="bt"> Uitvoeren</span></button>
@@ -240,9 +242,24 @@ function teken_ed() {
   ta.style.height = Math.max(ta.scrollHeight, ed.clientHeight) + 'px';
   ta.style.width = Math.max(ta.scrollWidth + 20, ed.clientWidth - goot.offsetWidth) + 'px';
 }
-ta.addEventListener('input', () => { meldRegels = {}; teken_ed(); bewaar(); if (!loopt) klaarVoorStart(); });
+/* ---------- terug (ongedaan maken): per regel die je verandert een stap terug ---------- */
+const terug = []; let vorig = { v: '', sel: 0 }, vorigeRegel = -1, vorigeAantal = -1;
+const regelVan = (v, i) => v.slice(0, i).split('\n').length - 1;
+function onthoud(v, sel) { if (terug.length && terug[terug.length - 1].v === v) return; terug.push({ v, sel }); if (terug.length > 300) terug.shift(); $('undo').disabled = false; }
+function naInvoer() {   // nieuwe stap als je op een andere regel gaat typen, of als er regels bij komen of weg gaan
+  const v = ta.value, rg = regelVan(v, ta.selectionStart), n = v.split('\n').length;
+  if (rg !== vorigeRegel || n !== vorigeAantal) onthoud(vorig.v, vorig.sel);
+  vorigeRegel = rg; vorigeAantal = n; vorig = { v, sel: ta.selectionStart };
+}
+function doeTerug() { if (!terug.length) return; const t = terug.pop(); ta.value = t.v; ta.focus(); ta.setSelectionRange(t.sel, t.sel);
+  vorig = { v: t.v, sel: t.sel }; vorigeRegel = -1; vorigeAantal = -1; $('undo').disabled = !terug.length;
+  meldRegels = {}; teken_ed(); bewaar(); if (!loopt) klaarVoorStart(); }
+$('undo').addEventListener('mousedown', e => e.preventDefault());   // de cursor blijft in de code
+$('undo').addEventListener('click', doeTerug);
+ta.addEventListener('input', () => { naInvoer(); meldRegels = {}; teken_ed(); bewaar(); if (!loopt) klaarVoorStart(); });
 ta.addEventListener('keydown', e => {
-  if (e.key === 'Tab') { e.preventDefault(); document.execCommand('insertText', false, '  '); }
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); doeTerug(); }
+  else if (e.key === 'Tab') { e.preventDefault(); document.execCommand('insertText', false, '  '); }
   else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('run').click(); }
   else if (e.key === 'Enter' && !e.shiftKey) {   // inspringen behouden
     const v = ta.value, s = ta.selectionStart, begin = v.lastIndexOf('\n', s - 1) + 1, ins = v.slice(begin, s).match(/^\s*/)[0];
@@ -252,7 +269,7 @@ ta.addEventListener('keydown', e => {
 new ResizeObserver(() => teken_ed()).observe(ed);
 let bewaarT; const bewaar = () => { clearTimeout(bewaarT); bewaarT = setTimeout(() => { try { localStorage.setItem(BEWAAR, ta.value); localStorage.setItem(NAAM, $('naam').value); } catch (e) {} }, 300); };
 $('naam').addEventListener('input', bewaar);
-function zetCode(code, naam) { ta.value = code.replace(/\r\n?/g, '\n'); if (naam) $('naam').value = naam; meldRegels = {}; teken_ed(); ed.scrollTop = 0; bewaar(); stopNu(); wisDoek(); klaarVoorStart(); }
+function zetCode(code, naam) { if (ta.value.trim()) onthoud(ta.value, ta.selectionStart); ta.value = code.replace(/\r\n?/g, '\n'); vorig = { v: ta.value, sel: 0 }; vorigeRegel = -1; if (naam) $('naam').value = naam; meldRegels = {}; teken_ed(); ed.scrollTop = 0; bewaar(); stopNu(); wisDoek(); klaarVoorStart(); }
 
 /* ---------- tekenvel ---------- */
 let st, sch = 1, rg = null;
@@ -459,9 +476,11 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOv(); }
 let code0 = START, naam0 = 'mijn_tekening', over = null;
 try { over = JSON.parse(localStorage.getItem(OVER) || 'null'); localStorage.removeItem(OVER);
   const c = localStorage.getItem(BEWAAR); if (c != null) { code0 = c; naam0 = localStorage.getItem(NAAM) || naam0; } } catch (e) {}
-if (over && over.code) { code0 = over.code; naam0 = over.naam || 'uit_de_app'; }
-ta.value = code0; $('naam').value = naam0; teken_ed(); wisDoek(); pas(logoOntleed(code0)); zet(); klaarVoorStart();
-if (over && over.code) zeg(`<span>De code uit de app staat klaar. Druk op <b>Uitvoeren</b> om Simon te laten tekenen.</span>`);
+let oud = null;   // het programma dat er stond: met Terug haal je het weer terug
+if (over && over.code) { if (code0.trim() && code0 !== over.code) oud = code0; code0 = over.code; naam0 = over.naam || 'uit_de_app'; }
+ta.value = code0; vorig = { v: code0, sel: 0 }; if (oud) onthoud(oud, 0); $('naam').value = naam0; teken_ed(); wisDoek(); pas(logoOntleed(code0)); zet(); klaarVoorStart();
+if (over && over.code && over.start) { $('snel').value = 88; setTimeout(uitvoeren, 400); }
+else if (over && over.code) zeg(`<span>De code uit de app staat klaar. Druk op <b>Uitvoeren</b> om Simon te laten tekenen.</span>`);
 if (location.protocol === 'https:' && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
