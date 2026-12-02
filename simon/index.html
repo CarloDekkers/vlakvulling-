@@ -341,7 +341,20 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
  #kleurKaart>h2{display:none}   /* net als staand: de kop 'Kleuren' weg, zo past er een rij kleuren meer */
  .sw.swKlein{gap:4px}.sw.swKlein button{height:22px;border-radius:6px}
 }
-@media (orientation:landscape) and (max-height:500px) and (max-width:640px){ .top .sub{display:none} }   /* iPhone SE liggend: ondertitel botst met de knoppen */
+@media (orientation:landscape) and (max-height:500px) and (max-width:640px){ .top .sub{display:none} }
+/* iPad: alleen als het anders niet in beeld past (passSw zet deze klassen) */
+body.ipadKort #kleurKaart>h2,body.ipadKort #werkKaart>h2,body.ipadKort #hint{display:none}
+body.ipadKort #kleurKaart{display:flex;flex-wrap:wrap;align-items:center;gap:8px}body.ipadKort #kleurKaart .faces,body.ipadKort #kleurKaart .sw{width:100%;margin:0}
+body.ipadKort #kleurKaart .ekRij,body.ipadKort #kleurKaart .knRij{margin:0!important}
+body.ipadKlein .face{min-height:36px;font-size:13px}body.ipadKlein .face i{width:26px;height:26px}body.ipadKlein .faces{gap:6px}
+body.ipadKlein .sw{gap:6px;grid-template-columns:repeat(auto-fill,minmax(36px,1fr))}body.ipadKlein .sw button{height:34px}
+body.ipadKlein .btn{min-height:40px;padding:7px 13px}
+body.ipad main{padding-bottom:14px}
+body.ipadKop .top{padding-top:10px;padding-bottom:8px}body.ipadKop .top h1{font-size:26px}body.ipadKop .top .sub{display:none}
+body.ipadKort #werkKaart .msg:empty{display:none}
+body.ipadKop .knoprij{gap:6px;flex-wrap:nowrap}body.ipadKop .knoprij .menuBtn{padding:3px 9px 3px 3px;gap:6px;font-size:14px;white-space:nowrap}body.ipadKop .knoprij .menuBtn>b{display:none}
+body.ipadKlein #kleurKaart .ekTekst,body.ipadKlein #kleurKaart .tl{display:none}body.ipadKlein #kleurKaart .tk{display:inline}body.ipadKlein #kleurKaart .knRij{flex-wrap:nowrap}
+body.ipadKlein .faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}body.ipadKlein .face{font-size:12px;padding:2px 8px 2px 3px}   /* iPhone SE liggend: ondertitel botst met de knoppen */
 @media (orientation:landscape) and (max-height:500px) and (max-width:720px){
  #dwarsOnder{flex-wrap:wrap}.stage{height:calc(100vh - 128px)!important}
 }
@@ -1889,8 +1902,19 @@ $('make').addEventListener('click', () => { $('hoekRij').style.display = cur.opd
 $('swatches').innerHTML = NATUUR.map(c => `<button style="background:${c}" data-c="${c}" aria-label="Kleur ${c}"></button>`).join('');
 // iPhone staand: alles moet in beeld passen. Het kleurvak krijgt zoveel hele rijen als er ruimte is (2 tot 4);
 // past het dan nog niet, dan wordt het tekenvak iets lager.
+const IPAD = /iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const passSw = () => { const el = $('swatches'), st = $('stage'); el.style.height = ''; st.style.removeProperty('height');
   el.style.gridTemplateColumns = ''; el.classList.remove('swKlein');
+  document.body.classList.remove('ipadKort', 'ipadKlein', 'ipadKop'); document.body.classList.toggle('ipad', IPAD); st.style.removeProperty('aspect-ratio');
+  if (IPAD && innerWidth > 600 && innerHeight > 500) {   // iPad: alles in beeld. Eerst koppen en uitleg weg, dan kleinere vakjes, dan het tekenvak lager
+    const te = () => Math.ceil(Math.max(...[...document.querySelectorAll('main>*')].map(e => e.getBoundingClientRect().bottom)) + scrollY + 15 - innerHeight);
+    if (te() > 0) document.body.classList.add('ipadKort');
+    if (te() > 0) document.body.classList.add('ipadKlein');
+    if (te() > 0) document.body.classList.add('ipadKop');
+    for (let k = 0; k < 3 && te() > 0; k++) { const voor = te(); st.style.setProperty('aspect-ratio', 'auto');
+      st.style.setProperty('height', Math.max(200, st.clientHeight - te() - (k ? 1 : 0)) + 'px', 'important');
+      if (te() >= voor) { st.style.removeProperty('height'); st.style.removeProperty('aspect-ratio'); break; } }
+    return; }
   if (matchMedia('(orientation:landscape) and (max-height:500px)').matches) {   // iPhone liggend: zoveel rijen kleuren als past
     const te = () => document.documentElement.scrollHeight - innerHeight, n = el.children.length;
     for (const r of [4, 3, 2]) { el.style.gridTemplateColumns = `repeat(${Math.ceil(n / r)},minmax(0,1fr))`; if (te() <= 0) return; }
