@@ -2852,6 +2852,26 @@ function puzRijSVG() {   // terug over de onderkant, en dan met PENOP omhoog
   s += puzStip(n * 3 * u, 0, 9, '#5f6f4a') + `<text x="${f2(n * 3 * u + 14)}" y="8" font-size="19" font-weight="700" fill="#5f6f4a">einde rij</text>`;
   s += `<text x="${f2(n * 1.5 * u)}" y="44" text-anchor="middle" font-size="20" font-weight="700" fill="#5f6f4a">terug over de onderkant: die lijnen zijn er al</text>`;
   return `<svg viewBox="-150 -270 ${f2(n * 3 * u + 300)} 340" width="680" style="display:block">${s}</svg>`; }
+const puzMid = (x, y, u) => [x + 1.75 * u, y - 1.6 * u];   // ongeveer het midden van een stukje
+const puzLabel = (x, y, u, t, size = 22) => { const [cx, cy] = puzMid(x, y, u); return `<text x="${f2(cx)}" y="${f2(cy + size * 0.35)}" text-anchor="middle" font-size="${size}" font-weight="800" font-family="Courier New,monospace" fill="#2e2a23">${t}</text>`; };
+function puzRijLabelSVG() {   // een rij: $a, $b, $c om de beurt
+  const u = 26; let s = '';
+  for (let i = 0; i < 6; i++) s += puzPoly(3 * u * i, 0, u, `fill="${PUZKL[i % 3]}" stroke="#2e2a23" stroke-width="2"`) + puzLabel(3 * u * i, 0, u, ['$a', '$b', '$c'][i % 3]);
+  s += `<path d="M0 30 H${f2(9 * u - 6)}" stroke="#c97b4f" stroke-width="4"/><path d="M${f2(9 * u + 6)} 30 H${f2(18 * u)}" stroke="#c97b4f" stroke-width="4"/>`;
+  s += `<text x="${f2(4.5 * u)}" y="60" text-anchor="middle" font-size="19" font-weight="700" fill="#c97b4f">1e keer HERHAAL</text><text x="${f2(13.5 * u)}" y="60" text-anchor="middle" font-size="19" font-weight="700" fill="#c97b4f">2e keer HERHAAL</text>`;
+  return `<svg viewBox="-10 -120 ${f2(19 * u + 20)} 195" width="640" style="display:block">${s}</svg>`; }
+function puzBurenSVG() {   // het middelste stukje en zijn zes buren
+  const u = 30, bu = ['-1,-1', '-1,0', '0,-1', '0,1', '1,0', '1,1']; let s = '';
+  for (const b of [-1, 0, 1]) for (const a of [-1, 0, 1]) { const x = 3 * u * a, y = -3 * u * b, mid = !a && !b, buur = bu.includes(a + ',' + b);
+    s += puzPoly(x, y, u, mid ? 'fill="#fff" stroke="#c97b4f" stroke-width="5"' : buur ? `fill="${PUZKL[((a + b) % 3 + 3) % 3]}" stroke="#2e2a23" stroke-width="2"` : 'fill="#f4f0e8" stroke="#cfcbc3" stroke-width="2" stroke-dasharray="5 5"');
+    if (mid) s += puzLabel(x, y, u, '?', 34); else if (buur) s += puzLabel(x, y, u, String(bu.indexOf(a + ',' + b) + 1), 20); }
+  return `<svg viewBox="${-4 * u} ${-6 * u} ${11 * u} ${10 * u}" width="430" style="display:block">${s}</svg>`; }
+function puzFoutGoedSVG(goed) {   // vier rijen: fout (elke rij hetzelfde) of goed (kleuren schuiven op)
+  const u = 11; let s = '';
+  for (let r = 0; r < 4; r++) for (let i = 0; i < 5; i++) s += puzPoly(3 * u * i, -3 * u * r, u, `fill="${PUZKL[(i + (goed ? r : 0)) % 3]}" stroke="#2e2a23" stroke-width="1.3"`);
+  if (!goed) for (const [i, r] of [[1, 0], [3, 1], [2, 2]]) s += `<circle cx="${f2(3 * u * i + 1.5 * u)}" cy="${f2(-3 * u * r - 3 * u)}" r="${f2(1.3 * u)}" fill="none" stroke="#b33a2a" stroke-width="4"/>`;
+  return `<svg viewBox="-6 -150 ${f2(16 * u + 12)} 162" width="270" style="display:block">${s}</svg>`; }
+const kleurVak = (r, naam) => `<div style="display:flex;align-items:center;gap:18px;margin-bottom:14px"><div style="width:90px;height:62px;border-radius:12px;border:2px solid #2e2a23;background:rgb(${r},170,110)"></div><div><code style="font:700 26px 'Courier New',monospace">VULKLEUR <b style="color:#c0392b">${r}</b>, 170, 110</code><div style="font-size:22px;color:#6f675a">${naam}</div></div></div>`;
 function puzKleurSVG() {   // vier rijen: elke rij begint met de volgende kleur
   const u = 13, rk = [[0, 1, 2], [1, 2, 0], [2, 0, 1], [0, 1, 2]], getal = ['230', '170', '110']; let s = '';
   for (let r = 0; r < 4; r++) for (let i = 0; i < 6; i++) s += puzPoly(3 * u * i, -3 * u * r, u, `fill="${PUZKL[rk[r][i % 3]]}" stroke="#2e2a23" stroke-width="1.5"`);
@@ -2882,6 +2902,18 @@ const LES6B_DIAS = [
   () => logoDia('Controleren', 'Een rij <span class="goud">puzzelstukjes</span>', CODEPZ.z3, [30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 44, 45, 46, 47, 48, 49, 51], `<div class="memo in d4" style="right:130px;top:24px;width:440px;font-size:21px;padding:14px 22px;transform:rotate(2deg)">De procedure <b>rij</b> roept twee andere procedures aan: <b>stuk</b> en <b>verder</b>.</div>`),
   () => puzOpdr('Stap 4', 'Een <span class="goud">vulkleur</span>', ['Zet <b>BEGINVORM</b> en <b>EINDVORM</b> in de procedure <b>stuk</b>.', 'Zet ook een <b>VULKLEUR</b> in de procedure.', 'Kies een kleur met de knop <b>Kleuren</b>.'], CODEPZ.z4),
   () => logoDia('Controleren', 'Alle stukjes <span class="goud">dezelfde kleur</span>', CODEPZ.z4, [10, 11, 30]),
+  () => titel('Kleuren', 'Drie kleuren met <span class="goud">&eacute;&eacute;n getal</span>') + `<div style="display:flex;gap:50px;align-items:center">
+      <div class="glas in d2" style="padding:26px 30px;flex:none">${kleurVak(230, 'veel rood: oranje')}${kleurVak(170, 'minder rood: olijfgroen')}${kleurVak(110, 'weinig rood: groen')}</div>
+      <div style="flex:1;font-size:25px;line-height:1.45">
+        <div class="glas stap" style="padding:16px 22px;margin-bottom:12px">Een kleur maak je met drie getallen: <b style="color:#c0392b">rood</b>, <b style="color:#3f7a3f">groen</b> en <b style="color:#3b5f8a">blauw</b>.</div>
+        <div class="glas stap" style="padding:16px 22px;margin-bottom:12px">Wij laten het groen (<b>170</b>) en het blauw (<b>110</b>) altijd hetzelfde. Alleen het <b>rood</b> verandert.</div>
+        <div class="glas stap" style="padding:16px 22px">Zo heb je maar <b>&eacute;&eacute;n getal</b> nodig om de kleur te kiezen. Daarom krijgt <b>stuk</b> er maar &eacute;&eacute;n variabele bij: <b>$rood</b>.</div></div></div>`,
+  () => titel('Kleuren', 'In een rij: <span class="goud">om de beurt</span>') + `<div style="display:flex;gap:40px;align-items:center">
+      <div class="glas in d2" style="padding:20px;flex:none">${puzRijLabelSVG()}</div>
+      <div style="flex:1;font-size:25px;line-height:1.45">
+        <div class="glas stap" style="padding:16px 22px;margin-bottom:12px">De procedure <b>rij</b> krijgt <b>drie kleuren</b> mee: <b>$a</b>, <b>$b</b> en <b>$c</b>.</div>
+        <div class="glas stap" style="padding:16px 22px;margin-bottom:12px">In <b>HERHAAL 2</b> tekent Simon drie stukjes: eerst met <b>$a</b>, dan met <b>$b</b>, dan met <b>$c</b>. Twee keer, dus 6 stukjes.</div>
+        <div class="glas stap" style="padding:16px 22px">Zo hebben twee stukjes <b>naast elkaar</b> in een rij nooit dezelfde kleur.</div></div></div>`,
   () => puzOpdr('Stap 5', 'Drie <span class="goud">kleuren</span>', ['Geef <b>stuk</b> een tweede variabele: <b>LEER stuk $zijde, $rood</b>, met <b>VULKLEUR $rood, 170, 110</b>.', 'Geef <b>rij</b> drie kleuren mee: <b>LEER rij $zijde, $a, $b, $c</b>.', 'In <b>HERHAAL 2</b>: drie stukjes, elk met een eigen kleur.', 'Roep aan met <code style="font:700 28px \'Courier New\',monospace;color:#4f8a5f">rij 25, 230, 170, 110</code>.'], CODEPZ.z5),
   () => logoDia('Controleren', 'Een rij met <span class="goud">drie kleuren</span>', CODEPZ.z5, [49, 50, 51, 52, 53, 54], `<div class="memo in d4" style="right:130px;top:18px;width:470px;font-size:20px;padding:12px 20px;transform:rotate(2deg);line-height:1.45">Alleen het <b>rood</b> verandert: 230 is oranje, 170 is olijfgroen en 110 is groen. <b>HERHAAL 2</b> maakt van 3 stukjes er 6.</div>`, { anders: [9, 10, 47, 48, 58] }),
   () => titel('Stap 6', 'Goed zetten voor de <span class="goud">volgende rij</span>') + `<div style="display:flex;gap:40px;align-items:center">
@@ -2891,11 +2923,26 @@ const LES6B_DIAS = [
         <div class="glas stap" style="padding:16px 22px">Daarna <b>3 hokjes omhoog</b>. Hier is nog <b>geen lijn</b> die Simon kan volgen, dus nu wel: <b>PENOP</b>, <b>VU 3*$zijde</b>, <b>PENNEER</b>.</div></div></div>`,
   () => logoDia('Controleren', 'Simon komt <span class="goud">terug</span>', CODEPZ.z6, [47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 70, 71, 72, 73, 74, 75]),
   () => logoDia('Controleren', 'Twee <span class="goud">rijen</span>', CODEPZ.z7, [79], `<div class="memo in d4" style="right:130px;top:24px;width:440px;font-size:21px;padding:14px 22px;transform:rotate(2deg)">De tweede rij begint met de <b>tweede kleur</b>: 170, 110, 230.</div>`),
-  () => titel('Stap 7', 'Nooit twee dezelfde <span class="goud">kleuren</span> naast elkaar') + `<div style="display:flex;gap:40px;align-items:center">
+  () => titel('Kleuren', 'Welke stukjes <span class="goud">raken</span> elkaar?') + `<div style="display:flex;gap:44px;align-items:center">
+      <div class="glas in d2" style="padding:20px;flex:none">${puzBurenSVG()}</div>
+      <div style="flex:1;font-size:25px;line-height:1.45">
+        <div class="glas stap" style="padding:16px 22px;margin-bottom:12px">Kijk naar het stukje in het midden. Het raakt <b>zes</b> andere stukjes: links en rechts, boven en onder, en <b>twee schuin</b>.</div>
+        <div class="glas stap" style="padding:16px 22px;margin-bottom:12px">Die zes buren mogen <b>niet dezelfde kleur</b> hebben als het middelste stukje. Is het middelste stukje oranje? Kijk maar: geen van de zes buren is oranje.</div>
+        <div class="glas stap" style="padding:16px 22px">De twee grijze stukjes raken het middelste stukje <b>niet</b>. Die mogen dus wel dezelfde kleur hebben.</div></div></div>`,
+  () => titel('Kleuren', 'De truc: de kleuren <span class="goud">schuiven op</span>') + `<div style="display:flex;gap:34px;align-items:flex-start">
+      <div class="in d2" style="flex:none;display:flex;gap:18px">
+        <div class="glas" style="padding:14px;text-align:center"><div style="font:800 22px Nunito,sans-serif;color:#b33a2a;margin-bottom:6px">&#10007; Fout</div>${puzFoutGoedSVG(false)}<div style="font:700 17px 'Courier New',monospace;margin-top:6px">elke rij<br>230, 170, 110</div></div>
+        <div class="glas" style="padding:14px;text-align:center"><div style="font:800 22px Nunito,sans-serif;color:#4f8a5f;margin-bottom:6px">&#10003; Goed</div>${puzFoutGoedSVG(true)}<div style="font:700 17px 'Courier New',monospace;margin-top:6px">elke rij<br>&eacute;&eacute;n plekje verder</div></div></div>
+      <div style="flex:1;font-size:24px;line-height:1.42">
+        <div class="glas stap" style="padding:14px 20px;margin-bottom:10px"><b>Fout:</b> begint elke rij met dezelfde kleur? Dan heeft het stukje <b>erboven</b> precies dezelfde kleur. Zie de rode rondjes.</div>
+        <div class="glas stap" style="padding:14px 20px;margin-bottom:10px"><b>Goed:</b> schuif de kleuren bij elke nieuwe rij <b>&eacute;&eacute;n plekje op</b>. De eerste kleur gaat achteraan: <code style="font:700 22px 'Courier New',monospace">230, 170, 110</code> wordt <code style="font:700 22px 'Courier New',monospace">170, 110, 230</code>.</div>
+        <div class="glas stap" style="padding:14px 20px"><b>Zo programmeer je het:</b> in <b>vlakvulling</b> roep je <b>rij</b> vier keer aan, en elke keer geef je de drie getallen in een <b>andere volgorde</b> mee.</div></div></div>`,
+  () => titel('Kleuren', 'Vier rijen, <span class="goud">steeds opgeschoven</span>') + `<div style="display:flex;gap:40px;align-items:center">
       <div class="glas in d2" style="padding:20px;flex:none">${puzKleurSVG()}</div>
       <div style="flex:1;font-size:25px;line-height:1.45">
-        <div class="glas stap" style="padding:16px 22px;margin-bottom:12px">Elke rij begint met de <b>volgende kleur</b>. De eerste kleur schuift achteraan.</div>
-        <div class="glas stap" style="padding:16px 22px">Zo raken stukjes met <b>dezelfde kleur</b> elkaar nooit. Na vier rijen ben je weer bij het begin.</div></div></div>`,
+        <div class="glas stap" style="padding:16px 22px;margin-bottom:12px">Lees van <b>onder naar boven</b>: de onderste rij is de eerste.</div>
+        <div class="glas stap" style="padding:16px 22px;margin-bottom:12px">Elke rij begint met de <b>volgende kleur</b>: oranje, dan olijfgroen, dan groen.</div>
+        <div class="glas stap" style="padding:16px 22px">Na drie keer opschuiven ben je weer bij het begin. De vierde rij is dus weer <b>230, 170, 110</b>.</div></div></div>`,
   () => puzOpdr('Stap 7', 'De procedure <span class="goud">vlakvulling</span>', ['Maak <b>LEER vlakvulling $zijde</b>.', 'Daarin <b>vier keer rij</b>, elke keer met de kleuren een plekje opgeschoven.', 'Roep aan met <code style="font:700 30px \'Courier New\',monospace;color:#4f8a5f">vlakvulling 25</code>.'], CODEPZ.z8, 160),
   () => logoDia('Controleren', 'De vlakvulling van <span class="goud">puzzelstukjes</span>', CODEPZ.z8, [78, 79, 80, 81, 82, 83, 85]),
   variabelenDia('stuk', 'stuk $zijde, $a', { boven: ['$zijde = 25'], aanroepRij: 'rij $zijde, 230, 170, 110', rij: ['$zijde = 25', '$a = 230', '$b = 170', '$c = 110'], fig: ['$zijde = 25', '$rood = 230'],
