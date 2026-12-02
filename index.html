@@ -489,7 +489,7 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
    <span class="variant" role="radiogroup" aria-label="Kies de variant van les 1"><button type="button" role="radio" data-var="1" data-voor="1" aria-checked="true">Zeshoek &middot; S-vorm</button><button type="button" role="radio" data-var="1b" data-voor="1" aria-checked="false">Vijfhoek &middot; trap</button></span></div>
   <div class="lesKaart lesKeuze" data-les="2" role="button" tabindex="0" style="margin-top:10px"><span class="nr">2</span><span style="flex:1"><b>Les 2: Zelfgelijkvormigheid</b><span>Een figuur met HERHAAL, zelfgelijkvormige figuren en de eindopdracht met driehoeken. Alles nog in zwart-wit.</span></span>
    <span class="variant" role="radiogroup" aria-label="Kies de variant van les 2"><button type="button" role="radio" data-var="2" data-voor="2" aria-checked="true">Plus &middot; vierkant</button><button type="button" role="radio" data-var="2b" data-voor="2" aria-checked="false">Ster &middot; vijfhoek</button></span></div>
-  <div class="lesKaart lesKeuze" data-les="3" role="button" tabindex="0" style="margin-top:10px"><span class="nr">3</span><span style="flex:1"><b>Les 3: Gebruik maken van kleuren</b><span>RGB-kleuren, de knop Kleuren, een kleur die verandert met een teller, en de driehoek van les 2 in kleur.</span></span>
+  <div class="lesKaart lesKeuze" data-les="3" role="button" tabindex="0" style="margin-top:10px"><span class="nr">3</span><span style="flex:1"><b>Les 3: Gebruik maken van kleuren</b><span>RGB-kleuren, de knop Kleuren, een teller voor de kleur, de driehoek van les 2 in kleur, en zeshoeken en vierkanten op een rij.</span></span>
    <span class="variant" role="radiogroup" aria-label="Kies de variant van les 3"><button type="button" role="radio" data-var="3" data-voor="3" aria-checked="true">Vierkant</button><button type="button" role="radio" data-var="3b" data-voor="3" aria-checked="false">Vijfhoek</button></span></div>
   <p class="hint" style="margin-top:12px">Tip: open de les op het digibord en druk op <b>Volledig scherm</b>. Bladeren doe je met tikken of met de pijltjestoetsen. Op een iPhone kan volledig scherm niet; draai de telefoon dan dwars.</p>
  </div>
@@ -2342,6 +2342,79 @@ const CODE3B = {
   q6: "LEER vijfhoeken $lengte\n  HERHAAL 10\n    VULKLEUR 255, 192, 203\n    BEGINVORM\n    HERHAAL 5\n      VU $lengte\n      RS 72\n    DOE\n    EINDVORM\n    VU 0.5*$lengte\n    RS 36\n    $lengte = $lengte*0.809\n  DOE\nEIND\nLS 18\nvijfhoeken 200",
   q7: "LEER vijfhoeken $lengte\n  $r = 255\n  HERHAAL 10\n    VULKLEUR $r, 192, 203\n    BEGINVORM\n    HERHAAL 5\n      VU $lengte\n      RS 72\n    DOE\n    EINDVORM\n    VU 0.5*$lengte\n    RS 36\n    $lengte = $lengte*0.809\n    $r = $r-20\n  DOE\nEIND\nLS 18\nvijfhoeken 200",
 };
+const CODERIJ = {
+  z1: "PENOP\nLS 90\nVU 260\nRS 90\nPENNEER\n\nLEER zeshoek $zijde\n  HERHAAL 6\n    VU $zijde\n    RS 60\n  DOE\nEIND\n\nzeshoek 50",
+  z2: "PENOP\nLS 90\nVU 260\nRS 90\nPENNEER\n\nLEER zeshoek $zijde\n  HERHAAL 6\n    VU $zijde\n    RS 60\n  DOE\nEIND\n\nzeshoek 50\nRS 120\nVU 50\nLS 60\nVU 50\nLS 60",
+  z3: "PENOP\nLS 90\nVU 260\nRS 90\nPENNEER\n\nLEER zeshoek $zijde\n  HERHAAL 6\n    VU $zijde\n    RS 60\n  DOE\nEIND\n\nHERHAAL 6\n  zeshoek 50\n  RS 120\n  VU 50\n  LS 60\n  VU 50\n  LS 60\nDOE",
+  z4: "PENOP\nLS 90\nVU 260\nRS 90\nPENNEER\n\nLEER zeshoek $zijde\n  VULKLEUR 40, 90, 160\n  BEGINVORM\n    HERHAAL 6\n      VU $zijde\n      RS 60\n    DOE\n  EINDVORM\nEIND\n\nHERHAAL 6\n  zeshoek 50\n  RS 120\n  VU 50\n  LS 60\n  VU 50\n  LS 60\nDOE",
+  z5: "PENOP\nLS 90\nVU 260\nRS 90\nPENNEER\n\nLEER zeshoek $zijde, $groen\n  VULKLEUR 40, $groen, 160\n  BEGINVORM\n    HERHAAL 6\n      VU $zijde\n      RS 60\n    DOE\n  EINDVORM\nEIND\n\n$G = 90\nHERHAAL 6\n  zeshoek 50, $G\n  RS 120\n  VU 50\n  LS 60\n  VU 50\n  LS 60\n  $G = $G+25\nDOE",
+  v1: "PENOP\nLS 90\nVU 180\nRS 90\nPENNEER\n\nLEER vierkant $zijde\n  HERHAAL 4\n    VU $zijde\n    RS 90\n  DOE\nEIND\n\nvierkant 60",
+  v2: "PENOP\nLS 90\nVU 180\nRS 90\nPENNEER\n\nLEER vierkant $zijde\n  HERHAAL 4\n    VU $zijde\n    RS 90\n  DOE\nEIND\n\nvierkant 60\nRS 90\nVU 60\nLS 90",
+  v3: "PENOP\nLS 90\nVU 180\nRS 90\nPENNEER\n\nLEER vierkant $zijde\n  HERHAAL 4\n    VU $zijde\n    RS 90\n  DOE\nEIND\n\nHERHAAL 6\n  vierkant 60\n  RS 90\n  VU 60\n  LS 90\nDOE",
+  v4: "PENOP\nLS 90\nVU 180\nRS 90\nPENNEER\n\nLEER vierkant $zijde\n  VULKLEUR 201, 123, 79\n  BEGINVORM\n    HERHAAL 4\n      VU $zijde\n      RS 90\n    DOE\n  EINDVORM\nEIND\n\nHERHAAL 6\n  vierkant 60\n  RS 90\n  VU 60\n  LS 90\nDOE",
+  v5: "PENOP\nLS 90\nVU 180\nRS 90\nPENNEER\n\nLEER vierkant $zijde, $groen\n  VULKLEUR 201, $groen, 79\n  BEGINVORM\n    HERHAAL 4\n      VU $zijde\n      RS 90\n    DOE\n  EINDVORM\nEIND\n\n$G = 103\nHERHAAL 6\n  vierkant 60, $G\n  RS 90\n  VU 60\n  LS 90\n  $G = $G+18\nDOE",
+};
+/* ---------- les 3, vervolg: zeshoeken en vierkanten op een rij met een kleurverloop ---------- */
+function zesZetSVG() {   // beginstand linksonder, eindstand rechtsonder
+  const z = 120, c = z * Math.sqrt(3) / 2, P = [[0, 0], [0, -z], [c, -1.5 * z], [2 * c, -z], [2 * c, 0], [c, z / 2]];
+  const pt = p => p.map(f2).join(',');
+  return `<svg viewBox="-150 -230 520 360" width="540" style="display:block">
+    <polygon points="${P.map(pt).join(' ')}" fill="none" stroke="#2e2a23" stroke-width="3"/>
+    <path d="M0 0 L${f2(c)} ${f2(z / 2)} L${f2(2 * c)} 0" fill="none" stroke="#c97b4f" stroke-width="7" stroke-linejoin="round"/>
+    <text x="${f2(c / 2 - 18)}" y="${f2(z / 4 + 34)}" text-anchor="end" font-size="22" font-weight="800" fill="#c97b4f">1</text><text x="${f2(1.5 * c + 18)}" y="${f2(z / 4 + 34)}" font-size="22" font-weight="800" fill="#c97b4f">2</text>
+    <circle cx="0" cy="0" r="9" fill="#5f6f4a"/><path d="M-26 -6 V-50 M-36 -40 L-26 -52 L-16 -40" fill="none" stroke="#5f6f4a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="-38" y="8" text-anchor="end" font-size="20" font-weight="700" fill="#5f6f4a">beginstand</text>
+    <circle cx="${f2(2 * c)}" cy="0" r="9" fill="#c97b4f"/><path d="M${f2(2 * c + 26)} -6 V-50 M${f2(2 * c + 16)} -40 L${f2(2 * c + 26)} -52 L${f2(2 * c + 36)} -40" fill="none" stroke="#c97b4f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="${f2(2 * c + 42)}" y="8" font-size="20" font-weight="700" fill="#c97b4f">eindstand</text>
+    <polygon points="${P.map(p => [p[0] + 2 * c, p[1]]).map(pt).join(' ')}" fill="none" stroke="#cfcbc3" stroke-width="2" stroke-dasharray="6 6"/></svg>`; }
+function vierkZetSVG() {
+  const z = 140; return `<svg viewBox="-150 -200 520 270" width="520" style="display:block">
+    <rect x="0" y="${-z}" width="${z}" height="${z}" fill="none" stroke="#2e2a23" stroke-width="3"/>
+    <rect x="${z}" y="${-z}" width="${z}" height="${z}" fill="none" stroke="#cfcbc3" stroke-width="2" stroke-dasharray="6 6"/>
+    <path d="M0 0 H${z}" stroke="#c97b4f" stroke-width="7"/>
+    <circle cx="0" cy="0" r="9" fill="#5f6f4a"/><path d="M-26 -6 V-50 M-36 -40 L-26 -52 L-16 -40" fill="none" stroke="#5f6f4a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="-38" y="8" text-anchor="end" font-size="20" font-weight="700" fill="#5f6f4a">beginstand</text>
+    <circle cx="${z}" cy="0" r="9" fill="#c97b4f"/><text x="${z}" y="36" text-anchor="middle" font-size="20" font-weight="700" fill="#c97b4f">eindstand</text></svg>`; }
+const rijResultaat = (code, w, h) => `<div class="glas in d2" style="padding:20px">${logoTeken(code + '\nTURTLEUIT').replace('<svg ', `<svg width="${w}" height="${h}" `)}</div>`;
+const LES3_RIJ = [
+  () => titel('Herhaling', 'Zes zeshoeken met een <span class="goud">kleurverloop</span>') + `<div style="display:flex;gap:50px;align-items:center">
+      ${rijResultaat(CODERIJ.z5, 760, 220)}
+      <div class="in d3" style="font-size:30px;line-height:1.5;max-width:520px">Zes regelmatige zeshoeken naast elkaar. Elke zeshoek is net iets <b>groener</b> dan de vorige.<br><br>We bouwen het samen op, <b>stap voor stap</b>.</div></div>`,
+  () => opdrachtDia('Stap 1', 'Teken eerst <span class="goud">&eacute;&eacute;n zeshoek</span>', ['Maak met <b>LEER zeshoek $zijde</b> een regelmatige zeshoek.', 'Nog met een <b>zwarte lijn</b>: geen vulkleur.', 'Zet Simon eerst <b>links</b> neer met PENOP, zodat er later ruimte is voor de hele rij.', 'Roep de zeshoek aan met <code style="font:700 30px \'Courier New\',monospace;color:#4f8a5f">zeshoek 50</code>.'],
+      `<div class="glas in d2" style="position:absolute;right:110px;top:140px;padding:30px 36px;width:520px;font:700 26px/1.6 'Courier New',monospace"><div class="chip" style="font-size:18px;margin-bottom:10px;font-family:Nunito,sans-serif;display:flex">Simon naar links</div>PENOP<br>LS 90<br>VU 260<br>RS 90<br>PENNEER</div>`, controle),
+  () => logoDia('Controleren', 'E&eacute;n <span class="goud">zeshoek</span>', CODERIJ.z1, []),
+  () => titel('Stap 2', 'Zet Simon goed voor de <span class="goud">volgende zeshoek</span>') + `<div style="display:flex;gap:50px;align-items:center">
+      <div class="glas in d2" style="padding:24px">${zesZetSVG()}</div>
+      <div style="flex:1;font-size:28px;line-height:1.45">
+        <div class="glas stap" style="padding:18px 26px;margin-bottom:14px">Simon begint <b>linksonder</b> en staat na de zeshoek weer op dezelfde plek.</div>
+        <div class="glas stap" style="padding:18px 26px;margin-bottom:14px">Hij loopt over de <b>twee onderste zijden</b> naar <b>rechtsonder</b>: daar begint de volgende zeshoek.</div>
+        <div class="glas stap" style="padding:18px 26px;font:700 24px/1.6 'Courier New',monospace"><span style="color:#c97b4f">1</span> RS 120 &nbsp;VU 50<br><span style="color:#c97b4f">2</span> LS 60 &nbsp;&nbsp;VU 50<br>&nbsp;&nbsp;LS 60 <span style="font:600 20px Nunito,sans-serif;color:#6f675a">&larr; weer omhoog kijken</span></div></div></div>`,
+  () => logoDia('Stap 2', 'Simon staat <span class="goud">rechtsonder</span>', CODERIJ.z2, [15, 16, 17, 18, 19]),
+  () => logoDia('Stap 3', 'Zes zeshoeken met <span class="goud">HERHAAL</span>', CODERIJ.z3, [14, 21], `<div class="memo in d4" style="right:130px;top:24px;width:440px;font-size:22px;padding:14px 22px;transform:rotate(2deg)">Zeshoek tekenen en Simon goed zetten: en dat <b>6 keer</b>.</div>`),
+  () => logoDia('Stap 4', 'Een <span class="goud">vulkleur</span> erbij', CODERIJ.z4, [8, 9, 14], `<div class="memo in d4" style="right:130px;top:24px;width:420px;font-size:22px;padding:14px 22px;transform:rotate(2deg)">Nu zijn ze nog allemaal <b>dezelfde</b> kleur blauw.</div>`),
+  () => logoDia('Stap 5', 'Een <span class="goud">kleurverloop</span>', CODERIJ.z5, [17, 25], `<div class="memo in d4" style="right:130px;top:18px;width:520px;font-size:20px;padding:12px 20px;transform:rotate(2deg);line-height:1.45">De teller <b>$G</b> geeft het groen: na elke zeshoek <b>25</b> meer.<br>Een procedure ziet <b>$G</b> niet vanzelf: geef hem mee met <b>zeshoek 50, $G</b>.</div>`, { anders: [7, 8, 19] }),
+  // ---- zelf doen: vierkanten ----
+  () => `<div style="position:absolute;left:110px;top:80px;width:760px">${titel('Opdracht', 'Zes <span class="goud">vierkanten</span> op een rij')}
+      <div class="in d2" style="font-size:31px;line-height:1.5">Teken zes vierkanten naast elkaar en zorg dat de <b>vulkleur</b> steeds een beetje verandert. Doe het in dezelfde stappen als bij de zeshoeken.</div>
+      <div class="in d3" style="font-size:24px;line-height:1.7;margin-top:22px;color:#6f675a">${['&eacute;&eacute;n vierkant met LEER', 'Simon goed zetten', 'zes vierkanten met HERHAAL', 'een vulkleur', 'een kleurverloop'].map((t, i) => `<div><b style="color:#c97b4f">${i + 1}</b> &nbsp;${t}</div>`).join('')}</div>
+      ${pdfKnop('o_overgang')}</div>${werkbladKaart('o_overgang')}`,
+  () => opdrachtDia('Stap 1', 'Teken &eacute;&eacute;n <span class="goud">vierkant</span>', ['Maak met <b>LEER vierkant $zijde</b> een vierkant, met een <b>zwarte lijn</b>.', 'Zet Simon eerst links neer: <b>PENOP, LS 90, VU 180, RS 90, PENNEER</b>.', 'Roep het vierkant aan met <code style="font:700 30px \'Courier New\',monospace;color:#4f8a5f">vierkant 60</code>.'],
+      rijResultaat(CODERIJ.v1, 520, 300).replace('class="glas in d2" style="padding:20px"', 'class="glas in d2" style="position:absolute;right:110px;top:160px;padding:20px"'), controle),
+  () => logoDia('Controleren', 'E&eacute;n <span class="goud">vierkant</span>', CODERIJ.v1, []),
+  () => opdrachtDia('Stap 2', 'Zet Simon <span class="goud">goed</span>', ['Simon begint <b>linksonder</b>.', 'Laat hem naar <b>rechtsonder</b> lopen: daar begint het volgende vierkant.', 'Daarna moet hij weer <b>omhoog</b> kijken.'],
+      `<div class="glas in d2" style="position:absolute;right:110px;top:170px;padding:24px">${vierkZetSVG()}</div>`, controle),
+  () => logoDia('Controleren', 'Simon staat <span class="goud">rechtsonder</span>', CODERIJ.v2, [15, 16, 17]),
+  () => opdrachtDia('Stap 3', 'Zes vierkanten met <span class="goud">HERHAAL</span>', ['Zet het vierkant en het goed zetten tussen <b>HERHAAL 6</b> en <b>DOE</b>.'],
+      rijResultaat(CODERIJ.v3, 500, 160).replace('class="glas in d2" style="padding:20px"', 'class="glas in d2" style="position:absolute;right:110px;top:220px;padding:20px"'), controle),
+  () => logoDia('Controleren', 'Zes <span class="goud">vierkanten</span>', CODERIJ.v3, [14, 19]),
+  () => opdrachtDia('Stap 4', 'Een <span class="goud">vulkleur</span>', ['Geef de vierkanten een <b>vulkleur</b> met <b>BEGINVORM</b> en <b>EINDVORM</b>.', 'Kies je kleur met de knop <b>Kleuren</b>.'],
+      rijResultaat(CODERIJ.v4, 500, 160).replace('class="glas in d2" style="padding:20px"', 'class="glas in d2" style="position:absolute;right:110px;top:220px;padding:20px"'), controle),
+  () => logoDia('Controleren', 'Alle vierkanten <span class="goud">dezelfde kleur</span>', CODERIJ.v4, [8, 9, 14]),
+  () => opdrachtDia('Stap 5', 'Een <span class="goud">kleurverloop</span>', ['Maak een teller, bijvoorbeeld <b>$G = 103</b>.', 'Tel er na elk vierkant iets bij op: <b>$G = $G+18</b>.', 'Geef de teller mee aan je procedure: <b>vierkant 60, $G</b>.'],
+      rijResultaat(CODERIJ.v5, 500, 160).replace('class="glas in d2" style="padding:20px"', 'class="glas in d2" style="position:absolute;right:110px;top:220px;padding:20px"'), controle),
+  () => logoDia('Controleren', 'Zes vierkanten met een <span class="goud">kleurverloop</span>', CODERIJ.v5, [17, 23], `<div class="memo in d4" style="right:130px;top:24px;width:420px;font-size:22px;padding:14px 22px;transform:rotate(2deg)">Van terracotta naar oker: het groen wordt steeds <b>18</b> meer.</div>`, { anders: [7, 8, 19] }),
+];
+LES3.push(...LES3_RIJ);
 /* ---------- les 3, variant: de vijfhoeken krijgen kleur ---------- */
 const LES3B = LES3.flatMap(f => { const t = f.toString();
   if (t.includes('CODE2.v4b')) return [() => logoDia('Terug naar les 2', 'De vijfhoeken, nog in <span class="goud">zwart-wit</span>', CODE2B.q4b, [])];
