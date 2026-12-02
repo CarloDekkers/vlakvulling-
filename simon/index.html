@@ -272,25 +272,26 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
 
 /* telefoon rechtop: compacte weergave (iPad, computer en telefoon dwars blijven zoals ze zijn) */
 @media (max-width:600px) and (orientation:portrait){
- .top{padding:10px 12px 6px}
- .top h1{font-size:23px}.top .sub{font-size:12px;letter-spacing:.12em}
- .knoprij{position:fixed;z-index:5;right:8px;top:74px;flex-direction:column;gap:8px;margin:0}
- .knoprij .menuBtn{width:52px;height:52px;min-height:0;padding:3px;justify-content:center;border-radius:14px;box-shadow:0 4px 12px #0002}
+ .top{padding:8px 12px 2px;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px}.top .toprij{display:contents}   /* titel en ondertitel op één regel */
+ .top h1{font-size:22px}.top .sub{font-size:11px;letter-spacing:.1em;margin:0}
+ .knoprij{position:static;flex-direction:row;flex-wrap:nowrap;justify-content:space-between;gap:6px;margin:4px 0 0!important;width:100%}   /* menu als rij onder de titel */
+ .knoprij .menuBtn{flex:1 1 0;max-width:72px;width:auto;height:44px;min-height:0;padding:3px;justify-content:center;border-radius:13px;box-shadow:0 3px 8px #0002}
  .knoprij .menuBtn>span:nth-child(2),.knoprij .menuBtn>b{display:none}
- .knoprij .menuBtn svg,.knoprij .lesIcoon{width:42px;height:42px;border-radius:10px}
+ .knoprij .menuBtn svg,.knoprij .lesIcoon{width:36px;height:36px;border-radius:9px}
  .knoprij .menuBtn svg{object-fit:cover}
  .knoprij #inlevBtn{padding:3px}
- #opdrThumb{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:10px;background:#fff;overflow:hidden}#opdrThumb svg{width:42px;height:42px;border-radius:0}
- main{padding:2px 70px 96px 10px;gap:10px}
+ #opdrThumb{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:9px;background:#fff;overflow:hidden}#opdrThumb svg{width:36px;height:36px;border-radius:0}
+ main{padding:2px 10px 96px 10px;gap:8px}
+ .stage{aspect-ratio:16/9}
  main .card{padding:10px;border-radius:14px}
  .kop{margin-bottom:6px}.kop h2{font-size:16px}.niveau{font-size:11px;padding:2px 8px}
  #hint,#kleurKaart>h2,#werkKaart>h2{display:none}
- .stack{gap:10px}
+ .stack{gap:8px}
  #kleurKaart{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
  #kleurKaart .faces{width:100%;flex-wrap:nowrap;overflow-x:auto;margin:0;padding-bottom:2px;scrollbar-width:none}
  #kleurKaart .face{flex:none;min-height:40px;padding:3px 10px 3px 3px;font-size:13px}#kleurKaart .face i{width:30px;height:30px}
  #kleurKaart .sw{width:100%;display:grid;grid-template-rows:repeat(2,40px);grid-auto-flow:column;grid-auto-columns:40px;gap:6px;overflow-x:auto;margin:0;scrollbar-width:none}
- #kleurKaart .sw{height:clamp(86px,calc(100vh - 346px - .75 * (100vw - 100px)),178px);height:clamp(86px,calc(100dvh - 346px - .75 * (100vw - 100px)),178px);grid-template-rows:repeat(auto-fill,40px);grid-template-columns:none;grid-auto-columns:minmax(40px,1fr);align-content:start} #kleurKaart .sw button{min-width:0}   /* zoveel rijen kleuren als er ruimte is */
+ #kleurKaart .sw{height:clamp(86px,calc(100vh - 400px - .5625 * (100vw - 40px)),270px);height:clamp(86px,calc(100dvh - 400px - .5625 * (100vw - 40px)),270px);grid-template-rows:repeat(auto-fill,40px);grid-template-columns:none;grid-auto-columns:minmax(40px,1fr);align-content:start} #kleurKaart .sw button{min-width:0}   /* zoveel rijen kleuren als er ruimte is */
  #kleurKaart .sw button{height:40px}
  .ekRij,.knRij{margin:0!important;gap:6px;flex-wrap:nowrap}.ekTekst,.tl{display:none}.tk{display:inline!important}.knRij{flex:1;min-width:0}.knRij .btn{flex:1;white-space:nowrap;padding:6px 6px!important}
  #kleurKaart input[type=color]{width:44px;height:40px}
@@ -1959,10 +1960,13 @@ const passSw = () => { const el = $('swatches'), st = $('stage'); el.style.heigh
     for (let k = 0; k < 3 && te() > 0; k++) st.style.setProperty('height', Math.max(90, st.clientHeight - te() - (k ? 1 : 0)) + 'px', 'important');
     return; }
   if (!matchMedia('(max-width:600px) and (orientation:portrait)').matches) return;
-  const te = () => document.documentElement.scrollHeight - innerHeight;
-  let rij = Math.max(2, Math.min(4, Math.floor((el.clientHeight + 6) / 46))); el.style.height = (rij * 46 - 6) + 'px';
+  const te = () => Math.max(document.documentElement.scrollHeight - innerHeight, Math.ceil($('kleurKaart').getBoundingClientRect().bottom + 6 - $('werkKaart').getBoundingClientRect().top));   // niet achter de balk onderaan
+  let rij = Math.max(2, Math.min(6, Math.floor((el.clientHeight + 6) / 46))); el.style.height = (rij * 46 - 6) + 'px';
   while (te() > 0 && rij > 2) { rij--; el.style.height = (rij * 46 - 6) + 'px'; }
-  for (let k = 0; k < 3 && te() > 0; k++) st.style.height = Math.max(90, st.clientHeight - te() - (k ? 1 : 0)) + 'px'; };
+  while (te() <= 0 && rij < 6) { rij++; el.style.height = (rij * 46 - 6) + 'px'; if (te() > 16) { rij--; el.style.height = (rij * 46 - 6) + 'px'; break; } }   // rijen erbij zolang het past (tekenvak mag daarvoor 16px lager)
+  const kol = Math.max(1, Math.floor((el.clientWidth + 6) / 46)), erbij = Math.min(EXTRA_KLEUREN.length, rij * kol - el.children.length);   // rijen netjes vol maken
+  if (erbij > 0) el.insertAdjacentHTML('beforeend', EXTRA_KLEUREN.slice(0, erbij).map(c => `<button class="extra" style="background:${c}" data-c="${c}" aria-label="Kleur ${c}"></button>`).join(''));
+  for (let k = 0; k < 3 && te() > 0; k++) { const h = st.getBoundingClientRect().height, t = te(); st.style.setProperty('aspect-ratio', 'auto'); st.style.height = Math.max(90, h - t - (k ? 1 : 0)) + 'px'; } };   // lager, maar even breed
 window.passSw = passSw; passSw(); addEventListener('resize', passSw); addEventListener('load', passSw); addEventListener('orientationchange', () => setTimeout(passSw, 200));
 $('swatches').addEventListener('click', e => { const c = e.target.closest('button')?.dataset.c; if (c) setColor(c); });
 $('custom').addEventListener('input', e => setColor(e.target.value));
