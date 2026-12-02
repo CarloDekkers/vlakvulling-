@@ -351,7 +351,7 @@ body.ipadKlein .sw{gap:6px;grid-template-columns:repeat(auto-fill,minmax(36px,1f
 body.ipadMini .sw{gap:4px;grid-template-columns:repeat(auto-fill,minmax(26px,1fr))}body.ipadMini .sw button{height:24px;border-radius:6px}body.ipadMini .face{min-height:30px}body.ipadMini .faces{gap:5px}body.ipadMini .btn{min-height:34px;padding:5px 10px}body.ipadMini main{gap:12px}
 body.ipadMini #werkKaart .tl2{display:none}body.ipadMini #werkKaart .tk2{display:inline}body.ipadMini #werkKaart .row{flex-wrap:nowrap}body.ipadMini #custom{height:30px}
 body.ipadKlein .btn{min-height:40px;padding:7px 13px}
-body.ipad main{padding-bottom:14px}
+body.ipad main,body.pc main{padding-bottom:14px}
 @media (min-width:601px) and (max-width:700px) and (min-height:501px){ body.ipad .knoprij{gap:4px} body.ipad .knoprij .menuBtn{font-size:11.5px;padding:2px 6px 2px 2px;gap:3px;flex-shrink:0} body.ipad .knoprij .menuBtn svg,body.ipad .knoprij .lesIcoon{width:26px;height:26px} }   /* opengevouwen iPhone staand */
 @media (min-width:1001px) and (max-width:1100px) and (orientation:portrait){ body.ipad .knoprij{gap:6px;flex-wrap:nowrap} body.ipad .knoprij .menuBtn{padding:3px 9px 3px 3px;gap:6px;font-size:14px;white-space:nowrap} body.ipad .knoprij .menuBtn>b{display:none} }   /* iPad Pro 13 staand: menu op één regel */
 body.ipadGroot #kleurKaart .knRij,body.ipadGroot #werkKaart .row{flex-wrap:nowrap;gap:8px}@media (orientation:portrait){body.ipadGroot #kleurKaart .knRij .btn,body.ipadGroot #werkKaart .row .btn{font-size:13px;padding:8px 12px;white-space:nowrap}}   /* iPad Pro 13 staand */
@@ -1914,7 +1914,7 @@ $('swatches').innerHTML = NATUUR.map(c => `<button style="background:${c}" data-
 const IPAD = /iPad|iPhone/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);   // iPad en ook de opvouwbare iPhone (open: breder dan 600)
 const passSw = () => { const el = $('swatches'), st = $('stage'); el.style.height = ''; st.style.removeProperty('height');
   el.style.gridTemplateColumns = ''; el.classList.remove('swKlein');
-  document.body.classList.remove('ipadKort', 'ipadKlein', 'ipadKop', 'ipadMini');
+  document.body.classList.remove('ipadKort', 'ipadKlein', 'ipadKop', 'ipadMini', 'pc');
   const staand = innerHeight > innerWidth, groot = IPAD && (staand ? innerWidth >= 1000 && innerHeight >= 900 : innerWidth >= 1300 && innerHeight >= 900);   // iPad Pro 13: extra kleurrijen (staand 2 rijen van 6, liggend aangevuld tot 5 volle rijen van 9)
   document.body.classList.toggle('ipadGroot', groot); el.querySelectorAll('.extra').forEach(b => b.remove());
   if (groot) el.insertAdjacentHTML('beforeend', EXTRA_KLEUREN.slice(0, staand ? 12 : 21).map(c => `<button class="extra" style="background:${c}" data-c="${c}" aria-label="Kleur ${c}"></button>`).join('')); document.body.classList.toggle('ipad', IPAD); st.style.removeProperty('aspect-ratio');
@@ -1936,6 +1936,15 @@ const passSw = () => { const el = $('swatches'), st = $('stage'); el.style.heigh
       const h = Math.min(r.width * 1.3, h0 + innerHeight - 15 - inhoud);
       if (h > h0 + 20) { st.style.setProperty('aspect-ratio', 'auto'); st.style.setProperty('height', h + 'px', 'important');
         if (te() > 0) st.style.setProperty('height', (h - te()) + 'px', 'important'); } }
+    return; }
+  if (!IPAD && innerWidth > 900 && matchMedia('(pointer:fine)').matches) {   // computer (Windows/Mac): alles in het venster, ook als het venster kleiner wordt
+    document.body.classList.add('pc');
+    const te = () => Math.ceil(Math.max(...[...document.querySelectorAll('main>*')].map(e => e.getBoundingClientRect().bottom)) + scrollY + 15 - innerHeight);
+    const krimp = () => { for (let k = 0; k < 3 && te() > 0; k++) { const voor = te(), h = st.getBoundingClientRect().height; st.style.setProperty('aspect-ratio', 'auto');
+      st.style.setProperty('height', Math.max(260, h - voor - (k ? 1 : 0)) + 'px', 'important');
+      if (te() >= voor) break; } };
+    krimp();
+    for (const kl of ['ipadKort', 'ipadKlein', 'ipadKop']) if (te() > 0) { document.body.classList.add(kl); st.style.removeProperty('height'); st.style.removeProperty('aspect-ratio'); krimp(); }
     return; }
   if (matchMedia('(orientation:landscape) and (max-height:500px)').matches) {   // iPhone liggend: zoveel rijen kleuren als past
     const te = () => document.documentElement.scrollHeight - innerHeight, n = el.children.length;
