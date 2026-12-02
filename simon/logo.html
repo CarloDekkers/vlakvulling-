@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Simon LOGO">
+<meta name="theme-color" content="#f4efe4">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-512.png">
+<title>Simon programmeert</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4efe4;--panel:#fffaf0;--line:#e3d9c4;--ink:#2e2a23;--zacht:#6f675a;--acc:#c97b4f;--mos:#5f6f4a;--mosd:#4f5e3f;--mono:'SF Mono',Menlo,Consolas,'Courier New',monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 22px;background:var(--panel);border-bottom:1px solid var(--line)}
+.top .logo{width:48px;height:48px;border-radius:12px;box-shadow:0 2px 8px #0002}
+.top h1{margin:0;font-size:24px;line-height:1.1;font-weight:800}.top h1 span{color:var(--acc)}
+.top .sub{font-size:11px;letter-spacing:.16em;color:var(--mos);font-weight:800;margin-top:3px}
+.top nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.kn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fffdf8;font-weight:800;font-size:15px;white-space:nowrap}
+.kn:hover{border-color:#cdbf9f}.kn.vol{background:var(--mos);border-color:var(--mos);color:#fff}
+.kn i{font-style:normal}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:18px;padding:18px 22px;flex:1;min-height:0}
+.paneel{background:var(--panel);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;min-height:0;overflow:hidden;box-shadow:0 4px 18px #0000000d}
+.kop{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.kop b{font-size:17px}
+.chip{font:600 13px var(--mono);background:#f1eadb;border-radius:8px;padding:4px 9px;border:0;color:var(--ink);min-width:0}
+input.chip{width:220px}
+.chip.st{font-family:Nunito,sans-serif;font-weight:700;color:var(--zacht)}
+.kop .rechts{margin-left:auto;display:flex;gap:6px}
+.kl{border:0;background:#f1eadb;border-radius:9px;padding:6px 10px;font-weight:700;font-size:13px;color:var(--zacht)}
+.kl.aan{background:var(--mos);color:#fff}
+/* editor */
+.ed{flex:1;overflow:auto;position:relative;background:#fffdf8;display:grid;grid-template-columns:auto 1fr;align-items:start;min-height:0}
+.goot{padding:12px 8px 40px 10px;text-align:right;font:15px/24px var(--mono);color:#b5ab99;user-select:none;position:sticky;left:0;background:#fffdf8;z-index:2;min-height:100%}
+.goot div.fout{color:#fff;background:#c0503a;border-radius:5px}
+.goot div.let{color:#fff;background:#d9a03f;border-radius:5px}
+.vlak{position:relative;min-width:0}
+#kleur,#code{margin:0;padding:12px 16px 40px 10px;font:15px/24px var(--mono);white-space:pre;tab-size:2;letter-spacing:0;border:0;outline:0}
+#kleur{position:absolute;inset:0 auto auto 0;pointer-events:none;color:var(--ink)}
+#code{position:relative;display:block;background:transparent;color:transparent;caret-color:var(--ink);resize:none;overflow:hidden;width:100%;min-height:100%}
+#code::selection{background:#c97b4f40;color:transparent}
+#nuLijn{position:absolute;left:0;right:0;height:24px;background:#c97b4f22;border-left:4px solid var(--acc);display:none;pointer-events:none}
+#kleur .k{color:var(--mosd);font-weight:800}#kleur .v{color:#b5442f}#kleur .g{color:#2f6f8f}#kleur .p{color:var(--acc);font-weight:700}#kleur .c{color:#8a5a9a;font-weight:700}#kleur .o{color:#9a9080;font-style:italic}#kleur .t{color:#7a6a2f}
+.balk{display:flex;align-items:center;gap:8px;padding:12px 14px;border-top:1px solid var(--line);flex-wrap:wrap}
+.groot{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:12px;padding:11px 18px;font-weight:800;font-size:16px;background:#ece4d2}
+.groot.run{background:var(--acc);color:#fff}.groot:disabled{opacity:.45;cursor:default}
+.snel{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:13px;color:var(--zacht);font-weight:700}
+.snel input{width:110px;accent-color:var(--mos)}
+/* tekenvel */
+.doek{flex:1;position:relative;min-height:0;background:#fff}
+.doek svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.rugzak{position:absolute;top:12px;right:12px;background:#fffaf0f2;border:1px solid var(--line);border-radius:12px;padding:9px 13px;font:13px/1.5 var(--mono);box-shadow:0 3px 12px #0001;display:none;max-width:45%}
+.rugzak h4{margin:0 0 3px;font:800 11px Nunito,sans-serif;letter-spacing:.14em;color:var(--mos);text-transform:uppercase}
+.uitleg{background:#2e2a23;color:#efe7d6;padding:11px 16px;min-height:50px;display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.35}
+.uitleg code{background:var(--acc);color:#fff;border-radius:7px;padding:3px 8px;font:700 13px var(--mono);white-space:nowrap}
+.uitleg .fout{background:#c0503a}.uitleg .let{background:#d9a03f}
+.uitleg b{color:#fff}
+.meld{display:flex;flex-direction:column;gap:5px}.meld div{display:flex;gap:8px;align-items:baseline}
+/* overlays */
+.ov{position:fixed;inset:0;background:#2e2a2399;display:none;align-items:flex-start;justify-content:center;padding:6vh 14px;z-index:20;overflow:auto}
+.ov.open{display:flex}
+.ov .pan{background:var(--panel);border-radius:20px;max-width:760px;width:100%;padding:22px 24px;box-shadow:0 20px 60px #0004}
+.ov h2{margin:0 0 6px;font-size:24px}.ov p{margin:6px 0 12px;color:var(--zacht)}
+.ov .sluit{float:right;border:0;background:#ece4d2;border-radius:10px;padding:6px 12px;font-weight:800}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.kgrid button{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:#fffdf8;border-radius:10px;padding:6px 8px;font:700 12px var(--mono);text-align:left}
+.kgrid i{width:24px;height:24px;border-radius:6px;border:1px solid #0002;flex:none}
+.soort{display:flex;gap:6px;margin:10px 0}
+.eigen{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.eigen input[type=color]{width:54px;height:40px;border:0;background:none;padding:0}
+table.help{border-collapse:collapse;width:100%;font-size:14px}
+table.help td{border-top:1px solid var(--line);padding:7px 6px;vertical-align:top}
+table.help td:first-child{font:700 13px var(--mono);color:var(--mosd);white-space:nowrap}
+table.help td:nth-child(2){font:13px var(--mono);color:var(--zacht);white-space:nowrap}
+table.help tr.kop td{border:0;padding-top:14px;font:800 12px Nunito,sans-serif;letter-spacing:.12em;color:var(--acc);text-transform:uppercase}
+@media (max-width:900px){
+  main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+  #pDoek{order:-1}
+}
+@media (max-width:600px){
+  .top{padding:10px 12px;gap:10px}.top .logo{width:40px;height:40px}.top h1{font-size:20px}.top .sub{font-size:10px}
+  .top nav{margin-left:0;width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}
+  .kn{padding:8px 11px;font-size:14px}
+  body{height:auto}
+  main{padding:10px;gap:10px;grid-template-rows:auto auto}
+  #pDoek{height:48vh;min-height:300px}#pCode{height:60vh;min-height:320px}
+  input.chip{width:150px}
+  .snel input{width:80px}
+  .groot{padding:10px 13px;font-size:15px}
+  #kleur,#code,.goot{font-size:14px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <img class="logo" src="icon-192.png" alt="">
+  <div><h1>Simon <span>programmeert</span></h1><div class="sub">TEKENEN MET SIMON &middot; LOGO</div></div>
+  <nav>
+    <a class="kn" href="./" id="terug" title="Terug naar Tekenen met Simon" style="text-decoration:none;color:inherit"><i>&#8592;</i> App</a>
+    <button class="kn" id="nieuw"><i>&#128196;</i> Nieuw</button>
+    <label class="kn" id="openLbl" style="cursor:pointer"><i>&#128194;</i> Openen<input type="file" id="open" accept=".logo,.txt,text/plain" hidden></label>
+    <button class="kn vol" id="bewaar"><i>&#11015;</i> Opslaan</button>
+    <button class="kn" id="plaatje"><i>&#128444;</i> Plaatje</button>
+    <button class="kn" id="kleurBtn"><i>&#127912;</i> Kleuren</button>
+    <button class="kn" id="helpBtn"><i>?</i> Help</button>
+  </nav>
+</header>
+<main>
+  <section class="paneel" id="pCode">
+    <div class="kop"><b>Programma</b><input class="chip" id="naam" value="mijn_tekening" aria-label="Naam van het programma" spellcheck="false"></div>
+    <div class="ed" id="ed"><div class="goot" id="goot"></div><div class="vlak"><div id="nuLijn"></div><pre id="kleur" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="LOGO-code"></textarea></div></div>
+    <div class="balk">
+      <button class="groot run" id="run">&#9654; Uitvoeren</button>
+      <button class="groot" id="stap">&#10074;&#9654; Stap</button>
+      <button class="groot" id="stop" disabled>&#9632; Stop</button>
+      <label class="snel" title="Snelheid">&#128034;<input type="range" id="snel" min="1" max="5" value="3">&#128007;</label>
+    </div>
+  </section>
+  <section class="paneel" id="pDoek">
+    <div class="kop"><b>Tekenvel</b><span class="chip st" id="richting">Simon kijkt omhoog &middot; 0&deg;</span>
+      <div class="rechts"><button class="kl" id="wis">&#8634; Opnieuw</button><button class="kl" id="raster">&#9638; Raster</button></div></div>
+    <div class="doek" id="doek">
+      <svg id="svg" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="stip" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="0" cy="0" r="1.1" fill="#d8cfbd"/></pattern></defs>
+        <rect id="rasterVlak" x="-5000" y="-5000" width="10000" height="10000" fill="url(#stip)" style="display:none"/>
+        <g id="assen" style="display:none"><line x1="-5000" y1="0" x2="5000" y2="0" stroke="#e6dcc8"/><line x1="0" y1="-5000" x2="0" y2="5000" stroke="#e6dcc8"/></g>
+        <g id="teken"></g><g id="schild"></g></svg>
+      <div class="rugzak" id="rugzak"></div>
+    </div>
+    <div class="uitleg" id="uitleg"></div>
+  </section>
+</main>
+
+<div class="ov" id="kleurOv" role="dialog" aria-label="Kleuren"><div class="pan">
+  <button class="sluit" data-sluit>Sluiten</button>
+  <h2>Kleuren</h2>
+  <p>Kies waarvoor de kleur is en tik op een kleur. Simon zet de regel op de plek van je cursor.</p>
+  <div class="soort" id="soort"><button class="kl aan" data-s="PENKLEUR">PENKLEUR</button><button class="kl" data-s="VULKLEUR">VULKLEUR</button><button class="kl" data-s="ACHTERGROND">ACHTERGROND</button></div>
+  <div class="kgrid" id="kgrid"></div>
+  <div class="eigen"><b>Eigen kleur:</b><input type="color" id="eigenKleur" value="#c97b4f"><code class="chip" id="eigenCode"></code><button class="groot" id="eigenZet">Zet in programma</button></div>
+</div></div>
+
+<div class="ov" id="helpOv" role="dialog" aria-label="Help"><div class="pan">
+  <button class="sluit" data-sluit>Sluiten</button>
+  <h2>Help: de opdrachten</h2>
+  <p>Simon begint in het midden en kijkt omhoog. Schrijf elke opdracht op een eigen regel. Getallen met een komma schrijf je met een <b>punt</b>, zoals 0.5.</p>
+  <table class="help" id="helpTabel"></table>
+  <p style="margin-top:16px">Sneltoets: <b>Ctrl + Enter</b> (of <b>&#8984; + Enter</b>) is Uitvoeren.</p>
+</div></div>
+
+<script>
+const f2 = v => +v.toFixed(2);
+const LKLEUR = { ZWART: '#000000', WIT: '#FFFFFF', BLAUW: '#0000FF', GROEN: '#00FF00', CYAAN: '#00FFFF', ROOD: '#FF0000', ORANJE: '#FF8000', PAARS: '#FF00FF', BRUIN: '#A06000', GEEL: '#FFFF00', GRIJS: '#A0A0A0',
+  DONKERBLAUW: '#000080', DONKERGROEN: '#008000', DONKERCYAAN: '#008080', DONKERROOD: '#800000', DONKERPAARS: '#800080', DONKERGRIJS: '#808080' };
+const LAFK = { VU: 'VOORUIT', AU: 'ACHTERUIT', RS: 'RECHTS', LS: 'LINKS', PK: 'PENKLEUR', PD: 'PENDIKTE', PO: 'PENOP', PN: 'PENNEER', HH: 'HERHAAL', LR: 'LEER' };
+const LF = { sqrt: Math.sqrt, cos: Math.cos, sin: Math.sin, tan: Math.tan, abs: Math.abs, int: Math.trunc, round: Math.round, rad: d => d * Math.PI / 180 };
+const getal = v => (Math.round(v * 10) / 10).toString().replace('.', ',');
+function logoSplits(a) { const o = []; let d = 0, b = ''; for (const ch of a) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && !d) { o.push(b.trim()); b = ''; } else b += ch; } if (b.trim()) o.push(b.trim()); return o; }
+let logoMis = null;   // bij het nakijken: variabelen die nog geen waarde hebben
+function logoWaarde(x, env) {
+  const js = x.replace(/\$(\w+)/g, (m, n) => { if (env[n] === undefined && logoMis) logoMis.push(n); return '(' + (env[n] ?? 0) + ')'; }).replace(/\b(sqrt|cos|sin|tan|abs|int|rad|round)\b/gi, f => 'F.' + f.toLowerCase());
+  return Function('F', '"use strict";return (' + js + ')')(LF);
+}
+function logoKleur(a, env) { if (LKLEUR[a.toUpperCase()]) return LKLEUR[a.toUpperCase()];
+  const d = logoSplits(a).map(v => Math.max(0, Math.min(255, Math.round(logoWaarde(v, env))))); return d.length === 3 ? `rgb(${d.join(',')})` : '#000000'; }
+function logoKleurCode(r) {
+  const m = r.match(/^(\s*)(\S+)\s*(.*)$/); if (!m) return '&nbsp;';
+  const [, ins, c, a] = m, sp = ins.replace(/ /g, '&nbsp;');
+  if (c.startsWith("'")) return `${sp}<span class="gt">${r.trim()}</span>`;
+  if (c.startsWith('$')) return sp + r.trim().split(/(\$\w+)/).map(t => t[0] === '$' ? `<span class="var">${t}</span>` : t ? `<span class="gt">${t}</span>` : '').join('');
+  const kw = /^[A-Z]+$/.test(c) && (LAFK[c] || ['VOORUIT', 'ACHTERUIT', 'RECHTS', 'LINKS', 'PENKLEUR', 'PENDIKTE', 'VULKLEUR', 'BEGINVORM', 'EINDVORM', 'ACHTERGROND', 'PENOP', 'PENNEER', 'PEN', 'LEER', 'EIND', 'HERHAAL', 'DOE', 'WISTEKENING', 'TURTLEUIT', 'TURTLEAAN', 'SCHRIJF', 'ZETLETTER', 'ZETTURTLE', 'ALS', 'ANDERS', 'EINDALS'].includes(c));
+  const arg = !a ? '' : /^"/.test(a) ? ` <span class="tx">${a}</span>` : ' ' + a.split(/(\$\w+|,)/).map(t => !t ? '' : t[0] === '$' ? `<span class="var">${t}</span>` : t === ',' ? ',' : LKLEUR[t.trim()] ? `<span class="kl">${t}</span>` : `<span class="gt">${t}</span>`).join('');
+  if (c === 'LEER') { const [nm, ...rest] = a.split(/\s+/); return `${sp}<b>LEER</b> <span class="proc">${nm}</span>${rest.length ? ' ' + rest.join(' ').split(/(\$\w+|,)/).map(t => t[0] === '$' ? `<span class="var">${t}</span>` : t).join('') : ''}`; }
+  return kw ? `${sp}<b>${c}</b>${arg}` : `${sp}<span class="proc">${c}</span>${arg}`;
+}
+function logoUitleg(c, a, v) {
+  const x = /[$*/()]/.test(a) ? ` <small>(${a} = ${getal(v)})</small>` : '';
+  return { VOORUIT: `Simon loopt ${getal(v)} stappen vooruit.${x}`, ACHTERUIT: `Simon loopt ${getal(v)} stappen achteruit.${x}`, RECHTS: `Simon draait ${getal(v)} graden naar rechts.${x}`,
+    LINKS: `Simon draait ${getal(v)} graden naar links.${x}`, PENKLEUR: `Vanaf nu tekent Simon in ${a.toLowerCase()}.`, PENDIKTE: `De lijn wordt ${getal(v)} dik.`,
+    VULKLEUR: `De vorm krijgt straks de vulkleur ${a.toLowerCase()}.`, BEGINVORM: 'Simon onthoudt vanaf hier de vorm die hij loopt.', EINDVORM: 'De vorm is klaar en wordt gevuld met de vulkleur.',
+    ACHTERGROND: `De achtergrond wordt ${a.toLowerCase()}.`, WISTEKENING: 'De tekening wordt helemaal leeg gemaakt.', TURTLEUIT: 'Simon wordt onzichtbaar. Hij tekent nog wel.', TURTLEAAN: 'Simon is weer zichtbaar.', SCHRIJF: `Simon schrijft ${a} in de richting waarin hij kijkt.`, ZETLETTER: 'De letters krijgen een ander lettertype en een andere grootte.', PEN: `Simon krijgt een nieuwe pen: andere kleur${v != null ? ' en dikte ' + getal(v) : ''}.`, PENOP: 'De pen gaat omhoog: Simon loopt zonder te tekenen.', PENNEER: 'De pen gaat weer neer: Simon tekent weer.' }[c] || '';
+}
+const LKW = ['VOORUIT', 'ACHTERUIT', 'RECHTS', 'LINKS', 'PENKLEUR', 'PENDIKTE', 'VULKLEUR', 'BEGINVORM', 'EINDVORM', 'ACHTERGROND', 'PENOP', 'PENNEER', 'PEN', 'LEER', 'EIND', 'HERHAAL', 'DOE', 'WISTEKENING', 'TURTLEUIT', 'TURTLEAAN', 'SCHRIJF', 'ZETLETTER', 'ZETTURTLE', 'ALS', 'ANDERS', 'EINDALS'];
+function logoOntleed(code) {
+  const R = code.split('\n').map((r, i) => { const t = r.trim(); if (!t || t.startsWith("'")) return { i }; const m = t.match(/^(\S+)\s*(.*)$/); const c = m[1]; const C = c.toUpperCase(); return { i, c: LAFK[C] || (LKW.includes(C) ? C : c), a: m[2] }; });
+  const procs = {}; for (let k = 0; k < R.length; k++) if (R[k].c === 'LEER') { const [nm, ...rest] = R[k].a.split(/\s+/); let e = k + 1; while (e < R.length && R[e].c !== 'EIND') e++;
+    procs[nm.toLowerCase()] = { nm, par: logoSplits(rest.join(' ')).map(p => p.replace('$', '')), s: k, e }; }
+  return { R, procs, lijn: code.split('\n').map(r => r.trim()) };
+}
+function* logoLoop(P, a, b, env) {
+  for (let k = a; k < b; k++) { const r = P.R[k]; if (!r.c) continue;
+    if (r.c === 'LEER') { const p = P.procs[r.a.split(/\s+/)[0].toLowerCase()]; yield { i: k, info: `Simon leert de nieuwe opdracht <b>${p.nm}</b>${p.par.length ? ' met ' + p.par.map(q => '$' + q).join(' en ') : ''}. Hij tekent nog niets.` }; k = p.e; continue; }
+    if (r.c === 'EIND' || r.c === 'DOE') continue;
+    { const m = (P.lijn[k] || '').match(/^\$(\w+)\s*=\s*(.+)$/);   // toewijzing, bijvoorbeeld $lengte = $lengte*0.5
+      if (m) { const oud = env[m[1]], v = logoWaarde(m[2], env); env[m[1]] = v;
+        yield { env, i: k, info: oud === undefined ? `<b>$${m[1]}</b> krijgt de waarde <b>${getal(v)}</b>.` : `<b>$${m[1]}</b> was ${getal(oud)} en wordt nu <b>${getal(v)}</b>.` }; continue; } }
+    if (r.c === 'HERHAAL') { const n = Math.round(logoWaarde(r.a, env)); let d = 1, e = k + 1; for (; e < b; e++) { if (P.R[e].c === 'HERHAAL') d++; if (P.R[e].c === 'DOE' && !--d) break; }
+      for (let q = 1; q <= n; q++) { yield { env, i: k, info: `Herhaling ${q} van ${n}.` }; yield* logoLoop(P, k + 1, e, env); } k = e; continue; }
+    const p = P.procs[r.c.toLowerCase()];
+    if (p) { const w = logoSplits(r.a).map(v => logoWaarde(v, env)), e2 = {}; p.par.forEach((q, j) => e2[q] = w[j]);
+      yield { env: e2, i: k, info: `Simon voert <b>${p.nm}</b> uit${p.par.length ? ' met ' + p.par.map((q, j) => `$${q} = ${getal(w[j])}`).join(' en ') : ''}.`, call: true };
+      yield* logoLoop(P, p.s + 1, p.e, e2); yield { env, klaar: true, i: p.e, info: `<b>${p.nm}</b> is klaar. Simon gaat verder.` }; continue; }
+    const num = ['VOORUIT', 'ACHTERUIT', 'RECHTS', 'LINKS', 'PENDIKTE'].includes(r.c);
+    if (r.c === 'PEN') { const d = logoSplits(r.a); yield { env, i: k, c: r.c, a: r.a, kleur: logoKleur(d.slice(0, 3).join(', '), env), v: d[3] != null ? logoWaarde(d[3], env) : null }; continue; }
+    if (r.c === 'ZETTURTLE') { yield { env, i: k, c: r.c, a: r.a, v: logoSplits(r.a).map(q => logoWaarde(q, env)) }; continue; }
+    if (r.c === 'ZETLETTER') { const d = logoSplits(r.a); yield { env, i: k, c: r.c, a: r.a, v: d[1] ? logoWaarde(d[1], env) : 16 }; continue; }
+    yield { env, i: k, c: r.c, a: r.a, v: num ? logoWaarde(r.a, env) : null, kleur: ['PENKLEUR', 'VULKLEUR', 'ACHTERGROND'].includes(r.c) ? logoKleur(r.a, env) : null };
+  }
+}
+const turtleSVG = '';
+function logoTeken(code) {   // tekent het eindresultaat van een programma als SVG (zonder animatie)
+  const P = logoOntleed(code); let x = 0, y = 0, h = 0, pk = '#000000', pd = 1, vk = '#FFFFFF', bg = '#FFFFFF', pen = true, vorm = null;
+  const lijnen = [], vlakken = [], teksten = []; let x0 = 0, x1 = 0, y0 = 0, y1 = 0, zicht = true, fs = 16;
+  for (const s of logoLoop(P, 0, P.R.length, {})) {
+    if (s.c === 'VOORUIT' || s.c === 'ACHTERUIT') { const d = s.c === 'VOORUIT' ? s.v : -s.v, nx = x + d * Math.sin(h * Math.PI / 180), ny = y + d * Math.cos(h * Math.PI / 180);
+      if (pen) lijnen.push([x, y, nx, ny, pk, pd]); x = nx; y = ny; if (vorm) vorm.push([x, y]);
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    else if (s.c === 'RECHTS') h += s.v; else if (s.c === 'LINKS') h -= s.v;
+    else if (s.c === 'PENKLEUR') pk = s.kleur; else if (s.c === 'VULKLEUR') vk = s.kleur; else if (s.c === 'ACHTERGROND') bg = s.kleur;
+    else if (s.c === 'PENDIKTE') pd = s.v; else if (s.c === 'PEN') { pk = s.kleur; if (s.v != null) pd = s.v; } else if (s.c === 'PENOP') pen = false; else if (s.c === 'PENNEER') pen = true;
+    else if (s.c === 'WISTEKENING') { lijnen.length = 0; vlakken.length = 0; teksten.length = 0; } else if (s.c === 'TURTLEUIT') zicht = false; else if (s.c === 'TURTLEAAN') zicht = true;
+    else if (s.c === 'ZETTURTLE') { [x = x, y = y, h = h] = s.v; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    else if (s.c === 'ZETLETTER') fs = s.v; else if (s.c === 'SCHRIJF') teksten.push([x, y, h, s.a.replace(/^"|"$/g, ''), pk, fs]);
+    else if (s.c === 'BEGINVORM') vorm = [[x, y]];
+    else if (s.c === 'EINDVORM' && vorm) { vlakken.push([vorm, vk, lijnen.length]); vorm = null; }
+  }
+  const m = 26, w = Math.max(160, x1 - x0 + 2 * m), hh = Math.max(140, y1 - y0 + 2 * m), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  let out = '', li = 0;
+  const lijn = ([a, b, c, d, k, t]) => `<line x1="${f2(a)}" y1="${f2(-b)}" x2="${f2(c)}" y2="${f2(-d)}" stroke="${k}" stroke-width="${t}" stroke-linecap="round"/>`;
+  for (const [pts, k, n] of vlakken) { while (li < n - (pts.length - 1)) out += lijn(lijnen[li++]); out += `<polygon points="${pts.map(q => f2(q[0]) + ',' + f2(-q[1])).join(' ')}" fill="${k}"/>`; }
+  while (li < lijnen.length) out += lijn(lijnen[li++]);
+  for (const [a, b, r, t, k, f] of teksten) out += `<text x="${f2(a)}" y="${f2(-b)}" transform="rotate(${r} ${f2(a)} ${f2(-b)})" font-size="${f}" font-family="Arial,sans-serif" fill="${k}">${t}</text>`;
+  const sc = Math.max(0.8, Math.max(w, hh) / 260);
+  return `<svg viewBox="${f2(cx - w / 2)} ${f2(-cy - hh / 2)} ${f2(w)} ${f2(hh)}" style="background:${bg}">${out}${zicht ? `<g transform="translate(${f2(x)},${f2(-y)}) rotate(${h}) scale(${sc.toFixed(2)})">${turtleSVG}</g>` : ''}</svg>`;
+}
+function logoControle(code) {   // zoekt dingen die in LOGO fout gaan, en tekent het resultaat
+  const P = logoOntleed(code), meld = [], zeg = (r, t, e = 'let') => { if (!meld.some(m => m.r === r && m.t === t)) meld.push({ r, t, e }); };
+  const tel = { HERHAAL: 0, DOE: 0, LEER: 0, EIND: 0, BEGINVORM: 0, EINDVORM: 0 };
+  P.R.forEach((r, k) => { if (!r.c) return; const n = k + 1;
+    if (tel[r.c] !== undefined) tel[r.c]++;
+    if (/^\$\w+\s*=/.test(P.lijn[k])) return;
+    if (['ALS', 'ANDERS', 'EINDALS'].includes(r.c)) zeg(n, '<b>ALS</b> kent Simon in deze proefversie nog niet.', 'fout');
+    else if (!LKW.includes(r.c) && !P.procs[r.c.toLowerCase()]) zeg(n, `<b>${r.c}</b> is geen LOGO-opdracht en ook geen eigen procedure (LEER). Typfout?`, 'fout');
+    const p = P.procs[r.c.toLowerCase()];
+    if (p && r.c !== 'LEER') { const w = logoSplits(r.a).length; if (w !== p.par.length) zeg(n, `<b>${p.nm}</b> heeft ${p.par.length} getal${p.par.length === 1 ? '' : 'len'} nodig, maar krijgt er ${w}. Vergeten komma?`, 'fout'); }
+    if (['VOORUIT', 'ACHTERUIT', 'RECHTS', 'LINKS', 'PENDIKTE', 'HERHAAL'].includes(r.c) && logoSplits(r.a).length > 1) zeg(n, 'Hier staat een komma in een getal. Gebruik een <b>punt</b>, zoals 0.5.', 'fout'); });
+  if (tel.HERHAAL !== tel.DOE) zeg(0, `Er staan ${tel.HERHAAL} keer HERHAAL en ${tel.DOE} keer DOE. Die moeten gelijk zijn.`, 'fout');
+  if (tel.LEER !== tel.EIND) zeg(0, `Er staan ${tel.LEER} keer LEER en ${tel.EIND} keer EIND. Die moeten gelijk zijn.`, 'fout');
+  if (tel.BEGINVORM !== tel.EINDVORM) zeg(0, `Er staan ${tel.BEGINVORM} keer BEGINVORM en ${tel.EINDVORM} keer EINDVORM.`);
+  let svg = '', stappen = 0, nu = 0;
+  if (!meld.some(m => m.e === 'fout' && !m.r)) {
+    logoMis = [];
+    try { for (const s of logoLoop(P, 0, P.R.length, {})) { nu = s.i + 1;
+        if (logoMis.length) { logoMis.forEach(v => zeg(nu, `<b>$${v}</b> heeft hier nog geen waarde. Een procedure kan niet in het rugzakje van een andere kijken: geef het getal mee.`)); logoMis.length = 0; }
+        if (++stappen > 200000) throw new Error('lang'); }
+      logoMis = null; svg = logoTeken(code);
+    } catch (er) { logoMis = null; zeg(nu, er.message === 'lang' ? 'Het programma stopt niet (of is heel erg lang). Klopt een HERHAAL wel?' : 'Hier kan de app niet verder rekenen. Kijk naar de getallen en variabelen op deze regel.', 'fout'); }
+  }
+  meld.sort((a, b) => a.r - b.r);
+  return { meld, svg, ok: !meld.length, fout: meld.some(m => m.e === 'fout') };
+}
+
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const ta = $('code'), pre = $('kleur'), goot = $('goot'), ed = $('ed'), svg = $('svg'), teken = $('teken'), schild = $('schild'), uitleg = $('uitleg');
+const BEWAAR = 'simon:logo-code', NAAM = 'simon:logo-naam', OVER = 'simon:logo-overdracht';
+const START = 'PENKLEUR DONKERGROEN\nPENDIKTE 3\nHERHAAL 4\n  VOORUIT 100\n  RECHTS 90\nDOE';
+const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/* ---------- Simon (van bovenaf), kijkt omhoog ---------- */
+const SIMON = `<g><ellipse cx="-10" cy="-8" rx="5" ry="4" fill="#8fb46a"/><ellipse cx="10" cy="-8" rx="5" ry="4" fill="#8fb46a"/><ellipse cx="-10" cy="10" rx="5" ry="4" fill="#8fb46a"/><ellipse cx="10" cy="10" rx="5" ry="4" fill="#8fb46a"/>
+  <path d="M0 13 l3 6 l-6 0z" fill="#8fb46a"/><circle cx="0" cy="-15" r="6.5" fill="#8fb46a"/><circle cx="-2.6" cy="-17" r="1.5" fill="#2e2a23"/><circle cx="2.6" cy="-17" r="1.5" fill="#2e2a23"/>
+  <ellipse cx="0" cy="1" rx="11" ry="13" fill="#7a9a52" stroke="#5d7a3e" stroke-width="2"/><path d="M0 -5 l5 3 v6 l-5 3 l-5 -3 v-6z" fill="#a8c47e"/></g>`;
+
+/* ---------- editor ---------- */
+const WOORD = new Set([...LKW, ...Object.keys(LAFK)]);
+function kleurRegel(r) {
+  if (/^\s*'/.test(r)) return `<span class="o">${esc(r)}</span>`;
+  return r.split(/(\$\w+|"[^"]*"?|\b\d+(?:\.\d+)?\b|[A-Za-z_][\w]*)/).map((t, j) => {
+    if (!t) return ''; if (j % 2 === 0) return esc(t);
+    if (t[0] === '$') return `<span class="v">${t}</span>`;
+    if (t[0] === '"') return `<span class="t">${esc(t)}</span>`;
+    if (/^\d/.test(t)) return `<span class="g">${t}</span>`;
+    const T = t.toUpperCase();
+    if (WOORD.has(T)) return `<span class="k">${t}</span>`;
+    if (LKLEUR[T]) return `<span class="c">${t}</span>`;
+    if (/^(sqrt|cos|sin|tan|abs|int|rad|round)$/i.test(t)) return t;
+    return `<span class="p">${t}</span>`; }).join('');
+}
+let meldRegels = {};
+function teken_ed() {
+  const rgl = ta.value.split('\n');
+  pre.innerHTML = rgl.map(kleurRegel).join('\n') + '\n';
+  goot.innerHTML = rgl.map((_, i) => `<div class="${meldRegels[i + 1] || ''}">${i + 1}</div>`).join('');
+  ta.style.height = '0'; ta.style.width = '0';
+  ta.style.height = Math.max(ta.scrollHeight, ed.clientHeight) + 'px';
+  ta.style.width = Math.max(ta.scrollWidth + 20, ed.clientWidth - goot.offsetWidth) + 'px';
+}
+ta.addEventListener('input', () => { meldRegels = {}; teken_ed(); bewaar(); if (!loopt) klaarVoorStart(); });
+ta.addEventListener('keydown', e => {
+  if (e.key === 'Tab') { e.preventDefault(); document.execCommand('insertText', false, '  '); }
+  else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('run').click(); }
+  else if (e.key === 'Enter' && !e.shiftKey) {   // inspringen behouden
+    const v = ta.value, s = ta.selectionStart, begin = v.lastIndexOf('\n', s - 1) + 1, ins = v.slice(begin, s).match(/^\s*/)[0];
+    const r = v.slice(begin, s).trim().toUpperCase(); const extra = /^(HERHAAL|LEER|BEGINVORM|HH|LR)\b/.test(r) ? '  ' : '';
+    if (ins || extra) { e.preventDefault(); document.execCommand('insertText', false, '\n' + ins + extra); } }
+});
+new ResizeObserver(() => teken_ed()).observe(ed);
+let bewaarT; const bewaar = () => { clearTimeout(bewaarT); bewaarT = setTimeout(() => { try { localStorage.setItem(BEWAAR, ta.value); localStorage.setItem(NAAM, $('naam').value); } catch (e) {} }, 300); };
+$('naam').addEventListener('input', bewaar);
+function zetCode(code, naam) { ta.value = code.replace(/\r\n?/g, '\n'); if (naam) $('naam').value = naam; meldRegels = {}; teken_ed(); ed.scrollTop = 0; bewaar(); stopNu(); wisDoek(); klaarVoorStart(); }
+
+/* ---------- tekenvel ---------- */
+let st, sch = 1, rg = null;
+const H = v => ((Math.round(v) % 360) + 360) % 360;
+function richting() { const h = H(st.h); const w = { 0: 'omhoog', 90: 'naar rechts', 180: 'omlaag', 270: 'naar links' }[h];
+  $('richting').innerHTML = w ? `Simon kijkt ${w} &middot; ${h}&deg;` : `Simon draait ${h}&deg;`; }
+function zet() { schild.setAttribute('transform', `translate(${st.x.toFixed(2)},${(-st.y).toFixed(2)}) rotate(${st.h}) scale(${sch.toFixed(2)})`); schild.style.display = st.zicht ? '' : 'none'; richting(); }
+function wisDoek() { st = { x: 0, y: 0, h: 0, pk: '#000000', pd: 1, vk: '#FFFFFF', vorm: null, pen: true, zicht: true, fs: 16 }; teken.innerHTML = ''; $('doek').style.background = '#fff'; schild.innerHTML = SIMON; zet(); }
+function pas(P) {   // proefrit: hoe groot wordt de tekening? (zelfde aanpak als in de app)
+  let x = 0, y = 0, h = 0, x0 = -150, x1 = 150, y0 = -120, y1 = 120, n = 0;
+  try { for (const s of logoLoop(P, 0, P.R.length, {})) { if (++n > 300000) break; if (s.c === 'RECHTS') h += s.v; if (s.c === 'LINKS') h -= s.v;
+    if (s.c === 'ZETTURTLE') { [x = x, y = y, h = h] = s.v; }
+    if (s.c === 'VOORUIT' || s.c === 'ACHTERUIT') { const d = s.c === 'VOORUIT' ? s.v : -s.v; x += d * Math.sin(h * Math.PI / 180); y += d * Math.cos(h * Math.PI / 180); }
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } } catch (e) {}
+  const r = $('doek').getBoundingClientRect(), m = 40;
+  let w = x1 - x0 + 2 * m, hh = y1 - y0 + 2 * m; const asp = r.width / Math.max(1, r.height);
+  if (w / hh < asp) w = hh * asp; else hh = w / asp;
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  svg.setAttribute('viewBox', `${(cx - w / 2).toFixed(1)} ${(-cy - hh / 2).toFixed(1)} ${w.toFixed(1)} ${hh.toFixed(1)}`);
+  sch = Math.max(0.5, w / r.width * 0.85); return n;
+}
+
+/* ---------- uitvoeren ---------- */
+let P = null, it = null, wacht_s = null, loopt = false, stop = false, tel = 0, stapel = [], gestart = false;
+const nuLijn = $('nuLijn');
+function toon(i) { if (i == null) { nuLijn.style.display = 'none'; return; } nuLijn.style.display = 'block'; nuLijn.style.top = (12 + i * 24) + 'px';
+  const top = 12 + i * 24; if (top < ed.scrollTop + 10 || top + 24 > ed.scrollTop + ed.clientHeight - 10) ed.scrollTop = top - ed.clientHeight / 3; }
+function zeg(html) { uitleg.innerHTML = html; }
+function rugzak(env) { const b = $('rugzak'), k = Object.keys(env || {});
+  if (!stapel.length || !k.length) { b.style.display = 'none'; return; }
+  b.style.display = 'block'; b.innerHTML = `<h4>Rugzakje van ${esc(stapel[stapel.length - 1])}</h4>` + k.map(n => `$${esc(n)} = ${getal(env[n])}`).join('<br>'); }
+function klaarVoorStart() { gestart = false; it = null; wacht_s = null; toon(null); $('rugzak').style.display = 'none';
+  zeg('<span>Druk op <b>Uitvoeren</b> om Simon te laten tekenen, of op <b>Stap</b> om regel voor regel mee te kijken.</span>'); }
+function meldingen(c) {
+  meldRegels = {}; c.meld.forEach(m => { if (m.r) meldRegels[m.r] = m.e === 'fout' ? 'fout' : (meldRegels[m.r] || 'let'); }); teken_ed();
+  zeg(`<div class="meld">${c.meld.slice(0, 3).map(m => `<div><code class="${m.e}">${m.r ? 'regel ' + m.r : 'programma'}</code><span>${m.t.replace(/de app/g, 'Simon')}</span></div>`).join('')}${c.meld.length > 3 ? `<div><span style="opacity:.7">en nog ${c.meld.length - 3} andere melding${c.meld.length > 4 ? 'en' : ''}</span></div>` : ''}</div>`);
+  const eerste = c.meld.find(m => m.r); if (eerste) toon(eerste.r - 1);
+}
+function begin() {   // controleren en klaarzetten. Geeft false bij een fout.
+  const code = ta.value; if (!code.trim()) { zeg('<span>Er staat nog geen programma. Typ bijvoorbeeld <b>VOORUIT 100</b>.</span>'); return false; }
+  const c = logoControle(code);
+  if (c.fout) { meldingen(c); return false; }
+  meldRegels = {}; teken_ed();
+  P = logoOntleed(code); wisDoek(); pas(P); zet(); stapel = []; it = logoLoop(P, 0, P.R.length, {}); wacht_s = null; gestart = true;
+  if (c.meld.length) meldingen(c);
+  return true;
+}
+const pauze = ms => new Promise(r => setTimeout(r, ms));
+const anim = (dur, f) => new Promise(r => { if (dur <= 0) { f(1); return r(); } const t0 = performance.now(), mijn = tel; const tik = t => { if (mijn !== tel) { f(1); return r(); } const u = Math.min(1, (t - t0) / dur); f(u); if (u < 1) requestAnimationFrame(tik); else r(); }; requestAnimationFrame(tik); });
+function volgende() { if (wacht_s) { const s = wacht_s; wacht_s = null; return s; } const n = it.next(); return n.done ? null : n.value; }
+// voert één stap uit. tempo: 0 = meteen, anders een vermenigvuldiger voor de animatieduur
+async function voer(s, tempo, uitgebreid) {
+  if (s.call) stapel.push(P.R[s.i].c);
+  if (s.klaar) stapel.pop();
+  if (tempo || uitgebreid) { toon(s.i); rugzak(s.env); }
+  if (s.info) { if (uitgebreid) zeg(`<span>${s.info}</span>`); return; }
+  if (uitgebreid) zeg(`<code>${esc(s.c)}${s.a ? ' ' + esc(s.a) : ''}</code><span>${logoUitleg(s.c, s.a, s.v) || ''}</span>`);
+  if (s.c === 'VOORUIT' || s.c === 'ACHTERUIT') {
+    const d = s.c === 'VOORUIT' ? s.v : -s.v, r = st.h * Math.PI / 180, x0 = st.x, y0 = st.y, x1 = x0 + d * Math.sin(r), y1 = y0 + d * Math.cos(r);
+    let l = null; if (st.pen) { l = document.createElementNS(NS, 'line'); l.setAttribute('x1', x0.toFixed(2)); l.setAttribute('y1', (-y0).toFixed(2)); l.setAttribute('stroke', st.pk); l.setAttribute('stroke-width', st.pd); l.setAttribute('stroke-linecap', 'round'); teken.appendChild(l); }
+    await anim(tempo ? Math.min(900, Math.max(200, Math.abs(d) * 6)) * tempo : 0, u => { st.x = x0 + (x1 - x0) * u; st.y = y0 + (y1 - y0) * u; if (l) { l.setAttribute('x2', st.x.toFixed(2)); l.setAttribute('y2', (-st.y).toFixed(2)); } if (tempo) zet(); });
+    st.x = x1; st.y = y1; if (st.vorm) st.vorm.push([x1, y1]);
+  } else if (s.c === 'RECHTS' || s.c === 'LINKS') { const h0 = st.h, h1 = h0 + (s.c === 'RECHTS' ? s.v : -s.v); await anim(tempo ? 450 * tempo : 0, u => { st.h = h0 + (h1 - h0) * u; if (tempo) zet(); }); st.h = h1; }
+  else if (s.c === 'PENKLEUR') st.pk = s.kleur; else if (s.c === 'PEN') { st.pk = s.kleur; if (s.v != null) st.pd = s.v; } else if (s.c === 'PENDIKTE') st.pd = s.v; else if (s.c === 'VULKLEUR') st.vk = s.kleur;
+  else if (s.c === 'ACHTERGROND') $('doek').style.background = s.kleur;
+  else if (s.c === 'PENOP') st.pen = false; else if (s.c === 'PENNEER') st.pen = true;
+  else if (s.c === 'WISTEKENING') teken.innerHTML = '';
+  else if (s.c === 'TURTLEUIT') st.zicht = false; else if (s.c === 'TURTLEAAN') st.zicht = true;
+  else if (s.c === 'ZETLETTER') st.fs = s.v;
+  else if (s.c === 'ZETTURTLE') { [st.x = st.x, st.y = st.y, st.h = st.h] = s.v; }
+  else if (s.c === 'SCHRIJF') { const t = document.createElementNS(NS, 'text'); t.textContent = s.a.replace(/^"|"$/g, ''); t.setAttribute('x', st.x); t.setAttribute('y', -st.y);
+    t.setAttribute('transform', `rotate(${st.h} ${st.x} ${-st.y})`); t.setAttribute('font-size', st.fs); t.setAttribute('font-family', 'Arial,sans-serif'); t.setAttribute('fill', st.pk); teken.appendChild(t); }
+  else if (s.c === 'BEGINVORM') st.vorm = [[st.x, st.y]];
+  else if (s.c === 'EINDVORM' && st.vorm) {
+    const pg = document.createElementNS(NS, 'polygon'); pg.setAttribute('points', st.vorm.map(q => q[0].toFixed(2) + ',' + (-q[1]).toFixed(2)).join(' ')); pg.setAttribute('fill', st.vk);
+    const ln = [...teken.querySelectorAll('line')].slice(-(st.vorm.length - 1)); teken.insertBefore(pg, ln[0] || null); st.vorm = null;
+    if (tempo) { pg.style.opacity = 0; await anim(350 * tempo, u => pg.style.opacity = u); }
+  }
+  if (tempo) zet();
+}
+function knoppen() { $('run').disabled = loopt; $('stap').disabled = loopt; $('stop').disabled = !loopt; }
+function klaar() { toon(null); $('rugzak').style.display = 'none'; it = null; gestart = false; zet();
+  zeg('<span><b>Klaar!</b> Pas je programma aan en druk weer op <b>Uitvoeren</b>.</span>'); }
+function fout(s, er) { const r = (s && s.i != null) ? s.i + 1 : 0; meldRegels = r ? { [r]: 'fout' } : {}; teken_ed(); if (r) toon(r - 1);
+  zeg(`<div class="meld"><div><code class="fout">${r ? 'regel ' + r : 'fout'}</code><span>Hier kan Simon niet verder rekenen. Kijk naar de getallen en variabelen op deze regel.</span></div></div>`); it = null; gestart = false; }
+async function uitvoeren() {
+  if (loopt) return; if (!gestart && !begin()) return;
+  loopt = true; stop = false; knoppen(); const mijn = ++tel; let s = null;
+  try {
+    while (!stop && mijn === tel) {
+      const sn = +$('snel').value;
+      if (sn >= 5) {   // flitsen: veel stappen per beeldje
+        const t0 = performance.now();
+        while (performance.now() - t0 < 25) { s = volgende(); if (!s) break; await voer(s, 0, false); }
+        zet(); if (!s) break; await pauze(0); continue; }
+      s = volgende(); if (!s) break;
+      await voer(s, [0, 1.6, 0.8, 0.35, 0.12][sn - 1] * 1, sn <= 2);
+      if (sn <= 2 && s.info) await pauze(sn === 1 ? 500 : 250);
+      else if (sn <= 2 && !['VOORUIT', 'ACHTERUIT', 'RECHTS', 'LINKS'].includes(s.c)) await pauze(sn === 1 ? 300 : 120);
+    }
+    if (!stop && mijn === tel) klaar();
+    else if (stop) { zeg('<span>Simon is gestopt. Druk op <b>Uitvoeren</b> om verder te gaan, of op <b>Opnieuw</b> om opnieuw te beginnen.</span>'); }
+  } catch (er) { fout(s, er); }
+  loopt = false; knoppen();
+}
+async function stap() {
+  if (loopt) return; if (!gestart && !begin()) return;
+  loopt = true; knoppen(); let s = null;
+  try { s = volgende(); if (!s) klaar(); else { await voer(s, 1, true); if (!wacht_s) { const n = it.next(); if (n.done) { loopt = false; knoppen(); await pauze(200); klaar(); return; } wacht_s = n.value; } } }
+  catch (er) { fout(s, er); }
+  loopt = false; knoppen(); $('stop').disabled = true;
+}
+function stopNu() { stop = true; tel++; }
+$('run').addEventListener('click', uitvoeren);
+$('stap').addEventListener('click', stap);
+$('stop').addEventListener('click', () => { stop = true; });
+$('wis').addEventListener('click', () => { stopNu(); loopt = false; knoppen(); wisDoek(); klaarVoorStart(); });
+$('raster').addEventListener('click', e => { const aan = e.currentTarget.classList.toggle('aan'); $('rasterVlak').style.display = aan ? '' : 'none'; $('assen').style.display = aan ? '' : 'none'; });
+
+/* ---------- bestanden ---------- */
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+if (isIOS) $('open').removeAttribute('accept');
+$('open').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  zetCode(await f.text(), f.name.replace(/\.(logo|txt)$/i, '')); zeg(`<span><b>${esc(f.name)}</b> is geopend. Druk op <b>Uitvoeren</b>.</span>`); });
+const bestandsnaam = () => ($('naam').value.trim().replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, '_') || 'mijn_tekening');
+function download(blob, naam) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = naam; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+$('bewaar').addEventListener('click', () => { const naam = bestandsnaam() + '.logo';
+  download(new Blob([ta.value], { type: 'text/plain' }), naam);
+  zeg(`<span><b>${esc(naam)}</b> is opgeslagen in je downloads. Je kunt het ook openen in Programmeren in LOGO.</span>`); });
+$('nieuw').addEventListener('click', () => { if (ta.value.trim() && !confirm('Een nieuw programma beginnen? Sla je huidige programma eerst op als je het wilt bewaren.')) return;
+  zetCode('', 'mijn_tekening'); ta.focus(); });
+$('plaatje').addEventListener('click', async () => {
+  const r = $('doek').getBoundingClientRect(), s = 2, c = document.createElement('canvas'); c.width = r.width * s; c.height = r.height * s;
+  const kloon = svg.cloneNode(true); kloon.setAttribute('width', r.width); kloon.setAttribute('height', r.height);
+  const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(kloon));
+  await img.decode(); const x = c.getContext('2d'); x.fillStyle = getComputedStyle($('doek')).backgroundColor; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+  c.toBlob(b => { download(b, bestandsnaam() + '.png'); zeg('<span>Het plaatje van je tekening is opgeslagen.</span>'); }, 'image/png'); });
+
+/* ---------- kleuren ---------- */
+let soort = 'PENKLEUR';
+function voegIn(regel) { closeOv(); ta.focus(); const v = ta.value, s = ta.selectionStart, begin = v.lastIndexOf('\n', s - 1) + 1, ins = (v.slice(begin).match(/^\s*/) || [''])[0];
+  const leeg = !v.slice(begin, v.indexOf('\n', s) < 0 ? v.length : v.indexOf('\n', s)).trim();
+  ta.setSelectionRange(begin, begin); document.execCommand('insertText', false, ins + regel + (leeg ? '' : '\n')); if (leeg) {} teken_ed(); }
+$('kgrid').innerHTML = Object.entries(LKLEUR).map(([n, k]) => `<button data-k="${n}"><i style="background:${k}"></i>${n}</button>`).join('');
+$('kgrid').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) voegIn(`${soort} ${b.dataset.k}`); });
+$('soort').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; soort = b.dataset.s; $('soort').querySelectorAll('button').forEach(k => k.classList.toggle('aan', k === b)); eigen(); });
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(', ');
+const eigen = () => $('eigenCode').textContent = `${soort} ${rgb($('eigenKleur').value)}`;
+$('eigenKleur').addEventListener('input', eigen); eigen();
+$('eigenZet').addEventListener('click', () => voegIn($('eigenCode').textContent));
+
+/* ---------- help ---------- */
+const HULP = [['Lopen en draaien'], ['VOORUIT 100', 'VU 100', 'Simon loopt 100 stappen vooruit en tekent een lijn.'], ['ACHTERUIT 50', 'AU 50', 'Simon loopt 50 stappen achteruit.'],
+  ['RECHTS 90', 'RS 90', 'Simon draait 90 graden naar rechts.'], ['LINKS 45', 'LS 45', 'Simon draait 45 graden naar links.'],
+  ['PENOP', 'PO', 'Simon loopt zonder te tekenen.'], ['PENNEER', 'PN', 'Simon tekent weer.'], ['ZETTURTLE 0, 0, 0', '', 'Simon springt naar een plek (x, y) en kijkt in een richting.'],
+  ['Kleur en vorm'], ['PEN 0, 0, 0, 2', '', 'Pen in één keer: kleur (rood, groen, blauw) en dikte.'], ['PENKLEUR ROOD', 'PK ROOD', 'De lijnen worden rood. Ook met getallen: PENKLEUR 200, 120, 80.'], ['PENDIKTE 4', 'PD 4', 'De lijnen worden 4 dik.'],
+  ['VULKLEUR ORANJE', '', 'De kleur waarmee een vorm gevuld wordt.'], ['BEGINVORM ... EINDVORM', '', 'Alles wat Simon hiertussen loopt, wordt een gevulde vorm.'],
+  ['ACHTERGROND GRIJS', '', 'Het tekenvel krijgt een kleur.'], ['WISTEKENING', '', 'Het tekenvel wordt leeg.'], ['TURTLEUIT / TURTLEAAN', '', 'Simon wordt onzichtbaar of weer zichtbaar.'],
+  ['SCHRIJF "Hallo"', '', 'Simon schrijft tekst.'], ['Herhalen en zelf opdrachten maken'], ['HERHAAL 4 ... DOE', 'HH 4', 'Alles tussen HERHAAL en DOE gebeurt 4 keer.'],
+  ['LEER vierkant ... EIND', '', 'Je leert Simon een nieuwe opdracht: vierkant.'], ['LEER vierkant $zijde', '', 'Een opdracht met een variabele. Gebruik hem met: vierkant 50'],
+  ['$lengte = $lengte * 0.5', '', 'Een variabele een nieuwe waarde geven.']];
+$('helpTabel').innerHTML = HULP.map(r => r.length === 1 ? `<tr class="kop"><td colspan="3">${r[0]}</td></tr>` : `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${r[2]}</td></tr>`).join('');
+
+/* ---------- vensters ---------- */
+const openOv = id => $(id).classList.add('open');
+const closeOv = () => document.querySelectorAll('.ov.open').forEach(o => o.classList.remove('open'));
+$('kleurBtn').addEventListener('click', () => openOv('kleurOv'));
+$('helpBtn').addEventListener('click', () => openOv('helpOv'));
+document.querySelectorAll('.ov').forEach(o => o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-sluit]')) closeOv(); }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOv(); });
+
+/* ---------- starten ---------- */
+let code0 = START, naam0 = 'mijn_tekening', over = null;
+try { over = JSON.parse(localStorage.getItem(OVER) || 'null'); localStorage.removeItem(OVER);
+  const c = localStorage.getItem(BEWAAR); if (c != null) { code0 = c; naam0 = localStorage.getItem(NAAM) || naam0; } } catch (e) {}
+if (over && over.code) { code0 = over.code; naam0 = over.naam || 'uit_de_app'; }
+ta.value = code0; $('naam').value = naam0; teken_ed(); wisDoek(); pas(logoOntleed(code0)); zet(); klaarVoorStart();
+if (over && over.code) zeg(`<span>De code uit de app staat klaar. Druk op <b>Uitvoeren</b> om Simon te laten tekenen.</span>`);
+if (location.protocol === 'https:' && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

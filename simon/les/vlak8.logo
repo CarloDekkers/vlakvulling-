@@ -1,0 +1,69 @@
+' Vlakvulling met propellers van drie Z-vormen
+' De kleur loopt van links (terracotta) via zand naar rechts (mosgroen)
+
+LEER figuur $lengte, $r, $g, $b
+  $f = 1
+  HERHAAL 3
+    BEGINVORM
+      VULKLEUR int($r * $f), int($g * $f), int($b * $f)
+      VOORUIT $lengte
+      RECHTS 120
+      VOORUIT $lengte/3
+      RECHTS 60
+      VOORUIT $lengte/3
+      LINKS 120
+      VOORUIT $lengte
+      RECHTS 120
+      VOORUIT $lengte
+      RECHTS 120
+      VOORUIT $lengte/3
+      RECHTS 60
+      VOORUIT $lengte/3
+      LINKS 120
+      VOORUIT $lengte
+    EINDVORM
+    $f = $f - 0.14
+  DOE
+EIND
+
+LEER plek $x, $y, $l
+  ' kleur kiezen op basis van de plek
+  $u = ($x + 0.4 * $y + 780) / 1560
+  ALS $u < 0.5
+    $t = $u * 2
+    $r = 204 + (230 - 204) * $t
+    $g = 108 + (182 - 108) * $t
+    $b = 66 + (98 - 66) * $t
+  ANDERS
+    $t = ($u - 0.5) * 2
+    $r = 230 + (96 - 230) * $t
+    $g = 182 + (128 - 182) * $t
+    $b = 98 + (82 - 98) * $t
+  EINDALS
+  ZETTURTLE $x, $y, 0
+  figuur $l, $r, $g, $b
+EIND
+
+PEN 92, 84, 70, 1
+PENNEER
+$l = 80
+$j = -12
+HERHAAL 25
+  $i = -12
+  HERHAAL 25
+    $x = $i * 1.1547 * $l - $j * 0.2887 * $l
+    $y = $i * $l + $j * 1.5 * $l
+    ALS $x > -960
+      ALS $x < 960
+        ALS $y > -600
+          ALS $y < 600
+            plek $x, $y, $l
+          EINDALS
+        EINDALS
+      EINDALS
+    EINDALS
+    $i = $i + 1
+  DOE
+  $j = $j + 1
+DOE
+TURTLEUIT
