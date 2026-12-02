@@ -360,8 +360,9 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
  <div class="panel" style="max-width:640px">
   <div class="row"><h2>Lessen</h2><button class="btn ghost" data-close>Sluiten</button></div>
   <div class="lesKaart lesKeuze" data-les="1" role="button" tabindex="0"><span class="nr">1</span><span style="flex:1"><b>Les 1: Basisbeginselen LOGO</b><span>Lopen en draaien, kleuren, vormen vullen, LEER en variabelen, een eigen figuur en je programma opslaan.</span></span>
-   <span class="variant" role="radiogroup" aria-label="Kies de variant van les 1"><button type="button" role="radio" data-var="1" aria-checked="true">Zeshoek &middot; S-vorm</button><button type="button" role="radio" data-var="1b" aria-checked="false">Vijfhoek &middot; trap</button></span></div>
-  <button class="lesKaart" data-les="2" style="margin-top:10px"><span class="nr">2</span><span style="flex:1"><b>Les 2: Zelfgelijkvormigheid</b><span>Het plusteken met HERHAAL, zelfgelijkvormige vierkanten en de eindopdracht met driehoeken. Alles nog in zwart-wit.</span></span></button>
+   <span class="variant" role="radiogroup" aria-label="Kies de variant van les 1"><button type="button" role="radio" data-var="1" data-voor="1" aria-checked="true">Zeshoek &middot; S-vorm</button><button type="button" role="radio" data-var="1b" data-voor="1" aria-checked="false">Vijfhoek &middot; trap</button></span></div>
+  <div class="lesKaart lesKeuze" data-les="2" role="button" tabindex="0" style="margin-top:10px"><span class="nr">2</span><span style="flex:1"><b>Les 2: Zelfgelijkvormigheid</b><span>Een figuur met HERHAAL, zelfgelijkvormige figuren en de eindopdracht met driehoeken. Alles nog in zwart-wit.</span></span>
+   <span class="variant" role="radiogroup" aria-label="Kies de variant van les 2"><button type="button" role="radio" data-var="2" data-voor="2" aria-checked="true">Plus &middot; vierkant</button><button type="button" role="radio" data-var="2b" data-voor="2" aria-checked="false">Ster &middot; vijfhoek</button></span></div>
   <button class="lesKaart" data-les="3" style="margin-top:10px"><span class="nr">3</span><span style="flex:1"><b>Les 3: Gebruik maken van kleuren</b><span>RGB-kleuren, de knop Kleuren, een kleur die verandert met een teller, en de driehoek van les 2 in kleur.</span></span></button>
   <p class="hint" style="margin-top:12px">Tip: open de les op het digibord en druk op <b>Volledig scherm</b>. Bladeren doe je met tikken of met de pijltjestoetsen. Op een iPhone kan volledig scherm niet; draai de telefoon dan dwars.</p>
  </div>
@@ -2107,7 +2108,92 @@ const LES1B = (() => { let s = false; return LES1.flatMap(f => { const t = f.toS
   if (t.includes('s_vorm_sanne') || t.includes('downloadsHTML') || t.includes('opslaan-naam.png') || t.includes('opslaan-laden.png'))
     return [() => f().replace(/s_vorm_sanne/g, 'trap_sanne').replace('les/opslaan-naam.png', 'les/opslaan-naam-trap.png').replace('les/opslaan-laden.png', 'les/opslaan-laden-trap.png')];
   return [f]; }); })();
-const LESSEN = { 1: LES1, '1b': LES1B, 2: LES2, 3: LES3 };
+const CODE2B = {
+  s0: "VU 50\nLS 60\nVU 50\nRS 120\n\nVU 50\nLS 60\nVU 50\nRS 120\n\nVU 50\nLS 60\nVU 50\nRS 120\n\nVU 50\nLS 60\nVU 50\nRS 120\n\nVU 50\nLS 60\nVU 50\nRS 120\n\nVU 50\nLS 60\nVU 50\nRS 120",
+  s1: "VULKLEUR DONKERCYAAN\nBEGINVORM\n  VU 50\n  LS 60\n  VU 50\n  RS 120\n\n  VU 50\n  LS 60\n  VU 50\n  RS 120\n\n  VU 50\n  LS 60\n  VU 50\n  RS 120\n\n  VU 50\n  LS 60\n  VU 50\n  RS 120\n\n  VU 50\n  LS 60\n  VU 50\n  RS 120\n\n  VU 50\n  LS 60\n  VU 50\n  RS 120\nEINDVORM",
+  s2: "LEER ster $d\n  VULKLEUR DONKERCYAAN\n  BEGINVORM\n    VU $d\n    LS 60\n    VU $d\n    RS 120\n\n    VU $d\n    LS 60\n    VU $d\n    RS 120\n\n    VU $d\n    LS 60\n    VU $d\n    RS 120\n\n    VU $d\n    LS 60\n    VU $d\n    RS 120\n\n    VU $d\n    LS 60\n    VU $d\n    RS 120\n\n    VU $d\n    LS 60\n    VU $d\n    RS 120\n  EINDVORM\nEIND\nster 50",
+  s3: "LEER ster $d\n  VULKLEUR DONKERCYAAN\n  BEGINVORM\n    HERHAAL 6\n      VU $d\n      LS 60\n      VU $d\n      RS 120\n    DOE\n  EINDVORM\nEIND\nster 50",
+  q1: "LEER vijfhoek $lengte\n  HERHAAL 5\n    VU $lengte\n    RS 72\n  DOE\nEIND\nLS 18\nvijfhoek 200",
+  q2: "LEER vijfhoek $lengte\n  HERHAAL 5\n    VU $lengte\n    RS 72\n  DOE\n  VU 0.5*$lengte\n  RS 36\nEIND\nLS 18\nvijfhoek 200",
+  q3: "LEER vijfhoeken $lengte\n  HERHAAL 5\n    VU $lengte\n    RS 72\n  DOE\n  VU 0.5*$lengte\n  RS 36\n  $lengte = $lengte*0.809\nEIND\nLS 18\nvijfhoeken 200",
+  q4: "LEER vijfhoeken $lengte\n  HERHAAL 5\n    HERHAAL 5\n      VU $lengte\n      RS 72\n    DOE\n    VU 0.5*$lengte\n    RS 36\n    $lengte = $lengte*0.809\n  DOE\nEIND\nLS 18\nvijfhoeken 200",
+  q4b: "LEER vijfhoeken $lengte\n  HERHAAL 10\n    HERHAAL 5\n      VU $lengte\n      RS 72\n    DOE\n    VU 0.5*$lengte\n    RS 36\n    $lengte = $lengte*0.809\n  DOE\nEIND\nLS 18\nvijfhoeken 200",
+};
+/* ---------- les 2, variant: zespuntige ster en zelfgelijkvormige vijfhoeken ---------- */
+function sterSVG() {   // zespuntige ster met zijde 50, start en pijl
+  const z = 70; let x = 0, y = 0, h = 0; const P = [[0, 0]];
+  for (let i = 0; i < 6; i++) for (const t of [-60, 120]) { x += z * Math.sin(h * Math.PI / 180); y -= z * Math.cos(h * Math.PI / 180); P.push([x, y]); h += t; }
+  P.pop();
+  let s = `<polygon points="${P.map(p => p.map(f2).join(',')).join(' ')}" fill="none" stroke="#2e2a23" stroke-width="3" stroke-linejoin="round"/>`;
+  s += `<text x="-14" y="${-z / 2 + 10}" text-anchor="end" font-size="30" font-weight="800" fill="#c97b4f">50</text>`;
+  s += '<circle cx="0" cy="0" r="10" fill="#c97b4f"/><path d="M-100 -8 V-62 M-111 -50 L-100 -64 L-89 -50" fill="none" stroke="#c97b4f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="-100" y="40" text-anchor="middle" font-size="24" font-weight="800" fill="#c97b4f">start</text>';
+  s += `<text x="${f2(z * 0.87)}" y="${z * 1.25}" text-anchor="middle" font-size="26" font-weight="700" fill="#6f675a">Alle 12 zijden zijn 50</text>`;
+  return `<svg viewBox="-170 -260 440 370" width="480" style="display:block">${s}</svg>`; }
+const vijfPunten = (L, x0 = 0, y0 = 0) => { const P = [[x0, y0]]; let h = -18; for (let i = 0; i < 4; i++) { const q = P[P.length - 1]; P.push([q[0] + L * Math.sin(h * Math.PI / 180), q[1] - L * Math.cos(h * Math.PI / 180)]); h += 72; } return P; };
+function vijfDiagram() {
+  const L = 230, P = vijfPunten(L), M = P.map((p, i) => { const q = P[(i + 1) % 5]; return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; }), pt = p => p.map(f2).join(',');
+  const h = (-18) * Math.PI / 180, dx = Math.sin(h), dy = -Math.cos(h);
+  return `<svg viewBox="-160 -385 480 440" width="520" style="display:block">
+    <polygon points="${P.map(pt).join(' ')}" fill="none" stroke="#2e2a23" stroke-width="3"/>
+    <polygon points="${M.map(pt).join(' ')}" fill="#c97b4f22" stroke="#c97b4f" stroke-width="3" stroke-dasharray="8 6"/>
+    <path d="M${pt(P[0])} L${pt(M[0])}" stroke="#5f6f4a" stroke-width="7"/>
+    <text x="${f2(M[0][0] / 2 - 18)}" y="${f2(M[0][1] / 2)}" text-anchor="end" font-size="24" font-weight="800" fill="#5f6f4a">&frac12; lengte</text>
+    <path d="M${pt(M[0])} l${f2(dx * 55)} ${f2(dy * 55)}" stroke="#8a8275" stroke-width="2" stroke-dasharray="5 5"/>
+    <text x="${f2(M[0][0] + 14)}" y="${f2(M[0][1] - 34)}" font-size="22" font-weight="800" fill="#c97b4f">36&deg;</text>
+    <circle cx="0" cy="0" r="8" fill="#5f6f4a"/><text x="-16" y="8" text-anchor="end" font-size="20" font-weight="700" fill="#5f6f4a">beginstand</text>
+    <circle cx="${f2(M[0][0])}" cy="${f2(M[0][1])}" r="8" fill="#c97b4f"/><text x="${f2(M[0][0] - 16)}" y="${f2(M[0][1] + 6)}" text-anchor="end" font-size="20" font-weight="700" fill="#c97b4f">eindstand</text>
+    <text x="${f2((P[4][0] + P[0][0]) / 2)}" y="44" text-anchor="middle" font-size="22" font-weight="700" fill="#8a8275">lengte</text></svg>`; }
+function vijfFactor() {
+  const L = 300, P = vijfPunten(L), M0 = [(P[0][0] + P[1][0]) / 2, (P[0][1] + P[1][1]) / 2], M4 = [(P[4][0] + P[0][0]) / 2, (P[4][1] + P[0][1]) / 2], pt = p => p.map(f2).join(',');
+  return `<svg viewBox="-70 -210 380 260" width="520" style="display:block">
+    <polygon points="${P.map(pt).join(' ')}" fill="none" stroke="#cfcbc3" stroke-width="2"/>
+    <polygon points="${pt(M0)} ${pt(P[0])} ${pt(M4)}" fill="#e7a77c44"/>
+    <path d="M${pt(M0)} L${pt(P[0])} L${pt(M4)}" fill="none" stroke="#5f6f4a" stroke-width="6"/><path d="M${pt(M0)} L${pt(M4)}" stroke="#c97b4f" stroke-width="7"/>
+    <text x="${f2(M0[0] / 2 - 14)}" y="${f2(M0[1] / 2)}" text-anchor="end" font-size="24" font-weight="800" fill="#5f6f4a">&frac12;L</text>
+    <text x="${f2(M4[0] / 2)}" y="36" text-anchor="middle" font-size="24" font-weight="800" fill="#5f6f4a">&frac12;L</text>
+    <text x="${f2(M4[0] / 2 + 60)}" y="${f2(M0[1] / 2 - 4)}" font-size="24" font-weight="800" fill="#c97b4f">0,809 &middot; L</text>
+    <text x="14" y="-12" font-size="20" font-weight="800" fill="#6f675a">108&deg;</text></svg>`; }
+const STER_DIAS = [
+  () => opdrachtDia('Opdracht 1', 'Teken een <span class="goud">ster</span>', ['Elke zijde is <b>50</b> stappen.', 'Een <b>zwarte pen</b> met de <b>normale dikte</b>: daar hoef je niets voor te typen.', 'Nog <b>geen vulkleur</b> en nog <b>geen LEER</b>.', 'Simon begint bij de <b>stip</b> en kijkt <b>omhoog</b>.'],
+      `<div class="glas in d2" style="position:absolute;right:110px;top:110px;padding:24px">${sterSVG()}</div>`, controle),
+  () => logoDia('Controleren', 'Zo teken je de <span class="goud">ster</span>', CODE2B.s0, []),
+  () => opdrachtDia('Opdracht 2', 'Geef de ster een <span class="goud">kleur</span>', ['Kies zelf een <b>vulkleur</b>.', 'Weet je nog welke drie regels je daarvoor nodig hebt?'], kleurKaart(), 'VULKLEUR <i>kleur</i><br>BEGINVORM<br><span style="opacity:.55">&hellip;&hellip;</span><br>EINDVORM'),
+  () => logoDia('Controleren', 'De ster met een <span class="goud">vulkleur</span>', CODE2B.s1, [1, 2, 32]),
+  () => opdrachtDia('Opdracht 3', 'Maak de ster <span class="goud">variabel</span>', ['Leer Simon het woord <b>ster</b> met <b>LEER &hellip; EIND</b>.', 'Gebruik een variabele <b class="goud">$d</b> voor de lengte van de zijde.', 'Roep de ster aan met een getal, bijvoorbeeld <code style="font:700 30px \'Courier New\',monospace;color:#4f8a5f">ster 50</code>.'],
+      `<div class="glas in d2" style="position:absolute;right:110px;top:140px;padding:34px 40px;width:520px;font-size:30px;line-height:1.6"><div class="chip" style="font-size:18px;margin-bottom:10px;display:flex">Weet je het nog?</div>LEER <i>naam</i> <span style="color:#c0392b">$variabele</span><br><span style="opacity:.55">&hellip;&hellip;</span><br>EIND<br><i>naam</i> 50</div>`, controle),
+  () => logoDia('Controleren', 'De ster met <span class="goud">$d</span>', CODE2B.s2, [1, 34, 35], '', { anders: [4, 6, 9, 11, 14, 16, 19, 21, 24, 26, 29, 31], keuzes: [['ster 30', CODE2B.s2.replace(/ster 50$/, 'ster 30')], ['ster 50', CODE2B.s2], ['ster 80', CODE2B.s2.replace(/ster 50$/, 'ster 80')]] }),
+  () => titel('Herhalen', 'Zes keer <span class="goud">hetzelfde</span>') + `<div style="display:flex;gap:50px;align-items:center">
+      <div class="in d2" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">${[0, 1, 2, 3, 4, 5].map(i => `<div class="glas stap" style="padding:14px 22px;font:700 23px/1.5 'Courier New',monospace;color:#2e2a23;border-left:8px solid ${['#c97b4f', '#7f8c6c', '#6f8aa8', '#b5614a', '#9e8a5c', '#6e8584'][i]}">VU <span style="color:#c0392b">$d</span><br>LS 60<br>VU <span style="color:#c0392b">$d</span><br>RS 120</div>`).join('')}</div>
+      <div style="font-size:70px;color:#c97b4f" class="in d3">&rarr;</div>
+      <div class="glas in d4" style="padding:30px 36px;font:700 28px/1.55 'Courier New',monospace"><span style="background:#ffe0c8;padding:2px 8px;border-radius:6px">HERHAAL 6</span><br>&nbsp;&nbsp;VU <span style="color:#c0392b">$d</span><br>&nbsp;&nbsp;LS 60<br>&nbsp;&nbsp;VU <span style="color:#c0392b">$d</span><br>&nbsp;&nbsp;RS 120<br><span style="background:#ffe0c8;padding:2px 8px;border-radius:6px">DOE</span></div></div>`,
+  () => logoDia('HERHAAL &hellip; DOE', 'De ster met <span class="goud">HERHAAL</span>', CODE2B.s3, [4, 9],
+      `<div class="memo in d4" style="right:130px;top:24px;width:480px;font-size:22px;padding:14px 22px;transform:rotate(2deg)">HERHAAL 6 &hellip; DOE: Simon doet de regels ertussen 6 keer. Van 35 regels naar 12!</div>`),
+];
+const VIJFZ_DIAS = [
+  () => titel('Zelfgelijkvormigheid', 'We gaan dit figuur <span class="goud">namaken</span>') + `<div style="display:flex;gap:60px;align-items:center">
+      <div class="glas in d2" style="width:560px;height:560px;padding:20px">${logoTeken(CODE2B.q4b + '\nTURTLEUIT').replace('<svg ', '<svg width="520" height="520" ')}</div>
+      <div class="in d3" style="font-size:34px;line-height:1.5;max-width:560px">Steeds dezelfde vijfhoek, maar <b>kleiner</b> en een beetje <b>gedraaid</b>.<br><br>Een figuur die bestaat uit kleinere kopie&euml;n van zichzelf heet <b class="goud">zelfgelijkvormig</b>.</div></div>`,
+  () => logoDia('Stap 1', 'Eerst &eacute;&eacute;n <span class="goud">vijfhoek</span>', CODE2B.q1, [], `<div class="memo in d4" style="right:130px;top:24px;width:420px;font-size:22px;padding:14px 22px;transform:rotate(2deg)">Met <b>LS 18</b> begint Simon schuin, dan ligt de onderkant plat.</div>`),
+  () => titel('Stap 2', 'Zet Simon goed voor de <span class="goud">volgende vijfhoek</span>') + `<div style="display:flex;gap:50px;align-items:center">
+      <div class="glas in d2" style="padding:26px">${vijfDiagram()}</div>
+      <div style="flex:1">
+        <div class="glas stap" style="padding:22px 30px;margin-bottom:18px;font-size:30px">Simon loopt een <b>halve zijde</b>:<br><code style="font:700 30px 'Courier New',monospace;color:#c0392b">VU 0.5*$lengte</code></div>
+        <div class="glas stap" style="padding:22px 30px;font-size:30px">Dan draait hij de <b>halve buitenhoek</b>: 72&deg; / 2 = 36&deg;<br><code style="font:700 30px 'Courier New',monospace;color:#c0392b">RS 36</code></div></div></div>`,
+  () => logoDia('Stap 2', 'Simon staat <span class="goud">goed</span>', CODE2B.q2, [6, 7]),
+  () => titel('Stap 3', 'Hoe lang is de <span class="goud">volgende vijfhoek</span>?') + `<div style="display:flex;gap:60px;align-items:center">
+      <div class="glas in d2" style="padding:26px">${vijfFactor()}</div>
+      <div style="flex:1;font-size:34px;font-weight:800;line-height:1.3">
+        <div class="glas stap" style="padding:22px 30px;margin-bottom:16px">De nieuwe zijde is <span class="goud">0,809 &times; lengte</span></div>
+        <div class="stap" style="font-size:26px;font-weight:600;color:#6f675a;margin-bottom:16px">Dit getal is precies de helft van de <b>gulden snede</b>: (1 + &radic;5) / 4. In LOGO schrijf je een kommagetal met een punt:</div>
+        <div class="stap"><code style="font:700 32px 'Courier New',monospace;background:#fff;padding:8px 16px;border-radius:12px;color:#c0392b;display:inline-block">$lengte = $lengte*0.809</code></div></div></div>`,
+  () => logoDia('Stap 3', 'De lengte wordt <span class="goud">kleiner</span>', CODE2B.q3, [8], `<div class="memo in d4" style="right:130px;top:24px;width:440px;font-size:22px;padding:14px 22px;transform:rotate(2deg)">Je ziet nog niets veranderen: Simon onthoudt alleen de nieuwe lengte. Let op de uitleg onderin!</div>`, { anders: [1, 11] }),
+  () => logoDia('Stap 4', 'Herhalen: steeds een <span class="goud">kleinere vijfhoek</span>', CODE2B.q4, [2, 10], '', { keuzes: [['HERHAAL 5', CODE2B.q4], ['HERHAAL 10', CODE2B.q4b]] }),
+];
+const LES2B = (() => { let pl = false, vk = false; return LES2.flatMap(f => { const t = f.toString();
+  if (/plusteken|plusSVG|CODE2\.p\d|Vier keer/.test(t)) { if (pl) return []; pl = true; return STER_DIAS; }
+  if (/vierkant|CODE2\.v\d|vierkDiagram|vierkPyth/.test(t)) { if (vk) return []; vk = true; return VIJFZ_DIAS; }
+  return [f]; }); })();
+const LESSEN = { 1: LES1, '1b': LES1B, 2: LES2, '2b': LES2B, 3: LES3 };
 let LES = LES1;
 let lesI = 0;
 const aanraak = matchMedia('(hover: none)').matches;
@@ -2129,12 +2215,12 @@ function lesVerder(r) {
   if (r < 0) $('doek').querySelectorAll('.stap').forEach(e => e.classList.add('zie'));
 }
 $('lesBtn').addEventListener('click', () => openOv('lessen'));
-let les1Var = '1'; try { les1Var = localStorage.getItem('les1-variant') === '1b' ? '1b' : '1'; } catch (e) {}
-const les1VarZet = v => { les1Var = v; document.querySelectorAll('.variant [data-var]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.var === v))); try { localStorage.setItem('les1-variant', v); } catch (e) {} };
-les1VarZet(les1Var);
+const lesVar = {};   // gekozen variant per les, onthouden op dit apparaat
+const lesVarZet = (les, v) => { lesVar[les] = v; document.querySelectorAll(`.variant [data-voor="${les}"]`).forEach(b => b.setAttribute('aria-checked', String(b.dataset.var === v))); try { localStorage.setItem('les' + les + '-variant', v); } catch (e) {} };
+for (const les of ['1', '2']) { let v = les; try { const w = localStorage.getItem('les' + les + '-variant'); if (w === les + 'b') v = w; } catch (e) {} lesVarZet(les, v); }
 $('lessen').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.lesKeuze')) { e.preventDefault(); e.target.click(); } });
-$('lessen').addEventListener('click', e => { const vb = e.target.closest('[data-var]'); if (vb) { e.stopPropagation(); les1VarZet(vb.dataset.var); return; }
-  const k = e.target.closest('[data-les]'); if (!k) return; closeOv(); LES = LESSEN[k.dataset.les === '1' ? les1Var : k.dataset.les] || LES1; lesI = 0; $('les').classList.add('on'); document.body.style.overflow = 'hidden'; lesSchaal(); lesToon(); });
+$('lessen').addEventListener('click', e => { const vb = e.target.closest('[data-var]'); if (vb) { e.stopPropagation(); lesVarZet(vb.dataset.voor, vb.dataset.var); return; }
+  const k = e.target.closest('[data-les]'); if (!k) return; closeOv(); LES = LESSEN[lesVar[k.dataset.les] || k.dataset.les] || LES1; lesI = 0; $('les').classList.add('on'); document.body.style.overflow = 'hidden'; lesSchaal(); lesToon(); });
 const fsNu = () => document.fullscreenElement || document.webkitFullscreenElement;
 const fsUit = () => (document.exitFullscreen || document.webkitExitFullscreen || (() => {})).call(document);
 const fsKan = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
