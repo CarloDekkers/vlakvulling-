@@ -1945,6 +1945,12 @@ const passSw = () => { const el = $('swatches'), st = $('stage'); el.style.heigh
       if (te() >= voor) break; } };
     krimp();
     for (const kl of ['ipadKort', 'ipadKlein', 'ipadKop']) if (te() > 0) { document.body.classList.add(kl); st.style.removeProperty('height'); st.style.removeProperty('aspect-ratio'); krimp(); }
+    if (te() <= 0) {   // lege ruimte rechts: hele rijen kleuren erbij zolang het past
+      const kol = getComputedStyle(el).gridTemplateColumns.split(' ').length; let i = 0, stuk = (kol - el.children.length % kol) % kol || kol;
+      while (kol > 1 && i + stuk <= EXTRA_KLEUREN.length) {
+        el.insertAdjacentHTML('beforeend', EXTRA_KLEUREN.slice(i, i + stuk).map(c => `<button class="extra" style="background:${c}" data-c="${c}" aria-label="Kleur ${c}"></button>`).join(''));
+        if (te() > 0) { [...el.querySelectorAll('.extra')].slice(-stuk).forEach(b => b.remove()); break; }
+        i += stuk; stuk = kol; } }
     return; }
   if (matchMedia('(orientation:landscape) and (max-height:500px)').matches) {   // iPhone liggend: zoveel rijen kleuren als past
     const te = () => document.documentElement.scrollHeight - innerHeight, n = el.children.length;
