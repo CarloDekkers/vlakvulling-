@@ -1047,6 +1047,19 @@ const OPDRACHTEN = [
         for (let i = 0; i < 4; i++) out.push({ g: G(n), laag: n, p: [V[(i + 1) % 4], M[i], M[(i + 1) % 4]].reverse() });
         stap(M, n + 1); };
       stap([[0, 0], [0, 1], [1, 1], [1, 0]], 0); return out; })() },
+  { id: 'o_zelfvijfhoek', naam: 'Zelfgelijkvormige vijfhoeken', titel: 'Van code tot kunst: zelfgelijkvormige vijfhoeken', opdracht: 'zelfgelijk', niveau: 3,
+    tekst: ['Maak een zelfgelijkvormig figuur met regelmatige vijfhoeken.', 'Links zie je het eindresultaat, rechts hoe Simon begint.', 'Gebruik LEER met een variabele lengte en kies zelf de kleuren.'],
+    weetje: ['Zelfgelijkvormig', 'Elke volgende vijfhoek is 0,809 keer', 'zo groot en een stukje gedraaid.'],
+    vorm: ((h0, d, n) => { const out = [[0, 0]]; let h = h0; for (let i = 0; i < n - 1; i++) { const q = out[out.length - 1]; out.push([q[0] + Math.sin(h * Math.PI / 180), q[1] + Math.cos(h * Math.PI / 180)]); h += d; } return out; })(-18, 72, 5),
+    overgang: true, groups: [{ n: 'Beginkleur', c: '#DCE0CF' }, { n: 'Eindkleur', c: '#4F6463' }],
+    faces: (() => { const out = [], mid = (P, Q) => [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2], N = 7;
+      const V0 = ((h0, d, n) => { const o = [[0, 0]]; let h = h0; for (let i = 0; i < n - 1; i++) { const q = o[o.length - 1]; o.push([q[0] + Math.sin(h * Math.PI / 180), q[1] + Math.cos(h * Math.PI / 180)]); h += d; } return o; })(-18, 72, 5);
+      const G = n => n === 0 ? 0 : n === N - 1 ? 1 : 2;
+      const stap = (V, n) => { if (n === N - 1) { out.push({ g: G(n), laag: n, p: V.slice().reverse() }); return; }
+        const M = V.map((v, i) => mid(v, V[(i + 1) % 5]));
+        for (let i = 0; i < 5; i++) out.push({ g: G(n), laag: n, p: [V[(i + 1) % 5], M[i], M[(i + 1) % 5]].reverse() });
+        stap(M, n + 1); };
+      stap(V0, 0); return out; })() },
   { id: 'o_zelfzeshoek', naam: 'Zelfgelijkvormige zeshoeken', titel: 'Van code tot kunst: zelfgelijkvormige zeshoeken', opdracht: 'zelfgelijk', niveau: 3,
     tekst: ['Maak een zelfgelijkvormig figuur met regelmatige zeshoeken.', 'Links zie je het eindresultaat, rechts hoe Simon begint.', 'Gebruik LEER met een variabele lengte en kies zelf de kleuren.'],
     weetje: ['Zelfgelijkvormig', 'Elke volgende zeshoek is kleiner', 'en een stukje gedraaid.'],
@@ -1479,8 +1492,8 @@ function logoCode(P) {
   }
   if (P.opdracht === 'zelfgelijk') {
     const kl = [...new Set(P.faces.map(f => f.laag))].sort((a, b) => a - b).map(L => P.faces.find(f => f.laag === L).c).map(h => { const n = parseInt(h.slice(1), 16); return `${n >> 16}, ${n >> 8 & 255}, ${n & 255}`; });
-    const nh = P.vorm.length, vier = nh === 4, zes = nh === 6, f = vier ? Math.SQRT1_2 : zes ? Math.sqrt(3) / 2 : 0.5, L0 = vier ? 300 : zes ? 170 : 320;
-    return `' ${P.titel}\nWISTEKENING\n\nLEER laag $lengte, $r, $g, $b\n\tVULKLEUR $r, $g, $b\n\tBEGINVORM\n\t\tHERHAAL ${nh}\n\t\t\tVOORUIT $lengte\n\t\t\tRECHTS ${360 / nh}\n\t\tDOE\n\tEINDVORM\n\t' naar het midden van de eerste zijde, klaar voor de volgende ${vier ? 'vierkant' : zes ? 'zeshoek' : 'driehoek'}\n\tVOORUIT $lengte / 2\n\tRECHTS ${vier ? 45 : zes ? 30 : 60}\nEIND\n\nPEN 0, 0, 0, 1\n${vier || zes ? '' : 'RECHTS 30\n'}` + kl.map((c, i) => `laag ${Math.round(L0 * f ** i * 100) / 100}, ${c}\n`).join('');
+    const nh = P.vorm.length, vier = nh === 4, zes = nh === 6, vijf = nh === 5, f = Math.cos(Math.PI / nh), L0 = vier ? 300 : zes ? 170 : vijf ? 200 : 320;
+    return `' ${P.titel}\nWISTEKENING\n\nLEER laag $lengte, $r, $g, $b\n\tVULKLEUR $r, $g, $b\n\tBEGINVORM\n\t\tHERHAAL ${nh}\n\t\t\tVOORUIT $lengte\n\t\t\tRECHTS ${360 / nh}\n\t\tDOE\n\tEINDVORM\n\t' naar het midden van de eerste zijde, klaar voor de volgende ${vier ? 'vierkant' : zes ? 'zeshoek' : vijf ? 'vijfhoek' : 'driehoek'}\n\tVOORUIT $lengte / 2\n\tRECHTS ${180 / nh}\nEIND\n\nPEN 0, 0, 0, 1\n${vier || zes ? '' : vijf ? 'LINKS 18\n' : 'RECHTS 30\n'}` + kl.map((c, i) => `laag ${Math.round(L0 * f ** i * 100) / 100}, ${c}\n`).join('');
   }
   const kleurL = () => { const n = parseInt(P.faces[0].c.slice(1), 16); return `${n >> 16}, ${n >> 8 & 255}, ${n & 255}`; };
   const leer = (naam, regels, aanroep, voor = '') => `' ${P.titel}\nWISTEKENING\n\nLEER ${naam} $zijde\n\tPEN 0, 0, 0, 2\n\tVULKLEUR ${kleurL()}\n${voor}\tBEGINVORM\n${regels.map(r => '\t\t' + r).join('\n')}\n\tEINDVORM\nEIND\n\n${aanroep}\n`;
