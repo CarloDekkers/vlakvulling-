@@ -2259,20 +2259,16 @@ const vijfPunten = (L, x0 = 0, y0 = 0) => { const P = [[x0, y0]]; let h = -18; f
 function vijfDiagram() {
   const L = 230, P = vijfPunten(L), M = P.map((p, i) => { const q = P[(i + 1) % 5]; return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; }), pt = p => p.map(f2).join(',');
   const h = (-18) * Math.PI / 180, dx = Math.sin(h), dy = -Math.cos(h);
-  return `<svg viewBox="-230 -385 560 440" width="560" style="display:block">
+  return `<svg viewBox="-190 -385 510 440" width="540" style="display:block">
     <polygon points="${P.map(pt).join(' ')}" fill="none" stroke="#2e2a23" stroke-width="3"/>
     <polygon points="${M.map(pt).join(' ')}" fill="#c97b4f22" stroke="#c97b4f" stroke-width="3" stroke-dasharray="8 6"/>
     <path d="M${pt(P[0])} L${pt(M[0])}" stroke="#5f6f4a" stroke-width="7"/>
     <text x="${f2(M[0][0] / 2 - 18)}" y="${f2(M[0][1] / 2)}" text-anchor="end" font-size="24" font-weight="800" fill="#5f6f4a">&frac12; lengte</text>
-    ${(() => { const [mx, my] = M[0], r = 92, a1 = -108 * Math.PI / 180, a2 = -72 * Math.PI / 180, R = 150;
-      return `<path d="M${f2(mx)} ${f2(my)} l${f2(Math.cos(a1) * R)} ${f2(Math.sin(a1) * R)}" stroke="#5f6f4a" stroke-width="5" stroke-dasharray="9 6"/>
-      <path d="M${f2(mx)} ${f2(my)} l${f2(Math.cos(a2) * R)} ${f2(Math.sin(a2) * R)}" stroke="#c97b4f" stroke-width="5" marker-end="url(#pijlV)"/>
-      <path d="M${f2(mx)} ${f2(my)} L${f2(mx + Math.cos(a1) * r)} ${f2(my + Math.sin(a1) * r)} A${r} ${r} 0 0 1 ${f2(mx + Math.cos(a2) * r)} ${f2(my + Math.sin(a2) * r)} Z" fill="#c97b4f33" stroke="none"/>
-      <path d="M${f2(mx + Math.cos(a1) * r)} ${f2(my + Math.sin(a1) * r)} A${r} ${r} 0 0 1 ${f2(mx + Math.cos(a2) * r)} ${f2(my + Math.sin(a2) * r)}" fill="none" stroke="#c97b4f" stroke-width="4"/>
-      <rect x="${f2(mx - 34)}" y="${f2(my - r - 44)}" width="68" height="32" rx="9" fill="#fff" stroke="#c97b4f" stroke-width="2"/>
-      <text x="${f2(mx)}" y="${f2(my - r - 20)}" text-anchor="middle" font-size="24" font-weight="800" fill="#c97b4f">36&deg;</text>
-      <text x="${f2(mx + Math.cos(a1) * R - 8)}" y="${f2(my + Math.sin(a1) * R + 6)}" text-anchor="end" font-size="18" font-weight="700" fill="#5f6f4a">kijkrichting</text>
-      <text x="${f2(mx + Math.cos(a2) * R + 10)}" y="${f2(my + Math.sin(a2) * R + 6)}" font-size="18" font-weight="700" fill="#c97b4f">na RS 36</text>
+    ${(() => { const [mx, my] = M[0], r = 48, a1 = -108 * Math.PI / 180, a2 = -72 * Math.PI / 180, R = 120;
+      return `<path d="M${f2(mx)} ${f2(my)} l${f2(Math.cos(a1) * R)} ${f2(Math.sin(a1) * R)}" stroke="#5f6f4a" stroke-width="4" stroke-dasharray="8 6"/>
+      <path d="M${f2(mx)} ${f2(my)} l${f2(Math.cos(a2) * R)} ${f2(Math.sin(a2) * R)}" stroke="#c97b4f" stroke-width="4" marker-end="url(#pijlV)"/>
+      <path d="M${f2(mx + Math.cos(a1) * r)} ${f2(my + Math.sin(a1) * r)} A${r} ${r} 0 0 1 ${f2(mx + Math.cos(a2) * r)} ${f2(my + Math.sin(a2) * r)}" fill="none" stroke="#2e2a23" stroke-width="2.5"/>
+      <text x="${f2(mx)}" y="${f2(my - r - 8)}" text-anchor="middle" font-size="19" font-weight="800" fill="#2e2a23">36&deg;</text>
       <defs><marker id="pijlV" markerWidth="8" markerHeight="8" refX="5" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L8 4 L0 8z" fill="#c97b4f"/></marker></defs>`; })()}
     <circle cx="0" cy="0" r="8" fill="#5f6f4a"/><text x="-16" y="8" text-anchor="end" font-size="20" font-weight="700" fill="#5f6f4a">beginstand</text>
     <circle cx="${f2(M[0][0])}" cy="${f2(M[0][1])}" r="8" fill="#c97b4f"/><text x="${f2(M[0][0] - 16)}" y="${f2(M[0][1] + 6)}" text-anchor="end" font-size="20" font-weight="700" fill="#c97b4f">eindstand</text>
