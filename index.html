@@ -1492,7 +1492,7 @@ function logoCode(P) {
   }
   if (P.opdracht === 'zelfgelijk') {
     const kl = [...new Set(P.faces.map(f => f.laag))].sort((a, b) => a - b).map(L => P.faces.find(f => f.laag === L).c).map(h => { const n = parseInt(h.slice(1), 16); return `${n >> 16}, ${n >> 8 & 255}, ${n & 255}`; });
-    const nh = P.vorm.length, vier = nh === 4, zes = nh === 6, vijf = nh === 5, f = Math.cos(Math.PI / nh), L0 = vier ? 300 : zes ? 170 : vijf ? 200 : 320;
+    const nh = P.vorm.length, vier = nh === 4, zes = nh === 6, vijf = nh === 5, f = vier ? Math.SQRT1_2 : zes ? Math.sqrt(3) / 2 : vijf ? (1 + Math.sqrt(5)) / 4 : 0.5, L0 = vier ? 300 : zes ? 170 : vijf ? 200 : 320;
     return `' ${P.titel}\nWISTEKENING\n\nLEER laag $lengte, $r, $g, $b\n\tVULKLEUR $r, $g, $b\n\tBEGINVORM\n\t\tHERHAAL ${nh}\n\t\t\tVOORUIT $lengte\n\t\t\tRECHTS ${360 / nh}\n\t\tDOE\n\tEINDVORM\n\t' naar het midden van de eerste zijde, klaar voor de volgende ${vier ? 'vierkant' : zes ? 'zeshoek' : vijf ? 'vijfhoek' : 'driehoek'}\n\tVOORUIT $lengte / 2\n\tRECHTS ${180 / nh}\nEIND\n\nPEN 0, 0, 0, 1\n${vier || zes ? '' : vijf ? 'LINKS 18\n' : 'RECHTS 30\n'}` + kl.map((c, i) => `laag ${Math.round(L0 * f ** i * 100) / 100}, ${c}\n`).join('');
   }
   const kleurL = () => { const n = parseInt(P.faces[0].c.slice(1), 16); return `${n >> 16}, ${n >> 8 & 255}, ${n & 255}`; };
