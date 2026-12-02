@@ -431,6 +431,14 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
  .hrun .hcode{font-size:9.5px!important;line-height:1.3!important}
 }
 
+
+#lessen{padding:max(1.5vh,8px) max(2vw,8px)}
+#lessen .panel{padding:12px 16px}#lessen .panel>.row{margin-bottom:8px}
+#lessen .lesKaart{padding:9px 12px;gap:14px;margin-top:8px!important}#lessen .lesKaart:first-child{margin-top:0!important}
+#lessen .lesKaart .nr{width:50px;height:50px;font-size:24px;border-radius:12px}
+#lessen .lesKaart b{font-size:17px}#lessen .lesKaart span{font-size:13.5px;line-height:1.35}
+#lessen .panel>.hint{margin-top:8px!important;font-size:12.5px}
+@media (orientation:landscape) and (max-height:500px){ #lessen .lesKaart{padding:6px 8px!important} #lessen .lesgrid{gap:6px} #lessen .panel>.row{margin-bottom:5px} }
 /* Lessen-menu op de telefoon: compact, alles op één scherm */
 @media (max-width:600px) and (orientation:portrait),(orientation:landscape) and (max-height:500px){
  #lessen{padding:8px}#lessen .panel{padding:10px 12px;border-radius:16px}
@@ -509,7 +517,8 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
    <span class="variant" role="radiogroup" aria-label="Kies de variant van les 2"><button type="button" role="radio" data-var="2" data-voor="2" aria-checked="true">Plus &middot; kubus</button><button type="button" role="radio" data-var="2b" data-voor="2" aria-checked="false">Ster &middot; dennenboom</button></span></div>
   <div class="lesKaart lesKeuze" data-les="3" role="button" tabindex="0" style="margin-top:10px"><span class="nr">3</span><span style="flex:1"><b>Les 3: Zelfgelijkvormigheid en kleur</b><span>Zelfgelijkvormige figuren, de eindopdracht met driehoeken, RGB-kleuren en een teller voor de kleur.</span></span>
    <span class="variant" role="radiogroup" aria-label="Kies de variant van les 3"><button type="button" role="radio" data-var="3" data-voor="3" aria-checked="true">Vierkant</button><button type="button" role="radio" data-var="3b" data-voor="3" aria-checked="false">Vijfhoek</button></span></div>
-  <button class="lesKaart" data-les="4" style="margin-top:10px"><span class="nr">4</span><span style="flex:1"><b>Les 4: Patronen op een rij</b><span>Zeshoeken en vierkanten op een rij met een kleurverloop, en een eerste vlakvulling van zeshoeken.</span></span></button>
+  <button class="lesKaart" data-les="4" style="margin-top:10px"><span class="nr">4</span><span style="flex:1"><b>Les 4: Patronen op een rij</b><span>Zeshoeken en vierkanten op een rij met een kleurverloop, en groeiende vierkanten.</span></span></button>
+  <button class="lesKaart" data-les="5" style="margin-top:10px"><span class="nr">5</span><span style="flex:1"><b>Les 5: Vlakvullingen (deel 1)</b><span>Een vlakvulling van zeshoeken, stap voor stap, en daarna zelf een vlakvulling van vierkanten.</span></span></button>
   </div>
   <p class="hint" style="margin-top:12px">Tip: open de les op het digibord en druk op <b>Volledig scherm</b>. Bladeren doe je met tikken of met de pijltjestoetsen. Op een iPhone kan volledig scherm niet; draai de telefoon dan dwars.</p>
  </div>
@@ -2646,7 +2655,70 @@ const VV_DIAS = [
   () => logoDia('Stap 7', 'Een <span class="goud">kleurverloop</span>', CODEVV.c7, [20, 28], `<div class="memo in d4" style="right:130px;top:18px;width:500px;font-size:20px;padding:12px 20px;transform:rotate(2deg);line-height:1.45">De teller <b>$L</b> staat in de procedure <b>rij</b>: elke rij begint weer licht en wordt naar rechts steeds donkerder.</div>`, { anders: [9, 10, 22] }),
 ];
 N_LES4.push(...VV_DIAS);
-const LESSEN = { 1: LES1, '1b': LES1B, 2: N_LES2, '2b': N_LES2B, 3: N_LES3, '3b': N_LES3B, 4: N_LES4 };
+const CODE45 = {
+  g1: "PENOP\nLS 90\nVU 220\nRS 90\nPENNEER\n\nLEER vierkant $zijde\n  HERHAAL 4\n    VU $zijde\n    RS 90\n  DOE\nEIND\n\n$z = 30\nvierkant $z\nRS 90\nVU $z\nLS 90\n$z = $z+15\nvierkant $z",
+  g2: "PENOP\nLS 90\nVU 220\nRS 90\nPENNEER\n\nLEER vierkant $zijde\n  HERHAAL 4\n    VU $zijde\n    RS 90\n  DOE\nEIND\n\n$z = 30\nHERHAAL 6\n  vierkant $z\n  RS 90\n  VU $z\n  LS 90\n  $z = $z+15\nDOE",
+  g3: "PENOP\nLS 90\nVU 220\nRS 90\nPENNEER\n\nLEER vierkant $zijde\n  VULKLEUR 170, 200, 150\n  BEGINVORM\n    HERHAAL 4\n      VU $zijde\n      RS 90\n    DOE\n  EINDVORM\nEIND\n\n$z = 30\nHERHAAL 6\n  vierkant $z\n  RS 90\n  VU $z\n  LS 90\n  $z = $z+15\nDOE",
+  g4: "PENOP\nLS 90\nVU 220\nRS 90\nPENNEER\n\nLEER vierkant $zijde, $licht\n  VULKLEUR $licht-40, $licht-10, $licht-60\n  BEGINVORM\n    HERHAAL 4\n      VU $zijde\n      RS 90\n    DOE\n  EINDVORM\nEIND\n\n$z = 30\n$L = 230\nHERHAAL 6\n  vierkant $z, $L\n  RS 90\n  VU $z\n  LS 90\n  $z = $z+15\n  $L = $L-25\nDOE",
+  w1: "PENOP\nLS 90\nVU 200\nLS 90\nVU 90\nRS 180\nPENNEER\n\nLEER vierkant $zijde, $licht\n  VULKLEUR $licht, $licht-30, $licht-90\n  BEGINVORM\n    HERHAAL 4\n      VU $zijde\n      RS 90\n    DOE\n  EINDVORM\nEIND\n\nLEER rij $zijde\n  $L = 230\n  HERHAAL 6\n    vierkant $zijde, $L\n    RS 90\n    VU $zijde\n    LS 90\n    $L = $L-20\n  DOE\nEIND\n\nrij 60",
+  w2: "PENOP\nLS 90\nVU 200\nLS 90\nVU 90\nRS 180\nPENNEER\n\nLEER vierkant $zijde, $licht\n  VULKLEUR $licht, $licht-30, $licht-90\n  BEGINVORM\n    HERHAAL 4\n      VU $zijde\n      RS 90\n    DOE\n  EINDVORM\nEIND\n\nLEER rij $zijde\n  $L = 230\n  HERHAAL 6\n    vierkant $zijde, $L\n    RS 90\n    VU $zijde\n    LS 90\n    $L = $L-20\n  DOE\n  PENOP\n  LS 90\n  VU 6*$zijde\n  RS 90\n  PENNEER\nEIND\n\nrij 60",
+  w3: "PENOP\nLS 90\nVU 200\nLS 90\nVU 90\nRS 180\nPENNEER\n\nLEER vierkant $zijde, $licht\n  VULKLEUR $licht, $licht-30, $licht-90\n  BEGINVORM\n    HERHAAL 4\n      VU $zijde\n      RS 90\n    DOE\n  EINDVORM\nEIND\n\nLEER rij $zijde\n  $L = 230\n  HERHAAL 6\n    vierkant $zijde, $L\n    RS 90\n    VU $zijde\n    LS 90\n    $L = $L-20\n  DOE\n  PENOP\n  LS 90\n  VU 6*$zijde\n  RS 90\n  PENNEER\nEIND\n\nrij 60\nVU 60\nRS 90\nVU 30\nLS 90\nrij 60",
+  w4: "PENOP\nLS 90\nVU 200\nLS 90\nVU 90\nRS 180\nPENNEER\n\nLEER vierkant $zijde, $licht\n  VULKLEUR $licht, $licht-30, $licht-90\n  BEGINVORM\n    HERHAAL 4\n      VU $zijde\n      RS 90\n    DOE\n  EINDVORM\nEIND\n\nLEER rij $zijde\n  $L = 230\n  HERHAAL 6\n    vierkant $zijde, $L\n    RS 90\n    VU $zijde\n    LS 90\n    $L = $L-20\n  DOE\n  PENOP\n  LS 90\n  VU 6*$zijde\n  RS 90\n  PENNEER\nEIND\n\nLEER vlakvulling $zijde\n  HERHAAL 3\n    rij $zijde\n    VU $zijde\n    RS 90\n    VU 0.5*$zijde\n    LS 90\n  DOE\nEIND\n\nvlakvulling 60",
+};
+/* ---------- les 4 (groeiende vierkanten, opslaan) en les 5 (vlakvullingen) ---------- */
+const opslaanDia = (naam, img, ringNaam, ringKnop, tekst) => () => titel('Bewaren', `Sla je programma <span class="goud">op</span>`) + `<div style="display:grid;grid-template-columns:400px 640px;gap:50px;align-items:start">
+      <div class="stap zie"><div class="stapnr">1</div><div class="schot"><img src="les/opslaan-menu-klein.png" alt="Menu"><i class="ring" style="left:1%;top:62%;width:72%;height:12%"></i></div><p>Klik op <b>MENU</b> en dan op <b>Programma opslaan</b>.</p></div>
+      <div class="stap zie"><div class="stapnr">2</div><div class="schot"><img src="${img}" alt="Programma opslaan"><i class="ring" style="${ringNaam}"></i><i class="ring" style="${ringKnop}"></i></div>
+        <p>Noem het <code>${naam}</code> en klik op <b>Opslaan</b> (niet op Downloaden).</p></div></div>
+      <div class="memo in d4" style="right:110px;top:40px;width:430px;font-size:24px;transform:rotate(2deg)">${tekst}</div>`;
+function groeiSVG() {
+  let x = 0, s = ''; const sc = 2.2;
+  [30, 45, 60, 75].forEach((z, i) => { const w = z * sc; s += `<rect x="${x}" y="${-w}" width="${w}" height="${w}" fill="${['#dce0cf', '#b7c0a2', '#8e9b7a', '#6f7d63'][i]}" stroke="#2e2a23" stroke-width="2.5"/><text x="${x + w / 2}" y="34" text-anchor="middle" font-size="24" font-weight="800" fill="#c97b4f">${z}</text>`; if (i < 3) s += `<text x="${x + w + 2}" y="-8" font-size="20" font-weight="800" fill="#5f6f4a">+15</text>`; x += w; });
+  return `<svg viewBox="-10 -190 ${x + 30} 240" width="620" style="display:block">${s}</svg>`; }
+const GROEI_DIAS = [
+  () => `<div style="position:absolute;left:110px;top:80px;width:760px">${titel('Extra opdracht', 'Groeiende <span class="goud">vierkanten</span>')}
+      <div class="in d2" style="font-size:31px;line-height:1.5">Teken zes vierkanten naast elkaar die steeds een stukje <b>groter</b> worden, met een <b>kleurverloop</b>. Probeer het eerst zelf!</div>
+      <div class="memo in d3" style="position:relative;display:inline-block;margin-top:28px;transform:rotate(-2deg);font-size:25px">Tip: wat moet er nu met een <b>teller</b><br>veranderen, behalve de kleur?</div>
+      ${pdfKnop('o_groei')}</div>${werkbladKaart('o_groei')}`,
+  () => titel('Wat is er anders?', 'De zijde <span class="goud">groeit</span>') + `<div style="display:flex;gap:50px;align-items:center">
+      <div class="glas in d2" style="padding:26px">${groeiSVG()}</div>
+      <div style="flex:1;font-size:27px;line-height:1.45">
+        <div class="glas stap" style="padding:16px 22px;margin-bottom:12px">De zijde is een <b>teller</b>: <code style="font:700 25px 'Courier New',monospace;color:#c0392b">$z = 30</code>, en na elk vierkant <code style="font:700 25px 'Courier New',monospace;color:#c0392b">$z = $z+15</code>.</div>
+        <div class="glas stap" style="padding:16px 22px">Ook het <b>goed zetten</b> verandert: Simon loopt nu <code style="font:700 25px 'Courier New',monospace;color:#c0392b">VU $z</code>, net zo ver als het vierkant breed is.</div></div></div>`,
+  () => logoDia('Stap 1', 'Twee vierkanten met <span class="goud">$z</span>', CODE45.g1, [14, 19], `<div class="memo in d4" style="right:130px;top:24px;width:440px;font-size:22px;padding:14px 22px;transform:rotate(2deg)">Druk op <b>Stap</b> en kijk onderin hoe <b>$z</b> van 30 naar 45 gaat.</div>`),
+  () => logoDia('Stap 2', 'Zes vierkanten met <span class="goud">HERHAAL</span>', CODE45.g2, [15, 21]),
+  () => logoDia('Stap 3', 'Een <span class="goud">vulkleur</span>', CODE45.g3, [8, 9, 14]),
+  () => logoDia('Stap 4', 'Een <span class="goud">kleurverloop</span>', CODE45.g4, [18, 25], `<div class="memo in d4" style="right:130px;top:18px;width:470px;font-size:20px;padding:12px 20px;transform:rotate(2deg);line-height:1.45">Nu zijn er <b>twee tellers</b>: <b>$z</b> voor de grootte en <b>$L</b> voor de kleur.</div>`, { anders: [7, 8, 20] }),
+];
+const OPSLAAN_RIJ = opslaanDia('vierkanten_rij', 'les/opslaan-vierkanten_rij.png', 'left:31%;top:58%;width:66%;height:10%', 'left:3%;top:71%;width:21%;height:11%', 'Bewaar je <b>zes vierkanten op een rij</b> goed: volgende les maak je er een <b>vlakvulling</b> van!');
+const OPSLAAN_GROEI = opslaanDia('groeiende_vierkanten', 'les/opslaan-groeiende_vierkanten.png', 'left:31%;top:62%;width:66%;height:10%', 'left:3%;top:75%;width:21%;height:11%', 'Klaar met de groeiende vierkanten? Sla ze ook op.');
+const VIERK_VV = [
+  () => titel('Zelf doen', 'Haal je <span class="goud">vierkanten</span> terug') + `<div style="display:grid;grid-template-columns:400px 640px;gap:50px;align-items:start">
+      <div class="stap zie"><div class="stapnr">1</div><div class="schot"><img src="les/menu-laden.png" alt="Menu"><i class="ring" style="left:1%;top:47%;width:72%;height:11%"></i></div><p>Klik op <b>MENU</b> en dan op <b>Programma laden</b>.</p></div>
+      <div class="stap zie"><div class="stapnr">2</div><div class="schot"><img src="les/laden-vierkanten.png" alt="Programma laden"><i class="ring" style="left:28%;top:26%;width:20%;height:46%"></i></div>
+        <p>Klik op <code>vierkanten_rij</code>: je zes vierkanten van vorige les.</p></div></div>`,
+  () => `<div style="position:absolute;left:110px;top:80px;width:760px">${titel('Opdracht', 'Een vlakvulling van <span class="goud">vierkanten</span>')}
+      <div class="in d2" style="font-size:30px;line-height:1.5">Maak van je rij vierkanten een vlakvulling, net als bij de zeshoeken. De rijen liggen steeds een <b>half vierkant</b> naar rechts, als bakstenen.</div>
+      <div class="in d3" style="font-size:24px;line-height:1.7;margin-top:22px;color:#6f675a">${['zet je rij in een procedure <b>rij</b>', 'laat <b>rij</b> Simon terugbrengen naar het begin', 'naar het begin van de volgende rij', 'de procedure <b>vlakvulling</b> met HERHAAL 3'].map((t, i) => `<div><b style="color:#c97b4f">${i + 1}</b> &nbsp;${t}</div>`).join('')}</div></div>
+      ${rijResultaat(CODE45.w4, 560, 300).replace('class="glas in d2" style="padding:20px"', 'class="glas in d2" style="position:absolute;right:110px;top:200px;padding:20px"')}`,
+  () => opdrachtDia('Stap 1', 'De procedure <span class="goud">rij</span>', ['Zet je HERHAAL met de zes vierkanten in <b>LEER rij $zijde</b> &hellip; <b>EIND</b>.', 'Zet de teller <b>$L = 230</b> ook in de procedure.', 'Roep hem aan met <code style="font:700 30px \'Courier New\',monospace;color:#4f8a5f">rij 60</code>.'],
+      rijResultaat(CODE45.w1, 520, 220).replace('class="glas in d2" style="padding:20px"', 'class="glas in d2" style="position:absolute;right:110px;top:220px;padding:20px"'), controle),
+  () => logoDia('Controleren', 'De procedure <span class="goud">rij</span>', CODE45.w1, [19, 28, 30]),
+  () => opdrachtDia('Stap 2', 'Terug naar het <span class="goud">begin</span>', ['Na de rij staat Simon helemaal rechts.', 'Bij vierkanten is terug makkelijk: <b>&eacute;&eacute;n rechte lijn</b> van 6 zijden.', 'Zet aan het eind van <b>rij</b>: <b>PENOP, LS 90, VU 6*$zijde, RS 90, PENNEER</b>.'],
+      rijResultaat(CODE45.w2, 520, 220).replace('class="glas in d2" style="padding:20px"', 'class="glas in d2" style="position:absolute;right:110px;top:220px;padding:20px"'), controle),
+  () => logoDia('Controleren', 'Simon komt <span class="goud">terug</span>', CODE45.w2, [28, 29, 30, 31, 32]),
+  () => opdrachtDia('Stap 3', 'Naar de <span class="goud">volgende rij</span>', ['Simon loopt <b>&eacute;&eacute;n zijde omhoog</b>: VU 60.', 'Dan een <b>half vierkant naar rechts</b>: RS 90, VU 30, LS 90.', 'Teken daarna nog een keer <b>rij 60</b>.'],
+      rijResultaat(CODE45.w3, 520, 260).replace('class="glas in d2" style="padding:20px"', 'class="glas in d2" style="position:absolute;right:110px;top:200px;padding:20px"'), controle),
+  () => logoDia('Controleren', 'Twee <span class="goud">rijen</span>', CODE45.w3, [36, 37, 38, 39, 40]),
+  () => opdrachtDia('Stap 4', 'De procedure <span class="goud">vlakvulling</span>', ['Maak <b>LEER vlakvulling $zijde</b> met <b>HERHAAL 3</b>.', 'Daarin: een <b>rij</b>, en dan naar de volgende rij.', 'Gebruik <b>$zijde</b> en <b>0.5*$zijde</b> in plaats van 60 en 30.'],
+      rijResultaat(CODE45.w4, 520, 300).replace('class="glas in d2" style="padding:20px"', 'class="glas in d2" style="position:absolute;right:110px;top:180px;padding:20px"'), controle),
+  () => logoDia('Controleren', 'De vlakvulling van <span class="goud">vierkanten</span>', CODE45.w4, [35, 36, 37, 38, 39, 40, 41, 42, 43, 45]),
+  opslaanDia('vlakvulling_vierkanten', 'les/opslaan-vlakvulling_vierkanten.png', 'left:31%;top:62%;width:66%;height:10%', 'left:3%;top:75%;width:21%;height:11%', 'Sla je vlakvulling op. Volgende les maken we nog meer vlakvullingen.'),
+];
+const titel5 = titelDia(5, 'Vlakvullingen <span class="goud">(deel 1)</span>', 'Rij na rij een heel vlak vullen', () => logoTeken(CODEVV.c7 + '\nTURTLEUIT').replace('<svg ', '<svg width="400" height="400" '));
+N_LES4.splice(0, N_LES4.length, () => lesplan(3), titel4, ...LES3_RIJ, OPSLAAN_RIJ, ...GROEI_DIAS, OPSLAAN_GROEI);
+const N_LES5 = [() => lesplan(4), titel5, ...VV_DIAS, ...VIERK_VV];
+const LESSEN = { 1: LES1, '1b': LES1B, 2: N_LES2, '2b': N_LES2B, 3: N_LES3, '3b': N_LES3B, 4: N_LES4, 5: N_LES5 };
 let LES = LES1;
 let lesI = 0;
 const aanraak = matchMedia('(hover: none)').matches;
