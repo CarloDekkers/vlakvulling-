@@ -87,7 +87,7 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
 .kregels{display:grid;gap:6px}
 .kregels .btn{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:40px;padding:6px 12px;font-size:14px;background:var(--bg)}
 .kregels .btn code{font:700 15px "Courier New",monospace;color:var(--ink)}.kregels .btn span{color:var(--acc);font-weight:800}
-.kregels .btn.ok{border-color:var(--acc);background:light-dark(#eef3e4,#2d3526)}
+.kregels .btn.ok{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc);background:light-dark(#eef3e4,#2d3526)}
 .kkies h4,.kgroep h4{margin:14px 0 8px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
 #kVlak{width:100%;height:150px;border-radius:12px;cursor:crosshair;display:block;touch-action:none}
 .kschuif{display:flex;align-items:center;gap:10px;margin-top:8px}.kschuif label{width:16px;font-weight:800}.kschuif input[type=range]{flex:1;accent-color:var(--acc)}
@@ -304,6 +304,60 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
  #kleurKaart>#werkKaart .tl2{display:inline}#kleurKaart>#werkKaart .tk2{display:none}
  #dwarsOnder{display:none}
 }
+
+/* Kleuren-scherm: past altijd zonder verticaal scrollen; paletten zijn rijen om opzij te vegen */
+#kleuren{padding:max(1.5vh,8px) max(2vw,8px);overflow:hidden}
+#kleuren .panel{max-width:1100px;min-height:0;max-height:calc(100vh - max(3vh,16px));max-height:calc(100dvh - max(3vh,16px));display:flex;flex-direction:column;padding:14px 16px;overflow:hidden}
+#kleuren .panel>.row{margin-bottom:4px}#kleuren .panel>.row .btn{min-height:38px;padding:6px 14px}
+#kleuren .panel>.hint{margin:0 0 8px!important;font-size:13px}
+#kleuren .kgrid{flex:1;min-height:0;grid-template-columns:330px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:16px}
+#kleuren .kkies{padding:12px;position:static;overflow:hidden}
+#kVoorbeeld{width:58px;height:58px;border-radius:14px}.kcodegroot{font-size:22px}.kkeuze{margin-bottom:8px;gap:12px}
+.kregels{gap:5px}.kregels .btn{min-height:34px;padding:4px 10px;font-size:13px}.kregels .btn code{font-size:13.5px}
+#kleuren .kkies>a{margin-top:4px!important;font-size:13px}
+.kkies h4{margin:8px 0 6px!important}
+#kVlak{height:110px}
+.kschuif{margin-top:5px}.kschuif input[type=number]{width:56px;padding:2px 6px;font-size:14px}
+#kPaletten{overflow-y:auto;min-height:0;scrollbar-width:thin}
+.kgroep{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.kgroep h4{flex:none;width:118px;margin:0!important;font-size:11px;line-height:1.3}
+.kstalen{flex:1;display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;padding:3px 2px;scrollbar-width:thin;overscroll-behavior-x:contain}
+.kstalen button{flex:none;width:40px;height:40px;border-radius:10px}
+/* telefoon rechtop: alles onder elkaar, compacter */
+@media (max-width:600px) and (orientation:portrait){
+ #kleuren .kgrid{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:10px}
+ #kleuren .panel>.hint{display:none}
+ #kleuren .kkies{padding:10px;display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center}
+ #kleuren .kkeuze{grid-column:1/-1;margin:0}#kVoorbeeld{width:44px;height:44px}.kcodegroot{font-size:19px}
+ .kregels{grid-column:1/-1;grid-template-columns:1fr 1fr;gap:5px}.kregels .btn{min-height:32px;padding:3px 6px}.kregels .btn code{font-size:10.5px;white-space:nowrap;letter-spacing:-.02em}.kregels .btn span{font-size:11px}
+ #kleuren .kkies>a,#kleuren .kkies>h4{display:none!important}
+ .kregels .btn{justify-content:center}.kregels .btn span{display:none}
+ #kVlak{grid-column:1/-1;height:56px}
+ .kschuif{grid-column:1/-1;margin:0}
+ .kgroep{margin-bottom:2px;gap:8px}.kgroep h4{width:80px;font-size:9.5px;letter-spacing:.04em!important}
+ .kstalen{padding:2px}.kstalen button{width:32px;height:32px;border-radius:8px}
+ #kleuren .kkies{padding:8px}#kleuren .panel{padding:10px 12px}#kleuren .panel>.row .btn{min-height:34px}
+}
+/* telefoon dwars: kiezer links, paletten rechts, alles kleiner */
+@media (orientation:landscape) and (max-height:500px){
+ #kleuren{padding:6px 10px}
+ #kleuren .panel{padding:8px 12px;max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px)}
+ #kleuren .panel>.row{margin-bottom:2px}#kleuren .panel>.row h2{font-size:16px}#kleuren .panel>.row .btn{min-height:32px;padding:3px 12px;font-size:13px}
+ #kleuren .panel>.hint{display:none}
+ #kleuren .kgrid{grid-template-columns:300px minmax(0,1fr);gap:10px}
+ #kleuren .kkies{padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:4px 6px;align-content:start}
+ #kleuren .kkeuze{grid-column:1/-1;margin:0;gap:8px}#kVoorbeeld{width:34px;height:34px;border-radius:9px}.kcodegroot{font-size:16px}
+ .kregels{grid-column:1/-1;grid-template-columns:1fr 1fr;gap:4px}.kregels .btn{min-height:28px;padding:2px 5px}.kregels .btn code{font-size:10px;white-space:nowrap;letter-spacing:-.02em}.kregels .btn span{font-size:10px}
+ #kleuren .kkies>a,#kleuren .kkies>h4{display:none!important}
+ .kregels .btn{justify-content:center}.kregels .btn span{display:none}
+ #kVlak{grid-column:1/-1;height:46px}
+ .kschuif{grid-column:1/-1;margin:0;gap:6px}.kschuif input[type=number]{width:48px;font-size:12px;padding:1px 4px}
+ .kgroep{margin-bottom:1px;gap:8px}.kgroep h4{width:76px;font-size:9px;letter-spacing:.04em!important}
+ .kstalen{padding:1px 2px}.kstalen button{width:29px;height:29px;border-radius:7px}
+}
+
+@media (max-width:600px) and (orientation:portrait) and (max-height:700px){ #kVlak{height:40px} .kstalen button{width:30px;height:30px} #kVoorbeeld{width:38px;height:38px} }
+@media (orientation:landscape) and (max-height:500px) and (max-width:950px){ .kregels .btn code{font-size:9.3px} #kleuren .kgrid{grid-template-columns:290px minmax(0,1fr)} }
 </style>
 </head>
 <body>
@@ -2384,7 +2438,7 @@ const hex2rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const rgb2hex = c => '#' + c.map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
 function kleurenBouw() {
   $('kPaletten').innerHTML = PALETTEN.map(([n, cs]) => `<div class="kgroep"><h4>${n}</h4><div class="kstalen">${cs.map(c => `<button data-c="${c}" style="background:${c}" aria-label="${n}: ${hex2rgb(c).join(', ')}" title="${hex2rgb(c).join(', ')}"></button>`).join('')}</div></div>`).join('')
-    + `<div class="kgroep"><h4>Standaardkleuren van LOGO</h4><div class="kstalen">${Object.entries(LKLEUR).map(([n, c]) => `<button data-c="${c}" data-naam="${n}" style="background:${c}" aria-label="${n}" title="${n}"></button>`).join('')}</div></div>`;
+    + `<div class="kgroep"><h4>Standaard in LOGO</h4><div class="kstalen">${Object.entries(LKLEUR).map(([n, c]) => `<button data-c="${c}" data-naam="${n}" style="background:${c}" aria-label="${n}" title="${n}"></button>`).join('')}</div></div>`;
   const cv = $('kVlak'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
   for (let x = 0; x < W; x++) { const gr = g.createLinearGradient(0, 0, 0, H); const hue = x / W * 360;
     gr.addColorStop(0, `hsl(${hue},100%,97%)`); gr.addColorStop(0.5, `hsl(${hue},85%,50%)`); gr.addColorStop(1, `hsl(${hue},80%,6%)`); g.fillStyle = gr; g.fillRect(x, 0, 1, H); }
