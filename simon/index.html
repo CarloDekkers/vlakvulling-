@@ -132,6 +132,7 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
 .instelBlok input{width:100%;font:700 17px Nunito,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:8px;box-sizing:border-box}.instelBlok input:focus{outline:none;border-color:var(--acc)}
 .instelBlok .row{gap:8px;margin:0;flex-wrap:wrap}.instelBlok .msg{min-height:20px;margin-top:6px;font-weight:700}.instelBlok .msg.goed{color:#5c6f45}.instelBlok .msg.fout{color:#b8643f}
 #slotBio{width:100%;margin-top:8px}
+.figVrij{margin-top:10px;font-size:14px;align-items:flex-start;gap:8px;line-height:1.35}.instelBlok .figVrij input{width:22px;height:22px;margin:1px 0 0;padding:0;flex:none;accent-color:var(--acc)}
 .figKeuze{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.figKeuze button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 6px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:700 12.5px Nunito,sans-serif;cursor:pointer;min-width:0}
 .figKeuze button svg{width:44px;height:44px;color:#2e2a23}.figKeuze button[aria-checked="true"]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset;background:#f4f7ec}.figKeuze button span{max-width:100%;line-height:1.15;hyphens:manual;text-align:center}
 @media (max-width:420px){.figKeuze{gap:6px}.figKeuze button{font-size:11px}.figKeuze button svg{width:38px;height:38px}}
@@ -713,7 +714,8 @@ body .knoprij.krap4 .menuBtn,body.ipadKop .knoprij.krap4 .menuBtn{padding:3px;ju
   <section class="instelBlok"><h3>Nakijken</h3><p class="hint">Open programma&rsquo;s die leerlingen hebben ingeleverd en kijk ze na.</p>
    <button class="btn" id="inNakijk">&#10003; Inleveringen nakijken</button></section>
   <section class="instelBlok"><h3>Figuurtje in het programmeerscherm</h3><p class="hint">Kies wie er tekent als je op Uitvoeren drukt. Geldt alleen op dit apparaat.</p>
-   <div class="figKeuze" id="inFiguur" role="radiogroup" aria-label="Figuurtje"></div></section>
+   <div class="figKeuze" id="inFiguur" role="radiogroup" aria-label="Figuurtje"></div>
+   <label class="schakel figVrij"><input type="checkbox" id="inFigVrij"> Leerlingen mogen zelf kiezen door in het programmeerscherm op het figuurtje te tikken</label></section>
   <section class="instelBlok"><h3>Docentopties</h3><p class="hint">De docentopties zijn open op dit apparaat. Met vergrendelen staan de slotjes er weer op, zoals bij een nieuwe installatie.</p>
    <button class="btn" id="inVergrendel">&#128274; Vergrendelen</button></section>
   <section class="instelBlok" id="inBioBlok"><h3 id="inBioTitel">Face ID</h3><p class="hint" id="inBioTekst"></p>
@@ -2218,9 +2220,10 @@ const pkControleer = () => navigator.credentials.get({ publicKey: { challenge: p
 $('slotBio').addEventListener('click', () => { $('slotMsg').textContent = '';
   pkControleer().then(slotGelukt).catch(() => { $('slotMsg').textContent = pkNaam + ' lukte niet. Gebruik de docentcode.'; }); });
 // instellingen
-function figToon() { const k = simonFiguurKeuze(), el = $('inFiguur');
+function figToon() { const k = simonFiguurKeuze(), el = $('inFiguur'); $('inFigVrij').checked = lsLees('simon:figuur-vrij') !== '0';
   el.innerHTML = Object.entries(SIMON_FIGUREN).map(([s, [n, , g]]) => `<button type="button" role="radio" data-fig="${s}" aria-checked="${s === k}"><svg viewBox="-24 -24 48 48">${g}</svg><span>${n}</span></button>`).join('');
   for (const sv of el.querySelectorAll('svg')) { try { const b = sv.firstElementChild.getBBox(), m = Math.max(b.width, b.height) / 2 + 3; sv.setAttribute('viewBox', `${b.x + b.width / 2 - m} ${b.y + b.height / 2 - m} ${2 * m} ${2 * m}`); } catch (e) {} } }
+$('inFigVrij').addEventListener('change', e => lsZet('simon:figuur-vrij', e.target.checked ? null : '0'));
 $('inFiguur').addEventListener('click', e => { const b = e.target.closest('[data-fig]'); if (!b) return; lsZet(SIMON_FIGUUR_K, b.dataset.fig === 'schildpad' ? null : b.dataset.fig); figToon(); });
 function instelToon() {
   const pk = !!slotBij(SLOT_PK_K), eigen = !!slotBij(SLOT_CODE_K);

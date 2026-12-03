@@ -69,6 +69,10 @@ input.chip{width:220px}
 /* overlays */
 .ov{position:fixed;inset:0;background:#2e2a2399;display:none;align-items:flex-start;justify-content:center;padding:6vh 14px;z-index:20;overflow:auto}
 .ov.open{display:flex}
+.figKeuze{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0 14px}.figKeuze button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px 8px;border:2px solid #e2d8c3;border-radius:14px;background:#fffaf0;color:#2e2a23;font:700 14px Nunito,sans-serif;cursor:pointer;min-width:0;touch-action:manipulation}
+.figKeuze button svg{width:52px;height:52px;color:#2e2a23}.figKeuze button[aria-checked="true"]{border-color:#5c6f45;box-shadow:0 0 0 2px #5c6f45 inset;background:#f4f7ec}.figKeuze button span{max-width:100%;line-height:1.15;hyphens:manual;text-align:center}
+@media (max-width:440px){.figKeuze{gap:6px}.figKeuze button{font-size:12px}.figKeuze button svg{width:40px;height:40px}}
+#schild .figRaak{cursor:pointer}
 #assen.sterk line{stroke:#9b8c70}
 .ov .pan{background:var(--panel);border-radius:20px;max-width:760px;width:100%;padding:22px 24px;box-shadow:0 20px 60px #0004}
 .ov h2{margin:0 0 6px;font-size:24px}.ov p{margin:6px 0 12px;color:var(--zacht)}
@@ -213,6 +217,12 @@ input.chip{width:220px}
   <div class="knoprij"><button class="groot run" id="doeOpslaan">&#128190; Opslaan</button><button class="groot" id="doeDownload">&#11015; Downloaden</button><button class="groot" data-sluit style="margin-left:auto">&#8617; Annuleren</button></div>
 </div></div>
 
+<div class="ov" id="figOv" role="dialog" aria-label="Figuurtje kiezen"><div class="pan" style="max-width:520px">
+  <h2>Kies je figuurtje</h2>
+  <p>Wie tekent er voor jou? Tik op een figuurtje.</p>
+  <div class="figKeuze" id="figLijst" role="radiogroup" aria-label="Figuurtje"></div>
+  <div class="knoprij"><button class="groot" data-sluit style="margin-left:auto">&#10003; Klaar</button></div>
+</div></div>
 <div class="ov" id="ladenOv" role="dialog" aria-label="Programma laden"><div class="pan">
   <h2>&#128194; Programma laden</h2>
   <p>Kies een opgeslagen programma, of open een LOGO-bestand van je apparaat.</p>
@@ -305,9 +315,20 @@ const H = v => ((Math.round(v) % 360) + 360) % 360;
 function richting() { const h = H(st.h); const w = { 0: 'omhoog', 90: 'naar rechts', 180: 'omlaag', 270: 'naar links' }[h];
   $('richting').innerHTML = w ? `Simon kijkt ${w} &middot; ${h}&deg;` : `Simon draait ${h}&deg;`; }
 function zet() { schild.setAttribute('transform', `translate(${st.x.toFixed(2)},${(-st.y).toFixed(2)}) rotate(${st.h}) scale(${sch.toFixed(2)})`); schild.style.display = st.zicht ? '' : 'none'; schild.style.color = st.pk; richting(); }
-function wisDoek() { st = { x: 0, y: 0, h: 0, pk: '#000000', pd: 1, vk: '#FFFFFF', vorm: null, pen: true, zicht: true, fs: 20, font: 'Arial,sans-serif' }; teken.innerHTML = ''; $('doek').style.background = '#fff'; schild.innerHTML = window.simonFiguur ? simonFiguur() : SIMON; assen(false); zet(); }
+function wisDoek() { st = { x: 0, y: 0, h: 0, pk: '#000000', pd: 1, vk: '#FFFFFF', vorm: null, pen: true, zicht: true, fs: 20, font: 'Arial,sans-serif' }; teken.innerHTML = ''; $('doek').style.background = '#fff'; figZet(); assen(false); zet(); }
+// Figuurtje: de docent kiest het in Instellingen; als de docent het toestaat, mogen leerlingen ook zelf kiezen door op Simon te tikken
+const figVrij = () => { try { return localStorage.getItem('simon:figuur-vrij') !== '0'; } catch (e) { return true; } };
+function figZet() { schild.innerHTML = (window.simonFiguur ? simonFiguur() : SIMON)
+  + (window.simonFiguur && figVrij() ? '<circle class="figRaak" r="26" fill="transparent"><title>Tik op Simon om een ander figuurtje te kiezen</title></circle>' : ''); }
+function figLijst() { const k = simonFiguurKeuze(), el = $('figLijst');
+  el.innerHTML = Object.entries(SIMON_FIGUREN).map(([s, [n, , g]]) => `<button type="button" role="radio" data-fig="${s}" aria-checked="${s === k}"><svg viewBox="-24 -24 48 48">${g}</svg><span>${n}</span></button>`).join('');
+  for (const sv of el.querySelectorAll('svg')) { try { const b = sv.firstElementChild.getBBox(), m = Math.max(b.width, b.height) / 2 + 3; sv.setAttribute('viewBox', `${b.x + b.width / 2 - m} ${b.y + b.height / 2 - m} ${2 * m} ${2 * m}`); } catch (e) {} } }
+schild.addEventListener('click', () => { if (!window.simonFiguur || !figVrij()) return; openOv('figOv'); figLijst(); });
+$('figLijst').addEventListener('click', e => { const b = e.target.closest('[data-fig]'); if (!b) return;
+  try { b.dataset.fig === 'schildpad' ? localStorage.removeItem('simon:figuur') : localStorage.setItem('simon:figuur', b.dataset.fig); } catch (er) {}
+  figLijst(); figZet(); zet(); setTimeout(closeOv, 250); });
 // de docent kiest een ander figuurtje in Instellingen (in een ander tabblad): meteen overnemen
-addEventListener('storage', e => { if (e.key === 'simon:figuur' && window.simonFiguur && st) { schild.innerHTML = simonFiguur(); zet(); } });
+addEventListener('storage', e => { if ((e.key === 'simon:figuur' || e.key === 'simon:figuur-vrij') && window.simonFiguur && st) { figZet(); zet(); } });
 // ASSENAAN / ASSENUIT; zonder opdracht volgen de assen de rasterknop
 function assen(aan) { const a = $('assen'); a.classList.toggle('sterk', aan); a.style.display = aan || $('raster').classList.contains('aan') ? '' : 'none'; }
 // venster voor VRAAG en BERICHT: wacht tot de leerling op OK drukt
