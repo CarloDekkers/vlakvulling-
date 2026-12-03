@@ -126,13 +126,15 @@ input.chip{width:220px}
   #pDoek,#pCode{height:auto;min-height:0}
 }
 /* iPhone dwars: icoontjes in een smalle kolom rechts, programma en tekenvel naast elkaar, alles in beeld */
+.kopLogo{display:none}
 @media (orientation:landscape) and (max-height:500px){
   body{flex-direction:row-reverse;height:100vh;height:100dvh;overflow:hidden}
-  .top{flex-direction:column;flex-wrap:nowrap;align-items:center;gap:6px;padding:6px 5px;padding-right:max(5px,env(safe-area-inset-right));border-bottom:0;border-left:1px solid var(--line);overflow-y:auto}
-  .top .logo{width:34px;height:34px;border-radius:9px}
+  .top{flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:center;gap:6px;padding:6px 6px;padding-right:max(5px,env(safe-area-inset-right));border-bottom:0;border-left:1px solid var(--line);overflow-y:auto}
+  .top .logo{display:none}
+  .kopLogo{display:block;width:20px;height:20px;border-radius:5px;flex:none}
   .top>div{display:none}
-  .top nav{margin:0;width:auto;flex-direction:column;flex-wrap:nowrap;gap:4px;overflow:visible;padding:0}
-  .kn{width:40px;height:34px;padding:0;justify-content:center;font-size:17px;border-radius:10px;flex:none}
+  .top nav{margin:0;width:auto;flex-direction:column;flex-wrap:nowrap;gap:6px;overflow:visible;padding:0}
+  .kn{width:52px;height:min(48px,calc((100vh - 48px)/7));height:min(48px,calc((100dvh - 48px)/7));padding:0;justify-content:center;font-size:21px;border-radius:12px;flex:none}
   .kn .tk{display:none}
   main{flex:1;min-width:0;height:100%;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:6px;padding:6px;padding-left:max(6px,env(safe-area-inset-left))}
   #pDoek{order:0;height:auto;min-height:0}#pCode{height:auto;min-height:0}
@@ -172,7 +174,7 @@ input.chip{width:220px}
 </header>
 <main>
   <section class="paneel" id="pCode">
-    <div class="kop"><b>Programma</b><input class="chip" id="naam" value="mijn_tekening" aria-label="Naam van het programma" spellcheck="false">
+    <div class="kop"><img class="kopLogo" src="icon-192.png" alt=""><b>Programma</b><input class="chip" id="naam" value="mijn_tekening" aria-label="Naam van het programma" spellcheck="false">
       <div class="rechts"><button class="kl" id="undo" aria-label="Ongedaan maken" title="Ongedaan maken (Ctrl+Z)" disabled>&#8630;<span class="bt"> Terug</span></button></div></div>
     <div class="ed" id="ed"><div class="goot" id="goot"></div><div class="vlak"><div id="nuLijn"></div><pre id="kleur" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="LOGO-code"></textarea></div></div>
     <div class="balk">
