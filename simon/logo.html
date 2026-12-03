@@ -73,6 +73,30 @@ input.chip{width:220px}
 .figKeuze button svg{width:52px;height:52px;color:#2e2a23}.figKeuze button[aria-checked="true"]{border-color:#5c6f45;box-shadow:0 0 0 2px #5c6f45 inset;background:#f4f7ec}.figKeuze button span{max-width:100%;line-height:1.15;hyphens:manual;text-align:center}
 @media (max-width:440px){.figKeuze{gap:6px}.figKeuze button{font-size:12px}.figKeuze button svg{width:40px;height:40px}}
 #schild .figRaak{cursor:pointer}
+/* figuurtjes bewegen terwijl Simon loopt of draait */
+#schild [class^="f-"]{transform-box:fill-box}
+#schild.loopt .f-p1{animation:fStap .36s ease-in-out infinite alternate}#schild.loopt .f-p2{animation:fStap .36s ease-in-out infinite alternate-reverse}
+@keyframes fStap{from{transform:translateY(-1.6px)}to{transform:translateY(1.6px)}}
+#schild .f-lv{transform-origin:100% 100%}#schild .f-rv{transform-origin:0 100%}#schild .f-la{transform-origin:100% 0}#schild .f-ra{transform-origin:0 0}
+#schild.loopt .f-lv,#schild.loopt .f-ra{animation:fPoot .32s ease-in-out infinite alternate}#schild.loopt .f-rv,#schild.loopt .f-la{animation:fPoot .32s ease-in-out infinite alternate-reverse}
+@keyframes fPoot{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+#schild .f-staart{transform-origin:50% 0}#schild.loopt .f-staart{animation:fZwaai .4s ease-in-out infinite alternate}
+@keyframes fZwaai{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+#schild .f-vleugel{transform-origin:50% 50%}#schild.loopt .f-vleugel{animation:fKlap .22s ease-in-out infinite alternate}
+@keyframes fKlap{from{transform:scaleX(1)}to{transform:scaleX(.55)}}
+#schild .f-poten{transform-origin:50% 50%}#schild.loopt .f-poten{animation:fKriebel .14s linear infinite alternate}
+@keyframes fKriebel{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+#schild .f-vlam{transform-origin:50% 0}#schild.loopt .f-vlam{animation:fVlam .12s ease-in-out infinite alternate}
+@keyframes fVlam{from{transform:scaleY(.85)}to{transform:scaleY(1.45)}}
+#schild .f-lijf{transform-origin:50% 0}#schild.loopt .f-lijf{animation:fKronkel .5s ease-in-out infinite alternate}
+@keyframes fKronkel{from{transform:skewX(-12deg) rotate(-6deg)}to{transform:skewX(12deg) rotate(6deg)}}
+#schild .f-tong{transform-origin:50% 100%}#schild.loopt .f-tong{animation:fTong .3s steps(2) infinite}
+@keyframes fTong{from{transform:scaleY(1)}to{transform:scaleY(.2)}}
+#schild .f-waggel{transform-origin:50% 100%}#schild.loopt .f-waggel{animation:fWaggel .3s ease-in-out infinite alternate}
+@keyframes fWaggel{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+#schild .f-hup{transform-origin:50% 100%}#schild.loopt .f-hup{animation:fHup .25s ease-in-out infinite alternate}
+@keyframes fHup{from{transform:scale(1)}to{transform:scale(1.08,.94)}}
+@media (prefers-reduced-motion:reduce){#schild.loopt *{animation:none!important}}
 #assen.sterk line{stroke:#9b8c70}
 .ov .pan{background:var(--panel);border-radius:20px;max-width:760px;width:100%;padding:22px 24px;box-shadow:0 20px 60px #0004}
 .ov h2{margin:0 0 6px;font-size:24px}.ov p{margin:6px 0 12px;color:var(--zacht)}
@@ -314,6 +338,7 @@ let st, sch = 1, rg = null;
 const H = v => ((Math.round(v) % 360) + 360) % 360;
 function richting() { const h = H(st.h); const w = { 0: 'omhoog', 90: 'naar rechts', 180: 'omlaag', 270: 'naar links' }[h];
   $('richting').innerHTML = w ? `Simon kijkt ${w} &middot; ${h}&deg;` : `Simon draait ${h}&deg;`; }
+let beweegT; function beweeg() { schild.classList.add('loopt'); clearTimeout(beweegT); beweegT = setTimeout(() => schild.classList.remove('loopt'), 220); }
 function zet() { schild.setAttribute('transform', `translate(${st.x.toFixed(2)},${(-st.y).toFixed(2)}) rotate(${st.h}) scale(${sch.toFixed(2)})`); schild.style.display = st.zicht ? '' : 'none'; schild.style.color = st.pk; richting(); }
 function wisDoek() { st = { x: 0, y: 0, h: 0, pk: '#000000', pd: 1, vk: '#FFFFFF', vorm: null, pen: true, zicht: true, fs: 20, font: 'Arial,sans-serif' }; teken.innerHTML = ''; $('doek').style.background = '#fff'; figZet(); assen(false); zet(); }
 // Figuurtje: de docent kiest het in Instellingen; als de docent het toestaat, mogen leerlingen ook zelf kiezen door op Simon te tikken
@@ -394,9 +419,9 @@ async function voer(s, tempo, uitgebreid) {
   if (s.c === 'VOORUIT' || s.c === 'ACHTERUIT') {
     const d = s.c === 'VOORUIT' ? s.v : -s.v, r = st.h * Math.PI / 180, x0 = st.x, y0 = st.y, [x1, y1] = s.naar || [x0 + d * Math.sin(r), y0 + d * Math.cos(r)];
     let l = null; if (st.pen) { l = document.createElementNS(NS, 'line'); l.setAttribute('x1', x0.toFixed(2)); l.setAttribute('y1', (-y0).toFixed(2)); l.setAttribute('x2', x0.toFixed(2)); l.setAttribute('y2', (-y0).toFixed(2)); l.setAttribute('stroke', st.pk); l.setAttribute('stroke-width', st.pd); l.setAttribute('stroke-linecap', 'round'); teken.appendChild(l); }
-    await anim(tempo ? Math.min(900, Math.max(200, Math.abs(d) * 6)) * tempo : 0, u => { st.x = x0 + (x1 - x0) * u; st.y = y0 + (y1 - y0) * u; if (l) { l.setAttribute('x2', st.x.toFixed(2)); l.setAttribute('y2', (-st.y).toFixed(2)); } if (tempo) zet(); });
+    await anim(tempo ? Math.min(900, Math.max(200, Math.abs(d) * 6)) * tempo : 0, u => { st.x = x0 + (x1 - x0) * u; st.y = y0 + (y1 - y0) * u; if (l) { l.setAttribute('x2', st.x.toFixed(2)); l.setAttribute('y2', (-st.y).toFixed(2)); } if (tempo) { zet(); beweeg(); } });
     st.x = x1; st.y = y1; if (st.vorm) st.vorm.push([x1, y1]);
-  } else if (s.c === 'RECHTS' || s.c === 'LINKS') { const h0 = st.h, h1 = h0 + (s.c === 'RECHTS' ? s.v : -s.v); await anim(tempo ? 450 * tempo : 0, u => { st.h = h0 + (h1 - h0) * u; if (tempo) zet(); }); st.h = h1; }
+  } else if (s.c === 'RECHTS' || s.c === 'LINKS') { const h0 = st.h, h1 = h0 + (s.c === 'RECHTS' ? s.v : -s.v); await anim(tempo ? 450 * tempo : 0, u => { st.h = h0 + (h1 - h0) * u; if (tempo) { zet(); beweeg(); } }); st.h = h1; }
   else if (s.c === 'PENKLEUR') st.pk = s.kleur; else if (s.c === 'PEN') { st.pk = s.kleur; if (s.v != null) st.pd = s.v; } else if (s.c === 'PENDIKTE') st.pd = s.v; else if (s.c === 'VULKLEUR') st.vk = s.kleur;
   else if (s.c === 'ACHTERGROND') $('doek').style.background = s.kleur;
   else if (s.c === 'PENOP') st.pen = false; else if (s.c === 'PENNEER') st.pen = true;
