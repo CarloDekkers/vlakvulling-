@@ -445,7 +445,7 @@ async function voer(s, tempo, uitgebreid) {
   if (tempo) zet();
 }
 function knoppen() { $('run').disabled = loopt; $('stap').disabled = loopt; $('stop').disabled = !loopt; }
-function klaar() { toon(null); $('rugzak').style.display = 'none'; it = null; gestart = false; if (window.simonFiguurKlaar && simonFiguurKlaar()) figZet(true); zet();
+function klaar() { toon(null); $('rugzak').style.display = 'none'; it = null; gestart = false; if (window.simonFiguurKlaar && simonFiguurKlaar()) { figZet(true); st.zicht = true; } zet(); // juichend figuurtje komt ook terug als het onzichtbaar was (TURTLEUIT)
   zeg('<span><b>Klaar!</b> Pas je programma aan en druk weer op <b>Uitvoeren</b>.</span>'); }
 function fout(s, er) { const r = (s && s.i != null) ? s.i + 1 : 0; meldRegels = r ? { [r]: 'fout' } : {}; teken_ed(); if (r) toon(r - 1);
   zeg(`<div class="meld"><div><code class="fout">${r ? 'regel ' + r : 'fout'}</code><span>Op deze regel kan ik niet verder rekenen. Kijk naar de getallen en variabelen.</span></div></div>`); it = null; gestart = false; }
