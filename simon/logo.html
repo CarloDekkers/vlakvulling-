@@ -439,7 +439,7 @@ async function voer(s, tempo, uitgebreid) {
     g.setAttribute('transform', `translate(${st.x.toFixed(2)},${(-st.y).toFixed(2)}) rotate(${rechtop ? 0 : st.h}) scale(${sch.toFixed(2)})`);
     g.innerHTML = (window.simonFiguur ? simonFiguur() : SIMON).replace(/ class="[^"]*"/g, ''); teken.appendChild(g);
     if (tempo) { g.style.opacity = 0; await anim(250 * tempo, u => { g.style.opacity = u; }); g.style.opacity = ''; }
-  } else if (s.c === 'VUL') { if (s.opLijn) vulLijn = s.i + 1; else await vulVlak(tempo);
+  } else if (s.c === 'VUL') { if (s.opLijn) vulLijn = s.i + 1; else await vulVlak(tempo, s.kleur || st.vk);
   } else if (s.c === 'RECHTS' || s.c === 'LINKS') { const h0 = st.h, h1 = h0 + (s.c === 'RECHTS' ? s.v : -s.v); await anim(tempo ? 450 * tempo : 0, u => { st.h = h0 + (h1 - h0) * u; if (tempo) { zet(); beweeg(); } }); st.h = h1; }
   else if (s.c === 'PENKLEUR') st.pk = s.kleur; else if (s.c === 'PEN') { st.pk = s.kleur; if (s.v != null) st.pd = s.v; } else if (s.c === 'PENDIKTE') st.pd = s.v; else if (s.c === 'VULKLEUR') st.vk = s.kleur;
   else if (s.c === 'ACHTERGROND') $('doek').style.background = s.kleur;
@@ -464,7 +464,7 @@ async function voer(s, tempo, uitgebreid) {
   if (tempo) zet();
 }
 // VUL: zoals een verfemmer. Het tekenvel wordt even een plaatje; het vlak onder Simon wordt met de vulkleur gevuld.
-async function vulVlak(tempo) {
+async function vulVlak(tempo, kleur) {
   const vb = svg.viewBox.baseVal, S = Math.min(4, Math.sqrt(5e6 / Math.max(1, vb.width * vb.height))), W = Math.max(1, Math.round(vb.width * S)), H = Math.max(1, Math.round(vb.height * S));
   const bron = `<svg xmlns="${NS}" viewBox="${vb.x} ${vb.y} ${vb.width} ${vb.height}" width="${W}" height="${H}">${teken.innerHTML}</svg>`;
   const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(bron);
@@ -477,7 +477,7 @@ async function vulVlak(tempo) {
   const m = new Uint8Array(W * H), rij = new Int32Array(W * H); let n = 0; rij[n++] = sy * W + sx; m[sy * W + sx] = 1;
   while (n) { const i = rij[--n], px = i % W;
     for (const j of [px > 0 ? i - 1 : -1, px < W - 1 ? i + 1 : -1, i - W, i + W]) if (j >= 0 && j < W * H && !m[j] && lijkt(j * 4)) { m[j] = 1; rij[n++] = j; } }
-  x.fillStyle = st.vk; x.fillRect(0, 0, 1, 1); const [vr, vg, vbl] = x.getImageData(0, 0, 1, 1).data;
+  x.fillStyle = kleur; x.fillRect(0, 0, 1, 1); const [vr, vg, vbl] = x.getImageData(0, 0, 1, 1).data;
   const uit = x.createImageData(W, H), o = uit.data;
   for (let i = 0; i < W * H; i++) { const px = i % W;   // 1 beeldpunt extra, zodat er geen wit randje langs de lijnen blijft
     if (m[i] || (px > 0 && m[i - 1]) || (px < W - 1 && m[i + 1]) || (i >= W && m[i - W]) || (i < W * H - W && m[i + W])) { o[i * 4] = vr; o[i * 4 + 1] = vg; o[i * 4 + 2] = vbl; o[i * 4 + 3] = 255; } }

@@ -121,7 +121,7 @@ function logoUitleg(c, a, v) {
   if (logoIsWillekeurig(a || '') && ['PENKLEUR', 'VULKLEUR', 'ACHTERGROND', 'PEN'].includes(c)) return { PENKLEUR: 'Simon kiest zelf een kleur voor zijn pen. Elke keer een verrassing!', VULKLEUR: 'Simon kiest zelf een vulkleur. Elke keer een verrassing!', ACHTERGROND: 'Simon kiest zelf een kleur voor de achtergrond.', PEN: 'Simon kiest zelf een kleur voor zijn pen.' }[c];
   const ba = logoSplits(a || '');
   return { CIRKEL: `Simon loopt een rondje: een cirkel met straal ${ba[0] || ''}. Hij komt weer uit waar hij begon.`, BOOG: `Simon loopt een boog van ${ba[0] || ''} graden met straal ${ba[1] || ''}.`,
-    STEMPEL: 'Simon zet een stempel van zichzelf op het tekenvel.', VUL: v === 'lijn' ? 'Simon staat precies op een lijn. Welk vlak bedoel je? Hij kleurt niets.' : 'Simon giet verf in het vlak waar hij staat, met de vulkleur.', VOORUIT: `Simon loopt ${getal(v)} stappen vooruit.${x}`, ACHTERUIT: `Simon loopt ${getal(v)} stappen achteruit.${x}`, RECHTS: `Simon draait ${getal(v)} graden naar rechts.${x}`,
+    STEMPEL: 'Simon zet een stempel van zichzelf op het tekenvel.', VUL: v === 'lijn' ? 'Simon staat precies op een lijn. Welk vlak bedoel je? Hij kleurt niets.' : !a || !a.trim() ? 'Simon giet verf in het vlak waar hij staat, met de vulkleur.' : logoIsWillekeurig(a) ? 'Simon giet verf in het vlak waar hij staat. Hij kiest zelf de kleur!' : `Simon giet verf in het vlak waar hij staat, in de kleur ${logoSplits(a).length === 3 ? a : a.toLowerCase()}.`, VOORUIT: `Simon loopt ${getal(v)} stappen vooruit.${x}`, ACHTERUIT: `Simon loopt ${getal(v)} stappen achteruit.${x}`, RECHTS: `Simon draait ${getal(v)} graden naar rechts.${x}`,
     LINKS: `Simon draait ${getal(v)} graden naar links.${x}`, PENKLEUR: `Vanaf nu tekent Simon in ${a.toLowerCase()}.`, PENDIKTE: `De lijn wordt ${getal(v)} dik.`,
     VULKLEUR: `De vorm krijgt straks de vulkleur ${a.toLowerCase()}.`, BEGINVORM: 'Simon onthoudt vanaf hier de vorm die hij loopt.', EINDVORM: 'De vorm is klaar en wordt gevuld met de vulkleur.',
     ACHTERGROND: `De achtergrond wordt ${a.toLowerCase()}.`, WISTEKENING: 'De tekening wordt helemaal leeg gemaakt en Simon begint weer in het midden.', TURTLEUIT: 'Simon wordt onzichtbaar. Hij tekent nog wel.', TURTLEAAN: 'Simon is weer zichtbaar.',
@@ -189,7 +189,7 @@ function* logoLoop(P, a, b, env) {
     if (r.c === 'CIRKEL') { yield* stap({ env, i: k, c: 'BOOG', naam: 'CIRKEL', a: r.a, v: +W(d[0]) < 0 ? -360 : 360, r: +W(d[0]) }); continue; }
     if (r.c === 'BOOG') { yield* stap({ env, i: k, c: 'BOOG', naam: 'BOOG', a: r.a, v: +W(d[0]), r: +W(d[1]) }); continue; }
     if (r.c === 'STEMPEL') { yield { env, i: k, c: r.c, a: r.a }; continue; }
-    if (r.c === 'VUL') { yield { env, i: k, c: r.c, a: r.a, opLijn: logoOpLijn(t) }; continue; }
+    if (r.c === 'VUL') { yield { env, i: k, c: r.c, a: r.a, opLijn: logoOpLijn(t), kleur: r.a.trim() ? logoKleur(r.a, env) : null }; continue; }   // VUL, VUL GEEL of VUL 255, 128, 0
     if (r.c === 'PEN') { yield* stap({ env, i: k, c: r.c, a: r.a, kleur: logoKleur(d.slice(0, d.length >= 3 ? 3 : 1).join(', '), env), v: d.length === 2 ? +W(d[1]) : d[3] != null ? +W(d[3]) : null }); continue; }
     if (r.c === 'ZETTURTLE') { yield* stap({ env, i: k, c: r.c, a: r.a, v: d.map(q => +W(q)) }); continue; }
     if (r.c === 'ZETLETTER') { const f = d.length > 1 ? String(W(d[0])).toLowerCase() : ''; yield { env, i: k, c: r.c, a: r.a, v: d.length > 1 ? +W(d[1]) : d[0] && !/^"/.test(d[0]) ? +W(d[0]) : 20, font: LFONT[f] || 'Arial,sans-serif' }; continue; }
@@ -309,7 +309,7 @@ function logoControle(code) {   // zoekt dingen die in LOGO fout gaan, en tekent
       else if (LAFK[NM]) zeg(n, `De naam ${b(nm)} kan ik niet gebruiken: ${b(NM)} is al de afkorting van ${b(LAFK[NM])}. Kies een andere naam.`, 'fout');
       else if (LKW.includes(NM)) zeg(n, `De naam ${b(nm)} kan ik niet gebruiken: ${b(NM)} is al een LOGO-opdracht. Kies een andere naam.`, 'fout');
       return; }
-    if (['DOE', 'EIND', 'EINDALS', 'ANDERS', 'BEGINVORM', 'EINDVORM', 'PENOP', 'PENNEER', 'TURTLEUIT', 'TURTLEAAN', 'WISTEKENING', 'NAARBEGIN', 'ASSENAAN', 'ASSENUIT', 'STOP', 'STEMPEL', 'VUL'].includes(r.c)) return;
+    if (['DOE', 'EIND', 'EINDALS', 'ANDERS', 'BEGINVORM', 'EINDVORM', 'PENOP', 'PENNEER', 'TURTLEUIT', 'TURTLEAAN', 'WISTEKENING', 'NAARBEGIN', 'ASSENAAN', 'ASSENUIT', 'STOP', 'STEMPEL'].includes(r.c) || (r.c === 'VUL' && !r.a.trim())) return;
     if (!r.a.trim() && LVRAAG[r.c]) { zeg(n, `${LVRAAG[r.c]} Na ${b(oorspr)} hoort ${LKLEURCMD.includes(r.c) ? 'een kleur' : r.c === 'ALS' || r.c === 'ZOLANG' ? 'een voorwaarde' : 'een getal'}, bijvoorbeeld ${b(oorspr + ' ' + LVB[r.c])}.`, 'fout'); return; }
     if (p) { const w = r.a.trim() ? logoSplits(r.a).length : 0, m = p.par.length, vb = `${p.nm} ${Array(m).fill('50').join(', ')}`;
       if (w < m) zeg(n, `${b(p.nm)} wil ${m} getal${m === 1 ? '' : 'len'}, maar ik krijg er ${w}. Bijvoorbeeld: ${b(vb)}`, 'fout');
@@ -319,7 +319,7 @@ function logoControle(code) {   // zoekt dingen die in LOGO fout gaan, en tekent
     if (LGETAL.includes(r.c) && logoSplits(r.a).length > 1) { zeg(n, `Ik zie een komma in een getal. Ik reken met een punt: schrijf ${b(logoSplits(r.a).join('.'))}.`, 'fout'); return; }
     if (r.c === 'GEEFDOOR' && !P.R.some((q, j) => q.c === 'LEER' && j < k && P.procs[q.a.split(/\s+/)[0].toLowerCase()].e > k)) zeg(n, `${b('GEEFDOOR')} kan ik alleen gebruiken binnen een ${b('LEER')} &hellip; ${b('EIND')}.`, 'fout');
     if (LREKEN.includes(r.c)) reken = r.a;
-    if (LKLEURCMD.includes(r.c) || r.c === 'PEN') { const d = logoSplits(r.a), kl = r.c === 'PEN' ? (d.length >= 3 ? d.slice(0, 3) : d.slice(0, 1)) : d;
+    if (LKLEURCMD.includes(r.c) || r.c === 'PEN' || r.c === 'VUL') { const d = logoSplits(r.a), kl = r.c === 'PEN' ? (d.length >= 3 ? d.slice(0, 3) : d.slice(0, 1)) : d;
       if (kl.length === 1 && /^[A-Za-z]\w*$/.test(kl[0]) && !LKLEUR[kl[0].toUpperCase()] && !logoIsWillekeurig(kl[0])) { zeg(n, `De kleur ${b(kl[0])} ken ik niet. Kijk bij de knop ${b('Kleuren')}, of gebruik drie getallen, zoals ${b('128, 0, 128')}.`, 'fout'); return; }
       if (r.c !== 'PEN' && kl.length !== 1 && kl.length !== 3) { zeg(n, `Een kleur maak je met drie getallen: rood, groen en blauw. Hier staan er ${kl.length}.`, 'fout'); return; }
       if (kl.length === 3) kl.forEach(v => { const g = +v; if (/^-?\d+(\.\d+)?$/.test(v.trim()) && (g > 255 || g < 0)) zeg(n, `Kleurgetallen gaan van 0 tot 255. ${b(v.trim())} is te ${g > 255 ? 'groot' : 'klein'}.`); });
