@@ -378,7 +378,6 @@ function pas(P) {   // proefrit: hoe groot wordt de tekening? (zelfde aanpak als
 }
 
 /* ---------- uitvoeren ---------- */
-let vulLijn = 0;   // regel waar VUL op een lijn stond (melding bij Klaar)
 let P = null, it = null, wacht_s = null, loopt = false, stop = false, tel = 0, stapel = [], gestart = false;
 const nuLijn = $('nuLijn');
 function toon(i) { if (i == null) { nuLijn.style.display = 'none'; return; } nuLijn.style.display = 'block'; nuLijn.style.top = (12 + i * 24) + 'px';
@@ -399,7 +398,7 @@ function begin() {   // controleren en klaarzetten. Geeft false bij een fout.
   const c = logoControle(code);
   if (c.fout) { meldingen(c); return false; }
   meldRegels = {}; teken_ed();
-  P = logoOntleed(code); vulLijn = 0; wisDoek(); pas(P); zet(); stapel = []; it = logoLoop(P, 0, P.R.length, {}); wacht_s = null; gestart = true;
+  P = logoOntleed(code); wisDoek(); pas(P); zet(); stapel = []; it = logoLoop(P, 0, P.R.length, {}); wacht_s = null; gestart = true;
   if (c.meld.length) meldingen(c);
   return true;
 }
@@ -413,7 +412,7 @@ async function voer(s, tempo, uitgebreid) {
   if (tempo || uitgebreid) toon(s.i);
   if (s.info) { if (uitgebreid) zeg(`<span>${s.info}</span>`); return; }
   const nm = s.naam || s.c;
-  if (uitgebreid) zeg(`<code>${esc(nm)}${s.a ? ' ' + esc(s.a) : ''}</code><span>${logoUitleg(nm, s.a, s.c === 'VUL' && s.opLijn ? 'lijn' : s.v) || ''}</span>`);
+  if (uitgebreid) zeg(`<code>${esc(nm)}${s.a ? ' ' + esc(s.a) : ''}</code><span>${logoUitleg(nm, s.a, s.v) || ''}</span>`);
   if (s.c === 'VRAAG') { zet(); toon(s.i); s.env.__t.antwoord = await venster(s.vraag, true); return; }
   if (s.c === 'BERICHT') { zet(); toon(s.i); await venster(s.tekst, false); return; }
   if (s.c === 'WACHT') { zet(); await pauze(s.v); return; }
@@ -428,18 +427,12 @@ async function voer(s, tempo, uitgebreid) {
     const lijn = i => { const l = document.createElementNS(NS, 'line'); l.setAttribute('x1', pt[i][0].toFixed(2)); l.setAttribute('y1', (-pt[i][1]).toFixed(2)); l.setAttribute('x2', pt[i][0].toFixed(2)); l.setAttribute('y2', (-pt[i][1]).toFixed(2));
       l.setAttribute('stroke', st.pk); l.setAttribute('stroke-width', st.pd); l.setAttribute('stroke-linecap', 'round'); teken.appendChild(l); return l; };
     const lengte = Math.abs(s.v) * Math.PI / 180 * Math.abs(s.r);
-    await anim(tempo ? Math.min(2200, Math.max(400, lengte * 5)) * tempo : 0, u => { const f = u * n, k = Math.min(n - 1, Math.floor(f)), q = f - k;
-      if (st.pen) { while (lijnen.length <= k) { const j = lijnen.length; if (j) { lijnen[j - 1].setAttribute('x2', pt[j][0].toFixed(2)); lijnen[j - 1].setAttribute('y2', (-pt[j][1]).toFixed(2)); } lijnen.push(lijn(j)); } }
-      st.x = pt[k][0] + (pt[k + 1][0] - pt[k][0]) * (u >= 1 ? 1 : q); st.y = pt[k][1] + (pt[k + 1][1] - pt[k][1]) * (u >= 1 ? 1 : q); st.h = h0 + s.v * u;
+    await anim(tempo ? Math.min(2200, Math.max(400, lengte * 5)) * tempo : 0, u => { u = Math.max(0, u); const f = u * n, k = Math.min(n - 1, Math.floor(f)), q = u >= 1 ? 1 : f - k;
+      if (st.pen) while (lijnen.length <= k) { const j = lijnen.length; if (j) { lijnen[j - 1].setAttribute('x2', pt[j][0].toFixed(2)); lijnen[j - 1].setAttribute('y2', (-pt[j][1]).toFixed(2)); } lijnen.push(lijn(j)); }
+      st.x = pt[k][0] + (pt[k + 1][0] - pt[k][0]) * q; st.y = pt[k][1] + (pt[k + 1][1] - pt[k][1]) * q; st.h = h0 + s.v * u;
       if (lijnen[k]) { lijnen[k].setAttribute('x2', st.x.toFixed(2)); lijnen[k].setAttribute('y2', (-st.y).toFixed(2)); }
       if (tempo) { zet(); beweeg(); } });
     st.x = pt[n][0]; st.y = pt[n][1]; st.h = b.h; if (st.vorm) st.vorm.push(...b.pts);
-  } else if (s.c === 'STEMPEL') {   // een afdruk van het figuurtje op het tekenvel
-    const g = document.createElementNS(NS, 'g'), rechtop = window.simonFiguurRechtop && simonFiguurRechtop();
-    g.setAttribute('transform', `translate(${st.x.toFixed(2)},${(-st.y).toFixed(2)}) rotate(${rechtop ? 0 : st.h}) scale(${sch.toFixed(2)})`);
-    g.innerHTML = (window.simonFiguur ? simonFiguur() : SIMON).replace(/ class="[^"]*"/g, ''); teken.appendChild(g);
-    if (tempo) { g.style.opacity = 0; await anim(250 * tempo, u => { g.style.opacity = u; }); g.style.opacity = ''; }
-  } else if (s.c === 'VUL') { if (s.opLijn) vulLijn = s.i + 1; else await vulVlak(tempo, s.kleur || st.vk);
   } else if (s.c === 'RECHTS' || s.c === 'LINKS') { const h0 = st.h, h1 = h0 + (s.c === 'RECHTS' ? s.v : -s.v); await anim(tempo ? 450 * tempo : 0, u => { st.h = h0 + (h1 - h0) * u; if (tempo) { zet(); beweeg(); } }); st.h = h1; }
   else if (s.c === 'PENKLEUR') st.pk = s.kleur; else if (s.c === 'PEN') { st.pk = s.kleur; if (s.v != null) st.pd = s.v; } else if (s.c === 'PENDIKTE') st.pd = s.v; else if (s.c === 'VULKLEUR') st.vk = s.kleur;
   else if (s.c === 'ACHTERGROND') $('doek').style.background = s.kleur;
@@ -463,33 +456,8 @@ async function voer(s, tempo, uitgebreid) {
   }
   if (tempo) zet();
 }
-// VUL: zoals een verfemmer. Het tekenvel wordt even een plaatje; het vlak onder Simon wordt met de vulkleur gevuld.
-async function vulVlak(tempo, kleur) {
-  const vb = svg.viewBox.baseVal, S = Math.min(4, Math.sqrt(5e6 / Math.max(1, vb.width * vb.height))), W = Math.max(1, Math.round(vb.width * S)), H = Math.max(1, Math.round(vb.height * S));
-  const bron = `<svg xmlns="${NS}" viewBox="${vb.x} ${vb.y} ${vb.width} ${vb.height}" width="${W}" height="${H}">${teken.innerHTML}</svg>`;
-  const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(bron);
-  try { await img.decode(); } catch (e) { return; }
-  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(img, 0, 0, W, H);
-  const d = x.getImageData(0, 0, W, H).data, sx = Math.round((st.x - vb.x) * S), sy = Math.round((-st.y - vb.y) * S);
-  if (sx < 0 || sy < 0 || sx >= W || sy >= H) return;
-  const p0 = (sy * W + sx) * 4, r0 = d[p0], g0 = d[p0 + 1], b0 = d[p0 + 2], a0 = d[p0 + 3];
-  const lijkt = p => Math.abs(d[p + 3] - a0) + (a0 < 8 && d[p + 3] < 8 ? 0 : Math.abs(d[p] - r0) + Math.abs(d[p + 1] - g0) + Math.abs(d[p + 2] - b0)) < 140;
-  const m = new Uint8Array(W * H), rij = new Int32Array(W * H); let n = 0; rij[n++] = sy * W + sx; m[sy * W + sx] = 1;
-  while (n) { const i = rij[--n], px = i % W;
-    for (const j of [px > 0 ? i - 1 : -1, px < W - 1 ? i + 1 : -1, i - W, i + W]) if (j >= 0 && j < W * H && !m[j] && lijkt(j * 4)) { m[j] = 1; rij[n++] = j; } }
-  x.fillStyle = kleur; x.fillRect(0, 0, 1, 1); const [vr, vg, vbl] = x.getImageData(0, 0, 1, 1).data;
-  const uit = x.createImageData(W, H), o = uit.data;
-  for (let i = 0; i < W * H; i++) { const px = i % W;   // 1 beeldpunt extra, zodat er geen wit randje langs de lijnen blijft
-    if (m[i] || (px > 0 && m[i - 1]) || (px < W - 1 && m[i + 1]) || (i >= W && m[i - W]) || (i < W * H - W && m[i + W])) { o[i * 4] = vr; o[i * 4 + 1] = vg; o[i * 4 + 2] = vbl; o[i * 4 + 3] = 255; } }
-  x.putImageData(uit, 0, 0);
-  const im = document.createElementNS(NS, 'image'); im.setAttribute('href', c.toDataURL()); im.setAttribute('x', vb.x); im.setAttribute('y', vb.y); im.setAttribute('width', vb.width); im.setAttribute('height', vb.height);
-  im.setAttribute('preserveAspectRatio', 'none'); teken.appendChild(im);
-  if (tempo) { im.style.opacity = 0; await anim(350 * tempo, u => { im.style.opacity = u; }); im.style.opacity = ''; }
-}
 function knoppen() { $('run').disabled = loopt; $('stap').disabled = loopt; $('stop').disabled = !loopt; }
 function klaar() { toon(null); $('rugzak').style.display = 'none'; it = null; gestart = false; if (window.simonFiguurKlaar && simonFiguurKlaar()) { figZet(true); st.zicht = true; } zet(); // juichend figuurtje komt ook terug als het onzichtbaar was (TURTLEUIT)
-  if (vulLijn) { const r = vulLijn; vulLijn = 0; meldRegels = { [r]: 'let' }; teken_ed(); toon(r - 1);
-    zeg(`<div class="meld"><div><code class="let">regel ${r}</code><span><b>Klaar!</b> Maar bij <b>VUL</b> stond Simon precies op een lijn. Dan weet hij niet welk vlak je bedoelt, dus hij kleurde niets. Zet Simon eerst midden in het vlak dat je wilt kleuren.</span></div></div>`); return; }
   zeg('<span><b>Klaar!</b> Pas je programma aan en druk weer op <b>Uitvoeren</b>.</span>'); }
 function fout(s, er) { const r = (s && s.i != null) ? s.i + 1 : 0; meldRegels = r ? { [r]: 'fout' } : {}; teken_ed(); if (r) toon(r - 1);
   zeg(`<div class="meld"><div><code class="fout">${r ? 'regel ' + r : 'fout'}</code><span>Op deze regel kan ik niet verder rekenen. Kijk naar de getallen en variabelen.</span></div></div>`); it = null; gestart = false; }

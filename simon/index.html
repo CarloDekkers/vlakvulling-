@@ -883,6 +883,19 @@ function notchCube(a) {
       return [{ n: 'Klein: boven', p: [T, UL, O, UR] }, { n: 'Klein: links', p: [UL, LL, B, O] }, { n: 'Klein: rechts', p: [O, B, LR, UR] }]; })(),
   ];
 }
+// vlakken met cirkelboogjes: Simon loopt de vorm. Stappen: ['rand', lengte, bocht] (een rand van een cirkelboog, + bol / - hol),
+// ['boog', graden, straal] (zoals BOOG) en ['rs', graden] (RECHTS; negatief = LINKS). De punten zijn voor het tekenen in de app.
+function boogVlak(start, h0, stappen) {
+  let [x, y] = start, h = h0; const p = [[x, y]];
+  const loop = (hoek, r) => { const n = Math.max(2, Math.ceil(Math.abs(hoek) / 6)), dh = hoek / n, l = 2 * Math.abs(r) * Math.sin(Math.abs(dh) * Math.PI / 360);
+    for (let i = 0; i < n; i++) { h += dh / 2; x += l * Math.sin(h * Math.PI / 180); y += l * Math.cos(h * Math.PI / 180); h += dh / 2; p.push([x, y]); } };
+  for (const [c, a, b] of stappen) {
+    if (c === 'rs') h += a;
+    else if (c === 'boog') loop(a, b);
+    else if (c === 'rand') { h -= b / 2; loop(b, a / (2 * Math.sin(b * Math.PI / 360))); h -= b / 2; } }
+  p.pop();   // het laatste punt is weer het begin
+  return { p, geenHoek: true, boog: { start, h: h0, stappen } };
+}
 const D1 = [-C30, .5], D2 = [C30, .5], D3 = [0, -1];
 const H = S3 / 2;
 const PATTERNS = [
@@ -1401,6 +1414,23 @@ const PATTERNS = [
       { g: 4, p: [[-1.07,-0.07],[-0.93,-0.07],[-0.93,0.07],[-1.07,0.07]] },
       { g: 4, p: [[-0.07,-1.07],[0.07,-1.07],[0.07,-0.93],[-0.07,-0.93]] },
       { g: 4, p: [[-0.07,-0.07],[0.07,-0.07],[0.07,0.07],[-0.07,0.07]] } ] },
+  // ---------- met cirkelboogjes (CIRKEL en BOOG) ----------
+  (() => { const st = [['rand', 1, 70], ['rs', 90], ['rand', 1, 70], ['rs', 90], ['rand', 1, -70], ['rs', 90], ['rand', 1, -70]];
+    return { id: 'c_kussen', naam: 'Kussentjes', stap: 100, boogjes: true, figuur: [0], a: [2, 0], b: [0, 2],
+      faces: [[0, 0, '#D8C7A6'], [1, 0, '#A0705A'], [0, 1, '#8E9B7A'], [1, 1, '#C9AE8E']].map(([x, y, c], i) => ({ n: 'Kussen ' + (i + 1), c, ...boogVlak([x, y], 0, st) })) }; })(),
+  (() => { const st = [0, 1, 2, 3].flatMap(i => [['rand', 0.5, 100], ['rand', 0.5, -100], ...(i < 3 ? [['rs', 90]] : [])]);
+    return { id: 'c_puzzel', naam: 'Boogpuzzels', stap: 100, boogjes: true, figuur: [0], a: [2, 0], b: [0, 2],
+      faces: [[0, 0, '#C7CFCF'], [1, 0, '#6E8584'], [0, 1, '#B7C0A2'], [1, 1, '#4F6463']].map(([x, y, c], i) => ({ n: 'Puzzelstuk ' + (i + 1), c, ...boogVlak([x, y], 0, st) })) }; })(),
+  (() => { const st = [0, 1, 2].flatMap(i => [['rand', 1, 80], ['rs', 60], ['rand', 1, -80], ...(i < 2 ? [['rs', 60]] : [])]);
+    return { id: 'c_honing', naam: 'Honingraatbloemen', stap: 60, boogjes: true, figuur: [0], a: [1.5 * S3, 1.5], b: [1.5 * S3, -1.5],
+      faces: [[0, '#EBC765'], [1, '#D9A23A'], [2, '#8A6E4B']].map(([i, c]) => ({ n: 'Bloem ' + (i + 1), c, ...boogVlak([i * S3 - S3 / 2, -0.5], 0, st) })) }; })(),
+  (() => { const st = [0, 1, 2].flatMap(i => [['rand', 0.5, 100], ['rand', 0.5, -100], ...(i < 2 ? [['rs', 120]] : [])]);
+    return { id: 'c_vogel', naam: 'Boogvogeltjes', stap: 120, boogjes: true, figuur: [0, 1], a: [1, 0], b: [1, S3],
+      faces: [[0, 0, 30, '#E3C9B8', 'Vogel omhoog 1'], [1.5, S3 / 2, 210, '#8A6E78', 'Vogel omlaag 1'], [0.5, S3 / 2, 30, '#C99A87', 'Vogel omhoog 2'], [2, S3, 210, '#5E4E57', 'Vogel omlaag 2']]
+        .map(([x, y, h, c, n]) => ({ n, c, ...boogVlak([x, y], h, st) })) }; })(),
+  (() => { const st = [['boog', 180, 0.5], ['rs', 90], ['boog', -90, 0.5], ['rs', -180], ['boog', -90, 0.5]];
+    return { id: 'c_schub', naam: 'Visschubben', stap: 100, boogjes: true, figuur: [0], a: [2, 0], b: [1, -1],
+      faces: [[0, 0, '#C2DCE6'], [1, 0, '#6F9FB8'], [0.5, -0.5, '#36607A'], [1.5, -0.5, '#A8C6C0']].map(([x, y, c], i) => ({ n: 'Schub ' + (i + 1), c, ...boogVlak([x, y], 0, st) })) }; })(),
 ];
 const OPDRACHTEN = [
   { id: 'o_driehoek', naam: 'Een gelijkzijdige driehoek', titel: 'Van code tot kunst: een gelijkzijdige driehoek', opdracht: 'driehoek', niveau: 1,
@@ -1996,6 +2026,10 @@ function logoCode(P) {
   const rgbL = h => { const n = parseInt(h.slice(1), 16); return `${n >> 16}, ${n >> 8 & 255}, ${n & 255}`; };
   let s = `' ${P.naam} - gemaakt met Tekenen met Simon\nWISTEKENING\nPEN ${rgbL(LINE)}, 1\n`;
   const procs = P.faces.map((f, k) => {
+    if (f.boog) {   // vlak met cirkelboogjes: Simon loopt de randen met BOOG
+      let b = `LEER vlak${k + 1} $x, $y\n\tVULKLEUR ${rgbL(f.c)}\n\tZETTURTLE $x + ${r(f.boog.start[0] * st)}, $y + ${r(f.boog.start[1] * st)}, ${r(f.boog.h)}\n\tBEGINVORM\n`;
+      for (const [c, a, d] of f.boog.stappen) b += c === 'rs' ? (a >= 0 ? `\t\tRECHTS ${r(a)}\n` : `\t\tLINKS ${r(-a)}\n`) : c === 'boog' ? `\t\tBOOG ${r(a)}, ${r(d * st)}\n` : `\t\trand ${r(a * st)}, ${r(d)}\n`;
+      return b + '\tEINDVORM\nEIND\n'; }
     // met de klok mee lopen: dan zijn alle bochten RECHTS (180 - binnenhoek)
     const p = f.p.slice().reverse(), n = p.length;
     let b = `LEER vlak${k + 1} $x, $y\n\tVULKLEUR ${rgbL(f.c)}\n`;
@@ -2013,7 +2047,8 @@ function logoCode(P) {
   let calls = '';
   for (const [ox, oy] of tiles(P, -hx / st, -hy / st, hx / st, hy / st))
     calls += `figuur ${r(ox * st)}, ${r(oy * st)}\n`;
-  s += calls + `\nLEER figuur $x, $y\n` + P.faces.map((f, k) => `\tvlak${k + 1} $x, $y\n`).join('') + 'EIND\n\n' + procs.join('\n');
+  const rand = P.faces.some(f => f.boog && f.boog.stappen.some(q => q[0] === 'rand')) ? `' een rand van een cirkelboog: $lengte lang, $bocht graden bol (een min-getal: hol)\nLEER rand $lengte, $bocht\n\tLINKS $bocht / 2\n\tBOOG $bocht, $lengte / (2 * sin(rad($bocht / 2)))\n\tLINKS $bocht / 2\nEIND\n\n` : '';
+  s += calls + `\nLEER figuur $x, $y\n` + P.faces.map((f, k) => `\tvlak${k + 1} $x, $y\n`).join('') + 'EIND\n\n' + rand + procs.join('\n');
   return s;
 }
 
@@ -2305,6 +2340,7 @@ function logoMaak(el) {
  if (s.c === 'RECHTS') h += s.v; if (s.c === 'LINKS') h -= s.v;
       if (s.c === 'ZETTURTLE') { [x = x, y = y, h = h] = s.v; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
       if (s.c === 'WISTEKENING') x = y = h = 0;
+      if (s.c === 'BOOG') { const b = logoBoog(x, y, h, s.v, s.r); for (const [px, py] of b.pts) { x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); } [x, y] = b.pts[b.pts.length - 1]; h = b.h; }
       if (s.c === 'VOORUIT' || s.c === 'ACHTERUIT') { const d = s.c === 'VOORUIT' ? s.v : -s.v; [x, y] = s.naar || [x + d * Math.sin(h * Math.PI / 180), y + d * Math.cos(h * Math.PI / 180)];
         x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
     const m = 30, w = Math.max(250, x1 - x0 + 2 * m), hh = Math.max(224, y1 - y0 + 2 * m), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
@@ -2338,6 +2374,16 @@ function logoMaak(el) {
       await anim(dur, u => { st.x = x0 + (x1 - x0) * u; st.y = y0 + (y1 - y0) * u; if (l) { l.setAttribute('x2', st.x); l.setAttribute('y2', -st.y); } zet(); });
       st.x = x1; st.y = y1; if (l) { l.setAttribute('x2', x1); l.setAttribute('y2', -y1); } zet();
       if (st.vorm) st.vorm.push([x1, y1]);
+    } else if (s.c === 'BOOG') {   // CIRKEL en BOOG: Simon loopt de boog in kleine stukjes
+      const x0 = st.x, y0 = st.y, h0 = st.h, b = logoBoog(x0, y0, h0, s.v, s.r), n = b.pts.length, pt = [[x0, y0], ...b.pts], lijnen = [];
+      const lijn = i => { const l = document.createElementNS(NS, 'line'); l.setAttribute('x1', pt[i][0]); l.setAttribute('y1', -pt[i][1]); l.setAttribute('x2', pt[i][0]); l.setAttribute('y2', -pt[i][1]);
+        l.setAttribute('stroke', st.pk); l.setAttribute('stroke-width', st.pd); l.setAttribute('stroke-linecap', 'round'); g.appendChild(l); return l; };
+      const dur = Math.min(2200, Math.max(450, Math.abs(s.v) * Math.PI / 180 * Math.abs(s.r) * 6)) * (snel ? 0.55 : 1) * tp;
+      await anim(dur, u => { u = Math.max(0, u); const f = u * n, k = Math.min(n - 1, Math.floor(f)), q = u >= 1 ? 1 : f - k;
+        if (st.pen) while (lijnen.length <= k) { const j = lijnen.length; if (j) { lijnen[j - 1].setAttribute('x2', pt[j][0]); lijnen[j - 1].setAttribute('y2', -pt[j][1]); } lijnen.push(lijn(j)); }
+        st.x = pt[k][0] + (pt[k + 1][0] - pt[k][0]) * q; st.y = pt[k][1] + (pt[k + 1][1] - pt[k][1]) * q; st.h = h0 + s.v * u;
+        if (lijnen[k]) { lijnen[k].setAttribute('x2', st.x); lijnen[k].setAttribute('y2', -st.y); } zet(); });
+      st.x = pt[n][0]; st.y = pt[n][1]; st.h = b.h; zet(); if (st.vorm) st.vorm.push(...b.pts);
     } else if (s.c === 'RECHTS' || s.c === 'LINKS') {
       const h0 = st.h, h1 = h0 + (s.c === 'RECHTS' ? s.v : -s.v); await anim((snel ? 280 : 550) * tp, u => { st.h = h0 + (h1 - h0) * u; zet(); }); st.h = h1; zet();
     } else if (s.c === 'PENKLEUR') st.pk = s.kleur;
@@ -3656,6 +3702,11 @@ const HELP = [
     cmd: [['VULKLEUR GROEN', 'VK GROEN', 'Kies eerst de vulkleur.'], ['BEGINVORM', 'BV', 'Vanaf hier onthoudt Simon de vorm.'], ['EINDVORM', 'EV', 'De vorm wordt gevuld met de vulkleur.']],
     code: 'PENKLEUR ZWART\nVULKLEUR DONKERGROEN\nBEGINVORM\n  VU 100\n  RS 120\n  VU 100\n  RS 120\n  VU 100\nEINDVORM',
     tip: 'De laatste zijde hoef je niet te lopen: EINDVORM maakt de vorm zelf dicht.' },
+  { id: 'cirkel', icoon: '&#9711;', titel: 'Cirkel en boog', kort: ['CIRKEL', 'BOOG'],
+    uitleg: 'Met <b>CIRKEL</b> en <b>BOOG</b> loopt Simon een ronde lijn: hij loopt en draait tegelijk. Bij <b>CIRKEL</b> loopt hij een heel rondje en komt hij weer uit waar hij begon. Bij <b>BOOG</b> loopt hij een stukje van een cirkel. Eerst zeg je hoeveel graden, daarna hoe groot (de straal). Simon maakt de bocht naar <b>rechts</b>, met een min-getal naar links.',
+    cmd: [['CIRKEL 50', 'CI 50', 'Een cirkel met straal 50. De cirkel ligt rechts van Simon.'], ['BOOG 90, 50', 'BO 90, 50', 'Een kwart cirkel (90 graden) met straal 50, met een bocht naar rechts.'], ['BOOG -90, 50', '', 'Met een min-getal maakt Simon de bocht naar links.']],
+    code: "' een bloem van boogjes\nPENDIKTE 2\nVULKLEUR 230, 160, 120\nHERHAAL 6\n  BEGINVORM\n    BOOG 60, 80\n    RS 120\n    BOOG 60, 80\n  EINDVORM\n  RS 180\nDOE\n' het hart van de bloem\nPENOP\nLS 90\nVU 18\nRS 90\nPENNEER\nVULKLEUR 240, 200, 90\nBEGINVORM\n  CIRKEL 18\nEINDVORM",
+    tip: 'Na een boog kijkt Simon een andere kant op: na <code>BOOG 90, 50</code> is hij 90 graden naar rechts gedraaid. Een cirkel of boog kun je ook inkleuren: zet hem tussen <code>BEGINVORM</code> en <code>EINDVORM</code>.' },
   { id: 'herhaal', icoon: '&#8634;', titel: 'Herhalen', kort: ['HERHAAL', 'DOE'],
     uitleg: 'Moet Simon iets een paar keer achter elkaar doen? Dan hoef je het niet steeds opnieuw te typen. Zet de regels tussen <b>HERHAAL</b> en <b>DOE</b>. Het getal achter HERHAAL zegt hoe vaak.',
     cmd: [['HERHAAL 4', 'HH 4', 'Doe de regels hieronder 4 keer.'], ['DOE', 'DO', 'Hier eindigt de herhaling.']],
