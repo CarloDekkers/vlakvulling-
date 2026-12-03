@@ -59,9 +59,19 @@ main{display:grid;gap:16px;padding:4px max(4vw,16px) 40px;grid-template-columns:
 .btn:disabled{opacity:.5;cursor:default}
 label.btn{display:inline-flex;align-items:center}
 #pdf,#share{display:inline-flex;align-items:center;gap:7px}
-/* iPhone liggend: het werkblad een maat kleiner, zodat je maar een klein stukje hoeft te scrollen */
+/* iPhone liggend: het hele werkblad links, rechts de knoppen onder elkaar; het venster is niet breder dan nodig */
 @media (orientation:landscape) and (max-height:500px){
- #sheetOv .sheet{width:min(100%,560px,calc((100vh - 40px)*595/842));width:min(100%,560px,calc((100dvh - 40px)*595/842))}
+ #sheetOv{padding:8px 12px}
+ #sheetOv .panel{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto auto auto auto 1fr;column-gap:16px;row-gap:10px;align-content:start;width:fit-content;max-width:100%;height:calc(100vh - 16px);height:calc(100dvh - 16px);margin:0 auto;padding:10px 14px;border-radius:16px}
+ #sheetOv .panel>.row{display:contents}
+ #sheetOv .sheet{grid-column:1;grid-row:1/-1;height:100%;width:auto;max-width:none;aspect-ratio:595/842}
+ #sheetOv h2{grid-column:2;grid-row:1;font-size:20px;align-self:center}
+ #sheetOv #hoekRij label{grid-column:2;grid-row:2}
+ #sheetOv #pdf{grid-column:2;grid-row:3}
+ #sheetOv #share{grid-column:2;grid-row:4}
+ #sheetOv [data-close]{grid-column:2;grid-row:5}
+ #sheetOv #msg2{grid-column:2;grid-row:6;text-align:left!important;max-width:200px;margin:0}
+ #sheetOv #pdf,#sheetOv #share,#sheetOv [data-close]{justify-content:center;width:100%;min-height:40px;padding:6px 14px}
 }
 #share[hidden]{display:none}.bIcoon{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-radius:10px;background:none;padding:2px}
