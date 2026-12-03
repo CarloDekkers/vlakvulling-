@@ -891,6 +891,7 @@ function boogVlak(start, h0, stappen) {
     for (let i = 0; i < n; i++) { h += dh / 2; x += l * Math.sin(h * Math.PI / 180); y += l * Math.cos(h * Math.PI / 180); h += dh / 2; p.push([x, y]); } };
   for (const [c, a, b] of stappen) {
     if (c === 'rs') h += a;
+    else if (c === 'vu') { x += a * Math.sin(h * Math.PI / 180); y += a * Math.cos(h * Math.PI / 180); p.push([x, y]); }
     else if (c === 'boog') loop(a, b);
     else if (c === 'rand') { h -= b / 2; loop(b, a / (2 * Math.sin(b * Math.PI / 360))); h -= b / 2; } }
   p.pop();   // het laatste punt is weer het begin
@@ -1431,6 +1432,18 @@ const PATTERNS = [
   (() => { const st = [['boog', 180, 0.5], ['rs', 90], ['boog', -90, 0.5], ['rs', -180], ['boog', -90, 0.5]];
     return { id: 'c_schub', naam: 'Visschubben', stap: 100, boogjes: true, figuur: [0], a: [2, 0], b: [1, -1],
       faces: [[0, 0, '#C2DCE6'], [1, 0, '#6F9FB8'], [0.5, -0.5, '#36607A'], [1.5, -0.5, '#A8C6C0']].map(([x, y, c], i) => ({ n: 'Schub ' + (i + 1), c, ...boogVlak([x, y], 0, st) })) }; })(),
+  // Tegelbloemen: vierkante tegels met twee kwart-cirkels in tegenover elkaar liggende hoeken.
+  // Per blokje van 2 bij 2 liggen de tegels dezelfde kant op; het volgende blokje is een kwartslag gedraaid.
+  (() => { const band = [['vu', .5], ['rs', -90], ['vu', .5], ['rs', -90], ['boog', 90, .5], ['rs', -90], ['vu', .5], ['rs', -90], ['vu', .5], ['rs', -90], ['boog', 90, .5]],
+      kwart = [['vu', .5], ['rs', 90], ['boog', 90, .5], ['rs', 90], ['vu', .5]], faces = [];
+    // soort kwart-cirkel, per hoekpunt: 1 = vier kwartjes (rondje), 2 = twee naast elkaar (halve cirkel), 3 = twee punt aan punt (vlindertje)
+    const soort = { '0,0': 1, '1,1': 3, '0,1': 2, '1,2': 2, '1,0': 2, '2,1': 2, '2,2': 1, '3,0': 2, '3,1': 3, '4,0': 1, '4,1': 2, '3,2': 2 };
+    for (let c = 0; c < 4; c++) for (let r = 0; r < 2; r++) {
+      const A = c < 2, hoek = A ? [[c, r, 0], [c + 1, r + 1, 180]] : [[c + 1, r, 270], [c, r + 1, 90]];
+      faces.push({ n: 'Tegel', g: 0, zacht: true, ...boogVlak(A ? [c + .5, r] : [c, r + .5], A ? 90 : 180, band) });
+      for (const [x, y, h] of hoek) faces.push({ n: 'Kwartje', g: soort[x + ',' + y], ...boogVlak([x, y], h, kwart) }); }
+    return { id: 'c_tegelbloem', naam: 'Tegelbloemen', stap: 80, boogjes: true, figuur: [0, 1, 2], a: [4, 0], b: [2, 2],
+      groups: [{ n: 'Tegels', c: '#EBDDBB' }, { n: 'Rondjes', c: '#B86A4B' }, { n: 'Halve rondjes', c: '#5F8E8C' }, { n: 'Vlindertjes', c: '#C99A3E' }], faces }; })(),
 ];
 const OPDRACHTEN = [
   { id: 'o_driehoek', naam: 'Een gelijkzijdige driehoek', titel: 'Van code tot kunst: een gelijkzijdige driehoek', opdracht: 'driehoek', niveau: 1,
@@ -1682,9 +1695,10 @@ const f2 = v => +v.toFixed(2);
 function tilingSVG(P, W, Hh, scale, opts = {}) {
   const vb = [-W / 2 / scale, -Hh / 2 / scale, W / 2 / scale, Hh / 2 / scale];
   let s = '';
-  for (const [ox, oy] of tiles(P, ...vb)) P.faces.forEach((f, k) => {
+  const TL = tiles(P, ...vb), zacht = P.faces.some(f => f.zacht);   // vlakken zonder rand eerst overal, dan de rest erop
+  for (const laag of zacht ? [true, false] : [null]) for (const [ox, oy] of TL) P.faces.forEach((f, k) => { if (laag !== null && !f.zacht !== !laag) return;
     const pts = f.p.map(([x, y]) => f2(W / 2 + (x + ox) * scale) + ',' + f2(Hh / 2 - (y + oy) * scale)).join(' ');
-    s += `<polygon points="${pts}" fill="${f.c}" data-k="${k}"${opts.sel != null && itemOf(P, k) === opts.sel ? ' class="sel"' : ''}/>`;
+    s += `<polygon points="${pts}" fill="${f.c}"${f.zacht ? ` stroke="${f.c}"` : ''} data-k="${k}"${!f.zacht && opts.sel != null && itemOf(P, k) === opts.sel ? ' class="sel"' : ''}/>`;   // zacht: zonder zwarte rand
   });
   const hl = opts.sel != null ? `<style>.sel{stroke:#000;stroke-width:3;animation:uit 1.4s ease-in forwards}@keyframes uit{to{stroke:${LINE};stroke-width:${opts.lw ?? 0.8}}}@media(prefers-reduced-motion:reduce){.sel{animation-duration:.01s;animation-delay:1s}}</style>` : '';
   return `<svg viewBox="0 0 ${W} ${Hh}" xmlns="http://www.w3.org/2000/svg">${hl}<g stroke="${LINE}" stroke-width="${opts.lw ?? 0.8}" stroke-linejoin="round">${s}</g></svg>`;
@@ -1909,7 +1923,7 @@ const rgb = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) / 255, 
 function makePDF(P, toon = true) {
   const W = 595, Hh = 842, Y = y => (Hh - y).toFixed(2), X = x => x.toFixed(2);
   let c = '1 j 1 J\n';
-  const poly = (pts, fill, lw) => { c += `${rgb(fill)} rg ${rgb(LINE)} RG ${lw} w ` +
+  const poly = (pts, fill, lw, rand = LINE) => { c += `${rgb(fill)} rg ${rgb(rand)} RG ${lw} w ` +
     pts.map((p, i) => `${X(p[0])} ${Y(p[1])} ${i ? 'l' : 'm'}`).join(' ') + ' h B\n'; };
   const text = (x, y, size, bold, str, col = '#2E2A23', center = false) => {
     if (center) x -= [...str].reduce((s, ch) => s + (BOLDW[ch] || 556), 0) / 1000 * size / 2;
@@ -1934,8 +1948,9 @@ function makePDF(P, toon = true) {
   const bx = 40, by = 94, bw = 515, bh = 308, sc = fit(P, bw, 322, 22);
   c += `q ${X(bx)} ${Y(by + bh)} ${bw} ${bh} re W n\n`;
   const vb = [-bw / 2 / sc, -bh / 2 / sc, bw / 2 / sc, bh / 2 / sc];
-  for (const [ox, oy] of tiles(P, ...vb)) for (const f of P.faces)
-    poly(f.p.map(([x, y]) => [bx + bw / 2 + (x + ox) * sc, by + bh / 2 - (y + oy) * sc]), f.c, 0.4);
+  const TL = tiles(P, ...vb), zacht = P.faces.some(f => f.zacht);
+  for (const laag of zacht ? [true, false] : [null]) for (const [ox, oy] of TL) for (const f of P.faces) if (laag === null || !f.zacht === !laag)
+    poly(f.p.map(([x, y]) => [bx + bw / 2 + (x + ox) * sc, by + bh / 2 - (y + oy) * sc]), f.c, 0.4, f.zacht ? f.c : LINE);
   c += 'Q\n' + `${rgb(LINE)} RG 1 w ${X(bx)} ${Y(by + bh)} ${bw} ${bh} re S\n`;
   // één figuur met hoeken
   const L = figureLayout(P, 40, 410, 515, P.figH || (P.compact ? 405 : 380));
@@ -2027,9 +2042,9 @@ function logoCode(P) {
   let s = `' ${P.naam} - gemaakt met Tekenen met Simon\nWISTEKENING\nPEN ${rgbL(LINE)}, 1\n`;
   const procs = P.faces.map((f, k) => {
     if (f.boog) {   // vlak met cirkelboogjes: Simon loopt de randen met BOOG
-      let b = `LEER vlak${k + 1} $x, $y\n\tVULKLEUR ${rgbL(f.c)}\n\tZETTURTLE $x + ${r(f.boog.start[0] * st)}, $y + ${r(f.boog.start[1] * st)}, ${r(f.boog.h)}\n\tBEGINVORM\n`;
-      for (const [c, a, d] of f.boog.stappen) b += c === 'rs' ? (a >= 0 ? `\t\tRECHTS ${r(a)}\n` : `\t\tLINKS ${r(-a)}\n`) : c === 'boog' ? `\t\tBOOG ${r(a)}, ${r(d * st)}\n` : `\t\trand ${r(a * st)}, ${r(d)}\n`;
-      return b + '\tEINDVORM\nEIND\n'; }
+      let b = `LEER vlak${k + 1} $x, $y\n\tVULKLEUR ${rgbL(f.c)}\n${f.zacht ? `\tPENKLEUR ${rgbL(f.c)}\n` : ''}\tZETTURTLE $x + ${r(f.boog.start[0] * st)}, $y + ${r(f.boog.start[1] * st)}, ${r(f.boog.h)}\n\tBEGINVORM\n`;
+      for (const [c, a, d] of f.boog.stappen) b += c === 'rs' ? (a >= 0 ? `\t\tRECHTS ${r(a)}\n` : `\t\tLINKS ${r(-a)}\n`) : c === 'vu' ? `\t\tVOORUIT ${r(a * st)}\n` : c === 'boog' ? `\t\tBOOG ${r(a)}, ${r(d * st)}\n` : `\t\trand ${r(a * st)}, ${r(d)}\n`;
+      return b + '\tEINDVORM\n' + (f.zacht ? `\tPENKLEUR ${rgbL(LINE)}\n` : '') + 'EIND\n'; }
     // met de klok mee lopen: dan zijn alle bochten RECHTS (180 - binnenhoek)
     const p = f.p.slice().reverse(), n = p.length;
     let b = `LEER vlak${k + 1} $x, $y\n\tVULKLEUR ${rgbL(f.c)}\n`;
@@ -2045,10 +2060,14 @@ function logoCode(P) {
     return b + '\tEINDVORM\nEIND\n';
   });
   let calls = '';
-  for (const [ox, oy] of tiles(P, -hx / st, -hy / st, hx / st, hy / st))
+  const zacht = P.faces.some(f => f.zacht), T = tiles(P, -hx / st, -hy / st, hx / st, hy / st);
+  // vlakken zonder zwarte rand (de ondergrond) eerst overal, daarna de rest erop: dan blijven alle lijnen heel
+  if (zacht) { calls += `' eerst de ondergrond, zonder zwarte randen\n`; for (const [ox, oy] of T) calls += `ondergrond ${r(ox * st)}, ${r(oy * st)}\n`; calls += `' dan de figuurtjes erop\n`; }
+  for (const [ox, oy] of T)
     calls += `figuur ${r(ox * st)}, ${r(oy * st)}\n`;
   const rand = P.faces.some(f => f.boog && f.boog.stappen.some(q => q[0] === 'rand')) ? `' een rand van een cirkelboog: $lengte lang, $bocht graden bol (een min-getal: hol)\nLEER rand $lengte, $bocht\n\tLINKS $bocht / 2\n\tBOOG $bocht, $lengte / (2 * sin(rad($bocht / 2)))\n\tLINKS $bocht / 2\nEIND\n\n` : '';
-  s += calls + `\nLEER figuur $x, $y\n` + P.faces.map((f, k) => `\tvlak${k + 1} $x, $y\n`).join('') + 'EIND\n\n' + rand + procs.join('\n');
+  const roep = z => P.faces.map((f, k) => !f.zacht === !z ? `\tvlak${k + 1} $x, $y\n` : '').join('');
+  s += calls + (zacht ? `\nLEER ondergrond $x, $y\n` + roep(true) + 'EIND\n' : '') + `\nLEER figuur $x, $y\n` + roep(false) + 'EIND\n\n' + rand + procs.join('\n');
   return s;
 }
 
@@ -3712,6 +3731,11 @@ const HELP = [
     cmd: [['HERHAAL 4', 'HH 4', 'Doe de regels hieronder 4 keer.'], ['DOE', 'DO', 'Hier eindigt de herhaling.']],
     code: 'VULKLEUR ORANJE\nBEGINVORM\n  HERHAAL 6\n    VU 60\n    RS 60\n  DOE\nEINDVORM',
     tip: 'Een regelmatige veelhoek met <i>n</i> hoeken: <code>HERHAAL n</code> met <code>RS 360/n</code>. Dit voorbeeld is een zeshoek: 360 / 6 = 60.' },
+  { id: 'herhaling', icoon: '&#128290;', titel: 'Tellen bij herhalen', kort: ['$herhaling'],
+    uitleg: 'Tussen <b>HERHAAL</b> en <b>DOE</b> houdt Simon zelf bij de hoeveelste keer het is. Dat getal staat in <b>$herhaling</b>: de eerste keer is het 1, dan 2, dan 3, enzovoort. Zo kun je elke keer iets anders laten doen: steeds een stukje groter, een andere kleur of een andere kant op.',
+    cmd: [['$herhaling', '', 'De hoeveelste keer het is: 1, 2, 3, …'], ['VU $herhaling * 10', '', 'Elke keer verder: 10, dan 20, dan 30, …'], ['$rij = $herhaling', '', 'Bewaar het getal in een eigen variabele als je er nog een HERHAAL in zet. Die telt namelijk opnieuw vanaf 1.']],
+    code: "' een roos van vierkanten die steeds kleiner worden\nHERHAAL 12\n  $maat = 130 - $herhaling * 8\n  VULKLEUR 230 - $herhaling * 6, 110 + $herhaling * 9, 90 + $herhaling * 10\n  BEGINVORM\n    HERHAAL 4\n      VU $maat\n      RS 90\n    DOE\n  EINDVORM\n  RS 30\nDOE",
+    tip: 'Bij een <b>HERHAAL</b> in een <b>HERHAAL</b> telt <b>$herhaling</b> de binnenste. In het voorbeeld bewaart Simon daarom eerst de maat in <b>$maat</b>, voordat de binnenste HERHAAL begint. De naam <b>$herhaling</b> is van Simon: geef je eigen variabelen een andere naam.' },
   { id: 'leer', icoon: '&#128218;', titel: 'Eigen opdracht', kort: ['LEER', 'EIND'],
     uitleg: 'Met <b>LEER</b> leer je Simon een nieuw woord, bijvoorbeeld <i>vierkant</i>. Alles tot <b>EIND</b> hoort bij dat woord. Simon tekent dan nog niets! Pas als je het woord los typt (de <b>aanroep</b>), voert Simon het uit. Zo kun je een figuur zo vaak tekenen als je wilt.',
     cmd: [['LEER vierkant', 'LR vierkant', 'Simon leert het woord vierkant.'], ['EIND', 'ED', 'Klaar met leren.'], ['vierkant', '', 'De aanroep: nu tekent Simon het vierkant.']],

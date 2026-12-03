@@ -146,7 +146,9 @@ function* logoLoop(P, a, b, env) {
       if (m) { const oud = env[m[1]], v = logoWaarde(m[2], env); env[m[1]] = v;
         yield { env, i: k, info: oud === undefined ? `<b>$${m[1]}</b> krijgt de waarde <b>${logoEsc(getal(v))}</b>.` : `<b>$${m[1]}</b> was ${logoEsc(getal(oud))} en wordt nu <b>${logoEsc(getal(v))}</b>.` }; continue; } }
     if (r.c === 'HERHAAL') { const n = Math.round(+logoWaarde(r.a, env) || 0), e = logoDoe(P, k, b);
-      for (let q = 1; q <= n && !t.stop; q++) { yield { env, i: k, info: `Herhaling ${q} van ${n}.` }; yield* logoLoop(P, k + 1, e, env); } k = e; continue; }
+      const oud = env.herhaling;   // $herhaling: de hoeveelste herhaling het is (in een HERHAAL in een HERHAAL telt de binnenste)
+      for (let q = 1; q <= n && !t.stop; q++) { env.herhaling = q; yield { env, i: k, info: `Herhaling ${q} van ${n}. <b>$herhaling</b> is nu ${q}.` }; yield* logoLoop(P, k + 1, e, env); }
+      if (oud === undefined) delete env.herhaling; else env.herhaling = oud; k = e; continue; }
     if (r.c === 'ZOLANG') { const e = logoDoe(P, k, b); let q = 0;
       while (!t.stop) { const w = !!logoVoorw(r.a, env);
         yield { env, i: k, info: `<b>ZOLANG ${logoEsc(r.a)}</b>: dat is ${w ? `<b>waar</b>, dus Simon doet het${q ? ' nog een keer' : ''}.` : '<b>niet waar</b>, dus Simon stopt met herhalen.'}` };
@@ -324,7 +326,7 @@ function logoControle(code) {   // zoekt dingen die in LOGO fout gaan, en tekent
   if (!blokFout && !meld.some(m => m.e === 'fout')) {
     logoMis = []; const t0 = Date.now();
     try { for (const s of logoLoop(P, 0, P.R.length, {})) { nu = s.i + 1;
-        if (logoMis.length) { const pr = binnen(nu); logoMis.forEach(v => zeg(nu, pr && s.env.__ouder ? `Binnen ${b(pr.nm)} ken ik ${b('$' + v)} niet. Geef het getal mee als je ${b(pr.nm)} gebruikt.` : `${b('$' + v)} heeft nog geen waarde. Geef hem eerst een waarde, bijvoorbeeld ${b('$' + v + ' = 100')}.`)); logoMis.length = 0; }
+        if (logoMis.length) { const pr = binnen(nu); logoMis.forEach(v => zeg(nu, v === 'herhaling' ? (pr && s.env.__ouder ? `${b('$herhaling')} telt de herhalingen, maar binnen ${b(pr.nm)} ken ik hem niet. Geef het getal mee als je ${b(pr.nm)} gebruikt.` : `${b('$herhaling')} telt hoeveel keer Simon iets herhaalt. Hij werkt alleen tussen ${b('HERHAAL')} en ${b('DOE')}.`) : pr && s.env.__ouder ? `Binnen ${b(pr.nm)} ken ik ${b('$' + v)} niet. Geef het getal mee als je ${b(pr.nm)} gebruikt.` : `${b('$' + v)} heeft nog geen waarde. Geef hem eerst een waarde, bijvoorbeeld ${b('$' + v + ' = 100')}.`)); logoMis.length = 0; }
         if (s.v != null && typeof s.v === 'number' && !isFinite(s.v) || Array.isArray(s.v) && s.v.some(v => !isFinite(v)) || s.naar && s.naar.some(v => !isFinite(v)))
           throw new Error(/\/\s*[^/]/.test(P.R[s.i].a || '') ? 'nul' : 'reken');
         if (++stappen > 200000 || (!(stappen & 255) && Date.now() - t0 > 2500)) throw new Error('lang'); }
