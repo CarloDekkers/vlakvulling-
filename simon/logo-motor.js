@@ -317,6 +317,7 @@ function logoControle(code) {   // zoekt dingen die in LOGO fout gaan, en tekent
     if (r.c === 'GEEFDOOR' && !P.R.some((q, j) => q.c === 'LEER' && j < k && P.procs[q.a.split(/\s+/)[0].toLowerCase()].e > k)) zeg(n, `${b('GEEFDOOR')} kan ik alleen gebruiken binnen een ${b('LEER')} &hellip; ${b('EIND')}.`, 'fout');
     if (LREKEN.includes(r.c)) reken = r.a;
     if (LKLEURCMD.includes(r.c) || r.c === 'PEN' || r.c === 'VUL') { const d = logoSplits(r.a), kl = r.c === 'PEN' ? (d.length >= 3 ? d.slice(0, 3) : d.slice(0, 1)) : d;
+      if (d.some(v => /^-?[\d.]+(\s+-?[\d.]+)+$/.test(v.trim()))) { zeg(n, `Een kleur maak je met drie getallen: rood, groen en blauw. Zet een ${b('komma')} tussen de getallen, zoals ${b('255, 0, 0')}.`, 'fout'); return; }   // getallen zonder komma's
       if (kl.length === 1 && /^[A-Za-z]\w*$/.test(kl[0]) && !LKLEUR[kl[0].toUpperCase()] && !logoIsWillekeurig(kl[0])) { zeg(n, `De kleur ${b(kl[0])} ken ik niet. Kijk bij de knop ${b('Kleuren')}, of gebruik drie getallen, zoals ${b('128, 0, 128')}.`, 'fout'); return; }
       if (r.c !== 'PEN' && kl.length !== 1 && kl.length !== 3) { zeg(n, `Een kleur maak je met drie getallen: rood, groen en blauw. Hier staan er ${kl.length}.`, 'fout'); return; }
       if (kl.length === 3) kl.forEach(v => { const g = +v; if (/^-?\d+(\.\d+)?$/.test(v.trim()) && (g > 255 || g < 0)) zeg(n, `Kleurgetallen gaan van 0 tot 255. ${b(v.trim())} is te ${g > 255 ? 'groot' : 'klein'}.`); });

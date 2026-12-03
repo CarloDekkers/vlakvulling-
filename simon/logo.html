@@ -349,14 +349,33 @@ function hoofdRegel(r, cur, eigen) {   // cur: plaats van de cursor in deze rege
   return uit;
 }
 const eigenNamen = v => new Set([...v.matchAll(/^\s*(?:LEER|LR)\s+([A-Za-z_]\w*)/gim)].map(m => m[1].toUpperCase()));   // LEER cirkel: dan blijft cirkel klein
-const hoofdAlles = v => { const eg = eigenNamen(v); return v.split('\n').map(r => hoofdRegel(r, -1, eg)).join('\n'); };
+/* komma's bij een kleur: precies één spatie erna en geen ervoor (255,0,0 -> 255, 0, 0). De komma waar de cursor tegenaan staat wacht nog. */
+function kommaRegel(r, cur) {   // geeft { r, cur } terug: de cursor schuift mee als er spaties bij komen of weg gaan
+  const m = r.match(/^\s*([A-Za-z_]\w*)/); if (!m) return { r, cur };
+  const U = m[1].toUpperCase(); if (!KLEURCMD.includes(LAFK[U] || U)) return { r, cur };
+  let uit = '', diep = 0, i = 0, nc = cur;
+  while (i < r.length) { const ch = r[i];
+    if (ch === '(') diep++; else if (ch === ')') diep = Math.max(0, diep - 1);
+    if (diep === 0 && (ch === ',' || (/\s/.test(ch) && /^\s*,/.test(r.slice(i))))) {
+      let a = i; while (/\s/.test(r[i])) i++; i++; while (i < r.length && /\s/.test(r[i])) i++;   // het stuk [a, i): spaties, komma, spaties
+      const oud = r.slice(a, i), nieuw = i < r.length ? ', ' : ',';
+      if (cur >= a && cur <= i) { uit += oud; continue; }
+      uit += nieuw; if (cur > i) nc += nieuw.length - oud.length; continue; }
+    uit += ch; i++; }
+  return { r: uit, cur: nc };
+}
+const kommaAlles = v => v.split('\n').map(r => kommaRegel(r, -1).r).join('\n');
+const hoofdAlles = v => { const eg = eigenNamen(v); return kommaAlles(v.split('\n').map(r => hoofdRegel(r, -1, eg)).join('\n')); };
 function hoofdBijTypen(e) {   // na elke invoer: de regel met de cursor en de regel erboven (na Enter)
-  if (e.isComposing) return; const v = ta.value, c = ta.selectionStart, c2 = ta.selectionEnd; let n;
-  if (e.inputType === 'insertFromPaste' || e.inputType === 'insertFromDrop') n = hoofdAlles(v);
+  if (e.isComposing) return; const v = ta.value, c = ta.selectionStart, c2 = ta.selectionEnd; let n, nc = c;
+  if (e.inputType === 'insertFromPaste' || e.inputType === 'insertFromDrop') { n = hoofdAlles(v); nc = c + n.length - v.length; }
   else { const rg = v.split('\n'), k = regelVan(v, c), begin = v.lastIndexOf('\n', c - 1) + 1;
-    const eg = eigenNamen(v); rg[k] = hoofdRegel(rg[k], c - begin, eg); if (k > 0) rg[k - 1] = hoofdRegel(rg[k - 1], -1, eg); n = rg.join('\n'); }
+    const eg = eigenNamen(v), kr = kommaRegel(hoofdRegel(rg[k], c - begin, eg), c === c2 ? c - begin : -2);
+    rg[k] = kr.r; if (k > 0) rg[k - 1] = kommaRegel(hoofdRegel(rg[k - 1], -1, eg), -1).r;
+    if (k > 0) nc = c + rg[k - 1].length - v.split('\n')[k - 1].length + kr.cur - (c - begin); else nc = begin + kr.cur;
+    n = rg.join('\n'); }
   if (n === v) return;
-  onthoud(v, c); ta.value = n; ta.setSelectionRange(c, c2);   // even lang, dus de cursor blijft staan. Terug zet de kleine letters terug.
+  onthoud(v, c); ta.value = n; if (c === c2) ta.setSelectionRange(nc, nc); else ta.setSelectionRange(c, c2);   // de cursor schuift mee met de spaties. Terug zet het terug.
 }
 ta.addEventListener('input', e => { hoofdBijTypen(e); naInvoer(); meldRegels = {}; teken_ed(); bewaar(); if (!loopt) klaarVoorStart(); });
 ta.addEventListener('keydown', e => {
