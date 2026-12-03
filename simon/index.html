@@ -59,6 +59,23 @@ main{display:grid;gap:16px;padding:4px max(4vw,16px) 40px;grid-template-columns:
 .btn:disabled{opacity:.5;cursor:default}
 label.btn{display:inline-flex;align-items:center}
 #pdf,#share{display:inline-flex;align-items:center;gap:7px}
+/* iPhone staand: het hele werkblad in beeld, kruisje om te sluiten, lichte knoppen onderaan */
+@media (max-width:600px) and (orientation:portrait){
+ #sheetOv{padding:8px}
+ #sheetOv .panel{padding:10px 12px 12px;border-radius:16px}
+ #sheetOv .panel>.row:first-child{margin-bottom:4px}
+ #sheetOv h2{font-size:20px}
+ #sheetOv #hoekRij{margin:0 0 8px!important}
+ #sheetOv #hoekRij label{font-size:15px}
+ #sheetOv .sheet{width:min(100%,560px,calc((100vh - 210px)*595/842));width:min(100%,560px,calc((100dvh - 210px)*595/842))}
+ #sheetOv .panel>.row:has(#pdf){margin:10px 0 0!important;gap:10px;flex-wrap:nowrap}
+ #sheetOv #pdf,#sheetOv #share{flex:1 1 auto;white-space:nowrap;gap:6px;justify-content:center;min-height:42px;padding:6px 10px;font-size:15px;border-radius:12px;background:color-mix(in srgb,var(--acc) 20%,var(--bg));color:var(--acc);border-color:transparent}
+ #sheetOv #msg2{margin:6px 0 0;font-size:13px}
+ #sheetOv [data-close]{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;border:0;background:color-mix(in srgb,var(--ink) 8%,transparent);font-size:0;color:transparent;position:relative;overflow:hidden;flex:none}
+ #sheetOv [data-close]::before,#sheetOv [data-close]::after{content:'';position:absolute;left:50%;top:50%;width:14px;height:2px;margin:-1px 0 0 -7px;border-radius:2px;background:var(--ink);transform:rotate(45deg)}
+ #sheetOv [data-close]::after{transform:rotate(-45deg)}
+ #sheetOv [data-close]:focus-visible{outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 45%,transparent)}
+}
 /* iPhone liggend: het hele werkblad links, rechts de knoppen onder elkaar; het venster is niet breder dan nodig */
 @media (orientation:landscape) and (max-height:500px){
  #sheetOv{padding:8px 12px}
