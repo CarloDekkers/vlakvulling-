@@ -124,7 +124,7 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
 #logo .slot{font-size:.9em;margin-right:4px}.ontgrendeld #logo .slot{display:none}
 .helpIcoon{font-size:22px}
 .progIcoon{background:#efe3c8!important}.progIcoon img{border-radius:8px}
-.nakijkIcoon{position:relative;font:800 24px Nunito,sans-serif;color:#fff;background:linear-gradient(140deg,#7f8c6c,#4f5e3f)!important}.nakijkIcoon .slot{position:absolute;right:-6px;bottom:-6px;font-size:14px;font-style:normal;background:#fffaf0;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px #0003}.ontgrendeld .nakijkIcoon .slot{display:none}
+.nakijkIcoon{position:relative;font:800 24px Nunito,sans-serif;color:#fff;background:linear-gradient(140deg,#7f8c6c,#4f5e3f)!important}.nakijkIcoon .slot{position:absolute;right:-6px;bottom:-6px;font-size:14px;font-style:normal;background:#fffaf0;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px #0003}.ontgrendeld .nakijkIcoon .slot{display:none}i.slot{font-style:normal}.ontgrendeld .slot{display:none!important}
 #inlevBtn .nkTekst{display:none}#inlevBtn{padding-left:6px;padding-right:6px}
 .kleurIcoon{background:conic-gradient(#c97b4f,#e8c9a9,#c5d3a6,#5f6f4a,#6f9fb8,#b79ccf,#e08a9b,#c97b4f)!important}
 .kgrid{display:grid;grid-template-columns:400px minmax(0,1fr);gap:22px;align-items:start}
@@ -697,9 +697,8 @@ if (/[?&]alleen=/.test(location.search)) document.documentElement.classList.add(
  <div class="panel slotPanel" style="max-width:380px;margin-top:12vh;text-align:center">
   <div class="slotIcoon" aria-hidden="true">&#128274;</div>
   <h2 id="slotTitel">Alleen voor de docent</h2>
-  <p class="hint" style="margin:4px 0 14px">Voer de docentcode in om de LOGO-code te openen.</p>
+  <p class="hint" style="margin:4px 0 14px">Voer de docentcode in. Daarna blijft alles voor docenten op dit apparaat open.</p>
   <form id="slotForm"><input id="slotCode" type="password" autocomplete="off" placeholder="Docentcode" aria-label="Docentcode">
-   <label class="schakel" style="min-height:36px;font-size:14px;margin-top:6px"><input type="checkbox" id="slotOnthoud" checked> Onthoud op dit apparaat</label>
    <div class="msg" id="slotMsg" aria-live="polite" style="color:#b8643f;min-height:20px"></div>
    <div class="row" style="justify-content:flex-end;gap:8px;margin:0"><button type="button" class="btn ghost" data-close>Annuleren</button><button class="btn" type="submit">Openen</button></div></form>
  </div>
@@ -713,7 +712,7 @@ if (/[?&]alleen=/.test(location.search)) document.documentElement.classList.add(
 <div class="ov" id="tutorial" role="dialog" aria-modal="true" aria-label="Tutorial">
  <div class="panel">
   <div class="tutKop"><h2 id="tutTitel">Tutorial</h2>
-   <div class="tutTabs" role="tablist"><button role="tab" data-tutvoor="leerling" aria-selected="true">Voor leerlingen</button><button role="tab" data-tutvoor="docent" aria-selected="false">&#128274; Voor docenten</button></div>
+   <div class="tutTabs" role="tablist"><button role="tab" data-tutvoor="leerling" aria-selected="true">Voor leerlingen</button><button role="tab" data-tutvoor="docent" aria-selected="false"><i class="slot">&#128274; </i>Voor docenten</button></div>
    <button class="tutLicht" id="tutPdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg>PDF</button>
    <button class="tutSluit" data-close aria-label="Sluiten"></button></div>
   <div class="tutBody"><nav class="tutNav" id="tutNav"></nav><div class="tutInhoud" id="tutInhoud"></div></div>
@@ -744,7 +743,7 @@ if (/[?&]alleen=/.test(location.search)) document.documentElement.classList.add(
   <button class="lesKaart" data-les="7" style="margin-top:10px"><span class="nr">7</span><span style="flex:1"><b>Les 7: Werken aan de eindopdracht</b><span>Samen met je klasgenoot verder werken aan de eindopdracht voor je portfolio.</span></span></button>
   </div>
   <div class="tutKeuze"><button class="lesKaart" data-lestut="leerling"><span class="nr">📘</span><span style="flex:1"><b>Tutorial voor leerlingen</b><span>Alle lessen stap voor stap, met voorbeelden die Simon voor je tekent.</span></span></button>
-  <button class="lesKaart" data-lestut="docent"><span class="nr">🎓</span><span style="flex:1"><b>Tutorial voor docenten 🔒</b><span>Voorbereiding, lesverloop en veelgemaakte fouten per les.</span></span></button></div>
+  <button class="lesKaart" data-lestut="docent"><span class="nr">🎓</span><span style="flex:1"><b>Tutorial voor docenten<i class="slot"> &#128274;</i></b><span>Voorbereiding, lesverloop en veelgemaakte fouten per les.</span></span></button></div>
   <p class="hint" style="margin-top:12px">Tip: open de les op het digibord en druk op <b>Volledig scherm</b>. Bladeren doe je met tikken of met de pijltjestoetsen. Op een iPhone kan volledig scherm niet; draai de telefoon dan dwars.</p>
  </div>
 </div>
@@ -2148,7 +2147,7 @@ let slotLaatst = '';   // hash vooraf uitrekenen, zodat openen binnen de klik ge
 $('slotCode').addEventListener('input', async () => { const v = $('slotCode').value, h = await slotHash(v); if ($('slotCode').value === v) slotLaatst = h; });
 $('slotForm').addEventListener('submit', async e => { e.preventDefault();
   if ((slotLaatst || await slotHash($('slotCode').value)) === SLOT_HASH) { slotOpen = true; document.documentElement.classList.add('ontgrendeld');
-    if ($('slotOnthoud').checked) try { localStorage.setItem('simon:' + 'docent-ontgrendeld', SLOT_HASH); } catch (er) {}
+    try { localStorage.setItem('simon:' + 'docent-ontgrendeld', SLOT_HASH); } catch (er) {}
     closeOv(); $('slotCode').value = ''; slotLaatst = ''; $('slotMsg').textContent = ''; const na = slotNa; slotNa = openInLogo; na(); }
   else { $('slotMsg').textContent = 'Die code klopt niet.'; const pn = document.querySelector('.slotPanel'); pn.classList.remove('schud'); void pn.offsetWidth; pn.classList.add('schud'); $('slotCode').select(); } });
 let slotNa = openInLogo;   // wat er na de juiste docentcode gebeurt
@@ -3655,7 +3654,7 @@ const HELP = [
     plaatje: 'les/opslaan-naam.png' },
 ];
 function helpLijst() {
-  $('helpInhoud').innerHTML = `<div class="hgrid" style="margin-bottom:16px"><button class="hkaart" data-tut="leerling"><span class="hicoon">&#128216;</span><b>Tutorial voor leerlingen</b><span class="hint" style="margin:0;font-size:13px">Stap voor stap door de lessen, met voorbeelden die Simon uitvoert.</span></button><button class="hkaart" data-tut="docent"><span class="hicoon">&#127891;</span><b>Tutorial voor docenten</b><span class="hint" style="margin:0;font-size:13px">&#128274; Lesverloop, veelgemaakte fouten en nakijken.</span></button></div><p class="hint" style="margin:0 0 14px">Kies een onderwerp. Je ziet een uitleg, een voorbeeld en wat Simon dan tekent.</p><div class="hgrid">${HELP.map((t, i) =>
+  $('helpInhoud').innerHTML = `<div class="hgrid" style="margin-bottom:16px"><button class="hkaart" data-tut="leerling"><span class="hicoon">&#128216;</span><b>Tutorial voor leerlingen</b><span class="hint" style="margin:0;font-size:13px">Stap voor stap door de lessen, met voorbeelden die Simon uitvoert.</span></button><button class="hkaart" data-tut="docent"><span class="hicoon">&#127891;</span><b>Tutorial voor docenten</b><span class="hint" style="margin:0;font-size:13px"><i class="slot">&#128274; </i>Lesverloop, veelgemaakte fouten en nakijken.</span></button></div><p class="hint" style="margin:0 0 14px">Kies een onderwerp. Je ziet een uitleg, een voorbeeld en wat Simon dan tekent.</p><div class="hgrid">${HELP.map((t, i) =>
     `<button class="hkaart" data-h="${t.id}" style="animation-delay:${i * 40}ms"><span class="hicoon">${t.icoon}</span><b>${t.titel}</b><span class="hchips">${t.kort.map(k => `<code>${k}</code>`).join('')}</span></button>`).join('')}</div>`;
   $('helpTitel').textContent = 'Help'; $('helpTerug').hidden = true;
 }
