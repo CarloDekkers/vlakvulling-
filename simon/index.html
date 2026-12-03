@@ -59,16 +59,9 @@ main{display:grid;gap:16px;padding:4px max(4vw,16px) 40px;grid-template-columns:
 .btn:disabled{opacity:.5;cursor:default}
 label.btn{display:inline-flex;align-items:center}
 #pdf,#share{display:inline-flex;align-items:center;gap:7px}
-/* iPhone liggend: het hele werkblad in beeld, links het blad, rechts de knoppen */
+/* iPhone liggend: het werkblad een maat kleiner, zodat je maar een klein stukje hoeft te scrollen */
 @media (orientation:landscape) and (max-height:500px){
- #sheetOv{padding:8px 12px}
- #sheetOv .panel{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:18px;align-content:start;max-width:none;height:calc(100vh - 16px);height:calc(100dvh - 16px);padding:10px 14px;border-radius:16px}
- #sheetOv .sheet{grid-column:1;grid-row:1/5;height:100%;width:auto;max-width:none;aspect-ratio:595/842}
- #sheetOv .panel>*:not(.sheet){grid-column:2}
- #sheetOv .panel>.row{margin-bottom:10px}
- #sheetOv #hoekRij{justify-content:flex-start!important;margin:0 0 6px!important}
- #sheetOv .panel>.row:has(#pdf){justify-content:flex-start!important;margin:6px 0 0!important;gap:10px;flex-wrap:wrap}
- #sheetOv #msg2{text-align:left!important}
+ #sheetOv .sheet{width:min(100%,560px,calc((100vh - 40px)*595/842));width:min(100%,560px,calc((100dvh - 40px)*595/842))}
 }
 #share[hidden]{display:none}.bIcoon{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-radius:10px;background:none;padding:2px}
