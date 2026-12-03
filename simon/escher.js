@@ -118,6 +118,24 @@ const ESCHER = {
    "naam": "Bol van kubussen",
    "tekst": "Een gewoon patroon van kubussen, maar Simon schuift elk hoekpunt op met <b>sinus</b>. In het midden worden de kubussen groot, aan de rand plat. Zo lijkt er een bal onder het papier te zitten.",
    "code": "' Een bol van kubussen.\n' Simon tekent een gewoon patroon van kubussen,\n' maar elk hoekpunt schuift hij eerst een stukje op.\n' Dicht bij het midden worden de kubussen groter, aan de rand van de bol klein en plat.\n' Zo lijkt het alsof er een bal onder het papier zit.\n\n' buig: schuift het punt ($x, $y) op en geeft de nieuwe plek door in $bx en $by.\n' De bol is 150 groot. Het stuk patroon tot 100 van het midden komt in de bol.\n' Verander 150 eens in 120 of 180!\nLEER buig $x, $y\n  $r = sqrt($x * $x + $y * $y)\n  $bx = 0\n  $by = 0\n  ALS $r > 0\n    ALS $r < 100\n      $nieuw = 150 * sin(rad(90 * $r / 100))\n    ANDERS\n      $nieuw = 150 + ($r - 100)\n    EINDALS\n    $bx = $x * $nieuw / $r\n    $by = $y * $nieuw / $r\n  EINDALS\n  GEEFDOOR $bx\n  GEEFDOOR $by\nEIND\n\n' ruit: een vlak van een kubus, met vier hoekpunten\nLEER ruit $x1, $y1, $x2, $y2, $x3, $y3, $x4, $y4\n  buig $x1, $y1\n  PENOP\n  LOOPNAAR $bx, $by\n  PENNEER\n  BEGINVORM\n    buig $x2, $y2\n    LOOPNAAR $bx, $by\n    buig $x3, $y3\n    LOOPNAAR $bx, $by\n    buig $x4, $y4\n    LOOPNAAR $bx, $by\n  EINDVORM\nEIND\n\n' kubus: drie ruiten rond het midden ($x, $y). $z is de zijde.\n' Hoe verder van het midden ($t), hoe minder fel de kleuren.\nLEER kubus $x, $y, $z\n  $w = $z * 0.866\n  $t = sqrt($x * $x + $y * $y) / 100\n  ALS $t > 1\n    $t = 1\n  EINDALS\n  ' bovenkant: van geel naar zand\n  VULKLEUR 240 - 30 * $t, 196 - 10 * $t, 60 + 110 * $t\n  ruit $x, $y, $x + $w, $y + $z / 2, $x, $y + $z, $x - $w, $y + $z / 2\n  ' linkerkant: donkerbruin\n  VULKLEUR 70 + 40 * $t, 42 + 30 * $t, 30 + 30 * $t\n  ruit $x, $y, $x - $w, $y + $z / 2, $x - $w, $y - $z / 2, $x, $y - $z\n  ' rechterkant: van oranje naar grijsbruin\n  VULKLEUR 222 - 70 * $t, 126 - 4 * $t, 50 + 60 * $t\n  ruit $x, $y, $x, $y - $z, $x + $w, $y - $z / 2, $x + $w, $y + $z / 2\nEIND\n\nTURTLEUIT\nPENKLEUR 60, 40, 30\nPENDIKTE 0.6\n' $z: de zijde van een kubus. Simon tekent alleen de kubussen binnen een cirkel.\n$z = 16\n$j = -6\nHERHAAL 13\n  $i = -6\n  HERHAAL 13\n    $x = ($i + abs($j % 2) / 2) * $z * 1.732\n    $y = $j * $z * 1.5\n    buig $x, $y\n    ALS $bx * $bx + $by * $by < 175 * 175\n      kubus $x, $y, $z\n    EINDALS\n    $i = $i + 1\n  DOE\n  $j = $j + 1\nDOE\n"
+  },
+  {
+   "id": "spiraal",
+   "naam": "Vierkante spiraal",
+   "tekst": "Binnen <b>HERHAAL</b> telt <b>$aantal</b> mee: 1, 2, 3, … Daarom wordt elke lijn een stukje langer. Simon draait 91 graden in plaats van 90, zo draait de spiraal langzaam rond. Probeer eens 89 of 92!",
+   "code": "' Een vierkante spiraal.\n' $aantal telt mee: 1, 2, 3, ... dus elke lijn wordt een stukje langer.\n' Simon draait 91 graden in plaats van 90: zo draait de spiraal langzaam rond.\n\nPENDIKTE 2\nPENKLEUR BLAUW\nHERHAAL 60\n  VOORUIT $aantal * 4\n  RECHTS 91\nDOE"
+  },
+  {
+   "id": "draaivierkant",
+   "naam": "Draaiende vierkanten",
+   "tekst": "Elk vierkant is een stukje groter dan het vorige en draait 10 graden. De kleur rekent Simon uit met <b>$aantal</b>. Let op: in de tweede HERHAAL telt $aantal opnieuw vanaf 1, daarom onthoudt Simon het eerst in <b>$n</b>.",
+   "code": "' Draaiende vierkanten.\n' Elk vierkant is een stukje groter en draait 10 graden.\n' In de tweede HERHAAL telt $aantal opnieuw vanaf 1,\n' daarom onthoudt Simon het eerst in $n.\n\nPENDIKTE 2\nHERHAAL 36\n  $n = $aantal\n  PENKLEUR 255 - $n * 6, $n * 5, 150\n  HERHAAL 4\n    VOORUIT $n * 6\n    RECHTS 90\n  DOE\n  RECHTS 10\nDOE"
+  },
+  {
+   "id": "slakkenhuis",
+   "naam": "Slakkenhuis",
+   "tekst": "<b>CIRKEL</b> en <b>$aantal</b> samen: elke cirkel is groter dan de vorige en Simon draait steeds 12 graden. De kleur loopt van blauw naar groen. Wat gebeurt er als je RECHTS 12 verandert in RECHTS 30?",
+   "code": "' Een slakkenhuis van cirkels.\n' Elke cirkel is groter dan de vorige en Simon draait steeds een stukje.\n' Ook de kleur rekent Simon uit met $aantal.\n\nPENDIKTE 2\nHERHAAL 30\n  PENKLEUR 30, 120 + $aantal * 4, 255 - $aantal * 6\n  CIRKEL $aantal * 4\n  RECHTS 12\nDOE"
   }
  ],
  "prenten": [
