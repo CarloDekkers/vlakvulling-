@@ -55,7 +55,11 @@ function logoWaarde(x, env) {
   return Function('F', '"use strict";return (' + js + ')')(F);
 }
 function logoVoorw(a, env) { return logoWaarde(a.replace(/<>/g, '!=').replace(/([^<>!=])=(?!=)/g, '$1==').replace(/\bEN\b/gi, '&&').replace(/\bOF\b/gi, '||').replace(/\bNIET\b/gi, '!'), env); }
-function logoKleur(a, env) { if (LKLEUR[a.trim().toUpperCase()]) return LKLEUR[a.trim().toUpperCase()];
+// PENKLEUR WILLEKEURIG: Simon kiest zelf een vrolijke kleur
+const LWILLEKEURIG = ['#E53935', '#FB8C00', '#FDD835', '#43A047', '#00ACC1', '#1E88E5', '#8E24AA', '#D81B60', '#6D4C41', '#7CB342', '#3949AB', '#F4511E'];
+const logoIsWillekeurig = a => String(a).trim().toUpperCase() === 'WILLEKEURIG';
+function logoKleur(a, env) { if (logoIsWillekeurig(a)) return LWILLEKEURIG[Math.floor(Math.random() * LWILLEKEURIG.length)];
+  if (LKLEUR[a.trim().toUpperCase()]) return LKLEUR[a.trim().toUpperCase()];
   const d = logoSplits(a).map(v => logoWaarde(v, env));
   if (d.length === 1 && typeof d[0] === 'string' && LKLEUR[d[0].toUpperCase()]) return LKLEUR[d[0].toUpperCase()];
   return d.length === 3 ? `rgb(${d.map(v => Math.max(0, Math.min(255, Math.round(+v || 0)))).join(',')})` : '#000000'; }
@@ -108,13 +112,14 @@ function logoKleurCode(r) {
   if (c.startsWith("'")) return `${sp}<span class="gt">${r.trim()}</span>`;
   if (c.startsWith('$')) return sp + r.trim().split(/("(?:[^"\\]|\\.)*"|\$\w+)/).map(t => t[0] === '$' ? `<span class="var">${t}</span>` : t[0] === '"' ? `<span class="tx">${t}</span>` : t ? `<span class="gt">${t}</span>` : '').join('');
   const kw = /^[A-Za-z]+$/.test(c) && (LAFK[C] || LKW.includes(C));
-  const arg = !a ? '' : ' ' + a.split(/("(?:[^"\\]|\\.)*"|\$\w+|,)/).map(t => !t ? '' : t[0] === '"' ? `<span class="tx">${t}</span>` : t[0] === '$' ? `<span class="var">${t}</span>` : t === ',' ? ',' : LKLEUR[t.trim().toUpperCase()] ? `<span class="kl">${t}</span>` : `<span class="gt">${t}</span>`).join('');
+  const arg = !a ? '' : ' ' + a.split(/("(?:[^"\\]|\\.)*"|\$\w+|,)/).map(t => !t ? '' : t[0] === '"' ? `<span class="tx">${t}</span>` : t[0] === '$' ? `<span class="var">${t}</span>` : t === ',' ? ',' : LKLEUR[t.trim().toUpperCase()] || logoIsWillekeurig(t) ? `<span class="kl">${t}</span>` : `<span class="gt">${t}</span>`).join('');
   if (C === 'LEER' || C === 'LR') { const [nm, ...rest] = a.split(/\s+/); return `${sp}<b>${c}</b> <span class="proc">${nm}</span>${rest.length ? ' ' + rest.join(' ').split(/(\$\w+|,)/).map(t => t[0] === '$' ? `<span class="var">${t}</span>` : t).join('') : ''}`; }
   return kw ? `${sp}<b>${c}</b>${arg}` : `${sp}<span class="proc">${c}</span>${arg}`;
 }
 function logoUitleg(c, a, v) {
   const x = /[$*/()]/.test(a) ? ` <small>(${a} = ${getal(v)})</small>` : '', ba = logoSplits(a || '');
-  return { VUL: v === 'lijn' ? 'Simon staat precies op een lijn. Welk vlak bedoel je? Hij kleurt niets.' : !a || !a.trim() ? 'Simon giet verf in het vlak waar hij staat, met de vulkleur.' : `Simon giet verf in het vlak waar hij staat, in de kleur ${logoSplits(a).length === 3 ? a : a.toLowerCase()}.`,
+  if (logoIsWillekeurig(a || '') && ['PENKLEUR', 'VULKLEUR', 'ACHTERGROND', 'PEN'].includes(c)) return { PENKLEUR: 'Simon kiest zelf een kleur voor zijn pen. Elke keer een verrassing!', VULKLEUR: 'Simon kiest zelf een vulkleur. Elke keer een verrassing!', ACHTERGROND: 'Simon kiest zelf een kleur voor de achtergrond.', PEN: 'Simon kiest zelf een kleur voor zijn pen.' }[c];
+  return { VUL: v === 'lijn' ? 'Simon staat precies op een lijn. Welk vlak bedoel je? Hij kleurt niets.' : !a || !a.trim() ? 'Simon giet verf in het vlak waar hij staat, met de vulkleur.' : logoIsWillekeurig(a) ? 'Simon giet verf in het vlak waar hij staat. Hij kiest zelf de kleur!' : `Simon giet verf in het vlak waar hij staat, in de kleur ${logoSplits(a).length === 3 ? a : a.toLowerCase()}.`,
     CIRKEL: `Simon loopt een rondje: een cirkel met straal ${ba[0] || ''}. Hij komt weer uit waar hij begon.`,
     BOOG: `Simon loopt een boog van ${ba[0] || ''} graden met straal ${ba[1] || ''}${/^\s*-/.test(ba[0] || '') ? ', met een bocht naar links' : ''}.`, VOORUIT: `Simon loopt ${getal(v)} stappen vooruit.${x}`, ACHTERUIT: `Simon loopt ${getal(v)} stappen achteruit.${x}`, RECHTS: `Simon draait ${getal(v)} graden naar rechts.${x}`,
     LINKS: `Simon draait ${getal(v)} graden naar links.${x}`, PENKLEUR: `Vanaf nu tekent Simon in ${a.toLowerCase()}.`, PENDIKTE: `De lijn wordt ${getal(v)} dik.`,
@@ -312,7 +317,7 @@ function logoControle(code) {   // zoekt dingen die in LOGO fout gaan, en tekent
     if (r.c === 'GEEFDOOR' && !P.R.some((q, j) => q.c === 'LEER' && j < k && P.procs[q.a.split(/\s+/)[0].toLowerCase()].e > k)) zeg(n, `${b('GEEFDOOR')} kan ik alleen gebruiken binnen een ${b('LEER')} &hellip; ${b('EIND')}.`, 'fout');
     if (LREKEN.includes(r.c)) reken = r.a;
     if (LKLEURCMD.includes(r.c) || r.c === 'PEN' || r.c === 'VUL') { const d = logoSplits(r.a), kl = r.c === 'PEN' ? (d.length >= 3 ? d.slice(0, 3) : d.slice(0, 1)) : d;
-      if (kl.length === 1 && /^[A-Za-z]\w*$/.test(kl[0]) && !LKLEUR[kl[0].toUpperCase()]) { zeg(n, `De kleur ${b(kl[0])} ken ik niet. Kijk bij de knop ${b('Kleuren')}, of gebruik drie getallen, zoals ${b('128, 0, 128')}.`, 'fout'); return; }
+      if (kl.length === 1 && /^[A-Za-z]\w*$/.test(kl[0]) && !LKLEUR[kl[0].toUpperCase()] && !logoIsWillekeurig(kl[0])) { zeg(n, `De kleur ${b(kl[0])} ken ik niet. Kijk bij de knop ${b('Kleuren')}, of gebruik drie getallen, zoals ${b('128, 0, 128')}.`, 'fout'); return; }
       if (r.c !== 'PEN' && kl.length !== 1 && kl.length !== 3) { zeg(n, `Een kleur maak je met drie getallen: rood, groen en blauw. Hier staan er ${kl.length}.`, 'fout'); return; }
       if (kl.length === 3) kl.forEach(v => { const g = +v; if (/^-?\d+(\.\d+)?$/.test(v.trim()) && (g > 255 || g < 0)) zeg(n, `Kleurgetallen gaan van 0 tot 255. ${b(v.trim())} is te ${g > 255 ? 'groot' : 'klein'}.`); });
       reken = kl.length === 3 ? kl.join(', ') : null; if (r.c === 'PEN' && d.length !== 3) reken = [reken, d[d.length >= 3 ? 3 : 1]].filter(Boolean).join(', '); }
