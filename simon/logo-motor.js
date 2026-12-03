@@ -10,10 +10,12 @@ const LKLEUR = { ZWART: '#000000', WIT: '#FFFFFF', BLAUW: '#0000FF', GROEN: '#00
 const LAFK = { VU: 'VOORUIT', AU: 'ACHTERUIT', RS: 'RECHTS', LS: 'LINKS', PK: 'PENKLEUR', PD: 'PENDIKTE', PO: 'PENOP', PN: 'PENNEER', HH: 'HERHAAL', LR: 'LEER',
   AG: 'ACHTERGROND', XA: 'ASSENAAN', XU: 'ASSENUIT', AS: 'ALS', AD: 'ANDERS', BV: 'BEGINVORM', DO: 'DOE', ED: 'EIND', EA: 'EINDALS', EV: 'EINDVORM', GD: 'GEEFDOOR',
   LN: 'LOOPNAAR', BR: 'BERICHT', NB: 'NAARBEGIN', PE: 'PEN', RI: 'RICHTING', RN: 'RICHTINGNAAR', SF: 'SCHRIJF', SP: 'STOP', TA: 'TURTLEAAN', TU: 'TURTLEUIT',
-  VG: 'VRAAG', VK: 'VULKLEUR', WA: 'WACHT', WT: 'WISTEKENING', ZL: 'ZETLETTER', ZT: 'ZETTURTLE', ZX: 'ZETX', ZY: 'ZETY', ZG: 'ZOLANG' };
+  VG: 'VRAAG', VK: 'VULKLEUR', WA: 'WACHT', WT: 'WISTEKENING', ZL: 'ZETLETTER', ZT: 'ZETTURTLE', ZX: 'ZETX', ZY: 'ZETY', ZG: 'ZOLANG',
+  CI: 'CIRKEL', BO: 'BOOG', ST: 'STEMPEL' };
 const LKW = ['VOORUIT', 'ACHTERUIT', 'RECHTS', 'LINKS', 'PENKLEUR', 'PENDIKTE', 'VULKLEUR', 'BEGINVORM', 'EINDVORM', 'ACHTERGROND', 'PENOP', 'PENNEER', 'PEN', 'LEER', 'EIND', 'HERHAAL', 'DOE',
   'WISTEKENING', 'TURTLEUIT', 'TURTLEAAN', 'SCHRIJF', 'ZETLETTER', 'ZETTURTLE', 'ALS', 'ANDERS', 'EINDALS',
-  'ZOLANG', 'RICHTING', 'RICHTINGNAAR', 'ZETX', 'ZETY', 'LOOPNAAR', 'NAARBEGIN', 'ASSENAAN', 'ASSENUIT', 'WACHT', 'STOP', 'VRAAG', 'BERICHT', 'GEEFDOOR'];
+  'ZOLANG', 'RICHTING', 'RICHTINGNAAR', 'ZETX', 'ZETY', 'LOOPNAAR', 'NAARBEGIN', 'ASSENAAN', 'ASSENUIT', 'WACHT', 'STOP', 'VRAAG', 'BERICHT', 'GEEFDOOR',
+  'CIRKEL', 'BOOG', 'STEMPEL', 'VUL'];
 const LF = { sqrt: Math.sqrt, cos: Math.cos, sin: Math.sin, tan: Math.tan, asin: Math.asin, acos: Math.acos, atan: Math.atan, abs: Math.abs, int: Math.trunc, round: Math.round,
   rad: d => d * Math.PI / 180, deg: r => r * 180 / Math.PI, rnd: x => Math.random() * x };
 const LFN = 'sqrt|cos|sin|tan|asin|acos|atan|abs|int|round|rad|deg|rnd';
@@ -53,18 +55,30 @@ function logoWaarde(x, env) {
   return Function('F', '"use strict";return (' + js + ')')(F);
 }
 function logoVoorw(a, env) { return logoWaarde(a.replace(/<>/g, '!=').replace(/([^<>!=])=(?!=)/g, '$1==').replace(/\bEN\b/gi, '&&').replace(/\bOF\b/gi, '||').replace(/\bNIET\b/gi, '!'), env); }
-function logoKleur(a, env) { if (LKLEUR[a.trim().toUpperCase()]) return LKLEUR[a.trim().toUpperCase()];
+// PENKLEUR WILLEKEURIG: Simon kiest zelf een vrolijke kleur
+const LWILLEKEURIG = ['#E53935', '#FB8C00', '#FDD835', '#43A047', '#00ACC1', '#1E88E5', '#8E24AA', '#D81B60', '#6D4C41', '#7CB342', '#3949AB', '#F4511E'];
+const logoIsWillekeurig = a => String(a).trim().toUpperCase() === 'WILLEKEURIG';
+function logoKleur(a, env) { if (logoIsWillekeurig(a)) return LWILLEKEURIG[Math.floor(Math.random() * LWILLEKEURIG.length)];
+  if (LKLEUR[a.trim().toUpperCase()]) return LKLEUR[a.trim().toUpperCase()];
   const d = logoSplits(a).map(v => logoWaarde(v, env));
   if (d.length === 1 && typeof d[0] === 'string' && LKLEUR[d[0].toUpperCase()]) return LKLEUR[d[0].toUpperCase()];
   return d.length === 3 ? `rgb(${d.map(v => Math.max(0, Math.min(255, Math.round(+v || 0)))).join(',')})` : '#000000'; }
 const logoRGB = k => { if (!k) return null; if (k[0] === '#') return [1, 3, 5].map(i => parseInt(k.slice(i, i + 2), 16)); const m = k.match(/\d+/g); return m ? m.slice(0, 3).map(Number) : null; };
 
+// CIRKEL en BOOG: Simon loopt een boog van 'hoek' graden met straal r (positief = naar rechts, negatief = naar links).
+// Geeft de punten na elk stukje en de richting aan het eind.
+function logoBoog(x, y, h, hoek, r) { r = Math.abs(+r || 0); hoek = +hoek || 0;
+  const n = Math.max(2, Math.ceil(Math.abs(hoek) / 5)), dh = hoek / n, l = 2 * r * Math.sin(Math.abs(dh) * Math.PI / 360), pts = [];
+  for (let i = 0; i < n; i++) { h += dh / 2; x += l * Math.sin(h * Math.PI / 180); y += l * Math.cos(h * Math.PI / 180); h += dh / 2; pts.push([x, y]); }
+  return { pts, h }; }
 /* ---------- Simon bijhouden tijdens het uitvoeren: plek, richting en wat er al getekend is ---------- */
 const logoNieuweT = () => ({ x: 0, y: 0, h: 0, pen: true, pk: '#000000', pd: 1, vk: '#FFFFFF', vorm: null, lijnen: [], vlakken: [], stop: false, antwoord: undefined });
 function logoTZet(t, s) {   // past de stap s toe op de bijgehouden Simon t
   if (s.c === 'VOORUIT' || s.c === 'ACHTERUIT') { let nx, ny;
     if (s.naar) [nx, ny] = s.naar; else { const d = s.c === 'VOORUIT' ? s.v : -s.v; nx = t.x + d * Math.sin(t.h * Math.PI / 180); ny = t.y + d * Math.cos(t.h * Math.PI / 180); }
     if (t.pen) t.lijnen.push([t.x, t.y, nx, ny, t.pk, t.pd]); t.x = nx; t.y = ny; if (t.vorm) t.vorm.push([nx, ny]); }
+  else if (s.c === 'BOOG') { const b = logoBoog(t.x, t.y, t.h, s.v, s.r);
+    for (const [nx, ny] of b.pts) { if (t.pen) t.lijnen.push([t.x, t.y, nx, ny, t.pk, t.pd]); t.x = nx; t.y = ny; if (t.vorm) t.vorm.push([nx, ny]); } t.h = b.h; }
   else if (s.c === 'RECHTS') t.h += s.v; else if (s.c === 'LINKS') t.h -= s.v;
   else if (s.c === 'ZETTURTLE') [t.x = t.x, t.y = t.y, t.h = t.h] = s.v;
   else if (s.c === 'PENOP') t.pen = false; else if (s.c === 'PENNEER') t.pen = true;
@@ -94,13 +108,16 @@ function logoKleurCode(r) {
   if (c.startsWith("'")) return `${sp}<span class="gt">${r.trim()}</span>`;
   if (c.startsWith('$')) return sp + r.trim().split(/("(?:[^"\\]|\\.)*"|\$\w+)/).map(t => t[0] === '$' ? `<span class="var">${t}</span>` : t[0] === '"' ? `<span class="tx">${t}</span>` : t ? `<span class="gt">${t}</span>` : '').join('');
   const kw = /^[A-Za-z]+$/.test(c) && (LAFK[C] || LKW.includes(C));
-  const arg = !a ? '' : ' ' + a.split(/("(?:[^"\\]|\\.)*"|\$\w+|,)/).map(t => !t ? '' : t[0] === '"' ? `<span class="tx">${t}</span>` : t[0] === '$' ? `<span class="var">${t}</span>` : t === ',' ? ',' : LKLEUR[t.trim().toUpperCase()] ? `<span class="kl">${t}</span>` : `<span class="gt">${t}</span>`).join('');
+  const arg = !a ? '' : ' ' + a.split(/("(?:[^"\\]|\\.)*"|\$\w+|,)/).map(t => !t ? '' : t[0] === '"' ? `<span class="tx">${t}</span>` : t[0] === '$' ? `<span class="var">${t}</span>` : t === ',' ? ',' : LKLEUR[t.trim().toUpperCase()] || logoIsWillekeurig(t) ? `<span class="kl">${t}</span>` : `<span class="gt">${t}</span>`).join('');
   if (C === 'LEER' || C === 'LR') { const [nm, ...rest] = a.split(/\s+/); return `${sp}<b>${c}</b> <span class="proc">${nm}</span>${rest.length ? ' ' + rest.join(' ').split(/(\$\w+|,)/).map(t => t[0] === '$' ? `<span class="var">${t}</span>` : t).join('') : ''}`; }
   return kw ? `${sp}<b>${c}</b>${arg}` : `${sp}<span class="proc">${c}</span>${arg}`;
 }
 function logoUitleg(c, a, v) {
   const x = /[$*/()]/.test(a) ? ` <small>(${a} = ${getal(v)})</small>` : '';
-  return { VOORUIT: `Simon loopt ${getal(v)} stappen vooruit.${x}`, ACHTERUIT: `Simon loopt ${getal(v)} stappen achteruit.${x}`, RECHTS: `Simon draait ${getal(v)} graden naar rechts.${x}`,
+  if (logoIsWillekeurig(a || '') && ['PENKLEUR', 'VULKLEUR', 'ACHTERGROND', 'PEN'].includes(c)) return { PENKLEUR: 'Simon kiest zelf een kleur voor zijn pen. Elke keer een verrassing!', VULKLEUR: 'Simon kiest zelf een vulkleur. Elke keer een verrassing!', ACHTERGROND: 'Simon kiest zelf een kleur voor de achtergrond.', PEN: 'Simon kiest zelf een kleur voor zijn pen.' }[c];
+  const ba = logoSplits(a || '');
+  return { CIRKEL: `Simon loopt een rondje: een cirkel met straal ${ba[0] || ''}. Hij komt weer uit waar hij begon.`, BOOG: `Simon loopt een boog van ${ba[0] || ''} graden met straal ${ba[1] || ''}.`,
+    STEMPEL: 'Simon zet een stempel van zichzelf op het tekenvel.', VUL: 'Simon giet verf in het vlak waar hij staat, met de vulkleur.', VOORUIT: `Simon loopt ${getal(v)} stappen vooruit.${x}`, ACHTERUIT: `Simon loopt ${getal(v)} stappen achteruit.${x}`, RECHTS: `Simon draait ${getal(v)} graden naar rechts.${x}`,
     LINKS: `Simon draait ${getal(v)} graden naar links.${x}`, PENKLEUR: `Vanaf nu tekent Simon in ${a.toLowerCase()}.`, PENDIKTE: `De lijn wordt ${getal(v)} dik.`,
     VULKLEUR: `De vorm krijgt straks de vulkleur ${a.toLowerCase()}.`, BEGINVORM: 'Simon onthoudt vanaf hier de vorm die hij loopt.', EINDVORM: 'De vorm is klaar en wordt gevuld met de vulkleur.',
     ACHTERGROND: `De achtergrond wordt ${a.toLowerCase()}.`, WISTEKENING: 'De tekening wordt helemaal leeg gemaakt en Simon begint weer in het midden.', TURTLEUIT: 'Simon wordt onzichtbaar. Hij tekent nog wel.', TURTLEAAN: 'Simon is weer zichtbaar.',
@@ -135,7 +152,9 @@ function* logoLoop(P, a, b, env) {
       if (m) { const oud = env[m[1]], v = logoWaarde(m[2], env); env[m[1]] = v;
         yield { env, i: k, info: oud === undefined ? `<b>$${m[1]}</b> krijgt de waarde <b>${logoEsc(getal(v))}</b>.` : `<b>$${m[1]}</b> was ${logoEsc(getal(oud))} en wordt nu <b>${logoEsc(getal(v))}</b>.` }; continue; } }
     if (r.c === 'HERHAAL') { const n = Math.round(+logoWaarde(r.a, env) || 0), e = logoDoe(P, k, b);
-      for (let q = 1; q <= n && !t.stop; q++) { yield { env, i: k, info: `Herhaling ${q} van ${n}.` }; yield* logoLoop(P, k + 1, e, env); } k = e; continue; }
+      const oudKeer = env.keer;   // $keer: de hoeveelste keer het is (binnen een HERHAAL in een HERHAAL telt de binnenste)
+      for (let q = 1; q <= n && !t.stop; q++) { env.keer = q; yield { env, i: k, info: `Herhaling ${q} van ${n}. <b>$keer</b> is nu ${q}.` }; yield* logoLoop(P, k + 1, e, env); }
+      if (oudKeer === undefined) delete env.keer; else env.keer = oudKeer; k = e; continue; }
     if (r.c === 'ZOLANG') { const e = logoDoe(P, k, b); let q = 0;
       while (!t.stop) { const w = !!logoVoorw(r.a, env);
         yield { env, i: k, info: `<b>ZOLANG ${logoEsc(r.a)}</b>: dat is ${w ? `<b>waar</b>, dus Simon doet het${q ? ' nog een keer' : ''}.` : '<b>niet waar</b>, dus Simon stopt met herhalen.'}` };
@@ -163,6 +182,9 @@ function* logoLoop(P, a, b, env) {
       yield* stap({ env, i: k, c: 'ZETTURTLE', naam: r.c, a: r.a, v }); continue; }
     if (r.c === 'LOOPNAAR') { const [x, y] = d.map(q => +W(q)); yield* stap({ env, i: k, c: 'VOORUIT', naam: 'LOOPNAAR', a: r.a, v: Math.hypot(x - t.x, y - t.y), naar: [x, y] }); continue; }
     if (r.c === 'WISTEKENING') { yield* stap({ env, i: k, c: 'WISTEKENING', a: r.a }); continue; }
+    if (r.c === 'CIRKEL') { yield* stap({ env, i: k, c: 'BOOG', naam: 'CIRKEL', a: r.a, v: +W(d[0]) < 0 ? -360 : 360, r: +W(d[0]) }); continue; }
+    if (r.c === 'BOOG') { yield* stap({ env, i: k, c: 'BOOG', naam: 'BOOG', a: r.a, v: +W(d[0]), r: +W(d[1]) }); continue; }
+    if (r.c === 'STEMPEL' || r.c === 'VUL') { yield { env, i: k, c: r.c, a: r.a }; continue; }
     if (r.c === 'PEN') { yield* stap({ env, i: k, c: r.c, a: r.a, kleur: logoKleur(d.slice(0, d.length >= 3 ? 3 : 1).join(', '), env), v: d.length === 2 ? +W(d[1]) : d[3] != null ? +W(d[3]) : null }); continue; }
     if (r.c === 'ZETTURTLE') { yield* stap({ env, i: k, c: r.c, a: r.a, v: d.map(q => +W(q)) }); continue; }
     if (r.c === 'ZETLETTER') { const f = d.length > 1 ? String(W(d[0])).toLowerCase() : ''; yield { env, i: k, c: r.c, a: r.a, v: d.length > 1 ? +W(d[1]) : d[0] && !/^"/.test(d[0]) ? +W(d[0]) : 20, font: LFONT[f] || 'Arial,sans-serif' }; continue; }
@@ -173,16 +195,19 @@ function* logoLoop(P, a, b, env) {
 }
 function logoTeken(code) {   // tekent het eindresultaat van een programma als SVG (zonder animatie)
   const P = logoOntleed(code); let x = 0, y = 0, h = 0, pk = '#000000', pd = 1, vk = '#FFFFFF', bg = '#FFFFFF', pen = true, vorm = null;
-  const lijnen = [], vlakken = [], teksten = []; let x0 = 0, x1 = 0, y0 = 0, y1 = 0, zicht = true, fs = 20, font = 'Arial,sans-serif', n = 0;
+  const lijnen = [], vlakken = [], teksten = [], stempels = []; let x0 = 0, x1 = 0, y0 = 0, y1 = 0, zicht = true, fs = 20, font = 'Arial,sans-serif', n = 0;
   try { for (const s of logoLoop(P, 0, P.R.length, {})) {
     if (++n > 300000) break; if (s.c === 'VRAAG') s.env.__t.antwoord = 100;   // geen leerling om te antwoorden: neem 100
     if (s.c === 'VOORUIT' || s.c === 'ACHTERUIT') { const d = s.c === 'VOORUIT' ? s.v : -s.v, [nx, ny] = s.naar || [x + d * Math.sin(h * Math.PI / 180), y + d * Math.cos(h * Math.PI / 180)];
       if (pen) lijnen.push([x, y, nx, ny, pk, pd]); x = nx; y = ny; if (vorm) vorm.push([x, y]);
       x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    else if (s.c === 'BOOG') { const b = logoBoog(x, y, h, s.v, s.r);
+      for (const [nx, ny] of b.pts) { if (pen) lijnen.push([x, y, nx, ny, pk, pd]); x = nx; y = ny; if (vorm) vorm.push([x, y]); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } h = b.h; }
+    else if (s.c === 'STEMPEL') stempels.push([x, y, h, lijnen.length]);
     else if (s.c === 'RECHTS') h += s.v; else if (s.c === 'LINKS') h -= s.v;
     else if (s.c === 'PENKLEUR') pk = s.kleur; else if (s.c === 'VULKLEUR') vk = s.kleur; else if (s.c === 'ACHTERGROND') bg = s.kleur;
     else if (s.c === 'PENDIKTE') pd = s.v; else if (s.c === 'PEN') { pk = s.kleur; if (s.v != null) pd = s.v; } else if (s.c === 'PENOP') pen = false; else if (s.c === 'PENNEER') pen = true;
-    else if (s.c === 'WISTEKENING') { lijnen.length = 0; vlakken.length = 0; teksten.length = 0; x = y = h = 0; pk = '#000000'; pd = 1; vk = '#FFFFFF'; pen = true; vorm = null; }
+    else if (s.c === 'WISTEKENING') { lijnen.length = 0; vlakken.length = 0; teksten.length = 0; stempels.length = 0; x = y = h = 0; pk = '#000000'; pd = 1; vk = '#FFFFFF'; pen = true; vorm = null; }
     else if (s.c === 'TURTLEUIT') zicht = false; else if (s.c === 'TURTLEAAN') zicht = true;
     else if (s.c === 'ZETTURTLE') { [x = x, y = y, h = h] = s.v; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     else if (s.c === 'ZETLETTER') { fs = s.v; font = s.font; } else if (s.c === 'SCHRIJF') teksten.push([x, y, h, s.tekst, pk, fs, font]);
@@ -197,6 +222,7 @@ function logoTeken(code) {   // tekent het eindresultaat van een programma als S
   while (li < lijnen.length) out += lijn(lijnen[li++]);
   for (const [a, b, r, t, k, f, fn] of teksten) out += `<text x="${f2(a)}" y="${f2(-b)}" transform="rotate(${r} ${f2(a)} ${f2(-b)})" font-size="${f}" font-family="${fn.replace(/"/g, "'")}" fill="${k}">${logoEsc(t)}</text>`;
   const sc = Math.max(0.8, Math.max(w, hh) / 260);
+  for (const [a, b, r] of stempels) out += `<g transform="translate(${f2(a)},${f2(-b)}) rotate(${r}) scale(${sc.toFixed(2)})">${logoSimon.replace(/ class="[^"]*"/g, '')}</g>`;
   return `<svg viewBox="${f2(cx - w / 2)} ${f2(-cy - hh / 2)} ${f2(w)} ${f2(hh)}" style="background:${bg}">${out}${zicht ? `<g transform="translate(${f2(x)},${f2(-y)}) rotate(${h}) scale(${sc.toFixed(2)})">${logoSimon}</g>` : ''}</svg>`;
 }
 /* ---------- foutmeldingen: Simon vertelt zelf wat er mis is (alleen een hint, geen oplossing) ---------- */
@@ -208,13 +234,13 @@ const LENG = { FORWARD: 'VOORUIT', FD: 'VOORUIT', BACK: 'ACHTERUIT', BK: 'ACHTER
   SETFILLCOLOR: 'VULKLEUR', FILLCOLOR: 'VULKLEUR', SETBACKGROUND: 'ACHTERGROND', SETBG: 'ACHTERGROND', BACKGROUND: 'ACHTERGROND', ASK: 'VRAAG', MESSAGE: 'BERICHT', DO: 'DOE', LOOP: 'HERHAAL' };
 const LVRAAG = { VOORUIT: 'Hoe ver moet ik vooruit?', ACHTERUIT: 'Hoe ver moet ik achteruit?', RECHTS: 'Hoeveel graden moet ik naar rechts draaien?', LINKS: 'Hoeveel graden moet ik naar links draaien?',
   HERHAAL: 'Hoe vaak moet ik het herhalen?', PENDIKTE: 'Hoe dik moet mijn pen worden?', WACHT: 'Hoe lang moet ik wachten?', RICHTING: 'Welke kant moet ik op kijken?',
-  ZETX: 'Naar welke x moet ik?', ZETY: 'Naar welke y moet ik?', LOOPNAAR: 'Naar welk punt moet ik lopen?', RICHTINGNAAR: 'Naar welk punt moet ik kijken?', ZETTURTLE: 'Waar moet ik gaan staan?',
+  ZETX: 'Naar welke x moet ik?', ZETY: 'Naar welke y moet ik?', LOOPNAAR: 'Naar welk punt moet ik lopen?', RICHTINGNAAR: 'Naar welk punt moet ik kijken?', ZETTURTLE: 'Waar moet ik gaan staan?', CIRKEL: 'Hoe groot moet de cirkel worden?', BOOG: 'Hoeveel graden moet de boog zijn, en hoe groot?',
   PENKLEUR: 'Welke kleur moet mijn pen krijgen?', VULKLEUR: 'Met welke kleur moet ik inkleuren?', ACHTERGROND: 'Welke kleur moet de achtergrond krijgen?',
   ZOLANG: 'Hoe lang moet ik doorgaan?', ALS: 'Wat moet ik controleren?' };
 const LVB = { VOORUIT: '100', ACHTERUIT: '100', RECHTS: '90', LINKS: '90', HERHAAL: '4', PENDIKTE: '3', WACHT: '500', RICHTING: '90', ZETX: '50', ZETY: '50', LOOPNAAR: '50, 100',
-  RICHTINGNAAR: '50, 100', ZETTURTLE: '0, 0, 90', PENKLEUR: 'ROOD', VULKLEUR: 'GEEL', ACHTERGROND: 'BLAUW', ZOLANG: '$i < 10', ALS: '$a > 5' };
-const LGETAL = ['VOORUIT', 'ACHTERUIT', 'RECHTS', 'LINKS', 'PENDIKTE', 'HERHAAL', 'RICHTING', 'ZETX', 'ZETY', 'WACHT'];
-const LREKEN = [...LGETAL, 'LOOPNAAR', 'RICHTINGNAAR', 'ZETTURTLE', 'ALS', 'ZOLANG', 'SCHRIJF'];
+  RICHTINGNAAR: '50, 100', ZETTURTLE: '0, 0, 90', PENKLEUR: 'ROOD', VULKLEUR: 'GEEL', ACHTERGROND: 'BLAUW', ZOLANG: '$i < 10', ALS: '$a > 5', CIRKEL: '50', BOOG: '90, 50' };
+const LGETAL = ['VOORUIT', 'ACHTERUIT', 'RECHTS', 'LINKS', 'PENDIKTE', 'HERHAAL', 'RICHTING', 'ZETX', 'ZETY', 'WACHT', 'CIRKEL'];
+const LREKEN = [...LGETAL, 'BOOG', 'LOOPNAAR', 'RICHTINGNAAR', 'ZETTURTLE', 'ALS', 'ZOLANG', 'SCHRIJF'];
 const LKLEURCMD = ['PENKLEUR', 'VULKLEUR', 'ACHTERGROND'];
 function logoAfstand(a, b) { const d = Array.from({ length: b.length + 1 }, (_, j) => j);
   for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const q = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; } }
@@ -278,17 +304,18 @@ function logoControle(code) {   // zoekt dingen die in LOGO fout gaan, en tekent
       else if (LAFK[NM]) zeg(n, `De naam ${b(nm)} kan ik niet gebruiken: ${b(NM)} is al de afkorting van ${b(LAFK[NM])}. Kies een andere naam.`, 'fout');
       else if (LKW.includes(NM)) zeg(n, `De naam ${b(nm)} kan ik niet gebruiken: ${b(NM)} is al een LOGO-opdracht. Kies een andere naam.`, 'fout');
       return; }
-    if (['DOE', 'EIND', 'EINDALS', 'ANDERS', 'BEGINVORM', 'EINDVORM', 'PENOP', 'PENNEER', 'TURTLEUIT', 'TURTLEAAN', 'WISTEKENING', 'NAARBEGIN', 'ASSENAAN', 'ASSENUIT', 'STOP'].includes(r.c)) return;
+    if (['DOE', 'EIND', 'EINDALS', 'ANDERS', 'BEGINVORM', 'EINDVORM', 'PENOP', 'PENNEER', 'TURTLEUIT', 'TURTLEAAN', 'WISTEKENING', 'NAARBEGIN', 'ASSENAAN', 'ASSENUIT', 'STOP', 'STEMPEL', 'VUL'].includes(r.c)) return;
     if (!r.a.trim() && LVRAAG[r.c]) { zeg(n, `${LVRAAG[r.c]} Na ${b(oorspr)} hoort ${LKLEURCMD.includes(r.c) ? 'een kleur' : r.c === 'ALS' || r.c === 'ZOLANG' ? 'een voorwaarde' : 'een getal'}, bijvoorbeeld ${b(oorspr + ' ' + LVB[r.c])}.`, 'fout'); return; }
     if (p) { const w = r.a.trim() ? logoSplits(r.a).length : 0, m = p.par.length, vb = `${p.nm} ${Array(m).fill('50').join(', ')}`;
       if (w < m) zeg(n, `${b(p.nm)} wil ${m} getal${m === 1 ? '' : 'len'}, maar ik krijg er ${w}. Bijvoorbeeld: ${b(vb)}`, 'fout');
       else if (w > m) zeg(n, `${b(p.nm)} wil ${m} getal${m === 1 ? '' : 'len'}, maar ik krijg er ${w}.${m ? ' Staat er een komma te veel?' : ''}`, 'fout');
       reken = r.a; }
+    if (r.c === 'BOOG' && logoSplits(r.a).length !== 2) { zeg(n, `${b(oorspr)} wil twee getallen: hoeveel graden, en hoe groot. Bijvoorbeeld ${b(oorspr + ' 90, 50')}.`, 'fout'); return; }
     if (LGETAL.includes(r.c) && logoSplits(r.a).length > 1) { zeg(n, `Ik zie een komma in een getal. Ik reken met een punt: schrijf ${b(logoSplits(r.a).join('.'))}.`, 'fout'); return; }
     if (r.c === 'GEEFDOOR' && !P.R.some((q, j) => q.c === 'LEER' && j < k && P.procs[q.a.split(/\s+/)[0].toLowerCase()].e > k)) zeg(n, `${b('GEEFDOOR')} kan ik alleen gebruiken binnen een ${b('LEER')} &hellip; ${b('EIND')}.`, 'fout');
     if (LREKEN.includes(r.c)) reken = r.a;
     if (LKLEURCMD.includes(r.c) || r.c === 'PEN') { const d = logoSplits(r.a), kl = r.c === 'PEN' ? (d.length >= 3 ? d.slice(0, 3) : d.slice(0, 1)) : d;
-      if (kl.length === 1 && /^[A-Za-z]\w*$/.test(kl[0]) && !LKLEUR[kl[0].toUpperCase()]) { zeg(n, `De kleur ${b(kl[0])} ken ik niet. Kijk bij de knop ${b('Kleuren')}, of gebruik drie getallen, zoals ${b('128, 0, 128')}.`, 'fout'); return; }
+      if (kl.length === 1 && /^[A-Za-z]\w*$/.test(kl[0]) && !LKLEUR[kl[0].toUpperCase()] && !logoIsWillekeurig(kl[0])) { zeg(n, `De kleur ${b(kl[0])} ken ik niet. Kijk bij de knop ${b('Kleuren')}, of gebruik drie getallen, zoals ${b('128, 0, 128')}.`, 'fout'); return; }
       if (r.c !== 'PEN' && kl.length !== 1 && kl.length !== 3) { zeg(n, `Een kleur maak je met drie getallen: rood, groen en blauw. Hier staan er ${kl.length}.`, 'fout'); return; }
       if (kl.length === 3) kl.forEach(v => { const g = +v; if (/^-?\d+(\.\d+)?$/.test(v.trim()) && (g > 255 || g < 0)) zeg(n, `Kleurgetallen gaan van 0 tot 255. ${b(v.trim())} is te ${g > 255 ? 'groot' : 'klein'}.`); });
       reken = kl.length === 3 ? kl.join(', ') : null; if (r.c === 'PEN' && d.length !== 3) reken = [reken, d[d.length >= 3 ? 3 : 1]].filter(Boolean).join(', '); }
@@ -308,7 +335,7 @@ function logoControle(code) {   // zoekt dingen die in LOGO fout gaan, en tekent
   if (!blokFout && !meld.some(m => m.e === 'fout')) {
     logoMis = []; const t0 = Date.now();
     try { for (const s of logoLoop(P, 0, P.R.length, {})) { nu = s.i + 1;
-        if (logoMis.length) { const pr = binnen(nu); logoMis.forEach(v => zeg(nu, pr && s.env.__ouder ? `Binnen ${b(pr.nm)} ken ik ${b('$' + v)} niet. Geef het getal mee als je ${b(pr.nm)} gebruikt.` : `${b('$' + v)} heeft nog geen waarde. Geef hem eerst een waarde, bijvoorbeeld ${b('$' + v + ' = 100')}.`)); logoMis.length = 0; }
+        if (logoMis.length) { const pr = binnen(nu); logoMis.forEach(v => zeg(nu, v.toLowerCase() === 'keer' ? `${b('$keer')} telt hoeveel keer Simon iets herhaalt. Hij werkt alleen tussen ${b('HERHAAL')} en ${b('DOE')}.` : pr && s.env.__ouder ? `Binnen ${b(pr.nm)} ken ik ${b('$' + v)} niet. Geef het getal mee als je ${b(pr.nm)} gebruikt.` : `${b('$' + v)} heeft nog geen waarde. Geef hem eerst een waarde, bijvoorbeeld ${b('$' + v + ' = 100')}.`)); logoMis.length = 0; }
         if (s.v != null && typeof s.v === 'number' && !isFinite(s.v) || Array.isArray(s.v) && s.v.some(v => !isFinite(v)) || s.naar && s.naar.some(v => !isFinite(v)))
           throw new Error(/\/\s*[^/]/.test(P.R[s.i].a || '') ? 'nul' : 'reken');
         if (++stappen > 200000 || (!(stappen & 255) && Date.now() - t0 > 2500)) throw new Error('lang'); }
