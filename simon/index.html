@@ -146,6 +146,36 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
 .kstalen button{height:46px;border-radius:12px;border:1px solid #0002;cursor:pointer;transition:transform .12s}
 .kstalen button:hover,.kstalen button:focus-visible{transform:scale(1.12);outline:3px solid var(--acc);outline-offset:1px}
 .helpIcoon{font:800 26px Nunito,sans-serif;color:#fff;background:linear-gradient(140deg,#c97b4f,#5f6f4a)}
+/* tutorial: hoofdstukken links, stappen rechts; voorbeelden laat Simon zelf uitvoeren */
+#tutorial .panel{max-width:1180px;max-height:calc(100vh - max(3vh,16px));max-height:calc(100dvh - max(3vh,16px));display:flex;flex-direction:column;padding:14px 16px;overflow:hidden}
+.tutKop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.tutKop h2{margin:0;margin-right:auto}
+.tutTabs{display:inline-flex;background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:12px;padding:3px;gap:3px}
+.tutTabs button{border:0;background:transparent;color:var(--ink);font:inherit;font-weight:800;font-size:14px;padding:7px 14px;border-radius:9px;cursor:pointer}
+.tutTabs button[aria-selected=true]{background:var(--card);box-shadow:0 1px 4px #0002}
+.tutLicht{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:12px;padding:8px 14px;font:inherit;font-weight:800;font-size:14px;background:color-mix(in srgb,var(--acc) 20%,var(--bg));color:var(--acc);cursor:pointer}
+.tutLicht svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tutSluit{width:36px;height:36px;border-radius:50%;border:0;background:color-mix(in srgb,var(--ink) 8%,transparent);position:relative;cursor:pointer;flex:none}
+.tutSluit::before,.tutSluit::after{content:'';position:absolute;left:50%;top:50%;width:14px;height:2px;margin:-1px 0 0 -7px;border-radius:2px;background:var(--ink);transform:rotate(45deg)}.tutSluit::after{transform:rotate(-45deg)}
+.tutBody{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;min-height:0;flex:1}
+.tutNav{overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:2px}
+.tutNav button{display:flex;gap:10px;align-items:center;text-align:left;border:2px solid transparent;border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:14px;padding:7px 9px;cursor:pointer}
+.tutNav button .nr{flex:none;width:30px;height:30px;border-radius:9px;background:color-mix(in srgb,var(--acc) 20%,var(--bg));color:var(--acc);font-weight:800;display:flex;align-items:center;justify-content:center}
+.tutNav button[aria-current=true]{background:var(--card);border-color:var(--line)}.tutNav button[aria-current=true] .nr{background:var(--acc);color:var(--acc-ink)}
+.tutNav button:disabled{opacity:.45;cursor:default}
+.tutInhoud{overflow-y:auto;padding:2px 6px 30px 2px;scroll-behavior:smooth}
+.tutHoofd{display:flex;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:14px}
+.tutHoofd .groot{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}.tutHoofd h3{margin:2px 0 6px;font-size:24px}.tutHoofd p{margin:0;color:var(--soft)}
+.tutDoelen{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.tutDoelen span{font-size:13px;font-weight:700;background:color-mix(in srgb,var(--acc) 14%,var(--bg));color:var(--acc);border-radius:999px;padding:4px 10px}
+.tutStap{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:12px}
+.tutStap h4{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:18px}.tutStap h4 .nr{width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font-size:14px;display:flex;align-items:center;justify-content:center;flex:none}
+.tutStap p{margin:0 0 10px}.tutStap code{background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:6px;padding:1px 6px;font-size:.92em}
+.tutOpdr{border-left:4px solid #c97b4f;background:color-mix(in srgb,#c97b4f 10%,var(--card));border-radius:10px;padding:10px 14px;margin:10px 0}
+.tutOpdr b{color:#a9603a}
+.tutVb{margin-top:10px}.tutProbeer{margin-top:8px}
+.tutTabel{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0 6px}.tutTabel td{padding:7px 8px;border-top:1px solid var(--line);vertical-align:top}.tutTabel td:first-child{white-space:nowrap;font-weight:800;color:var(--acc);width:90px}
+.tutLijst{margin:0 0 6px;padding-left:20px}.tutLijst li{margin:3px 0}
+@media (max-width:760px){.tutBody{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.tutNav{flex-direction:row;overflow-x:auto;overflow-y:hidden}.tutNav button{flex:none}.tutNav button .tutNm{display:none}.tutNav button{padding:4px}.tutKop h2{flex:1 1 calc(100% - 50px);font-size:18px}.tutSluit{order:1}.tutTabs{order:2}#tutPdf{order:3;margin-left:auto}.tutTabs button{padding:7px 10px}}
+.tutKeuze{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;padding-top:14px;border-top:2px dashed var(--line)}.tutKeuze .nr{font-size:20px;background:none}@media (max-width:560px){.tutKeuze{grid-template-columns:1fr}}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,44%),1fr));gap:12px}
 .hkaart{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;border:2px solid var(--line);border-radius:18px;background:var(--card);padding:16px;cursor:pointer;color:var(--ink);font:inherit;animation:hIn .4s ease-out both;transition:transform .15s,box-shadow .15s,border-color .15s}
 .hkaart:hover,.hkaart:focus-visible{transform:translateY(-3px);border-color:var(--acc);box-shadow:0 10px 24px #0002;outline:none}
@@ -659,6 +689,15 @@ if (/[?&]alleen=/.test(location.search)) document.documentElement.classList.add(
   <div id="helpInhoud"></div>
  </div>
 </div>
+<div class="ov" id="tutorial" role="dialog" aria-modal="true" aria-label="Tutorial">
+ <div class="panel">
+  <div class="tutKop"><h2 id="tutTitel">Tutorial</h2>
+   <div class="tutTabs" role="tablist"><button role="tab" data-tutvoor="leerling" aria-selected="true">Voor leerlingen</button><button role="tab" data-tutvoor="docent" aria-selected="false">&#128274; Voor docenten</button></div>
+   <button class="tutLicht" id="tutPdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg>PDF</button>
+   <button class="tutSluit" data-close aria-label="Sluiten"></button></div>
+  <div class="tutBody"><nav class="tutNav" id="tutNav"></nav><div class="tutInhoud" id="tutInhoud"></div></div>
+ </div>
+</div>
 <div class="ov" id="lessen" role="dialog" aria-modal="true" aria-label="Lessen">
  <div class="panel" style="max-width:640px">
   <div class="row"><h2>Lessen</h2><button class="btn ghost" data-close>Sluiten</button></div>
@@ -675,6 +714,8 @@ if (/[?&]alleen=/.test(location.search)) document.documentElement.classList.add(
   <button class="lesKaart" data-les="6" style="margin-top:10px"><span class="nr">6</span><span style="flex:1"><b>Les 6: De eindopdracht</b><span>Samen een vlakvulling programmeren: het werkblad, de app, de help en hoe je het stap voor stap aanpakt.</span></span></button>
   <button class="lesKaart" data-les="7" style="margin-top:10px"><span class="nr">7</span><span style="flex:1"><b>Les 7: Werken aan de eindopdracht</b><span>Samen met je klasgenoot verder werken aan de eindopdracht voor je portfolio.</span></span></button>
   </div>
+  <div class="tutKeuze"><button class="lesKaart" data-lestut="leerling"><span class="nr">📘</span><span style="flex:1"><b>Tutorial voor leerlingen</b><span>Alle lessen stap voor stap, met voorbeelden die Simon voor je tekent.</span></span></button>
+  <button class="lesKaart" data-lestut="docent"><span class="nr">🎓</span><span style="flex:1"><b>Tutorial voor docenten 🔒</b><span>Voorbereiding, lesverloop en veelgemaakte fouten per les.</span></span></button></div>
   <p class="hint" style="margin-top:12px">Tip: open de les op het digibord en druk op <b>Volledig scherm</b>. Bladeren doe je met tikken of met de pijltjestoetsen. Op een iPhone kan volledig scherm niet; draai de telefoon dan dwars.</p>
  </div>
 </div>
@@ -3577,7 +3618,7 @@ const HELP = [
     plaatje: 'les/opslaan-naam.png' },
 ];
 function helpLijst() {
-  $('helpInhoud').innerHTML = `<p class="hint" style="margin:0 0 14px">Kies een onderwerp. Je ziet een uitleg, een voorbeeld en wat Simon dan tekent.</p><div class="hgrid">${HELP.map((t, i) =>
+  $('helpInhoud').innerHTML = `<div class="hgrid" style="margin-bottom:16px"><button class="hkaart" data-tut="leerling"><span class="hicoon">&#128216;</span><b>Tutorial voor leerlingen</b><span class="hint" style="margin:0;font-size:13px">Stap voor stap door de lessen, met voorbeelden die Simon uitvoert.</span></button><button class="hkaart" data-tut="docent"><span class="hicoon">&#127891;</span><b>Tutorial voor docenten</b><span class="hint" style="margin:0;font-size:13px">&#128274; Lesverloop, veelgemaakte fouten en nakijken.</span></button></div><p class="hint" style="margin:0 0 14px">Kies een onderwerp. Je ziet een uitleg, een voorbeeld en wat Simon dan tekent.</p><div class="hgrid">${HELP.map((t, i) =>
     `<button class="hkaart" data-h="${t.id}" style="animation-delay:${i * 40}ms"><span class="hicoon">${t.icoon}</span><b>${t.titel}</b><span class="hchips">${t.kort.map(k => `<code>${k}</code>`).join('')}</span></button>`).join('')}</div>`;
   $('helpTitel').textContent = 'Help'; $('helpTerug').hidden = true;
 }
@@ -3597,12 +3638,80 @@ function helpOnderwerp(id) {
   $('helpInhoud').querySelectorAll('.hrun').forEach(logoMaak);
 }
 const toonHelp = () => { helpLijst(); openOv('help'); };
+
+/* ---------- tutorials: voor leerlingen en voor docenten, per les; voorbeelden laat Simon zelf uitvoeren ---------- */
+const TUT_LESSEN = ['Basisbeginselen LOGO', 'Samengestelde figuren', 'Zelfgelijkvormigheid en kleur', 'Patronen op een rij', 'Vlakvullingen', 'De eindopdracht', 'Werken aan de eindopdracht'];
+const tutVb = (code, probeer = true) => `<div class="tutVb"><div class="hrun" data-code="${encodeURIComponent(code)}">
+  <div class="hlinks"><div class="hcode code"></div>
+    <div class="hknoppen"><button class="btn" data-a="run">&#9654; Uitvoeren</button><button class="btn ghost" data-a="stap">&#10074;&#9654; Stap</button><button class="btn ghost" data-a="reset" aria-label="Opnieuw">&#8634;</button></div></div>
+  <div class="hdoek doekL"><svg><g class="vulling"></g><g class="teken"></g><g class="schildpad">${turtleSVG}</g></svg></div>
+  <div class="uitleg hzin"></div></div>${probeer ? `<div class="tutProbeer"><button class="tutLicht" data-tutprobeer="${encodeURIComponent(code)}">&#9998; Probeer het zelf in de programmeeromgeving</button></div>` : ''}</div>`;
+const TUT = {
+  leerling: { 1: {
+    intro: 'In deze les leer je Simon de schildpad besturen. Simon loopt en draait, en waar hij loopt tekent hij een lijn. Aan het eind teken je je eigen figuur en sla je je programma op.',
+    doelen: ['Simon laten lopen en draaien', 'Een driehoek en een zeshoek tekenen', 'Een vorm een kleur geven', 'Je programma opslaan'],
+    stappen: [
+      { t: 'Open de programmeeromgeving', h: 'Tik bovenaan op <b>Programmeren</b>. Links zie je het <b>tekenvel</b> met Simon in het midden, en het vak <b>Programma</b> waar je je code typt. Met <b>Uitvoeren</b> laat je Simon tekenen, met <b>Stap</b> zie je regel voor regel wat hij doet.' },
+      { t: 'Simon loopt', h: 'Met <code>VOORUIT</code> loopt Simon een aantal stappen in de richting waarin hij kijkt. Bij de start kijkt hij <b>omhoog</b>. Je mag ook de afkorting <code>VU</code> gebruiken.', code: 'VOORUIT 100\nACHTERUIT 40' },
+      { t: 'Simon draait', h: 'Met <code>RECHTS</code> en <code>LINKS</code> draait Simon op zijn plek. Het getal is het aantal <b>graden</b>. Een hele draai is 360 graden.', code: 'VU 100\nRS 90\nVU 100\nLS 90\nVU 60' },
+      { t: 'Een gelijkzijdige driehoek', h: 'In een gelijkzijdige driehoek zijn alle hoeken 60&deg;. Maar Simon draait de <b>buitenhoek</b>: 180&deg; &minus; 60&deg; = <b>120&deg;</b>. Druk op Stap en kijk hoe Simon bij elke hoek draait.', code: 'VU 100\nRS 120\nVU 100\nRS 120\nVU 100\nRS 120',
+        opdr: 'Teken een regelmatige <b>zeshoek</b> met zijden van 80. Hoeveel graden moet Simon bij elke hoek draaien? Tip: samen draait hij precies 360&deg;.' },
+      { t: 'Een vorm met kleur', h: 'Zet je figuur tussen <code>BEGINVORM</code> en <code>EINDVORM</code>. Dan vult Simon de vorm met de <code>VULKLEUR</code>. Met <code>PENKLEUR</code> kies je de kleur van de lijnen.', code: 'PENKLEUR DONKERGROEN\nVULKLEUR 230, 160, 120\nBEGINVORM\n  VU 100\n  RS 120\n  VU 100\n  RS 120\n  VU 100\nEINDVORM',
+        opdr: 'Geef je zeshoek een eigen kleur. Probeer ook eens een kleur met drie getallen, zoals <code>VULKLEUR 120, 140, 100</code>.' },
+      { t: 'Je programma opslaan', h: 'Tik op <b>Opslaan</b> en geef je programma een naam. Kies <b>Opslaan</b> om het in de app te bewaren, of <b>Downloaden</b> om een bestand te krijgen dat je kunt inleveren. Ga je naar iets anders terwijl je programma nog niet bewaard is? Dan vraagt Simon eerst of je het wilt bewaren.' }
+    ] } },
+  docent: { 1: {
+    intro: 'Les 1 laat leerlingen kennismaken met LOGO: lopen, draaien, de buitenhoek, kleur en opslaan. Presenteer de les via <b>Lessen &rarr; Les 1</b>; kies daar de variant (zeshoek &middot; S-vorm of vijfhoek &middot; trap).',
+    doelen: ['Commando&rsquo;s VU, RS en LS', 'Buitenhoek = 180&deg; &minus; binnenhoek', 'BEGINVORM / EINDVORM met VULKLEUR', 'Opslaan en downloaden'],
+    stappen: [
+      { t: 'Voorbereiding', lijst: ['Zet de presentatie klaar: <b>Lessen &rarr; Les 1</b>, en kies de variant.', 'Laat leerlingen de app openen op hun laptop of iPad (de link kun je delen).', 'Controleer of de docentcode werkt: daarmee open je de uitwerkingen in de programmeeromgeving.'] },
+      { t: 'Lesverloop (indicatie)', tabel: [['10 min', 'Introductie: wat is LOGO, de eindopdracht als voorbeeld laten zien.'], ['15 min', 'Lopen en draaien: VU, RS, LS. Leerlingen proberen zelf een vierkant.'], ['20 min', 'De buitenhoek: gelijkzijdige driehoek en regelmatige zeshoek.'], ['15 min', 'Kleur: BEGINVORM, EINDVORM, VULKLEUR en PENKLEUR.'], ['5 min', 'Opslaan of downloaden en afsluiten.']] },
+      { t: 'Veelgemaakte fout: de binnenhoek', h: 'Veel leerlingen laten Simon de <b>binnenhoek</b> draaien. Bij een driehoek met <code>RS 60</code> komt Simon niet terug bij het begin. Laat dit voorbeeld zien en vraag: waarom klopt het niet?', code: 'VU 100\nRS 60\nVU 100\nRS 60\nVU 100', probeer: false },
+      { t: 'Zo is het goed', h: 'Met <code>RS 120</code> draait Simon de buitenhoek en sluit de driehoek. Samen draait Simon precies 360&deg;. Dat geldt voor elke regelmatige veelhoek: draai 360&deg; gedeeld door het aantal hoeken.', code: 'VU 100\nRS 120\nVU 100\nRS 120\nVU 100\nRS 120', probeer: false },
+      { t: 'Nakijken', h: 'Laat leerlingen hun programma <b>downloaden</b> en inleveren. Met <b>Inleveringen bekijken</b> open je de .logo-bestanden en zie je meteen of het programma zonder fouten tekent. De bestanden blijven alleen op jouw apparaat.' }
+    ] } }
+};
+let tutVoor = 'leerling', tutLes = 1;
+function tutToon() {
+  const T = TUT[tutVoor][tutLes];
+  $('tutTitel').textContent = tutVoor === 'docent' ? 'Tutorial voor docenten' : 'Tutorial voor leerlingen';
+  document.querySelectorAll('[data-tutvoor]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tutvoor === tutVoor)));
+  $('tutNav').innerHTML = TUT_LESSEN.map((n, i) => `<button data-tutles="${i + 1}" aria-current="${i + 1 === tutLes}"${TUT[tutVoor][i + 1] ? '' : ' disabled title="Volgt nog"'}><span class="nr">${i + 1}</span><span class="tutNm">${n}</span></button>`).join('');
+  $('tutInhoud').innerHTML = !T ? '' : `<div class="tutHoofd"><div><div class="groot">Les ${tutLes}</div><h3>${TUT_LESSEN[tutLes - 1]}</h3><p>${T.intro}</p><div class="tutDoelen">${T.doelen.map(d => `<span>&#10003; ${d}</span>`).join('')}</div></div></div>` +
+    T.stappen.map((st, i) => `<section class="tutStap"><h4><span class="nr">${i + 1}</span>${st.t}</h4>${st.h ? `<p>${st.h}</p>` : ''}
+      ${st.lijst ? `<ul class="tutLijst">${st.lijst.map(l => `<li>${l}</li>`).join('')}</ul>` : ''}
+      ${st.tabel ? `<table class="tutTabel">${st.tabel.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table>` : ''}
+      ${st.code ? tutVb(st.code, st.probeer !== false) : ''}${st.opdr ? `<div class="tutOpdr"><b>Opdracht</b> ${st.opdr}</div>` : ''}</section>`).join('');
+  $('tutInhoud').scrollTop = 0; $('tutInhoud').querySelectorAll('.hrun').forEach(logoMaak);
+}
+const toonTutorial = voor => { tutVoor = voor || 'leerling'; tutLes = 1; tutToon(); openOv('tutorial'); };
+$('tutorial').addEventListener('click', e => {
+  const v = e.target.closest('[data-tutvoor]'); if (v) { if (v.dataset.tutvoor === 'docent' && !slotOpen) { metSlot(() => toonTutorial('docent')); return; } tutVoor = v.dataset.tutvoor; tutLes = 1; tutToon(); return; }
+  const l = e.target.closest('[data-tutles]'); if (l && !l.disabled) { tutLes = +l.dataset.tutles; tutToon(); return; }
+  const pr = e.target.closest('[data-tutprobeer]'); if (pr) { openInSimon(decodeURIComponent(pr.dataset.tutprobeer), 'tutorial_les' + tutLes, false); return; }
+});
+// PDF: een printversie met alle stappen en de tekeningen; in het printvenster kies je "Opslaan als PDF" of je printer
+$('tutPdf').addEventListener('click', () => {
+  const T = TUT[tutVoor], w = open('', '_blank'); if (!w) return;
+  const blok = (st, i) => `<section><h3>${i + 1}. ${st.t}</h3>${st.h ? `<p>${st.h}</p>` : ''}${st.lijst ? `<ul>${st.lijst.map(l => `<li>${l}</li>`).join('')}</ul>` : ''}${st.tabel ? `<table>${st.tabel.map(([a, b]) => `<tr><td><b>${a}</b></td><td>${b}</td></tr>`).join('')}</table>` : ''}
+    ${st.code ? `<div class="vb"><pre>${st.code.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</pre><div class="tk">${logoTeken(st.code).replace('<svg ', '<svg width="220" height="220" ')}</div></div>` : ''}${st.opdr ? `<p class="op"><b>Opdracht</b> ${st.opdr}</p>` : ''}</section>`;
+  w.document.write(`<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>${$('tutTitel').textContent}</title><style>
+    body{font:14px/1.5 Nunito,system-ui,sans-serif;color:#2e2a23;margin:24px 32px}h1{font-size:24px;margin:0 0 4px}h2{font-size:19px;margin:22px 0 4px;color:#5f6f4a;page-break-before:auto}h3{font-size:15px;margin:14px 0 4px}
+    section{break-inside:avoid}.vb{display:flex;gap:16px;align-items:center;margin:6px 0}pre{background:#f4efe4;border-radius:8px;padding:8px 12px;font-size:12px;margin:0;min-width:180px}.tk{border:1px solid #ddd2bd;border-radius:8px}
+    .op{border-left:4px solid #c97b4f;padding:4px 10px;background:#f8efe8}table{border-collapse:collapse}td{padding:4px 10px 4px 0;vertical-align:top}code{background:#f4efe4;border-radius:4px;padding:0 4px}
+    @page{margin:16mm}</style></head><body><h1>${$('tutTitel').textContent}</h1><p style="color:#6f675a;margin:0">Tekenen met Simon &middot; van code tot kunst</p>
+    ${TUT_LESSEN.map((n, i) => T[i + 1] ? `<h2>Les ${i + 1}: ${n}</h2><p>${T[i + 1].intro}</p>${T[i + 1].stappen.map(blok).join('')}` : '').join('')}
+    <script>onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`);
+  w.document.close();
+});
 $('helpTerug').addEventListener('click', helpLijst);
 $('helpInhoud').addEventListener('click', e => { const tb = e.target.closest('[data-tab]'); if (!tb) return;
   $('helpInhoud').querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b === tb)));
   const d = $('helpInhoud').querySelector('.hdetail'); d.classList.toggle('tab-t', tb.dataset.tab === 't'); d.classList.toggle('tab-v', tb.dataset.tab === 'v'); $('helpInhoud').scrollTop = 0; });
+$('lessen').addEventListener('click', e => { const t = e.target.closest('[data-lestut]'); if (!t) return; closeOv(); if (t.dataset.lestut === 'docent') metSlot(() => toonTutorial('docent')); else toonTutorial('leerling'); });
 $('helpInhoud').addEventListener('click', async e => {
   const k = e.target.closest('[data-h]'); if (k) { helpOnderwerp(k.dataset.h); return; }
+  const tu = e.target.closest('[data-tut]'); if (tu) { closeOv(); if (tu.dataset.tut === 'docent') metSlot(() => toonTutorial('docent')); else toonTutorial('leerling'); return; }
 });
 
 
