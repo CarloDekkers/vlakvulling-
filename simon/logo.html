@@ -378,6 +378,7 @@ function pas(P) {   // proefrit: hoe groot wordt de tekening? (zelfde aanpak als
 }
 
 /* ---------- uitvoeren ---------- */
+let vulLijn = 0;   // regel waar VUL op een lijn stond (melding bij Klaar)
 let P = null, it = null, wacht_s = null, loopt = false, stop = false, tel = 0, stapel = [], gestart = false;
 const nuLijn = $('nuLijn');
 function toon(i) { if (i == null) { nuLijn.style.display = 'none'; return; } nuLijn.style.display = 'block'; nuLijn.style.top = (12 + i * 24) + 'px';
@@ -398,7 +399,7 @@ function begin() {   // controleren en klaarzetten. Geeft false bij een fout.
   const c = logoControle(code);
   if (c.fout) { meldingen(c); return false; }
   meldRegels = {}; teken_ed();
-  P = logoOntleed(code); wisDoek(); pas(P); zet(); stapel = []; it = logoLoop(P, 0, P.R.length, {}); wacht_s = null; gestart = true;
+  P = logoOntleed(code); vulLijn = 0; wisDoek(); pas(P); zet(); stapel = []; it = logoLoop(P, 0, P.R.length, {}); wacht_s = null; gestart = true;
   if (c.meld.length) meldingen(c);
   return true;
 }
@@ -412,7 +413,7 @@ async function voer(s, tempo, uitgebreid) {
   if (tempo || uitgebreid) toon(s.i);
   if (s.info) { if (uitgebreid) zeg(`<span>${s.info}</span>`); return; }
   const nm = s.naam || s.c;
-  if (uitgebreid) zeg(`<code>${esc(nm)}${s.a ? ' ' + esc(s.a) : ''}</code><span>${logoUitleg(nm, s.a, s.v) || ''}</span>`);
+  if (uitgebreid) zeg(`<code>${esc(nm)}${s.a ? ' ' + esc(s.a) : ''}</code><span>${logoUitleg(nm, s.a, s.c === 'VUL' && s.opLijn ? 'lijn' : s.v) || ''}</span>`);
   if (s.c === 'VRAAG') { zet(); toon(s.i); s.env.__t.antwoord = await venster(s.vraag, true); return; }
   if (s.c === 'BERICHT') { zet(); toon(s.i); await venster(s.tekst, false); return; }
   if (s.c === 'WACHT') { zet(); await pauze(s.v); return; }
@@ -438,7 +439,7 @@ async function voer(s, tempo, uitgebreid) {
     g.setAttribute('transform', `translate(${st.x.toFixed(2)},${(-st.y).toFixed(2)}) rotate(${rechtop ? 0 : st.h}) scale(${sch.toFixed(2)})`);
     g.innerHTML = (window.simonFiguur ? simonFiguur() : SIMON).replace(/ class="[^"]*"/g, ''); teken.appendChild(g);
     if (tempo) { g.style.opacity = 0; await anim(250 * tempo, u => { g.style.opacity = u; }); g.style.opacity = ''; }
-  } else if (s.c === 'VUL') { await vulVlak(tempo);
+  } else if (s.c === 'VUL') { if (s.opLijn) vulLijn = s.i + 1; else await vulVlak(tempo);
   } else if (s.c === 'RECHTS' || s.c === 'LINKS') { const h0 = st.h, h1 = h0 + (s.c === 'RECHTS' ? s.v : -s.v); await anim(tempo ? 450 * tempo : 0, u => { st.h = h0 + (h1 - h0) * u; if (tempo) { zet(); beweeg(); } }); st.h = h1; }
   else if (s.c === 'PENKLEUR') st.pk = s.kleur; else if (s.c === 'PEN') { st.pk = s.kleur; if (s.v != null) st.pd = s.v; } else if (s.c === 'PENDIKTE') st.pd = s.v; else if (s.c === 'VULKLEUR') st.vk = s.kleur;
   else if (s.c === 'ACHTERGROND') $('doek').style.background = s.kleur;
@@ -487,6 +488,8 @@ async function vulVlak(tempo) {
 }
 function knoppen() { $('run').disabled = loopt; $('stap').disabled = loopt; $('stop').disabled = !loopt; }
 function klaar() { toon(null); $('rugzak').style.display = 'none'; it = null; gestart = false; if (window.simonFiguurKlaar && simonFiguurKlaar()) { figZet(true); st.zicht = true; } zet(); // juichend figuurtje komt ook terug als het onzichtbaar was (TURTLEUIT)
+  if (vulLijn) { const r = vulLijn; vulLijn = 0; meldRegels = { [r]: 'let' }; teken_ed(); toon(r - 1);
+    zeg(`<div class="meld"><div><code class="let">regel ${r}</code><span><b>Klaar!</b> Maar bij <b>VUL</b> stond Simon precies op een lijn. Dan weet hij niet welk vlak je bedoelt, dus hij kleurde niets. Zet Simon eerst midden in het vlak dat je wilt kleuren.</span></div></div>`); return; }
   zeg('<span><b>Klaar!</b> Pas je programma aan en druk weer op <b>Uitvoeren</b>.</span>'); }
 function fout(s, er) { const r = (s && s.i != null) ? s.i + 1 : 0; meldRegels = r ? { [r]: 'fout' } : {}; teken_ed(); if (r) toon(r - 1);
   zeg(`<div class="meld"><div><code class="fout">${r ? 'regel ' + r : 'fout'}</code><span>Op deze regel kan ik niet verder rekenen. Kijk naar de getallen en variabelen.</span></div></div>`); it = null; gestart = false; }

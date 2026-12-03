@@ -87,6 +87,10 @@ function logoTZet(t, s) {   // past de stap s toe op de bijgehouden Simon t
   else if (s.c === 'EINDVORM' && t.vorm) { t.vlakken.push([t.vorm, t.vk, t.lijnen.length]); t.vorm = null; }
   else if (s.c === 'WISTEKENING') { const n = logoNieuweT(); for (const k of ['x', 'y', 'h', 'pen', 'pk', 'pd', 'vk', 'vorm', 'lijnen', 'vlakken']) t[k] = n[k]; }
 }
+// staat Simon op (of vlak naast) een getekende lijn? Dan weet VUL niet welk vlak bedoeld is.
+function logoOpLijn(t) { if (!t) return false;
+  return t.lijnen.some(([a, b, c, d, , w]) => { const dx = c - a, dy = d - b, l = dx * dx + dy * dy, u = l ? Math.max(0, Math.min(1, ((t.x - a) * dx + (t.y - b) * dy) / l)) : 0;
+    return Math.hypot(t.x - a - u * dx, t.y - b - u * dy) <= (+w || 1) / 2 + 1.5; }); }
 function logoOpTekening(t, kleur) {   // 1 als Simon op de tekening staat (of op die kleur), anders 0
   if (!t) return 0; const p = [t.x, t.y]; let boven = null;
   const opLijn = ([a, b, c, d, , w]) => { const dx = c - a, dy = d - b, l = dx * dx + dy * dy, u = l ? Math.max(0, Math.min(1, ((p[0] - a) * dx + (p[1] - b) * dy) / l)) : 0;
@@ -117,7 +121,7 @@ function logoUitleg(c, a, v) {
   if (logoIsWillekeurig(a || '') && ['PENKLEUR', 'VULKLEUR', 'ACHTERGROND', 'PEN'].includes(c)) return { PENKLEUR: 'Simon kiest zelf een kleur voor zijn pen. Elke keer een verrassing!', VULKLEUR: 'Simon kiest zelf een vulkleur. Elke keer een verrassing!', ACHTERGROND: 'Simon kiest zelf een kleur voor de achtergrond.', PEN: 'Simon kiest zelf een kleur voor zijn pen.' }[c];
   const ba = logoSplits(a || '');
   return { CIRKEL: `Simon loopt een rondje: een cirkel met straal ${ba[0] || ''}. Hij komt weer uit waar hij begon.`, BOOG: `Simon loopt een boog van ${ba[0] || ''} graden met straal ${ba[1] || ''}.`,
-    STEMPEL: 'Simon zet een stempel van zichzelf op het tekenvel.', VUL: 'Simon giet verf in het vlak waar hij staat, met de vulkleur.', VOORUIT: `Simon loopt ${getal(v)} stappen vooruit.${x}`, ACHTERUIT: `Simon loopt ${getal(v)} stappen achteruit.${x}`, RECHTS: `Simon draait ${getal(v)} graden naar rechts.${x}`,
+    STEMPEL: 'Simon zet een stempel van zichzelf op het tekenvel.', VUL: v === 'lijn' ? 'Simon staat precies op een lijn. Welk vlak bedoel je? Hij kleurt niets.' : 'Simon giet verf in het vlak waar hij staat, met de vulkleur.', VOORUIT: `Simon loopt ${getal(v)} stappen vooruit.${x}`, ACHTERUIT: `Simon loopt ${getal(v)} stappen achteruit.${x}`, RECHTS: `Simon draait ${getal(v)} graden naar rechts.${x}`,
     LINKS: `Simon draait ${getal(v)} graden naar links.${x}`, PENKLEUR: `Vanaf nu tekent Simon in ${a.toLowerCase()}.`, PENDIKTE: `De lijn wordt ${getal(v)} dik.`,
     VULKLEUR: `De vorm krijgt straks de vulkleur ${a.toLowerCase()}.`, BEGINVORM: 'Simon onthoudt vanaf hier de vorm die hij loopt.', EINDVORM: 'De vorm is klaar en wordt gevuld met de vulkleur.',
     ACHTERGROND: `De achtergrond wordt ${a.toLowerCase()}.`, WISTEKENING: 'De tekening wordt helemaal leeg gemaakt en Simon begint weer in het midden.', TURTLEUIT: 'Simon wordt onzichtbaar. Hij tekent nog wel.', TURTLEAAN: 'Simon is weer zichtbaar.',
@@ -184,7 +188,8 @@ function* logoLoop(P, a, b, env) {
     if (r.c === 'WISTEKENING') { yield* stap({ env, i: k, c: 'WISTEKENING', a: r.a }); continue; }
     if (r.c === 'CIRKEL') { yield* stap({ env, i: k, c: 'BOOG', naam: 'CIRKEL', a: r.a, v: +W(d[0]) < 0 ? -360 : 360, r: +W(d[0]) }); continue; }
     if (r.c === 'BOOG') { yield* stap({ env, i: k, c: 'BOOG', naam: 'BOOG', a: r.a, v: +W(d[0]), r: +W(d[1]) }); continue; }
-    if (r.c === 'STEMPEL' || r.c === 'VUL') { yield { env, i: k, c: r.c, a: r.a }; continue; }
+    if (r.c === 'STEMPEL') { yield { env, i: k, c: r.c, a: r.a }; continue; }
+    if (r.c === 'VUL') { yield { env, i: k, c: r.c, a: r.a, opLijn: logoOpLijn(t) }; continue; }
     if (r.c === 'PEN') { yield* stap({ env, i: k, c: r.c, a: r.a, kleur: logoKleur(d.slice(0, d.length >= 3 ? 3 : 1).join(', '), env), v: d.length === 2 ? +W(d[1]) : d[3] != null ? +W(d[3]) : null }); continue; }
     if (r.c === 'ZETTURTLE') { yield* stap({ env, i: k, c: r.c, a: r.a, v: d.map(q => +W(q)) }); continue; }
     if (r.c === 'ZETLETTER') { const f = d.length > 1 ? String(W(d[0])).toLowerCase() : ''; yield { env, i: k, c: r.c, a: r.a, v: d.length > 1 ? +W(d[1]) : d[0] && !/^"/.test(d[0]) ? +W(d[0]) : 20, font: LFONT[f] || 'Arial,sans-serif' }; continue; }
@@ -336,6 +341,7 @@ function logoControle(code) {   // zoekt dingen die in LOGO fout gaan, en tekent
     logoMis = []; const t0 = Date.now();
     try { for (const s of logoLoop(P, 0, P.R.length, {})) { nu = s.i + 1;
         if (logoMis.length) { const pr = binnen(nu); logoMis.forEach(v => zeg(nu, v.toLowerCase() === 'keer' ? `${b('$keer')} telt hoeveel keer Simon iets herhaalt. Hij werkt alleen tussen ${b('HERHAAL')} en ${b('DOE')}.` : pr && s.env.__ouder ? `Binnen ${b(pr.nm)} ken ik ${b('$' + v)} niet. Geef het getal mee als je ${b(pr.nm)} gebruikt.` : `${b('$' + v)} heeft nog geen waarde. Geef hem eerst een waarde, bijvoorbeeld ${b('$' + v + ' = 100')}.`)); logoMis.length = 0; }
+        if (s.c === 'VUL' && s.opLijn) zeg(nu, `Bij ${b('VUL')} staat Simon precies op een lijn. Dan weet hij niet welk vlak je bedoelt, dus hij kleurt niets. Zet Simon eerst midden in het vlak dat je wilt kleuren.`);
         if (s.v != null && typeof s.v === 'number' && !isFinite(s.v) || Array.isArray(s.v) && s.v.some(v => !isFinite(v)) || s.naar && s.naar.some(v => !isFinite(v)))
           throw new Error(/\/\s*[^/]/.test(P.R[s.i].a || '') ? 'nul' : 'reken');
         if (++stappen > 200000 || (!(stappen & 255) && Date.now() - t0 > 2500)) throw new Error('lang'); }
