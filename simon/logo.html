@@ -330,7 +330,35 @@ function doeTerug() { if (!terug.length) return; const t = terug.pop(); ta.value
   meldRegels = {}; teken_ed(); bewaar(); if (!loopt) klaarVoorStart(); }
 $('undo').addEventListener('mousedown', e => e.preventDefault());   // de cursor blijft in de code
 $('undo').addEventListener('click', doeTerug);
-ta.addEventListener('input', () => { naInvoer(); meldRegels = {}; teken_ed(); bewaar(); if (!loopt) klaarVoorStart(); });
+/* ---------- hoofdletters: Simons eigen woorden worden vanzelf hoofdletters (vu -> VU, rood -> ROOD na PENKLEUR, en/of/niet na ALS).
+   Wat je zelf bedenkt ($variabelen, namen van LEER-opdrachten), commentaar en tekst tussen "" blijven zoals ze zijn.
+   Het woord waar de cursor tegenaan staat wacht tot je een spatie of Enter typt. ---------- */
+const KLEURCMD = ['PENKLEUR', 'VULKLEUR', 'ACHTERGROND', 'PEN'], VOORWCMD = ['ALS', 'ZOLANG'];
+function hoofdRegel(r, cur, eigen) {   // cur: plaats van de cursor in deze regel, of -1. eigen: namen van je eigen LEER-opdrachten
+  if (r.trim().startsWith("'")) return r;
+  let uit = r, cmd = null, eerste = true; const re = /"[^"]*"?|[A-Za-z_]\w*/g; let m;
+  while ((m = re.exec(r))) { const w = m[0], a = m.index, e = a + w.length;
+    if (w[0] === '"') { eerste = false; continue; }
+    const voor = a ? r[a - 1] : ''; if (/[\w$.]/.test(voor)) { eerste = false; continue; }   // $naam, 1e5, getal.woord
+    const U = w.toUpperCase(); let hoog = false;
+    if (eerste) { if (WOORD.has(U) && !(eigen && eigen.has(U))) { hoog = true; cmd = LAFK[U] || U; } }
+    else if (KLEURCMD.includes(cmd)) hoog = !!LKLEUR[U] || U === 'WILLEKEURIG';
+    else if (VOORWCMD.includes(cmd)) hoog = /^(EN|OF|NIET|OPTEKENING)$/.test(U);
+    eerste = false;
+    if (hoog && w !== U && !(cur >= a && cur <= e)) uit = uit.slice(0, a) + U + uit.slice(e); }
+  return uit;
+}
+const eigenNamen = v => new Set([...v.matchAll(/^\s*(?:LEER|LR)\s+([A-Za-z_]\w*)/gim)].map(m => m[1].toUpperCase()));   // LEER cirkel: dan blijft cirkel klein
+const hoofdAlles = v => { const eg = eigenNamen(v); return v.split('\n').map(r => hoofdRegel(r, -1, eg)).join('\n'); };
+function hoofdBijTypen(e) {   // na elke invoer: de regel met de cursor en de regel erboven (na Enter)
+  if (e.isComposing) return; const v = ta.value, c = ta.selectionStart, c2 = ta.selectionEnd; let n;
+  if (e.inputType === 'insertFromPaste' || e.inputType === 'insertFromDrop') n = hoofdAlles(v);
+  else { const rg = v.split('\n'), k = regelVan(v, c), begin = v.lastIndexOf('\n', c - 1) + 1;
+    const eg = eigenNamen(v); rg[k] = hoofdRegel(rg[k], c - begin, eg); if (k > 0) rg[k - 1] = hoofdRegel(rg[k - 1], -1, eg); n = rg.join('\n'); }
+  if (n === v) return;
+  onthoud(v, c); ta.value = n; ta.setSelectionRange(c, c2);   // even lang, dus de cursor blijft staan. Terug zet de kleine letters terug.
+}
+ta.addEventListener('input', e => { hoofdBijTypen(e); naInvoer(); meldRegels = {}; teken_ed(); bewaar(); if (!loopt) klaarVoorStart(); });
 ta.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); doeTerug(); }
   else if (e.key === 'Tab') { e.preventDefault(); document.execCommand('insertText', false, '  '); }
@@ -343,7 +371,7 @@ ta.addEventListener('keydown', e => {
 new ResizeObserver(() => teken_ed()).observe(ed);
 let bewaarT; const bewaar = () => { clearTimeout(bewaarT); bewaarT = setTimeout(() => { try { localStorage.setItem(BEWAAR, ta.value); localStorage.setItem(NAAM, $('naam').value); } catch (e) {} }, 300); };
 $('naam').addEventListener('input', bewaar);
-function zetCode(code, naam) { if (ta.value.trim()) onthoud(ta.value, ta.selectionStart); ta.value = code.replace(/\r\n?/g, '\n'); vorig = { v: ta.value, sel: 0 }; vorigeRegel = -1; if (naam) $('naam').value = naam; meldRegels = {}; teken_ed(); ed.scrollTop = 0; bewaar(); stopNu(); wisDoek(); klaarVoorStart(); }
+function zetCode(code, naam) { if (ta.value.trim()) onthoud(ta.value, ta.selectionStart); ta.value = hoofdAlles(code.replace(/\r\n?/g, '\n')); vorig = { v: ta.value, sel: 0 }; vorigeRegel = -1; if (naam) $('naam').value = naam; meldRegels = {}; teken_ed(); ed.scrollTop = 0; bewaar(); stopNu(); wisDoek(); klaarVoorStart(); }
 
 /* ---------- tekenvel ---------- */
 let st, sch = 1, rg = null;
