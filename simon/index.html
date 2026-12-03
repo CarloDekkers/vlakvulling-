@@ -2237,6 +2237,9 @@ $('share').addEventListener('click', async () => {
   catch (e) { if (e && e.name !== 'AbortError') m2('Delen lukte niet. Gebruik PDF downloaden.'); }
 });
 // docentcode: een drempel voor leerlingen, geen echte beveiliging (alles draait in de browser)
+// TIJDELIJK: true = het codevakje staat al ingevuld (puntjes), op 'Openen' drukken is genoeg. Zet op false om weer de code te vragen.
+// De echte code staat hier niet: alleen de hash hieronder.
+const SLOT_VOORGEVULD = true;
 const SLOT_HASH = '5ba858c5e6fcc6cc61b448649f7bc07bc5154e3493691e76a1ff3884e582c84e';
 // Een eigen code en de koppeling met Face ID / Windows Hello gelden alleen op dit apparaat. Ze horen bij de huidige
 // standaardcode: wordt SLOT_HASH ooit veranderd (noodreset), dan vervallen ze vanzelf en staat alles weer op slot.
@@ -2255,8 +2258,11 @@ const slotGelukt = () => { slotOpen = true; document.documentElement.classList.a
 $('slotForm').addEventListener('submit', async e => { e.preventDefault();
   if ((slotLaatst || await slotHash($('slotCode').value)) === slotActief()) slotGelukt();
   else { $('slotMsg').textContent = 'Die code klopt niet.'; const pn = document.querySelector('.slotPanel'); pn.classList.remove('schud'); void pn.offsetWidth; pn.classList.add('schud'); $('slotCode').select(); } });
+$('slotCode').addEventListener('focus', () => { if ($('slotCode').value === '\u2022'.repeat(8)) { $('slotCode').value = ''; slotLaatst = ''; } });   // zelf typen kan altijd nog
 let slotNa = openInLogo;   // wat er na de juiste docentcode gebeurt
-const metSlot = f => { if (slotOpen) f(); else { slotNa = f; $('slotMsg').textContent = ''; $('slotBio').hidden = !(pkKan && slotBij(SLOT_PK_K)); $('slotBio').textContent = 'Openen met ' + pkNaam; closeOv(); openOv('slotOv'); if (matchMedia('(hover:hover)').matches || $('slotBio').hidden) setTimeout(() => $('slotCode').focus(), 50); } };
+const metSlot = f => { if (slotOpen) f(); else { slotNa = f; $('slotMsg').textContent = ''; $('slotBio').hidden = !(pkKan && slotBij(SLOT_PK_K)); $('slotBio').textContent = 'Openen met ' + pkNaam; closeOv(); openOv('slotOv');
+  if (SLOT_VOORGEVULD) { $('slotCode').value = '\u2022'.repeat(8); slotLaatst = slotActief(); setTimeout(() => document.querySelector('#slotForm [type=submit]').focus(), 50); }   // vakje al ingevuld
+  else if (matchMedia('(hover:hover)').matches || $('slotBio').hidden) setTimeout(() => $('slotCode').focus(), 50); } };
 // Face ID / Touch ID / Windows Hello via een passkey op dit apparaat (WebAuthn, zonder server: een drempel, net als de code)
 const pkNaam = (() => { const ua = navigator.userAgent; if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 0)) return 'Face ID'; if (/Macintosh/.test(ua)) return 'Touch ID'; if (/Windows/.test(ua)) return 'Windows Hello'; return 'vingerafdruk of gezicht'; })();
 let pkKan = false;
