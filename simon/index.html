@@ -48,6 +48,9 @@ main{display:grid;gap:16px;padding:4px max(4vw,16px) 40px;grid-template-columns:
 .faces{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
 .face{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px 4px 4px;border:2px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
 .face i{width:34px;height:34px;border-radius:8px;border:1px solid #0003;display:block}
+/* computer: veel vlakjes? dan twee rijen die je opzij schuift (ook met het muiswieltje) */
+body.pcRij .faces{display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto;overflow-y:hidden;padding-bottom:6px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+body.pcRij .face{white-space:nowrap}
 .face[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
 .sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;margin-bottom:10px}
 .sw button{height:44px;border-radius:10px;border:1px solid #0003;cursor:pointer}
@@ -1958,7 +1961,7 @@ $('swatches').innerHTML = NATUUR.map(c => `<button style="background:${c}" data-
 const IPAD = /iPad|iPhone/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);   // iPad en ook de opvouwbare iPhone (open: breder dan 600)
 const passSw = () => { const el = $('swatches'), st = $('stage'); el.style.height = ''; st.style.removeProperty('height');
   el.style.gridTemplateColumns = ''; el.classList.remove('swKlein');
-  document.body.classList.remove('ipadKort', 'ipadKlein', 'ipadKop', 'ipadMini', 'pc');
+  document.body.classList.remove('ipadKort', 'ipadKlein', 'ipadKop', 'ipadMini', 'pc', 'pcRij');
   const staand = innerHeight > innerWidth, groot = IPAD && (staand ? innerWidth >= 1000 && innerHeight >= 900 : innerWidth >= 1300 && innerHeight >= 900);   // iPad Pro 13: extra kleurrijen (staand 2 rijen van 6, liggend aangevuld tot 5 volle rijen van 9)
   document.body.classList.toggle('ipadGroot', groot); el.querySelectorAll('.extra').forEach(b => b.remove());
   if (groot) el.insertAdjacentHTML('beforeend', EXTRA_KLEUREN.slice(0, staand ? 12 : 21).map(c => `<button class="extra" style="background:${c}" data-c="${c}" aria-label="Kleur ${c}"></button>`).join('')); document.body.classList.toggle('ipad', IPAD); st.style.removeProperty('aspect-ratio');
@@ -1981,14 +1984,17 @@ const passSw = () => { const el = $('swatches'), st = $('stage'); el.style.heigh
       if (h > h0 + 20) { st.style.setProperty('aspect-ratio', 'auto'); st.style.setProperty('height', h + 'px', 'important');
         if (te() > 0) st.style.setProperty('height', (h - te()) + 'px', 'important'); } }
     return; }
-  if (!IPAD && innerWidth > 900 && matchMedia('(pointer:fine)').matches) {   // computer (Windows/Mac): alles in het venster, ook als het venster kleiner wordt
+  if (!IPAD && innerWidth > 900 && (matchMedia('(pointer:fine)').matches || matchMedia('(any-pointer:fine)').matches || /Windows NT|CrOS/.test(navigator.userAgent))) {   // computer (Windows/Mac): alles in het venster, ook als het venster kleiner wordt
     document.body.classList.add('pc');
-    const te = () => Math.ceil(Math.max(...[...document.querySelectorAll('main>*')].map(e => e.getBoundingClientRect().bottom)) + scrollY + 15 - innerHeight);
+    // een paar pixels extra marge: lettertypes en schaalinstellingen verschillen per computer
+    const te = () => Math.ceil(Math.max(...[...document.querySelectorAll('main>*')].map(e => e.getBoundingClientRect().bottom)) + scrollY + 22 - innerHeight);
+    const fr = () => new Set([...document.querySelectorAll('#faces .face')].map(f => Math.round(f.getBoundingClientRect().top))).size;
     const krimp = () => { for (let k = 0; k < 3 && te() > 0; k++) { const voor = te(), h = st.getBoundingClientRect().height; st.style.setProperty('aspect-ratio', 'auto');
       st.style.setProperty('height', Math.max(260, h - voor - (k ? 1 : 0)) + 'px', 'important');
       if (te() >= voor) break; } };
     krimp();
     for (const kl of ['ipadKort', 'ipadKlein', 'ipadKop']) if (te() > 0) { document.body.classList.add(kl); st.style.removeProperty('height'); st.style.removeProperty('aspect-ratio'); krimp(); }
+    if (te() > 0 && fr() > 2) { document.body.classList.add('pcRij'); st.style.removeProperty('height'); st.style.removeProperty('aspect-ratio'); krimp(); }
     if (te() <= 0) {   // lege ruimte rechts: hele rijen kleuren erbij zolang het past
       const kol = getComputedStyle(el).gridTemplateColumns.split(' ').length; let i = 0, stuk = (kol - el.children.length % kol) % kol || kol;
       while (kol > 1 && i + stuk <= EXTRA_KLEUREN.length) {
@@ -2012,7 +2018,9 @@ const passSw = () => { const el = $('swatches'), st = $('stage'); el.style.heigh
   for (let k = 0; k < 3 && te() > 0; k++) { const h = st.getBoundingClientRect().height, t = te(); st.style.setProperty('aspect-ratio', 'auto'); st.style.height = Math.max(90, h - t - (k ? 1 : 0)) + 'px'; }   // lager, maar even breed
   const over = Math.floor($('werkKaart').getBoundingClientRect().top - $('kleurKaart').getBoundingClientRect().bottom - 6);   // overgebleven ruimte: tekenvak iets hoger
   if (over > 2) { const h = st.getBoundingClientRect().height; st.style.setProperty('aspect-ratio', 'auto'); st.style.height = (h + over) + 'px'; if (te() > 0) st.style.height = (h + over - te()) + 'px'; } };
-window.passSw = passSw; passSw(); addEventListener('resize', passSw); addEventListener('load', passSw); addEventListener('orientationchange', () => setTimeout(passSw, 200));
+window.passSw = passSw; passSw(); document.fonts?.ready.then(passSw);
+$('faces').addEventListener('wheel', e => { const f = e.currentTarget; if (!document.body.classList.contains('pcRij') || f.scrollWidth <= f.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; f.scrollLeft += e.deltaY; e.preventDefault(); }, { passive: false });
+addEventListener('resize', passSw); addEventListener('load', passSw); addEventListener('orientationchange', () => setTimeout(passSw, 200));
 $('swatches').addEventListener('click', e => { const c = e.target.closest('button')?.dataset.c; if (c) setColor(c); });
 $('custom').addEventListener('input', e => setColor(e.target.value));
 $('faces').addEventListener('click', e => { const b = e.target.closest('.face'); if (!b) return; sel = +b.dataset.k; flash = true; renderStage(); renderFaces(); });
