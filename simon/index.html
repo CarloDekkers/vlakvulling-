@@ -1976,7 +1976,7 @@ function logoCode(P) {
   if (P.opdracht === 'vijfhoek') return leer('vijfhoek', ['HERHAAL 5', '\tVOORUIT $zijde', '\tRECHTS 72', 'DOE'], 'vijfhoek 100', "\t' Simon kijkt omhoog: eerst een stukje naar links draaien\n\tLINKS 18\n");
   if (P.opdracht === 'achthoek') return leer('achthoek', ['HERHAAL 8', '\tVOORUIT $zijde', '\tRECHTS 45', 'DOE'], 'achthoek 70');
   if (P.opdracht === 'tfiguur') return leer('tfiguur', ['VOORUIT 2 * $zijde', 'LINKS 90', 'VOORUIT $zijde', 'RECHTS 90', 'VOORUIT $zijde', 'RECHTS 90', 'VOORUIT 3 * $zijde', 'RECHTS 90', 'VOORUIT $zijde', 'RECHTS 90', 'VOORUIT $zijde', 'LINKS 90', 'VOORUIT 2 * $zijde', 'RECHTS 90', 'VOORUIT $zijde', 'RECHTS 90'], 'tfiguur 60');
-  if (P.opdracht === 'samen') return `' ${P.titel}\nWISTEKENING\nPEN 0, 0, 0, 2\n\n` + P.logo(P.groups.map((g, i) => { const n = parseInt(P.faces.find(f => f.g === i).c.slice(1), 16); return `${n >> 16}, ${n >> 8 & 255}, ${n & 255}`; })) + 'TURTLEUIT\n';
+  if (P.opdracht === 'samen') return `' ${P.titel}\nWISTEKENING\nPEN 0, 0, 0, 2\n\n` + P.logo(P.groups.map((g, i) => { const n = parseInt(P.faces.find(f => f.g === i).c.slice(1), 16); return `${n >> 16}, ${n >> 8 & 255}, ${n & 255}`; }));
   if (P.opdracht === 'zesster') return leer('ster', ['HERHAAL 6', '\tVOORUIT $zijde', '\tLINKS 60', '\tVOORUIT $zijde', '\tRECHTS 120', 'DOE'], 'ster 60');
   if (P.opdracht === 'trap') return leer('trap', ['HERHAAL 3', '\tVOORUIT $zijde', '\tRECHTS 90', '\tVOORUIT $zijde', '\tLINKS 90', 'DOE', 'RECHTS 180', 'VOORUIT 3 * $zijde', 'RECHTS 90', 'VOORUIT 3 * $zijde', 'RECHTS 90'], 'trap 60');
   if (P.opdracht === 'zeshoek') {
@@ -1994,7 +1994,7 @@ function logoCode(P) {
   const st = P.stap, r = v => Math.round(v * 100) / 100, hx = 460, hy = 360;
   const head = (dx, dy) => ((Math.atan2(dx, dy) * 180 / Math.PI) + 360) % 360;
   const rgbL = h => { const n = parseInt(h.slice(1), 16); return `${n >> 16}, ${n >> 8 & 255}, ${n & 255}`; };
-  let s = `' ${P.naam} - gemaakt met Tekenen met Simon\nWISTEKENING\nTURTLEUIT\nPEN ${rgbL(LINE)}, 1\n`;
+  let s = `' ${P.naam} - gemaakt met Tekenen met Simon\nWISTEKENING\nPEN ${rgbL(LINE)}, 1\n`;
   const procs = P.faces.map((f, k) => {
     // met de klok mee lopen: dan zijn alle bochten RECHTS (180 - binnenhoek)
     const p = f.p.slice().reverse(), n = p.length;
