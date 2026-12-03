@@ -668,6 +668,7 @@ if (/[?&]alleen=/.test(location.search)) document.documentElement.classList.add(
 body .knoprij.krap1,body.ipadKop .knoprij.krap1{gap:5px}body .knoprij.krap1 .menuBtn,body.ipadKop .knoprij.krap1 .menuBtn{padding-right:8px;gap:5px;font-size:13.5px}
 body .knoprij.krap2,body.ipadKop .knoprij.krap2{gap:4px}body .knoprij.krap2 .menuBtn,body.ipadKop .knoprij.krap2 .menuBtn{padding-right:6px;gap:4px;font-size:12.5px}body .knoprij.krap2 .menuBtn>b{display:none}body .knoprij.krap2 .menuBtn svg,body .knoprij.krap2 .lesIcoon{width:34px;height:30px}body .knoprij.krap2 .lesIcoon img{width:24px;height:24px}
 body .knoprij.krap3 .menuBtn,body.ipadKop .knoprij.krap3 .menuBtn{font-size:11.5px;padding-right:5px}body .knoprij.krap3 .menuBtn svg,body .knoprij.krap3 .lesIcoon{width:30px;height:28px}body .knoprij.krap3 .lesIcoon img{width:22px;height:22px}
+body .knoprij.krap4 .menuBtn,body.ipadKop .knoprij.krap4 .menuBtn{padding:3px;justify-content:center}body .knoprij.krap4 .menuBtn>span:nth-child(2),body .knoprij.krap4 .menuBtn>b{display:none}body .knoprij.krap4 .menuBtn svg,body .knoprij.krap4 .lesIcoon{width:40px;height:34px}body .knoprij.krap4 .lesIcoon img{width:28px;height:28px}
 </style>
 </head>
 <body>
@@ -2054,13 +2055,14 @@ $('swatches').innerHTML = NATUUR.map(c => `<button style="background:${c}" data-
 // past het dan nog niet, dan wordt het tekenvak iets lager.
 const IPAD = /iPad|iPhone/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);   // iPad en ook de opvouwbare iPhone (open: breder dan 600)
 // knoppenbalk: past de tekst niet in de knoppen of loopt de balk over twee regels, maak hem dan stap voor stap compacter
-function balkPas() { const k = document.querySelector('.knoprij'); if (!k) return; k.classList.remove('krap1', 'krap2', 'krap3');
+function balkPas() { const k = document.querySelector('.knoprij'); if (!k) return; k.classList.remove('krap1', 'krap2', 'krap3', 'krap4');
   const te = () => { const bs = [...k.querySelectorAll('.menuBtn')].filter(e => e.offsetParent);
     const tekst = bs.some(e => { const t = e.querySelector(':scope>span:nth-child(2)'); if (!t || getComputedStyle(t).display === 'none') return false;
       return t.getBoundingClientRect().right > e.getBoundingClientRect().right - 3 || e.scrollWidth > e.clientWidth + 1; });
-    return tekst || new Set(bs.map(e => Math.round(e.getBoundingClientRect().top))).size > 1; };
-  for (const c of ['krap1', 'krap2', 'krap3']) { if (!te()) break; k.classList.add(c); } }
-const passSw = () => { const el = $('swatches'), st = $('stage'); el.style.height = ''; st.style.removeProperty('height');
+    const kr = k.getBoundingClientRect(), buiten = bs.some(e => { const q = e.getBoundingClientRect(); return q.left < Math.max(0, kr.left) - 0.5 || q.right > Math.min(innerWidth, kr.right) + 0.5; });
+    return tekst || buiten || new Set(bs.map(e => Math.round(e.getBoundingClientRect().top))).size > 1; };
+  for (const c of ['krap1', 'krap2', 'krap3', 'krap4']) { if (!te()) break; k.classList.add(c); } }
+const passSwKern = () => { const el = $('swatches'), st = $('stage'); el.style.height = ''; st.style.removeProperty('height');
   el.style.gridTemplateColumns = ''; el.classList.remove('swKlein');
   document.body.classList.remove('ipadKort', 'ipadKlein', 'ipadKop', 'ipadMini', 'pc', 'pcRij');
   balkPas();
@@ -2124,6 +2126,7 @@ const passSw = () => { const el = $('swatches'), st = $('stage'); el.style.heigh
   for (let k = 0; k < 3 && te() > 0; k++) { const h = st.getBoundingClientRect().height, t = te(); st.style.setProperty('aspect-ratio', 'auto'); st.style.height = Math.max(90, h - t - (k ? 1 : 0)) + 'px'; }   // lager, maar even breed
   const over = Math.floor($('werkKaart').getBoundingClientRect().top - $('kleurKaart').getBoundingClientRect().bottom - 6);   // overgebleven ruimte: tekenvak iets hoger
   if (over > 2) { const h = st.getBoundingClientRect().height; st.style.setProperty('aspect-ratio', 'auto'); st.style.height = (h + over) + 'px'; if (te() > 0) st.style.height = (h + over - te()) + 'px'; } };
+const passSw = () => { passSwKern(); balkPas(); };   // balk opnieuw meten nadat de iPad-indeling (ipadKop e.d.) is gekozen
 window.passSw = passSw; passSw(); document.fonts?.ready.then(passSw); setTimeout(passSw, 700); setTimeout(passSw, 2000);
 $('faces').addEventListener('wheel', e => { const f = e.currentTarget; if (!document.body.classList.contains('pcRij') || f.scrollWidth <= f.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; f.scrollLeft += e.deltaY; e.preventDefault(); }, { passive: false });
 addEventListener('resize', passSw); addEventListener('load', passSw); addEventListener('orientationchange', () => setTimeout(passSw, 200));
