@@ -281,13 +281,19 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
 .film .speel{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;background:#c97b4f;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 0 #e7a77c99;animation:puls 2s infinite}
 @keyframes puls{70%{box-shadow:0 0 0 34px #e7a77c00}100%{box-shadow:0 0 0 0 #e7a77c00}}
 .film .label{position:absolute;left:24px;bottom:20px;background:#1c2618dd;color:#f6f0e2;font-size:22px;font-weight:700;padding:8px 18px;border-radius:12px}
-.lesbalk{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;align-items:center;gap:12px;padding:14px;opacity:0;transition:opacity .3s}
+/* knoppen bij de les: pijltjes links en rechts in het midden (handig voor het bord), scherm en sluiten rechtsboven */
+.lesbalk{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s}
 .lesbalk:hover,.les.muis .lesbalk{opacity:1}
-.lesbalk button{min-width:64px;min-height:56px;border-radius:14px;border:0;background:#5f6f4a;color:#fff;font:800 22px Nunito,sans-serif;cursor:pointer;padding:0 18px}
-.lesbalk span{color:#2e2a23;font:800 22px Nunito,sans-serif;min-width:90px;text-align:center}
-@media(max-width:820px),(max-height:520px){.lesbalk{gap:8px;padding:8px}.lesbalk button{min-height:42px;min-width:44px;font-size:16px;padding:0 12px;border-radius:10px}.lesbalk span{font-size:16px;min-width:60px}}
-@media(hover:none){.lesbalk{opacity:1!important;background:#2e2a23}.lesbalk span{color:#efe7d6}}
-.lesbalk .kort{display:none}@media(max-width:600px){.lesbalk .lang{display:none}.lesbalk .kort{display:inline;color:inherit;min-width:0;font-size:20px}}
+.lesbalk button{pointer-events:auto;position:absolute;display:grid;place-items:center;padding:0;border:0;border-radius:50%;cursor:pointer;transition:background .15s,transform .15s}
+.lesbalk svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;display:block}
+#lesVorige,#lesVolgende{top:50%;width:64px;height:64px;margin-top:-32px;background:#c97b4fe6;color:#fff;box-shadow:0 6px 18px #2e2a2333}#lesVorige{left:18px}#lesVolgende{right:18px}
+#lesVorige svg,#lesVolgende svg{width:32px;height:32px;stroke-width:2.8}#lesVorige:hover,#lesVolgende:hover{background:#b56a40}#lesVorige:active,#lesVolgende:active{transform:scale(.94)}
+#lesScherm,#lesDicht{top:14px;width:46px;height:46px;background:#fffaf0ee;color:#5c5446;box-shadow:0 2px 10px #2e2a2322,0 0 0 1px #e3d9c4}#lesDicht{right:14px}#lesScherm{right:70px}#lesScherm:hover,#lesDicht:hover{background:#f1e8d8}
+.lesbalk #lesTel{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#fffaf0ee;border-radius:999px;padding:5px 15px;font:800 16px Nunito,sans-serif;color:#2e2a23;box-shadow:0 2px 10px #2e2a2322;white-space:nowrap}
+@media(max-width:820px),(max-height:520px){#lesVorige,#lesVolgende{width:48px;height:48px;margin-top:-24px}#lesVorige{left:10px}#lesVolgende{right:10px}#lesVorige svg,#lesVolgende svg{width:26px;height:26px}#lesScherm,#lesDicht{top:10px;width:40px;height:40px}#lesDicht{right:10px}#lesScherm{right:58px}.lesbalk svg{width:22px;height:22px}.lesbalk #lesTel{bottom:8px;font-size:13px;padding:3px 12px}}
+@media(hover:none){.lesbalk{opacity:1!important}}
+@media(orientation:portrait){#lesVorige,#lesVolgende{top:auto;bottom:28px;margin-top:0}#lesVorige{left:calc(50% - 120px)}#lesVolgende{right:calc(50% - 120px)}.lesbalk #lesTel{bottom:60px;transform:translate(-50%,50%)}}
+@media(orientation:portrait) and (max-width:820px){#lesVorige{left:calc(50% - 100px)}#lesVolgende{right:calc(50% - 100px)}.lesbalk #lesTel{bottom:52px}}
 .voortgang{position:absolute;left:0;bottom:0;height:6px;background:linear-gradient(90deg,#c97b4f,#5f6f4a);transition:width .5s}
 .lesnr{position:absolute;right:40px;bottom:26px;font-size:22px;color:#8a8275;font-weight:800;letter-spacing:.1em}
 
@@ -771,7 +777,7 @@ if (/[?&]alleen=/.test(location.search)) document.documentElement.classList.add(
 <div class="les" id="les" role="dialog" aria-label="Les geven">
  <div class="draaitip">&#10227; Draai je telefoon voor een groter beeld</div>
  <div class="doek" id="doek"></div>
- <div class="lesbalk"><button id="lesVorige" aria-label="Vorige">&#9664;</button><span id="lesTel"></span><button id="lesVolgende" aria-label="Volgende">&#9654;</button><button id="lesScherm" aria-label="Volledig scherm"><span class="lang">Volledig scherm</span><span class="kort">&#9974;</span></button><button id="lesDicht" aria-label="Sluiten"><span class="lang">Sluiten</span><span class="kort">&#10005;</span></button></div>
+ <div class="lesbalk"><button id="lesVorige" aria-label="Vorige dia" title="Vorige dia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="lesTel"></span><button id="lesVolgende" aria-label="Volgende dia" title="Volgende dia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button id="lesScherm" aria-label="Volledig scherm" title="Volledig scherm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="lesDicht" aria-label="Sluiten" title="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 </div>
 <main>
  <section class="card">
@@ -3429,7 +3435,7 @@ let lesI = 0;
 const aanraak = matchMedia('(hover: none)').matches;
 function lesSchaal() {   // dia passend maken; op een touchscreen blijft de knoppenbalk zichtbaar, dus daar ruimte voor houden
   const vv = window.visualViewport, W = vv ? vv.width : innerWidth, H = vv ? vv.height : innerHeight, d = $('doek');
-  const res = aanraak ? $('les').querySelector('.lesbalk').offsetHeight || 60 : 0, k = Math.min(W / 1600, (H - res) / 900);
+  const res = 0, k = Math.min(W / 1600, (H - res) / 900);
   $('les').style.height = H + 'px'; d.style.top = ((H - res) / 2) + 'px'; d.style.transform = `scale(${k}) translate(-50%,-50%)`;
   $('les').classList.toggle('staand', H > W * 1.1); $('les').querySelector('.draaitip').style.top = ((H - res) / 2 - 450 * k - 6) + 'px';
 }
@@ -3495,7 +3501,8 @@ $('lesScherm').addEventListener('click', async () => {
   try { await (el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : el.webkitRequestFullscreen()); } catch (e) {
     try { await (el.webkitRequestFullscreen ? el.webkitRequestFullscreen() : $('les').requestFullscreen()); } catch (e2) {} }
 });
-const fsLabel = () => { $('lesScherm').querySelector('.lang').textContent = fsNu() ? 'Klein scherm' : 'Volledig scherm'; setTimeout(lesSchaal, 120); };
+const fsLabel = () => { const b = $('lesScherm'), t = fsNu() ? 'Klein scherm' : 'Volledig scherm'; b.title = t; b.setAttribute('aria-label', t);
+  b.innerHTML = fsNu() ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'; setTimeout(lesSchaal, 120); };
 document.addEventListener('fullscreenchange', fsLabel); document.addEventListener('webkitfullscreenchange', fsLabel);
 window.visualViewport?.addEventListener('resize', () => { if ($('les').classList.contains('on')) lesSchaal(); });
 addEventListener('orientationchange', () => setTimeout(lesSchaal, 300));
