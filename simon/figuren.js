@@ -19,7 +19,7 @@ kat:["Katje","Slaperig gestreept katje met een oranje vlek en een wit befje. Wag
 meester:["Meester", "Het hoofd van de meester. Blijft altijd rechtop staan.", "<g class=\"f-waggel\"><image href=\"figuren/meester-hoofd.png\" x=\"-17\" y=\"-23\" width=\"34\" height=\"46\"/></g>", {"rechtop": true}],
 meesterHoodie:["Meester met hoodie", "Hoofd en schouders in de hoodie. Blijft altijd rechtop staan.", "<g class=\"f-waggel\"><image href=\"figuren/meester-borst.png\" x=\"-19.8\" y=\"-25\" width=\"39.6\" height=\"50\"/></g>", {"rechtop": true}],
 meesterBoven:["Meester van boven", "Van bovenaf: kale kruin en schouders. Draait mee, armen zwaaien.", "<g><image class=\"f-p1\" href=\"figuren/meester-boven-armL.png\" x=\"-28\" y=\"-26.6\" width=\"56\" height=\"37.2\"/><image class=\"f-p2\" href=\"figuren/meester-boven-armR.png\" x=\"-28\" y=\"-26.6\" width=\"56\" height=\"37.2\"/><image href=\"figuren/meester-boven-romp.png\" x=\"-28\" y=\"-26.6\" width=\"56\" height=\"37.2\"/></g>"],
-meesterJuicht:["Meester juicht", "Beide handen in de lucht! Blijft altijd rechtop staan.", "<g class=\"f-hup\"><image href=\"figuren/meester-juicht.png\" x=\"-30.8\" y=\"-22\" width=\"61.6\" height=\"44\"/></g>", {"rechtop": true}]
+meesterJuicht:["Meester juicht", "Juicht met een vuist in de lucht! Blijft altijd rechtop staan.", "<g class=\"f-hup\"><image href=\"figuren/meester-juicht.png\" x=\"-20.1\" y=\"-25\" width=\"40.2\" height=\"50\"/></g>", {"rechtop": true}]
 };
 const SIMON_FIGUUR_K = 'simon:figuur';
 function simonFiguurKeuze() { let k = null; try { k = localStorage.getItem(SIMON_FIGUUR_K); } catch (e) {} return SIMON_FIGUREN[k] ? k : 'schildpad'; }
