@@ -230,6 +230,7 @@ input.chip{width:220px}
 <iframe id="appLaag" title="Kleuren en help" hidden></iframe>
 
 <script src="logo-motor.js"></script>
+<script src="figuren.js"></script>
 <script>
 
 const $ = id => document.getElementById(id);
@@ -303,8 +304,10 @@ let st, sch = 1, rg = null;
 const H = v => ((Math.round(v) % 360) + 360) % 360;
 function richting() { const h = H(st.h); const w = { 0: 'omhoog', 90: 'naar rechts', 180: 'omlaag', 270: 'naar links' }[h];
   $('richting').innerHTML = w ? `Simon kijkt ${w} &middot; ${h}&deg;` : `Simon draait ${h}&deg;`; }
-function zet() { schild.setAttribute('transform', `translate(${st.x.toFixed(2)},${(-st.y).toFixed(2)}) rotate(${st.h}) scale(${sch.toFixed(2)})`); schild.style.display = st.zicht ? '' : 'none'; richting(); }
-function wisDoek() { st = { x: 0, y: 0, h: 0, pk: '#000000', pd: 1, vk: '#FFFFFF', vorm: null, pen: true, zicht: true, fs: 20, font: 'Arial,sans-serif' }; teken.innerHTML = ''; $('doek').style.background = '#fff'; schild.innerHTML = SIMON; assen(false); zet(); }
+function zet() { schild.setAttribute('transform', `translate(${st.x.toFixed(2)},${(-st.y).toFixed(2)}) rotate(${st.h}) scale(${sch.toFixed(2)})`); schild.style.display = st.zicht ? '' : 'none'; schild.style.color = st.pk; richting(); }
+function wisDoek() { st = { x: 0, y: 0, h: 0, pk: '#000000', pd: 1, vk: '#FFFFFF', vorm: null, pen: true, zicht: true, fs: 20, font: 'Arial,sans-serif' }; teken.innerHTML = ''; $('doek').style.background = '#fff'; schild.innerHTML = window.simonFiguur ? simonFiguur() : SIMON; assen(false); zet(); }
+// de docent kiest een ander figuurtje in Instellingen (in een ander tabblad): meteen overnemen
+addEventListener('storage', e => { if (e.key === 'simon:figuur' && window.simonFiguur && st) { schild.innerHTML = simonFiguur(); zet(); } });
 // ASSENAAN / ASSENUIT; zonder opdracht volgen de assen de rasterknop
 function assen(aan) { const a = $('assen'); a.classList.toggle('sterk', aan); a.style.display = aan || $('raster').classList.contains('aan') ? '' : 'none'; }
 // venster voor VRAAG en BERICHT: wacht tot de leerling op OK drukt
