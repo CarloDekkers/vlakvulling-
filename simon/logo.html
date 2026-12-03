@@ -85,6 +85,9 @@ input.chip{width:220px}
 .pkaart .weg{position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;background:#2e2a23;color:#fff;font:800 16px Nunito,sans-serif;display:flex;align-items:center;justify-content:center}
 .naamrij{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}.naamrij input{flex:1;min-width:200px;font:600 16px var(--mono);padding:10px 12px;border-radius:10px;border:1.5px solid #cdbf9f;background:#fff}
 .knoprij{display:flex;gap:10px;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--line)}
+#bewaarOv .pan{max-width:600px}.bwRij{display:flex;gap:16px;align-items:center;margin:4px 0 6px}.bwRij img{width:150px;height:113px;flex:none;border-radius:12px;border:1px solid var(--line);background:#fff;object-fit:contain}.bwRij img[src='']{display:none}
+#bewaarOv .knoprij{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#bewaarOv .knoprij .groot{justify-content:center;text-align:center;line-height:1.15}#bewaarOv .groot.gedaan{background:#d9e2c8}#bwVerder{grid-column:1/3}
+@media (max-width:600px){.bwRij img{width:96px;height:72px}#bewaarOv h2{font-size:21px}#bewaarOv .pan{padding:18px 16px}#bewaarOv .knoprij .groot{padding:10px 6px;font-size:15px;gap:5px}}
 @media (max-width:900px){
   main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
   #pDoek{order:-1}
@@ -192,6 +195,13 @@ input.chip{width:220px}
     <div class="uitleg" id="uitleg"></div>
   </section>
 </main>
+
+<div class="ov" id="bewaarOv" role="dialog" aria-label="Programma bewaren?"><div class="pan">
+  <h2>&#128190; Eerst je programma bewaren?</h2>
+  <div class="bwRij"><img id="bwImg" src="" alt="Je tekening tot nu toe"><p id="bwTekst" style="margin:0"></p></div>
+  <div class="knoprij"><button class="groot" id="bwOpslaan">&#128190; Opslaan</button><button class="groot" id="bwDownload">&#11015; Downloaden</button><button class="groot" id="bwPlaatje">&#128444;&#65039; Plaatje</button>
+  <button class="groot run" id="bwVerder">Niet bewaren, ga verder</button><button class="groot" id="bwTerug">&#8617; Annuleren</button></div>
+</div></div>
 
 <div class="ov" id="opslaanOv" role="dialog" aria-label="Programma opslaan"><div class="pan">
   <h2>&#128190; Programma opslaan</h2>
@@ -429,7 +439,34 @@ $('raster').addEventListener('click', e => { const aan = e.currentTarget.classLi
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 if (isIOS) $('open').removeAttribute('accept');
 $('open').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; closeOv();
-  zetCode(await f.text(), f.name.replace(/\.(logo|txt)$/i, '')); zeg(`<span><b>${esc(f.name)}</b> is geopend. Druk op <b>Uitvoeren</b>.</span>`); });
+  const t = await f.text(); vraagBewaar(() => { zetCode(t, f.name.replace(/\.(logo|txt)$/i, '')); markeerVeilig(ta.value); zeg(`<span><b>${esc(f.name)}</b> is geopend. Druk op <b>Uitvoeren</b>.</span>`); }); });
+/* ---------- eerst vragen of je je programma wilt bewaren ---------- */
+// Een programma is "bewaard" als het opgeslagen, gedownload of als plaatje bewaard is, of als het zo uit de app of een bestand kwam.
+const VEILIG = 'simon:logo-veilig';
+const markeerVeilig = c => { try { localStorage.setItem(VEILIG, c); } catch (e) {} };
+function nietBewaard(c) { if (!c.trim() || c === START) return false;
+  try { if (localStorage.getItem(VEILIG) === c) return false; } catch (e) {}
+  return !Object.values(progs()).some(p => p && p.code === c); }
+async function plaatjeVan(code, naam) {   // plaatje van een programma dat (nog) niet op het tekenvel staat
+  const s = logoTeken(code).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" preserveAspectRatio="xMidYMid meet" ');
+  const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); await img.decode();
+  const c = document.createElement('canvas'); c.width = 1200; c.height = 900; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 1200, 900); x.drawImage(img, 0, 0, 1200, 900);
+  await new Promise(k => c.toBlob(b => { download(b, naam + '.png'); k(); }, 'image/png')); }
+let naBewaren = null, bwCode = '', bwKlaar = null, bwStop = null;
+// vraagBewaar(verder, stop): staat er iets dat nog niet bewaard is, dan eerst vragen. Anders meteen verder.
+async function vraagBewaar(verder, stop, wat) {
+  const c = ta.value; if (!nietBewaard(c)) { verder(); return; }
+  bwCode = c; bwKlaar = verder; bwStop = stop || null;
+  $('bwTekst').innerHTML = `Je programma <b>${esc(bestandsnaam())}</b> is nog niet bewaard. ${wat || 'Als je verder gaat, komt er een ander programma voor in de plaats.'}`;
+  ['bwOpslaan', 'bwDownload', 'bwPlaatje'].forEach(i => $(i).classList.remove('gedaan')); $('bwVerder').textContent = 'Niet bewaren, ga verder';
+  $('bwImg').src = ''; openOv('bewaarOv'); setTimeout(() => $('bwOpslaan').focus(), 50);
+  $('bwImg').src = await duimpje(c); }
+function bwGedaan(knop) { markeerVeilig(bwCode); $(knop).classList.add('gedaan'); $('bwVerder').innerHTML = 'Ga verder &#10132;'; $('bwVerder').focus(); }
+$('bwOpslaan').addEventListener('click', () => { naBewaren = () => bwGedaan('bwOpslaan'); $('bewaar').click(); });
+$('bwDownload').addEventListener('click', () => { const n = bestandsnaam(); download(new Blob([bwCode], { type: 'text/plain' }), n + '.logo'); bwGedaan('bwDownload'); });
+$('bwPlaatje').addEventListener('click', async () => { try { await plaatjeVan(bwCode, bestandsnaam()); bwGedaan('bwPlaatje'); } catch (e) { alert('Het plaatje maken lukte niet.'); } });
+$('bwVerder').addEventListener('click', () => { $('bewaarOv').classList.remove('open'); const f = bwKlaar; bwKlaar = bwStop = null; if (f) f(); });
+$('bwTerug').addEventListener('click', () => { $('bewaarOv').classList.remove('open'); const f = bwStop; bwKlaar = bwStop = null; if (f) f(); });
 const bestandsnaam = () => ($('naam').value.trim().replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, '_') || 'mijn_tekening');
 function download(blob, naam) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = naam; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 /* opslaan in de app (op dit apparaat) en downloaden als bestand */
@@ -451,29 +488,28 @@ $('doeOpslaan').addEventListener('click', async () => { const n = naamVan($('ops
   const p = progs(); if (p[n] && !confirm(`Er is al een programma ${n}. Wil je het overschrijven?`)) return;
   p[n] = { code: ta.value, t: Date.now(), img: await duimpje(ta.value) };
   if (!zetProgs(p)) { p[n].img = ''; if (!zetProgs(p)) { alert('Opslaan lukte niet: het geheugen van de app is vol. Kies Downloaden.'); return; } }
-  $('naam').value = n; bewaar(); closeOv(); zeg(`<span><b>${esc(n)}</b> is opgeslagen in de app. Terugvinden: <b>Openen</b>.</span>`); });
+  $('naam').value = n; bewaar(); markeerVeilig(ta.value); closeOv(); zeg(`<span><b>${esc(n)}</b> is opgeslagen in de app. Terugvinden: <b>Openen</b>.</span>`); if (naBewaren) { naBewaren(); naBewaren = null; } });
 $('doeDownload').addEventListener('click', () => { const n = naamVan($('opslaanNaam').value) || 'mijn_tekening';
-  download(new Blob([ta.value], { type: 'text/plain' }), n + '.logo'); $('naam').value = n; bewaar(); closeOv();
+  download(new Blob([ta.value], { type: 'text/plain' }), n + '.logo'); $('naam').value = n; bewaar(); markeerVeilig(ta.value); closeOv(); if (naBewaren) { naBewaren(); naBewaren = null; }
   zeg(`<span><b>${esc(n)}.logo</b> staat in je downloads. Je kunt het bestand inleveren, mailen of later weer openen.</span>`); });
 $('openBtn').addEventListener('click', () => { kaarten($('ladenLijst'), true); openOv('ladenOv'); });
 $('ladenLijst').addEventListener('click', e => { const w = e.target.closest('[data-weg]');
   if (w) { e.stopPropagation(); if (confirm(`${w.dataset.weg} verwijderen uit de app?`)) { const p = progs(); delete p[w.dataset.weg]; zetProgs(p); kaarten($('ladenLijst'), true); } return; }
   const k = e.target.closest('[data-p]'); if (!k) return; const p = progs()[k.dataset.p]; if (!p) return;
-  closeOv(); zetCode(p.code, k.dataset.p); zeg(`<span><b>${esc(k.dataset.p)}</b> is geladen. Druk op <b>Uitvoeren</b>.</span>`); });
-$('nieuw').addEventListener('click', () => { if (ta.value.trim() && !confirm('Een nieuw programma beginnen? Sla je huidige programma eerst op als je het wilt bewaren.')) return;
-  zetCode('', 'mijn_tekening'); ta.focus(); });
+  closeOv(); vraagBewaar(() => { zetCode(p.code, k.dataset.p); markeerVeilig(ta.value); zeg(`<span><b>${esc(k.dataset.p)}</b> is geladen. Druk op <b>Uitvoeren</b>.</span>`); }); });
+$('nieuw').addEventListener('click', () => vraagBewaar(() => { zetCode('', 'mijn_tekening'); ta.focus(); }, null, 'Bij <b>Nieuw</b> begin je met een leeg programma.'));
 $('plaatje').addEventListener('click', async () => {
   const r = $('doek').getBoundingClientRect(), s = 2, c = document.createElement('canvas'); c.width = r.width * s; c.height = r.height * s;
   const kloon = svg.cloneNode(true); kloon.setAttribute('width', r.width); kloon.setAttribute('height', r.height);
   const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(kloon));
   await img.decode(); const x = c.getContext('2d'); x.fillStyle = getComputedStyle($('doek')).backgroundColor; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
-  c.toBlob(b => { download(b, bestandsnaam() + '.png'); zeg('<span>Het plaatje van je tekening is opgeslagen.</span>'); }, 'image/png'); });
+  c.toBlob(b => { download(b, bestandsnaam() + '.png'); markeerVeilig(ta.value); zeg('<span>Het plaatje van je tekening is opgeslagen.</span>'); }, 'image/png'); });
 
 
 
 /* ---------- vensters ---------- */
 const openOv = id => $(id).classList.add('open');
-const closeOv = () => document.querySelectorAll('.ov.open:not(#vraagOv)').forEach(o => o.classList.remove('open'));
+const closeOv = () => document.querySelectorAll('.ov.open:not(#vraagOv):not(#bewaarOv)').forEach(o => o.classList.remove('open'));
 // Kleuren en Help komen uit de app zelf (index.html?alleen=1), zodat ze precies hetzelfde zijn
 const laag = $('appLaag');
 let laagKlaar = null;
@@ -484,18 +520,22 @@ $('kleurBtn').addEventListener('click', () => laagToon('kleuren'));
 $('helpBtn').addEventListener('click', () => laagToon('help'));
 // alvast op de achtergrond laden, dan openen Kleuren en Help meteen
 (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => laagLaad());
-document.querySelectorAll('.ov').forEach(o => o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-sluit]')) closeOv(); }));
+document.querySelectorAll('.ov').forEach(o => o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-sluit]')) { if (o.id === 'opslaanOv') naBewaren = null; closeOv(); } }));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOv(); });
 
 /* ---------- starten ---------- */
 let code0 = START, naam0 = 'mijn_tekening', over = null;
 try { over = JSON.parse(localStorage.getItem(OVER) || 'null'); localStorage.removeItem(OVER);
   const c = localStorage.getItem(BEWAAR); if (c != null) { code0 = c; naam0 = localStorage.getItem(NAAM) || naam0; } } catch (e) {}
-let oud = null;   // het programma dat er stond: met Terug haal je het weer terug
-if (over && over.code) { if (code0.trim() && code0 !== over.code) oud = code0; code0 = over.code; naam0 = over.naam || 'uit_de_app'; }
-ta.value = code0; vorig = { v: code0, sel: 0 }; if (oud) onthoud(oud, 0); $('naam').value = naam0; teken_ed(); wisDoek(); pas(logoOntleed(code0)); zet(); klaarVoorStart();
-if (over && over.code && over.start) { $('snel').value = +over.snel > 0 && +over.snel <= 100 ? +over.snel : 88; setTimeout(uitvoeren, 400); }
-else if (over && over.code) zeg(`<span>De code uit de app staat klaar. Druk op <b>Uitvoeren</b> om Simon te laten tekenen.</span>`);
+ta.value = code0; vorig = { v: code0, sel: 0 }; $('naam').value = naam0; teken_ed(); wisDoek(); pas(logoOntleed(code0)); zet(); klaarVoorStart();
+// code uit de app (werkblad, opdracht, Escher): staat er nog iets dat niet bewaard is, dan vraagt Simon eerst of je het wilt bewaren
+if (over && over.code) vraagBewaar(() => {
+  const was = ta.value.trim() && ta.value !== over.code;
+  zetCode(over.code, over.naam || 'uit_de_app'); if (!was) { terug.length = 0; $('undo').disabled = true; } markeerVeilig(ta.value);
+  if (over.start) { $('snel').value = +over.snel > 0 && +over.snel <= 100 ? +over.snel : 88; setTimeout(uitvoeren, 400); }
+  else zeg(`<span>De code uit de app staat klaar. Druk op <b>Uitvoeren</b> om Simon te laten tekenen.</span>`);
+}, () => zeg(`<span>Je eigen programma staat er nog. De tekening uit de app is <b>niet</b> geopend.</span>`),
+  'De app wil <b>' + esc(over.naam || 'een nieuwe tekening') + '</b> openen. Daarmee komt er een ander programma voor in de plaats.');
 if (location.protocol === 'https:' && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
