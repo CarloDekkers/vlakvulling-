@@ -2378,7 +2378,7 @@ function logoMaak(el) {
     toon(s.i);
     if (s.info) { uit.innerHTML = `<span>${s.info}</span>`; if (!snel) await wacht(300); else if (s.call) await wacht(250 / snelheid); return; }
     const nm = s.naam || s.c;
-    uit.innerHTML = `<code>${nm}${s.a ? ' ' + logoEsc(s.a) : ''}</code><span>${logoUitleg(nm, s.a, s.v)}</span>`;
+    uit.innerHTML = `<code>${nm}${s.a ? ' ' + logoEsc(s.a) : ''}</code><span>${logoUitleg(nm, s.a, s.c === 'VUL' && s.opLijn ? 'lijn' : s.v)}</span>`;
     if (s.c === 'VRAAG') { await wacht(200); s.env.__t.antwoord = prompt(s.vraag) ?? ''; return; }
     if (s.c === 'BERICHT') { await wacht(200); alert(s.tekst); return; }
     if (s.c === 'WACHT') { await wacht(s.v); return; }
@@ -2403,6 +2403,7 @@ function logoMaak(el) {
         st.x = pt[k][0] + (pt[k + 1][0] - pt[k][0]) * q; st.y = pt[k][1] + (pt[k + 1][1] - pt[k][1]) * q; st.h = h0 + s.v * u;
         if (lijnen[k]) { lijnen[k].setAttribute('x2', st.x); lijnen[k].setAttribute('y2', -st.y); } zet(); });
       st.x = pt[n][0]; st.y = pt[n][1]; st.h = b.h; zet(); if (st.vorm) st.vorm.push(...b.pts);
+    } else if (s.c === 'VUL') { if (!s.opLijn) await vul(s.kleur || st.vk, tp);
     } else if (s.c === 'RECHTS' || s.c === 'LINKS') {
       const h0 = st.h, h1 = h0 + (s.c === 'RECHTS' ? s.v : -s.v); await anim((snel ? 280 : 550) * tp, u => { st.h = h0 + (h1 - h0) * u; zet(); }); st.h = h1; zet();
     } else if (s.c === 'PENKLEUR') st.pk = s.kleur;
@@ -2431,7 +2432,28 @@ function logoMaak(el) {
       st.vorm = null;
       await anim(450 * tp, u => { pg.style.opacity = u; if (sl) sl.style.opacity = u; });
     }
-    if (!snel) await wacht(['PENKLEUR', 'PENDIKTE', 'VULKLEUR', 'BEGINVORM', 'ACHTERGROND', 'PENOP', 'PENNEER', 'WISTEKENING', 'TURTLEUIT', 'TURTLEAAN', 'ZETLETTER'].includes(s.c) ? 500 : 150);
+    if (!snel) await wacht(['VUL', 'PENKLEUR', 'PENDIKTE', 'VULKLEUR', 'BEGINVORM', 'ACHTERGROND', 'PENOP', 'PENNEER', 'WISTEKENING', 'TURTLEUIT', 'TURTLEAAN', 'ZETLETTER'].includes(s.c) ? 500 : 150);
+  }
+  // VUL: zoals een verfemmer. De tekening wordt even een plaatje; het vlak onder Simon wordt met de kleur gevuld.
+  async function vul(kleur, tp) {
+    const [vx, vy, vw, vh] = svg.getAttribute('viewBox').split(' ').map(Number), S = Math.min(4, Math.sqrt(3e6 / Math.max(1, vw * vh))), W = Math.max(1, Math.round(vw * S)), H = Math.max(1, Math.round(vh * S));
+    const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="${NS}" viewBox="${vx} ${vy} ${vw} ${vh}" width="${W}" height="${H}">${gv.innerHTML}${g.innerHTML}</svg>`);
+    try { await img.decode(); } catch (e) { return; }
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(img, 0, 0, W, H);
+    const d = x.getImageData(0, 0, W, H).data, sx = Math.round((st.x - vx) * S), sy = Math.round((-st.y - vy) * S);
+    if (sx < 0 || sy < 0 || sx >= W || sy >= H) return;
+    const p0 = (sy * W + sx) * 4, r0 = d[p0], g0 = d[p0 + 1], b0 = d[p0 + 2], a0 = d[p0 + 3];
+    const lijkt = p => Math.abs(d[p + 3] - a0) + (a0 < 8 && d[p + 3] < 8 ? 0 : Math.abs(d[p] - r0) + Math.abs(d[p + 1] - g0) + Math.abs(d[p + 2] - b0)) < 140;
+    const m = new Uint8Array(W * H), rij = new Int32Array(W * H); let n = 0; rij[n++] = sy * W + sx; m[sy * W + sx] = 1;
+    while (n) { const i = rij[--n], px = i % W;
+      for (const j of [px > 0 ? i - 1 : -1, px < W - 1 ? i + 1 : -1, i - W, i + W]) if (j >= 0 && j < W * H && !m[j] && lijkt(j * 4)) { m[j] = 1; rij[n++] = j; } }
+    x.fillStyle = kleur; x.fillRect(0, 0, 1, 1); const [vr, vg, vbl] = x.getImageData(0, 0, 1, 1).data;
+    const o = x.createImageData(W, H);
+    for (let i = 0; i < W * H; i++) { const px = i % W;   // 1 beeldpunt extra, zodat er geen wit randje langs de lijnen blijft
+      if (m[i] || (px > 0 && m[i - 1]) || (px < W - 1 && m[i + 1]) || (i >= W && m[i - W]) || (i < W * H - W && m[i + W])) { o.data[i * 4] = vr; o.data[i * 4 + 1] = vg; o.data[i * 4 + 2] = vbl; o.data[i * 4 + 3] = 255; } }
+    x.putImageData(o, 0, 0);
+    const im = document.createElementNS(NS, 'image'); im.setAttribute('href', c.toDataURL()); im.setAttribute('x', vx); im.setAttribute('y', vy); im.setAttribute('width', vw); im.setAttribute('height', vh);
+    im.setAttribute('preserveAspectRatio', 'none'); im.style.opacity = 0; g.appendChild(im); await anim(450 * tp, u => { im.style.opacity = u; });
   }
   async function stapje(snel) { if (!k) { const n = it.next(); if (n.done) return false; k = n.value; } const s = k; k = null; await voer(s, snel); return true; }
   // loopt: de tekening die nu bezig is. Opnieuw of een andere keuze wacht tot die echt gestopt is,
@@ -3716,11 +3738,11 @@ const HELP = [
     cmd: [['PENDIKTE 6', 'PD 6', 'De lijn wordt 6 dik. Normaal is 1.'], ['PENOP', 'PO', 'De pen gaat omhoog: Simon loopt zonder te tekenen.'], ['PENNEER', 'PN', 'De pen gaat weer neer: Simon tekent weer.']],
     code: 'PENDIKTE 6\nVU 60\nPENOP\nVU 40\nPENNEER\nVU 60',
     tip: 'Vergeet na <code>PENOP</code> niet <code>PENNEER</code>, anders tekent Simon niets meer.' },
-  { id: 'vorm', icoon: '&#9724;', titel: 'Vorm vullen', kort: ['BEGINVORM', 'EINDVORM'],
-    uitleg: 'Wil je een figuur inkleuren? Kies eerst een <b>VULKLEUR</b>. Zet daarna <b>BEGINVORM</b> voor de stappen en <b>EINDVORM</b> erna. Simon onthoudt de vorm die hij loopt en kleurt die aan het eind in.',
-    cmd: [['VULKLEUR GROEN', 'VK GROEN', 'Kies eerst de vulkleur.'], ['BEGINVORM', 'BV', 'Vanaf hier onthoudt Simon de vorm.'], ['EINDVORM', 'EV', 'De vorm wordt gevuld met de vulkleur.']],
-    code: 'PENKLEUR ZWART\nVULKLEUR DONKERGROEN\nBEGINVORM\n  VU 100\n  RS 120\n  VU 100\n  RS 120\n  VU 100\nEINDVORM',
-    tip: 'De laatste zijde hoef je niet te lopen: EINDVORM maakt de vorm zelf dicht.' },
+  { id: 'vorm', icoon: '&#9724;', titel: 'Vorm vullen', kort: ['BEGINVORM', 'EINDVORM', 'VUL'],
+    uitleg: 'Wil je een figuur inkleuren? Kies eerst een <b>VULKLEUR</b>. Zet daarna <b>BEGINVORM</b> voor de stappen en <b>EINDVORM</b> erna. Simon onthoudt de vorm die hij loopt en kleurt die aan het eind in.<br><br>Is het vlak al getekend? Zet Simon dan midden in het vlak en typ <b>VUL</b>. Simon giet verf in het vlak, net als de verfemmer in een tekenprogramma. De verf loopt door tot ze een lijn raakt. Zit er een gaatje in de rand, dan loopt de verf ook naar buiten.',
+    cmd: [['VULKLEUR GROEN', 'VK GROEN', 'Kies eerst de vulkleur.'], ['BEGINVORM', 'BV', 'Vanaf hier onthoudt Simon de vorm.'], ['EINDVORM', 'EV', 'De vorm wordt gevuld met de vulkleur.'], ['VUL', '', 'Simon giet verf in het vlak waar hij staat, met de vulkleur.'], ['VUL GEEL', '', 'Hetzelfde, maar dan geel. Met getallen kan ook: VUL 255, 128, 0.']],
+    code: "' een driehoek met BEGINVORM en EINDVORM\nVULKLEUR DONKERGROEN\nBEGINVORM\n  VU 100\n  RS 120\n  VU 100\n  RS 120\n  VU 100\nEINDVORM\n' een vierkant met een schuine lijn erdoor\nPENOP\nZETTURTLE 120, 0, 0\nPENNEER\nHERHAAL 4\n  VU 100\n  RS 90\nDOE\nRS 45\nVU 141.42\n' twee vlakken kleuren met VUL\nPENOP\nZETTURTLE 145, 75\nVUL GEEL\nZETTURTLE 195, 25\nVUL 230, 120, 60",
+    tip: 'Bij <b>VUL</b> moet Simon midden in het vlak staan, niet op een lijn. Laat Simon met <b>PENOP</b> naar binnen lopen, dan tekent hij geen streep door het vlak. De laatste zijde van een vorm hoef je niet te lopen: <b>EINDVORM</b> maakt de vorm zelf dicht.' },
   { id: 'cirkel', icoon: '&#9711;', titel: 'Cirkel en boog', kort: ['CIRKEL', 'BOOG'],
     uitleg: 'Met <b>CIRKEL</b> en <b>BOOG</b> loopt Simon een ronde lijn: hij loopt en draait tegelijk. Bij <b>CIRKEL</b> loopt hij een heel rondje en komt hij weer uit waar hij begon. Bij <b>BOOG</b> loopt hij een stukje van een cirkel. Eerst zeg je hoeveel graden, daarna hoe groot (de straal). Simon maakt de bocht naar <b>rechts</b>, met een min-getal naar links.',
     cmd: [['CIRKEL 50', 'CI 50', 'Een cirkel met straal 50. De cirkel ligt rechts van Simon.'], ['BOOG 90, 50', 'BO 90, 50', 'Een kwart cirkel (90 graden) met straal 50, met een bocht naar rechts.'], ['BOOG -90, 50', '', 'Met een min-getal maakt Simon de bocht naar links.']],
