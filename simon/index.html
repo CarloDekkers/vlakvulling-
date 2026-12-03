@@ -175,6 +175,13 @@ input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-rad
 .tutTabel{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0 6px}.tutTabel td{padding:7px 8px;border-top:1px solid var(--line);vertical-align:top}.tutTabel td:first-child{white-space:nowrap;font-weight:800;color:var(--acc);width:90px}
 .tutLijst{margin:0 0 6px;padding-left:20px}.tutLijst li{margin:3px 0}
 @media (max-width:760px){.tutBody{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.tutNav{flex-direction:row;overflow-x:auto;overflow-y:hidden}.tutNav button{flex:none}.tutNav button .tutNm{display:none}.tutNav button{padding:4px}.tutKop h2{flex:1 1 calc(100% - 50px);font-size:18px}.tutSluit{order:1}.tutTabs{order:2}#tutPdf{order:3;margin-left:auto}.tutTabs button{padding:7px 10px}}
+#tutPdfOv{z-index:60}#tutPdfOv .panel{width:min(100%,600px);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;padding:12px 14px 12px;border-radius:16px}
+#tutPdfOv .panel>.row:first-child{margin-bottom:8px}#tutPdfOv h2{font-size:20px;margin:0}
+.tpPaginas{flex:1 1 auto;min-height:200px;overflow-y:auto;background:color-mix(in srgb,var(--ink) 9%,transparent);border-radius:12px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.tpPaginas img{width:100%;max-width:520px;height:auto;background:#fff;box-shadow:0 2px 10px #0002;border-radius:3px}.tpBezig{margin:auto;color:var(--mut,#6f675a)}
+.tpKnoppen{margin:10px 0 0;gap:8px;flex-wrap:wrap;justify-content:center}.tpKnoppen .tutLicht{flex:1 1 0;justify-content:center;min-height:42px;white-space:nowrap}.tpKnoppen .tutLicht:disabled{opacity:.5;cursor:default}
+.tpKnoppen svg{flex:none}#tpMsg:empty{display:none}.tpKort{display:none}@media (max-width:560px){.tpKnoppen{gap:6px}.tpKnoppen .tutLicht{padding:8px 6px;font-size:13.5px;gap:5px}.tpLang{display:none}.tpKort{display:inline}}
+#tpMsg{text-align:center;margin:6px 0 0;font-size:13px;min-height:17px;line-height:17px}
 .tutKeuze{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;padding-top:14px;border-top:2px dashed var(--line)}.tutKeuze .nr{font-size:20px;background:none}@media (max-width:560px){.tutKeuze{grid-template-columns:1fr}}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,44%),1fr));gap:12px}
 .hkaart{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;border:2px solid var(--line);border-radius:18px;background:var(--card);padding:16px;cursor:pointer;color:var(--ink);font:inherit;animation:hIn .4s ease-out both;transition:transform .15s,box-shadow .15s,border-color .15s}
@@ -696,6 +703,14 @@ if (/[?&]alleen=/.test(location.search)) document.documentElement.classList.add(
    <button class="tutLicht" id="tutPdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg>PDF</button>
    <button class="tutSluit" data-close aria-label="Sluiten"></button></div>
   <div class="tutBody"><nav class="tutNav" id="tutNav"></nav><div class="tutInhoud" id="tutInhoud"></div></div>
+ </div>
+</div>
+<div class="ov" id="tutPdfOv" role="dialog" aria-modal="true" aria-label="Tutorial als PDF">
+ <div class="panel">
+  <div class="row"><h2 id="tpTitel">PDF</h2><button class="tutSluit tpSluit" aria-label="Sluiten"></button></div>
+  <div class="tpPaginas" id="tpPaginas"><p class="tpBezig">De PDF wordt gemaakt&hellip;</p></div>
+  <div class="row tpKnoppen"><button class="tutLicht" id="tpPrint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8.5V4h10v4.5M7 16.5H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 8.5h14a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5h-2M7 13.5h10V20H7z"/></svg>Afdrukken</button><button class="tutLicht" id="tpDown"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg>Downloaden</button><button class="tutLicht" id="tpShare" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M8 7.5l4-4 4 4M8.5 10.5H7a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-1.5"/></svg><span class="tpLang">Delen of opslaan</span><span class="tpKort">Delen</span></button></div>
+  <div class="msg" id="tpMsg" aria-live="polite"></div>
  </div>
 </div>
 <div class="ov" id="lessen" role="dialog" aria-modal="true" aria-label="Lessen">
@@ -3671,8 +3686,9 @@ const TUT = {
       { t: 'Lesverloop (indicatie)', tabel: [['10 min', 'Introductie: wat is LOGO, de eindopdracht als voorbeeld laten zien.'], ['15 min', 'Lopen en draaien: VU, RS, LS. Leerlingen proberen zelf een vierkant.'], ['20 min', 'De buitenhoek: gelijkzijdige driehoek en regelmatige zeshoek.'], ['15 min', 'Kleur: BEGINVORM, EINDVORM, VULKLEUR en PENKLEUR.'], ['15 min', 'LEER en een variabele: een eigen commando met een variabele zijde.'], ['5 min', 'Opslaan of downloaden en afsluiten.']] },
       { t: 'Veelgemaakte fout: de binnenhoek', h: 'Veel leerlingen laten Simon de <b>binnenhoek</b> draaien. Bij een driehoek met <code>RS 60</code> komt Simon niet terug bij het begin. Laat dit voorbeeld zien en vraag: waarom klopt het niet?', code: 'VU 100\nRS 60\nVU 100\nRS 60\nVU 100', probeer: false },
       { t: 'Zo is het goed', h: 'Met <code>RS 120</code> draait Simon de buitenhoek en sluit de driehoek. Samen draait Simon precies 360&deg;. Dat geldt voor elke regelmatige veelhoek: draai 360&deg; gedeeld door het aantal hoeken.', code: 'VU 100\nRS 120\nVU 100\nRS 120\nVU 100\nRS 120', probeer: false },
+      { t: 'Uitleg: LEER en een variabele', h: 'Begin met een driehoek die leerlingen al kennen en zet die tussen <code>LEER driehoek</code> en <code>EIND</code>. Laat zien dat Simon dan nog niets tekent: hij heeft alleen een nieuw woord geleerd. Pas als je <code>driehoek</code> typt, tekent hij. Vervang daarna elke <code>100</code> door <code>$zijde</code> en zet <code>$zijde</code> achter de naam. Vraag de klas vooraf: wat gebeurt er bij <code>driehoek 50</code>? Gebruik <b>Stap</b> om te laten zien dat Simon bij elke regel het getal invult.', code: 'LEER driehoek $zijde\n  VU $zijde\n  RS 120\n  VU $zijde\n  RS 120\n  VU $zijde\n  RS 120\nEIND\n\ndriehoek 50\ndriehoek 100\ndriehoek 150', probeer: false },
       { t: 'Veelgemaakte fout: de variabele niet gebruiken', h: 'Leerlingen zetten wel <code>$zijde</code> achter <code>LEER</code>, maar laten <code>VU 100</code> staan. Dan wordt de driehoek nooit groter of kleiner: Simon tekent drie keer precies dezelfde driehoek over elkaar, en je ziet er maar &eacute;&eacute;n. Laat dit zien en vraag: waarom zie je maar &eacute;&eacute;n driehoek?', code: 'LEER driehoek $zijde\n  VU 100\n  RS 120\n  VU 100\n  RS 120\n  VU 100\n  RS 120\nEIND\n\ndriehoek 50\ndriehoek 100\ndriehoek 150', probeer: false },
-      { t: 'Zo is het goed', h: 'Overal waar de lengte staat, moet <code>$zijde</code> staan. Dan tekent Simon drie driehoeken van verschillende grootte.', code: 'LEER driehoek $zijde\n  VU $zijde\n  RS 120\n  VU $zijde\n  RS 120\n  VU $zijde\n  RS 120\nEIND\n\ndriehoek 50\ndriehoek 100\ndriehoek 150', probeer: false },
+      { t: 'Zo is het goed', h: 'Overal waar de lengte staat, moet <code>$zijde</code> staan. Dan tekent Simon drie driehoeken van verschillende grootte, zoals in de uitleg hierboven.' },
       { t: 'Nakijken', h: 'Laat leerlingen hun programma <b>downloaden</b> en inleveren. Met <b>Inleveringen bekijken</b> open je de .logo-bestanden en zie je meteen of het programma zonder fouten tekent. De bestanden blijven alleen op jouw apparaat.' }
     ] } }
 };
@@ -3696,18 +3712,154 @@ $('tutorial').addEventListener('click', e => {
   const pr = e.target.closest('[data-tutprobeer]'); if (pr) { openInSimon(decodeURIComponent(pr.dataset.tutprobeer), 'tutorial_les' + tutLes, false); return; }
 });
 // PDF: een printversie met alle stappen en de tekeningen; in het printvenster kies je "Opslaan als PDF" of je printer
-$('tutPdf').addEventListener('click', () => {
-  const T = TUT[tutVoor], w = open('', '_blank'); if (!w) return;
-  const blok = (st, i) => `<section><h3>${i + 1}. ${st.t}</h3>${st.h ? `<p>${st.h}</p>` : ''}${st.lijst ? `<ul>${st.lijst.map(l => `<li>${l}</li>`).join('')}</ul>` : ''}${st.tabel ? `<table>${st.tabel.map(([a, b]) => `<tr><td><b>${a}</b></td><td>${b}</td></tr>`).join('')}</table>` : ''}
-    ${st.code ? `<div class="vb"><pre>${st.code.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</pre><div class="tk">${logoTeken(st.code).replace('<svg ', '<svg width="220" height="220" ')}</div></div>` : ''}${st.opdr ? `<p class="op"><b>Opdracht</b> ${st.opdr}</p>` : ''}</section>`;
-  w.document.write(`<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>${$('tutTitel').textContent}</title><style>
-    body{font:14px/1.5 Nunito,system-ui,sans-serif;color:#2e2a23;margin:24px 32px}h1{font-size:24px;margin:0 0 4px}h2{font-size:19px;margin:22px 0 4px;color:#5f6f4a;page-break-before:auto}h3{font-size:15px;margin:14px 0 4px}
-    section{break-inside:avoid}.vb{display:flex;gap:16px;align-items:center;margin:6px 0}pre{background:#f4efe4;border-radius:8px;padding:8px 12px;font-size:12px;margin:0;min-width:180px}.tk{border:1px solid #ddd2bd;border-radius:8px}
-    .op{border-left:4px solid #c97b4f;padding:4px 10px;background:#f8efe8}table{border-collapse:collapse}td{padding:4px 10px 4px 0;vertical-align:top}code{background:#f4efe4;border-radius:4px;padding:0 4px}
-    @page{margin:16mm}</style></head><body><h1>${$('tutTitel').textContent}</h1><p style="color:#6f675a;margin:0">Tekenen met Simon &middot; van code tot kunst</p>
-    ${TUT_LESSEN.map((n, i) => T[i + 1] ? `<h2>Les ${i + 1}: ${n}</h2><p>${T[i + 1].intro}</p>${T[i + 1].stappen.map(blok).join('')}` : '').join('')}
-    <script>onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`);
-  w.document.close();
+/* ---------- tutorial als PDF: eerst een voorbeeld over de app heen, dan afdrukken, downloaden of delen ---------- */
+const TP = { W: 595, H: 842, M: 46, S: 2 };   // A4 in punten, marge, scherpte
+let tpPaginas = [], tpNaam = 'tutorial';
+const tpPlaatje = code => new Promise(ok => {
+  const svg = logoTeken(code).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" ');
+  const img = new Image(); img.onload = () => ok(img); img.onerror = () => ok(null);
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+});
+// HTML-tekst (met <b> en <code>) omzetten in stukjes met een eigen opmaak
+function tpStukjes(html) {
+  const d = document.createElement('div'); d.innerHTML = html; const uit = [];
+  const loop = (n, b, c) => { for (const k of n.childNodes) {
+    if (k.nodeType === 3) uit.push({ t: k.textContent, b, c });
+    else if (k.nodeType === 1) loop(k, b || k.tagName === 'B' || k.tagName === 'STRONG', c || k.tagName === 'CODE'); } };
+  loop(d, false, false); return uit;
+}
+// een stuk opgemaakte tekst afbreken en (als teken waar is) tekenen; geeft de hoogte terug
+function tpTekst(ctx, html, x, y, br, { maat = 10.5, kleur = '#2e2a23', kop = null, kopKleur = '#2e2a23', teken = true, regel = 1.5 } = {}) {
+  const font = (b, c) => c ? `500 ${maat - 1}px Menlo, Consolas, 'Courier New', monospace` : `${b ? 800 : 500} ${maat}px Nunito, system-ui, sans-serif`;
+  const woorden = [];
+  if (kop) woorden.push({ t: kop + ' ', b: true, c: false, k: kopKleur });
+  for (const s of tpStukjes(html)) for (const w of (s.c ? [s.t] : s.t.split(/(?<=\s)/))) if (w) woorden.push({ t: w, b: s.b, c: s.c });
+  const lh = maat * regel; let cx = 0, cy = 0;
+  for (const w of woorden) {
+    ctx.font = font(w.b, w.c); const kaal = w.t.replace(/\s+$/, ''), bw = ctx.measureText(kaal).width + (w.c ? 6 : 0), sw = ctx.measureText(w.t).width - ctx.measureText(kaal).width;
+    if (cx > 0 && cx + bw > br) { cx = 0; cy += lh; }
+    if (teken && kaal) {
+      if (w.c) { ctx.fillStyle = '#f1ebdf'; ctx.beginPath(); ctx.roundRect(x + cx, y + cy + lh / 2 - maat * .68, bw, maat * 1.3, 3); ctx.fill(); }
+      ctx.fillStyle = w.k || (w.c ? '#3d4a2c' : kleur); ctx.textBaseline = 'middle'; ctx.fillText(kaal, x + cx + (w.c ? 3 : 0), y + cy + lh / 2);
+    }
+    cx += bw + sw;
+  }
+  return cy + lh;
+}
+// alle blokken van de tutorial op A4-pagina's zetten
+async function tpMaak(voor) {
+  await Promise.all(['500 12px Nunito', '800 12px Nunito'].map(f => document.fonts?.load(f).catch(() => {})));
+  const T = TUT[voor], titel = voor === 'docent' ? 'Tutorial voor docenten' : 'Tutorial voor leerlingen';
+  const plaatjes = new Map();
+  for (const n in T) for (const st of T[n].stappen) if (st.code && !plaatjes.has(st.code)) plaatjes.set(st.code, await tpPlaatje(st.code));
+  const { W, H, M, S } = TP, br = W - 2 * M, paginas = [];
+  let ctx, y;
+  const nieuw = () => { const c = document.createElement('canvas'); c.width = W * S; c.height = H * S; ctx = c.getContext('2d'); ctx.scale(S, S);
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); paginas.push(c); y = M; };
+  const meet = document.createElement('canvas').getContext('2d');
+  // elk blok: hoogte meten en daarna tekenen
+  const blokken = [];
+  const blok = (h, teken) => blokken.push({ h, teken });
+  const tekst = (html, o = {}, voor = 0, na = 6) => { const hh = tpTekst(meet, html, 0, 0, br - (o.inspring || 0), { ...o, teken: false });
+    blok(voor + hh + na, (c, y0) => tpTekst(c, html, M + (o.inspring || 0), y0 + voor, br - (o.inspring || 0), o)); };
+  blok(52, (c, y0) => { c.fillStyle = '#2e2a23'; c.textBaseline = 'alphabetic'; c.font = '800 22px Nunito, system-ui, sans-serif'; c.fillText(titel, M, y0 + 22);
+    c.fillStyle = '#6f675a'; c.font = '500 10.5px Nunito, system-ui, sans-serif'; c.fillText('Tekenen met Simon · van code tot kunst', M, y0 + 40); });
+  TUT_LESSEN.forEach((naam, i) => { const L = T[i + 1]; if (!L) return;
+    blok(30, (c, y0) => { c.fillStyle = '#5f6f4a'; c.textBaseline = 'alphabetic'; c.font = '800 16px Nunito, system-ui, sans-serif'; c.fillText(`Les ${i + 1}: ${naam}`, M, y0 + 20);
+      c.fillStyle = '#e3d9c4'; c.fillRect(M, y0 + 27, br, 1.2); });
+    tekst(L.intro, {}, 4, 4);
+    tekst(L.doelen.join(' · '), { maat: 9.5, kleur: '#5f6f4a', kop: 'Doelen:', kopKleur: '#5f6f4a' }, 0, 8);
+    L.stappen.forEach((st, j) => {
+      const start = blokken.length;
+      blok(26, (c, y0) => { c.fillStyle = '#5f6f4a'; c.beginPath(); c.arc(M + 9, y0 + 15, 9, 0, 7); c.fill();
+        c.fillStyle = '#fff'; c.font = '800 10px Nunito, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(j + 1, M + 9, y0 + 15.5); c.textAlign = 'left';
+        c.fillStyle = '#2e2a23'; c.font = '800 12.5px Nunito, system-ui, sans-serif'; c.fillText(st.t, M + 26, y0 + 15.5); });
+      if (st.h) tekst(st.h, {}, 2, 4);
+      if (st.lijst) for (const l of st.lijst) tekst(l, { inspring: 14, kop: '•', kopKleur: '#5f6f4a' }, 0, 2);
+      if (st.tabel) for (const [a, b] of st.tabel) { const hh = tpTekst(meet, b, 0, 0, br - 60, { teken: false });
+        blok(hh + 4, (c, y0) => { c.fillStyle = '#5f6f4a'; c.font = '800 10.5px Nunito, system-ui, sans-serif'; c.textBaseline = 'middle'; c.fillText(a, M, y0 + 8); tpTekst(c, b, M + 60, y0, br - 60); }); }
+      if (st.code) { const regels = st.code.split('\n'), rh = 12.5, ph = 150, hh = Math.max(ph, regels.length * rh + 16);
+        blok(hh + 10, (c, y0) => { y0 += 4;
+          c.fillStyle = '#f7f2e8'; c.beginPath(); c.roundRect(M, y0, 220, hh, 6); c.fill();
+          c.font = "500 9.5px Menlo, Consolas, 'Courier New', monospace"; c.textBaseline = 'alphabetic'; c.fillStyle = '#2e2a23';
+          regels.forEach((r, k) => c.fillText(r.replace(/\t/g, '  '), M + 10, y0 + 16 + k * rh));
+          const im = plaatjes.get(st.code), px = M + 236; c.strokeStyle = '#e3d9c4'; c.lineWidth = 1; c.beginPath(); c.roundRect(px, y0, ph, ph, 6); c.stroke();
+          if (im) c.drawImage(im, px + 4, y0 + 4, ph - 8, ph - 8); }); }
+      if (st.opdr) { const hh = tpTekst(meet, st.opdr, 0, 0, br - 22, { kop: 'Opdracht', teken: false });
+        blok(hh + 16, (c, y0) => { y0 += 4; c.fillStyle = '#f8efe8'; c.fillRect(M, y0, br, hh + 8); c.fillStyle = '#c97b4f'; c.fillRect(M, y0, 3, hh + 8);
+          tpTekst(c, st.opdr, M + 12, y0 + 4, br - 22, { kop: 'Opdracht', kopKleur: '#c97b4f' }); }); }
+      blokken[start].samen = blokken.slice(start).reduce((t, b) => t + b.h, 0);   // een stap het liefst niet over twee pagina's
+      blok(6, () => {});
+    });
+  });
+  nieuw();
+  for (let k = 0; k < blokken.length; k++) { const b = blokken[k], nodig = Math.min(b.samen || b.h, H - 2 * M - 20);
+    if (y + Math.max(b.h, nodig) > H - M - 16 && y > M) nieuw();
+    b.teken(ctx, y); y += b.h; }
+  paginas.forEach((c, i) => { const x = c.getContext('2d'); x.fillStyle = '#8a8275'; x.font = '500 8px Nunito, system-ui, sans-serif'; x.textBaseline = 'alphabetic';
+    x.fillText(`${titel} · Tekenen met Simon`, M, H - 22); x.textAlign = 'right'; x.fillText(`${i + 1} / ${paginas.length}`, W - M, H - 22); x.textAlign = 'left'; });
+  return paginas;
+}
+// eenvoudige PDF met per pagina een JPEG-afbeelding op A4
+function tpPdf(paginas) {
+  const enc = new TextEncoder(), delen = [], offs = []; let len = 0;
+  const zet = d => { const u = typeof d === 'string' ? enc.encode(d) : d; delen.push(u); len += u.length; };
+  const obj = (n, kop, data) => { offs[n] = len; zet(`${n} 0 obj\n${kop}`); if (data) { zet('stream\n'); zet(data); zet('\nendstream'); } zet('\nendobj\n'); };
+  const n = paginas.length, kids = paginas.map((_, i) => `${3 + i * 3} 0 R`).join(' ');
+  zet('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n');
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>\n');
+  obj(2, `<< /Type /Pages /Kids [${kids}] /Count ${n} >>\n`);
+  paginas.forEach((c, i) => { const p = 3 + i * 3, b64 = c.toDataURL('image/jpeg', 0.88).split(',')[1], bin = atob(b64), jpg = new Uint8Array(bin.length);
+    for (let k = 0; k < bin.length; k++) jpg[k] = bin.charCodeAt(k);
+    const inh = `q ${TP.W} 0 0 ${TP.H} 0 0 cm /Im0 Do Q`;
+    obj(p, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${TP.W} ${TP.H}] /Resources << /XObject << /Im0 ${p + 2} 0 R >> >> /Contents ${p + 1} 0 R >>\n`);
+    obj(p + 1, `<< /Length ${inh.length} >>\n`, inh);
+    obj(p + 2, `<< /Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\n`, jpg); });
+  const tot = 3 + n * 3, xref = len;
+  zet(`xref\n0 ${tot}\n0000000000 65535 f \n` + offs.slice(1, tot).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join(''));
+  zet(`trailer\n<< /Size ${tot} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  const uit = new Uint8Array(len); let o = 0; for (const d of delen) { uit.set(d, o); o += d.length; } return uit;
+}
+const tpMsg = t => { $('tpMsg').textContent = t; };
+const tpFile = () => new File([tpPdf(tpPaginas)], tpNaam + '.pdf', { type: 'application/pdf' });
+const tpSluit = () => $('tutPdfOv').classList.remove('on');
+$('tutPdf').addEventListener('click', async () => {
+  tpNaam = tutVoor === 'docent' ? 'tutorial-docenten' : 'tutorial-leerlingen'; tpPaginas = [];
+  $('tpTitel').textContent = tutVoor === 'docent' ? 'Tutorial voor docenten' : 'Tutorial voor leerlingen';
+  $('tpPaginas').innerHTML = '<p class="tpBezig">De PDF wordt gemaakt&hellip;</p>'; tpMsg('');
+  for (const k of ['tpPrint', 'tpDown', 'tpShare']) $(k).disabled = true;
+  $('tutPdfOv').classList.add('on'); $('tutPdfOv').querySelector('.tpSluit').focus();
+  try { tpPaginas = await tpMaak(tutVoor); } catch (e) { $('tpPaginas').innerHTML = '<p class="tpBezig">Het maken van de PDF lukte niet.</p>'; return; }
+  $('tpPaginas').innerHTML = ''; for (const c of tpPaginas) { const im = new Image(); im.src = c.toDataURL('image/png'); im.alt = 'Pagina'; $('tpPaginas').appendChild(im); }
+  for (const k of ['tpPrint', 'tpDown', 'tpShare']) $(k).disabled = false;
+});
+// sluiten: alleen dit venster, de tutorial blijft open
+$('tutPdfOv').addEventListener('click', e => { if (e.target === $('tutPdfOv') || e.target.closest('.tpSluit')) { e.stopImmediatePropagation(); tpSluit(); } }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('tutPdfOv').classList.contains('on')) { e.stopImmediatePropagation(); tpSluit(); } }, true);
+$('tpPrint').addEventListener('click', () => {
+  document.getElementById('tpDruk')?.remove();
+  const f = document.createElement('iframe'); f.id = 'tpDruk'; f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
+  const d = f.contentDocument; d.open();
+  d.write(`<!DOCTYPE html><html><head><title>${$('tpTitel').textContent}</title><style>@page{size:A4;margin:0}html,body{margin:0}img{display:block;width:210mm;height:297mm;break-after:page}img:last-child{break-after:auto}</style></head><body>${[...$('tpPaginas').querySelectorAll('img')].map(i => `<img src="${i.src}">`).join('')}</body></html>`);
+  d.close();
+  const klaar = () => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { tpMsg('Afdrukken lukte niet. Download de PDF en druk die af.'); } };
+  Promise.all([...d.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; }))).then(() => setTimeout(klaar, 100));
+});
+$('tpDown').addEventListener('click', async () => {
+  if (inClaude) {
+    if (!downloads) { tpMsg('Opslaan kan hier niet.'); return; }
+    try { await downloads.save({ filename: tpNaam + '.pdf', data: tpPdf(tpPaginas) }); tpMsg('Klaar.'); }
+    catch (e) { tpMsg(e && e.code === 'declined' ? 'Opslaan geannuleerd.' : 'Opslaan lukte niet. Probeer het nog eens.'); }
+    return;
+  }
+  const url = URL.createObjectURL(tpFile()), a = document.createElement('a');
+  a.href = url; a.download = tpNaam + '.pdf'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000); tpMsg('De PDF staat in je downloads.');
+});
+try { if (!inClaude && navigator.canShare && navigator.canShare({ files: [new File(['x'], 't.pdf', { type: 'application/pdf' })] })) $('tpShare').hidden = false; } catch (e) {}
+$('tpShare').addEventListener('click', async () => {
+  try { await navigator.share({ files: [tpFile()], title: $('tpTitel').textContent }); tpMsg(''); }
+  catch (e) { if (e && e.name !== 'AbortError') tpMsg('Delen lukte niet. Gebruik Downloaden.'); }
 });
 $('helpTerug').addEventListener('click', helpLijst);
 $('helpInhoud').addEventListener('click', e => { const tb = e.target.closest('[data-tab]'); if (!tb) return;
