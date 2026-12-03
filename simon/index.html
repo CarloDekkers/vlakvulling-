@@ -668,6 +668,44 @@ if (/[?&]alleen=/.test(location.search)) document.documentElement.classList.add(
  .eKop{padding:10px;gap:12px}.eKop img{width:64px;height:64px}.eKop b{font-size:16px}.eKop p{font-size:13px}#escher h3{font-size:16px;margin-top:14px}}
 @media (orientation:landscape) and (max-height:500px){.eGrid{grid-template-columns:repeat(4,1fr);gap:8px}.eKaart{padding:7px}.eKaart b{font-size:13.5px}.eKaart>span:not(.ePlaat):not(.eFilm):not(.eIcoon):not(.eLink){font-size:11.5px}
  .eKop{padding:8px}.eKop img{width:56px;height:56px}.eKop p{font-size:13px}#escher h3{font-size:15px;margin-top:12px}.eDetail{grid-template-columns:1.3fr 1fr}.eGroot svg{max-height:70vh}.eTekst p{font-size:14px}}
+/* ---------- computer (Windows/Mac), elk venster breder dan 600 en hoger dan 500 (pcIndeling zet de klassen) ----------
+   kop: titel en ondertitel op één regel, de knoppen ernaast (past dat niet: op een eigen regel, zo nodig alleen icoontjes).
+   liggend: tekenvak links zo groot als het venster toelaat, rechts de kleuren (meer rijen als het venster hoger is).
+   staand: tekenvak boven, kleuren en knoppen eronder, net als op de iPhone. */
+body.pcv .top{display:flex;flex-wrap:nowrap;align-items:baseline;gap:6px 18px;padding:12px 20px 10px}
+body.pcv .toprij{display:contents}
+body.pcv .top h1{margin:0;font-size:clamp(24px,2.6vw,34px);white-space:nowrap;flex:none}
+body.pcv .top .sub{margin:0;font-size:clamp(12px,1.25vw,16px);white-space:nowrap;flex:none}
+body.pcv .knoprij{flex:none;flex-wrap:nowrap;margin-left:auto;align-self:center}
+body.pcv .knoprij .menuBtn{white-space:nowrap}
+body.pcv.kopTwee .top{flex-wrap:wrap}body.pcv.kopTwee .knoprij{flex-basis:100%;justify-content:flex-start;margin-left:0}
+body.pcv main{height:calc(100vh - var(--kopH,100px));height:calc(100dvh - var(--kopH,100px));min-height:420px;padding:0 20px 16px;gap:16px;
+ grid-template-columns:minmax(0,1fr) var(--zij,360px);grid-template-rows:minmax(0,1fr)}
+body.pcv main>.card:first-child{display:flex;flex-direction:column;min-height:0}
+body.pcv .stage{flex:1 1 0;aspect-ratio:auto!important;height:auto!important;min-height:0}
+body.pcv .stack{display:flex;flex-direction:column;gap:12px;min-height:0}
+body.pcv #kleurKaart{flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:auto;scrollbar-width:thin}
+body.pcv #kleurKaart .sw{flex:none;grid-auto-rows:var(--swH,44px);align-content:start;margin-bottom:10px}
+body.pcv #kleurKaart .sw button{height:auto;min-width:0}
+body.pcv.pcMeet #kleurKaart .sw{flex:1 1 0;min-height:0}
+body.pcv #kleurKaart .faces{flex:none}
+body.pcv #kleurKaart .ekRij{margin-bottom:8px!important}
+body.pcv .knRij,body.pcv #werkKaart .row{flex-wrap:nowrap;gap:8px}
+body.pcv .knRij .btn,body.pcv #werkKaart .btn{flex:1 1 0;white-space:nowrap;padding-left:10px;padding-right:10px}
+body.pcv #werkKaart{flex:none}body.pcv #werkKaart .msg:empty{display:none}
+body.pcv.pcKort .knRij .btn{font-size:13.5px;padding-left:6px;padding-right:6px}body.pcv.pcKort .knRij .tl,body.pcv.pcKort #kleurKaart .ekTekst{display:none}body.pcv.pcKort .knRij .tk{display:inline}
+body.pcv.pcKort2 #werkKaart .tl2{display:none}body.pcv.pcKort2 #werkKaart .tk2{display:inline}
+body.pcv.pcKrap #kleurKaart>h2,body.pcv.pcKrap #werkKaart>h2{display:none}
+body.pcv.pcKrap2 #hint{display:none}
+/* staand venster */
+body.pcv.pcStaand main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:10px}
+body.pcv.pcStaand .stack{gap:10px}
+body.pcv.pcStaand #kleurKaart{flex:none;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px}
+body.pcv.pcStaand #kleurKaart>h2,body.pcv.pcStaand #werkKaart>h2{display:none}
+body.pcv.pcStaand #kleurKaart .faces,body.pcv.pcStaand #kleurKaart .sw{width:100%;margin:0}
+body.pcv.pcStaand #kleurKaart .faces{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}body.pcv.pcStaand #kleurKaart .face{flex:none}
+body.pcv.pcStaand #kleurKaart .ekRij{margin:0!important}body.pcv.pcStaand .knRij{flex:1}
+body.pcv #kleurKaart .sw.pcSchuif{grid-template-columns:none;grid-auto-flow:column;grid-template-rows:repeat(var(--swR,2),var(--swH,40px));grid-auto-columns:var(--swH,40px);overflow-x:auto;scrollbar-width:thin}
 /* knoppenbalk: alleen op schermen waar de tekst niet past wordt de balk stapsgewijs compacter (zie balkPas) */
 body .knoprij.krap1,body.ipadKop .knoprij.krap1{gap:5px}body .knoprij.krap1 .menuBtn,body.ipadKop .knoprij.krap1 .menuBtn{padding-right:8px;gap:5px;font-size:13.5px}
 body .knoprij.krap2,body.ipadKop .knoprij.krap2{gap:4px}body .knoprij.krap2 .menuBtn,body.ipadKop .knoprij.krap2 .menuBtn{padding-right:6px;gap:4px;font-size:12.5px}body .knoprij.krap2 .menuBtn>b{display:none}body .knoprij.krap2 .menuBtn svg,body .knoprij.krap2 .lesIcoon{width:34px;height:30px}body .knoprij.krap2 .lesIcoon img{width:24px;height:24px}
@@ -2124,6 +2162,59 @@ function balkPas() { const k = document.querySelector('.knoprij'); if (!k) retur
     const kr = k.getBoundingClientRect(), buiten = bs.some(e => { const q = e.getBoundingClientRect(); return q.left < Math.max(0, kr.left) - 0.5 || q.right > Math.min(innerWidth, kr.right) + 0.5; });
     return tekst || buiten || new Set(bs.map(e => Math.round(e.getBoundingClientRect().top))).size > 1; };
   for (const c of ['krap1', 'krap2', 'krap3', 'krap4']) { if (!te()) break; k.classList.add(c); } }
+// computer, elk venster breder dan 600 en hoger dan 500: alles in het venster, tekenvak zo groot mogelijk, kleuren vullen de ruimte
+const PC = !IPAD && (matchMedia('(pointer:fine)').matches || matchMedia('(any-pointer:fine)').matches || /Windows NT|CrOS/.test(navigator.userAgent));
+const pcIndeling = (el, st) => {
+  const B = document.body, staand = innerHeight > innerWidth * 1.05, kl = (c, aan = true) => B.classList.toggle(c, aan);
+  B.classList.remove('pcKort', 'pcKort2', 'pcKrap', 'pcKrap2', 'kopTwee', 'pcRij', 'pcMeet'); kl('pc'); kl('pcv'); kl('pcStaand', staand);
+  el.classList.remove('pcSchuif'); el.style.height = ''; el.style.removeProperty('--swR');
+  const R = document.documentElement.style;
+  // kop: eerst alles op één regel (knoppen zo nodig iets kleiner), anders de knoppen op een eigen regel
+  const k = document.querySelector('.knoprij'), top = document.querySelector('.top'), sub = top.querySelector('.sub');
+  const krap = n => { k.classList.remove('krap1', 'krap2', 'krap3', 'krap4'); for (let i = 1; i <= n; i++) k.classList.add('krap' + i); };
+  const pastKop = () => { const r = k.getBoundingClientRect(), pad = parseFloat(getComputedStyle(top).paddingRight);
+    const knop = [...k.querySelectorAll('.menuBtn')].some(e => e.scrollWidth > e.clientWidth + 1);
+    return !knop && r.right <= innerWidth - pad + .5 && (B.classList.contains('kopTwee') || r.left >= sub.getBoundingClientRect().right + 12); };
+  let goed = false;
+  for (const n of [0, 1, 2]) { krap(n); if (pastKop()) { goed = true; break; } }
+  if (!goed) { kl('kopTwee'); for (const n of [0, 1, 2, 3, 4]) { krap(n); if (pastKop()) break; } }
+  R.setProperty('--kopH', Math.ceil(top.getBoundingClientRect().height) + 'px');
+  R.setProperty('--zij', Math.round(Math.min(440, Math.max(280, innerWidth * .31))) + 'px');
+  // knoppen onder de kleuren en bij het werkblad: korte tekst als de lange niet past
+  const vol = sel => [...document.querySelectorAll(sel)].some(b => b.scrollWidth > b.clientWidth + 1);
+  if (vol('.knRij .btn')) kl('pcKort');
+  if (vol('#werkKaart .btn')) kl('pcKort2');
+  // veel vlakjes: twee rijen die je opzij schuift
+  if (new Set([...document.querySelectorAll('#faces .face')].map(f => Math.round(f.getBoundingClientRect().top))).size > 2) kl('pcRij');
+  const n0 = el.children.length, gap = 8, maxT = n0 + EXTRA_KLEUREN.length;
+  const vul = t => { if (t > n0) el.insertAdjacentHTML('beforeend', EXTRA_KLEUREN.slice(0, t - n0).map(c => `<button class="extra" style="background:${c}" data-c="${c}" aria-label="Kleur ${c}"></button>`).join('')); };
+  if (!staand) {   // liggend: zoveel rijen kleuren als er in de kolom passen
+    const meet = () => { kl('pcMeet'); const w = el.clientWidth, h = el.clientHeight; kl('pcMeet', false); return [w, h]; };
+    let keuze = null;
+    for (const stap of [0, 1, 2]) {
+      if (stap === 1) kl('pcKrap'); if (stap === 2) kl('pcKrap2');
+      const [w, h] = meet();
+      for (let z = 44; z >= 26; z -= 2) { const kol = Math.max(1, Math.floor((w + gap) / (z + gap))), rij = Math.floor((h + gap) / (z + gap));
+        if (kol * rij >= n0) { keuze = { z, kol, rij: Math.min(rij, Math.floor(maxT / kol)) }; break; } }
+      if (keuze) break; }
+    if (!keuze) {   // heel klein venster: de kleuren in een paar rijen die je opzij schuift
+      const [, h] = meet(), z = 26, rij = Math.max(1, Math.floor((h - 10 + gap) / (z + gap)));
+      R.setProperty('--swH', z + 'px'); el.style.gridTemplateColumns = ''; el.style.setProperty('--swR', rij); el.classList.add('pcSchuif'); return; }
+    const { z, kol, rij } = keuze, t = Math.max(n0, kol * rij);
+    R.setProperty('--swH', z + 'px'); el.style.gridTemplateColumns = `repeat(${kol},minmax(0,1fr))`; vul(t);
+    return; }
+  // staand: tekenvak boven; zoveel rijen kleuren dat het tekenvak niet hoger wordt dan nodig
+  kl('pcKrap2'); const z = 40, w = el.clientWidth, kol = Math.max(1, Math.floor((w + gap) / (z + gap)));
+  R.setProperty('--swH', z + 'px'); el.style.gridTemplateColumns = `repeat(${kol},minmax(0,1fr))`;
+  let rij = Math.min(4, Math.max(2, Math.ceil(n0 / kol)));
+  const zet = r => { [...el.querySelectorAll('.extra')].forEach(b => b.remove());
+    if (kol * r >= n0) { el.classList.remove('pcSchuif'); el.style.gridTemplateColumns = `repeat(${kol},minmax(0,1fr))`; vul(Math.min(maxT, kol * r)); }
+    else { el.classList.add('pcSchuif'); el.style.gridTemplateColumns = ''; el.style.setProperty('--swR', r); } };
+  zet(rij);
+  const sb = () => st.getBoundingClientRect();
+  while (rij > 1 && sb().height < sb().width * .45) zet(--rij);   // laag venster: minder rijen (die schuiven opzij), zodat het tekenvak groot genoeg blijft
+  while (rij < 8 && kol * rij < maxT && sb().height > sb().width * .8) { zet(rij + 1); if (sb().height < sb().width * .5) { zet(rij); break; } rij++; }
+};
 const passSwKern = () => { const el = $('swatches'), st = $('stage'); el.style.height = ''; st.style.removeProperty('height');
   el.style.gridTemplateColumns = ''; el.classList.remove('swKlein');
   document.body.classList.remove('ipadKort', 'ipadKlein', 'ipadKop', 'ipadMini', 'pc', 'pcRij');
@@ -2150,6 +2241,8 @@ const passSwKern = () => { const el = $('swatches'), st = $('stage'); el.style.h
       if (h > h0 + 20) { st.style.setProperty('aspect-ratio', 'auto'); st.style.setProperty('height', h + 'px', 'important');
         if (te() > 0) st.style.setProperty('height', (h - te()) + 'px', 'important'); } }
     return; }
+  document.body.classList.remove('pcv', 'pcStaand', 'pcKort', 'pcKort2', 'pcKrap', 'pcKrap2', 'kopTwee', 'pcMeet'); document.documentElement.style.removeProperty('--kopH');
+  if (PC && innerWidth > 600 && innerHeight > 500) { pcIndeling(el, st); return; }
   if (!IPAD && innerWidth > 900 && (matchMedia('(pointer:fine)').matches || matchMedia('(any-pointer:fine)').matches || /Windows NT|CrOS/.test(navigator.userAgent))) {   // computer (Windows/Mac): alles in het venster, ook als het venster kleiner wordt
     document.body.classList.add('pc');
     // een paar pixels extra marge: lettertypes en schaalinstellingen verschillen per computer
@@ -2188,7 +2281,7 @@ const passSwKern = () => { const el = $('swatches'), st = $('stage'); el.style.h
   for (let k = 0; k < 3 && te() > 0; k++) { const h = st.getBoundingClientRect().height, t = te(); st.style.setProperty('aspect-ratio', 'auto'); st.style.height = Math.max(90, h - t - (k ? 1 : 0)) + 'px'; }   // lager, maar even breed
   const over = Math.floor($('werkKaart').getBoundingClientRect().top - $('kleurKaart').getBoundingClientRect().bottom - 6);   // overgebleven ruimte: tekenvak iets hoger
   if (over > 2) { const h = st.getBoundingClientRect().height; st.style.setProperty('aspect-ratio', 'auto'); st.style.height = (h + over) + 'px'; if (te() > 0) st.style.height = (h + over - te()) + 'px'; } };
-const passSw = () => { passSwKern(); balkPas(); };   // balk opnieuw meten nadat de iPad-indeling (ipadKop e.d.) is gekozen
+const passSw = () => { passSwKern(); if (!document.body.classList.contains('pcv')) balkPas(); };   // balk opnieuw meten nadat de iPad-indeling (ipadKop e.d.) is gekozen
 window.passSw = passSw; passSw(); document.fonts?.ready.then(passSw); setTimeout(passSw, 700); setTimeout(passSw, 2000);
 $('faces').addEventListener('wheel', e => { const f = e.currentTarget; if (!document.body.classList.contains('pcRij') || f.scrollWidth <= f.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; f.scrollLeft += e.deltaY; e.preventDefault(); }, { passive: false });
 addEventListener('resize', passSw); addEventListener('load', passSw); addEventListener('orientationchange', () => setTimeout(passSw, 200));
