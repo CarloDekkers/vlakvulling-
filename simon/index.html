@@ -2181,7 +2181,9 @@ const pcIndeling = (el, st) => {
   R.setProperty('--kopH', Math.ceil(top.getBoundingClientRect().height) + 'px');
   R.setProperty('--zij', Math.round(Math.min(440, Math.max(280, innerWidth * .31))) + 'px');
   // knoppen onder de kleuren en bij het werkblad: korte tekst als de lange niet past
-  const vol = sel => [...document.querySelectorAll(sel)].some(b => b.scrollWidth > b.clientWidth + 1);
+  const vol = sel => [...document.querySelectorAll(sel)].some(b => { if (b.scrollWidth > b.clientWidth + 1) return true;   // ook tekst die tot in de rand loopt telt als 'past niet'
+    const r = b.getBoundingClientRect(), cs = getComputedStyle(b), l = r.left + parseFloat(cs.paddingLeft) - 1, re = r.right - parseFloat(cs.paddingRight) + 1;
+    return [...b.querySelectorAll('span')].some(sp => [...sp.getClientRects()].some(q => q.width && (q.right > re || q.left < l))); });
   if (vol('.knRij .btn')) kl('pcKort');
   if (vol('#werkKaart .btn')) kl('pcKort2');
   // veel vlakjes: twee rijen die je opzij schuift
@@ -2285,6 +2287,10 @@ const passSw = () => { passSwKern(); if (!document.body.classList.contains('pcv'
 window.passSw = passSw; passSw(); document.fonts?.ready.then(passSw); setTimeout(passSw, 700); setTimeout(passSw, 2000);
 $('faces').addEventListener('wheel', e => { const f = e.currentTarget; if (!document.body.classList.contains('pcRij') || f.scrollWidth <= f.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; f.scrollLeft += e.deltaY; e.preventDefault(); }, { passive: false });
 addEventListener('resize', passSw); addEventListener('load', passSw); addEventListener('orientationchange', () => setTimeout(passSw, 200));
+// computer: opnieuw meten als het lettertype later binnenkomt (Windows) of als het slotje verschijnt of verdwijnt
+{ const pcOpnieuw = () => { if (document.body.classList.contains('pcv')) passSw(); };
+  document.fonts?.ready.then(pcOpnieuw); document.fonts?.addEventListener?.('loadingdone', pcOpnieuw);
+  new MutationObserver(pcOpnieuw).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); }
 $('swatches').addEventListener('click', e => { const c = e.target.closest('button')?.dataset.c; if (c) setColor(c); });
 $('custom').addEventListener('input', e => setColor(e.target.value));
 $('faces').addEventListener('click', e => { const b = e.target.closest('.face'); if (!b) return; sel = +b.dataset.k; flash = true; renderStage(); renderFaces(); });
