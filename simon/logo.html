@@ -70,9 +70,9 @@ input.chip{width:220px}
 .ov{position:fixed;inset:0;background:#2e2a2399;display:none;align-items:flex-start;justify-content:center;padding:6vh 14px;z-index:20;overflow:auto}
 .ov.open{display:flex}
 .figKeuze{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0 14px}.figKeuze button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px 8px;border:2px solid #e2d8c3;border-radius:14px;background:#fffaf0;color:#2e2a23;font:700 14px Nunito,sans-serif;cursor:pointer;min-width:0;touch-action:manipulation}
-.figKeuze button svg{width:52px;height:52px;color:#2e2a23}.figKeuze button[aria-checked="true"]{border-color:#5c6f45;box-shadow:0 0 0 2px #5c6f45 inset;background:#f4f7ec}.figKeuze button span{max-width:100%;line-height:1.15;hyphens:manual;text-align:center}
+.figKeuze button svg{width:52px;height:52px;color:#2e2a23}.figKeuze button svg,.figKeuze button span{pointer-events:none}.figKeuze button{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.figKeuze button[aria-checked="true"]{border-color:#5c6f45;box-shadow:0 0 0 2px #5c6f45 inset;background:#f4f7ec}.figKeuze button span{max-width:100%;line-height:1.15;hyphens:manual;text-align:center}
 @media (max-width:440px){.figKeuze{gap:6px}.figKeuze button{font-size:12px}.figKeuze button svg{width:40px;height:40px}}
-#schild .figRaak{cursor:pointer}
+#schild .figRaak{cursor:pointer;pointer-events:all}#schild *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#schild :not(.figRaak){pointer-events:none}
 /* figuurtjes bewegen terwijl Simon loopt of draait */
 #schild [class^="f-"]{transform-box:fill-box}
 #schild.loopt .f-p1{animation:fStap .36s ease-in-out infinite alternate}#schild.loopt .f-p2{animation:fStap .36s ease-in-out infinite alternate-reverse}
@@ -344,12 +344,15 @@ function wisDoek() { st = { x: 0, y: 0, h: 0, pk: '#000000', pd: 1, vk: '#FFFFFF
 // Figuurtje: de docent kiest het in Instellingen; als de docent het toestaat, mogen leerlingen ook zelf kiezen door op Simon te tikken
 const figVrij = () => { try { return localStorage.getItem('simon:figuur-vrij') !== '0'; } catch (e) { return true; } };
 function figZet(klaarBeeld) { schild.innerHTML = (window.simonFiguur ? (klaarBeeld && window.simonFiguurKlaar && simonFiguurKlaar()) || simonFiguur() : SIMON)
-  + (window.simonFiguur && figVrij() ? '<circle class="figRaak" r="26" fill="transparent"><title>Tik op Simon om een ander figuurtje te kiezen</title></circle>' : ''); }
+  + (window.simonFiguur && figVrij() ? '<circle class="figRaak" r="40" fill="rgba(0,0,0,0)"><title>Tik op Simon om een ander figuurtje te kiezen</title></circle>' : ''); }
 function figLijst() { const k = simonFiguurKeuze(), el = $('figLijst');
   el.innerHTML = Object.entries(SIMON_FIGUREN).map(([s, [n, , g]]) => `<button type="button" role="radio" data-fig="${s}" aria-checked="${s === k}"><svg viewBox="-24 -24 48 48">${g}</svg><span>${n}</span></button>`).join('');
   for (const sv of el.querySelectorAll('svg')) { try { const b = sv.firstElementChild.getBBox(), m = Math.max(b.width, b.height) / 2 + 3; sv.setAttribute('viewBox', `${b.x + b.width / 2 - m} ${b.y + b.height / 2 - m} ${2 * m} ${2 * m}`); } catch (e) {} } }
-schild.addEventListener('click', () => { if (!window.simonFiguur || !figVrij()) return; openOv('figOv'); figLijst(); });
-$('figLijst').addEventListener('click', e => { const b = e.target.closest('[data-fig]'); if (!b) return;
+// op een iPhone komt een tik op een SVG-figuurtje niet altijd als 'click' door: daarom ook bij het loslaten van de vinger
+let figTik = 0; function figOpen() { if (!window.simonFiguur || !figVrij() || Date.now() - figTik < 600) return; figTik = Date.now(); openOv('figOv'); figLijst(); }
+schild.addEventListener('click', figOpen);
+schild.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') figOpen(); });
+$('figLijst').addEventListener('click', e => { const b = e.target.closest('[data-fig]'); if (!b || Date.now() - figTik < 450) return;   // niet dezelfde tik die het venster opende
   try { b.dataset.fig === 'schildpad' ? localStorage.removeItem('simon:figuur') : localStorage.setItem('simon:figuur', b.dataset.fig); } catch (er) {}
   figLijst(); figZet(); zet(); setTimeout(closeOv, 250); });
 // de docent kiest een ander figuurtje in Instellingen (in een ander tabblad): meteen overnemen
@@ -583,7 +586,7 @@ $('kleurBtn').addEventListener('click', () => laagToon('kleuren'));
 $('helpBtn').addEventListener('click', () => laagToon('help'));
 // alvast op de achtergrond laden, dan openen Kleuren en Help meteen
 (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => laagLaad());
-document.querySelectorAll('.ov').forEach(o => o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-sluit]')) { if (o.id === 'opslaanOv') naBewaren = null; closeOv(); } }));
+document.querySelectorAll('.ov').forEach(o => o.addEventListener('click', e => { if (o.id === 'figOv' && Date.now() - figTik < 450) return; if (e.target === o || e.target.closest('[data-sluit]')) { if (o.id === 'opslaanOv') naBewaren = null; closeOv(); } }));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOv(); });
 
 /* ---------- starten ---------- */
