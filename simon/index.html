@@ -3705,6 +3705,844 @@ const TUT = {
       { t: 'Nakijken', h: 'Laat leerlingen hun programma <b>downloaden</b> en inleveren. Met <b>Inleveringen bekijken</b> open je de .logo-bestanden en zie je meteen of het programma zonder fouten tekent. De bestanden blijven alleen op jouw apparaat.' }
     ] } }
 };
+/* les 2 t/m 7 */
+Object.assign(TUT.leerling, {
+ "2": {
+  "intro": "In deze les leer je <code>HERHAAL</code>. Dan hoef je dezelfde regels niet steeds opnieuw te typen. Daarna bouw je een figuur uit meerdere vormen die elk een eigen kleur krijgen, zoals een kubus of een dennenboom.",
+  "doelen": [
+   "Een figuur tekenen met VU, RS en LS",
+   "Kleuren met de standaardkleuren",
+   "Herhalen met HERHAAL &hellip; DOE",
+   "Een figuur uit meerdere dichte vormen",
+   "Twee variabelen en PENOP"
+  ],
+  "stappen": [
+   {
+    "t": "Het plusteken",
+    "h": "Alle twaalf zijden van het plusteken zijn 50 stappen. Simon begint onderaan en kijkt omhoog. Hij draait steeds een hoek van 90&deg;: twee keer naar rechts en dan &eacute;&eacute;n keer naar links. Druk op <b>Stap</b> en volg Simon.",
+    "code": "VU 50\nRS 90\nVU 50\nRS 90\nVU 50\nLS 90\nVU 50\nRS 90\nVU 50\nRS 90\nVU 50\nLS 90\nVU 50\nRS 90\nVU 50\nRS 90\nVU 50\nLS 90\nVU 50\nRS 90\nVU 50\nRS 90\nVU 50\nLS 90",
+    "opdr": "Teken het plusteken zelf, zonder naar de code te kijken. Een zwarte pen met de normale dikte krijg je vanzelf."
+   },
+   {
+    "t": "Standaardkleuren",
+    "h": "Je kent <code>VULKLEUR</code>, <code>BEGINVORM</code> en <code>EINDVORM</code> uit les 1. LOGO kent ook kleuren met een naam: <code>ZWART</code>, <code>WIT</code>, <code>GRIJS</code>, <code>ROOD</code>, <code>ORANJE</code>, <code>GEEL</code>, <code>GROEN</code>, <code>CYAAN</code>, <code>BLAUW</code>, <code>PAARS</code> en <code>BRUIN</code>. Van de meeste is er ook een donkere, zoals <code>DONKERBLAUW</code> en <code>DONKERGROEN</code>.",
+    "code": "VULKLEUR DONKERBLAUW\nBEGINVORM\n  VU 80\n  RS 90\n  VU 80\n  RS 90\n  VU 80\n  RS 90\n  VU 80\nEINDVORM",
+    "opdr": "Geef je plusteken een vulkleur. Welke drie regels heb je daarvoor nodig?"
+   },
+   {
+    "t": "Herhalen met HERHAAL",
+    "h": "Kijk nog eens naar het plusteken: er staat vier keer hetzelfde stukje. Met <code>HERHAAL 4</code> schrijf je dat stukje maar &eacute;&eacute;n keer. Simon doet alles tussen <code>HERHAAL 4</code> en <code>DOE</code> vier keer. Zet de regels ertussen een stukje naar rechts, dan zie je goed wat er herhaald wordt.",
+    "code": "VULKLEUR DONKERBLAUW\nBEGINVORM\n  HERHAAL 4\n    VU 50\n    RS 90\n    VU 50\n    RS 90\n    VU 50\n    LS 90\n  DOE\nEINDVORM"
+   },
+   {
+    "t": "Het plusteken met LEER",
+    "h": "Net als in les 1 maak je van het plusteken een eigen commando met een variabele. Hier heet de variabele <code>$d</code>. Met <code>plus 50</code> tekent Simon het hele plusteken. Van 33 regels zonder <code>HERHAAL</code> ga je naar 14 regels.",
+    "code": "LEER plus $d\n  VULKLEUR DONKERBLAUW\n  BEGINVORM\n    HERHAAL 4\n      VU $d\n      RS 90\n      VU $d\n      RS 90\n      VU $d\n      LS 90\n    DOE\n  EINDVORM\nEIND\nplus 50",
+    "opdr": "Verander de laatste regel in <code>plus 30</code> en daarna in <code>plus 80</code>. Wat gebeurt er?"
+   },
+   {
+    "t": "Een kubus van drie ruiten",
+    "h": "Een kubus kun je tekenen met drie ruiten: een lichte, een middelste en een donkere. Zo lijkt hij 3D. Begin met &eacute;&eacute;n ruit. Simon draait eerst <code>LS 60</code>. De hoeken van de ruit zijn 120&deg; en 60&deg;, dus Simon draait <code>RS 120</code> en <code>RS 60</code>. Een ruit bestaat uit twee keer hetzelfde, dus gebruik je <code>HERHAAL 2</code>.",
+    "code": "LS 60\nHERHAAL 2\n  VU 80\n  RS 120\n  VU 80\n  RS 60\nDOE"
+   },
+   {
+    "t": "Elke vorm moet dicht zijn",
+    "h": "Maak van de ruit een procedure: <code>LEER ruit $z</code>. Simon kleurt precies de vorm die hij loopt tussen <code>BEGINVORM</code> en <code>EINDVORM</code>. Wil je drie kleuren? Dan heb je drie vormen nodig die elk helemaal dicht zijn. Daarom staan <code>BEGINVORM</code> en <code>EINDVORM</code> in de procedure, en zet je een <code>VULKLEUR</code> v&oacute;&oacute;r elke ruit.",
+    "code": "LEER ruit $z\n  BEGINVORM\n    HERHAAL 2\n      VU $z\n      RS 120\n      VU $z\n      RS 60\n    DOE\n  EINDVORM\nEIND\nLS 60\nVULKLEUR ORANJE\nruit 80\nRS 120\nVULKLEUR DONKERROOD\nruit 80\nRS 120\nVULKLEUR BRUIN\nruit 80",
+    "opdr": "Kies drie andere standaardkleuren: een lichte, een middelste en een donkere. Lijkt het licht van boven te komen?"
+   },
+   {
+    "t": "Twee variabelen",
+    "h": "Een procedure kan ook twee variabelen hebben. Zet er een komma tussen. De stam van een dennenboom heeft een breedte <code>$b</code> en een hoogte <code>$h</code>. Met <code>stam 30, 50</code> wordt hij 30 breed en 50 hoog.",
+    "code": "LEER stam $b, $h\n  BEGINVORM\n    HERHAAL 2\n      VU $h\n      RS 90\n      VU $b\n      RS 90\n    DOE\n  EINDVORM\nEIND\nVULKLEUR BRUIN\nstam 30, 50"
+   },
+   {
+    "t": "Simon verplaatsen met PENOP",
+    "h": "De dennenboom bestaat uit vier dichte vormen: de stam en drie driehoeken. Tussen de vormen moet Simon naar een nieuwe plek, zonder een lijn te tekenen. Met <code>PENOP</code> tilt hij zijn pen op. Met <code>PENNEER</code> tekent hij weer. Druk op <b>Stap</b> en kijk hoe Simon van de stam naar de driehoeken loopt.",
+    "code": "LEER stam $b, $h\n  BEGINVORM\n    HERHAAL 2\n      VU $h\n      RS 90\n      VU $b\n      RS 90\n    DOE\n  EINDVORM\nEIND\nLEER driehoek $z\n  BEGINVORM\n    RS 30\n    VU $z\n    RS 120\n    VU $z\n    RS 120\n    VU $z\n    RS 90\n  EINDVORM\nEIND\nVULKLEUR BRUIN\nstam 30, 50\nPENOP\nVU 50\nLS 90\nVU 45\nRS 90\nPENNEER\nVULKLEUR DONKERGROEN\ndriehoek 120\nPENOP\nRS 90\nVU 15\nLS 90\nVU 50\nPENNEER\ndriehoek 90\nPENOP\nRS 90\nVU 15\nLS 90\nVU 45\nPENNEER\ndriehoek 60",
+    "opdr": "Maak je eigen figuur van minstens drie vormen, elk met een eigen kleur. Denk aan een huisje, een raket of een bloem."
+   }
+  ]
+ },
+ "3": {
+  "intro": "In deze les maak je een figuur dat bestaat uit kleinere kopie&euml;n van zichzelf. Dat heet <b>zelfgelijkvormig</b>. Je leert rekenen met een variabele, eigen kleuren maken met RGB, en een teller gebruiken zodat elke vorm een andere kleur krijgt.",
+  "doelen": [
+   "Zelfgelijkvormige figuren",
+   "Rekenen met een variabele",
+   "HERHAAL in HERHAAL",
+   "RGB-kleuren en de knop Kleuren",
+   "Een teller voor de kleur"
+  ],
+  "stappen": [
+   {
+    "t": "Zelfgelijkvormig",
+    "h": "Hieronder zie je steeds hetzelfde vierkant, maar telkens kleiner en een beetje gedraaid. Een figuur dat bestaat uit kleinere kopie&euml;n van zichzelf heet zelfgelijkvormig. In de volgende stappen bouw je dit figuur op.",
+    "code": "LEER vierkanten $lengte\n  HERHAAL 7\n    HERHAAL 4\n      VU $lengte\n      RS 90\n    DOE\n    VU 0.5*$lengte\n    RS 45\n    $lengte = $lengte*0.707\n  DOE\nEIND\nvierkanten 300",
+    "probeer": false
+   },
+   {
+    "t": "Eerst &eacute;&eacute;n vierkant",
+    "h": "Begin met een vierkant met <code>LEER</code> en de variabele <code>$lengte</code>. Een groot vierkant van 300 laat genoeg ruimte voor de kleinere vierkanten.",
+    "code": "LEER vierkant $lengte\n  HERHAAL 4\n    VU $lengte\n    RS 90\n  DOE\nEIND\nvierkant 300"
+   },
+   {
+    "t": "Simon goed zetten",
+    "h": "Het volgende vierkant begint halverwege de zijde. Simon loopt een halve zijde omhoog met <code>VU 0.5*$lengte</code>. Je mag dus rekenen met een variabele: <code>*</code> betekent keer. Daarna draait hij 45&deg; met <code>RS 45</code>.",
+    "code": "LEER vierkant $lengte\n  HERHAAL 4\n    VU $lengte\n    RS 90\n  DOE\n  VU 0.5*$lengte\n  RS 45\nEIND\nvierkant 300"
+   },
+   {
+    "t": "De lengte wordt kleiner",
+    "h": "Hoe lang is het volgende vierkant? Volgens Pythagoras is de nieuwe zijde ongeveer 0,707 keer zo lang als de oude. In LOGO schrijf je een kommagetal met een <b>punt</b>: <code>0.707</code>. Met <code>$lengte = $lengte*0.707</code> krijgt de variabele een nieuwe waarde. Je ziet nog niets veranderen: Simon onthoudt alleen de nieuwe lengte. Druk op <b>Stap</b> en kijk onderin hoe <code>$lengte</code> verandert.",
+    "code": "LEER vierkanten $lengte\n  HERHAAL 4\n    VU $lengte\n    RS 90\n  DOE\n  VU 0.5*$lengte\n  RS 45\n  $lengte = $lengte*0.707\nEIND\nvierkanten 300"
+   },
+   {
+    "t": "HERHAAL in HERHAAL",
+    "h": "Vierkant tekenen, Simon goed zetten en de lengte kleiner maken: dat zet je in een <code>HERHAAL</code>. Daarin staat dan nog een <code>HERHAAL 4</code> voor het vierkant zelf. Probeer <code>HERHAAL 3</code> en daarna <code>HERHAAL 7</code>.",
+    "code": "LEER vierkanten $lengte\n  HERHAAL 7\n    HERHAAL 4\n      VU $lengte\n      RS 90\n    DOE\n    VU 0.5*$lengte\n    RS 45\n    $lengte = $lengte*0.707\n  DOE\nEIND\nvierkanten 300"
+   },
+   {
+    "t": "Zelfgelijkvormige driehoeken",
+    "h": "Nu jij! Maak hetzelfde met gelijkzijdige driehoeken. Alle hoeken zijn 60&deg;, dus Simon draait <code>RS 120</code>. Begin met <code>RS 30</code>, dan ligt de onderkant plat. Simon loopt naar de helft van de zijde en draait <code>RS 60</code>. Elke nieuwe driehoek is half zo groot: <code>$lengte = $lengte*0.5</code>.",
+    "code": "LEER driehoeken $lengte\n  HERHAAL 4\n    HERHAAL 3\n      VU $lengte\n      RS 120\n    DOE\n    VU 0.5*$lengte\n    RS 60\n    $lengte = $lengte*0.5\n  DOE\nEIND\nRS 30\ndriehoeken 300",
+    "opdr": "Bouw de driehoeken stap voor stap op, net als de vierkanten. Eerst &eacute;&eacute;n driehoek van 300, dan Simon goed zetten, dan de lengte variabel, dan verkleinen en tot slot <code>HERHAAL 4</code>. Je docent kan je ook het werkblad geven."
+   },
+   {
+    "t": "RGB-kleuren",
+    "h": "Een scherm maakt elke kleur met drie lampjes: <b>r</b>ood, <b>g</b>roen en <b>b</b>lauw. Elk lampje krijgt een getal van 0 (uit) tot 255 (helemaal aan). Alles aan geeft wit, alles uit geeft zwart. Zet komma&rsquo;s tussen de drie getallen. Een paar mooie kleuren: zand <code>230, 214, 170</code>, terracotta <code>201, 123, 79</code>, mosgroen <code>95, 111, 74</code>, zeeblauw <code>64, 112, 160</code>, lila <code>180, 140, 205</code> en zonnegeel <code>255, 200, 40</code>.",
+    "code": "VULKLEUR 255, 192, 203\nBEGINVORM\n  HERHAAL 4\n    VU 100\n    RS 90\n  DOE\nEINDVORM"
+   },
+   {
+    "t": "De knop Kleuren",
+    "h": "Je hoeft de getallen niet te raden. Klik in de programmeeromgeving bovenin op <b>Kleuren</b>. Kies een kleur uit een palet of maak je eigen kleur met de schuifjes. Klik op <b>Kopieer</b> bij <code>VULKLEUR</code>, klik op <b>Sluiten</b> en plak de regel in je programma (op een computer met Ctrl+V)."
+   },
+   {
+    "t": "Een teller voor de kleur",
+    "h": "Zet je <code>VULKLEUR</code> in de herhaling, dan krijgen alle vierkanten dezelfde kleur. Met een <b>teller</b> krijgt elk vierkant een eigen kleur. De teller <code>$r</code> is het rood. Hij begint op 255 en wordt na elk vierkant 20 kleiner: <code>$r = $r-20</code>. Druk op <b>Stap</b> en kijk onderin hoe <code>$r</code> steeds kleiner wordt.",
+    "code": "LEER vierkanten $lengte\n  $r = 255\n  HERHAAL 7\n    VULKLEUR $r, 192, 203\n    BEGINVORM\n    HERHAAL 4\n      VU $lengte\n      RS 90\n    DOE\n    EINDVORM\n    VU 0.5*$lengte\n    RS 45\n    $lengte = $lengte*0.707\n    $r = $r-20\n  DOE\nEIND\nvierkanten 300"
+   },
+   {
+    "t": "Je driehoeken in kleur",
+    "h": "Hier is de teller <code>$G</code> het groen. Hij begint op 82 en wordt na elke driehoek 30 groter. Zo wordt de kleur steeds lichter.",
+    "code": "LEER driehoeken $lengte\n  $G = 82\n  HERHAAL 4\n    VULKLEUR 180, $G, 205\n    BEGINVORM\n    HERHAAL 3\n      VU $lengte\n      RS 120\n    DOE\n    EINDVORM\n    VU 0.5*$lengte\n    RS 60\n    $lengte = $lengte*0.5\n    $G = $G+30\n  DOE\nEIND\nRS 30\ndriehoeken 300",
+    "opdr": "Geef je eigen driehoeken kleur met een teller. Kies je begin&shy;kleur met de knop <b>Kleuren</b>. Wordt je figuur lichter of donkerder?"
+   },
+   {
+    "t": "Opslaan",
+    "h": "Klik bovenin op <b>Opslaan</b>. Noem je programma <code>zelfgelijkvormigheid_driehoek</code> en klik op <b>Opslaan</b> (niet op Downloaden). Zo heb je je driehoeken in de volgende les ook nog."
+   }
+  ]
+ },
+ "4": {
+  "intro": "In deze les zet je figuren naast elkaar op een rij. Elk figuur krijgt een net iets andere kleur: een kleurverloop. Je leert Simon goed neerzetten voor het volgende figuur, en een teller meegeven aan een procedure.",
+  "doelen": [
+   "Simon neerzetten met PENOP",
+   "Figuren op een rij met HERHAAL",
+   "Een teller meegeven aan een procedure",
+   "Een kleurverloop",
+   "Twee tellers tegelijk"
+  ],
+  "stappen": [
+   {
+    "t": "Simon naar links",
+    "h": "Een rij heeft ruimte nodig. Zet Simon daarom eerst links neer, zonder te tekenen: <code>PENOP</code>, <code>LS 90</code>, <code>VU 260</code>, <code>RS 90</code>, <code>PENNEER</code>. Daarna teken je &eacute;&eacute;n zeshoek met <code>LEER zeshoek $zijde</code>.",
+    "code": "PENOP\nLS 90\nVU 260\nRS 90\nPENNEER\nLEER zeshoek $zijde\n  HERHAAL 6\n    VU $zijde\n    RS 60\n  DOE\nEIND\nzeshoek 50"
+   },
+   {
+    "t": "Goed zetten voor de volgende zeshoek",
+    "h": "Na de zeshoek staat Simon weer linksonder. De volgende zeshoek begint rechtsonder. Simon loopt over de twee onderste zijden: <code>RS 120</code>, <code>VU 50</code>, <code>LS 60</code>, <code>VU 50</code>. Met <code>LS 60</code> kijkt hij weer omhoog. Zet dat samen met de zeshoek in <code>HERHAAL 6</code>.",
+    "code": "PENOP\nLS 90\nVU 260\nRS 90\nPENNEER\nLEER zeshoek $zijde\n  HERHAAL 6\n    VU $zijde\n    RS 60\n  DOE\nEIND\nHERHAAL 6\n  zeshoek 50\n  RS 120\n  VU 50\n  LS 60\n  VU 50\n  LS 60\nDOE"
+   },
+   {
+    "t": "Een kleurverloop met een teller",
+    "h": "De teller <code>$L</code> geeft aan hoe licht de kleur is. Na elke zeshoek wordt hij 22 kleiner: <code>$L = $L-22</code>. Een procedure ziet <code>$L</code> niet vanzelf. Daarom krijgt <code>zeshoek</code> een tweede variabele <code>$licht</code>, en geef je de teller mee: <code>zeshoek 50, $L</code>. Met <code>VULKLEUR $licht-40, $licht-10, $licht-60</code> veranderen alle drie de getallen tegelijk.",
+    "code": "PENOP\nLS 90\nVU 260\nRS 90\nPENNEER\nLEER zeshoek $zijde, $licht\n  VULKLEUR $licht-40, $licht-10, $licht-60\n  BEGINVORM\n    HERHAAL 6\n      VU $zijde\n      RS 60\n    DOE\n  EINDVORM\nEIND\n$L = 210\nHERHAAL 6\n  zeshoek 50, $L\n  RS 120\n  VU 50\n  LS 60\n  VU 50\n  LS 60\n  $L = $L-22\nDOE"
+   },
+   {
+    "t": "Zes vierkanten op een rij",
+    "h": "Nu jij! Teken zes vierkanten naast elkaar, met een kleurverloop. Doe het in dezelfde stappen: &eacute;&eacute;n vierkant met <code>LEER</code>, Simon goed zetten, zes vierkanten met <code>HERHAAL</code>, een vulkleur en een kleurverloop. Hieronder zie je een mogelijke uitwerking: van zand naar donkerbruin.",
+    "code": "PENOP\nLS 90\nVU 180\nRS 90\nPENNEER\nLEER vierkant $zijde, $licht\n  VULKLEUR $licht, $licht-30, $licht-90\n  BEGINVORM\n    HERHAAL 4\n      VU $zijde\n      RS 90\n    DOE\n  EINDVORM\nEIND\n$L = 230\nHERHAAL 6\n  vierkant 60, $L\n  RS 90\n  VU 60\n  LS 90\n  $L = $L-20\nDOE",
+    "opdr": "Maak je eigen rij vierkanten met een kleurverloop. Kies een begin&shy;kleur met de knop <b>Kleuren</b> en laat die steeds donkerder of lichter worden."
+   },
+   {
+    "t": "Opslaan",
+    "h": "Klik op <b>Opslaan</b>, noem je programma <code>vierkanten_rij</code> en klik op <b>Opslaan</b> (niet op Downloaden). Bewaar het goed: in les 5 maak je er een vlakvulling van!"
+   },
+   {
+    "t": "Extra: groeiende vierkanten",
+    "h": "Nu worden de vierkanten ook steeds groter. De zijde is een tweede teller: <code>$z = 30</code>, en na elk vierkant <code>$z = $z+15</code>. Ook het goed zetten verandert: Simon loopt <code>VU $z</code>, net zo ver als het vierkant breed is. Er zijn nu twee tellers: <code>$z</code> voor de grootte en <code>$L</code> voor de kleur.",
+    "code": "PENOP\nLS 90\nVU 220\nRS 90\nPENNEER\nLEER vierkant $zijde, $licht\n  VULKLEUR $licht-40, $licht-10, $licht-60\n  BEGINVORM\n    HERHAAL 4\n      VU $zijde\n      RS 90\n    DOE\n  EINDVORM\nEIND\n$z = 30\n$L = 230\nHERHAAL 6\n  vierkant $z, $L\n  RS 90\n  VU $z\n  LS 90\n  $z = $z+15\n  $L = $L-25\nDOE",
+    "opdr": "Maak de groeiende vierkanten en sla ze op als <code>groeiende_vierkanten</code>."
+   }
+  ]
+ },
+ "5": {
+  "intro": "In deze les vul je een heel vlak, rij na rij. Je gebruikt procedures die elkaar aanroepen: een vlakvulling bestaat uit rijen, en een rij bestaat uit figuren. Daarna maak je zelf een vlakvulling van je vierkanten uit les 4.",
+  "doelen": [
+   "Wat is een vlakvulling?",
+   "Procedures in elkaar: figuur, rij, vlakvulling",
+   "Terug naar het begin van de rij",
+   "Elke procedure heeft eigen variabelen",
+   "Kleuren die opschuiven (moeilijke variant)"
+  ],
+  "stappen": [
+   {
+    "t": "Wat is een vlakvulling?",
+    "h": "Een vlakvulling is een patroon dat je eindeloos kunt doortekenen. Het bestaat uit steeds dezelfde figuren, zonder gaten en zonder dat ze over elkaar liggen. Hier zie je drie rijen van zes zeshoeken. Elke rij ligt een halve zeshoek naar rechts en past precies in de vorige.",
+    "code": "PENOP\nLS 90\nVU 280\nLS 90\nVU 120\nRS 180\nPENNEER\nLEER zeshoek $zijde, $licht\n  VULKLEUR $licht-40, $licht-10, $licht-60\n  BEGINVORM\n    HERHAAL 6\n      VU $zijde\n      RS 60\n    DOE\n  EINDVORM\nEIND\nLEER rij $zijde\n  $L = 210\n  HERHAAL 6\n    zeshoek $zijde, $L\n    RS 120\n    VU $zijde\n    LS 60\n    VU $zijde\n    LS 60\n    $L = $L-22\n  DOE\n  HERHAAL 6\n    LS 120\n    VU $zijde\n    RS 60\n    VU $zijde\n    RS 60\n  DOE\nEIND\nLEER vlakvulling $zijde\n  HERHAAL 3\n    rij $zijde\n    VU $zijde\n    RS 60\n    VU $zijde\n    LS 60\n  DOE\nEIND\nvlakvulling 50",
+    "probeer": false
+   },
+   {
+    "t": "Het plan: drie procedures in elkaar",
+    "lijst": [
+     "<code>zeshoek</code>: zes keer <code>VU</code> en <code>RS 60</code>.",
+     "<code>rij</code>: zes keer een zeshoek, en daarna terug naar het begin.",
+     "<code>vlakvulling</code>: drie keer een rij, en daarna naar de volgende rij.",
+     "Je bouwt van binnen naar buiten: eerst de zeshoek, dan de rij, dan de vlakvulling."
+    ]
+   },
+   {
+    "t": "De zeshoek en de startplek",
+    "h": "Simon begint linksonder, ver genoeg naar links en naar beneden voor de hele vlakvulling. Daarna maak je de procedure <code>zeshoek</code>.",
+    "code": "PENOP\nLS 90\nVU 280\nLS 90\nVU 120\nRS 180\nPENNEER\nLEER zeshoek $zijde\n  HERHAAL 6\n    VU $zijde\n    RS 60\n  DOE\nEIND\nzeshoek 50"
+   },
+   {
+    "t": "De rij, en terug naar het begin",
+    "h": "De rij ken je uit les 4. Maar na de rij staat Simon helemaal rechts. Daarom loopt hij aan het eind dezelfde weg terug, gespiegeld: <code>LS 120</code>, <code>VU</code>, <code>RS 60</code>, <code>VU</code>, <code>RS 60</code>, en dat zes keer. Die lijnen zijn er al, dus <code>PENOP</code> is niet nodig. Druk op <b>Stap</b>: na de rij staat Simon weer precies waar hij begon.",
+    "code": "PENOP\nLS 90\nVU 280\nLS 90\nVU 120\nRS 180\nPENNEER\nLEER zeshoek $zijde\n  HERHAAL 6\n    VU $zijde\n    RS 60\n  DOE\nEIND\nLEER rij $zijde\n  HERHAAL 6\n    zeshoek $zijde\n    RS 120\n    VU $zijde\n    LS 60\n    VU $zijde\n    LS 60\n  DOE\n  HERHAAL 6\n    LS 120\n    VU $zijde\n    RS 60\n    VU $zijde\n    RS 60\n  DOE\nEIND\nrij 50"
+   },
+   {
+    "t": "De volgende rij en de vlakvulling",
+    "h": "De volgende rij begint bovenop de eerste zeshoek, een halve zeshoek naar rechts. Simon loopt over twee zijden: <code>VU</code>, dan <code>RS 60</code> en weer <code>VU</code>. Met <code>LS 60</code> kijkt hij weer omhoog. Rij, naar boven, rij: dat zet je in de procedure <code>vlakvulling</code> met <code>HERHAAL 3</code>.",
+    "code": "PENOP\nLS 90\nVU 280\nLS 90\nVU 120\nRS 180\nPENNEER\nLEER zeshoek $zijde\n  HERHAAL 6\n    VU $zijde\n    RS 60\n  DOE\nEIND\nLEER rij $zijde\n  HERHAAL 6\n    zeshoek $zijde\n    RS 120\n    VU $zijde\n    LS 60\n    VU $zijde\n    LS 60\n  DOE\n  HERHAAL 6\n    LS 120\n    VU $zijde\n    RS 60\n    VU $zijde\n    RS 60\n  DOE\nEIND\nLEER vlakvulling $zijde\n  HERHAAL 3\n    rij $zijde\n    VU $zijde\n    RS 60\n    VU $zijde\n    LS 60\n  DOE\nEIND\nvlakvulling 50"
+   },
+   {
+    "t": "Elke procedure heeft een eigen rugzakje",
+    "h": "Elke procedure heeft een eigen rugzakje met variabelen. Bij de aanroep geef je de getallen mee.",
+    "lijst": [
+     "<b>Regel 1:</b> geef evenveel getallen mee als er variabelen achter <code>LEER</code> staan, in dezelfde volgorde, met een komma ertussen.",
+     "<b>Regel 2:</b> een procedure kan niet in het rugzakje van een andere kijken. Daarom geeft <code>rij</code> de teller <code>$L</code> mee aan <code>zeshoek</code>.",
+     "<b>Regel 3:</b> de namen mogen verschillen, het gaat om het getal. Maar dezelfde naam, zoals overal <code>$zijde</code>, is wel zo duidelijk."
+    ]
+   },
+   {
+    "t": "Kleur en kleurverloop",
+    "h": "De kleur hoort in de procedure <code>zeshoek</code>, want elke zeshoek is een eigen dichte vorm. De teller <code>$L</code> staat in de procedure <code>rij</code>. Zo begint elke rij weer licht en wordt hij naar rechts steeds donkerder.",
+    "code": "PENOP\nLS 90\nVU 280\nLS 90\nVU 120\nRS 180\nPENNEER\nLEER zeshoek $zijde, $licht\n  VULKLEUR $licht-40, $licht-10, $licht-60\n  BEGINVORM\n    HERHAAL 6\n      VU $zijde\n      RS 60\n    DOE\n  EINDVORM\nEIND\nLEER rij $zijde\n  $L = 210\n  HERHAAL 6\n    zeshoek $zijde, $L\n    RS 120\n    VU $zijde\n    LS 60\n    VU $zijde\n    LS 60\n    $L = $L-22\n  DOE\n  HERHAAL 6\n    LS 120\n    VU $zijde\n    RS 60\n    VU $zijde\n    RS 60\n  DOE\nEIND\nLEER vlakvulling $zijde\n  HERHAAL 3\n    rij $zijde\n    VU $zijde\n    RS 60\n    VU $zijde\n    LS 60\n  DOE\nEIND\nvlakvulling 50"
+   },
+   {
+    "t": "Een vlakvulling van vierkanten",
+    "h": "Nu jij! Klik op <b>Openen</b> en kies <code>vierkanten_rij</code> uit les 4. Maak er een vlakvulling van. De rijen liggen een half vierkant naar rechts, als bakstenen. Bij vierkanten is terug makkelijk: &eacute;&eacute;n rechte lijn van zes zijden, <code>LS 90</code>, <code>VU 6*$zijde</code>, <code>RS 90</code>. Naar de volgende rij: <code>VU $zijde</code>, en dan een half vierkant naar rechts met <code>0.5*$zijde</code>.",
+    "code": "PENOP\nLS 90\nVU 200\nLS 90\nVU 90\nRS 180\nPENNEER\nLEER vierkant $zijde, $licht\n  VULKLEUR $licht, $licht-30, $licht-90\n  BEGINVORM\n    HERHAAL 4\n      VU $zijde\n      RS 90\n    DOE\n  EINDVORM\nEIND\nLEER rij $zijde\n  $L = 230\n  HERHAAL 6\n    vierkant $zijde, $L\n    RS 90\n    VU $zijde\n    LS 90\n    $L = $L-20\n  DOE\n  LS 90\n  VU 6*$zijde\n  RS 90\nEIND\nLEER vlakvulling $zijde\n  HERHAAL 3\n    rij $zijde\n    VU $zijde\n    RS 90\n    VU 0.5*$zijde\n    LS 90\n  DOE\nEIND\nvlakvulling 60",
+    "opdr": "Volg de vier stappen: je rij in een procedure <code>rij</code>, terug naar het begin, naar de volgende rij, en de procedure <code>vlakvulling</code> met <code>HERHAAL 3</code>. Sla op als <code>vlakvulling_vierkanten</code>."
+   },
+   {
+    "t": "Moeilijker: een vlakvulling van pijlen",
+    "h": "Een pijl heeft zes even lange zijden en alleen hoeken van 60&deg; en 120&deg;: vijf keer naar rechts en &eacute;&eacute;n keer <code>LS 60</code>. Het plan is hetzelfde als bij de zeshoeken. Elke rij past recht boven de vorige: de punt valt precies in de inham. Daarom loopt Simon naar de volgende rij gewoon <code>VU $zijde</code>.",
+    "code": "PENOP\nLS 90\nVU 260\nLS 90\nVU 140\nRS 180\nPENNEER\nLEER pijl $zijde, $licht\n  VULKLEUR $licht-80, $licht-40, $licht-10\n  BEGINVORM\n    VU $zijde\n    RS 60\n    VU $zijde\n    RS 60\n    VU $zijde\n    RS 60\n    VU $zijde\n    RS 120\n    VU $zijde\n    LS 60\n    VU $zijde\n    RS 120\n  EINDVORM\nEIND\nLEER rij $zijde\n  $L = 230\n  HERHAAL 6\n    pijl $zijde, $L\n    RS 60\n    VU $zijde\n    RS 60\n    VU $zijde\n    LS 120\n    $L = $L-20\n  DOE\n  HERHAAL 6\n    LS 60\n    VU $zijde\n    LS 60\n    VU $zijde\n    RS 120\n  DOE\nEIND\nLEER vlakvulling $zijde\n  HERHAAL 4\n    rij $zijde\n    VU $zijde\n  DOE\nEIND\nvlakvulling 50"
+   },
+   {
+    "t": "Moeilijker: puzzelstukjes met drie kleuren",
+    "h": "Het puzzelstukje heeft alleen rechte hoeken, met drie keer hetzelfde trapje erin: <code>HERHAAL 3</code>. De lange zijde is <code>2*$zijde</code>. De procedure <code>rij</code> roept twee andere procedures aan: <code>stuk</code> en <code>verder</code>. Voor de kleur verandert alleen het rood: <code>VULKLEUR $rood, 170, 110</code>. De rij krijgt drie kleuren mee: <code>$a</code>, <code>$b</code> en <code>$c</code>. Bij elke nieuwe rij schuiven de kleuren &eacute;&eacute;n plekje op, zodat stukjes die elkaar raken nooit dezelfde kleur hebben.",
+    "code": "PENOP\nLS 90\nVU 240\nLS 90\nVU 160\nRS 180\nPENNEER\nLEER stuk $zijde, $rood\n  VULKLEUR $rood, 170, 110\n  BEGINVORM\n    VU 2*$zijde\n    RS 90\n    VU $zijde\n    LS 90\n    HERHAAL 3\n      VU 2*$zijde\n      RS 90\n      VU $zijde\n      RS 90\n      VU $zijde\n      LS 90\n    DOE\n    VU $zijde\n    LS 90\n    VU $zijde\n    RS 90\n    VU $zijde\n    RS 90\n  EINDVORM\nEIND\nLEER verder $zijde\n  RS 90\n  VU $zijde\n  LS 90\n  VU $zijde\n  RS 90\n  VU $zijde\n  RS 90\n  VU $zijde\n  LS 90\n  VU $zijde\n  LS 90\nEIND\nLEER terug $zijde\n  LS 90\n  VU $zijde\n  RS 90\n  VU $zijde\n  LS 90\n  VU $zijde\n  LS 90\n  VU $zijde\n  RS 90\n  VU $zijde\n  RS 90\nEIND\nLEER rij $zijde, $a, $b, $c\n  HERHAAL 2\n    stuk $zijde, $a\n    verder $zijde\n    stuk $zijde, $b\n    verder $zijde\n    stuk $zijde, $c\n    verder $zijde\n  DOE\n  HERHAAL 6\n    terug $zijde\n  DOE\n  PENOP\n  VU 3*$zijde\n  PENNEER\nEIND\nLEER vlakvulling $zijde\n  rij $zijde, 230, 170, 110\n  rij $zijde, 170, 110, 230\n  rij $zijde, 110, 230, 170\n  rij $zijde, 230, 170, 110\nEIND\nvlakvulling 25",
+    "opdr": "Kijk in <code>vlakvulling</code> hoe de drie kleuren per rij opschuiven. Wat gebeurt er als elke rij met <code>230, 170, 110</code> begint?"
+   }
+  ]
+ },
+ "6": {
+  "intro": "In de laatste twee lessen programmeer je samen met een klasgenoot een vlakvulling na. Alles wat je hebt geleerd komt nu samen. Jullie vlakvulling komt in je portfolio en wordt beoordeeld.",
+  "doelen": [
+   "Samenwerken in een tweetal",
+   "Het werkblad lezen: hoeken en de figuur",
+   "De app gebruiken: Kleuren, Help en Lessen",
+   "Stap voor stap een vlakvulling bouwen"
+  ],
+  "stappen": [
+   {
+    "t": "Samen verantwoordelijk",
+    "lijst": [
+     "<b>Een van jullie typt, de ander kijkt mee.</b> De ander leest het werkblad en controleert de code.",
+     "<b>Wissel om de beurt.</b> Na elke stap ruil je van plek. Zo leren jullie het allebei.",
+     "<b>Overleg eerst.</b> Waar begint Simon? Welke kant draait hij op? Bespreek het, en typ het dan.",
+     "<b>Jullie moeten het allebei kunnen uitleggen.</b>"
+    ]
+   },
+   {
+    "t": "Het werkblad",
+    "h": "Op het werkblad staan jullie namen en klas, de vlakvulling in kleur, de figuur met de hoeken en een QR-code. Let op de hoeken: op het werkblad staat de hoek <b>binnen</b> de figuur, maar Simon draait de <b>buitenhoek</b>. Bij 120&deg; draait Simon dus 60 (180 &minus; 120). Bij 240&deg; draait hij 60 de andere kant op.",
+    "code": "' bij 120 graden: RS 60\nVU 60\nRS 60\nVU 60\n' bij 240 graden: LS 60\nLS 60\nVU 60",
+    "opdr": "Zoek op jullie werkblad &eacute;&eacute;n hoek van 120&deg; en &eacute;&eacute;n van 240&deg;. Welke kant draait Simon daar op?"
+   },
+   {
+    "t": "De app openen",
+    "h": "Ga op je tablet of laptop naar <b>carlodekkers.github.io/vlakvulling-/simon</b>. Let op het streepje en <code>/simon</code> aan het eind. Je kunt ook de QR-code op het werkblad scannen met de camera. Programmeren doe je in dezelfde app: tik bovenin op <b>Programmeren</b>."
+   },
+   {
+    "t": "Wat kun je met de app?",
+    "lijst": [
+     "<b>Vlakvulling kiezen:</b> zoek jullie vlakvulling op en tik op een vlakje om andere kleuren te proberen.",
+     "<b>Programmeren:</b> hier schrijf je je programma. Daar vind je ook <b>Kleuren</b> en <b>Help</b>.",
+     "<b>Lessen:</b> kijk terug hoe het ging. In les 5 hebben we precies zo een vlakvulling gemaakt."
+    ]
+   },
+   {
+    "t": "Kleuren kiezen",
+    "h": "Klik in de programmeeromgeving bovenin op <b>Kleuren</b>. Kies een kleur of maak je eigen kleur met de schuifjes. Klik op <b>Kopieer</b> bij de regel die je nodig hebt: <code>VULKLEUR</code> (de binnenkant), <code>PENKLEUR</code> (de lijnen) of <code>ACHTERGROND</code>. Plak de regel in je programma. Voor een kleurverloop klik je op <b>Alleen de getallen</b>.",
+    "code": "ACHTERGROND 245, 238, 222\nPENKLEUR 95, 111, 74\nVULKLEUR 230, 160, 120\nBEGINVORM\n  HERHAAL 6\n    VU 60\n    RS 60\n  DOE\nEINDVORM"
+   },
+   {
+    "t": "Vastgelopen? Kijk bij Help",
+    "h": "Klik in de programmeeromgeving op <b>Help</b> en kies een onderwerp, bijvoorbeeld <i>Herhalen</i> of <i>Variabelen</i>. Je ziet een korte uitleg en een voorbeeld dat Simon voor je tekent. Weet je het dan nog niet? Vraag het eerst aan je maatje, dan aan een ander tweetal, en dan pas aan de docent."
+   },
+   {
+    "t": "Stap voor stap naar een vlakvulling",
+    "h": "Werk in deze volgorde: (1) de figuur in zwart-wit, nog zonder <code>LEER</code>; (2) maak er een <code>LEER figuur $zijde</code> van; (3) een <code>rij</code> met <code>HERHAAL</code> en terug naar het begin; (4) kleur erbij, kijk wat het werkblad vraagt; (5) de <code>vlakvulling</code> die de rijen boven elkaar zet; (6) opslaan en inleveren. Hieronder zie je het geraamte, met een vierkant als figuur. Een regel die begint met <code>'</code> is uitleg: die slaat Simon over.",
+    "code": "' de figuur: hier een vierkant\nLEER figuur $zijde\n  HERHAAL 4\n    VU $zijde\n    RS 90\n  DOE\nEIND\n' een rij figuren, en terug naar het begin\nLEER rij $zijde\n  HERHAAL 5\n    figuur $zijde\n    RS 90\n    VU $zijde\n    LS 90\n  DOE\n  LS 90\n  VU 5*$zijde\n  RS 90\nEIND\n' de rijen boven elkaar\nLEER vlakvulling $zijde\n  HERHAAL 3\n    rij $zijde\n    VU $zijde\n  DOE\nEIND\nvlakvulling 40",
+    "opdr": "Begin met stap 1: teken jullie figuur van het werkblad in zwart-wit. Waar begint Simon en welke hoeken draait hij?"
+   },
+   {
+    "t": "Opslaan",
+    "h": "Sla jullie programma op met <b>Opslaan</b> (niet Downloaden). Kies een duidelijke naam, bijvoorbeeld de naam van jullie vlakvulling. In les 7 gaan jullie verder waar je gebleven was."
+   }
+  ]
+ },
+ "7": {
+  "intro": "In deze les gaan jullie samen verder aan de eindopdracht. Maak de vlakvulling af, controleer alles en lever hem in voor je portfolio.",
+  "doelen": [
+   "Verder waar je gebleven was",
+   "Je programma controleren",
+   "De vlakvulling afmaken",
+   "Inleveren"
+  ],
+  "stappen": [
+   {
+    "t": "Verder waar je was",
+    "h": "Open de app, tik op <b>Programmeren</b> en klik op <b>Openen</b>. Kies jullie programma en ga verder waar je gebleven was. Kijk samen: wat is al af en wat moet nog? Meestal zijn dat de kleur, de vlakvulling en het opslaan."
+   },
+   {
+    "t": "Controleer je programma",
+    "lijst": [
+     "Staat de figuur in <code>LEER</code> met een variabele zijde?",
+     "Gebruikt de rij <code>HERHAAL</code>, en staat Simon na de rij weer aan het begin?",
+     "Heeft elke gekleurde figuur een eigen <code>BEGINVORM</code> en <code>EINDVORM</code>?",
+     "Zet de vlakvulling de rijen goed boven elkaar?",
+     "Kunnen jullie allebei uitleggen hoe het werkt?"
+    ]
+   },
+   {
+    "t": "Fouten zoeken met Stap",
+    "h": "Klopt er iets niet? Druk op <b>Stap</b> en kijk regel voor regel waar Simon heen loopt. Onderin zie je de waarde van je variabelen. Maakt Simon een fout in de code, dan vertelt hij zelf wat er mis is. Lees die melding goed: er staat een hint in. Zoek in dit voorbeeld zelf de fout: de figuur sluit niet.",
+    "code": "LEER figuur $zijde\n  HERHAAL 6\n    VU $zijde\n    RS 50\n  DOE\nEIND\nfiguur 60",
+    "opdr": "Hoeveel graden moet Simon bij een zeshoek draaien? Verbeter de code en druk op <b>Probeer het zelf</b>."
+   },
+   {
+    "t": "Maak het mooi af",
+    "h": "Is het af? Met een paar extra commando&rsquo;s wordt je kunstwerk nog mooier. <code>ACHTERGROND</code> geeft het tekenvel een kleur, <code>PENDIKTE</code> maakt de lijnen dikker of dunner en met <code>TURTLEUIT</code> verdwijnt Simon aan het eind uit beeld.",
+    "code": "ACHTERGROND 245, 238, 222\nPENDIKTE 3\nPENKLEUR 95, 111, 74\nVULKLEUR 230, 160, 120\nBEGINVORM\n  HERHAAL 6\n    VU 60\n    RS 60\n  DOE\nEINDVORM\nTURTLEUIT"
+   },
+   {
+    "t": "Uitleg in je code",
+    "h": "Een regel die begint met <code>'</code> is uitleg voor mensen: Simon slaat hem over. Zet boven elke procedure kort wat hij doet. Dan kun je je programma straks beter uitleggen.",
+    "code": "' een zeshoek met een variabele zijde\nLEER zeshoek $zijde\n  HERHAAL 6\n    VU $zijde\n    RS 60\n  DOE\nEIND\n' teken er een van 60\nzeshoek 60"
+   },
+   {
+    "t": "Inleveren",
+    "h": "Sla je programma op met <b>Opslaan</b>. Lever het in zoals je docent vraagt, bijvoorbeeld met <b>Downloaden</b>: dan krijg je een bestand dat je kunt inleveren. Is het niet af? Dan maak je het thuis af als huiswerk."
+   }
+  ]
+ }
+});
+Object.assign(TUT.docent, {
+ "2": {
+  "intro": "In les 2 leren leerlingen <code>HERHAAL</code> en bouwen ze een figuur uit meerdere gesloten vormen. Er zijn twee varianten: <b>plus &middot; kubus</b> en <b>ster &middot; dennenboom</b>. De dennenboom is moeilijker, want daar komen twee variabelen en <code>PENOP</code> bij.",
+  "doelen": [
+   "HERHAAL &hellip; DOE",
+   "LEER met een variabele herhalen",
+   "Standaardkleuren",
+   "Meerdere gesloten vormen met elk een eigen kleur",
+   "Twee variabelen en PENOP / PENNEER"
+  ],
+  "stappen": [
+   {
+    "t": "Voorbereiding",
+    "lijst": [
+     "Kies bij <b>Lessen &rarr; Les 2</b> de variant. Plus &middot; kubus is de basis; ster &middot; dennenboom is voor een sterkere groep.",
+     "Bij <b>Opdrachten</b> vind je werkbladen voor les 2, zoals het plusteken, de ster, de kubus, de molen, de bloem en de dennenboom. Daarmee kunnen snelle leerlingen verder.",
+     "Laat leerlingen hun programma van les 1 openen met <b>Openen</b>. Zo zien ze dat <code>LEER</code> weer terugkomt."
+    ]
+   },
+   {
+    "t": "Lesverloop (indicatie)",
+    "tabel": [
+     [
+      "10 min",
+      "Terugblik op les 1. Leerlingen tekenen het plusteken (of de ster) zonder hulp."
+     ],
+     [
+      "10 min",
+      "Standaardkleuren: het figuur een vulkleur geven."
+     ],
+     [
+      "10 min",
+      "LEER met een variabele <code>$d</code>."
+     ],
+     [
+      "15 min",
+      "HERHAAL: zoek samen wat er steeds terugkomt."
+     ],
+     [
+      "25 min",
+      "Samengesteld figuur: de kubus of de dennenboom, stap voor stap."
+     ],
+     [
+      "5 min",
+      "Opslaan en afsluiten."
+     ]
+    ]
+   },
+   {
+    "t": "Uitleg: HERHAAL laten ontdekken",
+    "h": "Laat eerst de lange code van het plusteken zien en vraag: <i>wat zie je steeds terugkomen?</i> Leerlingen tellen zelf vier keer hetzelfde blok. Pas daarna laat je <code>HERHAAL 4</code> zien. Wijs op het inspringen: alles wat herhaald wordt, staat een stukje naar rechts. Gebruik <b>Stap</b> om te laten zien dat Simon na <code>DOE</code> terugspringt.",
+    "code": "LEER plus $d\n  VULKLEUR DONKERBLAUW\n  BEGINVORM\n    HERHAAL 4\n      VU $d\n      RS 90\n      VU $d\n      RS 90\n      VU $d\n      LS 90\n    DOE\n  EINDVORM\nEIND\nplus 50",
+    "probeer": false
+   },
+   {
+    "t": "Veelgemaakte fout: &eacute;&eacute;n vorm voor alles",
+    "h": "Leerlingen zetten &eacute;&eacute;n <code>BEGINVORM</code> om de hele kubus. Dan wordt de hele kubus &eacute;&eacute;n oranje vlak en zie je de drie ruiten niet meer. Laat dit zien en vraag: <i>hoeveel vormen wil je eigenlijk kleuren?</i> De oplossing: <code>BEGINVORM</code> en <code>EINDVORM</code> in de procedure <code>ruit</code>, en een <code>VULKLEUR</code> v&oacute;&oacute;r elke ruit.",
+    "code": "LEER ruit $z\n  HERHAAL 2\n    VU $z\n    RS 120\n    VU $z\n    RS 60\n  DOE\nEIND\nLS 60\nVULKLEUR ORANJE\nBEGINVORM\n  ruit 80\n  RS 120\n  ruit 80\n  RS 120\n  ruit 80\nEINDVORM",
+    "probeer": false
+   },
+   {
+    "t": "Veelgemaakte fout: PENOP vergeten",
+    "h": "Bij de dennenboom vergeten leerlingen vaak <code>PENOP</code> als Simon naar de volgende driehoek loopt. Dan lopen er zwarte lijnen dwars door de boom. Laat ze met <b>Stap</b> zoeken waar die lijnen vandaan komen.",
+    "code": "LEER stam $b, $h\n  BEGINVORM\n    HERHAAL 2\n      VU $h\n      RS 90\n      VU $b\n      RS 90\n    DOE\n  EINDVORM\nEIND\nLEER driehoek $z\n  BEGINVORM\n    RS 30\n    VU $z\n    RS 120\n    VU $z\n    RS 120\n    VU $z\n    RS 90\n  EINDVORM\nEIND\nVULKLEUR BRUIN\nstam 30, 50\nVU 50\nLS 90\nVU 45\nRS 90\nVULKLEUR DONKERGROEN\ndriehoek 120\nRS 90\nVU 15\nLS 90\nVU 50\ndriehoek 90\nRS 90\nVU 15\nLS 90\nVU 45\ndriehoek 60",
+    "probeer": false
+   },
+   {
+    "t": "Veelgemaakte fout: HERHAAL zonder DOE",
+    "h": "Zonder <code>DOE</code> weet Simon niet waar het herhalen ophoudt. Simon geeft dan zelf een hint in de foutmelding. Laat leerlingen die melding eerst zelf lezen voordat je helpt. Ook vaak: het verkeerde aantal. Tel samen hoe vaak het blok voorkomt."
+   },
+   {
+    "t": "Differentiatie",
+    "lijst": [
+     "Snel klaar: de ster en de dennenboom uit de andere variant, of een werkblad bij <b>Opdrachten</b>.",
+     "Moeite met hoeken: laat ze de hoek met hun arm of een geodriehoek nadoen en dan pas typen.",
+     "Extra uitdaging: een eigen figuur uit minstens drie vormen, met <code>LEER</code> en <code>HERHAAL</code>."
+    ]
+   },
+   {
+    "t": "Nakijken",
+    "h": "Kijk of de leerling <code>HERHAAL</code> gebruikt waar dat kan, en of elke gekleurde vorm een eigen <code>BEGINVORM</code> en <code>EINDVORM</code> heeft. Via <b>Nakijken</b> op het startscherm open je gedownloade programma&rsquo;s en zie je meteen wat Simon tekent."
+   }
+  ]
+ },
+ "3": {
+  "intro": "In les 3 maken leerlingen zelfgelijkvormige figuren. Daarbij rekenen ze met een variabele, gebruiken ze <code>HERHAAL</code> in <code>HERHAAL</code> en werken ze met RGB-kleuren en een teller. De variant <b>vijfhoek</b> gaat precies zo, alleen met een vijfhoek als voorbeeld.",
+  "doelen": [
+   "Zelfgelijkvormigheid herkennen",
+   "Rekenen met variabelen (0.5*$lengte, $lengte*0.707)",
+   "Geneste HERHAAL",
+   "RGB-kleuren en de knop Kleuren",
+   "Een teller in een herhaling"
+  ],
+  "stappen": [
+   {
+    "t": "Voorbereiding",
+    "lijst": [
+     "Kies bij <b>Lessen &rarr; Les 3</b> de variant: vierkant of vijfhoek.",
+     "Het werkblad <i>Zelfgelijkvormige driehoeken</i> open je in de presentatie met <b>Werkblad openen (PDF)</b>, of via <b>Opdrachten</b>.",
+     "Controleer of de knop <b>Kleuren</b> in de programmeeromgeving werkt op de apparaten van de leerlingen."
+    ]
+   },
+   {
+    "t": "Lesverloop (indicatie)",
+    "tabel": [
+     [
+      "5 min",
+      "Wat is zelfgelijkvormig? Laat het eindresultaat zien."
+     ],
+     [
+      "20 min",
+      "Samen de vierkanten (of vijfhoeken) opbouwen: vierkant, goed zetten, verkleinen, HERHAAL."
+     ],
+     [
+      "20 min",
+      "Eindopdracht: de zelfgelijkvormige driehoeken, stap voor stap."
+     ],
+     [
+      "10 min",
+      "RGB-kleuren en de knop Kleuren."
+     ],
+     [
+      "15 min",
+      "Een teller voor de kleur, eerst bij de vierkanten en dan bij de driehoeken."
+     ],
+     [
+      "5 min",
+      "Opslaan als <code>zelfgelijkvormigheid_driehoek</code>."
+     ]
+    ]
+   },
+   {
+    "t": "Uitleg: waarom 0.707?",
+    "h": "Het nieuwe vierkant verbindt de middens van de zijden. Elke nieuwe zijde is de schuine zijde van een rechthoekige driehoek met twee rechte zijden van &frac12;L. Met Pythagoras is dat &frac12; &times; &radic;2 &times; L &asymp; 0,707 &times; L. Bij de driehoeken is het makkelijker: de nieuwe driehoek is precies half zo groot. Wijs erop dat LOGO een punt gebruikt in kommagetallen: <code>0.707</code>."
+   },
+   {
+    "t": "Veelgemaakte fout: niet verkleinen",
+    "h": "Vergeten leerlingen <code>$lengte = $lengte*0.707</code>, dan tekent Simon steeds een even groot vierkant en draait hij er alleen omheen. Een mooi figuur, maar niet zelfgelijkvormig. Laat dit zien en vraag: <i>wat moet er na elk vierkant veranderen?</i>",
+    "code": "LEER vierkanten $lengte\n  HERHAAL 7\n    HERHAAL 4\n      VU $lengte\n      RS 90\n    DOE\n    VU 0.5*$lengte\n    RS 45\n  DOE\nEIND\nvierkanten 150",
+    "probeer": false
+   },
+   {
+    "t": "Veelgemaakte fout: de teller op de verkeerde plek",
+    "h": "Zet een leerling <code>$r = 255</code> <b>in</b> de herhaling, dan begint de teller elke keer opnieuw. Alle vierkanten krijgen dan dezelfde kleur. De beginwaarde van een teller hoort v&oacute;&oacute;r <code>HERHAAL</code>, het ophogen of verlagen erin.",
+    "code": "LEER vierkanten $lengte\n  HERHAAL 7\n    $r = 255\n    VULKLEUR $r, 192, 203\n    BEGINVORM\n    HERHAAL 4\n      VU $lengte\n      RS 90\n    DOE\n    EINDVORM\n    VU 0.5*$lengte\n    RS 45\n    $lengte = $lengte*0.707\n    $r = $r-20\n  DOE\nEIND\nvierkanten 300",
+    "probeer": false
+   },
+   {
+    "t": "Zo is het goed",
+    "h": "De teller begint &eacute;&eacute;n keer v&oacute;&oacute;r de herhaling en wordt na elk vierkant 20 kleiner. Laat met <b>Stap</b> zien hoe <code>$r</code> onderin verandert.",
+    "code": "LEER vierkanten $lengte\n  $r = 255\n  HERHAAL 7\n    VULKLEUR $r, 192, 203\n    BEGINVORM\n    HERHAAL 4\n      VU $lengte\n      RS 90\n    DOE\n    EINDVORM\n    VU 0.5*$lengte\n    RS 45\n    $lengte = $lengte*0.707\n    $r = $r-20\n  DOE\nEIND\nvierkanten 300",
+    "probeer": false
+   },
+   {
+    "t": "Andere aandachtspunten",
+    "lijst": [
+     "Een komma in plaats van een punt (<code>0,707</code>) geeft g&eacute;&eacute;n foutmelding, maar Simon rekent dan met een heel ander getal. De vierkanten worden dan niet kleiner. Laat leerlingen met <b>Stap</b> onderin kijken wat <code>$lengte</code> wordt.",
+     "RGB-getallen boven 255 of onder 0: een teller die te lang doorloopt geeft rare kleuren. Laat ze uitrekenen waar de teller eindigt.",
+     "Snel klaar? Laat ze een teller voor twee kleuren tegelijk maken, of de vijfhoek-variant proberen."
+    ]
+   },
+   {
+    "t": "Nakijken",
+    "h": "Leerlingen bewaren <code>zelfgelijkvormigheid_driehoek</code> in de app. Wil je het nakijken, laat ze dan downloaden en open het via <b>Nakijken</b>. Let op: <code>LEER</code> met een variabele lengte, geneste <code>HERHAAL</code>, verkleinen met <code>0.5</code> en een werkende kleurteller."
+   }
+  ]
+ },
+ "4": {
+  "intro": "In les 4 zetten leerlingen figuren op een rij met een kleurverloop. Belangrijk zijn het goed zetten van Simon tussen de figuren en het meegeven van een teller aan een procedure. Het programma <code>vierkanten_rij</code> is nodig in les 5.",
+  "doelen": [
+   "Startpositie met PENOP / PENNEER",
+   "Goed zetten tussen figuren",
+   "Een teller meegeven aan een procedure",
+   "Kleurverloop met &eacute;&eacute;n getal in VULKLEUR",
+   "Extra: twee tellers"
+  ],
+  "stappen": [
+   {
+    "t": "Voorbereiding",
+    "lijst": [
+     "Presenteer <b>Lessen &rarr; Les 4</b>.",
+     "Werkbladen <i>Een kleurovergang</i> en <i>Groeiende vierkanten</i> open je in de presentatie of via <b>Opdrachten</b>.",
+     "Zeg aan het begin al dat leerlingen hun rij moeten bewaren als <code>vierkanten_rij</code>. Die is nodig in les 5, op hetzelfde apparaat."
+    ]
+   },
+   {
+    "t": "Lesverloop (indicatie)",
+    "tabel": [
+     [
+      "20 min",
+      "Samen de zes zeshoeken opbouwen: startpositie, goed zetten, HERHAAL, kleur, kleurverloop."
+     ],
+     [
+      "35 min",
+      "Opdracht: zes vierkanten op een rij, in dezelfde vijf stappen."
+     ],
+     [
+      "5 min",
+      "Opslaan als <code>vierkanten_rij</code>."
+     ],
+     [
+      "15 min",
+      "Extra: groeiende vierkanten voor wie klaar is."
+     ]
+    ]
+   },
+   {
+    "t": "Uitleg: een procedure ziet je teller niet",
+    "h": "Elke procedure heeft zijn eigen variabelen. Een teller <code>$L</code> buiten de procedure is binnen <code>zeshoek</code> niet zichtbaar. Daarom krijgt de procedure een extra variabele (<code>$licht</code>) en geef je de teller bij de aanroep mee: <code>zeshoek 50, $L</code>. In les 5 komt dit terug als het &lsquo;rugzakje&rsquo;.",
+    "code": "PENOP\nLS 90\nVU 260\nRS 90\nPENNEER\nLEER zeshoek $zijde, $licht\n  VULKLEUR $licht-40, $licht-10, $licht-60\n  BEGINVORM\n    HERHAAL 6\n      VU $zijde\n      RS 60\n    DOE\n  EINDVORM\nEIND\n$L = 210\nHERHAAL 6\n  zeshoek 50, $L\n  RS 120\n  VU 50\n  LS 60\n  VU 50\n  LS 60\n  $L = $L-22\nDOE",
+    "probeer": false
+   },
+   {
+    "t": "Veelgemaakte fout: niet goed zetten",
+    "h": "Vergeten leerlingen Simon na elk figuur te verplaatsen, dan tekent hij zes keer op dezelfde plek. Je ziet dan maar &eacute;&eacute;n figuur. Laat dit zien en vraag: <i>waar staat Simon na de eerste zeshoek, en waar moet hij heen?</i>",
+    "code": "LEER zeshoek $zijde\n  HERHAAL 6\n    VU $zijde\n    RS 60\n  DOE\nEIND\nHERHAAL 6\n  zeshoek 50\nDOE",
+    "probeer": false
+   },
+   {
+    "t": "Veelgemaakte fout: Simon kijkt de verkeerde kant op",
+    "h": "Na het goed zetten moet Simon weer omhoog kijken. Vergeet een leerling de laatste <code>LS 60</code>, dan draait elke zeshoek een stukje verder en wordt de rij een boog. Laat ze met <b>Stap</b> kijken welke kant Simon op kijkt aan het begin van elke zeshoek.",
+    "code": "LEER zeshoek $zijde\n  HERHAAL 6\n    VU $zijde\n    RS 60\n  DOE\nEIND\nHERHAAL 6\n  zeshoek 50\n  RS 120\n  VU 50\n  LS 60\n  VU 50\nDOE",
+    "probeer": false
+   },
+   {
+    "t": "Andere aandachtspunten",
+    "lijst": [
+     "De teller ophogen of verlagen hoort <b>in</b> de herhaling, de beginwaarde ervoor.",
+     "Te veel aftrekken: een kleur onder 0 bestaat niet. Laat leerlingen uitrekenen: 230 &minus; 6 &times; 20 = 110.",
+     "Bij de groeiende vierkanten moet ook het goed zetten de teller gebruiken: <code>VU $z</code> in plaats van <code>VU 60</code>."
+    ]
+   },
+   {
+    "t": "Nakijken",
+    "h": "Controleer of <code>vierkanten_rij</code> is opgeslagen; zonder dat programma lukt les 5 minder goed. Kijk of de procedure een tweede variabele heeft voor de kleur en of de teller goed wordt meegegeven."
+   }
+  ]
+ },
+ "5": {
+  "intro": "In les 5 maken leerlingen een vlakvulling met procedures die elkaar aanroepen. In de basisvariant doe je de zeshoeken voor en maken leerlingen zelf een vlakvulling van hun vierkanten uit les 4. In de moeilijkere variant doe je pijlen voor en bouwen leerlingen puzzelstukjes met drie kleuren die opschuiven.",
+  "doelen": [
+   "Begrip vlakvulling",
+   "Procedures in elkaar (figuur, rij, vlakvulling)",
+   "Terugweg over bestaande lijnen",
+   "Variabelen per procedure (rugzakje)",
+   "Variant: kleuren laten opschuiven"
+  ],
+  "stappen": [
+   {
+    "t": "Voorbereiding",
+    "lijst": [
+     "Kies bij <b>Lessen &rarr; Les 5</b> de variant: zeshoek &middot; vierkanten (basis) of pijlen &middot; puzzelstukjes (moeilijker).",
+     "Leerlingen hebben <code>vierkanten_rij</code> uit les 4 nodig. Het staat in de app op het apparaat waarop ze het hebben opgeslagen. Op een ander apparaat moeten ze de rij eerst opnieuw maken.",
+     "Het werkblad <i>Een vlakvulling van puzzelstukjes</i> zit in de presentatie van de moeilijkere variant."
+    ]
+   },
+   {
+    "t": "Lesverloop (indicatie)",
+    "tabel": [
+     [
+      "5 min",
+      "Wat is een vlakvulling? Laat het eindresultaat zien."
+     ],
+     [
+      "25 min",
+      "Voordoen: zeshoek, rij met terugweg, volgende rij, vlakvulling, kleurverloop."
+     ],
+     [
+      "5 min",
+      "Het rugzakje: elke procedure heeft eigen variabelen."
+     ],
+     [
+      "30 min",
+      "Zelf: de vlakvulling van vierkanten (of puzzelstukjes)."
+     ],
+     [
+      "5 min",
+      "Opslaan als <code>vlakvulling_vierkanten</code> of <code>vlakvulling_puzzel</code>."
+     ]
+    ]
+   },
+   {
+    "t": "Uitleg: van binnen naar buiten",
+    "h": "Teken het plan op het bord: <code>vlakvulling</code> &rarr; <code>rij</code> &rarr; <code>zeshoek</code>. Bouw van binnen naar buiten en test elke procedure apart. Laat bij elke stap met <b>Stap</b> zien waar Simon eindigt. Dat is de belangrijkste vraag bij een vlakvulling: <i>waar staat Simon nu, en waar moet hij heen?</i>",
+    "code": "PENOP\nLS 90\nVU 280\nLS 90\nVU 120\nRS 180\nPENNEER\nLEER zeshoek $zijde\n  HERHAAL 6\n    VU $zijde\n    RS 60\n  DOE\nEIND\nLEER rij $zijde\n  HERHAAL 6\n    zeshoek $zijde\n    RS 120\n    VU $zijde\n    LS 60\n    VU $zijde\n    LS 60\n  DOE\n  HERHAAL 6\n    LS 120\n    VU $zijde\n    RS 60\n    VU $zijde\n    RS 60\n  DOE\nEIND\nLEER vlakvulling $zijde\n  HERHAAL 3\n    rij $zijde\n    VU $zijde\n    RS 60\n    VU $zijde\n    LS 60\n  DOE\nEIND\nvlakvulling 50",
+    "probeer": false
+   },
+   {
+    "t": "Veelgemaakte fout: niet terug naar het begin",
+    "h": "Laat een leerling de terugweg in <code>rij</code> weg, dan begint elke nieuwe rij aan het eind van de vorige. De vlakvulling loopt als een trap schuin naar rechts het beeld uit. Laat dit zien en vraag: <i>waar begint de tweede rij?</i>",
+    "code": "PENOP\nLS 90\nVU 200\nLS 90\nVU 90\nRS 180\nPENNEER\nLEER vierkant $zijde\n  HERHAAL 4\n    VU $zijde\n    RS 90\n  DOE\nEIND\nLEER rij $zijde\n  HERHAAL 6\n    vierkant $zijde\n    RS 90\n    VU $zijde\n    LS 90\n  DOE\nEIND\nLEER vlakvulling $zijde\n  HERHAAL 3\n    rij $zijde\n    VU $zijde\n    RS 90\n    VU 0.5*$zijde\n    LS 90\n  DOE\nEIND\nvlakvulling 30",
+    "probeer": false
+   },
+   {
+    "t": "Veelgemaakte fout: het rugzakje",
+    "lijst": [
+     "Te weinig getallen meegeven, bijvoorbeeld <code>vierkant $zijde</code> terwijl de procedure <code>$zijde, $licht</code> verwacht. Simon meldt dan dat er een getal ontbreekt.",
+     "De teller in <code>vlakvulling</code> zetten in plaats van in <code>rij</code>: dan begint niet elke rij weer licht.",
+     "Variant: de kleuren niet laten opschuiven. Dan hebben stukjes boven elkaar dezelfde kleur. Laat leerlingen zelf de buren van &eacute;&eacute;n stukje tellen: het raakt er zes."
+    ]
+   },
+   {
+    "t": "De moeilijkere variant voordoen",
+    "h": "In de variant doe je de pijlen voor. Daarna bouwen leerlingen zelf de puzzelstukjes. Wijs op drie nieuwe dingen: <code>2*$zijde</code> voor de lange zijde, een procedure die twee andere aanroept (<code>stuk</code> en <code>verder</code>), en kleuren met &eacute;&eacute;n getal (alleen het rood verandert).",
+    "code": "PENOP\nLS 90\nVU 240\nLS 90\nVU 160\nRS 180\nPENNEER\nLEER stuk $zijde, $rood\n  VULKLEUR $rood, 170, 110\n  BEGINVORM\n    VU 2*$zijde\n    RS 90\n    VU $zijde\n    LS 90\n    HERHAAL 3\n      VU 2*$zijde\n      RS 90\n      VU $zijde\n      RS 90\n      VU $zijde\n      LS 90\n    DOE\n    VU $zijde\n    LS 90\n    VU $zijde\n    RS 90\n    VU $zijde\n    RS 90\n  EINDVORM\nEIND\nLEER verder $zijde\n  RS 90\n  VU $zijde\n  LS 90\n  VU $zijde\n  RS 90\n  VU $zijde\n  RS 90\n  VU $zijde\n  LS 90\n  VU $zijde\n  LS 90\nEIND\nLEER terug $zijde\n  LS 90\n  VU $zijde\n  RS 90\n  VU $zijde\n  LS 90\n  VU $zijde\n  LS 90\n  VU $zijde\n  RS 90\n  VU $zijde\n  RS 90\nEIND\nLEER rij $zijde, $a, $b, $c\n  HERHAAL 2\n    stuk $zijde, $a\n    verder $zijde\n    stuk $zijde, $b\n    verder $zijde\n    stuk $zijde, $c\n    verder $zijde\n  DOE\n  HERHAAL 6\n    terug $zijde\n  DOE\n  PENOP\n  VU 3*$zijde\n  PENNEER\nEIND\nLEER vlakvulling $zijde\n  rij $zijde, 230, 170, 110\n  rij $zijde, 170, 110, 230\n  rij $zijde, 110, 230, 170\n  rij $zijde, 230, 170, 110\nEIND\nvlakvulling 25",
+    "probeer": false
+   },
+   {
+    "t": "Nakijken",
+    "h": "Kijk of er drie aparte procedures zijn, of <code>rij</code> Simon terugbrengt naar het begin, en of de kleur in de figuur-procedure staat. Dit is de laatste oefenles: alles wat hier gebeurt, is nodig voor de eindopdracht."
+   }
+  ]
+ },
+ "6": {
+  "intro": "In les 6 en 7 werken leerlingen in tweetallen aan de eindopdracht: een vlakvulling van een werkblad naprogrammeren. Het resultaat komt in hun portfolio en wordt beoordeeld. Les 6 begint met een korte uitleg over het werkblad en de app.",
+  "doelen": [
+   "Tweetallen en werkbladen verdelen",
+   "Werkblad lezen: binnenhoek en draaihoek",
+   "App: Kleuren, Help en Lessen",
+   "Een stappenplan voor de vlakvulling"
+  ],
+  "stappen": [
+   {
+    "t": "Voorbereiding",
+    "lijst": [
+     "Maak tweetallen.",
+     "Kies per tweetal een vlakvulling bij <b>Vlakvulling kiezen</b>. Let op de moeilijkheid op het werkblad, zoals <i>Gemiddeld</i>.",
+     "Maak per vlakvulling een werkblad met <b>Werkblad maken</b>. Op het werkblad staat een QR-code die de vlakvulling in de app opent.",
+     "Met de docentcode open je bij een vlakvulling de uitwerking in de programmeeromgeving (<b>Open in Simon LOGO</b>). Bekijk die vooraf, dan weet je waar tweetallen vastlopen."
+    ]
+   },
+   {
+    "t": "Lesverloop (indicatie)",
+    "tabel": [
+     [
+      "15 min",
+      "Presentatie <b>Lessen &rarr; Les 6</b>: samenwerken, het werkblad, de app, Kleuren en Help."
+     ],
+     [
+      "5 min",
+      "Tweetallen en werkbladen uitdelen; namen op het werkblad."
+     ],
+     [
+      "50 min",
+      "Werken volgens het stappenplan. Jij loopt rond en stelt vragen."
+     ],
+     [
+      "5 min",
+      "Opslaan met <b>Opslaan</b>. Wie is waar gebleven?"
+     ]
+    ]
+   },
+   {
+    "t": "Uitleg: binnenhoek en draaihoek",
+    "h": "Op het werkblad staan binnenhoeken. Simon draait de buitenhoek: 180&deg; &minus; binnenhoek. Bij 240&deg; is de buitenhoek negatief: Simon draait 60 de andere kant op. Laat dit voordoen met een arm of een geodriehoek. Daarna typen.",
+    "code": "VU 60\nRS 60\nVU 60\nLS 60\nVU 60\nRS 60\nVU 60",
+    "probeer": false
+   },
+   {
+    "t": "Je rol tijdens het werken",
+    "lijst": [
+     "Stel vragen in plaats van de code te geven: <i>waar staat Simon nu? Waar moet hij heen? Welke kant kijkt hij op?</i>",
+     "Houd de hulpvolgorde aan: eerst het maatje, dan een ander tweetal, dan jij.",
+     "Let op het wisselen: allebei moeten typen en allebei moeten het kunnen uitleggen.",
+     "Verwijs naar <b>Help</b> en naar <b>Lessen &rarr; Les 5</b>: daar staan alle stappen van een vlakvulling."
+    ]
+   },
+   {
+    "t": "Veelgemaakte fouten",
+    "lijst": [
+     "Binnenhoek typen in plaats van de draaihoek: de figuur sluit niet. Laat ze de hoeken optellen; samen draait Simon 360&deg;.",
+     "Te snel de hele vlakvulling willen typen. Laat ze elke stap apart testen met <b>Stap</b>.",
+     "De terugweg of het goed zetten klopt niet. Dezelfde vraag helpt bijna altijd: waar staat Simon na de figuur?",
+     "Opslaan op het ene apparaat en in les 7 op een ander verder willen: dan is het programma er niet. Laat ze op hetzelfde apparaat werken, of downloaden als reserve."
+    ]
+   },
+   {
+    "t": "Beoordeling",
+    "h": "Spreek af hoe je beoordeelt en vertel het de leerlingen vooraf. Een mogelijke verdeling:",
+    "tabel": [
+     [
+      "Figuur",
+      "De figuur klopt met het werkblad en staat in <code>LEER</code> met een variabele zijde."
+     ],
+     [
+      "Rij",
+      "Een procedure <code>rij</code> met <code>HERHAAL</code>, goed zetten en terug naar het begin."
+     ],
+     [
+      "Vlakvulling",
+      "Een procedure die de rijen goed boven elkaar zet."
+     ],
+     [
+      "Kleur",
+      "Kleuren zoals het werkblad vraagt, met een teller als er een kleurverloop is."
+     ],
+     [
+      "Uitleg",
+      "Beide leerlingen kunnen uitleggen hoe het programma werkt."
+     ]
+    ]
+   }
+  ]
+ },
+ "7": {
+  "intro": "In les 7 maken de tweetallen hun eindopdracht af en leveren ze in voor het portfolio. De presentatie is &eacute;&eacute;n dia; de les is vooral werktijd.",
+  "doelen": [
+   "Verder werken aan de eindopdracht",
+   "Controleren en verbeteren",
+   "Inleveren voor het portfolio",
+   "Nakijken en beoordelen"
+  ],
+  "stappen": [
+   {
+    "t": "Voorbereiding",
+    "lijst": [
+     "Zet <b>Lessen &rarr; Les 7</b> klaar op het bord.",
+     "Spreek af hoe leerlingen inleveren, bijvoorbeeld het .logo-bestand via <b>Downloaden</b> in de elektronische leeromgeving.",
+     "Neem de werkbladen van les 6 mee voor wie het zijne kwijt is."
+    ]
+   },
+   {
+    "t": "Lesverloop (indicatie)",
+    "tabel": [
+     [
+      "5 min",
+      "Korte start: wat moet er nog? Kleur, vlakvulling, opslaan."
+     ],
+     [
+      "55 min",
+      "Werken aan de eindopdracht. Jij loopt rond."
+     ],
+     [
+      "10 min",
+      "Controleren met de checklist en inleveren."
+     ],
+     [
+      "5 min",
+      "Afsluiten: wat niet af is, wordt huiswerk."
+     ]
+    ]
+   },
+   {
+    "t": "Checklist voor de leerlingen",
+    "lijst": [
+     "De figuur staat in <code>LEER</code> met een variabele zijde.",
+     "Een procedure <code>rij</code> met <code>HERHAAL</code>, die Simon terugbrengt naar het begin.",
+     "Elke gekleurde figuur heeft een eigen <code>BEGINVORM</code> en <code>EINDVORM</code>.",
+     "Een procedure <code>vlakvulling</code> die de rijen goed boven elkaar zet.",
+     "Beide leerlingen kunnen het programma uitleggen."
+    ]
+   },
+   {
+    "t": "Nakijken met Nakijken",
+    "h": "Klik op het startscherm op <b>Nakijken</b> (met de docentcode). Daar open je de ingeleverde .logo-bestanden. Je ziet meteen of het programma zonder fouten tekent, en je kunt het stap voor stap bekijken. De bestanden blijven alleen op jouw apparaat; er wordt niets ge&uuml;pload."
+   },
+   {
+    "t": "Beoordelen",
+    "tabel": [
+     [
+      "Figuur",
+      "Klopt met het werkblad, in <code>LEER</code> met een variabele zijde."
+     ],
+     [
+      "Rij",
+      "<code>HERHAAL</code>, goed zetten en terug naar het begin."
+     ],
+     [
+      "Vlakvulling",
+      "Rijen goed boven elkaar, zonder gaten of overlap."
+     ],
+     [
+      "Kleur",
+      "Zoals het werkblad vraagt; teller bij een kleurverloop."
+     ],
+     [
+      "Netheid",
+      "Inspringen, duidelijke namen, eventueel uitleg met <code>'</code>."
+     ],
+     [
+      "Uitleg",
+      "Beide leerlingen kunnen vertellen hoe het werkt."
+     ]
+    ]
+   },
+   {
+    "t": "Niet af?",
+    "h": "Is de eindopdracht na twee lessen niet af, dan wordt het huiswerk. Thuis werkt het op dezelfde manier: de app staat online. Let op: een programma dat op een schoolapparaat is opgeslagen staat niet thuis. Laat leerlingen daarom downloaden en het bestand thuis openen met <b>Openen</b>."
+   }
+  ]
+ }
+});
 let tutVoor = 'leerling', tutLes = 1;
 function tutToon() {
   const T = TUT[tutVoor][tutLes];
@@ -3778,6 +4616,7 @@ async function tpMaak(voor) {
   blok(52, (c, y0) => { c.fillStyle = '#2e2a23'; c.textBaseline = 'alphabetic'; c.font = '800 22px Nunito, system-ui, sans-serif'; c.fillText(titel, M, y0 + 22);
     c.fillStyle = '#6f675a'; c.font = '500 10.5px Nunito, system-ui, sans-serif'; c.fillText('Tekenen met Simon · van code tot kunst', M, y0 + 40); });
   TUT_LESSEN.forEach((naam, i) => { const L = T[i + 1]; if (!L) return;
+    if (i) blokken.push({ h: 0, nieuw: true, teken: () => {} });   // elke les op een nieuwe pagina
     blok(30, (c, y0) => { c.fillStyle = '#5f6f4a'; c.textBaseline = 'alphabetic'; c.font = '800 16px Nunito, system-ui, sans-serif'; c.fillText(`Les ${i + 1}: ${naam}`, M, y0 + 20);
       c.fillStyle = '#e3d9c4'; c.fillRect(M, y0 + 27, br, 1.2); });
     tekst(L.intro, {}, 4, 4);
@@ -3791,7 +4630,15 @@ async function tpMaak(voor) {
       if (st.lijst) for (const l of st.lijst) tekst(l, { inspring: 14, kop: '•', kopKleur: '#5f6f4a' }, 0, 2);
       if (st.tabel) for (const [a, b] of st.tabel) { const hh = tpTekst(meet, b, 0, 0, br - 60, { teken: false });
         blok(hh + 4, (c, y0) => { c.fillStyle = '#5f6f4a'; c.font = '800 10.5px Nunito, system-ui, sans-serif'; c.textBaseline = 'middle'; c.fillText(a, M, y0 + 8); tpTekst(c, b, M + 60, y0, br - 60); }); }
-      if (st.code) { const regels = st.code.split('\n'), rh = 12.5, ph = 150, hh = Math.max(ph, regels.length * rh + 16);
+      if (st.code && st.code.split('\n').length > 34) {   // lange code: in kolommen over de hele breedte, de tekening eronder
+        const regels = st.code.split('\n'), kol = regels.length > 80 ? 3 : 2, per = Math.ceil(regels.length / kol), rh = 10.5, hh = per * rh + 14, kw = br / kol;
+        blok(hh + 8, (c, y0) => { y0 += 4; c.fillStyle = '#f7f2e8'; c.beginPath(); c.roundRect(M, y0, br, hh, 6); c.fill();
+          c.font = "500 8.5px Menlo, Consolas, 'Courier New', monospace"; c.textBaseline = 'alphabetic'; c.fillStyle = '#2e2a23';
+          regels.forEach((r, k) => c.fillText(r.replace(/\t/g, '  '), M + 10 + Math.floor(k / per) * kw, y0 + 14 + (k % per) * rh));
+          c.strokeStyle = '#e3d9c4'; for (let k = 1; k < kol; k++) { c.beginPath(); c.moveTo(M + k * kw, y0 + 8); c.lineTo(M + k * kw, y0 + hh - 8); c.stroke(); } });
+        const ph = 140; blok(ph + 10, (c, y0) => { y0 += 4; const im = plaatjes.get(st.code); c.strokeStyle = '#e3d9c4'; c.lineWidth = 1; c.beginPath(); c.roundRect(M, y0, ph, ph, 6); c.stroke();
+          if (im) c.drawImage(im, M + 4, y0 + 4, ph - 8, ph - 8); }); }
+      else if (st.code) { const regels = st.code.split('\n'), rh = 12.5, ph = 150, hh = Math.max(ph, regels.length * rh + 16);
         blok(hh + 10, (c, y0) => { y0 += 4;
           c.fillStyle = '#f7f2e8'; c.beginPath(); c.roundRect(M, y0, 220, hh, 6); c.fill();
           c.font = "500 9.5px Menlo, Consolas, 'Courier New', monospace"; c.textBaseline = 'alphabetic'; c.fillStyle = '#2e2a23';
@@ -3806,7 +4653,7 @@ async function tpMaak(voor) {
     });
   });
   nieuw();
-  for (let k = 0; k < blokken.length; k++) { const b = blokken[k], nodig = Math.min(b.samen || b.h, H - 2 * M - 20);
+  for (let k = 0; k < blokken.length; k++) { const b = blokken[k]; if (b.nieuw) { if (y > M) nieuw(); continue; } const nodig = Math.min(b.samen || b.h, H - 2 * M - 20);
     if (y + Math.max(b.h, nodig) > H - M - 16 && y > M) nieuw();
     b.teken(ctx, y); y += b.h; }
   paginas.forEach((c, i) => { const x = c.getContext('2d'); x.fillStyle = '#8a8275'; x.font = '500 8px Nunito, system-ui, sans-serif'; x.textBaseline = 'alphabetic';
