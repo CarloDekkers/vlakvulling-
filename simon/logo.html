@@ -339,7 +339,7 @@ const H = v => ((Math.round(v) % 360) + 360) % 360;
 function richting() { const h = H(st.h); const w = { 0: 'omhoog', 90: 'naar rechts', 180: 'omlaag', 270: 'naar links' }[h];
   $('richting').innerHTML = w ? `Simon kijkt ${w} &middot; ${h}&deg;` : `Simon draait ${h}&deg;`; }
 let beweegT; function beweeg() { schild.classList.add('loopt'); clearTimeout(beweegT); beweegT = setTimeout(() => schild.classList.remove('loopt'), 220); }
-function zet() { schild.setAttribute('transform', `translate(${st.x.toFixed(2)},${(-st.y).toFixed(2)}) rotate(${st.h}) scale(${sch.toFixed(2)})`); schild.style.display = st.zicht ? '' : 'none'; schild.style.color = st.pk; richting(); }
+function zet() { schild.setAttribute('transform', `translate(${st.x.toFixed(2)},${(-st.y).toFixed(2)}) rotate(${window.simonFiguurRechtop && simonFiguurRechtop() ? 0 : st.h}) scale(${sch.toFixed(2)})`); schild.style.display = st.zicht ? '' : 'none'; schild.style.color = st.pk; richting(); }
 function wisDoek() { st = { x: 0, y: 0, h: 0, pk: '#000000', pd: 1, vk: '#FFFFFF', vorm: null, pen: true, zicht: true, fs: 20, font: 'Arial,sans-serif' }; teken.innerHTML = ''; $('doek').style.background = '#fff'; figZet(); assen(false); zet(); }
 // Figuurtje: de docent kiest het in Instellingen; als de docent het toestaat, mogen leerlingen ook zelf kiezen door op Simon te tikken
 const figVrij = () => { try { return localStorage.getItem('simon:figuur-vrij') !== '0'; } catch (e) { return true; } };
