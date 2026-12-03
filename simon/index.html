@@ -58,7 +58,19 @@ main{display:grid;gap:16px;padding:4px max(4vw,16px) 40px;grid-template-columns:
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 .btn:disabled{opacity:.5;cursor:default}
 label.btn{display:inline-flex;align-items:center}
-#pdf,#share{display:inline-flex;align-items:center;gap:7px}#share[hidden]{display:none}.bIcoon{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#pdf,#share{display:inline-flex;align-items:center;gap:7px}
+/* iPhone liggend: het hele werkblad in beeld, links het blad, rechts de knoppen */
+@media (orientation:landscape) and (max-height:500px){
+ #sheetOv{padding:8px 12px}
+ #sheetOv .panel{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:18px;align-content:start;max-width:none;height:calc(100vh - 16px);height:calc(100dvh - 16px);padding:10px 14px;border-radius:16px}
+ #sheetOv .sheet{grid-column:1;grid-row:1/5;height:100%;width:auto;max-width:none;aspect-ratio:595/842}
+ #sheetOv .panel>*:not(.sheet){grid-column:2}
+ #sheetOv .panel>.row{margin-bottom:10px}
+ #sheetOv #hoekRij{justify-content:flex-start!important;margin:0 0 6px!important}
+ #sheetOv .panel>.row:has(#pdf){justify-content:flex-start!important;margin:6px 0 0!important;gap:10px;flex-wrap:wrap}
+ #sheetOv #msg2{text-align:left!important}
+}
+#share[hidden]{display:none}.bIcoon{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-radius:10px;background:none;padding:2px}
 .sheet{aspect-ratio:595/842;width:min(100%,560px);margin:0 auto;background:#fff;border-radius:6px;border:1px solid var(--line);box-shadow:0 6px 24px #0002}
 .menuBtn{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 16px 6px 6px;border:2px solid var(--acc);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
