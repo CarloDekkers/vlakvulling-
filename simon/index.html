@@ -58,6 +58,7 @@ main{display:grid;gap:16px;padding:4px max(4vw,16px) 40px;grid-template-columns:
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 .btn:disabled{opacity:.5;cursor:default}
 label.btn{display:inline-flex;align-items:center}
+#pdf,#share{display:inline-flex;align-items:center;gap:7px}#share[hidden]{display:none}.bIcoon{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 input[type=color]{width:56px;height:46px;border:1px solid var(--line);border-radius:10px;background:none;padding:2px}
 .sheet{aspect-ratio:595/842;width:min(100%,560px);margin:0 auto;background:#fff;border-radius:6px;border:1px solid var(--line);box-shadow:0 6px 24px #0002}
 .menuBtn{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 16px 6px 6px;border:2px solid var(--acc);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
@@ -661,7 +662,7 @@ if (/[?&]alleen=/.test(location.search)) document.documentElement.classList.add(
   <div class="row"><h2>Werkblad</h2><button class="btn ghost" data-close>Sluiten</button></div>
   <div class="row" id="hoekRij" style="justify-content:center;margin:0 0 10px"><label class="schakel"><input type="checkbox" id="toonHoeken" checked> Hoeken tonen</label></div>
   <div class="sheet" id="sheet"></div>
-  <div class="row" style="justify-content:center;margin:14px 0 0"><button class="btn" id="pdf">Opslaan als PDF</button><button class="btn" id="share" hidden>Delen</button></div>
+  <div class="row" style="justify-content:center;margin:14px 0 0"><button class="btn" id="pdf"><svg class="bIcoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg>PDF downloaden</button><button class="btn" id="share" hidden><svg class="bIcoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M8 7.5l4-4 4 4M8.5 10.5H7a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-1.5"/></svg>Delen</button></div>
   <div class="msg" id="msg2" aria-live="polite" style="text-align:center"></div>
  </div>
 </div>
@@ -2006,13 +2007,13 @@ $('pdf').addEventListener('click', async () => {
   }
   const url = URL.createObjectURL(pdfFile()), a = document.createElement('a');
   a.href = url; a.download = `werkblad-${cur.id}.pdf`; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60000); m2('De PDF is opgeslagen.');
+  setTimeout(() => URL.revokeObjectURL(url), 60000); m2('De PDF staat in je downloads.');
 });
 // Delen: alleen buiten Claude en alleen als het apparaat bestanden kan delen
 try { if (!inClaude && navigator.canShare && navigator.canShare({ files: [new File(['x'], 't.pdf', { type: 'application/pdf' })] })) $('share').hidden = false; } catch (e) {}
 $('share').addEventListener('click', async () => {
   try { await navigator.share({ files: [pdfFile()], title: 'Werkblad ' + cur.naam }); m2(''); }
-  catch (e) { if (e && e.name !== 'AbortError') m2('Delen lukte niet. Gebruik Opslaan als PDF.'); }
+  catch (e) { if (e && e.name !== 'AbortError') m2('Delen lukte niet. Gebruik PDF downloaden.'); }
 });
 // docentcode: een drempel voor leerlingen, geen echte beveiliging (alles draait in de browser)
 const SLOT_HASH = '5ba858c5e6fcc6cc61b448649f7bc07bc5154e3493691e76a1ff3884e582c84e';
