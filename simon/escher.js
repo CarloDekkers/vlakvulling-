@@ -102,6 +102,36 @@ const ESCHER = {
    "code": "' De sneeuwvlok van Koch.\n' Elke rechte lijn wordt een lijn met een puntje erin.\n' Daarna krijgt elk stukje weer een puntje, en zo verder.\n\nLEER koch $lengte, $diepte\n  ALS $diepte = 0\n    VOORUIT $lengte\n  ANDERS\n    koch $lengte / 3, $diepte - 1\n    LINKS 60\n    koch $lengte / 3, $diepte - 1\n    RECHTS 120\n    koch $lengte / 3, $diepte - 1\n    LINKS 60\n    koch $lengte / 3, $diepte - 1\n  EINDALS\nEIND\n\nACHTERGROND 30, 50, 90\nPENKLEUR 255, 255, 255\nVULKLEUR 200, 225, 245\nTURTLEUIT\nPENOP\nZETTURTLE -150, 87, 90\nPENNEER\nBEGINVORM\nHERHAAL 3\n  koch 300, 4\n  RECHTS 120\nDOE\nEINDVORM\n"
   },
   {
+   "id": "sierpinski",
+   "naam": "Driehoek van Sierpinski",
+   "tekst": "Elke driehoek bestaat uit drie kleinere driehoeken, en die weer uit drie nog kleinere. In het midden blijft steeds een gat. De Poolse wiskundige Wacław Sierpiński beschreef hem in 1915. Verander diepte 5 eens in 2 of 6!",
+   "code": "' De driehoek van Sierpinski.\n' Elke driehoek bestaat uit drie kleinere driehoeken.\n' In het midden blijft een gat over. Probeer eens diepte 2 of 6!\n\nLEER driehoek $lengte, $diepte\n  ALS $diepte = 0\n    ' de kleur hangt af van waar Simon staat\n    VULKLEUR 230 - $turtleY / 3, 120 + $turtleX / 3, 90 + $turtleY / 3\n    PENNEER\n    BEGINVORM\n    HERHAAL 3\n      VOORUIT $lengte\n      RECHTS 120\n    DOE\n    EINDVORM\n    PENOP\n  ANDERS\n    driehoek $lengte / 2, $diepte - 1\n    VOORUIT $lengte / 2\n    driehoek $lengte / 2, $diepte - 1\n    ACHTERUIT $lengte / 2\n    RECHTS 60\n    VOORUIT $lengte / 2\n    LINKS 60\n    driehoek $lengte / 2, $diepte - 1\n    RECHTS 60\n    ACHTERUIT $lengte / 2\n    LINKS 60\n  EINDALS\nEIND\n\nTURTLEUIT\nPENKLEUR 60, 50, 40\nPENOP\nZETTURTLE -220, -190, 30\ndriehoek 440, 5"
+  },
+  {
+   "id": "tapijt",
+   "naam": "Tapijt van Sierpinski",
+   "tekst": "Verdeel een vierkant in negen stukjes en haal het middelste weg. Doe dat daarna met de acht stukjes die over zijn, en zo verder. Ook dit bedacht Sierpiński.",
+   "code": "' Het tapijt van Sierpinski.\n' Verdeel een vierkant in negen stukjes en haal het middelste weg.\n' Doe dat daarna met de acht stukjes die over zijn, en zo verder.\n\nLEER vlak $x, $y, $zijde\n  PENOP\n  ZETTURTLE $x, $y, 0\n  PENNEER\n  BEGINVORM\n  HERHAAL 4\n    VOORUIT $zijde\n    RECHTS 90\n  DOE\n  EINDVORM\nEIND\n\nLEER tapijt $x, $y, $zijde, $diepte\n  $d = $zijde / 3\n  ' het gat in het midden\n  vlak $x + $d, $y + $d, $d\n  ALS $diepte > 1\n    tapijt $x, $y, $d, $diepte - 1\n    tapijt $x + $d, $y, $d, $diepte - 1\n    tapijt $x + 2 * $d, $y, $d, $diepte - 1\n    tapijt $x, $y + $d, $d, $diepte - 1\n    tapijt $x + 2 * $d, $y + $d, $d, $diepte - 1\n    tapijt $x, $y + 2 * $d, $d, $diepte - 1\n    tapijt $x + $d, $y + 2 * $d, $d, $diepte - 1\n    tapijt $x + 2 * $d, $y + 2 * $d, $d, $diepte - 1\n  EINDALS\nEIND\n\nTURTLEUIT\nPENDIKTE 1\nPENKLEUR 50, 70, 90\nVULKLEUR 54, 96, 122\nvlak -220, -220, 440\nPENKLEUR 230, 220, 190\nVULKLEUR 241, 234, 219\ntapijt -220, -220, 440, 4"
+  },
+  {
+   "id": "pythagoras",
+   "naam": "Boom van Pythagoras",
+   "tekst": "Op elk vierkant staan twee kleinere vierkanten, schuin tegen elkaar. Daartussen zit een rechthoekige driehoek, net als bij de <b>stelling van Pythagoras</b>. Zo groeit er een boom.",
+   "code": "' De boom van Pythagoras.\n' Op elk vierkant staan twee kleinere vierkanten, schuin tegen elkaar.\n' Tussen die twee zit een rechthoekige driehoek, net als bij de stelling van Pythagoras.\n\nLEER vierkant $zijde, $diepte\n  ' onderaan bruin als een stam, bovenaan groen als bladeren\n  VULKLEUR 150 - (9 - $diepte) * 10, 90 + (9 - $diepte) * 14, 60\n  PENNEER\n  BEGINVORM\n  HERHAAL 4\n    VOORUIT $zijde\n    RECHTS 90\n  DOE\n  EINDVORM\n  PENOP\nEIND\n\nLEER boom $zijde, $diepte\n  vierkant $zijde, $diepte\n  ALS $diepte > 0\n    VOORUIT $zijde\n    LINKS 45\n    boom $zijde * 0.7071, $diepte - 1\n    RECHTS 90\n    VOORUIT $zijde * 0.7071\n    boom $zijde * 0.7071, $diepte - 1\n    ACHTERUIT $zijde * 0.7071\n    LINKS 45\n    ACHTERUIT $zijde\n  EINDALS\nEIND\n\nTURTLEUIT\nPENKLEUR 70, 60, 45\nPENOP\nZETTURTLE -45, -230, 0\nboom 90, 9"
+  },
+  {
+   "id": "draak",
+   "naam": "Drakenkromme",
+   "tekst": "Vouw een strook papier steeds dubbel en vouw hem open met rechte hoeken: dat is de <b>drakenkromme</b>. Simon vouwt hem 10 keer. Probeer eens 6 of 12 keer!",
+   "code": "' De drakenkromme.\n' Vouw een strook papier steeds dubbel en vouw hem open met rechte hoeken.\n' Na 10 keer vouwen ziet de strook eruit als een draak.\n\nLEER draak $lengte, $diepte, $kant\n  ALS $diepte = 0\n    ' de kleur hangt af van waar Simon staat\n    PENKLEUR 210 + $turtleX / 2, 70 + $turtleY / 3, 230 - $turtleX / 2\n    VOORUIT $lengte\n  ANDERS\n    LINKS 45 * $kant\n    draak $lengte / 1.4142, $diepte - 1, 1\n    RECHTS 90 * $kant\n    draak $lengte / 1.4142, $diepte - 1, -1\n    LINKS 45 * $kant\n  EINDALS\nEIND\n\nTURTLEUIT\nPENDIKTE 2\nPENOP\nZETTURTLE -130, 60, 90\nPENNEER\ndraak 340, 10, 1"
+  },
+  {
+   "id": "hilbert",
+   "naam": "Hilbertkromme",
+   "tekst": "Eén lange lijn die een heel vierkant vult, zonder zichzelf te raken. Elke stap maakt het patroon vier keer zo fijn. David Hilbert bedacht hem in 1891. Probeer eens diepte 3!",
+   "code": "' De Hilbertkromme.\n' Eén lange lijn die een heel vierkant vult, zonder zichzelf te raken.\n' Elke stap maakt het patroon vier keer zo fijn. Probeer eens diepte 3!\n\nLEER stap $lengte\n  ' de kleur hangt af van waar Simon staat\n  PENKLEUR 120 + $turtleX / 2, 90 + $turtleY / 3, 200 - $turtleX / 3\n  VOORUIT $lengte\nEIND\n\nLEER hilbert $lengte, $diepte, $kant\n  ALS $diepte > 0\n    LINKS 90 * $kant\n    hilbert $lengte, $diepte - 1, 0 - $kant\n    stap $lengte\n    RECHTS 90 * $kant\n    hilbert $lengte, $diepte - 1, $kant\n    stap $lengte\n    hilbert $lengte, $diepte - 1, $kant\n    RECHTS 90 * $kant\n    stap $lengte\n    hilbert $lengte, $diepte - 1, 0 - $kant\n    LINKS 90 * $kant\n  EINDALS\nEIND\n\nTURTLEUIT\nPENDIKTE 3\nPENOP\nZETTURTLE -217, -217, 90\nPENNEER\nhilbert 14, 5, 1"
+  },
+  {
    "id": "zonnebloem",
    "naam": "Zonnebloem",
    "tekst": "Elke pit draait 137,5 graden verder dan de vorige: de <b>gulden hoek</b>. Zo groeien de pitten in een echte zonnebloem. Verander 137.5 eens in 137 of 138 en kijk wat er gebeurt!",
