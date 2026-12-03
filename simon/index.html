@@ -2001,6 +2001,10 @@ const passSw = () => { const el = $('swatches'), st = $('stage'); el.style.heigh
         el.insertAdjacentHTML('beforeend', EXTRA_KLEUREN.slice(i, i + stuk).map(c => `<button class="extra" style="background:${c}" data-c="${c}" aria-label="Kleur ${c}"></button>`).join(''));
         if (te() > 0) { [...el.querySelectorAll('.extra')].slice(-stuk).forEach(b => b.remove()); break; }
         i += stuk; stuk = kol; } }
+    // laatste controle: scrolt de pagina toch nog (andere lettertypes, schaalinstelling), haal dan rijen extra kleuren weg
+    const kol2 = getComputedStyle(el).gridTemplateColumns.split(' ').length || 1;
+    for (let k = 0; k < 12 && document.documentElement.scrollHeight > innerHeight + 1 && el.querySelector('.extra'); k++)
+      [...el.querySelectorAll('.extra')].slice(-kol2).forEach(b => b.remove());
     return; }
   if (matchMedia('(orientation:landscape) and (max-height:500px)').matches) {   // iPhone liggend: zoveel rijen kleuren als past
     const te = () => document.documentElement.scrollHeight - innerHeight, n = el.children.length;
@@ -2018,7 +2022,7 @@ const passSw = () => { const el = $('swatches'), st = $('stage'); el.style.heigh
   for (let k = 0; k < 3 && te() > 0; k++) { const h = st.getBoundingClientRect().height, t = te(); st.style.setProperty('aspect-ratio', 'auto'); st.style.height = Math.max(90, h - t - (k ? 1 : 0)) + 'px'; }   // lager, maar even breed
   const over = Math.floor($('werkKaart').getBoundingClientRect().top - $('kleurKaart').getBoundingClientRect().bottom - 6);   // overgebleven ruimte: tekenvak iets hoger
   if (over > 2) { const h = st.getBoundingClientRect().height; st.style.setProperty('aspect-ratio', 'auto'); st.style.height = (h + over) + 'px'; if (te() > 0) st.style.height = (h + over - te()) + 'px'; } };
-window.passSw = passSw; passSw(); document.fonts?.ready.then(passSw);
+window.passSw = passSw; passSw(); document.fonts?.ready.then(passSw); setTimeout(passSw, 700); setTimeout(passSw, 2000);
 $('faces').addEventListener('wheel', e => { const f = e.currentTarget; if (!document.body.classList.contains('pcRij') || f.scrollWidth <= f.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; f.scrollLeft += e.deltaY; e.preventDefault(); }, { passive: false });
 addEventListener('resize', passSw); addEventListener('load', passSw); addEventListener('orientationchange', () => setTimeout(passSw, 200));
 $('swatches').addEventListener('click', e => { const c = e.target.closest('button')?.dataset.c; if (c) setColor(c); });
