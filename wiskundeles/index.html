@@ -489,11 +489,13 @@ function fmt(s) {
   const GEEN = /^(km|cm|mm|dm|kg|ms|uur|min|sec|dy|dx|dt|ds|sin|cos|tan|log|ln|exp|en|of|is|op|in|de|het|een)$/;
   h = h.replace(/(\d)([a-z]{2,3})(?![A-Za-zÀ-ÿ(])/g, (m, c, w) => GEEN.test(w) ? m : c + '\u000e' + w + '\u000f')
    .replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])([a-z]{2,3})(?=\^)/g, (m, p, w) => GEEN.test(w) ? m : p + '\u000e' + w + '\u000f')
+   // een kleine letter met een hoofdletter erachter (aR, aV) is een product van variabelen
+   .replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])([a-z])([A-Z])(?![A-Za-zÀ-ÿ'(])/g, (m, p, a, b) => /^(pH|mA|kW|kJ|mV|kV|dB|kN|mL|cL|dL)$/.test(a + b) ? m : p + '\u000e' + a + '\u000f\u000e' + b + '\u000f')
    // in een formule: "L = at + b", "y = bx", "-ab": letters naast = + − · zijn variabelen
    .replace(/([=+\-−·*(]\s*|^\s*-)([a-z]{2,3})(?=\s*\u0006?(?:[=+\-−·*)]|$))/g, (m, p, w, off, str) => GEEN.test(w) || !/[=+\-−·*(]/.test(p) && !/^\s*-$/.test(p) || /_$/.test(str.slice(0, off)) ? m : p + '\u000e' + w + '\u000f')
    .replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])([a-z]{2,3})(?=\s*\u0006?[=+−\-]\s*[\da-z(\u000e])/g, (m, p, w) => GEEN.test(w) ? m : p + '\u000e' + w + '\u000f');
   // variabelen en namen van punten schuin: x, a, AB, △ABC (niet: sin, cos, woorden, de m van meter)
-  h = h.replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])((?:[A-Z]'?){1,5}|[a-z])(?![A-Za-zÀ-ÿ])/g, (m, p, w, off, str) => /^(GR|SOS|CAS|TOA|TI|HP|MAX|MIN|ROOT|ISCT|ZERO|TABLE|CALC|TRACE|OK|OF)$/.test(w) || w === 'm' && /\d\s$/.test(str.slice(0, off + p.length))
+  h = h.replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])((?:[A-Z]'?){1,5}|[a-z])(?![A-Za-zÀ-ÿ])/g, (m, p, w, off, str) => (/^(GR|SOS|CAS|TOA|TI|HP|MAX|MIN|ROOT|ISCT|ZERO|TABLE|CALC|TRACE|OK|OF|BMI|BTW|CO|NS|KNMI|CBS|VS|EU|LED|TV|PC|ICT|AM|PM)$/.test(w) || /^\d/.test(str.slice(off + m.length))) || w === 'm' && /\d\s$/.test(str.slice(0, off + p.length))
     || /^[a-z]$/.test(w) && (/(^|[^A-Za-z])(km|m|cm|mm|dm|kg|g|l|ml|mg|kWh|W|N|€)\/$/.test(str.slice(0, off + p.length)) && /^[suhlgm]$/.test(w) || /^[mgl]$/.test(w) && /^\/(s|u|h|min|uur|sec|l|kg|m|dag|jaar|km|cm)(?![A-Za-z])/.test(str.slice(off + m.length)))
     || /(<b>|\*\*)$/.test(str.slice(0, off + p.length)) && /^(<\/b>|\*\*)/.test(str.slice(off + m.length)) && /^[A-Z]$/.test(w)
     || /[°'’]$/.test(str.slice(0, off + p.length)) || /^(I|II|III|IV)$/.test(w)
@@ -504,7 +506,7 @@ function fmt(s) {
     do { v = h; h = h.replace(/\{([^{}]+?)\/([^{}]+?)\}/g, (m, a, b) => '\u0001' + (br.push([a, b]) - 1) + '\u0002'); } while (h !== v);
     // klein, zoals in het boek: een gemengd getal (3½) en een getal voor een letter of wortel (½BD, ⅓√52)
     const klein = t => t.replace(/(\d)\u0001(\d+)\u0002/g, (m, c, i) => /^\d+$/.test(br[i][0]) && /^\d+$/.test(br[i][1]) ? `${c}<span class="breuk gemengd"><span>${br[i][0]}</span><span>${br[i][1]}</span></span>` : m)
-      .replace(/(^|[^\d\u0002])\u0001(\d+)\u0002(?=[A-Za-z(√\u000e]|sqrt|\s(?:√|sqrt))/g, (m, c, i) => /^\d$/.test(br[i][0]) && /^\d$/.test(br[i][1]) ? `${c}<span class="breuk gemengd"><span>${br[i][0]}</span><span>${br[i][1]}</span></span>` : m);
+      .replace(/(^|[^\d\u0002])\u0001(\d+)\u0002(?=[A-Za-z(√\u000e]|sqrt|\s(?:√|sqrt)|\s*[*·×])/g, (m, c, i) => /^\d$/.test(br[i][0]) && /^\d$/.test(br[i][1]) ? `${c}<span class="breuk gemengd"><span>${br[i][0]}</span><span>${br[i][1]}</span></span>` : m);
     h = klein(h); for (const b of br) { b[0] = klein(b[0]); b[1] = klein(b[1]); }
     h = h.replace(/\[(\u0001\d+\u0002)\]_\(([^()]*)\)/g, '\u0017$1\u0018<sub>$2</sub>');   // [dy/dx] met x = 4 eronder
     while (/\u0001/.test(h)) h = h.replace(/\u0001(\d+)\u0002/g, (m, i) => `<span class="breuk"><span>${br[i][0]}</span><span>${br[i][1]}</span></span>`);
@@ -580,7 +582,7 @@ function opties(regel) {
     let m;
     const num = v => parseFloat(String(v).replace(',', '.'));
     if ((m = deel.match(/^([xy])\s*=\s*(-?[\d.,]+)\s*\.\.\s*(-?[\d.,]+)$/))) o[m[1]] = [parseFloat(m[2].replace(',', '.')), parseFloat(m[3].replace(',', '.'))];
-    else if ((m = deel.match(/^koorde\s*:?\s*(-?[\d.,]+)\s*(->|→|\s+)\s*(-?[\d.,]+)$/i))) o.koorde = { a: num(m[1]), b: num(m[3]), anim: /->|→/.test(m[2]) };
+    else if ((m = deel.match(/^koorde\s*:?\s*(-?[\d.,]+)\s*(->|→|\s+)\s*(-?[\d.,]+)(?:\s+([A-Z]'?)\s*([A-Z]'?))?$/i))) o.koorde = { a: num(m[1]), b: num(m[3]), anim: /->|→/.test(m[2]), na: m[4] || 'A', nb: m[5] || 'B' };
     else if ((m = deel.match(/^inzoomen\s*:?\s*(?:x\s*=\s*)?(-?[\d.,]+)$/i))) o.zoom = num(m[1]);
     else if ((m = deel.match(/^hellinggrafiek(?:\s*:?\s*(-?[\d.,]+)\s*\.\.\s*(-?[\d.,]+))?$/i))) o.helling = m[1] != null ? [num(m[1]), num(m[2])] : true;
     else if (/^(glijden|glijdend|raaklijn\s*:\s*glijdend)$/i.test(deel)) o.glijden = true;
@@ -613,8 +615,11 @@ function opties(regel) {
 function paneelSVG(p) {
   const { x0, x1, y0, y1, ex, ey, m, top, lx = 'x', ly = 'y', id } = p;
   const B = (x1 - x0) * ex, H = (y1 - y0) * ey, X = x => m + (x - x0) * ex, Y = y => top + (y1 - y) * ey;
-  const sx = ex >= 26 ? 1 : ex >= 12 ? 2 : ex >= 5 ? 5 : ex >= 2.5 ? 10 : ex >= 1 ? 20 : 50, sy = ey >= 26 ? 1 : ey >= 12 ? 2 : ey >= 5 ? 5 : ey >= 2.5 ? 10 : ey >= 1 ? 20 : 50;
-  const fx = sx > 5 ? sx / 5 : 1, fy = sy > 5 ? sy / 5 : 1;
+  // stap tussen de getallen langs een as: genoeg ruimte voor de breedte van de getallen
+  const breedte = (a, b) => 9.5 * Math.max(getal(a).length, getal(b).length) + 10;
+  const stapVan = (e, nodig) => { for (const st of [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000]) if (st * e >= Math.max(st < 1 ? 50 : 26, nodig)) return st; return 1e5; };
+  const sx = stapVan(ex, breedte(x0, x1)), sy = stapVan(ey, 24);
+  const fx = sx > 5 ? sx / 5 : sx < 1 ? sx : 1, fy = sy > 5 ? sy / 5 : sy < 1 ? sy : 1;
   let s = '';
   for (let x = Math.ceil(x0 / fx) * fx; x <= x1 + 1e-9; x += fx) s += `<line x1="${X(x)}" y1="${top}" x2="${X(x)}" y2="${top + H}" stroke="${Math.round(x / fx) % (sx / fx) ? '#eef2f8' : '#d7e3f3'}"/>`;
   for (let y = Math.ceil(y0 / fy) * fy; y <= y1 + 1e-9; y += fy) s += `<line x1="${m}" y1="${Y(y)}" x2="${m + B}" y2="${Y(y)}" stroke="${Math.round(y / fy) % (sy / fy) ? '#eef2f8' : '#d7e3f3'}"/>`;
@@ -656,7 +661,8 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
   if (hb) maxH = Math.min(maxH, 330);
   // pixels per eenheid: gelijke schaal als dat een redelijke figuur geeft, anders elke as een eigen schaal (zoals het boek)
   const [ex, ey] = schalen(x1 - x0, y1 - y0, maxB, maxH, o.schaal);
-  const m = 34, id = ++svgNr;
+  // links genoeg ruimte voor lange getallen langs de y-as (als die as aan de linkerkant staat)
+  const m = x0 >= 0 ? Math.max(34, 9.5 * Math.max(getal(y0).length, getal(y1).length) + 18) : 34, id = ++svgNr;
   const P = paneelSVG({ x0, x1, y0, y1, ex, ey, m, top: m, lx: o.as ? o.as[0] : 'x', ly: o.as ? o.as[1] : 'y', id });
   const { X, Y, B, H } = P;
   // tweede paneel onder de grafiek: de hellinggrafiek
@@ -667,7 +673,7 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
   const anim = o.params.length && f0 ? 'param' : o.koorde && o.koorde.anim ? 'koorde' : o.glijden && f0 ? 'glijden' : o.zoom != null && f0 ? 'zoom' : '';
   const AX = o.as ? o.as.map(v => v.replace(/^Δ/, '')) : ['x', 'y'];
   const data = { as: AX, f: expr0, M: [m, x0, y1, ex, ey], xr: [x0, x1], yr: [y0, y1] };
-  let s = `<svg class="grafiek"${anim ? ` data-anim="${anim}" data-wacht="${600 + fs.length * 1200}" data-k="${esc(JSON.stringify(Object.assign(data, anim === 'koorde' ? { a: o.koorde.a, b: o.koorde.b, px: B + 2 * m + 10 } : anim === 'glijden' ? { M2: hb ? [top2, hb[1], e2] : null, px: B + 2 * m + 10 } : anim === 'param' ? { ps: o.params, ex: o.functies[0].ex, yr: [y0, y1] } : { a: o.zoom })))}" data-duur="${anim === 'koorde' ? 9800 : anim === 'glijden' ? 9000 : anim === 'param' ? 2600 * o.params.length : 6000}"` : ''} width="${W}" height="${Ht}" viewBox="0 0 ${W} ${Ht}"><defs><clipPath id="c${id}"><rect x="${m}" y="${m}" width="${B}" height="${H}"/></clipPath>
+  let s = `<svg class="grafiek"${anim ? ` data-anim="${anim}" data-wacht="${600 + fs.length * 1200}" data-k="${esc(JSON.stringify(Object.assign(data, anim === 'koorde' ? { a: o.koorde.a, b: o.koorde.b, na: o.koorde.na, px: B + 2 * m + 10 } : anim === 'glijden' ? { M2: hb ? [top2, hb[1], e2] : null, px: B + 2 * m + 10 } : anim === 'param' ? { ps: o.params, ex: o.functies[0].ex, yr: [y0, y1] } : { a: o.zoom })))}" data-duur="${anim === 'koorde' ? 9800 : anim === 'glijden' ? 9000 : anim === 'param' ? 2600 * o.params.length : 6000}"` : ''} width="${W}" height="${Ht}" viewBox="0 0 ${W} ${Ht}"><defs><clipPath id="c${id}"><rect x="${m}" y="${m}" width="${B}" height="${H}"/></clipPath>
     ${hb ? `<clipPath id="c2${id}"><rect x="${m}" y="${top2}" width="${B}" height="${P2.H}"/></clipPath><clipPath id="cg${id}"><rect class="gclip" x="${m - 6}" y="${top2 - 6}" width="${B + 12}" height="${P2.H + 12}"/></clipPath>` : ''}
     <marker id="pijl${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e2a23"/></marker>
     <marker id="rpijl${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d62f2f"/></marker></defs>`;
@@ -742,8 +748,8 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
       <text class="kdxl" x="${(A[0] + Bp[0]) / 2}" y="${A[1] + (Bp[1] < A[1] ? 26 : -12)}" text-anchor="middle" font-size="19" font-weight="700" fill="#1f5fd1" paint-order="stroke" stroke="#fff" stroke-width="5">Δ${AX[0]} = ${getalD(b - a)}</text>
       <text class="kdyl" x="${Bp[0] + 10}" y="${(A[1] + Bp[1]) / 2 + 6}" font-size="19" font-weight="700" fill="#d62f2f" paint-order="stroke" stroke="#fff" stroke-width="5">Δ${AX[1]} = ${getalD(f0(b) - f0(a))}</text>
       <circle class="kA" cx="${A[0]}" cy="${A[1]}" r="7" fill="#2e2a23" stroke="#fff" stroke-width="2"/><circle class="kB" cx="${Bp[0]}" cy="${Bp[1]}" r="7" fill="#1f5fd1" stroke="#fff" stroke-width="2"/>
-      <text class="kAl" x="${A[0] - 12}" y="${A[1] - 12}" text-anchor="end" font-size="20" font-weight="700" font-style="italic" fill="#2e2a23" paint-order="stroke" stroke="#fff" stroke-width="5">A</text>
-      <text class="kBl" x="${Bp[0] - 12}" y="${Bp[1] - 12}" text-anchor="end" font-size="20" font-weight="700" font-style="italic" fill="#1f5fd1" paint-order="stroke" stroke="#fff" stroke-width="5">B</text>
+      <text class="kAl" x="${A[0] - 12}" y="${A[1] - 12}" text-anchor="end" font-size="20" font-weight="700" font-style="italic" fill="#2e2a23" paint-order="stroke" stroke="#fff" stroke-width="5">${o.koorde.na}</text>
+      <text class="kBl" x="${Bp[0] - 12}" y="${Bp[1] - 12}" text-anchor="end" font-size="20" font-weight="700" font-style="italic" fill="#1f5fd1" paint-order="stroke" stroke="#fff" stroke-width="5">${o.koorde.nb}</text>
       ${anim ? `<text class="kinfo" x="${B + 2 * m + 14}" y="${m + 10}" font-size="21" font-weight="700">${'<tspan></tspan>'.repeat(8)}</text>` : ''}</g>`;
   }
   // hellinggrafiek eronder
@@ -1091,7 +1097,7 @@ const ANIM = {
       let tx = '', kl = '#2e2a23';
       if (k === 0) { tx = `interval      Δ${as[1]}/Δ${as[0]}`; kl = '#6f675a'; }
       else if (k <= rijen) { const v = ds[k - 1], dq = (f(a + v) - ya) / v; tx = `${iv(v)}   ${getalD(dq, 4)}`; kl = k === rijen && !raak ? '#1f5fd1' : '#2e2a23'; }
-      else if (k === ds.length + 1 && raak) { tx = `helling in A: ${getalD(rt, 3)}`; kl = '#e07b12'; }
+      else if (k === ds.length + 1 && raak) { tx = `helling in ${d.na || 'A'}: ${getalD(rt, 3)}`; kl = '#e07b12'; }
       zetA(tsp, { x, dy: k ? 38 : 0, fill: kl }); tsp.textContent = tx;
     });
   },
