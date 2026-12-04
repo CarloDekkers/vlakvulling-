@@ -922,7 +922,7 @@ function grSVG(regel) {
         s += aan || (i === 3 && graden && j === 0) ? `<text x="${x}" y="${y}" font-size="12" font-weight="700" fill="#111">${esc(w)}</text><text class="${i === 3 && graden ? (j === 0 ? 'vu' : 'vs') : ''}" style="--d:${d0 + 0.8}s" x="${x}" y="${y}" font-size="12" font-weight="700" fill="#fff">${esc(w)}</text>` : tekst(x, y, esc(w), 12, '#111', 'font-weight="700"');
         x += b + 6; }); });
   } else if (soort === 'reken' || soort === 'rekenen' || soort === 'start') {
-    const regels = regel.replace(/^[^;]*;/, '').split(';;').map(x => x.trim()).filter(Boolean);
+    const regels = regel.replace(/^[^;]*;/, '').replace(/(^|;)\s*(graden|radialen)\s*(?=;|$)/gi, '$1').split(';;').map(x => x.replace(/^[\s;]+|[\s;]+$/g, '')).map(x => x.trim()).filter(Boolean);
     let y = 50;
     regels.forEach((r, i) => { const [inv, uit] = r.split(/\s*=>\s*/);
       s += `<g class="vs" style="--d:${d0 + i * 0.9}s">${tekst(6, y, tiFormule(inv, 14), 14, '#111', 'font-weight="700"')}</g>`;
@@ -955,12 +955,12 @@ function grSVG(regel) {
       else { px = g ?? 0; py = opF.f(px); if (op === 'dy/dx') { kop = 'dy/dx=' + tiGetal(afgeleide(opF.f)(px)); kopKl = TI.blauw; } }
       if (!isFinite(px)) throw new Error('geen ' + op + ' gevonden in dit venster');
       const c = [X(px), Y(py)];
-      s += `<g class="vs" style="--d:${klaar}s">${tekst(32, top + 16, `Y<tspan font-size="9">${opF.n}</tspan>=${tiFormule(opF.ex, 13)}`, 13, opF.kl, 'font-weight="700"')}</g>`;
+      s += `<g class="vs" style="--d:${klaar}s"><rect x="28" y="${top + 3}" width="${Math.min(W - 32, opF.ex.length * 8.2 + 34)}" height="17" fill="#fff" opacity=".85"/>${tekst(32, top + 16, `Y<tspan font-size="9">${opF.n}</tspan>=${tiFormule(opF.ex, 13)}`, 13, opF.kl, 'font-weight="700"')}</g>`;
       s += `<g class="vs" style="--d:${klaar + 0.4}s"><path d="M${c[0] - 6} ${c[1]}H${c[0] + 6}M${c[0]} ${c[1] - 6}V${c[1] + 6}" stroke="#111" stroke-width="2.4"/><rect x="${c[0] - 2.5}" y="${c[1] - 2.5}" width="5" height="5" fill="#fff" stroke="#111" stroke-width="1.2"/></g>`;
       s += `<g class="vs" style="--d:${klaar + 0.9}s">` + (kop ? `<rect x="28" y="${H - 34}" width="${kop.length * 8.4 + 8}" height="17" fill="#fff" opacity=".85"/>` + tekst(32, H - 21, kop, 14, kopKl, 'font-weight="700"') : '') +
         `<rect x="28" y="${H - 17}" width="${W - 36}" height="16" fill="#fff" opacity=".85"/>` + tekst(32, H - 4, 'X=' + tiGetal(px), 14, TI.blauw, 'font-weight="700"') + tekst(W / 2 + 6, H - 4, 'Y=' + tiGetal(py), 14, TI.blauw, 'font-weight="700"') + '</g>';
       if (op !== 'trace' && op !== 'waarde' && o.ops.bericht == null) { bericht = 'RESULTAAT OPGESLAGEN BIJ ANTWOORD'; o.berichtLaat = klaar + 0.9; }
-    } else if (fns[0] && 'label' in o.ops) s += `<g class="vs" style="--d:${klaar}s">${tekst(32, top + 16, `Y<tspan font-size="9">${fns[0].n}</tspan>=${tiFormule(fns[0].ex, 13)}`, 13, fns[0].kl, 'font-weight="700"')}</g>`;
+    } else if (fns[0] && 'label' in o.ops) s += `<g class="vs" style="--d:${klaar}s"><rect x="28" y="${top + 3}" width="${Math.min(W - 32, fns[0].ex.length * 8.2 + 34)}" height="17" fill="#fff" opacity=".85"/>${tekst(32, top + 16, `Y<tspan font-size="9">${fns[0].n}</tspan>=${tiFormule(fns[0].ex, 13)}`, 13, fns[0].kl, 'font-weight="700"')}</g>`;
   } else throw new Error('onbekend scherm: ' + soort + ' (kies y=, venster, grafiek, tabel, tabelinstelling, menu berekenen, menu wisk, menu zoom, modus, reken)');
   return `<svg class="grafiek gr" width="${W * 1.5}" height="${H * 1.5}" viewBox="-3 -3 ${W + 6} ${H + 6}"><rect x="-2" y="-2" width="${W + 4}" height="${H + 4}" rx="4" fill="#fff" stroke="#5aa0e6" stroke-width="2.5"/>${status()}${s}</svg>`;
 }
