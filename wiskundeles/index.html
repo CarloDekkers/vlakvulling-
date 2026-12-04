@@ -513,8 +513,8 @@ function fmt(s) {
     const br = []; let v;
     do { v = h; h = h.replace(/\{([^{}]+?)\/([^{}]+?)\}/g, (m, a, b) => '\u0001' + (br.push([a, b]) - 1) + '\u0002'); } while (h !== v);
     // klein, zoals in het boek: een gemengd getal (3½) en een getal voor een letter of wortel (½BD, ⅓√52)
-    const klein = t => t.replace(/(\d)\u0001(\d+)\u0002/g, (m, c, i) => /^\d+$/.test(br[i][0]) && /^\d+$/.test(br[i][1]) ? `${c}<span class="breuk gemengd"><span>${br[i][0]}</span><span>${br[i][1]}</span></span>` : m)
-      .replace(/(^|[^\d\u0002])\u0001(\d+)\u0002/g, (m, c, i, off, str) => /^\d$/.test(br[i][0]) && /^\d$/.test(br[i][1]) && (+br[i][0] < +br[i][1] || /^(?:[A-Za-z(√\u000e]|sqrt|\s(?:√|sqrt)|\s*[*·×])/.test(str.slice(off + m.length))) ? `${c}<span class="breuk gemengd"><span>${br[i][0]}</span><span>${br[i][1]}</span></span>` : m);
+    const klein = t => t.replace(/(\d)\u0001(\d+)\u0002/g, (m, c, i) => /^\d+$/.test(br[i][0]) && /^\d+$/.test(br[i][1]) ? `${c}\u2060<span class="breuk gemengd"><span>${br[i][0]}</span><span>${br[i][1]}</span></span>\u2060` : m)
+      .replace(/(^|[^\d\u0002])\u0001(\d+)\u0002/g, (m, c, i, off, str) => /^\d$/.test(br[i][0]) && /^\d$/.test(br[i][1]) && (+br[i][0] < +br[i][1] || /^(?:[A-Za-z(√\u000e]|sqrt|\s(?:√|sqrt)|\s*[*·×])/.test(str.slice(off + m.length))) ? `${c}\u2060<span class="breuk gemengd"><span>${br[i][0]}</span><span>${br[i][1]}</span></span>\u2060` : m);
     h = klein(h); for (const b of br) { b[0] = klein(b[0]); b[1] = klein(b[1]); }
     h = h.replace(/\[(\u0001\d+\u0002)\]_\(([^()]*)\)/g, '\u0017$1\u0018<sub>$2</sub>');   // [dy/dx] met x = 4 eronder
     while (/\u0001/.test(h)) h = h.replace(/\u0001(\d+)\u0002/g, (m, i) => `<span class="breuk"><span>${br[i][0]}</span><span>${br[i][1]}</span></span>`);
