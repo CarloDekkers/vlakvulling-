@@ -162,7 +162,7 @@ svg.grafiek .vs{opacity:0;transition:opacity .45s}
 .grfig{position:relative;display:inline-block;line-height:0}
 .grspeel{position:absolute;top:1.2%;right:9%;height:auto;min-width:0;padding:3px 10px;border-radius:999px;border:0;background:#e3262b;color:#fff;font:800 13px/1.2 Nunito,sans-serif;cursor:pointer;box-shadow:0 1px 3px #0005}
 .grcur{animation:grknip 1s steps(1) infinite}@keyframes grknip{50%{opacity:0}}
-dialog.grdlg{max-width:min(1240px,98vw);overflow:auto}
+dialog.grdlg{max-width:min(1240px,98vw);overflow:auto;max-height:94vh;max-height:94dvh}
 #grKeuze{display:flex;gap:6px;padding:4px 20px 8px;overflow-x:auto;scrollbar-width:thin}#grKeuze button{flex:none}#grKeuze[hidden]{display:none}
 #grKeuze button{border:1px solid var(--line);background:#fffaf0;border-radius:999px;padding:6px 12px;font:700 14px Nunito,sans-serif;color:var(--ink);cursor:pointer}
 #grKeuze button.aan{background:var(--klei);color:#fff;border-color:var(--klei)}
@@ -182,6 +182,7 @@ dialog.grdlg{max-width:min(1240px,98vw);overflow:auto}
 .gkpijl{position:relative;align-self:center;justify-self:center;width:100px;height:78px}
 .gkpijl .gk{position:absolute;width:33px;height:25px;font-size:14px;background:#5d6676}
 .gkpijl .up{left:33px;top:0}.gkpijl .down{left:33px;bottom:0}.gkpijl .left{left:0;top:26px}.gkpijl .right{right:0;top:26px}
+.gkhuls{flex:none;position:relative}.gkhuls>.gkpad{position:absolute;left:0;top:0;transform-origin:0 0}#grUitleg{min-height:3.3em}
 #grScherm{flex:none}#grScherm svg{width:100%;height:100%;display:block;margin:0}
 #grScherm.stil svg *{transition:none!important}
 #grIntro{font-size:18px;line-height:1.35;color:var(--soft)}#grIntro:empty{display:none}
@@ -426,7 +427,7 @@ label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:va
   <div class="dkop"><h2 id="grTitel">Grafische rekenmachine</h2><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="grKeuze" hidden></div>
   <div class="grbody"><div id="grIntro"></div>
-    <div class="grrij"><div class="gkpad" id="grPad"></div><div id="grScherm"></div></div>
+    <div class="grrij"><div class="gkhuls" id="grHuls"><div class="gkpad" id="grPad"></div></div><div id="grScherm"></div></div>
     <div><div id="grUitleg"></div>
       <div class="grknoppen"><button id="grBegin" title="Naar het begin">⏮</button><button id="grTerug" title="Stap terug">◀</button><button id="grSpeel" class="hoofd">▶ Afspelen</button><button id="grVerder" title="Volgende toets">▶|</button><span id="grTeller"></span><button id="grTempo">Tempo: normaal</button><span style="color:var(--soft);font-size:14px;flex:1;min-width:180px">Of druk zelf op de toets met de rode stippellijn.</span></div>
     </div></div>
@@ -1239,19 +1240,34 @@ function grOpen(regel, titel, hulp) {
 }
 /* toetsen en scherm naast elkaar en precies even hoog; alles past in het venster */
 function grMaat() {
+  // toetsenbord (geschaald met transform: werkt in Safari en Chrome gelijk) en scherm even hoog naast elkaar, en alles binnen het venster
   const d = $('grDemo'); if (!d.open) return;
-  const pad = $('grPad'), sch = $('grScherm'), rij = pad.parentElement, R = 246 / 326;
-  pad.style.zoom = 1; const h0 = pad.offsetHeight, w0 = pad.offsetWidth;
-  const breed = rij.clientWidth, overig = d.querySelector('.dkop').offsetHeight + ($('grKeuze').hidden ? 0 : $('grKeuze').offsetHeight) + $('grIntro').offsetHeight + $('grUitleg').offsetHeight + d.querySelector('.grknoppen').offsetHeight + 70;
-  const hoog = window.innerHeight * 0.92 - overig;
-  let H = Math.min(hoog, (breed - 18) / (w0 / h0 + 1 / R), 680);
-  const onder = H < 260; rij.classList.toggle('onder', onder);
-  if (onder) H = Math.min(breed * R, 420);
-  pad.style.zoom = (onder ? Math.min(1, breed / w0) : H / h0).toFixed(3);
-  sch.style.height = H + 'px'; sch.style.width = H / R + 'px';
-  if (!onder) { const echt = pad.getBoundingClientRect().height; if (echt > 0 && Math.abs(echt - H) > 1) pad.style.zoom = (+pad.style.zoom * H / echt).toFixed(4); }
+  const pad = $('grPad'), huls = $('grHuls'), sch = $('grScherm'), rij = huls.parentElement, R = 246 / 326;
+  const w0 = pad.offsetWidth, h0 = pad.offsetHeight; if (!w0 || !h0) return;
+  const zet = (H, onder) => {
+    rij.classList.toggle('onder', onder);
+    const sc = onder ? Math.min(1, (rij.clientWidth - 4) / w0, H / h0) : H / h0;
+    pad.style.transform = `scale(${sc.toFixed(4)})`;
+    huls.style.width = w0 * sc + 'px'; huls.style.height = h0 * sc + 'px';
+    const SH = onder ? Math.min(H, (rij.clientWidth - 4) * R) : H;
+    sch.style.height = SH + 'px'; sch.style.width = SH / R + 'px';
+  };
+  // eerst klein zetten, zodat de breedte van het venster niet door de oude maat wordt bepaald
+  zet(120, false);
+  const vh = (window.visualViewport ? window.visualViewport.height : window.innerHeight);
+  const breed = Math.min(rij.clientWidth, window.innerWidth * 0.98 - 44);
+  const overig = d.scrollHeight - rij.offsetHeight + 6;
+  let H = Math.min(vh * 0.94 - overig, (breed - 18) / (w0 / h0 + 1 / R), 680), onder = H < 260;
+  if (onder) H = Math.min(vh * 0.94 - overig - 10, 420) / 2;
+  zet(Math.max(H, 120), onder);
+  // controle: steekt er nog iets uit, dan alles een stukje kleiner
+  for (let n = 0; n < 4; n++) {
+    const te = Math.max(d.scrollHeight - d.clientHeight, d.scrollWidth - d.clientWidth);
+    if (te <= 1 || H <= 120) break;
+    H = Math.max(120, H - te * (onder ? 0.5 : 1) - 2); zet(H, onder);
+  }
 }
-window.addEventListener('resize', grMaat);
+window.addEventListener('resize', grMaat); if (window.visualViewport) visualViewport.addEventListener('resize', grMaat);
 function grToon(anim) {
   const sp = grSpeler, s = sp.st[sp.i], el = $('grScherm');
   el.classList.remove('zien'); el.classList.toggle('stil', !anim);
@@ -1259,6 +1275,7 @@ function grToon(anim) {
   void el.offsetWidth; el.classList.add('zien');
   document.querySelectorAll('#grPad .gk').forEach(b => b.classList.toggle('rood', b.dataset.g === s.k));
   $('grUitleg').innerHTML = s.t ? regelHTML(s.t) : '';
+  { const d = $('grDemo'); if (d.open && d.scrollHeight > d.clientHeight + 1) requestAnimationFrame(grMaat); }
   $('grTeller').textContent = `${sp.i + 1} / ${sp.st.length}`;
   const vlg = sp.st[sp.i + 1];
   document.querySelectorAll('#grPad .gk').forEach(b => b.classList.toggle('volgende', !sp.loopt && !!vlg && b.dataset.g === vlg.k));
