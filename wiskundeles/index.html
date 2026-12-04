@@ -1234,9 +1234,12 @@ function emuToets(k) {
   const e = emu, tw = e.tweede, al = e.alpha; e.tweede = false; e.alpha = false; e.bericht = '';
   if (k === '2nd') { e.tweede = !tw; return emuTeken(); }
   if (k === 'alpha') { e.alpha = !al; return emuTeken(); }
-  if (e.scherm === 'fout') { emuFoutToets(k); return emuTeken(); }
   let id = k;
   if (tw) id = '2:' + k; else if (al) id = 'a:' + k;
+  // een schermtoets werkt altijd: ook vanuit een menu of een foutmelding
+  const SCHERM = ['2:mode', 'mode', 'y=', 'window', '2:window', 'graph', 'trace', '2:graph', 'zoom', '2:trace', 'math', 'a:trace', 'a:y=', 'frac', 'a:window'];
+  if (e.scherm === 'fout') { if (!SCHERM.includes(id)) { emuFoutToets(k); return emuTeken(); } e.scherm = ['venster', 'tblset', 'y='].includes(e.fout.van) ? e.fout.van : 'home'; e.fout = null; e.g = null; }
+  if (e.scherm === 'menu' && SCHERM.includes(id)) { e.scherm = e.menu.van; e.menu = null; }
   // overal hetzelfde
   if (id === '2:mode') { e.scherm = 'home'; e.g = null; e.menu = null; emuVastVenster(); return emuTeken(); }
   if (id === 'mode') { emuVastVenster(); e.scherm = 'modus'; e.modusKol = e.graden ? 1 : 0; return emuTeken(); }
@@ -1248,15 +1251,13 @@ function emuToets(k) {
   if (id === '2:graph') { if (!emuVastVenster() || !emuVensterOk()) return emuTeken(); e.scherm = 'tabel'; e.tb = { top: 0, r: 0, c: 0, l: 0 }; return emuTeken(); }
   if (id === 'zoom') { if (!emuVastVenster() || !emuVensterOk()) return emuTeken(); return emuMenu('zoom'); }
   if (id === '2:trace') { if (!emuVastVenster() || !emuVensterOk()) return emuTeken(); return emuMenu('berekenen'); }
+  const MENU = { math: 'wisk', 'a:trace': 'yvar', 'a:y=': 'breuk', frac: 'breuk', 'a:window': 'func' };
+  if (MENU[id]) { if (!['home', 'y=', 'venster', 'tblset'].includes(e.scherm)) { e.scherm = 'home'; e.g = null; } return emuMenu(MENU[id]); }
   if (e.scherm === 'menu') { emuMenuToets(k, tw, al); return emuTeken(); }
   if (e.scherm === 'grafiek') { emuGrafToets(id); return emuTeken(); }
   if (e.scherm === 'tabel') { emuTabelToets(id); return emuTeken(); }
   if (e.scherm === 'modus') { emuModusToets(id); return emuTeken(); }
   // invoerschermen: home, y=, venster, tblset
-  if (id === 'math') return emuMenu('wisk');
-  if (id === 'a:trace') return emuMenu('yvar');
-  if (id === 'a:y=' || id === 'frac') return emuMenu('breuk');
-  if (id === 'a:window') return emuMenu('func');
   const tok = tw ? EMU_INVOEG2[k] : al ? null : EMU_INVOEG[k];
   if (tok) { emuInvoeg(tok); return emuTeken(); }
   if (['left', 'right', 'up', 'down', 'del', 'clear', 'enter', '2:enter'].includes(id)) { emuBewerk(id); return emuTeken(); }
@@ -1501,7 +1502,7 @@ function emuTeken() {
   const el = $('grScherm'); if (!el) return;
   el.classList.add('stil', 'zien');
   try { el.innerHTML = emuSVG(); } catch (f) { el.innerHTML = '<p>Fout: ' + esc(f.message) + '</p>'; console.error(f); }
-  document.querySelectorAll('#grPad .gk').forEach(b => { b.classList.remove('rood', 'volgende');
+  document.querySelectorAll('#grPad .gk').forEach(b => { b.classList.remove('volgende'); b.classList.toggle('rood', b.dataset.g === emu.laatste);
     b.classList.toggle('aan', (b.dataset.g === '2nd' && emu.tweede) || (b.dataset.g === 'alpha' && emu.alpha)); });
 }
 function emuSVG() {
@@ -2636,7 +2637,7 @@ function grZelf(regel) {
     if (o.x || o.y) Object.assign(emu.venster, { xscl: o.ops.xscl ? tiNum(o.ops.xscl) : 1, yscl: o.ops.yscl ? tiNum(o.ops.yscl) : 1 });
     if ('graden' in o.ops) emu.graden = true; emuBewaar(); }
   $('grIntro').innerHTML = regelHTML(intro);
-  Object.assign(emu, { scherm: 'home', g: null, menu: null, fout: null, tweede: false, alpha: false, sel: null, bericht: '' });
+  Object.assign(emu, { scherm: 'home', g: null, menu: null, fout: null, tweede: false, alpha: false, sel: null, bericht: '', laatste: null });
   if (!d.open) d.showModal();
   emuTeken(); grMaat();
 }
@@ -2657,7 +2658,7 @@ window.addEventListener('keydown', e => {
   if (!t) return;
   e.preventDefault(); e.stopImmediatePropagation(); emuDruk(t);
 }, true);
-function emuDruk(t) { emuToets(t); const b = document.querySelector(`#grPad .gk[data-g="${CSS.escape(t)}"]`); if (b) { b.classList.add('rood'); setTimeout(() => b.classList.remove('rood'), 160); } }
+function emuDruk(t) { emu.laatste = t; emuToets(t); }
 $('grPad').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; if ($('grDemo').classList.contains('emu')) return emuDruk(b.dataset.g); const sp = grSpeler, v = sp.st[sp.i + 1];
   if (v && v.k === b.dataset.g) { grStop(); grStap(1); } else { b.classList.remove('mis'); void b.offsetWidth; b.classList.add('mis'); } });
 
