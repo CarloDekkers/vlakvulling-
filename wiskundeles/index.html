@@ -814,10 +814,17 @@ function tiGetal(v) {
   if (/e/.test(t)) t = t.replace(/e\+?/, 'ᴇ');
   return t.replace(/^-/, '⁻');
 }
-const tiEsc = t => esc(String(t)).replace(/\(-\)/g, '⁻');
+const tiEsc = t => esc(String(t)).replace(/\(-\)/g, '⁻').replace(/(^|[(,=])-/g, '$1⁻');
 /* formule zoals op het Y=-scherm: machten als superscript */
 function tiFormule(t, fs) {
   return tiEsc(t).replace(/\^\(([^()]*)\)|\^(⁻?[\d.]+|[A-Zθ])/g, (m, a, b) => `<tspan dy="${-fs * 0.42}" font-size="${fs * 0.7}">${a ?? b}</tspan><tspan dy="${fs * 0.42}">​</tspan>`);
+}
+function tiFuncties(lijst) {   // Y2=nDeriv(Y1,X,X) geeft de hellinggrafiek van Y1
+  const fs = lijst.map(f => ({ ...f, kl: TI_KL[(f.n - 1) % 6] })), Yf = n => { const g = fs.find(q => q.n === +n); return g ? x => g.f(x) : () => NaN; };
+  for (const f of fs) { const m = f.ex.replace(/\s/g, '').match(/^nDeriv\(Y(\d),X,X\)$/i);
+    if (m) { const g = Yf(m[1]); f.f = afgeleide(x => g(x)); }
+    else f.f = tiFunctie(f.ex); }
+  return fs;
 }
 function tiFunctie(t) { return maakFunctie(String(t).replace(/⁻/g, '-').replace(/\(-\)/g, '-').replace(/X/g, 'x')); }
 function grSVG(regel) {
@@ -871,7 +878,7 @@ function grSVG(regel) {
     bericht = bericht || '';
     const st = parseFloat(String(o.ops.start ?? '0').replace('⁻', '-').replace(',', '.')), dt = parseFloat(String(o.ops.stap ?? '1').replace('⁻', '-').replace(',', '.'));
     const sel = o.ops.x != null ? parseFloat(o.ops.x.replace('⁻', '-').replace(',', '.')) : null;
-    const cw = 61, top = 31, kh = 19, rh = 14.2, fns = o.fs.slice(0, 4).map(f => ({ ...f, f: tiFunctie(f.ex) }));
+    const cw = 61, top = 31, kh = 19, rh = 14.2, fns = tiFuncties(o.fs).slice(0, 4);
     s += `<rect x="0" y="${top}" width="${W}" height="${kh}" fill="#d0d0d6"/>`;
     s += tekst(cw / 2, top + 15, 'X', 14, '#111', 'font-weight="700" text-anchor="middle"');
     fns.forEach((f, k) => { s += tekst(cw * (k + 1.5), top + 15, `Y<tspan font-size="10">${f.n}</tspan>`, 14, TI_KL[(f.n - 1) % 6], 'font-weight="700" text-anchor="middle"'); });
@@ -925,7 +932,7 @@ function grSVG(regel) {
   } else if (soort === 'grafiek') {
     const [x0, x1] = o.x || [-15.9, 15.9], [y0, y1] = o.y || [-10.4, 10.4];
     const top = 31, PH = H - top, X = x => (x - x0) / (x1 - x0) * W, Y = y => top + (y1 - y) / (y1 - y0) * PH;
-    const fns = o.fs.map(f => ({ ...f, f: tiFunctie(f.ex), kl: TI_KL[(f.n - 1) % 6] }));
+    const fns = tiFuncties(o.fs);
     s += `<clipPath id="gc${id}"><rect x="0" y="${top}" width="${W}" height="${PH}"/></clipPath><g clip-path="url(#gc${id})">`;
     const xs = parseFloat(o.ops.xscl || 1), ys = parseFloat(o.ops.yscl || 1);
     if (y0 <= 0 && y1 >= 0) { s += `<line x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(0)}" stroke="#111" stroke-width="1.2"/>`;
