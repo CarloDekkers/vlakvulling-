@@ -47,7 +47,9 @@
                         tekent over het plaatje van de opgave (punten in procenten)
      in driehoek: ook  cirkel: M 5 ; boog: M A B ; sector: M A B ; vlak: ABCD ;
                        gelijk: AD DB ; stippel: CD ; recht: ADC ;
-                       letters: uit  (geen letters, bijv. als het plaatje ze al heeft)
+                       letters: uit  (geen letters, bijv. als het plaatje ze al heeft) ;
+                       paar: A BC, B AC  (hoek en overstaande zijde in dezelfde kleur)
+     soort: 'theorie'  een uitleg in plaats van een opgave (eigen kleur in het menu)
 
    Zet hier geen tekst uit een lesboek: dit bestand staat online.
    Opgaven uit het boek lees je in met Opgaven → Importeren;

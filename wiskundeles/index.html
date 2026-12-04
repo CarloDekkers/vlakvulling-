@@ -159,7 +159,19 @@ svg.grafiek .balk{transform:scaleX(0);transition:transform 1s ease-in-out}
 #boekKeuze{margin:0 16px 8px;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;padding:0 10px;font:inherit;font-size:16px}
 #lijst{flex:1;overflow:auto;padding:0 16px 10px}
 .hst{margin:12px 0 6px;font-weight:800;color:var(--acc)}
-.opg{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 10px;margin:5px 0;min-height:50px}
+.hst-k,.par-k{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;font:inherit;color:inherit;cursor:pointer}
+.hst-k{font-weight:800;font-size:19px;color:var(--acc);padding:12px 4px 8px;border-bottom:2px solid var(--line)}
+.hst-k small{display:block;font-size:12px;font-weight:600;color:var(--soft)}
+.par-k{font-weight:800;font-size:16px;color:#8a6d3b;padding:10px 4px 8px 14px;border-bottom:1px solid var(--line)}
+.hst-k>span:nth-child(2),.par-k>span:nth-child(2){flex:1}
+.pijl{width:16px;text-align:center;font-size:14px}
+.aantal{font-size:12px;font-weight:700;color:var(--soft);background:#efe6d4;border-radius:10px;padding:2px 8px}
+.aantal i{font-style:normal;color:#2f7d4a}
+.par-l{padding:4px 0 8px 28px}
+.opg .nr{white-space:nowrap}
+.opg.th .nr{background:#dcefdf;color:#1d6b3a;font-size:15px}
+.opg.th.kies .nr{background:var(--acc);color:#fff}
+.opg{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 10px;margin:4px 0;min-height:44px}
 .opg .nr{font-weight:800;font-size:18px;min-width:52px;text-align:center;border-radius:8px;background:#efe6d4;padding:3px 6px}
 .opg .t{flex:1;line-height:1.25}
 .opg .t small{display:block;color:var(--soft)}
@@ -395,6 +407,7 @@ function alleOpgaven() {
   return [...m.values()];
 }
 const zoekOpgave = k => alleOpgaven().find(o => sleutel(o) === k);
+const opgLabel = o => o.soort === 'theorie' ? String(o.nr) : `H${o.hoofdstuk}: ${o.nr}`;
 const opgSort = (a, b) => ((a.volgorde ?? 1e9) - (b.volgorde ?? 1e9)) || nrSort(a.nr, b.nr);
 const nrSort = (a, b) => (parseFloat(a) - parseFloat(b)) || String(a).localeCompare(String(b), 'nl', { numeric: true });
 
@@ -429,6 +442,7 @@ function fmt(s) {
   let h = esc(s);
   h = h.replace(/∠/g, () => zet(TK_HOEK)).replace(/△/g, () => zet(TK_DRIEHOEK));
   h = h.replace(/&lt;=&gt;/g, '⇔').replace(/=&gt;/g, '⇒').replace(/-&gt;/g, '→').replace(/&lt;=/g, '≤').replace(/&gt;=/g, '≥').replace(/!=/g, '≠');
+  h = h.replace(/\[(rood|blauw|groen|oranje|paars)\]/g, (m, k) => String.fromCharCode(0x12 + 'rood blauw groen oranje paars'.split(' ').indexOf(k))).replace(/\[\/\]/g, '\u0011');   // kleur: eerst apart zetten (de / is geen breukstreep)
   h = h.replace(/(^|[^\w])pi(?![a-z])/g, '$1π');
   h = h.replace(/[=≈]/, '\u0006$&');   // het eerste = of ≈: daarop lijnen we regels uit
   // variabelen en namen van punten schuin: x, a, AB, △ABC (niet: sin, cos, woorden, de m van meter)
@@ -449,7 +463,7 @@ function fmt(s) {
   h = h.replace(/\^\(([^()]*)\)/g, '<sup>$1</sup>').replace(/\^(−?\d+(?:[.,]\d+)?|\u000e[^\u000f]*\u000f|[a-zA-Z])/g, '<sup>$1</sup>');
   h = h.replace(/([a-zA-Z]\u000f?)_\(([^()]*)\)/g, '$1<sub>$2</sub>').replace(/([a-zA-Z]\u000f?)_(\d+|\u000e[^\u000f]*\u000f|[a-zA-Z])/g, '$1<sub>$2</sub>');
   h = h.replace(/\u000e/g, '<i class="v">').replace(/\u000f/g, '</i>');
-  h = h.replace(/\[(rood|blauw|groen|oranje|paars)\]([\s\S]*?)\[\/\]/g, '<span class="k-$1">$2</span>');
+  h = h.replace(/[\u0012-\u0016]/g, c => `<span class="k-${'rood blauw groen oranje paars'.split(' ')[c.charCodeAt(0) - 0x12]}">`).replace(/\u0011/g, '</span>');
   h = h.replace(/\u0006(.)/, '<span class="is">$1</span>');
   while (/\u0004/.test(h)) h = h.replace(/\u0004(\d+)\u0005/g, (m, i) => blok[i]);
   return h.replace(/ {2,}/g, m => '&nbsp;'.repeat(m.length - 1) + ' ');
@@ -629,8 +643,9 @@ function svgTekst(t) {
   const B = { '1/2': '½', '1/3': '⅓', '2/3': '⅔', '1/4': '¼', '3/4': '¾', '1/5': '⅕', '1/8': '⅛' };
   return esc(String(t).replace(/\{(\d+)\/(\d+)\}/g, (m, a, b) => B[a + '/' + b] || a + '/' + b).replace(/sqrt\(([^()]*)\)/g, '√$1').replace(/-/g, '−'));
 }
+const PAARKLEUREN = ['#d62f2f', '#1f5fd1', '#18904a'], PAARKLEUR = { rood: '#d62f2f', blauw: '#1f5fd1', groen: '#18904a', oranje: '#e07b12', paars: '#8a3fc4' };
 function driehoekSVG(regel, foto = null) {
-  let geenLetters = false;
+  let geenLetters = false; const paren = [];
   const delen = regel.split(';').map(x => x.trim()).filter(Boolean);
   const kop = delen.shift() || 'ABC';
   const PUNT = /([A-Z]'?)\s*\(\s*(-?[\d.]+)\s*[,;]\s*(-?[\d.]+)\s*\)/g;
@@ -644,6 +659,7 @@ function driehoekSVG(regel, foto = null) {
   for (const d of delen) {
     let m;
     if (/^letters\s*:\s*(uit|nee|geen)$/i.test(d)) geenLetters = true;
+    else if ((m = d.match(/^(?:paar|paren)\s*:\s*(.+)$/i))) for (const it of m[1].split(',')) { const w = it.trim().split(/\s+/); if (w.length >= 2) paren.push({ h: w[0], z: w[1], k: PAARKLEUR[(w[2] || '').toLowerCase()] || PAARKLEUREN[paren.length % 3] }); }
     else if ((m = d.match(/^recht(?:e hoek(?:en)?)?\s*:\s*(.+)$/i))) rechten.push(...(m[1].match(/(?:[A-Z]'?){1,3}/g) || []));
     else if ((m = d.match(/^cirkels?\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(/([A-Z]'?)\s*(?:r\s*=\s*)?(\d+(?:[.,]\d+)?)/g)) cirkels.push([q[1], parseFloat(q[2].replace(',', '.'))]);
     else if ((m = d.match(/^(boog|sector)\s*:\s*(.+)$/i))) { const l = lettersVan(m[2]); if (l.length >= 3) bogen.push({ soort: m[1].toLowerCase(), M: l[0], A: l[1], B: l[2], groot: /groot/i.test(m[2]) }); }
@@ -733,6 +749,10 @@ function driehoekSVG(regel, foto = null) {
   bogen.filter(b => b.soort === 'boog').forEach(b => svg += `<path class="teken gloei" pathLength="1" d="${boogPad(b, false)}" stroke="#e07b12" stroke-width="8" stroke-linecap="round" opacity=".9" style="--d:2.1s;--t:.8s"/>`);
   for (const l of licht) { const a = l.match(/[A-Z]'?/g); if (a && a.length === 2 && pt[a[0]] && pt[a[1]])
     svg += lijn(a[0], a[1], 'teken gloei', `stroke="#e07b12" stroke-width="9" stroke-linecap="round" opacity=".85" style="--d:2.3s;--t:.6s"`); }
+  // paren: een hoek en de zijde die er tegenover ligt in dezelfde kleur
+  paren.forEach((pr, i) => { const h = hoekVan(pr.h), z = pr.z.match(/[A-Z]'?/g), d = 2.5 + i * 0.5;
+    if (h) { const b = boog(...h, 44); svg += `<path class="vs" style="--d:${d}s" d="M${r1(pt[h[0]][0])} ${r1(pt[h[0]][1])}L${b.d.slice(1)}Z" fill="${pr.k}" fill-opacity=".3" stroke="${pr.k}" stroke-width="2.5"/>`; }
+    if (z && z.length === 2 && pt[z[0]] && pt[z[1]]) svg += lijn(z[0], z[1], 'teken', `stroke="${pr.k}" stroke-width="8" stroke-linecap="round" opacity=".8" style="--d:${d + 0.2}s;--t:.6s"`); });
   for (const rh of rechten) { const rl = rh.match(/[A-Z]'?/g) || [];
     if (rl.length !== 3 || !rl.every(n => pt[n])) continue;
     const b = boog(rl[1], rl[0], rl[2], 1), z = 20, V = pt[rl[1]];
@@ -746,10 +766,11 @@ function driehoekSVG(regel, foto = null) {
   alle.forEach(n => { const u = nrm([pt[n][0] - zw2[0], pt[n][1] - zw2[1]]);
     if (!geenLetters) svg += `<text class="vs" style="--d:${namen.includes(n) ? 1.3 : 1.6}s" x="${r1(pt[n][0] + 28 * u[0])}" y="${r1(pt[n][1] + 28 * u[1] + 9)}" font-size="27" font-weight="700" font-style="italic" text-anchor="middle" fill="#2e2a23"${foto ? ' paint-order="stroke" stroke="#fff" stroke-width="6"' : ''}>${esc(n)}</text>`;
     if (!namen.includes(n)) svg += `<circle class="vs" style="--d:1.6s" cx="${r1(pt[n][0])}" cy="${r1(pt[n][1])}" r="4.5" fill="#2e2a23"/>`; });
+  const zijKleur = {}; paren.forEach(pr => { const z = pr.z.match(/[A-Z]'?/g); if (z && z.length === 2) zijKleur[sk(z[0], z[1])] = pr.k; });
   for (const { p: a, q: b, t } of Object.values(zl)) { if (!pt[a] || !pt[b]) continue;
     const mid = [(pt[a][0] + pt[b][0]) / 2, (pt[a][1] + pt[b][1]) / 2];
     let nn = nrm([-(pt[b][1] - pt[a][1]), pt[b][0] - pt[a][0]]); if ((mid[0] - zw2[0]) * nn[0] + (mid[1] - zw2[1]) * nn[1] < 0) nn = [-nn[0], -nn[1]];
-    svg += `<text class="vs" style="--d:1.9s" x="${r1(mid[0] + 24 * nn[0])}" y="${r1(mid[1] + 24 * nn[1] + 8)}" font-size="22" font-weight="700" text-anchor="middle" fill="#d62f2f" paint-order="stroke" stroke="#fff" stroke-width="5">${svgTekst(t)}</text>`; }
+    svg += `<text class="vs" style="--d:1.9s" x="${r1(mid[0] + 24 * nn[0])}" y="${r1(mid[1] + 24 * nn[1] + 8)}" font-size="22" font-weight="700" text-anchor="middle" fill="${zijKleur[sk(a, b)] || '#d62f2f'}" paint-order="stroke" stroke="#fff" stroke-width="5">${svgTekst(t)}</text>`; }
   return svg + '</svg>';
 }
 
@@ -970,7 +991,7 @@ function blokHTML(b) {
   if (!o) return `<div class="kop"><span class="label">?</span><span class="titel">Deze opgave bestaat niet meer</span><div class="blokknoppen"><button data-k="weg" title="Weghalen">✕</button></div></div><div class="schrijfruimte"></div>`;
   const st = stappenVan(o); huidig = o;
   const vraag = String(o.vraag || '').split('\n').map(r => `<div>${regelHTML(r)}</div>`).join('');
-  return `<div class="kop"><span class="label">H${esc(o.hoofdstuk)} · ${esc(o.nr)}</span><span class="titel">${fmt(o.titel || '')}</span>
+  return `<div class="kop"><span class="label">${esc(opgLabel(o))}</span><span class="titel">${fmt(o.titel || '')}</span>
       <div class="blokknoppen">${st.length ? `<span class="teller"></span><button data-k="terug" title="Stap terug">◀</button><button class="vol" data-k="verder">Volgende ▶</button>` : ''}<button data-k="weg" title="Weghalen">✕</button></div></div>
     <div class="vraag zien">${o.afbeelding ? `<img class="rechts" src="${esc(o.afbeelding)}" alt="" onload="if(this.naturalWidth>1.7*this.naturalHeight)this.classList.remove('rechts')">` : ''}${vraag}</div>
     ${st.length ? `<div class="uitwerking">${st.map((regels, i) => `<div class="stap" data-i="${i}">${regels.map(r => `<div>${regelHTML(r)}</div>`).join('')}</div>`).join('')}</div>` : ''}
@@ -1981,24 +2002,45 @@ function past(o, z) {
     if (m) return String(o.hoofdstuk) === m[1] && String(o.nr).toLowerCase() === m[2];
     if (/^[a-z]\d+$/.test(w)) return String(o.nr).toLowerCase() === w;
     if (/^\d+\w?$/.test(w)) return String(o.nr).toLowerCase() === w || String(o.nr).toLowerCase().startsWith(w) && /^\d+[a-z]$/.test(String(o.nr).toLowerCase());
-    return (o.titel + ' ' + o.htitel + ' ' + o.vraag).toLowerCase().includes(w);
+    return (o.titel + ' ' + o.htitel + ' ' + o.vraag + ' ' + o.nr + ' ' + (o.paragraaf || '')).toLowerCase().includes(w);
   });
 }
+const menuOpen = new Set(opslag.lees('menuOpen', []));
 function vulLijst() {
-  const boek = $('boekKeuze').value, z = $('zoek').value.toLowerCase().split(/[\s,]+/).filter(Boolean);
+  const boek = $('boekKeuze').value, z = $('zoek').value.toLowerCase().split(/[\s,]+/).filter(Boolean), zoekt = z.length > 0;
   const lijst = alleOpgaven().filter(o => (!boek || o.boek === boek) && past(o, z));
   const groepen = new Map();
-  for (const o of lijst) { const k = `${o.boek}|${o.hoofdstuk}`; if (!groepen.has(k)) groepen.set(k, { o, lijst: [] }); groepen.get(k).lijst.push(o); }
+  for (const o of lijst) { const k = `${o.boek}|${o.hoofdstuk}`; if (!groepen.has(k)) groepen.set(k, { k, o, lijst: [] }); groepen.get(k).lijst.push(o); }
   const kop = [...groepen.values()].sort((a, b) => a.o.boek.localeCompare(b.o.boek, 'nl', { numeric: true }) || nrSort(a.o.hoofdstuk, b.o.hoofdstuk));
-  $('lijst').innerHTML = kop.length ? kop.map(g => `<div class="hst">${boek ? '' : esc(g.o.boek) + ' · '}Hoofdstuk ${esc(g.o.hoofdstuk)}${g.o.htitel ? ' · ' + esc(g.o.htitel) : ''}</div>` +
-    g.lijst.sort(opgSort).map((o, i, a) => (o.paragraaf && o.paragraaf !== a[i - 1]?.paragraaf ? `<div class="par">${esc(o.paragraaf)}</div>` : '') + `<div class="opg ${gekozen.has(sleutel(o)) ? 'kies' : ''}" data-k="${esc(sleutel(o))}" role="button" tabindex="0">
-      <span class="nr">${esc(o.nr)}</span><span class="t">${fmt(o.titel || String(o.vraag || '').split('\n')[0].slice(0, 70))}<small>${stappenVan(o).length} stappen${o.eigen ? ' · eigen opgave' : ''}</small></span>
-      <button class="bew" data-bew title="Bewerken">✎</button></div>`).join('')).join('')
-    : `<div class="leeg-melding">Geen opgaven gevonden. Maak er een met <b>+ Nieuwe opgave</b>.</div>`;
+  const pijl = open => `<span class="pijl">${open ? '▾' : '▸'}</span>`;
+  const item = o => {
+    const th = o.soort === 'theorie', n = stappenVan(o).length;
+    return `<div class="opg ${th ? 'th' : ''} ${gekozen.has(sleutel(o)) ? 'kies' : ''}" data-k="${esc(sleutel(o))}">
+      <span class="nr">${esc(th ? String(o.nr).replace(/^\d+\.\d+\s+/, '') : opgLabel(o))}</span><span class="t">${th ? fmt(o.titel || '') : ''}<small>${n} ${n === 1 ? 'stap' : 'stappen'}</small></span>
+      <button class="bew" data-bew title="Bewerken">✎</button></div>`;
+  };
+  $('lijst').innerHTML = kop.length ? kop.map(g => {
+    const hOpen = zoekt || menuOpen.has('H|' + g.k) || kop.length === 1 && !menuOpen.has('h|' + g.k);
+    let h = `<button class="hst-k" data-open="${esc('H|' + g.k)}">${pijl(hOpen)}<span>H${esc(g.o.hoofdstuk)}${g.o.htitel ? ' · ' + esc(g.o.htitel) : ''}${boek ? '' : `<small>${esc(g.o.boek)}</small>`}</span><span class="aantal">${g.lijst.length}</span></button>`;
+    if (!hOpen) return h;
+    const par = new Map();
+    for (const o of g.lijst.sort(opgSort)) { const p = o.paragraaf || 'Overige opgaven'; if (!par.has(p)) par.set(p, []); par.get(p).push(o); }
+    for (const [p, l] of par) {
+      const pk = 'P|' + g.k + '|' + p, pOpen = zoekt || menuOpen.has(pk), nTh = l.filter(o => o.soort === 'theorie').length;
+      h += `<button class="par-k" data-open="${esc(pk)}">${pijl(pOpen)}<span>${esc(p)}</span><span class="aantal">${l.length - nTh}${nTh ? ` · <i>${nTh} uitleg</i>` : ''}</span></button>`;
+      if (pOpen) h += `<div class="par-l">${l.map(item).join('')}</div>`;
+    }
+    return h;
+  }).join('') : `<div class="leeg-melding">Geen opgaven gevonden. Maak er een met <b>+ Nieuwe opgave</b>.</div>`;
   $('opBord').disabled = !gekozen.size;
   $('opBord').textContent = gekozen.size ? `Zet op het bord (${gekozen.size})` : 'Zet op het bord';
 }
 $('lijst').addEventListener('click', e => {
+  const kn = e.target.closest('[data-open]');
+  if (kn) { const k = kn.dataset.open, isOpen = kn.querySelector('.pijl').textContent === '▾', rest = k.slice(2);
+    if (k.startsWith('H|')) { if (isOpen) { menuOpen.delete(k); menuOpen.add('h|' + rest); } else { menuOpen.add(k); menuOpen.delete('h|' + rest); } }
+    else isOpen ? menuOpen.delete(k) : menuOpen.add(k);
+    opslag.schrijf('menuOpen', [...menuOpen]); vulLijst(); return; }
   const r = e.target.closest('.opg'); if (!r) return;
   if (e.target.closest('[data-bew]')) { openEditor(zoekOpgave(r.dataset.k)); return; }
   const k = r.dataset.k; gekozen.has(k) ? gekozen.delete(k) : gekozen.add(k); vulLijst();
