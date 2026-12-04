@@ -3828,7 +3828,7 @@ $('grPad').addEventListener('click', e => { const b = e.target.closest('[data-g]
 
 /* ================= schaal en tekenlagen ================= */
 let s = 1, dpr = 1;
-function schaal() {
+function schaal(teken = true) {   // teken = false: de inkt pas tekenen als het bord ook op zijn nieuwe plek geschoven is (anders trilt het bij zoomen)
   const beschikbaar = bord.clientWidth - (bord.clientWidth > 900 ? 40 : 12);
   const L = strookL(), R = strookR(), breed = VELB + (L + R) * STROOK;
   s = Math.max(0.12, beschikbaar / breed * inst.zoom);
@@ -3838,9 +3838,9 @@ function schaal() {
   rijIndeling(); lijnUit();
   schaalEl.style.height = Math.max(vel.offsetHeight, bord.clientHeight / s) * s + 'px';
   strookMaat();
-  maatCanvas();
+  maatCanvas(teken);
 }
-function maatCanvas() {
+function maatCanvas(teken = true) {
   dpr = Math.min(window.devicePixelRatio || 1, 2);
   const r = bord.getBoundingClientRect();
   for (const c of [inkt, live]) {
@@ -3848,7 +3848,7 @@ function maatCanvas() {
     const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
   }
-  tekenAlles();
+  if (teken) tekenAlles();
 }
 new ResizeObserver(schaal).observe(bord);
 new ResizeObserver(() => { schaalEl.style.height = Math.max(vel.offsetHeight, bord.clientHeight / s) * s + 'px'; strookMaat(); vraagTekenen(); }).observe(vel);
@@ -3875,7 +3875,7 @@ function lijnStrokenUit() {
 /* zoomen met knoppen: het midden van wat je ziet blijft in het midden */
 function zoomStap(f) {
   const mx = bord.clientWidth / 2, my = bord.clientHeight / 2, o = oorsprong(), vp = [(mx - o.x) / s, (my - o.y) / s];
-  inst.zoom = f ? Math.max(0.3, Math.min(4, inst.zoom * f)) : 1; schaal();
+  inst.zoom = f ? Math.max(0.3, Math.min(4, inst.zoom * f)) : 1; schaal(false);
   if (f) { bord.scrollLeft = schaalEl.offsetLeft + strookL() * STROOK * s + vp[0] * s - mx; bord.scrollTop = schaalEl.offsetTop + vp[1] * s - my; }
   else lijnStrokenUit();
   bewaarInst(); toonZoomKeuze(); tekenAlles(); toonZoomStand();
@@ -3891,7 +3891,7 @@ $('strookKnop').addEventListener('click', e => { e.stopPropagation(); sluitPenPa
 $('strookPaneel').addEventListener('click', e => { e.stopPropagation(); const z = e.target.closest('[data-zm]'); if (z) { zoomStap(+z.dataset.zm); return; }
   const b = e.target.closest('[data-sw]'); if (!b) return; sluitStrookPaneel(); zetStroken(b.dataset.sw); });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#strookPaneel, #strookKnop')) sluitStrookPaneel(); });
-bord.addEventListener('scroll', vraagTekenen, { passive: true });
+bord.addEventListener('scroll', () => { if (tekenVraag) { cancelAnimationFrame(tekenVraag); tekenVraag = 0; } tekenAlles(); }, { passive: true });
 let tekenVraag = 0;
 function vraagTekenen() { if (!tekenVraag) tekenVraag = requestAnimationFrame(() => { tekenVraag = 0; tekenAlles(); }); }
 
@@ -4438,18 +4438,18 @@ function knijp() {
   const m = midden(pan.ids);
   let z = pan.z0 * m.d / pan.d0; if (Math.abs(z - 1) < 0.04) z = 1;   // klikt vast op de gewone grootte
   z = Math.max(0.3, Math.min(4, z));
-  if (Math.abs(z - inst.zoom) > 0.002) { inst.zoom = z; schaal(); }
+  if (Math.abs(z - inst.zoom) > 0.002) { inst.zoom = z; schaal(false); }
   bord.scrollLeft = schaalEl.offsetLeft + strookL() * STROOK * s + pan.vp[0] * s - m.x;
   bord.scrollTop = schaalEl.offsetTop + pan.vp[1] * s - m.y;
-  vraagTekenen();
+  tekenAlles();   // meteen, in hetzelfde beeld als het geschoven bord
 }
 // computer: Ctrl + scrollwiel of knijpen op het touchpad
 let wielTijd = 0;
 bord.addEventListener('wheel', e => {
   if (!e.ctrlKey) return; e.preventDefault();
   const r = bord.getBoundingClientRect(), o = oorsprong(), mx = e.clientX - r.left, my = e.clientY - r.top, vp = [(mx - o.x) / s, (my - o.y) / s];
-  inst.zoom = Math.max(0.3, Math.min(4, inst.zoom * Math.exp(-e.deltaY * 0.01))); schaal();
-  bord.scrollLeft = schaalEl.offsetLeft + strookL() * STROOK * s + vp[0] * s - mx; bord.scrollTop = schaalEl.offsetTop + vp[1] * s - my;
+  inst.zoom = Math.max(0.3, Math.min(4, inst.zoom * Math.exp(-e.deltaY * 0.01))); schaal(false);
+  bord.scrollLeft = schaalEl.offsetLeft + strookL() * STROOK * s + vp[0] * s - mx; bord.scrollTop = schaalEl.offsetTop + vp[1] * s - my; tekenAlles();
   clearTimeout(wielTijd); wielTijd = setTimeout(() => { bewaarInst(); toonZoomKeuze(); }, 400);
 }, { passive: false });
 function toonZoomKeuze() { document.querySelectorAll('#zoomKeuze span').forEach(x => x.classList.toggle('aan', Math.abs(+x.dataset.z - inst.zoom) < 0.01)); }
