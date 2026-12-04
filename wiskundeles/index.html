@@ -458,6 +458,7 @@ dialog.klein{max-width:min(460px,94vw)}
       <li><b>assenstelsel met de knop</b>: tik in de bovenste balk op de knop met de assen en kies alle vier de kwadranten, alleen het eerste, of het eerste en tweede of eerste en vierde kwadrant. Onderin kies je het raster (lijntjes of puntjes), streepjes, getallen en van welk getal tot welk getal de assen lopen. Sleep het oranje bolletje om te verschuiven en het vierkantje om groter of kleiner te maken. Tik op <b>✓ Klaar</b>; later aanpassen doe je met de <b>hand</b>: tik op een as. Met de pen kun je gewoon in het assenstelsel tekenen zonder dat het verschuift.</li>
       <li><b>assenstelsel</b>: teken met <b>Vormen</b> een kruis (een lange horizontale en een lange verticale lijn). Kies onderin het raster (geen, licht, ruitjes, donker, puntjes), sleep de bolletjes om de assen langer te maken, het vierkantje om alles groter of kleiner te maken, het oranje bolletje om te verschuiven. Met <b>✓ Vast</b> staat het vast.</li>
       <li><b>hyperbool met asymptoten</b>: teken in een assenstelsel eerst de twee asymptoten (een horizontale en een verticale lijn), dan met <b>Vormen</b> een tak. De asymptoten worden gestippeld; teken daarna de tweede tak.</li>
+      <li><b>figuren verplaatsen en groter of kleiner maken</b>: kies de <b>hand</b> (of Vormen) en tik op een lijn, cirkel, ellips, veelhoek, boog of grafiek. Sleep het oranje bolletje om te verplaatsen en het vierkantje om groter of kleiner te maken. Bij een lijn sleep je ook de uiteinden. Met de pen tik je er gewoon doorheen.</li>
       <li><b>knoppenbalk verplaatsen</b>: pak de balk met je vinger vast bij het greepje (de puntjes helemaal aan het begin) of een lege plek, en sleep hem naar boven, onder, links of rechts. Hij gaat naar de rand die het dichtstbij is. Het kan ook bij Meer.</li>
       <li><b>soort lijn</b>: de knop met de streepjes wisselt tussen doorgetrokken, streepjes, puntjes en streep-punt (of druk op S)</li>
       <li><b>meer kleuren en diktes</b>: tik op het rondje naast de kleuren, of tik nog eens op de pen, markeerstift of gum. Daar kies je ook de breedte en kleur van de markeerstift, een rechte markeerstreep en de grootte van de gum</li>
@@ -4553,7 +4554,27 @@ function tekenAssen(ctx, l, dy) {
   ctx.font = `${q.getal ? 22 : 24}px ${SERIF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(q.getal ? '0' : 'O', ox - 14, oy + 18);
   ctx.restore();
 }
+/* een getekende wiskundefiguur zonder eigen bolletjes (lijn, cirkel, ellips, veelhoek, boog, hyperbool ...) kun je verplaatsen en groter of kleiner maken */
+const vrijeVorm = l => !!(l && !l.param && l.vorm && l.soort === 'pen' && !l.groep && l.pts && l.pts.length > 1);
+function vormKader(pts) { let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (const p of pts) if (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); } return { x0, x1, y0, y1, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 }; }
+function vrijeHandvatten(l) {
+  const P = l.pts.filter(Boolean);
+  if (l.vorm === 'lijn' && P.length === 2) return [{ k: 'mv', p: [(P[0][0] + P[1][0]) / 2, (P[0][1] + P[1][1]) / 2], top: 1 }, { k: 'p0', p: P[0] }, { k: 'p1', p: P[1] }];
+  const b = vormKader(P), m = 14;
+  return [{ k: 'mv', p: [b.cx, b.cy], top: 1 }, { k: 'sc', p: [b.x1 + m, b.y1 + m], schaal: 1 }];
+}
+function sleepVrij(l, k, pl, orig) {
+  const P0 = orig.pts;
+  if (k === 'p0' || k === 'p1') { const i = k === 'p0' ? 0 : 1, a = P0[1 - i]; l.pts = i ? [a.slice(), hoekSnap(a, pl)[1]] : [hoekSnap(a, pl)[1], a.slice()]; return; }
+  const b = vormKader(P0);
+  if (k === 'mv') { const dx = pl[0] - b.cx, dy = pl[1] - b.cy; l.pts = P0.map(p => p ? [p[0] + dx, p[1] + dy] : null); return; }
+  if (k === 'sc') {   // vanuit het midden, in alle richtingen even veel: een cirkel blijft een cirkel
+    const r0 = Math.hypot(b.x1 + 14 - b.cx, b.y1 + 14 - b.cy) || 1, f = Math.max(0.1, Math.min(8, Math.hypot(pl[0] - b.cx, pl[1] - b.cy) / r0));
+    l.pts = P0.map(p => p ? [b.cx + (p[0] - b.cx) * f, b.cy + (p[1] - b.cy) * f] : null);
+  }
+}
 function handvatten(l) {   // in coördinaten van het blok
+  if (vrijeVorm(l)) return vrijeHandvatten(l);
   const q = l.param; if (!q) return [];
   if (l.vorm === 'assen') return assenHandvatten(q);
   if (l.vorm === 'derdegraads' || l.vorm === 'sinus') { const f = l.vorm === 'sinus' ? sinusF(q) : kubiekF(q); return [{ k: 't1', p: [q.x1, q.y1], top: 1 }, { k: 't2', p: [q.x2, q.y2], top: 1 }, { k: 'a', p: [q.xa, f(q.xa)] }, { k: 'b', p: [q.xb, f(q.xb)] }]; }
@@ -4563,7 +4584,8 @@ function handvatten(l) {   // in coördinaten van het blok
 }
 function sleepHandvat(l, k, pl) {   // pl: punt in coördinaten van het blok
   const q = l.param;
-  if (l.vorm === 'derdegraads') {
+  if (vrijeVorm(l)) { sleepVrij(l, k, pl, sleep ? sleep.orig : l); }
+  else if (l.vorm === 'derdegraads') {
     if (k === 't1') { q.x1 = Math.max(q.xa + 4, Math.min(q.x2 - 10, pl[0])); q.y1 = pl[1]; }
     else if (k === 't2') { q.x2 = Math.min(q.xb - 4, Math.max(q.x1 + 10, pl[0])); q.y2 = pl[1]; }
     else if (k === 'a') q.xa = Math.min(pl[0], q.x1 - 4);
@@ -4601,9 +4623,10 @@ function sleepHandvat(l, k, pl) {   // pl: punt in coördinaten van het blok
 }
 let greep = null, sleep = null;
 function kies(l) { greep = l; if (!bezig) tekenLive(); }
-function lijnMetHandvatBij(p, r, hand = false) {   // een bewerkbare grafiek vlak bij punt p (vel); een assenstelsel alleen met de hand
+function lijnMetHandvatBij(p, r, hand = false, vormTik = false) {   // een bewerkbare figuur vlak bij punt p (vel); een assenstelsel alleen met de hand, lijnen en cirkels met de hand of Vormen
   const tops = blokTops(); let best = null, bd = r;
-  for (const l of bordData.lijnen) { if (!l.param || !l.pts) continue; if (l.vorm === 'assen' ? !hand : l.param.vast) continue; const dy = tops[l.blok]; if (dy == null) continue;
+  for (const l of bordData.lijnen) { if (!l.pts) continue;
+    if (!l.param) { if (!vrijeVorm(l) || !(hand || vormTik)) continue; } else if (l.vorm === 'assen' ? !hand : l.param.vast) continue; const dy = tops[l.blok]; if (dy == null) continue;
     for (let i = 0; i + 1 < l.pts.length; i++) { if (!l.pts[i] || !l.pts[i + 1]) continue; const d = afstTotLijn(p, [l.pts[i][0], l.pts[i][1] + dy], [l.pts[i + 1][0], l.pts[i + 1][1] + dy]); if (d < bd) { bd = d; best = l; } } }
   return best;
 }
@@ -4611,6 +4634,8 @@ function tekenHandvatten() {
   if (!greep || !bordData.lijnen.includes(greep)) { greep = null; return; }
   const dy = blokTops()[greep.blok]; if (dy == null) return;
   zetTransform(lctx); lctx.globalAlpha = 1; lctx.setLineDash([]);
+  if (vrijeVorm(greep) && greep.vorm !== 'lijn') { const b = vormKader(greep.pts), m = 14;
+    lctx.setLineDash([6 / s, 5 / s]); lctx.lineWidth = 1.5 / s; lctx.strokeStyle = '#1f5fd1aa'; lctx.strokeRect(b.x0 - m, b.y0 - m + dy, b.x1 - b.x0 + 2 * m, b.y1 - b.y0 + 2 * m); lctx.setLineDash([]); }
   for (const h of handvatten(greep)) {
     lctx.beginPath();
     if (h.schaal) { const z = 12 / s; lctx.rect(h.p[0] - z, h.p[1] + dy - z, 2 * z, 2 * z); } else lctx.arc(h.p[0], h.p[1] + dy, (h.top ? 13 : 10) / s, 0, 7);
@@ -4644,7 +4669,7 @@ function eindeWijzer(e) {
   const l = bezig; bezig = null;
   if (l.soort === 'gum') { if (l.weg.length) doe({ t: 'weg', lijnen: l.weg }); tekenLive(); return; }   // lijnen zijn al weg; dit zet het gummen in de geschiedenis
   if (e.type === 'pointercancel' && l.ruw.length < 3) { tekenLive(); return; }
-  if ((l.vormModus || l.pen) && lengte(l.ruw) < 6 / s && e.type === 'pointerup') { const g = lijnMetHandvatBij(l.ruw[0], 24 / s); if (g && (l.vormModus || performance.now() - (w ? w.t0 : 0) < 250)) { tekenLive(); kies(g); return; } }
+  if ((l.vormModus || l.pen) && lengte(l.ruw) < 6 / s && e.type === 'pointerup') { const g = lijnMetHandvatBij(l.ruw[0], 24 / s, false, l.vormModus); if (g && (l.vormModus || performance.now() - (w ? w.t0 : 0) < 250)) { tekenLive(); kies(g); return; } }
   if (l.vormModus && !l.vast) { const v = herken(l.ruw); if (v) zetVorm(l, v); }
   if (l.mRecht && l.pts.length > 1) { l.pts = [l.pts[0], l.pts[l.pts.length - 1]]; l.vorm = 'lijn'; }
   const lijn = { blok: l.blok, soort: l.soort, kleur: l.kleur, dikte: l.dikte, pts: l.pts.map(q => [+q[0].toFixed(1), +q[1].toFixed(1)]), vorm: l.vorm || null, dicht: l.dicht || false, tijd: Date.now() };
