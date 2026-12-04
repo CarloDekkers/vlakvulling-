@@ -2503,7 +2503,9 @@ function emuSVG() {
   if (split && e.splits === 1 && scherm !== 'tabel' || scherm === 'home' && !split) {
     const items = []; let k = 0;
     for (const h of e.hist) { if (h.tok) items.push({ s: tok(h.tok), t: h.tok, r: false, k: k++ }); if (h.uit != null) items.push({ s: h.uit, r: !h.links, k: k++ }); }
-    const lh = 22; let y = H - 8;
+    // zoals de TI: het scherm vult van boven naar beneden; pas als het vol is, schuift alles omhoog
+    const lh = 22; let y0 = H - 8; while (y0 - lh > homeTop + 14) y0 -= lh;
+    let y = Math.min(H - 8, y0 + items.length * lh);
     const vraag = e.run && e.run.wacht && e.run.wacht.soort === 'invoer' ? (e.run.wacht.tekst != null ? e.run.wacht.tekst : e.run.wacht.vars[0] + '=?') : '';
     const nu = e.run && !e.run.wacht ? '' : vraag ? T(6, y, esc(vraag)) + regel(8 + emuBreed(vraag), y, e.regel, e.pos, W - 14 - emuBreed(vraag), true) : `${regel(6, y, e.regel, e.pos, W - 12, e.sel == null && scherm === 'home')}`;
     let rest = ''; y -= lh;
