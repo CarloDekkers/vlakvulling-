@@ -483,9 +483,12 @@ function fmt(s) {
   // letters na een getal (2ab, 4xy) of voor een macht (ax^n) zijn variabelen, geen woord
   const GEEN = /^(km|cm|mm|dm|kg|ms|uur|min|sec|dy|dx|dt|ds|sin|cos|tan|log|ln|exp|en|of|is|op|in|de|het|een)$/;
   h = h.replace(/(\d)([a-z]{2,3})(?![A-Za-zÀ-ÿ(])/g, (m, c, w) => GEEN.test(w) ? m : c + '\u000e' + w + '\u000f')
-   .replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])([a-z]{2,3})(?=\^)/g, (m, p, w) => GEEN.test(w) ? m : p + '\u000e' + w + '\u000f');
+   .replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])([a-z]{2,3})(?=\^)/g, (m, p, w) => GEEN.test(w) ? m : p + '\u000e' + w + '\u000f')
+   // in een formule: "L = at + b", "y = bx", "-ab": letters naast = + − · zijn variabelen
+   .replace(/([=+\-−·*(]\s*|^\s*-)([a-z]{2,3})(?=\s*\u0006?(?:[=+\-−·*)]|$))/g, (m, p, w) => GEEN.test(w) || !/[=+\-−·*(]/.test(p) && !/^\s*-$/.test(p) ? m : p + '\u000e' + w + '\u000f')
+   .replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])([a-z]{2,3})(?=\s*\u0006?[=+−]\s*[\da-z(])/g, (m, p, w) => GEEN.test(w) ? m : p + '\u000e' + w + '\u000f');
   // variabelen en namen van punten schuin: x, a, AB, △ABC (niet: sin, cos, woorden, de m van meter)
-  h = h.replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])((?:[A-Z]'?){1,5}|[a-z])(?![A-Za-zÀ-ÿ])/g, (m, p, w, off, str) => /^(GR|SOS|CAS|TOA)$/.test(w) || w === 'm' && /\d\s$/.test(str.slice(0, off + p.length))
+  h = h.replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])((?:[A-Z]'?){1,5}|[a-z])(?![A-Za-zÀ-ÿ])/g, (m, p, w, off, str) => /^(GR|SOS|CAS|TOA|TI|HP|MAX|MIN|ROOT|ISCT|ZERO|TABLE|CALC|TRACE|OK|OF)$/.test(w) || w === 'm' && /\d\s$/.test(str.slice(0, off + p.length))
     || /^[a-z]$/.test(w) && (/[a-z]\/$/.test(str.slice(0, off + p.length)) || /^\/[a-z]/.test(str.slice(off + m.length)))
     || /[°'’]$/.test(str.slice(0, off + p.length)) || /^(I|II|III|IV)$/.test(w)
     || /^[a-h]$/.test(w) && /^\s*$/.test(str.slice(0, off + p.length).replace(/<[^>]*>/g, '')) && /^\.\s/.test(str.slice(off + m.length)) ? m : p + '\u000e' + w + '\u000f');   // eenheden als m/s en km/u rechtop
