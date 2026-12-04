@@ -490,11 +490,12 @@ function fmt(s) {
   h = h.replace(/(\d)([a-z]{2,3})(?![A-Za-zÀ-ÿ(])/g, (m, c, w) => GEEN.test(w) ? m : c + '\u000e' + w + '\u000f')
    .replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])([a-z]{2,3})(?=\^)/g, (m, p, w) => GEEN.test(w) ? m : p + '\u000e' + w + '\u000f')
    // in een formule: "L = at + b", "y = bx", "-ab": letters naast = + − · zijn variabelen
-   .replace(/([=+\-−·*(]\s*|^\s*-)([a-z]{2,3})(?=\s*\u0006?(?:[=+\-−·*)]|$))/g, (m, p, w) => GEEN.test(w) || !/[=+\-−·*(]/.test(p) && !/^\s*-$/.test(p) ? m : p + '\u000e' + w + '\u000f')
-   .replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])([a-z]{2,3})(?=\s*\u0006?[=+−]\s*[\da-z(])/g, (m, p, w) => GEEN.test(w) ? m : p + '\u000e' + w + '\u000f');
+   .replace(/([=+\-−·*(]\s*|^\s*-)([a-z]{2,3})(?=\s*\u0006?(?:[=+\-−·*)]|$))/g, (m, p, w, off, str) => GEEN.test(w) || !/[=+\-−·*(]/.test(p) && !/^\s*-$/.test(p) || /_$/.test(str.slice(0, off)) ? m : p + '\u000e' + w + '\u000f')
+   .replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])([a-z]{2,3})(?=\s*\u0006?[=+−\-]\s*[\da-z(\u000e])/g, (m, p, w) => GEEN.test(w) ? m : p + '\u000e' + w + '\u000f');
   // variabelen en namen van punten schuin: x, a, AB, △ABC (niet: sin, cos, woorden, de m van meter)
   h = h.replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])((?:[A-Z]'?){1,5}|[a-z])(?![A-Za-zÀ-ÿ])/g, (m, p, w, off, str) => /^(GR|SOS|CAS|TOA|TI|HP|MAX|MIN|ROOT|ISCT|ZERO|TABLE|CALC|TRACE|OK|OF)$/.test(w) || w === 'm' && /\d\s$/.test(str.slice(0, off + p.length))
-    || /^[a-z]$/.test(w) && (/[a-z]\/$/.test(str.slice(0, off + p.length)) || /^\/[a-z]/.test(str.slice(off + m.length)))
+    || /^[a-z]$/.test(w) && (/(^|[^A-Za-z])(km|m|cm|mm|dm|kg|g|l|ml|mg|kWh|W|N|€)\/$/.test(str.slice(0, off + p.length)) && /^[suhlgm]$/.test(w) || /^[mgl]$/.test(w) && /^\/(s|u|h|min|uur|sec|l|kg|m|dag|jaar|km|cm)(?![A-Za-z])/.test(str.slice(off + m.length)))
+    || /(<b>|\*\*)$/.test(str.slice(0, off + p.length)) && /^(<\/b>|\*\*)/.test(str.slice(off + m.length)) && /^[A-Z]$/.test(w)
     || /[°'’]$/.test(str.slice(0, off + p.length)) || /^(I|II|III|IV)$/.test(w)
     || /^[a-h]$/.test(w) && /^\s*$/.test(str.slice(0, off + p.length).replace(/<[^>]*>/g, '')) && /^\.\s/.test(str.slice(off + m.length)) ? m : p + '\u000e' + w + '\u000f');   // eenheden als m/s en km/u rechtop
   h = h.replace(/-(?!(?!sqrt)[a-zA-ZÀ-ÿ]{2})/g, '−');   // min-teken, maar een streepje in woorden (x-as) blijft
@@ -591,6 +592,7 @@ function opties(regel) {
     else if ((m = deel.match(/^interval\s*:\s*(-?[\d.,]*)\s*\.\.\s*(-?[\d.,]*)$/i))) { const iv = [m[1] ? num(m[1]) : -Infinity, m[2] ? num(m[2]) : Infinity]; o.interval = o.interval || iv; (o.intervallen = o.intervallen || []).push(iv); }
     else if ((m = deel.match(/^(-?[\d.,]+)\s*\.\.\s*(-?[\d.,]+)$/))) o.x = [parseFloat(m[1]), parseFloat(m[2])];
     else if (/^[a-wzA-Z]\s*:\s*-?[\d.,]+\s*(->|→)/.test(deel)) continue;
+    else if ((m = deel.match(/^namen?\s*:\s*(.+)$/i))) o.namen = m[1].split(/[\s,]+/).filter(Boolean);
     else if ((m = deel.match(/^labels?\s*:?\s*(uit|geen)$/i))) o.geenLabels = true;
     else if ((m = deel.match(/^schaal\s*:?\s*(gelijk|los)$/i))) o.schaal = m[1].toLowerCase();
     else if (/^nulpunten$/i.test(deel)) o.nulpunten = true;
@@ -679,6 +681,14 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
     s += `<path class="kromme${n === 0 && anim === 'param' ? ' pm' : ''}" pathLength="1" clip-path="url(#c${id})" d="${krommePad(f, x0, x1, y0, y1, X, Y, anim === 'zoom' ? 2400 : 600, anim === 'zoom' ? 3 : 1)}" stroke="${KL[n % 4]}" style="transition-delay:${n * 1.2}s"/>`;
   });
   if (anim === 'zoom') s += `</g></g>`;
+  // namen bij de krommen (l, m, f, g, ...): bij het rechter uiteinde dat nog in beeld is
+  (o.namen || []).forEach((naam, n) => {
+    const f = fs[n]; if (!f || naam === '-') return;
+    const mg = (y1 - y0) * 0.06;
+    for (let k = 0; k <= 200; k++) { const x = x1 - (x1 - x0) * (0.03 + k / 230), y = f(x);
+      if (isFinite(y) && y > y0 + mg && y < y1 - mg) {
+        s += `<text class="vs" style="--d:${0.9 + n * 1.2}s" x="${X(x) - 6}" y="${Y(y) - 12}" text-anchor="end" font-size="22" font-weight="700" font-style="italic" fill="${KL[n % 4]}" paint-order="stroke" stroke="#fff" stroke-width="5">${esc(naam)}</text>`; break; } }
+  });
   if (o.puntTekst) {
     const pts = [...o.puntTekst.matchAll(/([A-Z][A-Za-z']*_?\(?[a-z0-9]?\)?)?\s*\(\s*(-?[\d.,]+)\s*[;,]\s*(-?[\d.,]+)\s*\)/g)].map(m => [parseFloat(m[2].replace(',', '.')), parseFloat(m[3].replace(',', '.')), m[1]]);
     pts.forEach(([px, py, naam], n) => {
