@@ -159,6 +159,38 @@ svg.grafiek .pt{opacity:0;transition:opacity .4s}
 svg.grafiek .teken{fill:none;stroke-dasharray:1;stroke-dashoffset:1}
 .zien svg.grafiek .teken{stroke-dashoffset:0;transition:stroke-dashoffset var(--t,1s) ease-in-out var(--d,0s)}
 svg.grafiek .vs{opacity:0;transition:opacity .45s}
+.grfig{position:relative;display:inline-block;line-height:0}
+.grspeel{position:absolute;top:1.2%;right:9%;height:auto;min-width:0;padding:3px 10px;border-radius:999px;border:0;background:#e3262b;color:#fff;font:800 13px/1.2 Nunito,sans-serif;cursor:pointer;box-shadow:0 1px 3px #0005}
+.grcur{animation:grknip 1s steps(1) infinite}@keyframes grknip{50%{opacity:0}}
+dialog.grdlg{max-width:min(1240px,98vw);overflow:auto}
+#grKeuze{display:flex;flex-wrap:wrap;gap:6px;padding:4px 20px 8px}#grKeuze[hidden]{display:none}
+#grKeuze button{border:1px solid var(--line);background:#fffaf0;border-radius:999px;padding:6px 12px;font:700 14px Nunito,sans-serif;color:var(--ink);cursor:pointer}
+#grKeuze button.aan{background:var(--klei);color:#fff;border-color:var(--klei)}
+.grbody{display:flex;gap:22px;padding:6px 20px 20px;align-items:flex-start}
+.gkpad{flex:none;width:340px;display:grid;grid-template-columns:repeat(5,1fr);gap:3px 7px;background:linear-gradient(#36404e,#252c36);border-radius:22px 22px 34px 34px;padding:16px 14px 22px;box-shadow:inset 0 0 0 3px #5aa0e6,0 6px 18px #0004;-webkit-user-select:none;user-select:none}
+.gkc{display:flex;flex-direction:column}
+.gkl{display:flex;justify-content:space-between;font:800 9px/1 Nunito,sans-serif;height:11px;padding:0 2px;white-space:nowrap}
+.gkl .b{color:#7fc8f5}.gkl .g{color:#8fd47a}
+.gk{height:30px;border-radius:7px;border:0;background:#4a5260;color:#fff;font:800 13px/1 Nunito,sans-serif;box-shadow:0 2px 0 #111;cursor:pointer;transition:background .15s,transform .1s,box-shadow .15s;padding:0;touch-action:manipulation}
+.gk sup{font-size:.7em}
+.gk.top{height:24px;background:#3a414c;font-size:12px}
+.gk.wit{background:#f4f4f2;color:#111}.gk.k2nd{background:#8fcdf3;color:#0e2a40}.gk.kalpha{background:#9ed58a;color:#12301a}
+.gk.rood{background:#e3262b!important;color:#fff!important;transform:translateY(2px);box-shadow:0 0 0 4px #e3262b77}
+.gk.volgende{outline:4px dashed #ff3b30;outline-offset:3px;animation:grpuls 1s infinite}@keyframes grpuls{50%{outline-color:transparent}}
+.gk.mis{animation:grmis .3s}@keyframes grmis{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.gkpijl{position:relative;align-self:center;justify-self:center;width:100px;height:78px}
+.gkpijl .gk{position:absolute;width:33px;height:25px;font-size:14px;background:#5d6676}
+.gkpijl .up{left:33px;top:0}.gkpijl .down{left:33px;bottom:0}.gkpijl .left{left:0;top:26px}.gkpijl .right{right:0;top:26px}
+.grrechts{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+#grScherm{width:min(100%,660px,calc((100vh - 440px) * 1.33));min-width:300px}#grScherm svg{width:100%;height:auto;display:block}
+#grScherm.stil svg *{transition:none!important}
+#grIntro{font-size:19px;color:var(--soft)}#grIntro:empty{display:none}
+#grUitleg{font-size:21px;line-height:1.45;min-height:64px;background:#fffaf0;border-radius:12px;padding:10px 14px;border:1px solid var(--line)}
+.grknoppen{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grknoppen button{height:44px;min-width:44px;border-radius:12px;border:1px solid var(--line);background:#fffaf0;font:800 16px Nunito,sans-serif;padding:0 14px;color:var(--ink);cursor:pointer}
+.grknoppen .hoofd{background:var(--klei);color:#fff;border-color:var(--klei);min-width:130px}
+#grTeller{color:var(--soft);font-weight:700;margin:0 6px}
+@media (max-width:980px){.grbody{flex-direction:column-reverse;align-items:center}.grrechts{width:100%}}
 svg.gr{font-family:Arial,'Liberation Sans','Helvetica Neue',Helvetica,sans-serif}
 svg.grafiek .vu{opacity:1;transition:opacity .2s}.zien svg.grafiek .vu{opacity:0;transition-delay:var(--d,0s)}
 .toets{display:inline-block;font-family:Nunito,system-ui,sans-serif;font-weight:800;font-size:.6em;line-height:1;padding:.32em .55em .38em;margin:0 .08em;border-radius:.35em;background:#3d4650;color:#fff;vertical-align:.15em;box-shadow:0 .12em 0 #222;white-space:nowrap}.toets.k2nd{background:#9fd0f0;color:#10263a}.toets.kalpha{background:#a8d88a;color:#123}.toets.kwit{background:#fff;color:#111;border:1px solid #888}.toets .t2{display:block;font-size:.72em;color:#7fd0ff;margin-bottom:.15em}.toets.k2nd .t2,.toets.kwit .t2{color:#1d6fb0}
@@ -279,6 +311,7 @@ label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:va
   <div class="groep">
     <button class="ik" id="stapTerug" title="Stap terug (pijl links)"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button id="stapKnop" title="Volgende stap (spatie of pijl rechts)"><span>Volgende stap</span><svg viewBox="0 0 24 24"><path d="M8 4l10 8-10 8z"/></svg></button>
+    <button class="ik verberg-smal" id="grKnop" title="Grafische rekenmachine: zo werkt het"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><rect x="8.5" y="5" width="7" height="4.5" rx=".6"/><path d="M9 13h.01M12 13h.01M15 13h.01M9 16h.01M12 16h.01M15 16h.01M9 19h.01M12 19h.01M15 19h.01" stroke-width="2.4" stroke-linecap="round"/></svg></button>
     <button class="ik" id="meerKnop" title="Meer"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
   </div>
 </div>
@@ -316,6 +349,7 @@ label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:va
     <hr>
     <button data-actie="inktWeg">Alle tekeningen wissen<small>De opgaven blijven staan</small></button>
     <button data-actie="nieuwBord">Nieuw bord<small>Alles van het bord halen</small></button>
+    <button data-actie="grhulp">Grafische rekenmachine (TI-84)<small>Zo werkt de GR: kijk welke toetsen je indrukt, met voorbeelden</small></button>
     <button data-actie="uitleg">Hoe werkt het?</button>
   </div>
 </dialog>
@@ -347,7 +381,7 @@ label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:va
       <code>getallenlijn: -3..6 ; punten: -2, 4 ; interval: -2..4</code><br>
       <code>driehoek: ABC ; AC=6, BC=8, AB=? ; recht: C ; hoek: A=? ; licht: AB</code> een driehoek die zichzelf tekent (of met punten: <code>driehoek: A(0,0) B(6,0) C(2,4)</code>)<br>
       <code>hoek: 135</code> een hoek die openklapt &nbsp; <code>eenheidscirkel: 30</code> of <code>eenheidscirkel: rond</code><br>
-      <code>gr: grafiek ; Y1=X^2-2X ; Y2=X-1 ; x=-5..5 ; y=-4..6 ; snijpunt: 3</code> een scherm van de grafische rekenmachine (TI-84). Andere schermen: <code>gr: y= ; Y1=...</code> <code>gr: venster ; x=-5..5 ; y=-4..6</code> <code>gr: tabel ; Y1=... ; start: 0 ; stap: 1 ; x: 2</code> <code>gr: tabelinstelling ; start: 0 ; stap: 1</code> <code>gr: menu berekenen ; kies: 5</code> (ook <code>menu wisk</code>, <code>menu zoom</code>) <code>gr: modus ; graden</code> <code>gr: reken ; 0.375▸Breuk =&gt; 3/8 ;; 2^5 =&gt; 32</code>. Bij <code>gr: grafiek</code> ook <code>nulpunt: 2</code>, <code>minimum</code>, <code>maximum</code>, <code>waarde: 2</code>, <code>dy/dx: 2</code>, <code>op: Y2</code><br>
+      <code>gr: grafiek ; Y1=X^2-2X ; Y2=X-1 ; x=-5..5 ; y=-4..6 ; snijpunt: 3</code> een scherm van de grafische rekenmachine (TI-84). Andere schermen: <code>gr: y= ; Y1=...</code> <code>gr: venster ; x=-5..5 ; y=-4..6</code> <code>gr: tabel ; Y1=... ; start: 0 ; stap: 1 ; x: 2</code> <code>gr: tabelinstelling ; start: 0 ; stap: 1</code> <code>gr: menu berekenen ; kies: 5</code> (ook <code>menu wisk</code>, <code>menu zoom</code>) <code>gr: modus ; graden</code> <code>gr: reken ; 0.375▸Breuk =&gt; 3/8 ;; 2^5 =&gt; 32</code>. Bij <code>gr: grafiek</code> ook <code>nulpunt: 2</code>, <code>minimum</code>, <code>maximum</code>, <code>waarde: 2</code>, <code>dy/dx: 2</code>, <code>op: Y2</code>, bij snijpunt ook <code>met: Y3</code>. Bij elk GR-scherm staat een knop ▶ toetsen die laat zien welke toetsen je indrukt<br>
       toetsen in de tekst: <code>[toets:2nd]</code> <code>[toets:trace|calc]</code> <code>[toets:graph]</code>
     </div>
   </div>
@@ -390,6 +424,14 @@ label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:va
   <button data-r="lijnen" title="Geen assenstelsel: gewoon twee lijnen">twee lijnen</button>
   <button data-r="klaar" class="ab-ok">✓ Vast</button>
 </div>
+<dialog id="grDemo" class="grdlg">
+  <div class="dkop"><h2 id="grTitel">Grafische rekenmachine</h2><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="grKeuze" hidden></div>
+  <div class="grbody"><div class="gkpad" id="grPad"></div>
+    <div class="grrechts"><div id="grIntro"></div><div id="grScherm"></div><div id="grUitleg"></div>
+      <div class="grknoppen"><button id="grBegin" title="Naar het begin">⏮</button><button id="grTerug" title="Stap terug">◀</button><button id="grSpeel" class="hoofd">▶ Afspelen</button><button id="grVerder" title="Volgende toets">▶|</button><span id="grTeller"></span><button id="grTempo">Tempo: normaal</button><span style="color:var(--soft);font-size:14px;flex:1;min-width:180px">Of druk zelf op de toets met de rode stippellijn.</span></div>
+    </div></div>
+</dialog>
 <div id="melding"></div>
 
 <script src="opgaven.js"></script>
@@ -827,20 +869,46 @@ function tiFuncties(lijst) {   // Y2=nDeriv(Y1,X,X) geeft de hellinggrafiek van 
   return fs;
 }
 function tiFunctie(t) { return maakFunctie(String(t).replace(/⁻/g, '-').replace(/\(-\)/g, '-').replace(/X/g, 'x')); }
-function grSVG(regel) {
+function grLees(regel) {
+  regel = regel.replace(/^\s*gr\s*:/i, '');
   const delen = regel.split(';').map(x => x.trim()).filter(Boolean);
   const soort = (delen.shift() || '').toLowerCase().replace(/\s+/g, ' ');
-  const o = { fs: [], ops: {} };
+  const o = { fs: [], ops: {}, delen };
   for (const d of delen) {
     let m;
     if ((m = d.match(/^Y(\d)\s*=\s*(.*)$/))) o.fs.push({ n: +m[1], ex: m[2].trim() });
-    else if ((m = d.match(/^([xy])\s*=\s*(⁻?-?[\d.,]+)\s*\.\.\s*(⁻?-?[\d.,]+)$/i))) o[m[1].toLowerCase()] = [m[2], m[3]].map(v => parseFloat(v.replace('⁻', '-').replace(',', '.')));
+    else if ((m = d.match(/^([xy])\s*=\s*(⁻?-?[\d.,]+)\s*\.\.\s*(⁻?-?[\d.,]+)$/i))) o[m[1].toLowerCase()] = [m[2], m[3]].map(tiNum);
+    else if ((m = d.match(/^(xscl|yscl)\s*[=:]\s*(.*)$/i))) o.ops[m[1].toLowerCase()] = m[2].trim();
     else if ((m = d.match(/^([a-zΔ/ ]+?)\s*:\s*(.*)$/i))) o.ops[m[1].toLowerCase().trim()] = m[2].trim();
     else o.ops[d.toLowerCase()] = '';
   }
+  return { soort, o };
+}
+const tiNum = v => parseFloat(String(v).replace(/[⁻−]/g, '-').replace(',', '.'));
+const tiTekstGetal = v => String(+(+v).toPrecision(10)).replace('-', '⁻');
+/* de berekening uit het menu BEREKENEN: welk punt geeft de GR? */
+function grBerekening(o, fns, x0, x1) {
+  const op = ['snijpunt', 'nulpunt', 'minimum', 'maximum', 'waarde', 'dy/dx', 'trace'].find(k => k in o.ops);
+  const opF = fns.find(f => 'Y' + f.n === (o.ops.op || '').toUpperCase()) || fns[0];
+  if (!op || !opF) return null;
+  const g = o.ops[op] !== '' ? tiNum(o.ops[op]) : null;
+  const kies = lijst => lijst.length ? (g == null ? lijst[0] : lijst.reduce((a, b) => Math.abs(b - g) < Math.abs(a - g) ? b : a)) : NaN;
+  let px = NaN, py = NaN, kop = '', kopKl = '#111', f2 = null;
+  if (op === 'snijpunt') { f2 = fns.find(f => 'Y' + f.n === (o.ops.met || '').toUpperCase()) || fns.find(f => f !== opF) || fns[1]; px = kies(nullen(x => opF.f(x) - f2.f(x), x0, x1)); py = opF.f(px); kop = 'Snijpunt'; }
+  else if (op === 'nulpunt') { px = kies(nullen(opF.f, x0, x1)); py = 0; kop = 'Nulpunt'; }
+  else if (op === 'minimum' || op === 'maximum') { const t = toppen(opF.f, x0, x1).filter(x => { const h = (x1 - x0) / 400, m = opF.f(x); return op === 'maximum' ? opF.f(x - h) <= m : opF.f(x - h) >= m; }); px = kies(t); py = opF.f(px); kop = op === 'minimum' ? 'Minimum' : 'Maximum'; }
+  else { px = g ?? 0; py = opF.f(px); if (op === 'dy/dx') { kop = 'dy/dx=' + tiGetal(afgeleide(opF.f)(px)); kopKl = TI.blauw; } }
+  if (!isFinite(px)) throw new Error('geen ' + op + ' gevonden in dit venster');
+  return { op, opF, f2, px, py, kop, kopKl, g };
+}
+function grSVG(regel) {
+  const { soort, o } = grLees(regel), delen = o.delen;
   const graden = 'graden' in o.ops;
   const W = 320, H = 240, id = ++svgNr;
   const tekst = (x, y, t, fs = 13, kl = '#111', extra = '') => `<text x="${x}" y="${y}" font-size="${fs}" fill="${kl}" ${extra}>${t}</text>`;
+  const cursor = (x, y, h = 15, kl = '#111') => `<rect class="grcur" x="${x}" y="${y - h + 2}" width="${h * 0.55}" height="${h}" fill="${kl}"/>`;
+  const breed = (t, fs) => { const c = grSVG.ctx || (grSVG.ctx = document.createElement('canvas').getContext('2d')); c.font = `700 ${fs}px Arial, "Liberation Sans", sans-serif`;
+    let w = 0; String(t).replace(/\^\(([^()]*)\)|\^(⁻?[\d.]+|[A-Zθ])|([^^]+)/g, (m, a, b, gew) => { w += gew != null ? c.measureText(gew).width : c.measureText(a ?? b).width * 0.7; }); return w; };
   let bericht = o.ops.bericht != null ? tiEsc(o.ops.bericht) : '';
   let s = '', d0 = 0.25;
   const status = () => `<rect x="0" y="0" width="${W}" height="31" fill="${TI.balk}"/>` +
@@ -848,36 +916,41 @@ function grSVG(regel) {
     (bericht ? `<g class="${o.berichtLaat ? 'vs' : ''}" style="--d:${o.berichtLaat || 0}s">${tekst(4, 26, bericht, 11.5, TI.geel, 'font-weight="700" letter-spacing=".4"')}</g>` : '') +
     `<rect x="${W - 14}" y="5" width="9" height="20" rx="1.5" fill="none" stroke="#fff" stroke-width="1.6"/><rect x="${W - 12.3}" y="8" width="5.6" height="15" fill="#18a12e"/><rect x="${W - 11.5}" y="3.3" width="4" height="2" fill="#fff"/>`;
   const kopBalk = t => `<rect x="0" y="31" width="${W}" height="27" fill="${TI.kop}"/>` + tekst(W / 2, 50, t, 15, '#111', 'font-weight="700" text-anchor="middle" letter-spacing=".6"');
+  const invoer = (() => { const m = String(o.ops.invoer ?? '').match(/^(\d+)\s*:?\s*(.*)$/); return m ? { r: +m[1], t: m[2] } : null; })();
   if (soort === 'y=') {
     s += `<rect x="0" y="31" width="${W}" height="24" fill="${TI.kop}"/>` + tekst(12, 48, 'PLOT1&#160;&#160;&#160;PLOT2&#160;&#160;&#160;PLOT3', 12.5, '#111', 'font-weight="700"') + `<line x1="0" y1="55" x2="${W}" y2="55" stroke="${TI.donker}" stroke-width="1"/>`;
-    const n = Math.max(6, ...o.fs.map(f => f.n));
+    const n = Math.max(6, ...o.fs.map(f => f.n)), cur = o.ops.cursor != null ? +o.ops.cursor : null;
     for (let i = 1; i <= Math.min(n, 7); i++) {
       const f = o.fs.find(q => q.n === i), y = 55 + (i - 0.5) * 26.5, kl = TI_KL[(i - 1) % 6];
       s += `<rect x="17" y="${y - 6}" width="8" height="10" fill="${kl}"/>` + tekst(30, y + 4, '\\', 13, '#111', 'font-weight="700"') +
         tekst(46, y + 5, `Y<tspan font-size="9">${i}</tspan>`, 14, '#111', 'font-weight="700"');
       s += f && f.ex ? `<rect x="64" y="${y - 7}" width="8" height="12" fill="${TI.donker}"/>` + tekst(65, y + 4, '=', 12, '#fff', 'font-weight="700"') +
-        `<g class="vs" style="--d:${d0 + (i - 1) * 0.5}s">${tekst(76, y + 5, tiFormule(f.ex, 14), 14, '#111', 'font-weight="700"')}</g>` : tekst(65, y + 4, '=', 12, '#111', 'font-weight="700"');
+        `<g class="vs" style="--d:${cur == null ? d0 + (i - 1) * 0.5 : 0}s">${tekst(76, y + 5, tiFormule(f.ex, 14), 14, '#111', 'font-weight="700"')}</g>` : tekst(65, y + 4, '=', 12, '#111', 'font-weight="700"');
+      if (cur === i) s += cursor(77 + (f && f.ex ? breed(f.ex, 14) : 0), y + 5);
       s += `<line x1="0" y1="${y + 13}" x2="${W}" y2="${y + 13}" stroke="#999" stroke-dasharray="2 2"/>`;
     }
   } else if (soort === 'venster') {
     const [x0, x1] = o.x || [-15.9, 15.9], [y0, y1] = o.y || [-10.4, 10.4];
-    const rijen = [['Xmin=', x0], ['Xmax=', x1], ['Xscl=', o.ops.xscl ?? 1], ['Ymin=', y0], ['Ymax=', y1], ['Yscl=', o.ops.yscl ?? 1], ['Xres=', 1], ['ΔX=', (x1 - x0) / 318]];
+    const rijen = [['Xmin=', x0], ['Xmax=', x1], ['Xscl=', tiNum(o.ops.xscl ?? 1)], ['Ymin=', y0], ['Ymax=', y1], ['Yscl=', tiNum(o.ops.yscl ?? 1)], ['Xres=', 1], ['ΔX=', (x1 - x0) / 318]];
     s += kopBalk('VENSTER');
-    rijen.forEach(([l, v], i) => { const y = 58 + (i + 0.5) * 21;
-      s += tekst(68, y + 5, l, 14, '#111', 'font-weight="700" text-anchor="end"') + `<g class="vs" style="--d:${d0 + i * 0.12}s">${tekst(74, y + 5, tiGetal(typeof v === 'string' ? parseFloat(v.replace(',', '.')) : v), 14, '#111', 'font-weight="700"')}</g>` +
-        `<line x1="0" y1="${y + 10.5}" x2="${W}" y2="${y + 10.5}" stroke="${TI.lijn}"/>`; });
+    rijen.forEach(([l, v], i) => { const y = 58 + (i + 0.5) * 21, hier = invoer && invoer.r === i;
+      s += tekst(68, y + 5, l, 14, '#111', 'font-weight="700" text-anchor="end"');
+      if (hier && invoer.t) s += tekst(74, y + 5, tiEsc(invoer.t), 14, '#111', 'font-weight="700"') + cursor(75 + breed(invoer.t, 14), y + 5);
+      else s += (hier ? cursor(74, y + 5, 15, TI.lichtblauw) : '') + `<g class="vs" style="--d:${invoer ? 0 : d0 + i * 0.12}s">${tekst(74, y + 5, tiGetal(v), 14, '#111', 'font-weight="700"')}</g>`;
+      s += `<line x1="0" y1="${y + 10.5}" x2="${W}" y2="${y + 10.5}" stroke="${TI.lijn}"/>`; });
   } else if (soort === 'tabelinstelling') {
     s += kopBalk('TABELINSTELLING');
     const st = o.ops.start ?? '0', dt = o.ops.stap ?? '1';
-    s += tekst(140, 92, 'TblStart=', 14, '#111', 'font-weight="700" text-anchor="end"') + tekst(150, 92, tiEsc(st), 14, '#111', 'font-weight="700"');
-    s += tekst(140, 113, 'ΔTbl=', 14, '#111', 'font-weight="700" text-anchor="end"') + tekst(150, 113, tiEsc(dt), 14, '#111', 'font-weight="700"');
+    [['TblStart=', st, 92], ['ΔTbl=', dt, 113]].forEach(([l, v, y], i) => { const hier = invoer && invoer.r === i;
+      s += tekst(140, y, l, 14, '#111', 'font-weight="700" text-anchor="end"');
+      if (hier && invoer.t) s += tekst(150, y, tiEsc(invoer.t), 14, '#111', 'font-weight="700"') + cursor(151 + breed(invoer.t, 14), y);
+      else s += (hier ? cursor(150, y, 15, TI.lichtblauw) : '') + tekst(150, y, tiEsc(v), 14, '#111', 'font-weight="700"'); });
     [['ONAFH:', 133], ['AFH:', 153]].forEach(([l, y]) => { s += tekst(140, y, l, 13, '#666', 'font-weight="700" text-anchor="end"') +
       `<rect x="146" y="${y - 13}" width="76" height="17" fill="${TI.donker}"/>` + tekst(184, y, 'AUTO', 12.5, '#fff', 'font-weight="700" text-anchor="middle"') +
       `<rect x="225" y="${y - 13}" width="76" height="17" fill="#fff" stroke="#bbb"/>` + tekst(263, y, 'VRAGEN', 12.5, '#111', 'font-weight="700" text-anchor="middle"'); });
   } else if (soort === 'tabel') {
-    bericht = bericht || '';
-    const st = parseFloat(String(o.ops.start ?? '0').replace('⁻', '-').replace(',', '.')), dt = parseFloat(String(o.ops.stap ?? '1').replace('⁻', '-').replace(',', '.'));
-    const sel = o.ops.x != null ? parseFloat(o.ops.x.replace('⁻', '-').replace(',', '.')) : null;
+    const st = tiNum(o.ops.start ?? '0'), dt = tiNum(o.ops.stap ?? '1');
+    const sel = o.ops.x != null ? tiNum(o.ops.x) : null;
     const cw = 61, top = 31, kh = 19, rh = 14.2, fns = tiFuncties(o.fs).slice(0, 4);
     s += `<rect x="0" y="${top}" width="${W}" height="${kh}" fill="#d0d0d6"/>`;
     s += tekst(cw / 2, top + 15, 'X', 14, '#111', 'font-weight="700" text-anchor="middle"');
@@ -891,15 +964,10 @@ function grSVG(regel) {
       s += `<g class="vs" style="--d:${d0 + r * 0.08}s">` + tekst(9, y, tiGetal(x), 13, zelf ? '#fff' : '#111', 'font-weight="700"') +
         fns.map((f, k) => tekst(cw * (k + 1) + 7, y, tiGetal(f.f(x)), 13, TI_KL[(f.n - 1) % 6], 'font-weight="700"')).join('') + '</g>';
     }
-    if (sel != null) s += `<g class="vs" style="--d:${d0 + 1.4}s">${tekst(8, 232, 'X=' + tiGetal(sel), 15, '#111', 'font-weight="700"')}</g>`;
+    s += `<g class="vs" style="--d:${d0 + 1.4}s">${tekst(8, 232, 'X=' + tiGetal(sel ?? st), 15, '#111', 'font-weight="700"')}</g>`;
   } else if (/^menu/.test(soort)) {
-    const MENUS = {
-      berekenen: [['BEREKENEN'], ['waarde', 'nulpunt', 'minimum', 'maximum', 'snijpunt', 'dy/dx', '∫f(x)dx']],
-      wisk: [['WISK', 'NUM', 'CMPLX', 'KANS', 'BREUK'], ['▸Breuk', '▸Dec', '³', '³√(', 'ˣ√', 'fMin(', 'fMax(', 'nDeriv(', 'fnInt(']],
-      zoom: [['ZOOM', 'GEHEUGEN'], ['Zoom Box', 'Zoom In', 'Zoom Uit', 'Zoom Par Défaut', 'Zoom Vierkant', 'Zoom [⁻10,10]', 'Zoom Gonio', 'Zoom Fit', 'Zoom Stat']]
-    };
     const naam = soort.replace(/^menu\s*/, '') || Object.keys(o.ops)[0] || 'berekenen';
-    const [tabs, items] = MENUS[naam] || MENUS.berekenen;
+    const [tabs, items] = TI_MENUS[naam] || TI_MENUS.berekenen;
     const k = Math.max(1, Math.min(items.length, parseInt(o.ops.kies ?? Object.keys(o.ops).find(x => /^\d$/.test(x)) ?? delen.find(x => /^\d$/.test(x)) ?? 1)));
     s += `<rect x="0" y="31" width="${W}" height="24" fill="${TI.kop}"/>`;
     let tx = 4; tabs.forEach((t, i) => { const w = t.length * 10.6 + 12;
@@ -912,29 +980,32 @@ function grSVG(regel) {
     s += k === 1 ? balk(0, '', 0) : balk(0, 'vu', d0 + 0.9) + balk(k - 1, 'vs', d0 + 0.9);
     if (items.length > 9) s += tekst(W - 11, 236, '↓', 14, '#111', 'font-weight="700"');
   } else if (soort === 'modus') {
-    s += `<rect x="0" y="31" width="${W}" height="0" fill="none"/>`;
     bericht = bericht || 'HOEKINSTELLINGEN';
-    const rijen = [['WISKNOTATIE', 'KLASSIEK'], ['NORMAAL', 'SCI', 'ENG'], ['DRIJVEND', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'], ['RADIALEN', 'GRADEN', 'DECIMALE GRADEN'], ['FUNCTIE', 'PARAMETRISCH', 'POLAIR', 'RIJ'], ['DIK', 'STIP-DIK', 'DUN', 'STIP-DUN'], ['OPEENVOLGEND', 'TEGELIJK'], ['REËEL', 'a+bi', 're^(θi)'], ['VOLLEDIG', 'HORIZONTAAL', 'GRAFIEK-TABEL']];
-    rijen.forEach((r, i) => { const y = 50 + i * 19.5; let x = 8;
+    const [cr, cc] = String(o.ops.cursor ?? '').split(/[,\s]+/).map(Number);
+    TI_MODUS.forEach((r, i) => { const y = 50 + i * 19.5; let x = 8;
       r.forEach((w, j) => { const aan = i === 3 ? (graden ? j === 1 : j === 0) : j === 0, b = w.length * 8.1 + 6;
         if (aan) s += `<rect ${i === 3 && graden ? `class="vs" style="--d:${d0 + 0.8}s"` : ''} x="${x - 3}" y="${y - 12}" width="${b}" height="16" fill="${TI.donker}"/>`;
         if (i === 3 && graden && j === 0) s += `<rect class="vu" style="--d:${d0 + 0.8}s" x="${x - 3}" y="${y - 12}" width="${b}" height="16" fill="${TI.donker}"/>`;
         s += aan || (i === 3 && graden && j === 0) ? `<text x="${x}" y="${y}" font-size="12" font-weight="700" fill="#111">${esc(w)}</text><text class="${i === 3 && graden ? (j === 0 ? 'vu' : 'vs') : ''}" style="--d:${d0 + 0.8}s" x="${x}" y="${y}" font-size="12" font-weight="700" fill="#fff">${esc(w)}</text>` : tekst(x, y, esc(w), 12, '#111', 'font-weight="700"');
+        if (cr === i && cc === j) s += `<rect class="grcur" x="${x - 4.5}" y="${y - 13.5}" width="${b + 3}" height="19" fill="none" stroke="${TI.sel}" stroke-width="2.5"/>`;
         x += b + 6; }); });
   } else if (soort === 'reken' || soort === 'rekenen' || soort === 'start') {
-    const regels = regel.replace(/^[^;]*;/, '').replace(/(^|;)\s*(graden|radialen)\s*(?=;|$)/gi, '$1').split(';;').map(x => x.replace(/^[\s;]+|[\s;]+$/g, '')).map(x => x.trim()).filter(Boolean);
+    const metCursor = /(^|;)\s*cursor\s*(?=;|$)/i.test(regel.replace(/^[^;]*/, ''));
+    const regels = regel.replace(/^[^;]*;?/, '').replace(/(^|;)\s*(graden|radialen|cursor)\s*(?=;|$)/gi, '$1').split(';;').map(x => x.replace(/^[\s;]+|[\s;]+$/g, '')).filter(Boolean);
     let y = 50;
     regels.forEach((r, i) => { const [inv, uit] = r.split(/\s*=>\s*/);
       s += `<g class="vs" style="--d:${d0 + i * 0.9}s">${tekst(6, y, tiFormule(inv, 14), 14, '#111', 'font-weight="700"')}</g>`;
       if (uit != null) s += `<g class="vs" style="--d:${d0 + i * 0.9 + 0.5}s">${tekst(W - 8, y + 20, tiFormule(uit.replace(/^-/, '⁻'), 14), 14, '#111', 'font-weight="700" text-anchor="end"')}</g>`;
+      else if (metCursor && i === regels.length - 1) s += cursor(7 + breed(inv, 14), y);
       y += uit != null ? 44 : 24;
-      s += `<line x1="0" y1="${y - 15}" x2="${W}" y2="${y - 15}" stroke="#ddd" stroke-dasharray="2 2"/>`; });
+      if (uit != null) s += `<line x1="0" y1="${y - 15}" x2="${W}" y2="${y - 15}" stroke="#ddd" stroke-dasharray="2 2"/>`; });
+    if (metCursor && (!regels.length || /=>/.test(regels[regels.length - 1]))) s += cursor(7, y);
   } else if (soort === 'grafiek') {
     const [x0, x1] = o.x || [-15.9, 15.9], [y0, y1] = o.y || [-10.4, 10.4];
     const top = 31, PH = H - top, X = x => (x - x0) / (x1 - x0) * W, Y = y => top + (y1 - y) / (y1 - y0) * PH;
     const fns = tiFuncties(o.fs);
     s += `<clipPath id="gc${id}"><rect x="0" y="${top}" width="${W}" height="${PH}"/></clipPath><g clip-path="url(#gc${id})">`;
-    const xs = parseFloat(o.ops.xscl || 1), ys = parseFloat(o.ops.yscl || 1);
+    const xs = tiNum(o.ops.xscl || 1), ys = tiNum(o.ops.yscl || 1);
     if (y0 <= 0 && y1 >= 0) { s += `<line x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(0)}" stroke="#111" stroke-width="1.2"/>`;
       if ((x1 - x0) / xs <= 80) for (let x = Math.ceil(x0 / xs) * xs; x <= x1; x += xs) s += `<line x1="${X(x)}" y1="${Y(0) - 3}" x2="${X(x)}" y2="${Y(0) + 3}" stroke="#111" stroke-width="1.2"/>`; }
     if (x0 <= 0 && x1 >= 0) { s += `<line x1="${X(0)}" y1="${top}" x2="${X(0)}" y2="${H}" stroke="#111" stroke-width="1.2"/>`;
@@ -942,27 +1013,252 @@ function grSVG(regel) {
     fns.forEach((f, n) => { s += `<path class="kromme" pathLength="1" d="${krommePad(f.f, x0, x1, y0 - (y1 - y0), y1 + (y1 - y0), X, Y, 640)}" stroke="${f.kl}" style="stroke-width:2.2;stroke-linecap:butt;transition-delay:${d0 + n * 1.2}s"/>`; });
     s += '</g>';
     let klaar = d0 + fns.length * 1.2 + 0.6;
-    // berekening uit het menu BEREKENEN
-    const op = ['snijpunt', 'nulpunt', 'minimum', 'maximum', 'waarde', 'dy/dx', 'trace'].find(k => k in o.ops);
-    const opF = fns.find(f => 'Y' + f.n === (o.ops.op || '').toUpperCase()) || fns[0];
-    if (op && opF) {
-      const g = o.ops[op] !== '' ? parseFloat(o.ops[op].replace('⁻', '-').replace(',', '.')) : null;
-      const kies = lijst => lijst.length ? (g == null ? lijst[0] : lijst.reduce((a, b) => Math.abs(b - g) < Math.abs(a - g) ? b : a)) : NaN;
-      let px = NaN, py = NaN, kop = '', kopKl = '#111';
-      if (op === 'snijpunt') { const f2 = fns.find(f => f !== opF) || fns[1]; px = kies(nullen(x => opF.f(x) - f2.f(x), x0, x1)); py = opF.f(px); kop = 'Snijpunt'; }
-      else if (op === 'nulpunt') { px = kies(nullen(opF.f, x0, x1)); py = 0; kop = 'Nulpunt'; }
-      else if (op === 'minimum' || op === 'maximum') { const t = toppen(opF.f, x0, x1).filter(x => { const h = (x1 - x0) / 400, m = opF.f(x); return op === 'maximum' ? opF.f(x - h) <= m : opF.f(x - h) >= m; }); px = kies(t); py = opF.f(px); kop = op === 'minimum' ? 'Minimum' : 'Maximum'; }
-      else { px = g ?? 0; py = opF.f(px); if (op === 'dy/dx') { kop = 'dy/dx=' + tiGetal(afgeleide(opF.f)(px)); kopKl = TI.blauw; } }
-      if (!isFinite(px)) throw new Error('geen ' + op + ' gevonden in dit venster');
-      const c = [X(px), Y(py)];
-      s += `<g class="vs" style="--d:${klaar}s"><rect x="28" y="${top + 3}" width="${Math.min(W - 32, opF.ex.length * 8.2 + 34)}" height="17" fill="#fff" opacity=".85"/>${tekst(32, top + 16, `Y<tspan font-size="9">${opF.n}</tspan>=${tiFormule(opF.ex, 13)}`, 13, opF.kl, 'font-weight="700"')}</g>`;
-      s += `<g class="vs" style="--d:${klaar + 0.4}s"><path d="M${c[0] - 6} ${c[1]}H${c[0] + 6}M${c[0]} ${c[1] - 6}V${c[1] + 6}" stroke="#111" stroke-width="2.4"/><rect x="${c[0] - 2.5}" y="${c[1] - 2.5}" width="5" height="5" fill="#fff" stroke="#111" stroke-width="1.2"/></g>`;
-      s += `<g class="vs" style="--d:${klaar + 0.9}s">` + (kop ? `<rect x="28" y="${H - 34}" width="${kop.length * 8.4 + 8}" height="17" fill="#fff" opacity=".85"/>` + tekst(32, H - 21, kop, 14, kopKl, 'font-weight="700"') : '') +
-        `<rect x="28" y="${H - 17}" width="${W - 36}" height="16" fill="#fff" opacity=".85"/>` + tekst(32, H - 4, 'X=' + tiGetal(px), 14, TI.blauw, 'font-weight="700"') + tekst(W / 2 + 6, H - 4, 'Y=' + tiGetal(py), 14, TI.blauw, 'font-weight="700"') + '</g>';
-      if (op !== 'trace' && op !== 'waarde' && o.ops.bericht == null) { bericht = 'RESULTAAT OPGESLAGEN BIJ ANTWOORD'; o.berichtLaat = klaar + 0.9; }
-    } else if (fns[0] && 'label' in o.ops) s += `<g class="vs" style="--d:${klaar}s"><rect x="28" y="${top + 3}" width="${Math.min(W - 32, fns[0].ex.length * 8.2 + 34)}" height="17" fill="#fff" opacity=".85"/>${tekst(32, top + 16, `Y<tspan font-size="9">${fns[0].n}</tspan>=${tiFormule(fns[0].ex, 13)}`, 13, fns[0].kl, 'font-weight="700"')}</g>`;
+    const label = (f, d) => `<g class="vs" style="--d:${d}s"><rect x="28" y="${top + 3}" width="${Math.min(W - 32, breed(f.ex, 13) + 34)}" height="17" fill="#fff" opacity=".85"/>${tekst(32, top + 16, `Y<tspan font-size="9">${f.n}</tspan>=${tiFormule(f.ex, 13)}`, 13, f.kl, 'font-weight="700"')}</g>`;
+    const kruis = c => `<path d="M${c[0] - 6} ${c[1]}H${c[0] + 6}M${c[0]} ${c[1] - 6}V${c[1] + 6}" stroke="#111" stroke-width="2.4"/><rect x="${c[0] - 2.5}" y="${c[1] - 2.5}" width="5" height="5" fill="#fff" stroke="#111" stroke-width="1.2"/>`;
+    const onder = (kop, kopKl, px, py) => (kop ? `<rect x="28" y="${H - 34}" width="${breed(kop, 14) + 10}" height="17" fill="#fff" opacity=".85"/>` + tekst(32, H - 21, tiEsc(kop), 14, kopKl, 'font-weight="700"') : '') +
+      `<rect x="28" y="${H - 17}" width="${W - 36}" height="16" fill="#fff" opacity=".85"/>` + tekst(32, H - 4, 'X=' + tiGetal(px), 14, TI.blauw, 'font-weight="700"') + tekst(W / 2 + 6, H - 4, 'Y=' + tiGetal(py), 14, TI.blauw, 'font-weight="700"');
+    if (o.ops.vraag != null) {   // tussenstap: de GR vraagt iets (Eerste kromme? Linkergrens? X=)
+      const f = fns.find(q => 'Y' + q.n === (o.ops.op || '').toUpperCase()) || fns[0], v = o.ops.vraag;
+      if (/^X=/i.test(v)) s += `<rect x="28" y="${H - 17}" width="${W - 36}" height="16" fill="#fff" opacity=".85"/>` + tekst(32, H - 4, tiEsc(v), 14, '#111', 'font-weight="700"') + cursor(33 + breed(v, 14), H - 4);
+      else if (f) { const cx = o.ops.cursor != null ? tiNum(o.ops.cursor) : (x0 + x1) / 2, cy = f.f(cx);
+        s += label(f, 0).replace('class="vs"', '') + kruis([X(cx), Y(Math.max(y0 - 1, Math.min(y1 + 1, cy)))]) + onder(v, '#111', cx, cy); }
+    } else {
+      const b = grBerekening(o, fns, x0, x1);
+      if (b) {
+        const { op, opF, px, py, kop, kopKl } = b;
+        s += label(opF, klaar) + `<g class="vs" style="--d:${klaar + 0.4}s">${kruis([X(px), Y(py)])}</g>` + `<g class="vs" style="--d:${klaar + 0.9}s">${onder(kop, kopKl, px, py)}</g>`;
+        if (op !== 'trace' && op !== 'waarde' && o.ops.bericht == null) { bericht = 'RESULTAAT OPGESLAGEN BIJ ANTWOORD'; o.berichtLaat = klaar + 0.9; }
+      } else if (fns[0] && 'label' in o.ops) s += label(fns[0], klaar);
+    }
   } else throw new Error('onbekend scherm: ' + soort + ' (kies y=, venster, grafiek, tabel, tabelinstelling, menu berekenen, menu wisk, menu zoom, modus, reken)');
   return `<svg class="grafiek gr" width="${W * 1.5}" height="${H * 1.5}" viewBox="-3 -3 ${W + 6} ${H + 6}"><rect x="-2" y="-2" width="${W + 4}" height="${H + 4}" rx="4" fill="#fff" stroke="#5aa0e6" stroke-width="2.5"/>${status()}${s}</svg>`;
+}
+const TI_MENUS = {
+  berekenen: [['BEREKENEN'], ['waarde', 'nulpunt', 'minimum', 'maximum', 'snijpunt', 'dy/dx', '∫f(x)dx']],
+  wisk: [['WISK', 'NUM', 'CMPLX', 'KANS', 'BREUK'], ['▸Breuk', '▸Dec', '³', '³√(', 'ˣ√', 'fMin(', 'fMax(', 'nDeriv(', 'fnInt(']],
+  zoom: [['ZOOM', 'GEHEUGEN'], ['Zoom Box', 'Zoom In', 'Zoom Uit', 'Zoom Par Défaut', 'Zoom Vierkant', 'Zoom [⁻10,10]', 'Zoom Gonio', 'Zoom Fit', 'Zoom Stat']]
+};
+const TI_MODUS = [['WISKNOTATIE', 'KLASSIEK'], ['NORMAAL', 'SCI', 'ENG'], ['DRIJVEND', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'], ['RADIALEN', 'GRADEN', 'DECIMALE GRADEN'], ['FUNCTIE', 'PARAMETRISCH', 'POLAIR', 'RIJ'], ['DIK', 'STIP-DIK', 'DUN', 'STIP-DUN'], ['OPEENVOLGEND', 'TEGELIJK'], ['REËEL', 'a+bi', 're^(θi)'], ['VOLLEDIG', 'HORIZONTAAL', 'GRAFIEK-TABEL']];
+
+/* ================= de toetsen van de TI-84 Evo-T ================= */
+// [id, opschrift, 2nd-functie (blauw), alpha (groen), soort]
+const TI_TOETSEN = [
+  [['y=', 'y=', 'plot', 'f1', 'top'], ['window', 'window', 'tblset', 'f2', 'top'], ['zoom', 'zoom', 'format', 'f3', 'top'], ['trace', 'trace', 'calc', 'f4', 'top'], ['graph', 'graph', 'table', 'f5', 'top']],
+  [['2nd', '2nd', '', '', 'k2nd'], ['mode', 'mode', 'quit', ''], ['del', 'del', 'insert', ''], null, null],
+  [['alpha', 'alpha', 'A-lock', '', 'kalpha'], ['xt', 'X,T,θ,n', 'link', ''], ['stat', 'stat', 'list', ''], null, null],
+  [['math', 'math', 'test', 'A'], ['frac', '⊞', 'angle', 'B'], ['prgm', 'prgm', 'draw', 'C'], ['vars', 'vars', 'matrix', ''], ['clear', 'clear', '', '']],
+  [['^', 'x<sup>□</sup>', '', 'D'], ['sin', 'sin', 'sin⁻¹', 'E'], ['cos', 'cos', 'cos⁻¹', 'F'], ['tan', 'tan', 'tan⁻¹', 'G'], ['÷', '÷', 'π', 'H']],
+  [['x2', 'x²', '√', 'I'], [',', ',', 'EE', 'J'], ['(', '(', '{', 'K'], [')', ')', '}', 'L'], ['×', '×', 'e', 'M']],
+  [['log', 'log', '10ˣ', 'N'], ['7', '7', 'u', 'O', 'wit'], ['8', '8', 'v', 'P', 'wit'], ['9', '9', 'w', 'Q', 'wit'], ['−', '−', '[', 'R']],
+  [['ln', 'ln', 'eˣ', 'S'], ['4', '4', 'L4', 'T', 'wit'], ['5', '5', 'L5', 'U', 'wit'], ['6', '6', 'L6', 'V', 'wit'], ['+', '+', ']', 'W']],
+  [['sto', 'sto→', 'recall', 'X'], ['1', '1', 'L1', 'Y', 'wit'], ['2', '2', 'L2', 'Z', 'wit'], ['3', '3', 'L3', 'θ', 'wit'], ['mem', '◂▸', 'mem', '"']],
+  [['on', 'on', 'off', ''], ['0', '0', 'catalog', '', 'wit'], ['.', '.', 'i', ':', 'wit'], ['(-)', '(−)', 'Ans', '?', 'wit'], ['enter', 'enter', 'entry', '≈']]
+];
+const TI_NAAM = { xt: 'X,T,θ,n', x2: 'x²', '^': '^', up: '▴', down: '▾', left: '◂', right: '▸', '(-)': '(-)', mem: '◂▸', sto: 'sto→' };
+const TI_TWEEDE = {}; TI_TOETSEN.flat().forEach(t => { if (t && t[2]) TI_TWEEDE[t[0]] = t[2]; });
+function grPadHTML() {
+  let h = '';
+  TI_TOETSEN.forEach((rij, r) => rij.forEach((t, c) => {
+    if (!t) return;
+    h += `<div class="gkc" style="grid-row:${r + 1};grid-column:${c + 1}"><div class="gkl"><span class="b">${t[2]}</span><span class="g">${t[3]}</span></div><button class="gk ${t[4] || ''}" data-g="${esc(t[0])}">${t[1]}</button></div>`;
+  }));
+  h += `<div class="gkpijl" style="grid-row:2/4;grid-column:4/6">${['up', 'left', 'right', 'down'].map(p => `<button class="gk ${p}" data-g="${p}">${TI_NAAM[p]}</button>`).join('')}</div>`;
+  return h;
+}
+
+/* ================= welke toetsen druk je? een reeks stappen bij een gr:-scherm ================= */
+function tiTokens(ex) {
+  const T = [['nDeriv(', ['math', '8']], ['sin⁻¹(', ['2nd', 'sin']], ['cos⁻¹(', ['2nd', 'cos']], ['tan⁻¹(', ['2nd', 'tan']], ['sin(', ['sin']], ['cos(', ['cos']], ['tan(', ['tan']],
+    ['▸Breuk', ['math', '1']], ['▸Dec', ['math', '2']], ['³√(', ['math', '4']], ['ˣ√', ['math', '5']], ['³', ['math', '3']], ['Ans', ['2nd', '(-)']], ['^2', ['x2']], ['²', ['x2']],
+    ['√(', ['2nd', 'x2']], ['π', ['2nd', '÷']], ['^', ['^']], ['X', ['xt']], ['x', ['xt']], ['*', ['×']], ['×', ['×']], ['/', ['÷']], ['+', ['+']], ['⁻', ['(-)']], ['(', ['(']], [')', [')']], [',', [',']], ['.', ['.']]];
+  const uit = []; let i = 0;
+  while (i < ex.length) {
+    const c = ex[i]; let m;
+    if (c === ' ') { i++; continue; }
+    if (/\d/.test(c)) { uit.push({ keys: [c], end: ++i }); continue; }
+    if ((m = ex.slice(i).match(/^Y(\d)/))) { uit.push({ keys: ['alpha', 'trace', m[1]], end: i += 2 }); continue; }
+    if (c === '-' || c === '−') { const v = ex.slice(0, i).trim().slice(-1); uit.push({ keys: [!v || /[(,=⁻*×/+^−-]/.test(v) ? '(-)' : '−'], end: ++i }); continue; }
+    const t = T.find(([a]) => ex.startsWith(a, i));
+    if (t) { uit.push({ keys: t[1], end: i += t[0].length }); continue; }
+    uit.push({ keys: [], end: ++i });
+  }
+  return uit;
+}
+function grStappen(regel) {
+  const { soort, o } = grLees(regel);
+  const graden = 'graden' in o.ops ? ' ; graden' : '';
+  const st = []; let scherm = 'gr: reken' + graden + ' ; cursor';
+  const druk = (k, s, t, x = {}) => { if (s) scherm = s; st.push({ k, s: scherm, t, ...x }); };
+  st.push({ k: null, s: scherm, t: 'Het rekenscherm. Ben je ergens anders? Met [toets:2nd] [toets:mode|quit] kom je hier altijd terug.' });
+  const tweede = (k, s, t) => { druk('2nd', null, '[toets:2nd]: de blauwe functie boven de volgende toets.'); druk(k, s, `[toets:${TI_NAAM[k] || k}|${TI_TWEEDE[k]}]: ${t}`); };
+  const typ = (ex, maak, wat) => {
+    for (const tok of tiTokens(ex)) tok.keys.forEach((k, j) => {
+      const laatst = j === tok.keys.length - 1, deel = ex.slice(0, tok.end);
+      if (k === 'math' && !laatst) druk(k, `gr: menu wisk ; kies: ${tok.keys[1]}`, `[toets:math]: het menu WISK. Kies ${tok.keys[1]}: ${TI_MENUS.wisk[1][tok.keys[1] - 1]}.`, { typ: true });
+      else if (k === 'alpha' && tok.keys[1] === 'trace') druk(k, null, `[toets:alpha] [toets:trace|f4] ${tok.keys[2]}: zo typ je Y${tok.keys[2]}.`, { typ: true });
+      else if (k === '2nd' && !laatst) druk(k, null, '[toets:2nd]', { typ: true });
+      else druk(k, laatst ? maak(deel) : null, `Typ ${wat}: **${deel.replace(/\*/g, '×')}**`, { typ: true });
+    });
+  };
+  const fs = o.fs.slice().sort((a, b) => a.n - b.n);
+  const yScherm = (lijst, cur) => `gr: y= ; ${lijst.map(f => `Y${f.n}=${f.ex}`).join(' ; ')} ; cursor: ${cur}`;
+  const formules = () => {
+    if (!fs.length) return;
+    druk('y=', yScherm([], fs[0].n), '[toets:y=]: hier voer je de formules in. Staat er nog een oude formule? Druk dan eerst op [toets:clear].');
+    const klaar = [];
+    fs.forEach((f, i) => {
+      if (i) druk('enter', yScherm(klaar, f.n), '[toets:enter]: naar de volgende regel, Y' + f.n + '.');
+      typ(f.ex, d => yScherm([...klaar, { n: f.n, ex: d }], f.n), `bij Y${f.n}`);
+      klaar.push(f);
+    });
+  };
+  const vensterTekst = (v, inv) => `gr: venster ; x=${v[0]}..${v[1]} ; y=${v[3]}..${v[4]} ; xscl: ${v[2]} ; yscl: ${v[5]}` + (inv != null ? ` ; invoer: ${inv}` : '');
+  const venster = (nieuw) => {
+    const v = [-10, 10, 1, -10, 10, 1], naam = ['Xmin', 'Xmax', 'Xscl', 'Ymin', 'Ymax', 'Yscl'];
+    druk('window', vensterTekst(v, '0:'), '[toets:window]: het venster. Je vult de kleinste en grootste x en y in.');
+    nieuw.forEach((w, r) => {
+      if (Math.abs(w - v[r]) > 1e-12) {
+        typ(tiTekstGetal(w), d => vensterTekst(v, `${r}:${d}`), naam[r]);
+        v[r] = w; if (r < 5) druk('enter', vensterTekst(v, `${r + 1}:`), '[toets:enter]: naar ' + naam[r + 1] + '.');
+      } else if (r < 5) druk('down', vensterTekst(v, `${r + 1}:`), `${naam[r]} = ${tiTekstGetal(w)} klopt al: [toets:▾] naar ${naam[r + 1]}.`);
+    });
+    return vensterTekst(v);
+  };
+  const tabelInstel = () => {
+    const sT = String(o.ops.start ?? '0').replace(/-/g, '⁻'), dT = String(o.ops.stap ?? '1').replace(/-/g, '⁻');
+    const ts = (a, b, inv) => `gr: tabelinstelling ; start: ${a} ; stap: ${b}` + (inv != null ? ` ; invoer: ${inv}` : '');
+    tweede('window', ts('0', '1', '0:'), 'de tabel instellen.');
+    if (sT !== '0') { typ(sT, d => ts('0', '1', '0:' + d), 'de eerste x-waarde (TblStart)'); }
+    druk('enter', ts(sT, '1', '1:'), '[toets:enter]: naar ΔTbl, de stap.');
+    if (dT !== '1') { typ(dT, d => ts(sT, '1', '1:' + d), 'de stap (ΔTbl)'); druk('enter', ts(sT, dT), '[toets:enter]'); }
+  };
+  if (soort === 'y=') formules();
+  else if (soort === 'venster') { const v = venster([...(o.x || [-10, 10]).slice(0, 2), tiNum(o.ops.xscl ?? 1), ...(o.y || [-10, 10]).slice(0, 2), tiNum(o.ops.yscl ?? 1)]); druk(null, regel, 'Klaar. Druk op [toets:graph] om de grafiek te tekenen.'); }
+  else if (soort === 'tabelinstelling') tabelInstel();
+  else if (soort === 'tabel') { formules(); tabelInstel(); tweede('graph', regel, 'de tabel. Met [toets:▴] en [toets:▾] scroll je door de tabel.'); }
+  else if (/^menu/.test(soort)) {
+    const naam = soort.replace(/^menu\s*/, '') || 'berekenen', k = parseInt(o.ops.kies ?? 1) || 1;
+    if (naam === 'wisk') druk('math', 'gr: menu wisk ; kies: 1', '[toets:math]: het menu WISK.');
+    else if (naam === 'zoom') druk('zoom', 'gr: menu zoom ; kies: 1', '[toets:zoom]: het menu ZOOM.');
+    else tweede('trace', 'gr: menu berekenen ; kies: 1', 'het menu BEREKENEN.');
+    for (let j = 2; j <= k; j++) druk('down', `gr: menu ${naam} ; kies: ${j}`, '[toets:▾]: één naar beneden.' + (j === k ? ` Met [toets:enter] kies je ${TI_MENUS[naam][1][k - 1]}. Of druk meteen op ${k}.` : ''));
+  }
+  else if (soort === 'modus') {
+    druk('mode', 'gr: modus ; cursor: 0,0', '[toets:mode]: de instellingen van de GR.');
+    for (let r = 1; r <= 3; r++) druk('down', `gr: modus ; cursor: ${r},0`, '[toets:▾]: naar de regel RADIALEN GRADEN.');
+    if ('graden' in o.ops) { druk('right', 'gr: modus ; cursor: 3,1', '[toets:▸]: naar GRADEN.'); druk('enter', 'gr: modus ; graden ; cursor: 3,1', '[toets:enter]: GRADEN staat aan. Bovenin staat nu GRAAD. Met [toets:2nd] [toets:mode|quit] ga je terug naar het rekenscherm.'); }
+  }
+  else if (soort === 'reken' || soort === 'rekenen' || soort === 'start') {
+    const regels = regel.replace(/^[^;]*;?/, '').replace(/(^|;)\s*(graden|radialen|cursor)\s*(?=;|$)/gi, '$1').split(';;').map(x => x.replace(/^[\s;]+|[\s;]+$/g, '')).filter(Boolean).map(r => r.split(/\s*=>\s*/));
+    const rs = (lijst, deel) => 'gr: reken' + graden + ' ; ' + [...lijst.map(([a, b]) => b != null ? `${a} => ${b}` : a), ...(deel != null ? [deel] : [])].join(' ;; ') + ' ; cursor';
+    const klaar = [];
+    regels.forEach(([inv, uitk]) => {
+      typ(inv, d => rs(klaar, d), 'de berekening');
+      klaar.push([inv, uitk]);
+      druk('enter', rs(klaar), `[toets:enter]: de GR rekent het uit${uitk != null ? ': **' + uitk + '**' : ''}.`);
+    });
+  }
+  else if (soort === 'grafiek') {
+    formules();
+    const [x0, x1] = o.x || [-10, 10], [y0, y1] = o.y || [-10, 10];
+    const xs = tiNum(o.ops.xscl ?? 1), ys = tiNum(o.ops.yscl ?? 1);
+    const basis = `gr: grafiek ; ${fs.map(f => `Y${f.n}=${f.ex}`).join(' ; ')} ; x=${x0}..${x1} ; y=${y0}..${y1} ; xscl: ${xs} ; yscl: ${ys}${graden}`;
+    if (x0 === -10 && x1 === 10 && y0 === -10 && y1 === 10) {
+      druk('zoom', 'gr: menu zoom ; kies: 1', '[toets:zoom]: het menu ZOOM.');
+      druk('6', basis, '6: Zoom [⁻10,10]. De GR tekent de grafiek met x en y van -10 tot 10.', { anim: true });
+    } else { venster([x0, x1, xs, y0, y1, ys]); druk('graph', basis, '[toets:graph]: de GR tekent de grafiek.', { anim: true }); }
+    const fns = tiFuncties(o.fs), b = grBerekening(o, fns, x0, x1);
+    if (!b) { if ('label' in o.ops) druk(null, regel, 'Klaar.'); }
+    else {
+      const { op, opF, f2, px, py } = b, nr = { waarde: 1, nulpunt: 2, minimum: 3, maximum: 4, snijpunt: 5, 'dy/dx': 6 }[op];
+      const xm = (x0 + x1) / 2, cur = (f, x, v) => `${basis} ; vraag: ${v} ; cursor: ${x} ; op: Y${f.n}`;
+      const naar = (f, van, tot, v, wat) => { const n = Math.min(4, Math.max(1, Math.round(Math.abs(tot - van) / (x1 - x0) * 10))); if (Math.abs(tot - van) < (x1 - x0) / 300) return;
+        for (let j = 1; j <= n; j++) druk(tot > van ? 'right' : 'left', cur(f, van + (tot - van) * j / n, v), `[toets:${tot > van ? '▸' : '◂'}]: schuif de cursor ${wat}. (Ingedrukt houden gaat sneller.)`, { typ: true }); };
+      if (op === 'trace') return st;
+      tweede('trace', 'gr: menu berekenen ; kies: 1', 'het menu BEREKENEN.');
+      const naam = TI_MENUS.berekenen[1][nr - 1], eind = op === 'snijpunt' ? `het snijpunt: X=${tiGetal(px)} en Y=${tiGetal(py)}.` : op === 'nulpunt' ? `het nulpunt: X=${tiGetal(px)}.` : op === 'waarde' ? `Y=${tiGetal(py)}.` : op === 'dy/dx' ? `de helling: dy/dx=${tiGetal(afgeleide(opF.f)(px))}.` : `het ${op}: X=${tiGetal(px)} en Y=${tiGetal(py)}.`;
+      if (op === 'waarde' || op === 'dy/dx') {
+        druk(String(nr), `${basis} ; vraag: X= ; op: Y${opF.n}`, `${nr}: ${naam}. De GR vraagt om de x-waarde.`);
+        typ(tiTekstGetal(px), d => `${basis} ; vraag: X=${d} ; op: Y${opF.n}`, 'de x-waarde');
+        druk('enter', regel, '[toets:enter]: de GR geeft ' + eind);
+      } else if (op === 'snijpunt') {
+        druk('5', cur(fns[0], xm, 'Eerste kromme?'), '5: snijpunt. De GR vraagt: **Eerste kromme?** De cursor staat op Y' + fns[0].n + '.');
+        for (let ci = 1; fns[ci - 1] !== opF && ci < fns.length; ci++) druk('down', cur(fns[ci], xm, 'Eerste kromme?'), `[toets:▾]: naar de grafiek van Y${fns[ci].n}.`);
+        let ci = (fns.indexOf(opF) + 1) % fns.length;
+        druk('enter', cur(fns[ci], xm, 'Tweede kromme?'), `[toets:enter]: Y${opF.n} is de eerste kromme. Nu: **Tweede kromme?** De cursor springt naar Y${fns[ci].n}.`);
+        while (fns[ci] !== f2) { ci = (ci + 1) % fns.length; druk('down', cur(fns[ci], xm, 'Tweede kromme?'), `[toets:▾]: naar de grafiek van Y${fns[ci].n}.`); }
+        druk('enter', cur(f2, xm, 'Schatting?'), `[toets:enter]: Y${f2.n} is de tweede kromme. Nu: **Schatting?**`);
+        naar(f2, xm, px, 'Schatting?', 'naar het snijpunt');
+        druk('enter', regel, '[toets:enter]: de GR berekent ' + eind);
+      } else {
+        const d = (x1 - x0) / 12, L = px - d, R = px + d, wat = op === 'nulpunt' ? 'nulpunt' : 'top';
+        druk(String(nr), cur(fns[0], xm, 'Linkergrens?'), `${nr}: ${naam}. De GR vraagt: **Linkergrens?**`);
+        if (opF !== fns[0]) druk('down', cur(opF, xm, 'Linkergrens?'), `[toets:▾]: naar de grafiek van Y${opF.n}.`);
+        naar(opF, xm, L, 'Linkergrens?', 'links van het ' + wat);
+        druk('enter', cur(opF, L, 'Rechtergrens?'), '[toets:enter]: linkergrens vast. Nu: **Rechtergrens?**');
+        naar(opF, L, R, 'Rechtergrens?', 'rechts van het ' + wat);
+        druk('enter', cur(opF, R, 'Schatting?'), '[toets:enter]: rechtergrens vast. Nu: **Schatting?**');
+        naar(opF, R, px + d / 3, 'Schatting?', 'dicht bij het ' + wat);
+        druk('enter', regel, '[toets:enter]: de GR berekent ' + eind);
+      }
+    }
+  }
+  return st;
+}
+
+/* ================= de afspeler: rekenmachine met toetsen die oplichten ================= */
+const GR_HULP = [
+  ['Een formule invoeren en plotten', 'Je voert y = 0,5x² - 3 in en laat de GR de grafiek tekenen in het standaardvenster.', 'gr: grafiek ; Y1=0.5X^2-3 ; x=-10..10 ; y=-10..10 ; label'],
+  ['Het venster instellen', 'De top van y = -x² + 6x ligt hoog. Je kiest zelf een venster: x van -2 tot 8 en y van -5 tot 12.', 'gr: grafiek ; Y1=-X^2+6X ; x=-2..8 ; y=-5..12 ; yscl: 2 ; label'],
+  ['Een tabel maken', 'Een tabel bij y = x² - 4x, vanaf x = -1 met stap 1.', 'gr: tabel ; Y1=X^2-4X ; start: -1 ; stap: 1'],
+  ['Een functiewaarde: waarde', 'Bereken f(2,5) voor f(x) = x² - 4x + 1.', 'gr: grafiek ; Y1=X^2-4X+1 ; x=-3..7 ; y=-5..8 ; waarde: 2.5'],
+  ['Een nulpunt', 'Bereken het rechter nulpunt van f(x) = x² - 4x + 1.', 'gr: grafiek ; Y1=X^2-4X+1 ; x=-3..7 ; y=-5..8 ; nulpunt: 3.7'],
+  ['Een minimum', 'Bereken de top (het minimum) van f(x) = x² - 4x + 1.', 'gr: grafiek ; Y1=X^2-4X+1 ; x=-3..7 ; y=-5..8 ; minimum'],
+  ['Een maximum', 'Bereken de top (het maximum) van f(x) = -0,5x² + 2x + 3.', 'gr: grafiek ; Y1=-0.5X^2+2X+3 ; x=-4..8 ; y=-4..7 ; maximum'],
+  ['Een snijpunt', 'Bereken het rechter snijpunt van y = x² - 4x + 1 en y = 0,5x + 2.', 'gr: grafiek ; Y1=X^2-4X+1 ; Y2=0.5X+2 ; x=-3..7 ; y=-5..8 ; snijpunt: 4.7'],
+  ['De helling: dy/dx', 'Bereken de helling van y = 0,1x³ - x in x = 3.', 'gr: grafiek ; Y1=0.1X^3-X ; x=-5..5 ; y=-5..5 ; dy/dx: 3'],
+  ['De hellinggrafiek: nDeriv', 'Teken de hellinggrafiek van y = 0,1x³ - x.', 'gr: grafiek ; Y1=0.1X^3-X ; Y2=nDeriv(Y1,X,X) ; x=-5..5 ; y=-5..5 ; label'],
+  ['Rekenen en breuken', 'Bereken (2 + 7) / (5 - 1) en schrijf de uitkomst als breuk.', 'gr: reken ; (2+7)/(5-1) => 2.25 ;; Ans▸Breuk => 9/4'],
+  ['Graden instellen', 'Bij meetkunde reken je met graden. Zo zet je de GR op GRADEN.', 'gr: modus ; graden'],
+  ['Sinus en sin⁻¹', 'Bereken sin(40°) en de hoek waarvan de sinus 0,8 is.', 'gr: reken ; graden ; sin(40) => 0.6427876097 ;; sin⁻¹(0.8) => 53.13010235'],
+  ['Een hogeremachtswortel', 'Bereken de vierdemachtswortel van 50 en de derdemachtswortel van -8.', 'gr: reken ; 4ˣ√50 => 2.659147948 ;; 3ˣ√(-8) => -2']
+];
+const grSpeler = { st: [], i: 0, loopt: false, t: null, tempo: 1 };
+function grOpen(regel, titel, hulp) {
+  const d = $('grDemo');
+  if (!$('grPad').childElementCount) $('grPad').innerHTML = grPadHTML();
+  $('grKeuze').hidden = !hulp;
+  if (hulp) $('grKeuze').innerHTML = GR_HULP.map((h, i) => `<button data-h="${i}" class="${GR_HULP[i][2] === regel ? 'aan' : ''}">${esc(h[0])}</button>`).join('');
+  const h = GR_HULP.find(x => x[2] === regel);
+  $('grTitel').textContent = titel || (h ? h[0] : 'Zo doe je het op de GR');
+  $('grIntro').innerHTML = h ? regelHTML(h[1]) : '';
+  try { grSpeler.st = grStappen(regel); } catch (e) { grSpeler.st = [{ k: null, s: regel, t: 'Dit scherm kan ik niet afspelen: ' + e.message }]; }
+  grSpeler.i = 0; grStop();
+  if (!d.open) d.showModal();
+  grToon(false);
+  setTimeout(() => grSpeel(), 700);
+}
+function grToon(anim) {
+  const sp = grSpeler, s = sp.st[sp.i], el = $('grScherm');
+  el.classList.remove('zien'); el.classList.toggle('stil', !anim);
+  try { el.innerHTML = grSVG(s.s); } catch (e) { el.innerHTML = '<p>Fout: ' + esc(e.message) + '</p>'; }
+  void el.offsetWidth; el.classList.add('zien');
+  document.querySelectorAll('#grPad .gk').forEach(b => b.classList.toggle('rood', b.dataset.g === s.k));
+  $('grUitleg').innerHTML = s.t ? regelHTML(s.t) : '';
+  $('grTeller').textContent = `${sp.i + 1} / ${sp.st.length}`;
+  const vlg = sp.st[sp.i + 1];
+  document.querySelectorAll('#grPad .gk').forEach(b => b.classList.toggle('volgende', !sp.loopt && !!vlg && b.dataset.g === vlg.k));
+  $('grSpeel').innerHTML = sp.loopt ? '❚❚ Pauze' : sp.i >= sp.st.length - 1 ? '⟲ Opnieuw' : '▶ Afspelen';
+}
+function grStap(r) { const sp = grSpeler, n = Math.max(0, Math.min(sp.st.length - 1, sp.i + r)); if (n === sp.i) return false; sp.i = n; grToon(r > 0 && !!sp.st[n].anim); return true; }
+function grStop() { clearTimeout(grSpeler.t); grSpeler.loopt = false; }
+function grSpeel() {
+  const sp = grSpeler; if (!$('grDemo').open) return grStop();
+  if (sp.i >= sp.st.length - 1) { sp.loopt = false; grToon(false); return; }
+  sp.loopt = true;
+  const s = sp.st[sp.i], wacht = (s.anim ? 3600 : s.typ ? 520 : 1500) / sp.tempo;
+  $('grSpeel').innerHTML = '❚❚ Pauze';
+  sp.t = setTimeout(() => { if (!sp.loopt) return; grStap(1); grSpeel(); }, sp.i === 0 ? 900 / sp.tempo : wacht);
 }
 /* toenamediagram: bij elk interval een verticaal lijnstukje bij de rechtergrens, omhoog bij een toename */
 /* pixels per eenheid voor x en y: gelijk als de figuur dan niet te smal/plat wordt; 'schaal: gelijk' dwingt gelijk af */
@@ -1449,7 +1745,7 @@ function regelHTML(r) {
   if (dl) { const rest = t.slice(dl[0].length), fig = /^(gr|grafiek|getallenlijn|toenamediagram|driehoek|gelijkvormig|foto|hoek|eenheidscirkel)\s*:/i.test(rest);
     return `<b class="dl">${dl[1]}</b>` + (fig ? '<br>' : '') + regelHTML(rest); }
   try {
-    if (/^gr\s*:/i.test(t)) return grSVG(t.replace(/^gr\s*:/i, ''));
+    if (/^gr\s*:/i.test(t)) return `<span class="grfig">${grSVG(t)}<button class="grspeel" data-gr="${esc(t.trim())}" title="Laat zien welke toetsen je indrukt">▶ toetsen</button></span>`;
     if (/^grafiek\s*:/i.test(t)) return grafiekSVG(t.replace(/^grafiek\s*:/i, ''));
     if (/^getallenlijn\s*:/i.test(t)) return getallenlijnSVG(t);
     if (/^toenamediagram\s*:/i.test(t)) return toenamediagramSVG(t);
@@ -1672,7 +1968,17 @@ vel.addEventListener('click', e => {
   if (k.classList.contains('wegknop') || k.dataset.k === 'weg') haalBlokWeg(id);
   else if (k.dataset.k === 'verder') volgendeStap(1, id);
   else if (k.dataset.k === 'terug') volgendeStap(-1, id);
+  else if (k.classList.contains('grspeel')) grOpen(k.dataset.gr, 'Zo doe je het op de GR');
 });
+$('grDemo').addEventListener('close', grStop);
+$('grSpeel').addEventListener('click', () => { if (grSpeler.loopt) { grStop(); grToon(false); } else { if (grSpeler.i >= grSpeler.st.length - 1) { grSpeler.i = 0; grToon(false); } grSpeel(); } });
+$('grVerder').addEventListener('click', () => { grStop(); grStap(1); });
+$('grTerug').addEventListener('click', () => { grStop(); grStap(-1); });
+$('grBegin').addEventListener('click', () => { grStop(); grSpeler.i = 0; grToon(false); });
+$('grTempo').addEventListener('click', e => { const t = [[0.6, 'rustig'], [1, 'normaal'], [1.8, 'snel']], i = (t.findIndex(x => x[0] === grSpeler.tempo) + 1) % 3; grSpeler.tempo = t[i][0]; e.target.textContent = 'Tempo: ' + t[i][1]; });
+$('grKeuze').addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (b) grOpen(GR_HULP[+b.dataset.h][2], null, true); });
+$('grPad').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; const sp = grSpeler, v = sp.st[sp.i + 1];
+  if (v && v.k === b.dataset.g) { grStop(); grStap(1); } else { b.classList.remove('mis'); void b.offsetWidth; b.classList.add('mis'); } });
 
 /* ================= schaal en tekenlagen ================= */
 let s = 1, dpr = 1;
@@ -2880,6 +3186,7 @@ $('importBestand').addEventListener('change', async () => {
 function zetAchtergrond(a) { inst.achtergrond = a; bewaarInst(); vel.className = a; document.querySelectorAll('#achtergrondKeuze span').forEach(x => x.classList.toggle('aan', x.dataset.a === a)); }
 function zetZoom(z) { inst.zoom = z; bewaarInst(); document.querySelectorAll('#zoomKeuze span').forEach(x => x.classList.toggle('aan', +x.dataset.z === z)); schaal(); }
 function toonPen() { $('alleenPenSchakel').classList.toggle('aan', inst.alleenPen || penGezien); $('gradenSchakel').classList.toggle('aan', !!inst.graden); $('naastSchakel').classList.toggle('aan', inst.naast !== false); }
+$('grKnop').addEventListener('click', () => grOpen(GR_HULP[0][2], null, true));
 $('meerKnop').addEventListener('click', () => { toonPen(); $('meer').showModal(); });
 $('meer').addEventListener('click', e => {
   const b = e.target.closest('[data-actie]'); if (!b) return;
@@ -2905,6 +3212,7 @@ $('meer').addEventListener('click', e => {
     tekenBlokken(); bewaarBord(); bord.scrollTo(0, 0);
   }
   else if (a === 'uitleg') $('uitleg').showModal();
+  else if (a === 'grhulp') grOpen(GR_HULP[0][2], null, true);
 });
 
 let mt; function melding(t) { const m = $('melding'); m.textContent = t; m.classList.add('zien'); clearTimeout(mt); mt = setTimeout(() => m.classList.remove('zien'), 2200); }
