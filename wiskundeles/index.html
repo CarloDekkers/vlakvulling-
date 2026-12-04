@@ -39,6 +39,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .naam{font-weight:800;font-size:18px;margin:0 8px 0 4px;white-space:nowrap}
 .kleur{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);padding:0;flex:none;margin:0 2px}
 .kleur.aan{box-shadow:0 0 0 3px var(--ink)}
+.popup{position:fixed;z-index:60;background:#fffaf0;border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px #0003;padding:6px 16px 16px;width:max-content;max-width:94vw}
+.popup[hidden]{display:none}
+.pp-sectie{display:none}.popup[data-voor="pen"] [data-voor="pen"],.popup[data-voor="marker"] [data-voor="marker"],.popup[data-voor="gum"] [data-voor="gum"]{display:block}
+.pp-kop{font-size:13px;font-weight:800;color:var(--soft);margin:12px 2px 8px;text-transform:uppercase;letter-spacing:.04em}
+.pp-rij{display:flex;flex-wrap:wrap;gap:8px;max-width:340px}
+.pp-rij .kleur{margin:0;width:38px;height:38px}
+.pp-keuze{min-width:54px;height:46px;border:1px solid var(--line);border-radius:12px;background:#fff;display:grid;place-items:center;padding:0 10px;font:inherit;font-weight:700;color:var(--ink)}
+.pp-keuze.aan{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pp-keuze svg{width:44px;height:20px;overflow:visible}
 .dikte i{display:block;border-radius:50%;background:currentColor}
 .ruimte{flex:1}
 #stapKnop{display:flex;align-items:center;gap:6px;height:44px;padding:0 14px 0 16px;border:0;border-radius:12px;background:var(--klei);color:#fff;font-weight:800;font-size:16px;flex:none}
@@ -69,6 +78,12 @@ canvas.inkt{position:fixed;left:0;top:calc(var(--balk) + env(safe-area-inset-top
 .blokknoppen .vol:disabled{background:#e7ddd0;border-color:#e7ddd0;color:#9b917f}
 .blokknoppen .teller{font-size:15px;color:var(--soft);font-weight:700;align-self:center;min-width:auto;border:0;background:none;padding:0}
 .vraag{background:#f7f1e2;border-radius:14px;padding:16px 24px;margin-bottom:18px}
+/* zoals in het boek: schreefletter, variabelen en punten schuin, ∠ en △ even hoog als een hoofdletter */
+.vraag,.uitwerking{font-family:"Times New Roman",Times,"STIX Two Text","Liberation Serif","Noto Serif",serif;font-size:31px}
+i.v{font-style:italic;padding-right:.05em}
+.tk{display:inline-block;width:.72em;height:.72em;vertical-align:-.03em;margin:0 .04em 0 .02em;overflow:visible}
+b.dl{font-family:Nunito,system-ui,sans-serif;font-weight:800;font-size:.9em;margin-right:.45em}
+span.kader{font-weight:700}
 .vraag img{display:block;max-width:100%;max-height:560px;margin:10px 0;border-radius:8px}
 .vraag img.rechts{float:right;max-width:46%;max-height:520px;margin:0 0 10px 22px}
 .vraag::after{content:"";display:block;clear:both}
@@ -183,6 +198,21 @@ label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:va
 </head>
 <body>
 
+<div id="penPaneel" class="popup" hidden>
+  <div class="pp-sectie" data-voor="pen">
+    <div class="pp-kop">Kleur</div><div class="pp-rij" id="ppKleuren"></div>
+    <div class="pp-kop">Dikte</div><div class="pp-rij" id="ppDiktes"></div>
+    <div class="pp-kop">Lijn</div><div class="pp-rij" id="ppLijnen"></div>
+  </div>
+  <div class="pp-sectie" data-voor="marker">
+    <div class="pp-kop">Markeerstift</div><div class="pp-rij" id="ppMKleuren"></div>
+    <div class="pp-kop">Breedte</div><div class="pp-rij" id="ppMDiktes"></div>
+    <div class="pp-rij" style="margin-top:10px"><button class="pp-keuze" id="ppMRecht">Rechte streep</button></div>
+  </div>
+  <div class="pp-sectie" data-voor="gum">
+    <div class="pp-kop">Grootte van de gum</div><div class="pp-rij" id="ppGummen"></div>
+  </div>
+</div>
 <div id="balk">
   <button id="menuKnop" title="Opgaven kiezen"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Opgaven</span></button>
   <div class="naam">Wiskundeles</div>
@@ -195,8 +225,8 @@ label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:va
   </div>
   <div class="groep" id="kleuren"></div>
   <div class="groep">
-    <button class="ik dikte" id="dikteKnop" title="Dikte"><i></i></button>
-    <button class="ik" id="stippelKnop" title="Stippellijn aan of uit (S)"><svg viewBox="0 0 24 24"><path d="M3 12h3.2M10.4 12h3.2M17.8 12H21"/></svg></button>
+    <button class="ik dikte" id="dikteKnop" title="Kleuren, diktes, lijnsoorten, markeerstiften en gum"><i></i></button>
+    <button class="ik" id="stippelKnop" title="Soort lijn: doorgetrokken, streepjes, puntjes, streep-punt (S)"><svg viewBox="0 0 24 24"><path d="M3 12h3.2M10.4 12h3.2M17.8 12H21"/></svg></button>
     <button class="ik" id="terug" title="Ongedaan maken (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button>
     <button class="ik verberg-smal" id="vooruit" title="Opnieuw (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg></button>
   </div>
@@ -295,7 +325,8 @@ label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:va
       <li><b>hoekboogje</b>: teken een boogje in een hoek tussen twee lijnen; zet bij Meer "Graden bij hoekboogjes" aan om het aantal graden erbij te krijgen</li>
       <li><b>gelijke zijden</b>: een kort streepje dwars over een zijde wordt een net streepje</li>
       <li><b>assenstelsel</b>: teken een lange horizontale en daarna een lange verticale lijn die elkaar kruisen</li>
-      <li><b>stippellijn</b>: zet de knop met de streepjes aan (of druk op S)</li>
+      <li><b>soort lijn</b>: de knop met de streepjes wisselt tussen doorgetrokken, streepjes, puntjes en streep-punt (of druk op S)</li>
+      <li><b>meer kleuren en diktes</b>: tik op het rondje naast de kleuren, of tik nog eens op de pen, markeerstift of gum. Daar kies je ook de breedte en kleur van de markeerstift, een rechte markeerstreep en de grootte van de gum</li>
     </ul>
     <p><b>Schuiven.</b> Met twee vingers, met het handje, met het muiswiel of de schuifbalk.</p>
     <p><b>Eigen opgaven.</b> Bij <b>+ Nieuwe opgave</b> typ je de opgave en de uitwerking (elke regel is een stap), eventueel met een foto van een figuur. Ze worden op dit apparaat bewaard. Met <b>Exporteren</b> en <b>Importeren</b> zet je ze over van de iPad naar de computer bij het digibord.</p>
@@ -320,8 +351,15 @@ const opslag = {
 const inst = Object.assign({ tool: 'pen', kleur: 0, dikte: 1, achtergrond: '', zoom: 1, alleenPen: false, stippel: false, graden: false }, opslag.lees('instellingen', {}));
 const bewaarInst = () => opslag.schrijf('instellingen', inst);
 
-const KLEUREN = ['#1d1d1f', '#1f5fd1', '#d62f2f', '#1f8a4c', '#f2c200', '#8a3fc4'];
-const DIKTES = [2.5, 4.5, 8];
+const KLEUREN = ['#1d1d1f', '#1f5fd1', '#d62f2f', '#1f8a4c', '#f2c200', '#8a3fc4', '#ef7d1a', '#8b5a2b', '#e64c9a', '#18a5c9', '#0f5f35', '#1b2f6b', '#8f1d1d', '#7cc242', '#8a8a8a'];
+const DIKTES = [1.6, 2.5, 4.5, 8, 13];
+const MKLEUREN = ['#f7d417', '#5fd35f', '#ff6fb5', '#5ab4ff', '#ffa43a', '#b98cff'];
+const MDIKTES = [2.6, 4.6, 8];          // markeerstift: × 4,5 = 12, 21 en 36 pixels breed
+const GUMMEN = [10, 18, 34];            // straal van de gum in schermpixels
+const LIJNSOORTEN = ['', 'streep', 'punt', 'streeppunt'];
+if (inst.v !== 2) { inst.dikte = Math.min(4, (inst.dikte ?? 1) + 1); inst.stippel = inst.stippel === true ? 'streep' : (inst.stippel || ''); inst.v = 2; }
+Object.assign(inst, Object.assign({ mKleur: 0, mDikte: 1, gum: 1, mRecht: false }, inst));
+if (!LIJNSOORTEN.includes(inst.stippel)) inst.stippel = '';
 
 /* ================= opgaven ================= */
 let eigen = [];
@@ -375,6 +413,8 @@ function tabelHTML(t) {
     h += `<span class="${ri < rijen.length - 1 ? 'b ' : ''}${k < n - 1 ? 'r ' : ''}${gl ? 'gl' : ''}" style="--i:${i++}">${fmt(c) || '&nbsp;'}</span>`; } });
   return h + '</span>';
 }
+const TK_HOEK = '<svg class="tk" viewBox="0 0 12 12"><path d="M10.6 .8 1.2 11.2H12" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linejoin="miter"/></svg>';
+const TK_DRIEHOEK = '<svg class="tk" viewBox="0 0 12 12"><path d="M6 .9 11.4 11.2H.6Z" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linejoin="miter"/></svg>';
 const ACCOLADE = '<span class="acc-h"><svg viewBox="0 0 14 100" preserveAspectRatio="none"><path d="M2 2Q8 2 8 12L8 40Q8 50 13 50Q8 50 8 60L8 88Q8 98 2 98" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></span>';
 function fmt(s) {
   s = String(s);
@@ -382,21 +422,28 @@ function fmt(s) {
   s = s.replace(/\[\[([\s\S]+?)\]\]/g, (m, t) => zet(tabelHTML(t)));                       // [[AB | BC // AP | PQ]]
   s = s.replace(/\{\{([\s\S]+?)\}\}/g, (m, t) => zet(`<span class="acc"><span class="acc-r">${t.split(';;').map(x => `<span>${fmt(x.trim())}</span>`).join('')}</span>${ACCOLADE}</span>`));   // {{ regel ;; regel }}
   let h = esc(s);
+  h = h.replace(/∠/g, () => zet(TK_HOEK)).replace(/△/g, () => zet(TK_DRIEHOEK));
   h = h.replace(/&lt;=&gt;/g, '⇔').replace(/=&gt;/g, '⇒').replace(/-&gt;/g, '→').replace(/&lt;=/g, '≤').replace(/&gt;=/g, '≥').replace(/!=/g, '≠');
   h = h.replace(/(^|[^\w])pi(?![a-z])/g, '$1π');
   h = h.replace(/[=≈]/, '\u0006$&');   // het eerste = of ≈: daarop lijnen we regels uit
+  // variabelen en namen van punten schuin: x, a, AB, △ABC (niet: sin, cos, woorden, de m van meter)
+  h = h.replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])((?:[A-Z]'?){1,5}|[a-z])(?![A-Za-zÀ-ÿ])/g, (m, p, w, off, str) => w === 'GR' || w === 'm' && /\d\s$/.test(str.slice(0, off + p.length)) ? m : p + '\u000e' + w + '\u000f');
   h = h.replace(/-(?![a-zA-ZÀ-ÿ]{2})/g, '−');   // min-teken, maar een streepje in woorden (x-as) blijft
   {  // breuken, ook een breuk in een breuk: eerst de binnenste
     const br = []; let v;
     do { v = h; h = h.replace(/\{([^{}]+?)\/([^{}]+?)\}/g, (m, a, b) => '\u0001' + (br.push([a, b]) - 1) + '\u0002'); } while (h !== v);
-    h = h.replace(/(\d)\u0001(\d+)\u0002/g, (m, c, i) => /^\d+$/.test(br[i][0]) && /^\d+$/.test(br[i][1]) ? `${c}<span class="breuk gemengd"><span>${br[i][0]}</span><span>${br[i][1]}</span></span>` : m);   // 3½ klein, zoals in het boek
+    // klein, zoals in het boek: een gemengd getal (3½) en een getal voor een letter of wortel (½BD, ⅓√52)
+    const klein = t => t.replace(/(\d)\u0001(\d+)\u0002/g, (m, c, i) => /^\d+$/.test(br[i][0]) && /^\d+$/.test(br[i][1]) ? `${c}<span class="breuk gemengd"><span>${br[i][0]}</span><span>${br[i][1]}</span></span>` : m)
+      .replace(/(^|[^\d\u0002])\u0001(\d+)\u0002(?=[A-Za-z(√\u000e]|sqrt|\s(?:√|sqrt))/g, (m, c, i) => /^\d$/.test(br[i][0]) && /^\d$/.test(br[i][1]) ? `${c}<span class="breuk gemengd"><span>${br[i][0]}</span><span>${br[i][1]}</span></span>` : m);
+    h = klein(h); for (const b of br) { b[0] = klein(b[0]); b[1] = klein(b[1]); }
     while (/\u0001/.test(h)) h = h.replace(/\u0001(\d+)\u0002/g, (m, i) => `<span class="breuk"><span>${br[i][0]}</span><span>${br[i][1]}</span></span>`);
   }
   h = wortels(h);
   h = h.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
   h = h.replace(/ \* /g, ' · ').replace(/(\S)\*(\S)/g, '$1·$2');
-  h = h.replace(/\^\(([^()]*)\)/g, '<sup>$1</sup>').replace(/\^(−?\d+(?:[.,]\d+)?|[a-zA-Z])/g, '<sup>$1</sup>');
-  h = h.replace(/([a-zA-Z])_\(([^()]*)\)/g, '$1<sub>$2</sub>').replace(/([a-zA-Z])_(\d+|[a-zA-Z])/g, '$1<sub>$2</sub>');
+  h = h.replace(/\^\(([^()]*)\)/g, '<sup>$1</sup>').replace(/\^(−?\d+(?:[.,]\d+)?|\u000e[^\u000f]*\u000f|[a-zA-Z])/g, '<sup>$1</sup>');
+  h = h.replace(/([a-zA-Z]\u000f?)_\(([^()]*)\)/g, '$1<sub>$2</sub>').replace(/([a-zA-Z]\u000f?)_(\d+|\u000e[^\u000f]*\u000f|[a-zA-Z])/g, '$1<sub>$2</sub>');
+  h = h.replace(/\u000e/g, '<i class="v">').replace(/\u000f/g, '</i>');
   h = h.replace(/\[(rood|blauw|groen|oranje|paars)\]([\s\S]*?)\[\/\]/g, '<span class="k-$1">$2</span>');
   h = h.replace(/\u0006(.)/, '<span class="is">$1</span>');
   while (/\u0004/.test(h)) h = h.replace(/\u0004(\d+)\u0005/g, (m, i) => blok[i]);
@@ -578,6 +625,7 @@ function svgTekst(t) {
   return esc(String(t).replace(/\{(\d+)\/(\d+)\}/g, (m, a, b) => B[a + '/' + b] || a + '/' + b).replace(/sqrt\(([^()]*)\)/g, '√$1').replace(/-/g, '−'));
 }
 function driehoekSVG(regel, foto = null) {
+  let geenLetters = false;
   const delen = regel.split(';').map(x => x.trim()).filter(Boolean);
   const kop = delen.shift() || 'ABC';
   const PUNT = /([A-Z]'?)\s*\(\s*(-?[\d.]+)\s*[,;]\s*(-?[\d.]+)\s*\)/g;
@@ -586,11 +634,12 @@ function driehoekSVG(regel, foto = null) {
   if (cm.length >= 3) { namen = cm.slice(0, 3).map(m => m[1]); cm.forEach(m => xy[m[1]] = [+m[2], +m[3]]); }
   else { const n = kop.replace(/\s/g, '').match(/[A-Z]'?/g); namen = n && n.length === 3 ? n : ['A', 'B', 'C']; xy = null; }
   const sk = (p, q) => [p, q].sort().join('');
-  const zl = {}, zw = {}, hoeken = {}, licht = [], extraPt = {}, extraLijn = [], cirkels = [], bogen = [], vlakken = [], gelijk = [], stippel = []; let recht = null;
+  const zl = {}, zw = {}, hoeken = {}, licht = [], extraPt = {}, extraLijn = [], cirkels = [], bogen = [], vlakken = [], gelijk = [], stippel = [], rechten = []; let recht = null;
   const lettersVan = t => t.match(/[A-Z]'?/g) || [];
   for (const d of delen) {
     let m;
-    if ((m = d.match(/^recht(?:e hoek)?\s*:\s*((?:[A-Z]'?){1,3})/i))) recht = m[1];
+    if (/^letters\s*:\s*(uit|nee|geen)$/i.test(d)) geenLetters = true;
+    else if ((m = d.match(/^recht(?:e hoek(?:en)?)?\s*:\s*(.+)$/i))) rechten.push(...(m[1].match(/(?:[A-Z]'?){1,3}/g) || []));
     else if ((m = d.match(/^cirkels?\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(/([A-Z]'?)\s*(?:r\s*=\s*)?(\d+(?:[.,]\d+)?)/g)) cirkels.push([q[1], parseFloat(q[2].replace(',', '.'))]);
     else if ((m = d.match(/^(boog|sector)\s*:\s*(.+)$/i))) { const l = lettersVan(m[2]); if (l.length >= 3) bogen.push({ soort: m[1].toLowerCase(), M: l[0], A: l[1], B: l[2], groot: /groot/i.test(m[2]) }); }
     else if ((m = d.match(/^vlak\s*:\s*(.+)$/i))) for (const v of m[1].split(/[,]/)) { const l = lettersVan(v); if (l.length >= 3) vlakken.push(l); }
@@ -605,6 +654,7 @@ function driehoekSVG(regel, foto = null) {
       if (q) { const k = sk(q[1], q[2]); zl[k] = { p: q[1], q: q[2], t: q[3].trim() }; const v = parseFloat(q[3].replace(',', '.')); if (isFinite(v) && v > 0) zw[k] = v; }
     }
   }
+  recht = rechten.find(x => x.length <= 2 && namen.includes(x)) || null;
   const [P, Q, R] = namen;
   if (!xy) {
     const L = (a, b) => zw[sk(a, b)];
@@ -678,8 +728,9 @@ function driehoekSVG(regel, foto = null) {
   bogen.filter(b => b.soort === 'boog').forEach(b => svg += `<path class="teken gloei" pathLength="1" d="${boogPad(b, false)}" stroke="#e07b12" stroke-width="8" stroke-linecap="round" opacity=".9" style="--d:2.1s;--t:.8s"/>`);
   for (const l of licht) { const a = l.match(/[A-Z]'?/g); if (a && a.length === 2 && pt[a[0]] && pt[a[1]])
     svg += lijn(a[0], a[1], 'teken gloei', `stroke="#e07b12" stroke-width="9" stroke-linecap="round" opacity=".85" style="--d:2.3s;--t:.6s"`); }
-  const rl = recht ? recht.match(/[A-Z]'?/g) : [];
-  if (rl.length === 3 && rl.every(n => pt[n])) { const b = boog(rl[1], rl[0], rl[2], 1), z = 20, V = pt[rl[1]];
+  for (const rh of rechten) { const rl = rh.match(/[A-Z]'?/g) || [];
+    if (rl.length !== 3 || !rl.every(n => pt[n])) continue;
+    const b = boog(rl[1], rl[0], rl[2], 1), z = 20, V = pt[rl[1]];
     svg += `<path class="vs" style="--d:1.8s" d="M${r1(V[0] + z * b.u1[0])} ${r1(V[1] + z * b.u1[1])}l${r1(z * b.u2[0])} ${r1(z * b.u2[1])}l${r1(-z * b.u1[0])} ${r1(-z * b.u1[1])}" fill="none" stroke="${foto ? '#fff' : '#2e2a23'}" stroke-width="2.5"/>`; }
   if (recht && pt[recht] && namen.includes(recht)) { const [Y, Z] = namen.filter(n => n !== recht), b = boog(recht, Y, Z, 1), z = 20, V = pt[recht];
     svg += `<path class="vs" style="--d:1.8s" d="M${r1(V[0] + z * b.u1[0])} ${r1(V[1] + z * b.u1[1])}l${r1(z * b.u2[0])} ${r1(z * b.u2[1])}l${r1(-z * b.u1[0])} ${r1(-z * b.u1[1])}" fill="none" stroke="#2e2a23" stroke-width="2.5"/>`; }
@@ -688,7 +739,7 @@ function driehoekSVG(regel, foto = null) {
     const tekst = /^-?[\d.,]+$/.test(w) ? w + '°' : w;
     svg += `<g class="vs" style="--d:1.9s"><path d="${b.d}" fill="none" stroke="#1f5fd1" stroke-width="2.5"/>${tekst ? `<text x="${r1(V[0] + 66 * bis[0])}" y="${r1(V[1] + 66 * bis[1] + 7)}" font-size="21" font-weight="700" text-anchor="middle" fill="#1f5fd1" paint-order="stroke" stroke="#fff" stroke-width="5">${svgTekst(tekst)}</text>` : ''}</g>`; }
   alle.forEach(n => { const u = nrm([pt[n][0] - zw2[0], pt[n][1] - zw2[1]]);
-    svg += `<text class="vs" style="--d:${namen.includes(n) ? 1.3 : 1.6}s" x="${r1(pt[n][0] + 28 * u[0])}" y="${r1(pt[n][1] + 28 * u[1] + 9)}" font-size="26" font-weight="800" text-anchor="middle" fill="#2e2a23"${foto ? ' paint-order="stroke" stroke="#fff" stroke-width="6"' : ''}>${esc(n)}</text>`;
+    if (!geenLetters) svg += `<text class="vs" style="--d:${namen.includes(n) ? 1.3 : 1.6}s" x="${r1(pt[n][0] + 28 * u[0])}" y="${r1(pt[n][1] + 28 * u[1] + 9)}" font-size="27" font-weight="700" font-style="italic" text-anchor="middle" fill="#2e2a23"${foto ? ' paint-order="stroke" stroke="#fff" stroke-width="6"' : ''}>${esc(n)}</text>`;
     if (!namen.includes(n)) svg += `<circle class="vs" style="--d:1.6s" cx="${r1(pt[n][0])}" cy="${r1(pt[n][1])}" r="4.5" fill="#2e2a23"/>`; });
   for (const { p: a, q: b, t } of Object.values(zl)) { if (!pt[a] || !pt[b]) continue;
     const mid = [(pt[a][0] + pt[b][0]) / 2, (pt[a][1] + pt[b][1]) / 2];
@@ -739,7 +790,7 @@ function gelijkvormigSVG(regel) {
   lijnen.forEach(([a, b], i) => { const p = S(xy[a]), q = S(xy[b]); svg += `<path class="teken" pathLength="1" d="M${r1(p[0])} ${r1(p[1])}L${r1(q[0])} ${r1(q[1])}" stroke="#2e2a23" stroke-width="3" stroke-linecap="round" style="--d:${i * 0.18}s;--t:.4s"/>`; });
   const mid0 = zw(Object.values(xy).map(S).slice(0, 3));
   for (const n of Object.keys(xy)) { const p = S(xy[n]), u = nrm([p[0] - mid0[0], p[1] - mid0[1]]);
-    svg += `<text class="vs" style="--d:.9s" x="${r1(p[0] + 24 * u[0])}" y="${r1(p[1] + 24 * u[1] + 8)}" font-size="23" font-weight="800" text-anchor="middle" fill="#6f675a">${esc(n)}</text>`; }
+    svg += `<text class="vs" style="--d:.9s" x="${r1(p[0] + 24 * u[0])}" y="${r1(p[1] + 24 * u[1] + 8)}" font-size="23" font-weight="700" font-style="italic" text-anchor="middle" fill="#6f675a">${esc(n)}</text>`; }
   // twee kopieën die naar rechts schuiven
   const KL = ['#1f5fd1', '#e07b12'], HK = ['#1f8a4c', '#8a3fc4', '#d62f2f'];
   [[T1, P1, C1], [T2, P2, C2]].forEach(([T, P, C], j) => {
@@ -757,7 +808,7 @@ function gelijkvormigSVG(regel) {
       const mid = [(P[i][0] + P[i2][0]) / 2, (P[i][1] + P[i2][1]) / 2]; let nn = nrm([-(P[i2][1] - P[i][1]), P[i2][0] - P[i][0]]);
       if ((mid[0] - C[0]) * nn[0] + (mid[1] - C[1]) * nn[1] < 0) nn = [-nn[0], -nn[1]];
       tekst.push([mid[0] + 22 * nn[0], mid[1] + 22 * nn[1], t, '#d62f2f', 21]); }
-    for (const [x, y, t, kleur, fs] of tekst) svg += `<text class="gt" data-j="${j}" data-x="${r1(x)}" data-y="${r1(y + fs * .35)}" x="${r1(x)}" y="${r1(y + fs * .35)}" font-size="${fs}" font-weight="800" text-anchor="middle" fill="${kleur}" paint-order="stroke" stroke="#fff" stroke-width="5" opacity="0">${svgTekst(t)}</text>`;
+    for (const [x, y, t, kleur, fs] of tekst) svg += `<text class="gt" data-j="${j}" data-x="${r1(x)}" data-y="${r1(y + fs * .35)}" x="${r1(x)}" y="${r1(y + fs * .35)}" font-size="${fs}" font-weight="${/^[A-Z]'?$/.test(t) ? 700 : 800}"${/^[A-Z]'?$/.test(t) ? ' font-style="italic"' : ''} text-anchor="middle" fill="${kleur}" paint-order="stroke" stroke="#fff" stroke-width="5" opacity="0">${svgTekst(t)}</text>`;
   });
   return svg + '</svg>';
 }
@@ -880,8 +931,9 @@ function stappenVan(o) {
 function regelHTML(r) {
   let t = r.trim();
   if (t.startsWith('|')) return '<span class="uitl-m"></span>' + regelHTML(t.slice(1).trim());
-  const dl = t.match(/^([a-z]\.)\s+(?=(grafiek|getallenlijn|driehoek|gelijkvormig|foto|hoek|eenheidscirkel)\s*:)/i);   // "a. driehoek: ..."
-  if (dl) return `<b>${dl[1]}</b><br>` + regelHTML(t.slice(dl[0].length));
+  const dl = t.match(/^([a-h])\.\s+/);   // "a. ..." of "a. driehoek: ..."
+  if (dl) { const rest = t.slice(dl[0].length), fig = /^(grafiek|getallenlijn|driehoek|gelijkvormig|foto|hoek|eenheidscirkel)\s*:/i.test(rest);
+    return `<b class="dl">${dl[1]}</b>` + (fig ? '<br>' : '') + regelHTML(rest); }
   try {
     if (/^grafiek\s*:/i.test(t)) return grafiekSVG(t.replace(/^grafiek\s*:/i, ''));
     if (/^getallenlijn\s*:/i.test(t)) return getallenlijnSVG(t);
@@ -1045,7 +1097,8 @@ function pad(ctx, l, dy) {
     ctx.globalAlpha = 1; ctx.fillStyle = l.kleur; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = `${l.italic ? 'italic ' : ''}700 ${l.size}px Nunito, system-ui, sans-serif`; ctx.fillText(l.tekst, l.x, l.y + dy); return;
   }
-  ctx.setLineDash(l.stippel ? [l.dikte * 2.4, l.dikte * 2.9] : []);
+  const ls = l.stippel === true ? 'streep' : l.stippel, d = l.dikte;
+  ctx.setLineDash(ls === 'streep' ? [d * 2.4, d * 2.9] : ls === 'punt' ? [0.001, d * 2.3] : ls === 'streeppunt' ? [d * 3.4, d * 2.2, 0.001, d * 2.2] : []);
   const p = l.pts;
   ctx.beginPath();
   if (p.length === 1) { ctx.arc(p[0][0], p[0][1] + dy, l.dikte * 0.5, 0, 7); ctx.fillStyle = ctx.strokeStyle; ctx.fill(); return; }
@@ -1084,16 +1137,32 @@ function tekenAlles() {
   tekenLive();
 }
 let bezig = null;    // de lijn die nu getekend wordt
+let liveRaf = 0;
+function vraagLive() { if (!liveRaf) liveRaf = requestAnimationFrame(() => { liveRaf = 0; liveStuk(); }); }
+function liveStuk() {
+  const b = bezig;
+  if (!b || b.soort !== 'pen' || b.stippel || b.vast || !b.tf) { tekenLive(); return; }
+  const p = b.ruw, L = p.length; if (L < 3) { if (b.k == null) { tekenLive(); b.k = 0; } return; }
+  if (b.k == null) b.k = 0;
+  if (b.k >= L - 2) return;
+  const m = j => j === 0 ? p[0] : [(p[j][0] + p[j + 1][0]) / 2, (p[j][1] + p[j + 1][1]) / 2];
+  lctx.setTransform(...b.tf); lctx.globalAlpha = 1; lctx.setLineDash([]); lctx.lineCap = 'round'; lctx.lineJoin = 'round'; lctx.strokeStyle = b.kleur; lctx.lineWidth = b.dikte;
+  lctx.beginPath(); const s0 = m(b.k); lctx.moveTo(s0[0], s0[1]);
+  for (let j = b.k + 1; j <= L - 2; j++) { const e = m(j); lctx.quadraticCurveTo(p[j][0], p[j][1], e[0], e[1]); }
+  lctx.stroke(); b.k = L - 2;
+}
 function tekenLive() {
   lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, live.width, live.height);
   if (!bezig) return;
   zetTransform(lctx);
   if (bezig.soort === 'gum') {
     lctx.globalAlpha = 1; lctx.setLineDash([]); lctx.strokeStyle = '#6f675a'; lctx.lineWidth = 1.5 / s; lctx.fillStyle = '#ffffffaa';
-    const p = bezig.pos; if (p) { lctx.beginPath(); lctx.arc(p[0], p[1], GUMR / s, 0, 7); lctx.fill(); lctx.stroke(); }
+    const p = bezig.pos; if (p) { lctx.beginPath(); lctx.arc(p[0], p[1], GUMMEN[inst.gum] / s, 0, 7); lctx.fill(); lctx.stroke(); }
     return;
   }
+  if (bezig.mRecht && bezig.ruw.length > 1) { const a = bezig.ruw[0], z = bezig.ruw[bezig.ruw.length - 1]; stijl(lctx, bezig); lctx.beginPath(); lctx.moveTo(a[0], a[1]); lctx.lineTo(z[0], z[1]); lctx.stroke(); lctx.globalAlpha = 1; return; }
   stijl(lctx, bezig); pad(lctx, bezig, bezig.dyLive || 0); lctx.globalAlpha = 1;
+  if (bezig.k != null) bezig.k = Math.max(0, bezig.ruw.length - 2);
 }
 
 /* ================= vormherkenning ================= */
@@ -1186,7 +1255,10 @@ function herken(ruw) {
   // 1. rechte lijn
   let max = 0; for (const q of p) max = Math.max(max, afstTotLijn(q, a, z));
   if (max < Math.max(5, 0.055 * afst(a, z)) && afst(a, z) > 0.75 * L) return { pts: hoekSnap(a, z), vorm: 'lijn' };
-  const dicht = afst(a, z) < Math.max(0.18 * L, 14);
+  // totale draaiing (met teken): een gesloten vorm draait ongeveer een hele slag
+  let draai = 0; for (let i = 2; i < p.length; i++) { const u = [p[i - 1][0] - p[i - 2][0], p[i - 1][1] - p[i - 2][1]], v = [p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]]; draai += Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1]); }
+  draai = Math.abs(draai) * 180 / Math.PI;
+  const kier = afst(a, z), dicht = kier < Math.max(0.06 * L, 14) || (kier < 0.18 * L && draai > 250);
   if (dicht) {
     const c = cirkelFit(p), cf = c ? c.fout / D : 1;
     const ring = p.concat([p[0]]);
@@ -1220,13 +1292,31 @@ function herken(ruw) {
         return { pts: hoektekenPts(h[1], v1, v2, (l1 + l2) / 2), vorm: 'hoekteken' };
     }
   }
+  // hoekige lijnen (L, V, Z): de draaiing zit op een paar scherpe punten, niet over de hele streek verdeeld
+  {
+    const hk = rdp(p, 0.04 * D);
+    if (hk.length >= 3 && hk.length <= 5) {
+      let e = 0; for (const q of p) { let m = Infinity; for (let i = 0; i < hk.length - 1; i++) m = Math.min(m, afstTotLijn(q, hk[i], hk[i + 1])); e += m * m; }
+      const richting = (i, j) => Math.atan2(p[j][1] - p[i][1], p[j][0] - p[i][0]);
+      const draaiOm = (i, k) => { const i0 = Math.max(0, i - k), i1 = Math.min(p.length - 1, i + k); let d = Math.abs(richting(i, i1) - richting(i0, i)); if (d > Math.PI) d = 2 * Math.PI - d; return d * 180 / Math.PI; };
+      const scherp = hk.slice(1, -1).every(h => { const i = p.indexOf(h); if (i < 3 || i > p.length - 4) return false; const kl = draaiOm(i, 3), gr = draaiOm(i, 9); return gr > 35 && kl > 0.8 * gr; });
+      if (scherp && Math.sqrt(e / p.length) / D < 0.02) {
+        const pts = [hk[0]]; for (let i = 1; i < hk.length; i++) pts.push(hoekSnap(pts[i - 1], hk[i])[1]);
+        return { pts, vorm: 'lijnen' };
+      }
+    }
+  }
   const kand = [];
   for (const as of [0, 1]) {
-    const f = parabolFit(p, as); if (!f || Math.abs(f.a) < 1e-6) continue;
+    const pf0 = parabolFit(p, as); if (!pf0 || Math.abs(pf0.a) < 1e-6) continue;
+    // loodrecht op de kromme meten, zodat steile armen niet te zwaar tellen
+    const us = p.map(q => q[as]), vs = p.map(q => q[1 - as]);
+    const r = kkKromme(us, vs, u => [u * u, u, 1], (u, c) => 2 * c[0] * u + c[1]);
+    const f = r && Math.abs(r.c[0]) > 1e-6 ? { a: r.c[0], b: r.c[1], c: r.c[2], as, fout: r.fout } : pf0;
     const u0 = as ? y0 : x0, u1 = as ? y1 : x1, top = -f.b / (2 * f.a), w = u1 - u0;
     // de top moet ergens in het midden liggen, anders is het geen parabool maar een bocht
     const vh = (as ? x1 - x0 : y1 - y0);
-    if (top > u0 + 0.15 * w && top < u1 - 0.15 * w && vh > 0.3 * w && f.fout / D < 0.022) {
+    if (top > u0 + 0.12 * w && top < u1 - 0.12 * w && vh > 0.15 * w && f.fout / D < 0.025) {
       const half = Math.max(top - u0, u1 - top);
       kand.push({ fout: f.fout / D, maak: () => { const pts = []; for (let i = 0; i <= 80; i++) { const u = top - half + 2 * half * i / 80, v = f.a * u * u + f.b * u + f.c; pts.push(f.as ? [v, u] : [u, v]); } return { pts, vorm: 'parabool' }; } });
     }
@@ -1262,13 +1352,14 @@ function herken(ruw) {
         if ((f1 ? f1.fout : Infinity) < (f2 ? f2.fout : Infinity)) hi = m2; else lo = m1; }
       const fijn = hfit(Math.exp((lo + hi) / 2), hb.kant); if (fijn && fijn.fout < hb.fout) hb = fijn;
     }
-    if (hb && hb.fout / D < 0.012) kand.push({ fout: hb.fout / D * 1.15, maak: () => ({ pts: lijnstuk(x => hb.c[0] + hb.c[1] / (x - hb.pp), 160), vorm: 'hyperbool' }) });
+    if (hb && hb.fout / D < 0.02) kand.push({ fout: hb.fout / D * 1.15, maak: () => ({ pts: lijnstuk(x => hb.c[0] + hb.c[1] / (x - hb.pp), 160), vorm: 'hyperbool' }) });
     // exponentieel: y = q + a e^(k x)
     let eb = null;
     for (let k = 0; k < 40; k++) { const kk2 = 0.4 * Math.pow(25, k / 39);
       for (const sg of [-1, 1]) { const kx = sg * kk2 / w, r = kkKromme(xs, ys, x => [1, Math.exp(kx * (x - x0))], (x, c) => c[1] * kx * Math.exp(kx * (x - x0))); if (r && (!eb || r.fout < eb.fout)) eb = { ...r, k: sg * kk2 }; } }
     if (eb && eb.fout / D < 0.012) kand.push({ fout: eb.fout / D * 1.15, maak: () => ({ pts: lijnstuk(x => eb.c[0] + eb.c[1] * Math.exp(eb.k * (x - x0) / w), 120), vorm: 'exponentieel' }) });
   }
+
   if (kand.length) return kand.sort((m, n) => m.fout - n.fout)[0].maak();
   const hk = rdp(p, 0.05 * D);
   if (hk.length >= 3 && hk.length <= 5) {
@@ -1367,7 +1458,6 @@ function netteVeelhoek(h) {
 }
 
 /* ================= tekenen met pen, vinger en muis ================= */
-const GUMR = 18;              // straal van de gum in schermpixels
 const wijzers = new Map();    // actieve aanrakingen
 let pan = null, penGezien = opslag.lees('penGezien', false);
 const geschiedenis = [], toekomst = [];
@@ -1397,6 +1487,7 @@ function vingerSchuift(e) { return e.pointerType === 'touch' && (inst.alleenPen 
 bord.addEventListener('pointerdown', e => {
   if (e.target.closest('button, a, input, select, textarea')) return;
   if (e.button > 0 && e.pointerType === 'mouse') return;
+  if (!$('penPaneel').hidden) { sluitPenPaneel(); return; }   // eerst alleen het keuzepaneel dicht
   if (e.pointerType === 'pen' && !penGezien) { penGezien = true; opslag.schrijf('penGezien', true); }
   bord.setPointerCapture(e.pointerId);
   const p = naarVel(e);
@@ -1408,11 +1499,13 @@ bord.addEventListener('pointerdown', e => {
   }
   if (bezig) return;                   // al met iets bezig (bijvoorbeeld de pen)
   if (inst.tool === 'hand' || vingerSchuift(e)) { pan = { een: e.pointerId, tik: true }; return; }
-  if (inst.tool === 'gum') { bezig = { soort: 'gum', pointer: e.pointerId, pos: p, weg: [] }; gummen(p); tekenLive(); return; }
-  const blok = blokBijY(p[1]), top = blokTops()[blok];
-  bezig = { pointer: e.pointerId, soort: inst.tool === 'marker' ? 'marker' : 'pen', vormModus: inst.tool === 'vorm',
-    kleur: inst.tool === 'marker' && inst.kleur === 0 ? KLEUREN[4] : KLEUREN[inst.kleur], dikte: DIKTES[inst.dikte],
-    blok, top, ruw: [p], pts: [[p[0], p[1] - top]], dyLive: top, stippel: !!inst.stippel, stil: performance.now(), stilPos: p };
+  const rb = bord.getBoundingClientRect(), oo = oorsprong(), kaart = { l: rb.left + oo.x, t: rb.top + oo.y }, tf = [dpr * s, 0, 0, dpr * s, dpr * oo.x, dpr * oo.y];
+  sluitPenPaneel();
+  if (inst.tool === 'gum') { const tops = blokTops(); bezig = { soort: 'gum', pointer: e.pointerId, pos: p, weg: [], kaart, tops }; gummen(p, tops); tekenLive(); return; }
+  const blok = blokBijY(p[1]), top = blokTops()[blok], mk = inst.tool === 'marker';
+  bezig = { pointer: e.pointerId, soort: mk ? 'marker' : 'pen', vormModus: inst.tool === 'vorm',
+    kleur: mk ? MKLEUREN[inst.mKleur] : KLEUREN[inst.kleur], dikte: mk ? MDIKTES[inst.mDikte] : DIKTES[inst.dikte], mRecht: mk && inst.mRecht,
+    blok, top, ruw: [p], pts: [[p[0], p[1] - top]], dyLive: top, stippel: mk ? '' : inst.stippel, stil: performance.now(), stilPos: p, kaart, tf };
   actiefBijY(p[1]);
   tekenLive();
 });
@@ -1431,16 +1524,17 @@ bord.addEventListener('pointermove', e => {
   }
   if (!bezig || bezig.pointer !== e.pointerId) return;
   const lijst = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+  const k = bezig.kaart;
   for (const ev of (lijst.length ? lijst : [e])) {
-    const p = naarVel(ev);
-    if (bezig.soort === 'gum') { bezig.pos = p; gummen(p); continue; }
+    const p = [(ev.clientX - k.l) / s, (ev.clientY - k.t) / s];
+    if (bezig.soort === 'gum') { bezig.pos = p; gummen(p, bezig.tops); continue; }
     if (bezig.vast) continue;            // vorm staat al vast (pen even stilgehouden)
     const l = bezig.ruw[bezig.ruw.length - 1];
     if (afst(l, p) < 0.8 / s) continue;
     bezig.ruw.push(p); bezig.pts.push([p[0], p[1] - bezig.top]);
     if (afst(p, bezig.stilPos) > 5 / s) { bezig.stilPos = p; bezig.stil = performance.now(); }
   }
-  tekenLive();
+  vraagLive();
 });
 // pen even stilhouden: vorm wordt netjes
 setInterval(() => {
@@ -1467,8 +1561,9 @@ function eindeWijzer(e) {
   if (l.soort === 'gum') { if (l.weg.length) doe({ t: 'weg', lijnen: l.weg }); tekenLive(); return; }   // lijnen zijn al weg; dit zet het gummen in de geschiedenis
   if (e.type === 'pointercancel' && l.ruw.length < 3) { tekenLive(); return; }
   if (l.vormModus && !l.vast) { const v = herken(l.ruw); if (v) zetVorm(l, v); }
+  if (l.mRecht && l.pts.length > 1) { l.pts = [l.pts[0], l.pts[l.pts.length - 1]]; l.vorm = 'lijn'; }
   const lijn = { blok: l.blok, soort: l.soort, kleur: l.kleur, dikte: l.dikte, pts: l.pts.map(q => [+q[0].toFixed(1), +q[1].toFixed(1)]), vorm: l.vorm || null, dicht: l.dicht || false, tijd: Date.now() };
-  if (l.stippel) lijn.stippel = true;
+  if (l.stippel) lijn.stippel = l.stippel;
   grenzen(lijn);
   let actie; try { actie = verfijn(lijn); } catch (er) { actie = { t: 'erbij', lijnen: [lijn] }; }
   for (const x of [...(actie.lijnen || []), ...(actie.erbij || [])]) { if (x.pts) x.pts = x.pts.map(q => q ? [+q[0].toFixed(1), +q[1].toFixed(1)] : null); grenzen(x); }
@@ -1479,8 +1574,8 @@ bord.addEventListener('pointerup', eindeWijzer);
 bord.addEventListener('pointercancel', eindeWijzer);
 bord.addEventListener('contextmenu', e => e.preventDefault());
 
-function gummen(p) {
-  const r = GUMR / s, tops = blokTops();
+function gummen(p, tops = blokTops()) {
+  const r = GUMMEN[inst.gum] / s;
   const weg = [];
   for (const l of bordData.lijnen) {
     const dy = tops[l.blok]; if (dy == null || p[1] < l.y0 + dy - r - 20 || p[1] > l.y1 + dy + r + 20) continue;
@@ -1639,23 +1734,68 @@ function actiefBijY(y) { const id = blokBijY(y), b = bordData.blokken.find(x => 
 
 /* ================= knoppenbalk ================= */
 function zetTool(t) {
-  inst.tool = t; bewaarInst();
+  const was = inst.tool;
+  inst.tool = t; bewaarInst(); vulKleuren(); toonPenKnop();
+  if (!$('penPaneel').hidden) openPenPaneel();
   document.querySelectorAll('[data-tool]').forEach(k => k.classList.toggle('aan', k.dataset.tool === t));
   bord.className = t === 'hand' ? 'hand' : t === 'gum' ? 'gum' : 'pen';
 }
-document.querySelectorAll('[data-tool]').forEach(k => k.addEventListener('click', () => zetTool(k.dataset.tool)));
-$('kleuren').innerHTML = KLEUREN.map((k, i) => `<button class="kleur" data-kleur="${i}" ${i >= 4 ? 'data-extra' : ''} style="background:${k}" title="Kleur"></button>`).join('');
+// tik nog eens op het gekozen gereedschap: het keuzepaneel gaat open
+document.querySelectorAll('[data-tool]').forEach(k => k.addEventListener('click', () => { const t = k.dataset.tool; if (t === inst.tool && ['pen', 'vorm', 'marker', 'gum'].includes(t)) { $('penPaneel').hidden ? openPenPaneel() : sluitPenPaneel(); } else zetTool(t); }));
+/* snelle kleuren in de balk: bij de markeerstift de markeerkleuren */
+function vulKleuren() {
+  const mk = inst.tool === 'marker';
+  const lijst = mk ? MKLEUREN.map((k, i) => [k, i, inst.mKleur === i]) : [0, 1, 2, 3, 4, inst.kleur >= 6 ? inst.kleur : 5].map(i => [KLEUREN[i], i, inst.kleur === i]);
+  $('kleuren').innerHTML = lijst.map(([k, i, aan], n) => `<button class="kleur${aan ? ' aan' : ''}" data-kleur="${i}" ${n >= 4 ? 'data-extra' : ''} style="background:${k}" title="Kleur"></button>`).join('');
+}
+function toonPenKnop() {
+  const el = $('dikteKnop').firstChild, mk = inst.tool === 'marker', gum = inst.tool === 'gum';
+  const d = gum ? [10, 16, 24][inst.gum] : mk ? [8, 12, 18][inst.mDikte] : [4, 6, 9, 13, 18][inst.dikte];
+  el.style.width = d + 'px'; el.style.height = (mk ? Math.round(d * 0.7) : d) + 'px'; el.style.borderRadius = mk ? '3px' : '50%';
+  el.style.background = gum ? 'transparent' : 'currentColor'; el.style.border = gum ? '2px solid currentColor' : '0';
+  $('dikteKnop').style.color = gum ? 'var(--ink)' : mk ? MKLEUREN[inst.mKleur] : KLEUREN[inst.kleur];
+  const ls = inst.stippel, pat = { '': '', streep: '5 4', punt: '0.1 4.5', streeppunt: '6 3.5 0.1 3.5' }[ls];
+  $('stippelKnop').classList.toggle('aan', !!ls);
+  $('stippelKnop').innerHTML = `<svg viewBox="0 0 24 24"><path d="M2.5 12H21.5" stroke-dasharray="${pat || 'none'}" stroke-linecap="round" stroke-width="${ls === 'punt' ? 3 : 2.2}"/></svg>`;
+}
 function zetKleur(i) {
   inst.kleur = i; bewaarInst();
-  document.querySelectorAll('.kleur').forEach(k => k.classList.toggle('aan', +k.dataset.kleur === i));
-  $('dikteKnop').style.color = KLEUREN[i];
-  if (inst.tool === 'gum' || inst.tool === 'hand') zetTool('pen');
+  if (inst.tool === 'gum' || inst.tool === 'hand' || inst.tool === 'marker') zetTool('pen'); else { vulKleuren(); toonPenKnop(); }
+  vulPenPaneel();
 }
-$('kleuren').addEventListener('click', e => { const k = e.target.closest('.kleur'); if (k) zetKleur(+k.dataset.kleur); });
-function zetDikte(i) { inst.dikte = i; bewaarInst(); const d = [6, 10, 16][i]; const el = $('dikteKnop').firstChild; el.style.width = el.style.height = d + 'px'; }
-$('dikteKnop').addEventListener('click', () => zetDikte((inst.dikte + 1) % 3));
-function zetStippel(v) { inst.stippel = v; bewaarInst(); $('stippelKnop').classList.toggle('aan', v); }
-$('stippelKnop').addEventListener('click', () => zetStippel(!inst.stippel));
+function zetMKleur(i) { inst.mKleur = i; bewaarInst(); if (inst.tool !== 'marker') zetTool('marker'); else { vulKleuren(); toonPenKnop(); } vulPenPaneel(); }
+$('kleuren').addEventListener('click', e => { const k = e.target.closest('.kleur'); if (!k) return; inst.tool === 'marker' ? zetMKleur(+k.dataset.kleur) : zetKleur(+k.dataset.kleur); });
+function zetDikte(i) { inst.dikte = i; bewaarInst(); toonPenKnop(); vulPenPaneel(); }
+function zetStippel(v) { inst.stippel = v; bewaarInst(); toonPenKnop(); vulPenPaneel(); }
+$('stippelKnop').addEventListener('click', () => { zetStippel(LIJNSOORTEN[(LIJNSOORTEN.indexOf(inst.stippel) + 1) % LIJNSOORTEN.length]); if (inst.tool !== 'pen' && inst.tool !== 'vorm') zetTool('pen'); });
+/* keuzepaneel: kleuren, diktes, lijnsoorten, markeerstiften en gumgroottes */
+function vulPenPaneel() {
+  const pp = $('penPaneel');
+  $('ppKleuren').innerHTML = KLEUREN.map((k, i) => `<button class="kleur${inst.kleur === i ? ' aan' : ''}" data-pk="${i}" style="background:${k}"></button>`).join('');
+  $('ppDiktes').innerHTML = DIKTES.map((d, i) => `<button class="pp-keuze${inst.dikte === i ? ' aan' : ''}" data-pd="${i}"><span style="display:block;width:${Math.round(d * 1.6 + 3)}px;height:${Math.round(d * 1.6 + 3)}px;border-radius:50%;background:${inst.dikte === i ? '#fff' : KLEUREN[inst.kleur]}"></span></button>`).join('');
+  const pat = { '': 'none', streep: '7 5', punt: '0.1 6', streeppunt: '8 4.5 0.1 4.5' };
+  $('ppLijnen').innerHTML = LIJNSOORTEN.map(l => `<button class="pp-keuze${inst.stippel === l ? ' aan' : ''}" data-pl="${l}" title="${{ '': 'doorgetrokken', streep: 'streepjes', punt: 'puntjes', streeppunt: 'streep-punt' }[l]}"><svg viewBox="0 0 44 20"><path d="M3 10H41" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${pat[l]}" fill="none"/></svg></button>`).join('');
+  $('ppMKleuren').innerHTML = MKLEUREN.map((k, i) => `<button class="kleur${inst.mKleur === i ? ' aan' : ''}" data-pmk="${i}" style="background:${k}"></button>`).join('');
+  $('ppMDiktes').innerHTML = MDIKTES.map((d, i) => `<button class="pp-keuze${inst.mDikte === i ? ' aan' : ''}" data-pmd="${i}"><span style="display:block;width:34px;height:${Math.round(d * 2.2)}px;border-radius:3px;background:${MKLEUREN[inst.mKleur]};opacity:.75"></span></button>`).join('');
+  $('ppMRecht').classList.toggle('aan', !!inst.mRecht);
+  $('ppGummen').innerHTML = GUMMEN.map((g, i) => `<button class="pp-keuze${inst.gum === i ? ' aan' : ''}" data-pg="${i}"><span style="display:block;width:${g + 4}px;height:${g + 4}px;border-radius:50%;border:2px solid currentColor"></span></button>`).join('');
+}
+function openPenPaneel() {
+  const pp = $('penPaneel'), voor = inst.tool === 'marker' ? 'marker' : inst.tool === 'gum' ? 'gum' : 'pen';
+  pp.dataset.voor = voor; vulPenPaneel(); pp.hidden = false;
+  const r = $('dikteKnop').getBoundingClientRect(), w = pp.offsetWidth;
+  pp.style.top = (r.bottom + 8) + 'px'; pp.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+}
+function sluitPenPaneel() { $('penPaneel').hidden = true; }
+$('dikteKnop').addEventListener('click', e => { e.stopPropagation(); $('penPaneel').hidden ? openPenPaneel() : sluitPenPaneel(); });
+$('penPaneel').addEventListener('click', e => {
+  e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.pk != null) zetKleur(+d.pk); else if (d.pd != null) zetDikte(+d.pd); else if (d.pl != null) zetStippel(d.pl);
+  else if (d.pmk != null) zetMKleur(+d.pmk); else if (d.pmd != null) { inst.mDikte = +d.pmd; bewaarInst(); toonPenKnop(); vulPenPaneel(); }
+  else if (b.id === 'ppMRecht') { inst.mRecht = !inst.mRecht; bewaarInst(); vulPenPaneel(); }
+  else if (d.pg != null) { inst.gum = +d.pg; bewaarInst(); toonPenKnop(); vulPenPaneel(); }
+});
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#penPaneel, #dikteKnop, [data-tool]')) sluitPenPaneel(); });
 $('terug').addEventListener('click', ongedaan);
 $('vooruit').addEventListener('click', opnieuw);
 $('stapKnop').addEventListener('click', () => volgendeStap(1));
@@ -1671,7 +1811,8 @@ document.addEventListener('keydown', e => {
   else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); volgendeStap(-1); }
   else if (k === 'ArrowDown') bord.scrollBy({ top: 120, behavior: 'smooth' });
   else if (k === 'ArrowUp') bord.scrollBy({ top: -120, behavior: 'smooth' });
-  else if (k.toLowerCase() === 's') zetStippel(!inst.stippel);
+  else if (k.toLowerCase() === 's') zetStippel(LIJNSOORTEN[(LIJNSOORTEN.indexOf(inst.stippel) + 1) % LIJNSOORTEN.length]);
+  else if (k === 'Escape') sluitPenPaneel();
   else { const t = { p: 'pen', v: 'vorm', m: 'marker', g: 'gum', h: 'hand' }[k.toLowerCase()]; if (t) zetTool(t); }
 });
 
@@ -1838,7 +1979,7 @@ let mt; function melding(t) { const m = $('melding'); m.textContent = t; m.class
 
 /* ================= start ================= */
 for (const l of bordData.lijnen) if (l.y0 == null) grenzen(l);
-zetTool(inst.tool); zetKleur(inst.kleur); zetDikte(inst.dikte); zetStippel(!!inst.stippel); zetAchtergrond(inst.achtergrond); zetZoom(inst.zoom);
+zetTool(inst.tool); toonPenKnop(); zetAchtergrond(inst.achtergrond); zetZoom(inst.zoom);
 if (inst.tool !== 'pen' && inst.tool !== 'vorm' && inst.tool !== 'marker') zetTool('pen');
 knoppenBij();
 laadEigen().then(() => { tekenBlokken(); vulBoeken(); });

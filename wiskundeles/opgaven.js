@@ -46,7 +46,8 @@
      foto: A(16,70) B(87,70) P(48,35) ; hoek: A=88°
                         tekent over het plaatje van de opgave (punten in procenten)
      in driehoek: ook  cirkel: M 5 ; boog: M A B ; sector: M A B ; vlak: ABCD ;
-                       gelijk: AD DB ; stippel: CD ; recht: ADC
+                       gelijk: AD DB ; stippel: CD ; recht: ADC ;
+                       letters: uit  (geen letters, bijv. als het plaatje ze al heeft)
 
    Zet hier geen tekst uit een lesboek: dit bestand staat online.
    Opgaven uit het boek lees je in met Opgaven → Importeren;
