@@ -357,7 +357,7 @@ dialog.klein{max-width:min(460px,94vw)}
     <button data-actie="grzelf">Grafische rekenmachine: zelf rekenen<small>Een werkende GR: Y=, grafiek, tabel, berekenen, wisk</small></button>
     <button data-actie="grhulp">Grafische rekenmachine (TI-84)<small>Zo werkt de GR: kijk welke toetsen je indrukt, met voorbeelden</small></button>
     <button data-actie="leeg">Leeg vel toevoegen<small>Extra schrijfruimte onderaan het bord</small></button>
-    <button data-actie="assen">Assenstelsel toevoegen<small>Een leeg assenstelsel om in te tekenen</small></button>
+    <button data-actie="assen">Assenstelsel toevoegen<small>Kies kwadranten, raster en waar het komt: hier, ertussen of eronder</small></button>
     <hr>
     <button data-actie="achtergrond">Achtergrond<span class="keuzes" id="achtergrondKeuze"><span data-a="">wit</span><span data-a="ruitjes">ruitjes</span><span data-a="lijnen">lijnen</span></span></button>
     <button data-actie="zoom">Grootte<span class="keuzes" id="zoomKeuze"><span data-z="0.8">klein</span><span data-z="1">normaal</span><span data-z="1.25">groot</span></span></button>
@@ -439,9 +439,10 @@ dialog.klein{max-width:min(460px,94vw)}
 </dialog>
 
 <div id="assenPaneel" class="popup" hidden>
-  <div class="pp-kop">Assenstelsel neerzetten</div><div class="pp-rij" id="apKwad"></div>
   <div class="pp-kop">Raster</div><div class="pp-rij" id="apRaster"></div>
-  <div class="hulp" style="max-width:330px">Tik op een assenstelsel om het neer te zetten. Later aanpassen: kies de <b>hand</b> en tik op een as.</div>
+  <div class="pp-kop">Waar</div><div class="pp-rij" id="apWaar"></div>
+  <div class="pp-kop">Tik om neer te zetten</div><div class="pp-rij" id="apKwad"></div>
+  <div class="hulp" style="max-width:330px">Getallen, streepjes en van welk getal tot welk getal kies je daarna onderin. Later aanpassen: kies de <b>hand</b> en tik op een as.</div>
 </div>
 <div id="assenBalk" hidden>
   <div class="ab-rij">
@@ -3526,7 +3527,7 @@ addEventListener('pagehide', bewaarBordNu);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') bewaarBordNu(); });
 
 function blokHTML(b) {
-  if (b.soort === 'leeg') return `<button class="wegknop" title="Vel weghalen">✕</button><div class="leegvlak"></div>`;
+  if (b.soort === 'leeg') return `<button class="wegknop" title="Vel weghalen">✕</button><div class="leegvlak"${b.h ? ` style="height:${b.h}px"` : ''}></div>`;
   if (b.soort === 'assen') return `<button class="wegknop" title="Weghalen">✕</button>${grafiekSVG('x=-8..8 ; y=-6..6', 1000, 750)}`;
   const o = zoekOpgave(b.ref);
   if (!o) return `<div class="kop"><span class="label">?</span><span class="titel">Deze opgave bestaat niet meer</span><div class="blokknoppen"><button data-k="weg" title="Weghalen">✕</button></div></div><div class="schrijfruimte"></div>`;
@@ -3916,24 +3917,37 @@ function wijzigAssen(f) {   // een nieuwe versie van het gekozen assenstelsel (z
 }
 function kwadrantBereik(br, c) { const X = Math.max(br.xmax, -br.xmin, br.stap), Y = Math.max(br.ymax, -br.ymin, br.stap);
   return { xmin: c === 'alle' || c === '12' ? -X : 0, xmax: X, ymin: c === 'alle' || c === '14' ? -Y : 0, ymax: Y, stap: br.stap }; }
-/* assenstelsel neerzetten via de knop in de balk */
-function nieuwAssenstelsel(c) {
-  const r = bord.getBoundingClientRect(), m = naarVel({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }), vw = r.width / s, vh = r.height / s;
+/* assenstelsel neerzetten via de knop in de balk
+   waar: 'hier' = midden op het stuk bord waar je naar kijkt, 'tussen' = op een nieuw vel na dat stuk, 'onder' = op een nieuw vel helemaal onderaan */
+const ASSEN_WAAR = [['hier', 'hier'], ['tussen', 'ertussen'], ['onder', 'eronder']];
+function nieuwAssenstelsel(c, waar = inst.assenWaar || 'hier') {
+  const r = bord.getBoundingClientRect(), vw = r.width / s, vh = r.height / s;
+  let m = naarVel({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 });
   const e = 40, half = Math.max(2, Math.min(6, Math.floor(0.36 * Math.min(vw, vh) / e))), heel = Math.max(3, Math.min(10, Math.floor(0.68 * Math.min(vw, vh) / e)));
   const l2 = c === 'alle' || c === '12', o2 = c === 'alle' || c === '14';
   const nx = l2 ? half : heel, ny = o2 ? half : heel;
+  let nieuwBlok = null;
+  if (waar !== 'hier') {   // een nieuw vel, net zo hoog als het assenstelsel (met wat ruimte)
+    const h = Math.round((o2 ? 2 * ny : ny) * e + 2 * e + 120);
+    nieuwBlok = { id: nieuwId(), soort: 'leeg', h };
+    const i = waar === 'onder' ? bordData.blokken.length : bordData.blokken.findIndex(b => b.id === blokBijY(m[1])) + 1;
+    bordData.blokken.splice(i, 0, nieuwBlok); tekenBlokken();
+    const el = blokEl(nieuwBlok.id); m = [el.offsetWidth / 2, el.offsetTop + h / 2];
+  }
   const ox = l2 ? m[0] : m[0] - nx * e / 2, oyVel = o2 ? m[1] : m[1] + ny * e / 2;
-  const blok = blokBijY(oyVel), top = blokTops()[blok] || 0, oy = oyVel - top;
+  const blok = nieuwBlok ? nieuwBlok.id : blokBijY(oyVel), top = blokTops()[blok] || 0, oy = oyVel - top;
   const q = { ox, oy, e, raster: inst.raster || 'geen', streep: true, getal: false, stap: 1, xa: 0, xb: 0, ya: 0, yb: 0 };
   zetAssenBereik(q, { xmin: l2 ? -nx : 0, xmax: nx, ymin: o2 ? -ny : 0, ymax: ny, stap: 1 }, true);
   const l = { blok, soort: 'pen', kleur: KLEUREN[0], dikte: DIKTES[1], vorm: 'assen', dicht: false, param: q, pts: assenPts(q), tijd: Date.now() };
   l.pts = l.pts.map(p => p ? [+p[0].toFixed(1), +p[1].toFixed(1)] : null); grenzen(l);
   doe({ t: 'erbij', lijnen: [l] }); greep = l; tekenLive();
+  if (nieuwBlok) requestAnimationFrame(() => { const el = blokEl(nieuwBlok.id); if (el) bord.scrollTo({ top: el.offsetTop * s + schaalEl.offsetTop - 10, behavior: 'smooth' }); });
 }
 function openAssenPaneel() {
   const pp = $('assenPaneel');
   $('apKwad').innerHTML = KWADRANTEN.map(([c, t]) => `<button class="pp-keuze" data-kw="${c}" title="${t}">${kwadIcoon(c)}</button>`).join('');
   $('apRaster').innerHTML = [['geen', 'geen'], ['ruit', 'lijntjes'], ['punt', 'puntjes'], ['licht', 'licht'], ['donker', 'donker']].map(([r, t]) => `<button class="pp-keuze${(inst.raster || 'geen') === r ? ' aan' : ''}" data-ar="${r}">${t}</button>`).join('');
+  $('apWaar').innerHTML = ASSEN_WAAR.map(([w, t]) => `<button class="pp-keuze${(inst.assenWaar || 'hier') === w ? ' aan' : ''}" data-aw="${w}" title="${{ hier: 'Midden op het stuk bord waar je nu naar kijkt', tussen: 'Op een nieuw vel, na het stuk bord waar je nu naar kijkt', onder: 'Op een nieuw vel helemaal onderaan het bord' }[w]}">${t}</button>`).join('');
   pp.hidden = false;
   const r = $('assenKnop').getBoundingClientRect(), w = pp.offsetWidth;
   pp.style.top = (r.bottom + 8) + 'px'; pp.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
@@ -4641,6 +4655,7 @@ $('assenKnop').addEventListener('click', e => { e.stopPropagation(); sluitPenPan
 $('assenPaneel').addEventListener('click', e => {
   e.stopPropagation(); const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.ar) { inst.raster = b.dataset.ar; bewaarInst(); openAssenPaneel(); return; }
+  if (b.dataset.aw) { inst.assenWaar = b.dataset.aw; bewaarInst(); openAssenPaneel(); return; }
   if (b.dataset.kw) { sluitAssenPaneel(); nieuwAssenstelsel(b.dataset.kw); }
 });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#assenPaneel, #assenKnop')) sluitAssenPaneel(); });
@@ -5106,7 +5121,7 @@ $('meer').addEventListener('click', e => {
   if (a === 'alleenPen') { const aan = !(inst.alleenPen || penGezien); inst.alleenPen = aan; penGezien = aan && penGezien; opslag.schrijf('penGezien', penGezien); bewaarInst(); toonPen(); return; }
   $('meer').close();
   if (a === 'leeg') voegBlokToe({ id: nieuwId(), soort: 'leeg' });
-  else if (a === 'assen') voegBlokToe({ id: nieuwId(), soort: 'assen' });
+  else if (a === 'assen') { if (!inst.assenWaar || inst.assenWaar === 'hier') { inst.assenWaar = 'onder'; bewaarInst(); } openAssenPaneel(); }
   else if (a === 'volscherm') {
     const d = document.documentElement;
     if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
