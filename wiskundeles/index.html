@@ -222,6 +222,13 @@ label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:va
 .keuzes span.aan{background:var(--ink);color:#fff;border-color:var(--ink)}
 #melding{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:.25s;z-index:50;pointer-events:none}
 #melding.zien{opacity:1;transform:translate(-50%,0)}
+#assenBalk{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:#fffaf0;border:1px solid var(--line);border-radius:16px;padding:8px 10px;box-shadow:0 6px 24px #0002;z-index:40;font-weight:800}
+#assenBalk[hidden]{display:none}
+#assenBalk .ab-t{font-size:14px;color:var(--soft);padding:0 6px}
+#assenBalk button{height:44px;min-width:44px;padding:0 12px;border-radius:11px;border:1px solid var(--line);background:#fff;font-weight:800;font-size:15px;color:var(--ink)}
+#assenBalk button.aan{background:#dbe7f7;border-color:#1f5fd1}
+#assenBalk .ab-ok{background:var(--klei);border-color:var(--klei);color:#fff;padding:0 18px}
+@media (max-width:700px){#assenBalk .ab-t{display:none}#assenBalk button{padding:0 8px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -348,13 +355,14 @@ label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:va
     <p><b>Nette vormen.</b> Teken een vorm en <b>houd de pen even stil</b> aan het eind: de vorm wordt netjes. Met het gereedschap <b>Vormen</b> gebeurt dat altijd vanzelf. Een lijn die bijna recht staat, komt precies horizontaal of verticaal.</p>
     <ul style="margin:-6px 0 12px;padding-left:22px">
       <li>lijn, cirkel, ellips, boog, driehoek, rechthoek en andere veelhoeken</li>
-      <li>parabool, derdegraads grafiek (met twee toppen), sinus, hyperbool en exponentiële grafiek</li>
-      <li><b>parabool en derdegraads aanpassen</b>: na het tekenen verschijnen bolletjes. Sleep een oranje top hoger, lager of opzij, of sleep een blauw uiteinde om de grafiek breder of langer te maken. Later weer aanpassen: tik met je vinger op de grafiek.</li>
+      <li>parabool, derdegraads grafiek (twee toppen), vierdegraads grafiek (drie toppen), sinus/cosinus, hyperbool en exponentiële grafiek</li>
+      <li><b>parabool, derde- en vierdegraads en sinus aanpassen</b>: na het tekenen verschijnen bolletjes. Bij de sinus: met de eerste top schuif je de golf, met de tweede maak je hem breder of smaller. Sleep een oranje top hoger, lager of opzij, of sleep een blauw uiteinde om de grafiek breder of langer te maken. Later weer aanpassen: tik met je vinger op de grafiek.</li>
       <li><b>pijl</b>: teken de lijn en aan het eind in dezelfde streek een stukje terug, of teken later een punt (een V'tje) aan het eind van een lijn</li>
       <li><b>hoekteken</b>: teken een klein haakje in de hoek tussen twee lijnen; het komt precies in de hoek</li>
       <li><b>hoekboogje</b>: teken een boogje in een hoek tussen twee lijnen; zet bij Meer "Graden bij hoekboogjes" aan om het aantal graden erbij te krijgen</li>
       <li><b>gelijke zijden</b>: een kort streepje dwars over een zijde wordt een net streepje</li>
-      <li><b>assenstelsel</b>: teken een lange horizontale en daarna een lange verticale lijn die elkaar kruisen</li>
+      <li><b>assenstelsel</b>: teken een kruis (een lange horizontale en een lange verticale lijn) en houd de pen aan het eind even stil. Kies onderin het raster (geen, licht, ruitjes, donker, puntjes), sleep de bolletjes om de assen langer te maken, het vierkantje om alles groter of kleiner te maken, het oranje bolletje om te verschuiven. Met <b>✓ Vast</b> staat het vast.</li>
+      <li><b>hyperbool met asymptoten</b>: teken in een assenstelsel eerst de twee asymptoten (een horizontale en een verticale lijn), dan een tak en houd de pen even stil. De asymptoten worden gestippeld; teken daarna de tweede tak.</li>
       <li><b>soort lijn</b>: de knop met de streepjes wisselt tussen doorgetrokken, streepjes, puntjes en streep-punt (of druk op S)</li>
       <li><b>meer kleuren en diktes</b>: tik op het rondje naast de kleuren, of tik nog eens op de pen, markeerstift of gum. Daar kies je ook de breedte en kleur van de markeerstift, een rechte markeerstreep en de grootte van de gum</li>
     </ul>
@@ -364,6 +372,12 @@ label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:va
   </div>
 </dialog>
 
+<div id="assenBalk" hidden>
+  <span class="ab-t">Raster</span>
+  <button data-r="geen">geen</button><button data-r="licht">licht</button><button data-r="ruit">ruitjes</button><button data-r="donker">donker</button><button data-r="punt">puntjes</button>
+  <button data-r="lijnen" title="Geen assenstelsel: gewoon twee lijnen">twee lijnen</button>
+  <button data-r="klaar" class="ab-ok">✓ Vast</button>
+</div>
 <div id="melding"></div>
 
 <script src="opgaven.js"></script>
@@ -1240,6 +1254,7 @@ function pad(ctx, l, dy) {
     ctx.globalAlpha = 1; ctx.fillStyle = l.kleur; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = `${l.italic ? 'italic ' : ''}700 ${l.size}px Nunito, system-ui, sans-serif`; ctx.fillText(l.tekst, l.x, l.y + dy); return;
   }
+  if (l.vorm === 'assen' && l.param) { tekenAssen(ctx, l, dy); return; }
   const ls = l.stippel === true ? 'streep' : l.stippel, d = l.dikte;
   ctx.setLineDash(ls === 'streep' ? [d * 2.4, d * 2.9] : ls === 'punt' ? [0.001, d * 2.3] : ls === 'streeppunt' ? [d * 3.4, d * 2.2, 0.001, d * 2.2] : []);
   const p = l.pts;
@@ -1299,7 +1314,13 @@ function liveStuk() {
   for (let j = b.k + 1; j <= L - 2; j++) { const e = m(j); lctx.quadraticCurveTo(p[j][0], p[j][1], e[0], e[1]); }
   lctx.stroke(); b.k = L - 2;
 }
+function assenBalkBij() {
+  const b = $('assenBalk'), aan = !!(greep && greep.vorm === 'assen' && !greep.param.vast && bordData.lijnen.includes(greep));
+  if (b.hidden === aan) b.hidden = !aan;
+  if (aan) b.querySelectorAll('[data-r]').forEach(k => k.classList.toggle('aan', k.dataset.r === (greep.param.raster || 'geen')));
+}
 function tekenLive() {
+  assenBalkBij();
   lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, live.width, live.height);
   if (!bezig) { if (greep) tekenHandvatten(); return; }
   zetTransform(lctx);
@@ -1488,7 +1509,15 @@ function herken(ruw) {
     // sinus: minstens een hele golf
     let sb = null;
     for (let n = 0.9; n <= 6; n += 0.04) { const om = 2 * Math.PI * n / w, r = kkKromme(xs, ys, x => [1, Math.sin(om * (x - x0)), Math.cos(om * (x - x0))], (x, c) => om * (c[1] * Math.cos(om * (x - x0)) - c[2] * Math.sin(om * (x - x0)))); if (r && (!sb || r.fout < sb.fout)) sb = { ...r, om }; }
-    if (sb && sb.fout / D < 0.02 && Math.hypot(sb.c[1], sb.c[2]) > 0.25 * hg) kand.push({ fout: sb.fout / D, maak: () => ({ pts: lijnstuk(x => sb.c[0] + sb.c[1] * Math.sin(sb.om * (x - x0)) + sb.c[2] * Math.cos(sb.om * (x - x0)), 200), vorm: 'sinus' }) });
+    if (sb && sb.fout / D < 0.02 && Math.hypot(sb.c[1], sb.c[2]) > 0.25 * hg) kand.push({ fout: sb.fout / D, maak: () => {
+      // twee naast elkaar liggende toppen (een hoogste en een laagste) als handvatten
+      const A = Math.hypot(sb.c[1], sb.c[2]), phi = Math.atan2(sb.c[2], sb.c[1]), per = 2 * Math.PI / sb.om, half = per / 2;
+      let xt = x0 + (Math.PI / 2 - phi) / sb.om, y1 = sb.c[0] + A, y2 = sb.c[0] - A;
+      while (xt < x0) xt += half, [y1, y2] = [y2, y1];
+      while (xt >= x0 + half) xt -= half, [y1, y2] = [y2, y1];
+      if (xt + half > x1 && xt - half >= x0 - 0.05 * w) { xt -= half; [y1, y2] = [y2, y1]; }
+      const q = { x1: xt, y1, x2: xt + half, y2, xa: x0, xb: x1 };
+      return { pts: sinusPts(q), vorm: 'sinus', param: q }; } });
     // derdegraads met twee toppen
     const cb = kkKromme(xs, ys, x => { const t = (x - x0) / w; return [t * t * t, t * t, t, 1]; }, (x, c) => { const t = (x - x0) / w; return (3 * c[0] * t * t + 2 * c[1] * t + c[2]) / w; });
     if (cb && Math.abs(cb.c[0]) > 1e-9) {
@@ -1498,6 +1527,16 @@ function herken(ruw) {
         if (t1 > 0.05 && t2 < 0.95 && t2 - t1 > 0.12 && Math.abs(Y(t1) - Y(t2)) > 0.15 * hg && Math.abs(Y(0) - Y(t1)) > 0.08 * hg && Math.abs(Y(1) - Y(t2)) > 0.08 * hg && cb.fout / D < 0.025)
           kand.push({ fout: cb.fout / D * 1.05, maak: () => { const q = { x1: x0 + t1 * w, y1: Y(t1), x2: x0 + t2 * w, y2: Y(t2), xa: x0, xb: x1 }; return { pts: kubiekPts(q), vorm: 'derdegraads', param: q }; } });
       }
+    }
+    // vierdegraads met drie toppen
+    const vb = kkKromme(xs, ys, x => { const t = (x - x0) / w; return [t ** 4, t ** 3, t * t, t, 1]; }, (x, c) => { const t = (x - x0) / w; return (4 * c[0] * t ** 3 + 3 * c[1] * t * t + 2 * c[2] * t + c[3]) / w; });
+    if (vb && Math.abs(vb.c[0]) > 1e-9) {
+      const [A, B, C, E, F] = vb.c, Y = t => (((A * t + B) * t + C) * t + E) * t + F, dY = t => ((4 * A * t + 3 * B) * t + 2 * C) * t + E;
+      const ts = []; let vt = 0, vd = dY(0);
+      for (let i = 1; i <= 400; i++) { const t = i / 400, d = dY(t); if (Math.sign(d) !== Math.sign(vd) && vd !== 0) { let lo = vt, hi = t; for (let j = 0; j < 40; j++) { const m = (lo + hi) / 2; if (Math.sign(dY(m)) === Math.sign(dY(lo))) lo = m; else hi = m; } ts.push((lo + hi) / 2); } vt = t; vd = d; }
+      if (ts.length === 3 && ts[0] > 0.04 && ts[2] < 0.96 && ts[1] - ts[0] > 0.1 && ts[2] - ts[1] > 0.1 && vb.fout / D < 0.025
+          && Math.abs(Y(ts[0]) - Y(ts[1])) > 0.12 * hg && Math.abs(Y(ts[2]) - Y(ts[1])) > 0.12 * hg && Math.abs(Y(0) - Y(ts[0])) > 0.06 * hg && Math.abs(Y(1) - Y(ts[2])) > 0.06 * hg)
+        kand.push({ fout: vb.fout / D * 1.08, maak: () => { const q = kwartUit([x0 + ts[0] * w, x0 + ts[1] * w, x0 + ts[2] * w], Y(ts[1]), Y(ts[0]), 0, x0, x1); return { pts: kwartPts(q), vorm: 'vierdegraads', param: q }; } });
     }
     // exponentieel: y = q + a e^(k x)
     let eb = null;
@@ -1757,16 +1796,72 @@ setInterval(() => {
 function zetVorm(l, v) {
   l.pts = v.pts.map(([x, y]) => [x, y - l.top]); l.vorm = v.vorm; l.dicht = !!v.dicht;
   if (v.param) { const q = Object.assign({}, v.param);   // parameters ook ten opzichte van het blok
-    if (v.vorm === 'derdegraads') { q.y1 -= l.top; q.y2 -= l.top; } else if (q.as) q.tu -= l.top; else q.tv -= l.top;
+    if (v.vorm === 'derdegraads' || v.vorm === 'sinus') { q.y1 -= l.top; q.y2 -= l.top; } else if (v.vorm === 'vierdegraads') q.c -= l.top; else if (q.as) q.tu -= l.top; else q.tv -= l.top;
     l.param = q; }
 }
 /* grafieken met handvatten: parabool (top en breedte) en derdegraads (twee toppen en de uiteinden) */
 function parabPts(q) { const pts = []; for (let i = 0; i <= 80; i++) { const u = q.tu - q.h + 2 * q.h * i / 80, v = q.a * (u - q.tu) ** 2 + q.tv; pts.push(q.as ? [v, u] : [u, v]); } return pts; }
 function kubiekF(q) { const F = x => x * x * x - 1.5 * (q.x1 + q.x2) * x * x + 3 * q.x1 * q.x2 * x, n = F(q.x2) - F(q.x1), a = Math.abs(n) < 1e-9 ? 0 : (q.y2 - q.y1) / n, c = q.y1 - a * F(q.x1); return x => a * F(x) + c; }
 function kubiekPts(q) { const f = kubiekF(q), pts = []; for (let i = 0; i <= 120; i++) { const x = q.xa + (q.xb - q.xa) * i / 120; pts.push([x, f(x)]); } return pts; }
+/* sinus: y = midden + amplitude · cos, met een top bij x1 (hoogte y1) en de volgende top bij x2 (hoogte y2) */
+const sinusF = q => { const d = Math.abs(q.x2 - q.x1) < 1e-6 ? 1e-6 : q.x2 - q.x1; return x => (q.y1 + q.y2) / 2 + (q.y1 - q.y2) / 2 * Math.cos(Math.PI * (x - q.x1) / d); };
+function sinusPts(q) { const f = sinusF(q), pts = []; for (let i = 0; i <= 240; i++) { const x = q.xa + (q.xb - q.xa) * i / 240; pts.push([x, f(x)]); } return pts; }
+/* vierdegraads: f'(x) = k (x - x1)(x - x2)(x - x3), dus toppen bij x1, x2 en x3; f(x) = k G(x - x2) + c */
+const kwartG = (q, x) => { const u = x - q.x2, r1 = q.x1 - q.x2, r3 = q.x3 - q.x2; return u ** 4 / 4 - (r1 + r3) * u ** 3 / 3 + r1 * r3 * u * u / 2; };
+const kwartF = q => x => q.k * kwartG(q, x) + q.c;
+function kwartUit(xs, yMid, yAnder, ander, xa, xb) {   // toppen xs; hoogte van de middelste top en van top nr 'ander' (0 of 2)
+  const q = { x1: xs[0], x2: xs[1], x3: xs[2], k: 0, c: yMid, xa, xb }, g = kwartG(q, xs[ander]);
+  q.k = Math.abs(g) < 1e-9 ? 0 : (yAnder - yMid) / g; return q;
+}
+function kwartPts(q) { const f = kwartF(q), pts = []; for (let i = 0; i <= 200; i++) { const x = q.xa + (q.xb - q.xa) * i / 200; pts.push([x, f(x)]); } return pts; }
+/* assenstelsel als één geheel: oorsprong (ox, oy), assen van xa tot xb en van ya (boven) tot yb (onder), hokjes e */
+function assenPts(q) { return [[q.xa, q.oy], [q.xb, q.oy], null, [q.ox, q.yb], [q.ox, q.ya]]; }
+function assenHandvatten(q) {
+  return [{ k: 'o', p: [q.ox, q.oy], top: 1 }, { k: 'xa', p: [q.xa, q.oy] }, { k: 'xb', p: [q.xb, q.oy] }, { k: 'ya', p: [q.ox, q.ya] }, { k: 'yb', p: [q.ox, q.yb] }, { k: 'z', p: [q.xb, q.yb], schaal: 1 }];
+}
+function sleepAssen(q, k, pl) {
+  const m = q.e;
+  if (k === 'o') { const dx = pl[0] - q.ox, dy = pl[1] - q.oy; for (const c of ['ox', 'xa', 'xb']) q[c] += dx; for (const c of ['oy', 'ya', 'yb']) q[c] += dy; }
+  else if (k === 'xa') q.xa = Math.min(pl[0], q.ox - m);
+  else if (k === 'xb') q.xb = Math.max(pl[0], q.ox + m);
+  else if (k === 'ya') q.ya = Math.min(pl[1], q.oy - m);
+  else if (k === 'yb') q.yb = Math.max(pl[1], q.oy + m);
+  else if (k === 'z') {   // hoek rechtsonder: alles groter of kleiner vanuit de oorsprong
+    const vx = q.xb - q.ox, vy = q.yb - q.oy, n = vx * vx + vy * vy || 1;
+    const f = Math.max(0.2, ((pl[0] - q.ox) * vx + (pl[1] - q.oy) * vy) / n), nf = Math.max(12 / q.e, Math.min(4, f));
+    q.e *= nf; for (const c of ['xa', 'xb']) q[c] = q.ox + (q[c] - q.ox) * nf; for (const c of ['ya', 'yb']) q[c] = q.oy + (q[c] - q.oy) * nf;
+  }
+}
+const RASTER = { licht: '#dde6f2', ruit: '#b8c8de', donker: '#8199bb', punt: '#7189ab' };
+function tekenAssen(ctx, l, dy) {
+  const q = l.param, e = q.e, X0 = q.xa, X1 = q.xb, Y0 = q.ya + dy, Y1 = q.yb + dy, ox = q.ox, oy = q.oy + dy;
+  const xs = [], ys = [];
+  for (let x = ox + e; x < X1 - 4; x += e) xs.push(x); for (let x = ox - e; x > X0 + 4; x -= e) xs.push(x);
+  for (let y = oy + e; y < Y1 - 4; y += e) ys.push(y); for (let y = oy - e; y > Y0 + 4; y -= e) ys.push(y);
+  ctx.save(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+  const r = q.raster || 'geen';
+  if (r === 'punt') { ctx.fillStyle = RASTER.punt; for (const x of xs.concat(ox)) for (const y of ys.concat(oy)) { ctx.beginPath(); ctx.arc(x, y, Math.max(1.6, e * 0.06), 0, 7); ctx.fill(); } }
+  else if (r !== 'geen') {
+    ctx.strokeStyle = RASTER[r]; ctx.lineWidth = r === 'donker' ? 1.6 : 1.2; ctx.beginPath();
+    for (const x of xs) { ctx.moveTo(x, Y0); ctx.lineTo(x, Y1); } for (const y of ys) { ctx.moveTo(X0, y); ctx.lineTo(X1, y); } ctx.stroke();
+  }
+  ctx.strokeStyle = l.kleur; ctx.fillStyle = l.kleur; ctx.lineWidth = l.dikte; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(X0, oy); ctx.lineTo(X1, oy); ctx.moveTo(ox, Y1); ctx.lineTo(ox, Y0);
+  const k = Math.max(5, Math.min(9, e * 0.18));
+  for (const x of xs) { ctx.moveTo(x, oy - k); ctx.lineTo(x, oy + k); } for (const y of ys) { ctx.moveTo(ox - k, y); ctx.lineTo(ox + k, y); }
+  ctx.stroke();
+  const pk = (E, van) => { const p = pijlkop(E, van, l.dikte); ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]); ctx.lineTo(E[0], E[1]); ctx.lineTo(p[2][0], p[2][1]); ctx.stroke(); };
+  pk([X1, oy], [X0, oy]); pk([ox, Y0], [ox, Y1]);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = 'italic 700 28px Nunito, system-ui, sans-serif'; ctx.fillText('x', X1 - 4, oy + 30); ctx.fillText('y', ox - 26, Y0 + 12);
+  ctx.font = '700 20px Nunito, system-ui, sans-serif'; ctx.fillText('O', ox - 16, oy + 20);
+  ctx.restore();
+}
 function handvatten(l) {   // in coördinaten van het blok
   const q = l.param; if (!q) return [];
-  if (l.vorm === 'derdegraads') { const f = kubiekF(q); return [{ k: 't1', p: [q.x1, q.y1], top: 1 }, { k: 't2', p: [q.x2, q.y2], top: 1 }, { k: 'a', p: [q.xa, f(q.xa)] }, { k: 'b', p: [q.xb, f(q.xb)] }]; }
+  if (l.vorm === 'assen') return assenHandvatten(q);
+  if (l.vorm === 'derdegraads' || l.vorm === 'sinus') { const f = l.vorm === 'sinus' ? sinusF(q) : kubiekF(q); return [{ k: 't1', p: [q.x1, q.y1], top: 1 }, { k: 't2', p: [q.x2, q.y2], top: 1 }, { k: 'a', p: [q.xa, f(q.xa)] }, { k: 'b', p: [q.xb, f(q.xb)] }]; }
+  if (l.vorm === 'vierdegraads') { const f = kwartF(q); return [{ k: 't1', p: [q.x1, f(q.x1)], top: 1 }, { k: 't2', p: [q.x2, f(q.x2)], top: 1 }, { k: 't3', p: [q.x3, f(q.x3)], top: 1 }, { k: 'a', p: [q.xa, f(q.xa)] }, { k: 'b', p: [q.xb, f(q.xb)] }]; }
   const pt = (u, v) => q.as ? [v, u] : [u, v], ev = q.a * q.h * q.h + q.tv;
   return [{ k: 'top', p: pt(q.tu, q.tv), top: 1 }, { k: 'e1', p: pt(q.tu - q.h, ev) }, { k: 'e2', p: pt(q.tu + q.h, ev) }];
 }
@@ -1778,20 +1873,42 @@ function sleepHandvat(l, k, pl) {   // pl: punt in coördinaten van het blok
     else if (k === 'a') q.xa = Math.min(pl[0], q.x1 - 4);
     else if (k === 'b') q.xb = Math.max(pl[0], q.x2 + 4);
     l.pts = kubiekPts(q);
+  } else if (l.vorm === 'sinus') {
+    // eerste top: de hele golf schuift mee; tweede top: breedte (halve periode) en hoogte van die top
+    if (k === 't1') { const dx = pl[0] - q.x1; q.x1 += dx; q.x2 += dx; q.xa += dx; q.xb += dx; q.y1 = pl[1]; }
+    else if (k === 't2') { let d = pl[0] - q.x1; if (Math.abs(d) < 10) d = d < 0 ? -10 : 10; q.x2 = q.x1 + d; q.y2 = pl[1]; }
+    else if (k === 'a') q.xa = Math.min(pl[0], q.xb - 20);
+    else if (k === 'b') q.xb = Math.max(pl[0], q.xa + 20);
+    l.pts = sinusPts(q);
+  } else if (l.vorm === 'vierdegraads') {
+    const f = kwartF(q), xs = [q.x1, q.x2, q.x3], ys = xs.map(f);
+    if (k === 'a') q.xa = Math.min(pl[0], q.x1 - 4);
+    else if (k === 'b') q.xb = Math.max(pl[0], q.x3 + 4);
+    else {
+      const i = +k[1] - 1, lo = i === 0 ? -Infinity : xs[i - 1] + 10, hi = i === 2 ? Infinity : xs[i + 1] - 10;
+      xs[i] = Math.max(lo, Math.min(hi, pl[0])); ys[i] = pl[1];
+      q.xa = Math.min(q.xa, xs[0] - 4); q.xb = Math.max(q.xb, xs[2] + 4);   // een top voorbij het uiteinde: het uiteinde schuift mee
+      // de middelste top en de gesleepte top bepalen de grafiek (bij de middelste: de linker top blijft staan)
+      const nq = i === 1 ? kwartUit(xs, ys[1], ys[0], 0, q.xa, q.xb) : kwartUit(xs, ys[1], ys[i], i, q.xa, q.xb);
+      Object.assign(q, nq);
+    }
+    l.pts = kwartPts(q);
+  } else if (l.vorm === 'assen') {
+    sleepAssen(q, k, pl); l.pts = assenPts(q);
   } else {
     const u = pl[q.as], v = pl[1 - q.as];
     if (k === 'top') { q.tu = u; q.tv = v; }
     else { q.h = Math.max(8, Math.abs(u - q.tu)); q.a = (v - q.tv) / (q.h * q.h); }
     l.pts = parabPts(q);
   }
-  l.pts = l.pts.map(p => [+p[0].toFixed(1), +p[1].toFixed(1)]); grenzen(l);
+  l.pts = l.pts.map(p => p ? [+p[0].toFixed(1), +p[1].toFixed(1)] : null); grenzen(l);
 }
 let greep = null, sleep = null;
 function kies(l) { greep = l; if (!bezig) tekenLive(); }
 function lijnMetHandvatBij(p, r) {   // een bewerkbare grafiek vlak bij punt p (vel)
   const tops = blokTops(); let best = null, bd = r;
-  for (const l of bordData.lijnen) { if (!l.param || !l.pts) continue; const dy = tops[l.blok]; if (dy == null) continue;
-    for (let i = 0; i + 1 < l.pts.length; i++) { const d = afstTotLijn(p, [l.pts[i][0], l.pts[i][1] + dy], [l.pts[i + 1][0], l.pts[i + 1][1] + dy]); if (d < bd) { bd = d; best = l; } } }
+  for (const l of bordData.lijnen) { if (!l.param || !l.pts || l.param.vast) continue; const dy = tops[l.blok]; if (dy == null) continue;
+    for (let i = 0; i + 1 < l.pts.length; i++) { if (!l.pts[i] || !l.pts[i + 1]) continue; const d = afstTotLijn(p, [l.pts[i][0], l.pts[i][1] + dy], [l.pts[i + 1][0], l.pts[i + 1][1] + dy]); if (d < bd) { bd = d; best = l; } } }
   return best;
 }
 function tekenHandvatten() {
@@ -1799,7 +1916,8 @@ function tekenHandvatten() {
   const dy = blokTops()[greep.blok]; if (dy == null) return;
   zetTransform(lctx); lctx.globalAlpha = 1; lctx.setLineDash([]);
   for (const h of handvatten(greep)) {
-    lctx.beginPath(); lctx.arc(h.p[0], h.p[1] + dy, (h.top ? 13 : 10) / s, 0, 7);
+    lctx.beginPath();
+    if (h.schaal) { const z = 12 / s; lctx.rect(h.p[0] - z, h.p[1] + dy - z, 2 * z, 2 * z); } else lctx.arc(h.p[0], h.p[1] + dy, (h.top ? 13 : 10) / s, 0, 7);
     lctx.fillStyle = h.top ? '#e8833aee' : '#ffffffee'; lctx.fill(); lctx.lineWidth = 3 / s; lctx.strokeStyle = h.top ? '#ffffff' : '#1f5fd1'; lctx.stroke();
   }
 }
@@ -1835,9 +1953,20 @@ function eindeWijzer(e) {
   for (const x of [...(actie.lijnen || []), ...(actie.erbij || [])]) { if (x.pts) x.pts = x.pts.map(q => q ? [+q[0].toFixed(1), +q[1].toFixed(1)] : null); grenzen(x); }
   doe(actie);
   if (lijn.param && bordData.lijnen.includes(lijn)) greep = lijn;
+  const nieuweAssen = (actie.erbij || []).find(x => x.vorm === 'assen'); if (nieuweAssen) greep = nieuweAssen;
   tekenLive();
 }
 bord.addEventListener('pointerup', eindeWijzer);
+$('assenBalk').addEventListener('click', e => {
+  const k = e.target.closest('[data-r]'); if (!k || !greep || greep.vorm !== 'assen') return;
+  const r = k.dataset.r, oud = greep;
+  if (r === 'lijnen') { if (oud.bron) { doe({ t: 'vervang', weg: [oud], erbij: oud.bron.map(x => { const n = JSON.parse(JSON.stringify(x)); grenzen(n); return n; }) }); } greep = null; tekenLive(); return; }
+  const n = JSON.parse(JSON.stringify(oud));
+  if (r === 'klaar') { n.param.vast = true; delete n.bron; }
+  else { n.param.raster = r; inst.raster = r; bewaarInst(); }   // de volgende keer dezelfde keuze
+  grenzen(n); doe({ t: 'vervang', weg: [oud], erbij: [n] });
+  greep = r === 'klaar' ? null : n; tekenLive();
+});
 bord.addEventListener('lostpointercapture', e => { if (bezig && bezig.pointer === e.pointerId) eindeWijzer(e); });
 // iPad: Safari mag niet zelf met de aanraking aan de haal gaan (dubbeltik-zoom, tekst selecteren, slepen).
 // Anders houdt hij een snelle tweede pennenstreek even vast om te kijken of het een dubbeltik is.
@@ -1905,6 +2034,8 @@ function verfijn(l) {
   const gewoon = { t: 'erbij', lijnen: [l] };
   if (!l.vorm || l.soort === 'marker') return gewoon;
   const P = l.pts, segs = segmenten(l.blok);
+  // 0. een tak van een hyperbool tussen twee getekende asymptoten (een horizontale en een verticale lijn)
+  if (['hyperbool', 'boog', 'exponentieel', 'parabool'].includes(l.vorm)) { const h = hyperboolTak(l); if (h) return h; }
   // 1. een los getekende pijlpunt aan het eind van een lijn
   if ((l.vorm === 'lijnen' || l.vorm === 'hoekteken') && P.length === 3) {
     const T = P[1], v1 = eenh([P[0][0] - T[0], P[0][1] - T[1]]), v2 = eenh([P[2][0] - T[0], P[2][1] - T[1]]), bs = eenh([v1[0] + v2[0], v1[1] + v2[1]]);
@@ -1973,31 +2104,68 @@ function verfijn(l) {
     }
     // 5. assenstelsel: een horizontale en een verticale lijn vlak na elkaar, die elkaar kruisen
     const vorige = geschiedenis[geschiedenis.length - 1], o = vorige && vorige.t === 'erbij' && vorige.lijnen.length === 1 ? vorige.lijnen[0] : null;
-    if (len >= 160 && o && o.vorm === 'lijn' && o.blok === l.blok && Date.now() - (o.tijd || 0) < 10000 && afst(o.pts[0], o.pts[1]) >= 160) {
+    const oP = o && alsLijn(o);   // de eerste lijn mag ook een gewone (bijna rechte) streek zijn
+    if (len >= 160 && oP && o.blok === l.blok && Date.now() - (o.tijd || 0) < 10000 && afst(oP[0], oP[1]) >= 160) {
       const hor = q => Math.abs(q[0][1] - q[1][1]) < 0.6, ver = q => Math.abs(q[0][0] - q[1][0]) < 0.6;
-      const Hl = hor(P) && ver(o.pts) ? P : hor(o.pts) && ver(P) ? o.pts : null, Vl = Hl === P ? o.pts : P;
+      const Hl = hor(P) && ver(oP) ? P : hor(oP) && ver(P) ? oP : null, Vl = Hl === P ? oP : P;
       if (Hl) {
         const xa = Math.min(Hl[0][0], Hl[1][0]), xb = Math.max(Hl[0][0], Hl[1][0]), yh = Hl[0][1], xv = Vl[0][0], ya = Math.min(Vl[0][1], Vl[1][1]), yb = Math.max(Vl[0][1], Vl[1][1]);
         const fx = (xv - xa) / (xb - xa), fy = (yh - ya) / (yb - ya);
-        if (fx > 0.1 && fx < 0.9 && fy > 0.1 && fy < 0.9) {
-          const groep = nieuwId(), basis = { blok: l.blok, soort: 'pen', kleur: l.kleur, dikte: l.dikte, groep, dicht: false, vorm: 'pijl' };
-          const xas = Object.assign({}, basis, { pts: [[xa, yh], [xb, yh], ...pijlkop([xb, yh], [xa, yh], l.dikte)] });
-          const yas = Object.assign({}, basis, { pts: [[xv, yb], [xv, ya], ...pijlkop([xv, ya], [xv, yb], l.dikte)] });
-          const t = [], e = 40, k = 7;
-          for (let x = xv + e; x < xb - 30; x += e) t.push([x, yh - k], [x, yh + k], null);
-          for (let x = xv - e; x > xa + 8; x -= e) t.push([x, yh - k], [x, yh + k], null);
-          for (let y = yh - e; y > ya + 30; y -= e) t.push([xv - k, y], [xv + k, y], null);
-          for (let y = yh + e; y < yb - 8; y += e) t.push([xv - k, y], [xv + k, y], null);
-          const streep = Object.assign({}, basis, { vorm: 'streepjes', dikte: Math.max(2, l.dikte * 0.7), pts: t });
-          const lx = { blok: l.blok, soort: 'tekst', kleur: l.kleur, tekst: 'x', italic: true, x: xb - 4, y: yh + 30, size: 28, groep };
-          const ly = { blok: l.blok, soort: 'tekst', kleur: l.kleur, tekst: 'y', italic: true, x: xv - 26, y: ya + 12, size: 28, groep };
-          const o0 = { blok: l.blok, soort: 'tekst', kleur: l.kleur, tekst: 'O', x: xv - 18, y: yh + 22, size: 20, groep };
-          return { t: 'vervang', weg: [o], erbij: [xas, yas, streep, lx, ly, o0] };
+        // ligt het kruis binnen een assenstelsel dat er al staat, dan zijn het geen assen (bijvoorbeeld asymptoten)
+        const binnen = bordData.lijnen.some(x => x.vorm === 'assen' && x.blok === l.blok && x.param && xv > x.param.xa && xv < x.param.xb && yh > x.param.ya && yh < x.param.yb);
+        if (fx > 0.1 && fx < 0.9 && fy > 0.1 && fy < 0.9 && !binnen) {
+          const q = { ox: xv, oy: yh, xa, xb, ya, yb, e: 40, raster: inst.raster || 'geen' };
+          const assen = { blok: l.blok, soort: 'pen', kleur: l.kleur, dikte: l.dikte, vorm: 'assen', dicht: false, param: q, pts: assenPts(q), bron: [o, Object.assign({}, l)], tijd: Date.now() };
+          return { t: 'vervang', weg: [o], erbij: [assen] };
         }
       }
     }
   }
   return gewoon;
+}
+/* een rechte lijn: herkend als lijn, of een gewone pennenstreek die bijna recht is (dan rechtgezet) */
+function alsLijn(x) {
+  if (!x.pts || x.soort !== 'pen') return null;
+  if (x.vorm === 'lijn' && x.pts.length === 2) return x.pts;
+  if (x.vorm || x.pts.length < 2 || x.pts.some(q => !q)) return null;
+  const a = x.pts[0], z = x.pts[x.pts.length - 1], L = afst(a, z); if (L < 60) return null;
+  for (const q of x.pts) if (afstTotLijn(q, a, z) > Math.max(5, 0.05 * L)) return null;
+  return hoekSnap(a, z);
+}
+function hyperboolTak(l) {
+  const P = l.pts.filter(Boolean), lijnen = bordData.lijnen.filter(x => x.blok === l.blok).map(x => { const pts = alsLijn(x); return pts ? { x, pts } : null; }).filter(Boolean);
+  const hor = x => Math.abs(x.pts[0][1] - x.pts[1][1]) < 0.6 && Math.abs(x.pts[0][0] - x.pts[1][0]) > 60, ver = x => Math.abs(x.pts[0][0] - x.pts[1][0]) < 0.6 && Math.abs(x.pts[0][1] - x.pts[1][1]) > 60;
+  let best = null;
+  for (const H of lijnen.filter(hor)) for (const V of lijnen.filter(ver)) {
+    const p = V.pts[0][0], q = H.pts[0][1];
+    const [hx0, hx1] = [Math.min(H.pts[0][0], H.pts[1][0]), Math.max(H.pts[0][0], H.pts[1][0])], [vy0, vy1] = [Math.min(V.pts[0][1], V.pts[1][1]), Math.max(V.pts[0][1], V.pts[1][1])];
+    if (p < hx0 - 20 || p > hx1 + 20 || q < vy0 - 20 || q > vy1 + 20) continue;   // ze moeten elkaar kruisen
+    // de tak ligt in één kwadrant, komt dicht bij beide lijnen en buigt om het snijpunt heen (geen boogje om het snijpunt)
+    const sx = Math.sign(P.reduce((t, r) => t + r[0] - p, 0)), sy = Math.sign(P.reduce((t, r) => t + r[1] - q, 0));
+    const inK = P.filter(r => Math.sign(r[0] - p) === sx && Math.sign(r[1] - q) === sy);
+    if (inK.length < 0.9 * P.length || inK.length < 8) continue;
+    const du = inK.map(r => Math.abs(r[0] - p)), dv = inK.map(r => Math.abs(r[1] - q));
+    const umax = Math.max(...du), vmax = Math.max(...dv);
+    if (Math.min(...du) > 0.3 * umax || Math.min(...dv) > 0.3 * vmax) continue;
+    const dC = inK.map(r => Math.hypot(r[0] - p, r[1] - q)); if (Math.max(...dC) < 1.8 * Math.min(...dC)) continue;
+    const prod = inK.map(r => Math.abs((r[0] - p) * (r[1] - q))).sort((m, n) => m - n), a = prod[prod.length >> 1];
+    const fout = inK.map(r => Math.abs(Math.abs((r[0] - p) * (r[1] - q)) - a) / a).sort((m, n) => m - n)[inK.length >> 1];
+    if (fout < 0.35 && (!best || fout < best.fout)) best = { H, V, p, q, a: a * sx * sy, sx, umax, vmax, fout };
+  }
+  if (!best) return null;
+  const { H, V, p, q } = best;
+  let a = best.a;
+  // de andere tak (zelfde asymptoten, ander kwadrant): samen één hyperbool
+  const ander = bordData.lijnen.find(x => x.hyp && x.blok === l.blok && Math.abs(x.hyp.p - p) < 1 && Math.abs(x.hyp.q - q) < 1 && x.hyp.sx !== best.sx && Math.sign(x.hyp.a) === Math.sign(a));
+  if (ander) a = Math.sign(a) * Math.sqrt(Math.abs(a * ander.hyp.a));
+  const tak = (h, a) => { const umin = Math.max(2, Math.abs(a) / h.vmax), pts = [];
+    for (let i = 0; i <= 120; i++) { const u = umin * Math.pow(h.umax / umin, i / 120), x = h.p + h.sx * u; pts.push([x, h.q + a / (x - h.p)]); } return pts; };
+  l.hyp = { p, q, a, sx: best.sx, umax: best.umax, vmax: best.vmax }; l.pts = tak(l.hyp, a); l.vorm = 'hyperbool'; delete l.param;
+  const weg = [], erbij = [];
+  for (const x of [H, V]) if (!x.x.stippel || x.x.vorm !== 'lijn') { weg.push(x.x); erbij.push(Object.assign({}, x.x, { pts: x.pts, vorm: 'lijn', stippel: 'streep' })); }   // asymptoten recht en gestippeld
+  if (ander) { const n = Object.assign({}, ander, { hyp: Object.assign({}, ander.hyp, { a }) }); n.pts = tak(n.hyp, a); weg.push(ander); erbij.push(n); }
+  erbij.push(l);
+  return weg.length ? { t: 'vervang', weg, erbij } : { t: 'erbij', lijnen: [l] };
 }
 function tikOpBord(e) {
   const p = naarVel(e), id = blokBijY(p[1]), b = bordData.blokken.find(x => x.id === id);
