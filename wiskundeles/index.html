@@ -329,6 +329,7 @@ label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:va
       <li><b>meer kleuren en diktes</b>: tik op het rondje naast de kleuren, of tik nog eens op de pen, markeerstift of gum. Daar kies je ook de breedte en kleur van de markeerstift, een rechte markeerstreep en de grootte van de gum</li>
     </ul>
     <p><b>Schuiven.</b> Met twee vingers, met het handje, met het muiswiel of de schuifbalk.</p>
+    <p><b>Inzoomen.</b> Knijp met twee vingers (uit elkaar is groter). Op de computer: Ctrl + muiswiel of knijpen op het touchpad. Terug naar normaal via ••• → Grootte.</p>
     <p><b>Eigen opgaven.</b> Bij <b>+ Nieuwe opgave</b> typ je de opgave en de uitwerking (elke regel is een stap), eventueel met een foto van een figuur. Ze worden op dit apparaat bewaard. Met <b>Exporteren</b> en <b>Importeren</b> zet je ze over van de iPad naar de computer bij het digibord.</p>
   </div>
 </dialog>
@@ -1482,6 +1483,34 @@ function grenzen(l) {
   if (l.soort === 'tekst') { l.y0 = l.y - l.size; l.y1 = l.y + l.size; return; }
   let a = Infinity, b = -Infinity; for (const q of l.pts) if (q) { a = Math.min(a, q[1]); b = Math.max(b, q[1]); } l.y0 = a; l.y1 = b;
 }
+/* knijpen met twee vingers: inzoomen; het punt tussen de vingers blijft onder de vingers */
+const midden = ids => { const r = bord.getBoundingClientRect(); return { x: (ids[0].x + ids[1].x) / 2 - r.left, y: (ids[0].y + ids[1].y) / 2 - r.top, d: Math.max(20, Math.hypot(ids[0].x - ids[1].x, ids[0].y - ids[1].y)) }; };
+function startKnijp() {
+  const m = midden(pan.ids), o = oorsprong();
+  pan.d0 = m.d; pan.z0 = inst.zoom; pan.vp = [(m.x - o.x) / s, (m.y - o.y) / s];
+}
+let knijpVraag = 0;
+function vraagKnijp() { if (!knijpVraag) knijpVraag = requestAnimationFrame(knijp); }
+function knijp() {
+  knijpVraag = 0; if (!pan || !pan.ids || pan.ids.length < 2) return;
+  const m = midden(pan.ids);
+  let z = pan.z0 * m.d / pan.d0; if (Math.abs(z - 1) < 0.04) z = 1;   // klikt vast op de gewone grootte
+  z = Math.max(0.6, Math.min(4, z));
+  if (Math.abs(z - inst.zoom) > 0.002) { inst.zoom = z; schaal(); }
+  bord.scrollLeft = schaalEl.offsetLeft + pan.vp[0] * s - m.x;
+  bord.scrollTop = schaalEl.offsetTop + pan.vp[1] * s - m.y;
+  vraagTekenen();
+}
+// computer: Ctrl + scrollwiel of knijpen op het touchpad
+let wielTijd = 0;
+bord.addEventListener('wheel', e => {
+  if (!e.ctrlKey) return; e.preventDefault();
+  const r = bord.getBoundingClientRect(), o = oorsprong(), mx = e.clientX - r.left, my = e.clientY - r.top, vp = [(mx - o.x) / s, (my - o.y) / s];
+  inst.zoom = Math.max(0.6, Math.min(4, inst.zoom * Math.exp(-e.deltaY * 0.01))); schaal();
+  bord.scrollLeft = schaalEl.offsetLeft + vp[0] * s - mx; bord.scrollTop = schaalEl.offsetTop + vp[1] * s - my;
+  clearTimeout(wielTijd); wielTijd = setTimeout(() => { bewaarInst(); toonZoomKeuze(); }, 400);
+}, { passive: false });
+function toonZoomKeuze() { document.querySelectorAll('#zoomKeuze span').forEach(x => x.classList.toggle('aan', Math.abs(+x.dataset.z - inst.zoom) < 0.01)); }
 function vingerSchuift(e) { return e.pointerType === 'touch' && (inst.alleenPen || penGezien); }
 
 bord.addEventListener('pointerdown', e => {
@@ -1495,7 +1524,7 @@ bord.addEventListener('pointerdown', e => {
   const aanraak = [...wijzers.values()].filter(w => w.type === 'touch');
   if (aanraak.length >= 2) {           // twee vingers: schuiven (en de lijn die net begon, vervalt)
     if (bezig && bezig.pointer !== undefined && wijzers.get(bezig.pointer)?.type === 'touch') { bezig = null; tekenLive(); }
-    pan = { ids: aanraak.slice(0, 2) }; return;
+    pan = { ids: aanraak.slice(0, 2) }; startKnijp(); return;
   }
   if (bezig) return;                   // al met iets bezig (bijvoorbeeld de pen)
   if (inst.tool === 'hand' || vingerSchuift(e)) { pan = { een: e.pointerId, tik: true }; return; }
@@ -1513,9 +1542,7 @@ bord.addEventListener('pointermove', e => {
   const w = wijzers.get(e.pointerId); if (!w) return;
   const vorige = { x: w.x, y: w.y }; w.x = e.clientX; w.y = e.clientY;
   if (pan) {
-    if (pan.ids) {   // twee vingers: gemiddelde verplaatsing
-      bord.scrollLeft -= (e.clientX - vorige.x) / 2; bord.scrollTop -= (e.clientY - vorige.y) / 2; return;
-    }
+    if (pan.ids) { vraagKnijp(); return; }   // twee vingers: schuiven en knijpen (zoomen)
     if (pan.een === e.pointerId) {
       bord.scrollLeft -= e.clientX - vorige.x; bord.scrollTop -= e.clientY - vorige.y;
       if (Math.hypot(e.clientX - w.x0, e.clientY - w.y0) > 10) pan.tik = false;
@@ -1549,7 +1576,7 @@ function zetVorm(l, v) { l.pts = v.pts.map(([x, y]) => [x, y - l.top]); l.vorm =
 function eindeWijzer(e) {
   const w = wijzers.get(e.pointerId); wijzers.delete(e.pointerId);
   if (pan) {
-    if (pan.ids && pan.ids.length) { if (![...wijzers.values()].some(x => x.type === 'touch')) pan = null; return; }
+    if (pan.ids && pan.ids.length) { if (pan.ids.includes(w)) { bewaarInst(); toonZoomKeuze(); } if (![...wijzers.values()].some(x => x.type === 'touch')) pan = null; else pan.ids = []; return; }
     if (pan.een === e.pointerId) {
       if (pan.tik && w && e.type === 'pointerup' && performance.now() - w.t0 < 400) tikOpBord(e);
       pan = null;
