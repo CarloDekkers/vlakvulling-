@@ -25,8 +25,16 @@
      & ...              hoort nog bij de stap erboven (twee regels in één tik)
      grafiek: y=x^2-4x+3 ; x=-1..5 ; y=-2..6 ; punten: (1,0) (3,0)
                         een grafiek die zichzelf tekent
+                        extra: ; nulpunten  ; snijpunten  ; toppen  ; raaklijn: 3
      getallenlijn: -3..6 ; punten: -2, 4 ; interval: -2..4
                         een getallenlijn met punten en een gekleurd stuk
+     driehoek: ABC ; AC=6, BC=8, AB=? ; recht: C ; hoek: A=? ; licht: AB
+                        een driehoek die zichzelf tekent: letters, zijden, rechte hoek,
+                        hoeken en een zijde (of hoek) die oplicht.
+                        Met punten kan ook: driehoek: A(0,0) B(6,0) C(2,4)
+     hoek: 135          een hoek die openklapt, de graden tellen mee
+     eenheidscirkel: 30 de eenheidscirkel met cos en sin bij 30 graden
+     eenheidscirkel: rond   het punt blijft rondlopen
 
    De voorbeelden hieronder zijn zelf gemaakt (geen tekst uit het boek):
    vervang ze door je eigen opgaven.
@@ -77,10 +85,48 @@ window.OPGAVEN = [
     titel: 'Stelling van Pythagoras',
     vraag: 'In driehoek ABC is hoek C recht, AC = 6 en BC = 8.\nBereken AB.',
     stappen: [
+      'driehoek: ABC ; AC=6, BC=8, AB=? ; recht: C ; licht: AB',
       'AB^2 = AC^2 + BC^2',
       '& AB^2 = 6^2 + 8^2 = 36 + 64 = 100',
       'AB = sqrt(100)',
       'antwoord: AB = 10'
+    ]
+  },
+  {
+    boek: 'Voorbeeld (Getal & Ruimte)', hoofdstuk: 3, htitel: 'Meetkunde', nr: '13',
+    titel: 'Hoeken',
+    vraag: 'Een hoek is 135°. Is dat een scherpe, een rechte of een stompe hoek?',
+    stappen: [
+      'hoek: 135',
+      '135° = 90° + 45°: een rechte hoek en nog een halve rechte hoek.',
+      'antwoord: een stompe hoek (tussen 90° en 180°)'
+    ]
+  },
+  {
+    boek: 'Voorbeeld (Getal & Ruimte)', hoofdstuk: 2, htitel: 'Vergelijkingen en grafieken', nr: '47',
+    titel: 'Snijpunten en raaklijn',
+    vraag: 'Gegeven zijn f(x) = x^2 - 2x - 3 en g(x) = x + 1.\na. Bereken de snijpunten van de grafieken van f en g.\nb. Geef de vergelijking van de raaklijn aan de grafiek van f in x = 3.',
+    stappen: [
+      'grafiek: y=x^2-2x-3 ; y=x+1 ; x=-3..6 ; y=-5..10 ; snijpunten ; toppen',
+      'a.  x^2 - 2x - 3 = x + 1',
+      'x^2 - 3x - 4 = 0',
+      '(x + 1)(x - 4) = 0  =>  x = -1  of  x = 4',
+      'antwoord: de snijpunten zijn (-1, 0) en (4, 5)',
+      'b.  f\'(x) = 2x - 2, dus f\'(3) = 4 en f(3) = 0',
+      'grafiek: y=x^2-2x-3 ; x=-2..5 ; y=-5..8 ; raaklijn: 3',
+      'antwoord: y = 4x - 12'
+    ]
+  },
+  {
+    boek: 'Voorbeeld (Getal & Ruimte)', hoofdstuk: 4, htitel: 'Goniometrie', nr: '20',
+    titel: 'De eenheidscirkel',
+    vraag: 'Lees sin 30° en cos 30° af in de eenheidscirkel.',
+    stappen: [
+      'eenheidscirkel: 30',
+      'De x-coördinaat van het punt is [blauw]cos 30°[/], de y-coördinaat is [rood]sin 30°[/].',
+      'antwoord: cos 30° = {1/2}sqrt(3) ≈ 0,87  en  sin 30° = {1/2}',
+      'Zo loopt het punt de hele cirkel rond:',
+      'eenheidscirkel: rond'
     ]
   }
 ];
