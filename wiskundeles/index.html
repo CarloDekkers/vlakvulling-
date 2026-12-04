@@ -448,7 +448,7 @@ function fmt(s) {
   h = h.replace(/[=≈]/, '\u0006$&');   // het eerste = of ≈: daarop lijnen we regels uit
   // variabelen en namen van punten schuin: x, a, AB, △ABC (niet: sin, cos, woorden, de m van meter)
   h = h.replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])((?:[A-Z]'?){1,5}|[a-z])(?![A-Za-zÀ-ÿ])/g, (m, p, w, off, str) => /^(GR|SOS|CAS|TOA)$/.test(w) || w === 'm' && /\d\s$/.test(str.slice(0, off + p.length)) ? m : p + '\u000e' + w + '\u000f');
-  h = h.replace(/-(?![a-zA-ZÀ-ÿ]{2})/g, '−');   // min-teken, maar een streepje in woorden (x-as) blijft
+  h = h.replace(/-(?!(?!sqrt)[a-zA-ZÀ-ÿ]{2})/g, '−');   // min-teken, maar een streepje in woorden (x-as) blijft
   {  // breuken, ook een breuk in een breuk: eerst de binnenste
     const br = []; let v;
     do { v = h; h = h.replace(/\{([^{}]+?)\/([^{}]+?)\}/g, (m, a, b) => '\u0001' + (br.push([a, b]) - 1) + '\u0002'); } while (h !== v);
@@ -2020,7 +2020,9 @@ function vulLijst() {
   const item = o => {
     const th = o.soort === 'theorie', n = stappenVan(o).length;
     return `<div class="opg ${th ? 'th' : ''} ${gekozen.has(sleutel(o)) ? 'kies' : ''}" data-k="${esc(sleutel(o))}">
-      <span class="nr">${esc(th ? String(o.nr).replace(/^\d+\.\d+\s+/, '') : opgLabel(o))}</span><span class="t">${th ? fmt(o.titel || '') : ''}<small>${n} ${n === 1 ? 'stap' : 'stappen'}</small></span>
+      ${th ? (() => { const m = String(o.nr).match(/^(?:\d+\.\d+\s+)?(.*?)\s*[–-]\s*(uitleg|voorbeeld\s*(\d+))$/i);
+        return `<span class="nr">${m ? (m[3] ? 'Vb ' + m[3] : 'Uitleg') : 'Uitleg'}</span><span class="t">${fmt(o.titel || '')}<small>${esc(m ? m[1] : o.nr)} · ${n} stappen</small></span>`; })()
+      : `<span class="nr">${esc(opgLabel(o))}</span><span class="t"><small>${n} ${n === 1 ? 'stap' : 'stappen'}</small></span>`}
       <button class="bew" data-bew title="Bewerken">✎</button></div>`;
   };
   $('lijst').innerHTML = kop.length ? kop.map(g => {
