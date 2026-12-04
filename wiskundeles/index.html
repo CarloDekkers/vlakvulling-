@@ -479,7 +479,7 @@ function fmt(s) {
   s = s.replace(/\{\{(?:<|&lt;)\s*([\s\S]+?)\}\}/g, (m, t) => zet(`<span class="acc">${ACCOLADE.replace('class="acc-h"', 'class="acc-h links"')}<span class="acc-r st">${t.split(';;').map(x => { x = x.trim(); const k = x.match(/^\[(rood|blauw|groen|oranje|paars)\]([\s\S]*)\[\/\]$/), kern = k ? k[2] : x, i = kern.indexOf('=');
       const kl = v => k ? `[${k[1]}]${v}[/]` : v;
       return i < 0 ? `<span class="sl">${fmt(x)}</span><span></span>` : `<span class="sl">${fmt(kl(kern.slice(0, i).trim()))}</span><span>${fmt(kl('= ' + kern.slice(i + 1).trim()))}</span>`; }).join('')}</span></span>`));   // {{< stelsel ;; ... }}: accolade links
-  s = s.replace(/\{\{([\s\S]+?)\}\}/g, (m, t) => zet(`<span class="acc"><span class="acc-r">${t.split(';;').map(x => `<span>${fmt(x.trim())}</span>`).join('')}</span>${ACCOLADE}</span>`));   // {{ regel ;; regel }}
+  s = s.replace(/\{\{([\s\S]+?)\}\}/g, (m, t) => !t.includes(';;') ? m : zet(`<span class="acc"><span class="acc-r">${t.split(';;').map(x => `<span>${fmt(x.trim())}</span>`).join('')}</span>${ACCOLADE}</span>`));   // {{ regel ;; regel }}
   let h = esc(s);
   h = h.replace(/∠/g, () => zet(TK_HOEK)).replace(/△/g, () => zet(TK_DRIEHOEK));
   h = h.replace(/&lt;=&gt;/g, '⇔').replace(/=&gt;/g, '⇒').replace(/-&gt;/g, '→').replace(/&lt;=/g, '≤').replace(/&gt;=/g, '≥').replace(/!=/g, '≠');
@@ -719,7 +719,7 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
     const mg = (y1 - y0) * 0.06;
     for (let k = 0; k <= 200; k++) { const x = x1 - (x1 - x0) * (0.03 + k / 230), y = f(x);
       if (isFinite(y) && y > y0 + mg && y < y1 - mg) {
-        s += `<text class="vs" style="--d:${0.9 + n * 1.2}s" x="${X(x) - 6}" y="${Y(y) - 12}" text-anchor="end" font-size="22" font-weight="700" font-style="italic" fill="${KL[n % 4]}" paint-order="stroke" stroke="#fff" stroke-width="5">${esc(naam)}</text>`; break; } }
+        s += `<text class="vs" style="--d:${0.9 + n * 1.2}s" x="${X(x) - 6}" y="${Y(y) - 12}" text-anchor="end" font-size="22" font-weight="700" font-style="italic" fill="${KL[n % 4]}" paint-order="stroke" stroke="#fff" stroke-width="5">${svgTekst(naam)}</text>`; break; } }
   });
   if (o.puntTekst) {
     const pts = [...o.puntTekst.matchAll(/([A-Z][A-Za-z']*_?\(?[a-z0-9]?\)?)?\s*\(\s*(-?[\d.,]+)\s*[;,]\s*(-?[\d.,]+)\s*\)/g)].map(m => [parseFloat(m[2].replace(',', '.')), parseFloat(m[3].replace(',', '.')), m[1]]);
@@ -863,7 +863,8 @@ function toppen(f, a, b) {
     if ((m > l && m >= r) || (m < l && m <= r)) {
       let lo = x - h, hi = x + h; const max = m > l;
       for (let i = 0; i < 80; i++) { const m1 = lo + (hi - lo) / 3, m2 = hi - (hi - lo) / 3; if ((f(m1) < f(m2)) === max) lo = m1; else hi = m2; }
-      uit.push((lo + hi) / 2);
+      const t = (lo + hi) / 2, ft = f(t), H = 5 * h, fl = f(t - H), fr = f(t + H);   // echt een top (geen buigpunt als bij x^9)?
+      if (!isFinite(fl) || !isFinite(fr) || (max ? fl <= ft && fr <= ft : fl >= ft && fr >= ft)) uit.push(t);
     }
   }
   return uit;
@@ -873,7 +874,7 @@ function toppen(f, a, b) {
 /* tekst in een plaatje: breuken als ½, wortel als √, echt minteken */
 function svgTekst(t) {
   const B = { '1/2': '½', '1/3': '⅓', '2/3': '⅔', '1/4': '¼', '3/4': '¾', '1/5': '⅕', '1/8': '⅛' };
-  return esc(String(t).replace(/\{(\d+)\/(\d+)\}/g, (m, a, b) => B[a + '/' + b] || a + '/' + b).replace(/sqrt\(([^()]*)\)/g, '√$1').replace(/-/g, '−'));
+  return esc(String(t).replace(/\{(\d+)\/(\d+)\}/g, (m, a, b) => B[a + '/' + b] || a + '/' + b).replace(/sqrt\(([^()]*)\)/g, '√$1').replace(/\^\(?(-?\d+)\)?/g, (m, e) => [...e].map(c => '⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)]).join('')).replace(/-/g, '−'));
 }
 const puntNaam = n => esc(n).replace(/_(\d)/, '<tspan baseline-shift="sub" font-size="70%">$1</tspan>');
 const PAARKLEUREN = ['#d62f2f', '#1f5fd1', '#18904a'], PAARKLEUR = { rood: '#d62f2f', blauw: '#1f5fd1', groen: '#18904a', oranje: '#e07b12', paars: '#8a3fc4' };
