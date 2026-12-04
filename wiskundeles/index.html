@@ -99,6 +99,8 @@ span.kader{font-weight:700}
 .rij+.rij{margin-top:14px;padding-top:14px;border-top:2px dotted #efe6d4}
 .rij>.figs{flex:none;display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 18px;max-width:64%}
 .rij>.reken{flex:1;min-width:0}
+.rij>.figs+.reken{align-self:center}   /* berekening naast de figuur: midden ernaast */
+.reken .nw.los{display:block}
 .rij.breed{display:block}.rij.breed>.figs{max-width:none}
 .reken.meet .stap>div{width:max-content;white-space:nowrap}
 .reken>.kol{column-count:2;column-gap:48px;column-fill:auto;column-rule:2px dotted #efe6d4}
@@ -483,7 +485,8 @@ function fmt(s) {
 }
 /* regels die met | beginnen: het =-teken recht onder dat van de regel erboven */
 function lijnUit(root = vel) {
-  root.querySelectorAll('.uitwerking, .vraag').forEach(u => {
+  root.querySelectorAll('.uitwerking, .vraag, .reken').forEach(u => {
+    if (u.classList.contains('uitwerking') && u.querySelector('.rij')) return;   // rijen: per kolom
     let vorige = null;
     for (const l of u.querySelectorAll('.stap > div, :scope > div')) {
       const is = l.querySelector(':scope > .is, :scope > .kader > .is');
@@ -1080,8 +1083,11 @@ function rijIndeling(root = vel) {
     }
   });
   // past een formule toch niet in de kolom, dan mag hij gewoon afbreken
-  root.querySelectorAll('.reken').forEach(r => r.querySelectorAll('.stap > div').forEach(d => {
+  root.querySelectorAll('.reken').forEach(r => r.querySelectorAll('.stap > div').forEach((d, i, alle) => {
     const f = formuleDeel(d); if (!f) return;
+    // "De sinusregel geeft PQ = ..." met daaronder | -regels: de tekst op een eigen regel,
+    // zodat de formules links beginnen in plaats van ver naar rechts
+    if (f !== d) f.classList.toggle('los', !!(alle[i + 1] && alle[i + 1].firstElementChild && alle[i + 1].firstElementChild.classList.contains('uitl-m')));
     f.style.whiteSpace = ''; if (f.offsetWidth + (parseFloat(d.style.paddingLeft) || 0) > r.clientWidth - 24) f.style.whiteSpace = 'normal';
   }));
   root.querySelectorAll('.uitwerking.zonderfig').forEach(u => {
