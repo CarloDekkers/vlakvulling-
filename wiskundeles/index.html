@@ -60,6 +60,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 #bord{position:fixed;left:0;right:0;bottom:0;top:calc(var(--balk) + env(safe-area-inset-top));overflow:auto;touch-action:none;background:#e9e3d6;overscroll-behavior:none}
 #schaal{position:relative;margin:0 auto}
 #vel{position:absolute;left:0;top:0;width:1200px;transform-origin:0 0;background:#fff;box-shadow:0 2px 18px #5c54462a;min-height:100%}
+.strook{position:absolute;top:0;width:584px;transform-origin:0 0;background:#fff;box-shadow:0 2px 18px #5c54462a;display:none}
+.strook.aan{display:block}
+.strook.ruitjes{background-image:linear-gradient(#d7e3f3 1px,transparent 1px),linear-gradient(90deg,#d7e3f3 1px,transparent 1px);background-size:30px 30px}
+.strook.lijnen{background-image:linear-gradient(transparent 39px,#d7e3f3 39px);background-size:100% 40px}
 #vel.ruitjes{background-image:linear-gradient(#d7e3f3 1px,transparent 1px),linear-gradient(90deg,#d7e3f3 1px,transparent 1px);background-size:30px 30px}
 #vel.lijnen{background-image:linear-gradient(transparent 39px,#d7e3f3 39px);background-size:100% 40px}
 html,body{touch-action:manipulation}
@@ -67,28 +71,27 @@ html,body{touch-action:manipulation}
 #balkGreep{flex:none;width:22px;height:44px;display:grid;place-items:center;cursor:grab;touch-action:none;color:#a89f8f;border-radius:8px}
 #balkGreep svg{width:12px;height:24px;fill:currentColor}
 #balk .ruimte,#balk .naam{touch-action:none;cursor:grab}
-body.balk-links #balkGreep,body.balk-rechts #balkGreep{width:96px;height:20px}
-body.balk-links #balkGreep svg,body.balk-rechts #balkGreep svg{transform:rotate(90deg)}
 #balk.sleept{opacity:.75;transition:none;box-shadow:0 10px 30px #0004;pointer-events:none}
 #balkDoel{position:fixed;background:#1f5fd133;border:3px dashed #1f5fd1;border-radius:14px;z-index:19;pointer-events:none}
 #balkDoel[hidden]{display:none}
 body.balk-onder #balk{top:auto;bottom:0;height:calc(var(--balk) + env(safe-area-inset-bottom));padding:0 8px env(safe-area-inset-bottom);border-bottom:0;border-top:1px solid var(--line)}
 body.balk-onder #bord{top:0;bottom:calc(var(--balk) + env(safe-area-inset-bottom))}
 body.balk-onder #assenBalk,body.balk-onder #melding,body.balk-onder #terugBalk{bottom:calc(var(--balk) + 18px + env(safe-area-inset-bottom))}
-body.balk-links #balk,body.balk-rechts #balk{bottom:0;height:auto;width:calc(106px + env(safe-area-inset-left));flex-direction:column;padding:calc(6px + env(safe-area-inset-top)) 4px 8px;gap:4px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;border-bottom:0}
-body.balk-links #balk{right:auto;border-right:1px solid var(--line);padding-left:calc(4px + env(safe-area-inset-left))}
-body.balk-rechts #balk{left:auto;border-left:1px solid var(--line);padding-right:calc(4px + env(safe-area-inset-right))}
+body.balk-links #balk,body.balk-rechts #balk{bottom:0;height:auto;width:calc(58px + env(safe-area-inset-left));flex-direction:column;justify-content:flex-start;padding:calc(4px + env(safe-area-inset-top)) 0 6px;gap:2px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;border-bottom:0}
+body.balk-links #balk{right:auto;border-right:1px solid var(--line);padding-left:env(safe-area-inset-left)}
+body.balk-rechts #balk{left:auto;border-left:1px solid var(--line);padding-right:env(safe-area-inset-right)}
 body.balk-links #balk::-webkit-scrollbar,body.balk-rechts #balk::-webkit-scrollbar{display:none}
-body.balk-links #bord{top:0;left:calc(106px + env(safe-area-inset-left))}
-body.balk-rechts #bord{top:0;right:calc(106px + env(safe-area-inset-right))}
-body.balk-links .groep,body.balk-rechts .groep{display:grid;grid-template-columns:repeat(2,46px);justify-items:center;border-right:0;border-bottom:1px solid var(--line);padding:5px 0;gap:3px}
-body.balk-links .groep:last-child,body.balk-rechts .groep:last-child{border-bottom:0}
-body.balk-links .naam,body.balk-rechts .naam,body.balk-links .kleur[data-extra],body.balk-rechts .kleur[data-extra]{display:none}
-body.balk-links .verberg-smal,body.balk-rechts .verberg-smal{display:grid}
-body.balk-links #menuKnop,body.balk-rechts #menuKnop{width:96px;justify-content:center;padding:0;font-size:14px}
-body.balk-links #stapKnop,body.balk-rechts #stapKnop{grid-column:1/-1;width:96px;justify-content:center;padding:0;font-size:14px;order:-1}
-body.balk-links #stapKnop span,body.balk-rechts #stapKnop span{display:inline}
-body.balk-links .kleur,body.balk-rechts .kleur{margin:4px}
+body.balk-links #bord{top:0;left:calc(58px + env(safe-area-inset-left))}
+body.balk-rechts #bord{top:0;right:calc(58px + env(safe-area-inset-right))}
+body.balk-links .groep,body.balk-rechts .groep{flex-direction:column;border-right:0;border-top:1px solid var(--line);padding:4px 0;gap:1px;width:44px}
+body.balk-links .naam,body.balk-rechts .naam,body.balk-links .kleur[data-extra],body.balk-rechts .kleur[data-extra],body.balk-links #menuKnop span,body.balk-rechts #menuKnop span,body.balk-links #stapKnop span,body.balk-rechts #stapKnop span{display:none}
+body.balk-links .ik,body.balk-rechts .ik{width:44px;height:35px}
+body.balk-links .ik svg,body.balk-rechts .ik svg{width:24px;height:24px}
+body.balk-links #menuKnop,body.balk-rechts #menuKnop,body.balk-links #stapKnop,body.balk-rechts #stapKnop{width:44px;height:40px;padding:0;justify-content:center;margin:2px 0}
+body.balk-links .kleur,body.balk-rechts .kleur{width:26px;height:26px;margin:2px 0}
+body.balk-links #balkGreep,body.balk-rechts #balkGreep{width:44px;height:18px}
+body.balk-links #balkGreep svg,body.balk-rechts #balkGreep svg{transform:rotate(90deg)}
+body.balk-links .ruimte,body.balk-rechts .ruimte{flex:1;min-height:6px}
 #bord,#bord *{touch-action:none}
 #bord img{-webkit-user-drag:none}
 .nw{white-space:nowrap}
@@ -312,6 +315,7 @@ dialog.klein{max-width:min(460px,94vw)}
 #assenBalk button.kw{padding:0 6px}
 #assenBalk[data-bron="nee"] [data-r="lijnen"]{display:none}
 #assenPaneel .pp-keuze{height:58px;min-width:62px}
+#strookPaneel .pp-keuze{height:62px;min-width:66px}
 #assenPaneel .pp-keuze svg{width:40px;height:40px}
 @media (max-width:700px){#assenBalk .ab-t{display:none}#assenBalk button{padding:0 8px;font-size:13px}#assenBalk input{width:48px}}
 </style>
@@ -348,6 +352,7 @@ dialog.klein{max-width:min(460px,94vw)}
   <div class="groep">
     <button class="ik dikte" id="dikteKnop" title="Kleuren, diktes, lijnsoorten, markeerstiften en gum"><i></i></button>
     <button class="ik" id="stippelKnop" title="Soort lijn: doorgetrokken, streepjes, puntjes, streep-punt (S)"><svg viewBox="0 0 24 24"><path d="M3 12h3.2M10.4 12h3.2M17.8 12H21"/></svg></button>
+    <button class="ik" id="strookKnop" title="Strook naast het blad: links, rechts of allebei"><svg viewBox="0 0 24 24"><rect x="7.5" y="4" width="9" height="16" rx="1"/><path d="M5 4H3.5v16H5M19 4h1.5v16H19" stroke-dasharray="2 2.2"/></svg></button>
     <button class="ik" id="assenKnop" title="Assenstelsel neerzetten (A)"><svg viewBox="0 0 24 24"><path d="M3 15H21M9 21V3M18.5 13L21 15L18.5 17M7 5.5L9 3L11 5.5"/></svg></button>
     <button class="ik" id="terug" title="Ongedaan maken (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button>
     <button class="ik verberg-smal" id="vooruit" title="Opnieuw (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg></button>
@@ -361,7 +366,7 @@ dialog.klein{max-width:min(460px,94vw)}
   </div>
 </div>
 
-<div id="bord" class="pen"><div id="schaal"><div id="vel"></div></div></div>
+<div id="bord" class="pen"><div id="schaal"><div class="strook" id="strookL"></div><div class="strook" id="strookR"></div><div id="vel"></div></div></div>
 <canvas class="inkt" id="inkt"></canvas>
 <canvas class="inkt" id="live"></canvas>
 
@@ -459,6 +464,7 @@ dialog.klein{max-width:min(460px,94vw)}
       <li><b>assenstelsel</b>: teken met <b>Vormen</b> een kruis (een lange horizontale en een lange verticale lijn). Kies onderin het raster (geen, licht, ruitjes, donker, puntjes), sleep de bolletjes om de assen langer te maken, het vierkantje om alles groter of kleiner te maken, het oranje bolletje om te verschuiven. Met <b>✓ Vast</b> staat het vast.</li>
       <li><b>hyperbool met asymptoten</b>: teken in een assenstelsel eerst de twee asymptoten (een horizontale en een verticale lijn), dan met <b>Vormen</b> een tak. De asymptoten worden gestippeld; teken daarna de tweede tak.</li>
       <li><b>figuren verplaatsen en groter of kleiner maken</b>: kies de <b>hand</b> (of Vormen) en tik op een lijn, cirkel, ellips, veelhoek, boog of grafiek. Sleep het oranje bolletje om te verplaatsen en het vierkantje om groter of kleiner te maken. Bij een lijn sleep je ook de uiteinden. Met de pen tik je er gewoon doorheen.</li>
+      <li><b>strook naast het blad</b>: met de knop met het blaadje zet je links, rechts of aan allebei de kanten een strook van een half blad breed. Daar kun je tekenen, schrijven of een assenstelsel neerzetten. Het hele bord wordt dan iets kleiner, zodat alles in beeld past; bij Meer, Grootte maak je het weer groter.</li>
       <li><b>knoppenbalk verplaatsen</b>: pak de balk met je vinger vast bij het greepje (de puntjes helemaal aan het begin) of een lege plek, en sleep hem naar boven, onder, links of rechts. Hij gaat naar de rand die het dichtstbij is. Het kan ook bij Meer.</li>
       <li><b>soort lijn</b>: de knop met de streepjes wisselt tussen doorgetrokken, streepjes, puntjes en streep-punt (of druk op S)</li>
       <li><b>meer kleuren en diktes</b>: tik op het rondje naast de kleuren, of tik nog eens op de pen, markeerstift of gum. Daar kies je ook de breedte en kleur van de markeerstift, een rechte markeerstreep en de grootte van de gum</li>
@@ -469,6 +475,10 @@ dialog.klein{max-width:min(460px,94vw)}
   </div>
 </dialog>
 
+<div id="strookPaneel" class="popup" hidden>
+  <div class="pp-kop">Strook naast het blad</div><div class="pp-rij" id="spKeuze"></div>
+  <div class="hulp" style="max-width:320px">Een strook van een half blad breed, om in te tekenen, te schrijven of een assenstelsel neer te zetten.</div>
+</div>
 <div id="assenPaneel" class="popup" hidden>
   <div class="pp-kop">Raster</div><div class="pp-rij" id="apRaster"></div>
   <div class="pp-kop">Waar</div><div class="pp-rij" id="apWaar"></div>
@@ -3809,12 +3819,14 @@ $('grPad').addEventListener('click', e => { const b = e.target.closest('[data-g]
 let s = 1, dpr = 1;
 function schaal() {
   const beschikbaar = bord.clientWidth - (bord.clientWidth > 900 ? 40 : 12);
-  s = Math.max(0.12, beschikbaar / VELB * inst.zoom);
-  vel.style.transform = `scale(${s})`;
+  const L = strookL(), R = strookR(), breed = VELB + (L + R) * STROOK;
+  s = Math.max(0.12, beschikbaar / breed * inst.zoom);
+  vel.style.transform = `scale(${s})`; vel.style.left = L * STROOK * s + 'px';
   vel.style.minHeight = (bord.clientHeight / s) + 'px';
-  schaalEl.style.width = VELB * s + 'px';
+  schaalEl.style.width = breed * s + 'px';
   rijIndeling(); lijnUit();
   schaalEl.style.height = Math.max(vel.offsetHeight, bord.clientHeight / s) * s + 'px';
+  strookMaat();
   maatCanvas();
 }
 function maatCanvas() {
@@ -3828,13 +3840,41 @@ function maatCanvas() {
   tekenAlles();
 }
 new ResizeObserver(schaal).observe(bord);
-new ResizeObserver(() => { schaalEl.style.height = Math.max(vel.offsetHeight, bord.clientHeight / s) * s + 'px'; vraagTekenen(); }).observe(vel);
+new ResizeObserver(() => { schaalEl.style.height = Math.max(vel.offsetHeight, bord.clientHeight / s) * s + 'px'; strookMaat(); vraagTekenen(); }).observe(vel);
+function strookMaat() {
+  const L = strookL(), R = strookR(), h = Math.max(vel.offsetHeight, bord.clientHeight / s) + 'px';
+  for (const [el, aan, x] of [[$('strookL'), L, 0], [$('strookR'), R, (L * STROOK + VELB + STROOKGAT) * s]]) {
+    el.classList.toggle('aan', !!aan); el.style.transform = `scale(${s})`; el.style.left = x + 'px'; el.style.height = h; el.style.width = (STROOK - STROOKGAT) + 'px';
+  }
+}
+function zetStroken(w) {
+  const oud = bordData.stroken || '';
+  // wat op een strook staat die weggaat, gaat ook weg (eerst vragen)
+  const weg = bordData.lijnen.filter(l => { const b = l.soort === 'tekst' ? [l.x, l.x] : (() => { let a = Infinity, z = -Infinity; for (const p of l.pts || []) if (p) { a = Math.min(a, p[0]); z = Math.max(z, p[0]); } return [a, z]; })();
+    return (/l/.test(oud) && !/l/.test(w) && b[1] < 0) || (/r/.test(oud) && !/r/.test(w) && b[0] > VELB); });
+  if (weg.length && !confirm('Op de strook die weggaat staat iets getekend. Dat gaat dan ook weg. Doorgaan?')) return;
+  const scrollX = bord.scrollLeft;
+  bordData.stroken = w; if (weg.length) doe({ t: 'weg', lijnen: weg }); else bewaarBord();
+  schaal(); bord.scrollLeft = scrollX; tekenAlles();
+}
+function openStrookPaneel() {
+  const pp = $('strookPaneel'), nu = bordData.stroken || '';
+  $('spKeuze').innerHTML = [['', 'geen'], ['l', 'links'], ['r', 'rechts'], ['lr', 'allebei']].map(([w, t]) => `<button class="pp-keuze${nu === w ? ' aan' : ''}" data-sw="${w}"><svg viewBox="0 0 44 28" style="width:44px;height:28px"><rect x="14" y="3" width="16" height="22" rx="1.5" fill="#fff" stroke="currentColor" stroke-width="1.6"/>${/l/.test(w) ? '<rect x="3" y="3" width="8" height="22" rx="1" fill="#1f5fd133" stroke="currentColor" stroke-width="1.4"/>' : ''}${/r/.test(w) ? '<rect x="33" y="3" width="8" height="22" rx="1" fill="#1f5fd133" stroke="currentColor" stroke-width="1.4"/>' : ''}</svg><small style="display:block;font-size:12px">${t}</small></button>`).join('');
+  pp.hidden = false; plaatsPopup(pp, $('strookKnop'));
+}
+function sluitStrookPaneel() { $('strookPaneel').hidden = true; }
+$('strookKnop').addEventListener('click', e => { e.stopPropagation(); sluitPenPaneel(); sluitAssenPaneel(); $('strookPaneel').hidden ? openStrookPaneel() : sluitStrookPaneel(); });
+$('strookPaneel').addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-sw]'); if (!b) return; sluitStrookPaneel(); zetStroken(b.dataset.sw); });
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#strookPaneel, #strookKnop')) sluitStrookPaneel(); });
 bord.addEventListener('scroll', vraagTekenen, { passive: true });
 let tekenVraag = 0;
 function vraagTekenen() { if (!tekenVraag) tekenVraag = requestAnimationFrame(() => { tekenVraag = 0; tekenAlles(); }); }
 
 /* van scherm naar vel en terug */
-const oorsprong = () => ({ x: schaalEl.offsetLeft - bord.scrollLeft, y: schaalEl.offsetTop - bord.scrollTop });
+// stroken naast het blad: links op x van -STROOK tot -STROOKGAT, rechts van VELB + STROOKGAT tot VELB + STROOK
+const STROOK = 600, STROOKGAT = 16;
+const strookL = () => /l/.test(bordData.stroken || '') ? 1 : 0, strookR = () => /r/.test(bordData.stroken || '') ? 1 : 0;
+const oorsprong = () => ({ x: schaalEl.offsetLeft + strookL() * STROOK * s - bord.scrollLeft, y: schaalEl.offsetTop - bord.scrollTop });
 function naarVel(e) {
   const r = bord.getBoundingClientRect(), o = oorsprong();
   return [(e.clientX - r.left - o.x) / s, (e.clientY - r.top - o.y) / s];
@@ -5215,7 +5255,7 @@ function plaatsPopup(pp, knop) {
     pp.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
   }
 }
-function zetAchtergrond(a) { inst.achtergrond = a; bewaarInst(); vel.className = a; document.querySelectorAll('#achtergrondKeuze span').forEach(x => x.classList.toggle('aan', x.dataset.a === a)); }
+function zetAchtergrond(a) { inst.achtergrond = a; bewaarInst(); vel.className = a; for (const id of ['strookL', 'strookR']) { const el = $(id), aan = el.classList.contains('aan'); el.className = 'strook ' + (a || '') + (aan ? ' aan' : ''); } document.querySelectorAll('#achtergrondKeuze span').forEach(x => x.classList.toggle('aan', x.dataset.a === a)); }
 function zetZoom(z) { inst.zoom = z; bewaarInst(); document.querySelectorAll('#zoomKeuze span').forEach(x => x.classList.toggle('aan', +x.dataset.z === z)); schaal(); }
 function toonPen() { $('alleenPenSchakel').classList.toggle('aan', inst.alleenPen || penGezien); $('gradenSchakel').classList.toggle('aan', !!inst.graden); $('penVormSchakel').classList.toggle('aan', !!inst.penVorm); $('naastSchakel').classList.toggle('aan', inst.naast !== false); }
 $('meerKnop').addEventListener('click', () => { toonPen(); $('meer').showModal(); });
