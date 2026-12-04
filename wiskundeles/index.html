@@ -399,7 +399,7 @@ dialog.klein{max-width:min(460px,94vw)}
     <button data-actie="grzelf">Grafische rekenmachine: zelf rekenen<small>Een werkende GR: Y=, grafiek, tabel, berekenen, wisk</small></button>
     <button data-actie="grhulp">Grafische rekenmachine (TI-84)<small>Zo werkt de GR: kijk welke toetsen je indrukt, met voorbeelden</small></button>
     <button data-actie="leeg">Leeg vel toevoegen<small>Extra schrijfruimte onderaan het bord</small></button>
-    <button data-actie="assen">Assenstelsel toevoegen<small>Kies kwadranten, raster en waar het komt: hier, ertussen of eronder</small></button>
+    <button data-actie="assen">Assenstelsel toevoegen<small>Komt op de plek waar je nu bent; daarna kun je het overal heen slepen</small></button>
     <hr>
     <button data-actie="achtergrond">Achtergrond<span class="keuzes" id="achtergrondKeuze"><span data-a="">wit</span><span data-a="ruitjes">ruitjes</span><span data-a="lijnen">lijnen</span></span></button>
     <button data-actie="balkPlek">Knoppenbalk<span class="keuzes" id="balkKeuze"><span data-b="">boven</span><span data-b="onder">onder</span><span data-b="links">links</span><span data-b="rechts">rechts</span></span></button>
@@ -494,7 +494,7 @@ dialog.klein{max-width:min(460px,94vw)}
   <div class="pp-kop">Raster</div><div class="pp-rij" id="apRaster"></div>
   <div class="pp-kop">Waar</div><div class="pp-rij" id="apWaar"></div>
   <div class="pp-kop">Tik om neer te zetten</div><div class="pp-rij" id="apKwad"></div>
-  <div class="hulp" style="max-width:330px">Getallen, streepjes en van welk getal tot welk getal kies je daarna onderin. Later aanpassen: kies de <b>hand</b> en tik op een as.</div>
+  <div class="hulp" style="max-width:330px">Het komt midden op de plek waar je nu kijkt. Verplaatsen: sleep het oranje bolletje, ook naar een ander stuk bord of een strook. <b>ertussen</b> maakt eerst ruimte op een nieuw vel. Later aanpassen: kies de <b>hand</b> en tik op een as.</div>
 </div>
 <div id="assenBalk" hidden>
   <div class="ab-rij">
@@ -4021,7 +4021,7 @@ function kwadrantBereik(br, c) { const X = Math.max(br.xmax, -br.xmin, br.stap),
 /* assenstelsel neerzetten via de knop in de balk
    waar: 'hier' = midden op het stuk bord waar je naar kijkt, 'tussen' = op een nieuw vel na dat stuk, 'onder' = op een nieuw vel helemaal onderaan */
 const ASSEN_WAAR = [['hier', 'hier'], ['tussen', 'ertussen'], ['onder', 'eronder']];
-function nieuwAssenstelsel(c, waar = inst.assenWaar || 'hier') {
+function nieuwAssenstelsel(c, waar = assenWaar) {
   const r = bord.getBoundingClientRect(), vw = r.width / s, vh = r.height / s;
   let m = naarVel({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 });
   const e = 40, half = Math.max(2, Math.min(6, Math.floor(0.36 * Math.min(vw, vh) / e))), heel = Math.max(3, Math.min(10, Math.floor(0.68 * Math.min(vw, vh) / e)));
@@ -4044,11 +4044,12 @@ function nieuwAssenstelsel(c, waar = inst.assenWaar || 'hier') {
   doe({ t: 'erbij', lijnen: [l] }); greep = l; tekenLive();
   if (nieuwBlok) requestAnimationFrame(() => { const el = blokEl(nieuwBlok.id); if (el) bord.scrollTo({ top: el.offsetTop * s + schaalEl.offsetTop - 10, behavior: 'smooth' }); });
 }
+let assenWaar = 'hier';   // niet onthouden: standaard komt een assenstelsel waar je bent
 function openAssenPaneel() {
-  const pp = $('assenPaneel');
+  const pp = $('assenPaneel'); if (pp.hidden) assenWaar = 'hier';
   $('apKwad').innerHTML = KWADRANTEN.map(([c, t]) => `<button class="pp-keuze" data-kw="${c}" title="${t}">${kwadIcoon(c)}</button>`).join('');
   $('apRaster').innerHTML = [['geen', 'geen'], ['ruit', 'lijntjes'], ['punt', 'puntjes'], ['licht', 'licht'], ['donker', 'donker']].map(([r, t]) => `<button class="pp-keuze${(inst.raster || 'geen') === r ? ' aan' : ''}" data-ar="${r}">${t}</button>`).join('');
-  $('apWaar').innerHTML = ASSEN_WAAR.map(([w, t]) => `<button class="pp-keuze${(inst.assenWaar || 'hier') === w ? ' aan' : ''}" data-aw="${w}" title="${{ hier: 'Midden op het stuk bord waar je nu naar kijkt', tussen: 'Op een nieuw vel, na het stuk bord waar je nu naar kijkt', onder: 'Op een nieuw vel helemaal onderaan het bord' }[w]}">${t}</button>`).join('');
+  $('apWaar').innerHTML = ASSEN_WAAR.map(([w, t]) => `<button class="pp-keuze${assenWaar === w ? ' aan' : ''}" data-aw="${w}" title="${{ hier: 'Midden op het stuk bord waar je nu naar kijkt', tussen: 'Op een nieuw vel, na het stuk bord waar je nu naar kijkt', onder: 'Op een nieuw vel helemaal onderaan het bord' }[w]}">${t}</button>`).join('');
   pp.hidden = false;
   plaatsPopup(pp, $('assenKnop'));
 }
@@ -4815,7 +4816,7 @@ $('assenKnop').addEventListener('click', e => { e.stopPropagation(); sluitPenPan
 $('assenPaneel').addEventListener('click', e => {
   e.stopPropagation(); const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.ar) { inst.raster = b.dataset.ar; bewaarInst(); openAssenPaneel(); return; }
-  if (b.dataset.aw) { inst.assenWaar = b.dataset.aw; bewaarInst(); openAssenPaneel(); return; }
+  if (b.dataset.aw) { assenWaar = b.dataset.aw; openAssenPaneel(); return; }
   if (b.dataset.kw) { sluitAssenPaneel(); nieuwAssenstelsel(b.dataset.kw); }
 });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#assenPaneel, #assenKnop')) sluitAssenPaneel(); });
@@ -5333,7 +5334,7 @@ $('meer').addEventListener('click', e => {
   if (a === 'alleenPen') { const aan = !(inst.alleenPen || penGezien); inst.alleenPen = aan; penGezien = aan && penGezien; opslag.schrijf('penGezien', penGezien); bewaarInst(); toonPen(); return; }
   $('meer').close();
   if (a === 'leeg') voegBlokToe({ id: nieuwId(), soort: 'leeg' });
-  else if (a === 'assen') { if (!inst.assenWaar || inst.assenWaar === 'hier') { inst.assenWaar = 'onder'; bewaarInst(); } openAssenPaneel(); }
+  else if (a === 'assen') openAssenPaneel();
   else if (a === 'volscherm') {
     const d = document.documentElement;
     if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
