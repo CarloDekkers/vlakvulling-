@@ -64,6 +64,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 #vel.lijnen{background-image:linear-gradient(transparent 39px,#d7e3f3 39px);background-size:100% 40px}
 html,body{touch-action:manipulation}
 /* knoppenbalk onder, links of rechts */
+#balkGreep{flex:none;width:22px;height:44px;display:grid;place-items:center;cursor:grab;touch-action:none;color:#a89f8f;border-radius:8px}
+#balkGreep svg{width:12px;height:24px;fill:currentColor}
+#balk .ruimte,#balk .naam{touch-action:none;cursor:grab}
+body.balk-links #balkGreep,body.balk-rechts #balkGreep{width:96px;height:20px}
+body.balk-links #balkGreep svg,body.balk-rechts #balkGreep svg{transform:rotate(90deg)}
+#balk.sleept{opacity:.75;transition:none;box-shadow:0 10px 30px #0004;pointer-events:none}
+#balkDoel{position:fixed;background:#1f5fd133;border:3px dashed #1f5fd1;border-radius:14px;z-index:19;pointer-events:none}
+#balkDoel[hidden]{display:none}
 body.balk-onder #balk{top:auto;bottom:0;height:calc(var(--balk) + env(safe-area-inset-bottom));padding:0 8px env(safe-area-inset-bottom);border-bottom:0;border-top:1px solid var(--line)}
 body.balk-onder #bord{top:0;bottom:calc(var(--balk) + env(safe-area-inset-bottom))}
 body.balk-onder #assenBalk,body.balk-onder #melding,body.balk-onder #terugBalk{bottom:calc(var(--balk) + 18px + env(safe-area-inset-bottom))}
@@ -326,6 +334,7 @@ dialog.klein{max-width:min(460px,94vw)}
   </div>
 </div>
 <div id="balk">
+  <div id="balkGreep" title="Sleep om de knoppenbalk te verplaatsen: naar boven, onder, links of rechts"><svg viewBox="0 0 12 24"><circle cx="3" cy="6" r="1.6"/><circle cx="9" cy="6" r="1.6"/><circle cx="3" cy="12" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="3" cy="18" r="1.6"/><circle cx="9" cy="18" r="1.6"/></svg></div>
   <button id="menuKnop" title="Opgaven kiezen"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Opgaven</span></button>
   <div class="naam">Wiskundeles</div>
   <div class="groep" id="gereedschap">
@@ -449,6 +458,7 @@ dialog.klein{max-width:min(460px,94vw)}
       <li><b>assenstelsel met de knop</b>: tik in de bovenste balk op de knop met de assen en kies alle vier de kwadranten, alleen het eerste, of het eerste en tweede of eerste en vierde kwadrant. Onderin kies je het raster (lijntjes of puntjes), streepjes, getallen en van welk getal tot welk getal de assen lopen. Sleep het oranje bolletje om te verschuiven en het vierkantje om groter of kleiner te maken. Tik op <b>✓ Klaar</b>; later aanpassen doe je met de <b>hand</b>: tik op een as. Met de pen kun je gewoon in het assenstelsel tekenen zonder dat het verschuift.</li>
       <li><b>assenstelsel</b>: teken met <b>Vormen</b> een kruis (een lange horizontale en een lange verticale lijn). Kies onderin het raster (geen, licht, ruitjes, donker, puntjes), sleep de bolletjes om de assen langer te maken, het vierkantje om alles groter of kleiner te maken, het oranje bolletje om te verschuiven. Met <b>✓ Vast</b> staat het vast.</li>
       <li><b>hyperbool met asymptoten</b>: teken in een assenstelsel eerst de twee asymptoten (een horizontale en een verticale lijn), dan met <b>Vormen</b> een tak. De asymptoten worden gestippeld; teken daarna de tweede tak.</li>
+      <li><b>knoppenbalk verplaatsen</b>: pak de balk met je vinger vast bij het greepje (de puntjes helemaal aan het begin) of een lege plek, en sleep hem naar boven, onder, links of rechts. Hij gaat naar de rand die het dichtstbij is. Het kan ook bij Meer.</li>
       <li><b>soort lijn</b>: de knop met de streepjes wisselt tussen doorgetrokken, streepjes, puntjes en streep-punt (of druk op S)</li>
       <li><b>meer kleuren en diktes</b>: tik op het rondje naast de kleuren, of tik nog eens op de pen, markeerstift of gum. Daar kies je ook de breedte en kleur van de markeerstift, een rechte markeerstreep en de grootte van de gum</li>
     </ul>
@@ -495,6 +505,7 @@ dialog.klein{max-width:min(460px,94vw)}
   </div>
 </dialog>
 <div id="melding"></div>
+<div id="balkDoel" hidden></div>
 <div id="terugBalk" hidden><span id="terugTekst"></span><button id="terugKnop">Terugzetten</button></div>
 <dialog id="schoonVraag" class="klein">
   <div class="dkop"><h2>Bord schoonmaken?</h2><button class="ik" data-sluit title="Annuleren"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -5140,6 +5151,33 @@ function zetBalkPlek(b) {
   document.body.classList.remove('balk-onder', 'balk-links', 'balk-rechts'); if (inst.balk) document.body.classList.add('balk-' + inst.balk);
   document.querySelectorAll('#balkKeuze span').forEach(x => x.classList.toggle('aan', x.dataset.b === inst.balk));
   sluitPenPaneel(); sluitAssenPaneel(); schaal();
+}
+/* knoppenbalk verslepen: pak hem bij het greepje (of een lege plek) en laat los; hij gaat naar de dichtstbijzijnde rand */
+{
+  let sl = null;
+  const randBij = (x, y) => { const d = { '': y, onder: innerHeight - y, links: x, rechts: innerWidth - x }; return Object.keys(d).reduce((a, b) => d[b] < d[a] ? b : a); };
+  const toonDoel = r => { const el = $('balkDoel'), B = 70, st = el.style; el.hidden = false;
+    Object.assign(st, r === 'links' ? { left: '6px', top: '6px', width: B + 'px', height: (innerHeight - 12) + 'px' } : r === 'rechts' ? { left: (innerWidth - B - 6) + 'px', top: '6px', width: B + 'px', height: (innerHeight - 12) + 'px' }
+      : { left: '6px', top: r === 'onder' ? (innerHeight - B - 6) + 'px' : '6px', width: (innerWidth - 12) + 'px', height: B + 'px' }); };
+  const start = e => {
+    if (e.target.closest('button') || e.button > 0) return;
+    if (!e.target.closest('#balkGreep, #balk .ruimte, #balk .naam')) return;
+    e.preventDefault(); sl = { id: e.pointerId, x: e.clientX, y: e.clientY, bezig: false }; $('balk').setPointerCapture(e.pointerId);
+  };
+  $('balk').addEventListener('pointerdown', start);
+  $('balk').addEventListener('pointermove', e => {
+    if (!sl || e.pointerId !== sl.id) return;
+    const dx = e.clientX - sl.x, dy = e.clientY - sl.y;
+    if (!sl.bezig && Math.hypot(dx, dy) < 8) return;
+    if (!sl.bezig) { sl.bezig = true; sluitPenPaneel(); sluitAssenPaneel(); $('balk').classList.add('sleept'); }
+    $('balk').style.transform = `translate(${dx}px, ${dy}px)`; toonDoel(randBij(e.clientX, e.clientY));
+  });
+  const einde = e => {
+    if (!sl || e.pointerId !== sl.id) return; const was = sl; sl = null;
+    $('balk').classList.remove('sleept'); $('balk').style.transform = ''; $('balkDoel').hidden = true;
+    if (was.bezig && e.type === 'pointerup') { const r = randBij(e.clientX, e.clientY); if (r !== (inst.balk || '')) zetBalkPlek(r); }
+  };
+  $('balk').addEventListener('pointerup', einde); $('balk').addEventListener('pointercancel', einde);
 }
 /* een keuzepaneel naast zijn knop: onder de knop, of erboven / ernaast als de balk onder, links of rechts staat */
 function plaatsPopup(pp, knop) {
