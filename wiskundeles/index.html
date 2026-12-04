@@ -267,6 +267,10 @@ label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:va
 .keuzes span.aan{background:var(--ink);color:#fff;border-color:var(--ink)}
 #melding{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:.25s;z-index:50;pointer-events:none}
 #melding.zien{opacity:1;transform:translate(-50%,0)}
+#terugBalk{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:var(--ink);color:#fff;padding:8px 8px 8px 18px;border-radius:14px;font-weight:700;z-index:55;box-shadow:0 8px 24px #0004}
+#terugBalk[hidden]{display:none}
+#terugBalk button{height:40px;border:0;border-radius:10px;background:var(--klei);color:#fff;font:inherit;font-weight:800;padding:0 16px}
+dialog.klein{max-width:min(460px,94vw)}
 #assenBalk{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;max-width:96vw;width:max-content;row-gap:8px;align-items:center;gap:6px;background:#fffaf0;border:1px solid var(--line);border-radius:16px;padding:8px 10px;box-shadow:0 6px 24px #0002;z-index:40;font-weight:800}
 #assenBalk[hidden]{display:none}
 #assenBalk .ab-t{font-size:14px;color:var(--soft);padding:0 6px}
@@ -307,7 +311,7 @@ label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:va
   <div class="naam">Wiskundeles</div>
   <div class="groep" id="gereedschap">
     <button class="ik" data-tool="pen" title="Pen (P)"><svg viewBox="0 0 24 24"><path d="M15 4l5 5L9 20H4v-5z"/><path d="M13 6l5 5"/></svg></button>
-    <button class="ik" data-tool="vorm" title="Vormen: lijnen, cirkels en parabolen worden vanzelf netjes (V)"><svg viewBox="0 0 24 24"><path d="M3 20L12 4"/><circle cx="16.5" cy="15.5" r="4.5"/></svg></button>
+    <button class="ik" data-tool="vorm" title="Vormen: lijnen, cirkels, parabolen en assenstelsels worden vanzelf netjes (V). De pen schrijft alleen."><svg viewBox="0 0 24 24"><path d="M3 20L12 4"/><circle cx="16.5" cy="15.5" r="4.5"/></svg></button>
     <button class="ik" data-tool="marker" title="Markeerstift (M)"><svg viewBox="0 0 24 24"><path d="M9 15l-3 3v2h5l3-3"/><path d="M9 15l7-11 5 5-11 7z"/><path d="M3 21h18" stroke-width="3" stroke="#f2c200"/></svg></button>
     <button class="ik" data-tool="gum" title="Gum (G)"><svg viewBox="0 0 24 24"><path d="M8 20h12"/><path d="M4.5 14.5L14 5l6 6-8.5 8.5a2 2 0 01-2.8 0L4.5 17.3a2 2 0 010-2.8z"/><path d="M9 10l6 6"/></svg></button>
     <button class="ik" data-tool="hand" title="Aanwijzen en schuiven: tik op een opgave voor de volgende stap (H)"><svg viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 013 0V11"/><path d="M11 10.5v-2a1.5 1.5 0 013 0V11"/><path d="M14 10a1.5 1.5 0 013 0v1"/><path d="M17 11a1.5 1.5 0 013 0v4a6 6 0 01-6 6h-2a6 6 0 01-4.8-2.4L4.6 15a1.6 1.6 0 012.5-2L8 14"/></svg></button>
@@ -319,6 +323,7 @@ label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:va
     <button class="ik" id="assenKnop" title="Assenstelsel neerzetten (A)"><svg viewBox="0 0 24 24"><path d="M3 15H21M9 21V3M18.5 13L21 15L18.5 17M7 5.5L9 3L11 5.5"/></svg></button>
     <button class="ik" id="terug" title="Ongedaan maken (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button>
     <button class="ik verberg-smal" id="vooruit" title="Opnieuw (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg></button>
+    <button class="ik" id="schoonKnop" title="Bord schoonmaken"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v5.5M14 11v5.5"/></svg></button>
   </div>
   <div class="ruimte"></div>
   <div class="groep">
@@ -358,6 +363,7 @@ label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:va
     <button data-actie="zoom">Grootte<span class="keuzes" id="zoomKeuze"><span data-z="0.8">klein</span><span data-z="1">normaal</span><span data-z="1.25">groot</span></span></button>
     <button data-actie="naast">Uitwerking naast de figuur<small>De figuur links en de berekening rechts ernaast. Uit: de berekening komt onder de figuur</small><span class="schakel" id="naastSchakel"></span></button>
     <button data-actie="graden">Graden bij hoekboogjes<small>Teken je een boogje in een hoek tussen twee lijnen, dan zet de app het aantal graden erbij</small><span class="schakel" id="gradenSchakel"></span></button>
+    <button data-actie="penVorm">Pen herkent vormen bij stilhouden<small>Uit: de pen schrijft alleen en vormen maak je met het gereedschap Vormen. Aan: houd je de pen aan het eind even stil, dan wordt de vorm ook netjes</small><span class="schakel" id="penVormSchakel"></span></button>
     <button data-actie="alleenPen">Alleen de pen schrijft<small>Met je vinger schuif je dan het bord. Gaat vanzelf aan als je een pen (Apple Pencil) gebruikt.</small><span class="schakel" id="alleenPenSchakel"></span></button>
     <button data-actie="volscherm">Volledig scherm<small>Op de iPad: deel, "Zet op beginscherm" voor een app zonder balken</small></button>
     <hr>
@@ -411,7 +417,7 @@ label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:va
     <p><b>Opgaven op het bord.</b> Tik op <b>Opgaven</b>, kies een of meer opgaven (of zoek op nummer, bijvoorbeeld <i>44 45</i>) en tik op <b>Zet op het bord</b>. Ze komen onder elkaar te staan.</p>
     <p><b>Stap voor stap.</b> Tik op <b>Volgende stap</b> (of op de knop bij de opgave). Met een presenter of het toetsenbord werkt ook: spatie, pijl rechts of Page Down. Terug: pijl links. Met het handje kun je ook gewoon op de opgave tikken.</p>
     <p><b>Schrijven.</b> Met de pen schrijf je overal, ook in de opgave en in plaatjes. Wat je schrijft blijft bij de opgave, ook als je opgaven weghaalt of stappen toont.</p>
-    <p><b>Nette vormen.</b> Teken een vorm en <b>houd de pen even stil</b> aan het eind: de vorm wordt netjes. Met het gereedschap <b>Vormen</b> gebeurt dat altijd vanzelf. Een lijn die bijna recht staat, komt precies horizontaal of verticaal.</p>
+    <p><b>Nette vormen.</b> De <b>pen</b> is om gewoon te schrijven: daar verandert niets aan. Met het gereedschap <b>Vormen</b> (de knop met de lijn en het rondje) wordt alles wat je tekent vanzelf netjes. Wil je dat de pen ook vormen netjes maakt als je hem aan het eind even stilhoudt, zet dat dan aan bij Meer. Een lijn die bijna recht staat, komt precies horizontaal of verticaal.</p>
     <ul style="margin:-6px 0 12px;padding-left:22px">
       <li>lijn, cirkel, ellips, boog, driehoek, rechthoek en andere veelhoeken</li>
       <li>parabool, derdegraads grafiek (twee toppen), vierdegraads grafiek (drie toppen), sinus/cosinus, hyperbool en exponentiële grafiek</li>
@@ -421,8 +427,8 @@ label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:va
       <li><b>hoekboogje</b>: teken een boogje in een hoek tussen twee lijnen; zet bij Meer "Graden bij hoekboogjes" aan om het aantal graden erbij te krijgen</li>
       <li><b>gelijke zijden</b>: een kort streepje dwars over een zijde wordt een net streepje</li>
       <li><b>assenstelsel met de knop</b>: tik in de bovenste balk op de knop met de assen en kies alle vier de kwadranten, alleen het eerste, of het eerste en tweede of eerste en vierde kwadrant. Onderin kies je het raster (lijntjes of puntjes), streepjes, getallen en van welk getal tot welk getal de assen lopen. Sleep het oranje bolletje om te verschuiven en het vierkantje om groter of kleiner te maken. Tik op <b>✓ Klaar</b>; later aanpassen doe je met de <b>hand</b>: tik op een as. Met de pen kun je gewoon in het assenstelsel tekenen zonder dat het verschuift.</li>
-      <li><b>assenstelsel</b>: teken een kruis (een lange horizontale en een lange verticale lijn) en houd de pen aan het eind even stil. Kies onderin het raster (geen, licht, ruitjes, donker, puntjes), sleep de bolletjes om de assen langer te maken, het vierkantje om alles groter of kleiner te maken, het oranje bolletje om te verschuiven. Met <b>✓ Vast</b> staat het vast.</li>
-      <li><b>hyperbool met asymptoten</b>: teken in een assenstelsel eerst de twee asymptoten (een horizontale en een verticale lijn), dan een tak en houd de pen even stil. De asymptoten worden gestippeld; teken daarna de tweede tak.</li>
+      <li><b>assenstelsel</b>: teken met <b>Vormen</b> een kruis (een lange horizontale en een lange verticale lijn). Kies onderin het raster (geen, licht, ruitjes, donker, puntjes), sleep de bolletjes om de assen langer te maken, het vierkantje om alles groter of kleiner te maken, het oranje bolletje om te verschuiven. Met <b>✓ Vast</b> staat het vast.</li>
+      <li><b>hyperbool met asymptoten</b>: teken in een assenstelsel eerst de twee asymptoten (een horizontale en een verticale lijn), dan met <b>Vormen</b> een tak. De asymptoten worden gestippeld; teken daarna de tweede tak.</li>
       <li><b>soort lijn</b>: de knop met de streepjes wisselt tussen doorgetrokken, streepjes, puntjes en streep-punt (of druk op S)</li>
       <li><b>meer kleuren en diktes</b>: tik op het rondje naast de kleuren, of tik nog eens op de pen, markeerstift of gum. Daar kies je ook de breedte en kleur van de markeerstift, een rechte markeerstreep en de grootte van de gum</li>
     </ul>
@@ -467,6 +473,16 @@ label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:va
   </div>
 </dialog>
 <div id="melding"></div>
+<div id="terugBalk" hidden><span id="terugTekst"></span><button id="terugKnop">Terugzetten</button></div>
+<dialog id="schoonVraag" class="klein">
+  <div class="dkop"><h2>Bord schoonmaken?</h2><button class="ik" data-sluit title="Annuleren"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dinh menu-lijst">
+    <button data-schoon="inkt"><span>Tekeningen wissen<small>Alles wat je getekend en geschreven hebt gaat weg; de opgaven blijven staan</small></span></button>
+    <button data-schoon="alles" style="color:#b3261e"><span>Alles wissen<small>Een helemaal leeg bord, ook zonder opgaven</small></span></button>
+    <hr>
+    <button data-sluit><span>Annuleren<small>Er gebeurt niets</small></span></button>
+  </div>
+</dialog>
 
 <script src="opgaven.js"></script>
 <script>
@@ -4396,6 +4412,7 @@ bord.addEventListener('pointermove', e => {
 // pen even stilhouden: vorm wordt netjes
 setInterval(() => {
   if (!bezig || bezig.soort === 'gum' || bezig.vast) return;
+  if (!bezig.vormModus && !inst.penVorm) return;   // de gewone pen schrijft alleen; vormen herkennen doet het gereedschap Vormen
   if (performance.now() - bezig.stil > 480 && bezig.ruw.length > 6) {
     const v = herken(bezig.ruw);
     if (v) { bezig.vast = true; zetVorm(bezig, v); tekenLive(); if (navigator.vibrate) navigator.vibrate(10); }
@@ -5074,7 +5091,7 @@ $('importBestand').addEventListener('change', async () => {
 /* ================= menu Meer ================= */
 function zetAchtergrond(a) { inst.achtergrond = a; bewaarInst(); vel.className = a; document.querySelectorAll('#achtergrondKeuze span').forEach(x => x.classList.toggle('aan', x.dataset.a === a)); }
 function zetZoom(z) { inst.zoom = z; bewaarInst(); document.querySelectorAll('#zoomKeuze span').forEach(x => x.classList.toggle('aan', +x.dataset.z === z)); schaal(); }
-function toonPen() { $('alleenPenSchakel').classList.toggle('aan', inst.alleenPen || penGezien); $('gradenSchakel').classList.toggle('aan', !!inst.graden); $('naastSchakel').classList.toggle('aan', inst.naast !== false); }
+function toonPen() { $('alleenPenSchakel').classList.toggle('aan', inst.alleenPen || penGezien); $('gradenSchakel').classList.toggle('aan', !!inst.graden); $('penVormSchakel').classList.toggle('aan', !!inst.penVorm); $('naastSchakel').classList.toggle('aan', inst.naast !== false); }
 $('meerKnop').addEventListener('click', () => { toonPen(); $('meer').showModal(); });
 $('meer').addEventListener('click', e => {
   const b = e.target.closest('[data-actie]'); if (!b) return;
@@ -5083,6 +5100,7 @@ $('meer').addEventListener('click', e => {
   if (a === 'zoom') { const sp = e.target.closest('[data-z]'); if (sp) zetZoom(+sp.dataset.z); return; }
   if (a === 'naast') { inst.naast = inst.naast === false; bewaarInst(); toonPen(); tekenBlokken(); return; }
   if (a === 'graden') { inst.graden = !inst.graden; bewaarInst(); toonPen(); return; }
+  if (a === 'penVorm') { inst.penVorm = !inst.penVorm; bewaarInst(); toonPen(); return; }
   if (a === 'alleenPen') { const aan = !(inst.alleenPen || penGezien); inst.alleenPen = aan; penGezien = aan && penGezien; opslag.schrijf('penGezien', penGezien); bewaarInst(); toonPen(); return; }
   $('meer').close();
   if (a === 'leeg') voegBlokToe({ id: nieuwId(), soort: 'leeg' });
@@ -5093,17 +5111,33 @@ $('meer').addEventListener('click', e => {
     else if (d.requestFullscreen || d.webkitRequestFullscreen) (d.requestFullscreen || d.webkitRequestFullscreen).call(d);
     else melding('Op de iPad: tik op deel en dan "Zet op beginscherm"');
   }
-  else if (a === 'inktWeg') { if (bordData.lijnen.length && confirm('Alle tekeningen van het bord wissen?')) doe({ t: 'weg', lijnen: bordData.lijnen.slice() }); }
-  else if (a === 'nieuwBord') {
-    if (!confirm('Een nieuw, leeg bord beginnen? Alles wat nu op het bord staat, gaat weg.')) return;
-    bordData = { blokken: [{ id: nieuwId(), soort: 'leeg' }], lijnen: [] }; geschiedenis.length = toekomst.length = 0; knoppenBij();
-    tekenBlokken(); bewaarBord(); bord.scrollTo(0, 0);
-  }
+  else if (a === 'inktWeg' || a === 'nieuwBord') vraagSchoon();
   else if (a === 'uitleg') $('uitleg').showModal();
   else if (a === 'grhulp') grOpen(GR_HULP[0][2], null, true);
   else if (a === 'grzelf') grZelf(null);
 });
 
+/* bord schoonmaken: eerst vragen, en daarna nog even de kans om het terug te zetten */
+function vraagSchoon() { sluitPenPaneel(); sluitAssenPaneel(); $('schoonVraag').showModal(); }
+let terugData = null, terugT = 0;
+function maakSchoon(wat) {
+  $('schoonVraag').close();
+  if (wat === 'inkt' && !bordData.lijnen.length) { melding('Er staan geen tekeningen op het bord'); return; }
+  terugData = JSON.parse(JSON.stringify(bordData)); bewaarBordNu();
+  greep = null;
+  if (wat === 'inkt') bordData.lijnen = [];
+  else bordData = { blokken: [{ id: nieuwId(), soort: 'leeg' }], lijnen: [] };
+  geschiedenis.length = toekomst.length = 0; knoppenBij();
+  tekenBlokken(); bewaarBord(); if (wat === 'alles') bord.scrollTo(0, 0);
+  $('terugTekst').textContent = wat === 'inkt' ? 'Tekeningen gewist' : 'Bord is leeg';
+  $('terugBalk').hidden = false; clearTimeout(terugT); terugT = setTimeout(() => { $('terugBalk').hidden = true; terugData = null; }, 10000);
+}
+$('schoonKnop').addEventListener('click', vraagSchoon);
+$('schoonVraag').addEventListener('click', e => { const b = e.target.closest('[data-schoon]'); if (b) maakSchoon(b.dataset.schoon); else if (e.target === $('schoonVraag')) $('schoonVraag').close(); });
+$('terugKnop').addEventListener('click', () => {
+  if (!terugData) return; bordData = terugData; terugData = null; clearTimeout(terugT); $('terugBalk').hidden = true;
+  geschiedenis.length = toekomst.length = 0; knoppenBij(); tekenBlokken(); bewaarBord(); melding('Teruggezet');
+});
 let mt; function melding(t) { const m = $('melding'); m.textContent = t; m.classList.add('zien'); clearTimeout(mt); mt = setTimeout(() => m.classList.remove('zien'), 2200); }
 
 /* ================= start ================= */
