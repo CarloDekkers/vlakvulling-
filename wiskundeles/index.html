@@ -68,6 +68,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 #vel.lijnen{background-image:linear-gradient(transparent 39px,#d7e3f3 39px);background-size:100% 40px}
 html,body{touch-action:manipulation}
 /* knoppenbalk onder, links of rechts */
+/* compacter als de balk niet past (boven of onder): stap voor stap, zie pasBalkAan */
+#balk.k1 .naam{display:none}
+#balk.k2 #menuKnop span{display:none}#balk.k2 #menuKnop{padding:0 11px}
+#balk.k3 #stapKnop span{display:none}#balk.k3 #stapKnop{padding:0 11px}
+#balk.k4 .kleur[data-extra]{display:none}#balk.k4 .groep{padding:0 3px}#balk.k4{gap:3px}
+#balk.k5 .ik{width:36px}#balk.k5 .verberg-smal{display:none}#balk.k5 .kleur{width:27px;height:27px;margin:0 1px}#balk.k5 #balkGreep{width:16px}
+#balk.k6 .ik{width:32px}#balk.k6 .ik svg{width:23px;height:23px}#balk.k6 .kleur{width:24px;height:24px}#balk.k6 .groep{padding:0 2px}#balk.k6{gap:2px;padding-left:4px;padding-right:4px}
+#balk.k7{overflow-x:auto;scrollbar-width:none}#balk.k7::-webkit-scrollbar{display:none}
 #balkGreep{flex:none;width:22px;height:44px;display:grid;place-items:center;cursor:grab;touch-action:none;color:#a89f8f;border-radius:8px}
 #balkGreep svg{width:12px;height:24px;fill:currentColor}
 #balk .ruimte,#balk .naam{touch-action:none;cursor:grab}
@@ -4989,7 +4997,9 @@ function vulKleuren() {
   const mk = inst.tool === 'marker';
   const lijst = mk ? MKLEUREN.map((k, i) => [k, i, inst.mKleur === i]) : [0, 1, 2, 3, 4, inst.kleur >= 6 ? inst.kleur : 5].map(i => [KLEUREN[i], i, inst.kleur === i]);
   $('kleuren').innerHTML = lijst.map(([k, i, aan], n) => `<button class="kleur${aan ? ' aan' : ''}" data-kleur="${i}" ${n >= 4 ? 'data-extra' : ''} style="background:${k}" title="Kleur"></button>`).join('');
+  if (typeof pasBalkAan === 'function') pasBalkAan();
 }
+if (document.fonts) document.fonts.ready.then(() => pasBalkAan());
 function toonPenKnop() {
   const el = $('dikteKnop').firstChild, mk = inst.tool === 'marker', gum = inst.tool === 'gum';
   const d = gum ? [10, 16, 24][inst.gum] : mk ? [8, 12, 18][inst.mDikte] : [4, 6, 9, 13, 18][inst.dikte];
@@ -5215,7 +5225,7 @@ function zetBalkPlek(b) {
   inst.balk = b || ''; bewaarInst();
   document.body.classList.remove('balk-onder', 'balk-links', 'balk-rechts'); if (inst.balk) document.body.classList.add('balk-' + inst.balk);
   document.querySelectorAll('#balkKeuze span').forEach(x => x.classList.toggle('aan', x.dataset.b === inst.balk));
-  sluitPenPaneel(); sluitAssenPaneel(); schaal();
+  sluitPenPaneel(); sluitAssenPaneel(); pasBalkAan(); schaal();
 }
 /* knoppenbalk verslepen: pak hem bij het greepje (of een lege plek) en laat los; hij gaat naar de dichtstbijzijnde rand */
 {
@@ -5244,6 +5254,12 @@ function zetBalkPlek(b) {
   };
   $('balk').addEventListener('pointerup', einde); $('balk').addEventListener('pointercancel', einde);
 }
+function pasBalkAan() {
+  const b = $('balk'); b.classList.remove('k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7');
+  if (inst.balk === 'links' || inst.balk === 'rechts') return;
+  for (let k = 1; k <= 7 && b.scrollWidth > b.clientWidth + 1; k++) for (let j = 1; j <= k; j++) b.classList.add('k' + j);
+}
+window.addEventListener('resize', pasBalkAan); if (window.visualViewport) visualViewport.addEventListener('resize', pasBalkAan);
 /* een keuzepaneel naast zijn knop: onder de knop, of erboven / ernaast als de balk onder, links of rechts staat */
 function plaatsPopup(pp, knop) {
   const r = knop.getBoundingClientRect(), w = pp.offsetWidth, h = pp.offsetHeight, plek = inst.balk || '';
