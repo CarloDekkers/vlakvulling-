@@ -94,6 +94,16 @@ span.kader{font-weight:700}
 .par{font-size:14px;font-weight:800;color:#8a6d3b;margin:10px 4px 4px;text-transform:none}
 .uitwerking{padding-left:8px;border-left:6px solid #efe6d4;margin-left:4px}
 .stap{padding:4px 0 4px 18px;opacity:0;transition:opacity .25s}
+/* uitwerking naast de figuur: per figuur een rij, figuur links, berekening rechts */
+.rij{display:flex;align-items:flex-start;gap:24px}
+.rij+.rij{margin-top:14px;padding-top:14px;border-top:2px dotted #efe6d4}
+.rij>.figs{flex:none;display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 18px;max-width:64%}
+.rij>.reken{flex:1;min-width:0}
+.rij.breed{display:block}.rij.breed>.figs{max-width:none}
+.reken.meet .stap>div{width:max-content;white-space:nowrap}
+.reken>.kol{column-count:2;column-gap:48px;column-fill:auto;column-rule:2px dotted #efe6d4}
+.reken>.kol+.kol{margin-top:18px;padding-top:18px;border-top:2px dotted #efe6d4}
+.reken>.kol .stap{break-inside:avoid}
 .stap.zien{opacity:1}
 .stap.zien.schrijf{animation:schrijf var(--duur,.9s) linear both}
 @keyframes schrijf{from{clip-path:inset(-10px 100% -10px -10px)}to{clip-path:inset(-10px -10px -10px -10px)}}
@@ -280,6 +290,7 @@ label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:va
     <hr>
     <button data-actie="achtergrond">Achtergrond<span class="keuzes" id="achtergrondKeuze"><span data-a="">wit</span><span data-a="ruitjes">ruitjes</span><span data-a="lijnen">lijnen</span></span></button>
     <button data-actie="zoom">Grootte<span class="keuzes" id="zoomKeuze"><span data-z="0.8">klein</span><span data-z="1">normaal</span><span data-z="1.25">groot</span></span></button>
+    <button data-actie="naast">Uitwerking naast de figuur<small>De figuur links en de berekening rechts ernaast. Uit: de berekening komt onder de figuur</small><span class="schakel" id="naastSchakel"></span></button>
     <button data-actie="graden">Graden bij hoekboogjes<small>Teken je een boogje in een hoek tussen twee lijnen, dan zet de app het aantal graden erbij</small><span class="schakel" id="gradenSchakel"></span></button>
     <button data-actie="alleenPen">Alleen de pen schrijft<small>Met je vinger schuif je dan het bord. Gaat vanzelf aan als je een pen (Apple Pencil) gebruikt.</small><span class="schakel" id="alleenPenSchakel"></span></button>
     <button data-actie="volscherm">Volledig scherm<small>Op de iPad: deel, "Zet op beginscherm" voor een app zonder balken</small></button>
@@ -366,7 +377,7 @@ const opslag = {
   lees(k, d) { try { const v = localStorage.getItem('wiskundeles-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   schrijf(k, v) { try { localStorage.setItem('wiskundeles-' + k, JSON.stringify(v)); return true; } catch (e) { melding('Opslaan lukt niet: het geheugen is vol'); return false; } }
 };
-const inst = Object.assign({ tool: 'pen', kleur: 0, dikte: 1, achtergrond: '', zoom: 1, alleenPen: false, stippel: false, graden: false }, opslag.lees('instellingen', {}));
+const inst = Object.assign({ tool: 'pen', kleur: 0, dikte: 1, achtergrond: '', zoom: 1, alleenPen: false, stippel: false, graden: false, naast: true }, opslag.lees('instellingen', {}));
 const bewaarInst = () => opslag.schrijf('instellingen', inst);
 
 const KLEUREN = ['#1d1d1f', '#1f5fd1', '#d62f2f', '#1f8a4c', '#f2c200', '#8a3fc4', '#ef7d1a', '#8b5a2b', '#e64c9a', '#18a5c9', '#0f5f35', '#1b2f6b', '#8f1d1d', '#7cc242', '#8a8a8a'];
@@ -998,8 +1009,97 @@ function blokHTML(b) {
   return `<div class="kop"><span class="label">${esc(opgLabel(o))}</span><span class="titel">${fmt(o.titel || '')}</span>
       <div class="blokknoppen">${st.length ? `<span class="teller"></span><button data-k="terug" title="Stap terug">◀</button><button class="vol" data-k="verder">Volgende ▶</button>` : ''}<button data-k="weg" title="Weghalen">✕</button></div></div>
     <div class="vraag zien">${o.afbeelding ? `<img class="rechts" src="${esc(o.afbeelding)}" alt="" onload="if(this.naturalWidth>1.7*this.naturalHeight)this.classList.remove('rechts')">` : ''}${vraag}</div>
-    ${st.length ? `<div class="uitwerking">${st.map((regels, i) => `<div class="stap" data-i="${i}">${regels.map(r => `<div>${regelHTML(r)}</div>`).join('')}</div>`).join('')}</div>` : ''}
+    ${st.length ? uitwerkingHTML(st) : ''}
     <div class="schrijfruimte"></div>`;
+}
+/* een regel met een figuur (ook "a. driehoek: ...") */
+const FIGREGEL = /^\s*(?:[a-h]\.\s+)?(?:(?:grafiek|getallenlijn|driehoek|gelijkvormig|foto)\s*:|hoek\s*:\s*-?\d|eenheidscirkel\b)/i;
+function uitwerkingHTML(st) {
+  const deel = (i, regels) => `<div class="stap" data-i="${i}">${regels.map(r => `<div>${regelHTML(r)}</div>`).join('')}</div>`;
+  if (inst.naast === false) return `<div class="uitwerking">${st.map((r, i) => deel(i, r)).join('')}</div>`;
+  // elke figuur begint een rij: de figuur links, de berekening die volgt rechts ernaast
+  const rijen = [];
+  let rij = null;
+  st.forEach((regels, i) => regels.forEach(r => {
+    if (FIGREGEL.test(r)) {
+      if (!rij || rij.reken.length) rijen.push(rij = { figs: [], reken: [] });
+      rij.figs.push([i, [r]]);
+    } else {
+      if (!rij) rijen.push(rij = { figs: [], reken: [] });
+      const l = rij.reken[rij.reken.length - 1];
+      if (l && l[0] === i) l[1].push(r); else rij.reken.push([i, [r]]);
+    }
+  }));
+  return `<div class="uitwerking${rijen.some(r => r.figs.length) ? '' : ' zonderfig'}">${rijen.map(r =>
+    `<div class="rij">${r.figs.length ? `<div class="figs">${r.figs.map(d => deel(...d)).join('')}</div>` : ''}<div class="reken">${r.reken.map(d => deel(...d)).join('')}</div></div>`).join('')}</div>`;
+}
+/* een formuleregel ("De sinusregel geeft PQ = ...") mag alleen in de tekst vóór de formule afbreken:
+   de formule zelf komt in een span die niet afbreekt. Geeft dat span terug (of de hele regel) */
+function formuleDeel(d) {
+  if (d._fd !== undefined) return d._fd;
+  let uit = null;
+  const is = d.querySelector(':scope > .is');
+  if (is) {
+    let n = is.previousSibling, knip = null;
+    for (; n; n = n.previousSibling) {
+      if (n.nodeType === 3) { const m = [...n.data.matchAll(/[a-zà-ÿ]{2,}[:,]?\s+/gi)].pop(); if (m) { knip = n.splitText(m.index + m[0].length); break; } }
+    }
+    const start = knip || d.firstChild;
+    if (start === d.firstChild) uit = d;
+    else { const sp = document.createElement('span'); sp.className = 'nw'; d.insertBefore(sp, start); while (sp.nextSibling) sp.appendChild(sp.nextSibling); uit = sp; }
+  } else if (d.querySelector('.kader, .vtab, .breuk, .acc')) uit = d;
+  return d._fd = uit;
+}
+/* na het tekenen: te brede figuren krijgen de berekening eronder; een lange berekening zonder figuur
+   loopt tot onderaan het scherm (bij passend vel) door en gaat dan rechts bovenaan verder */
+function rijIndeling(root = vel) {
+  const sPas = Math.max(0.12, (bord.clientWidth - (bord.clientWidth > 900 ? 40 : 12)) / VELB);
+  const hoog = bord.clientHeight / sPas - 120;
+  root.querySelectorAll('.rij').forEach(rij => {
+    const figs = rij.querySelector(':scope > .figs');
+    if (figs) {
+      // de figuur mag kleiner worden (tot de helft van de breedte); alleen brede figuren
+      // (gelijkvormige driehoeken uit elkaar, getallenlijn, plat plaatje) krijgen de berekening eronder
+      const gs = [...figs.querySelectorAll('svg.grafiek')];
+      let w = 0, h = 0, breed = false;
+      gs.forEach(g => { const gw = parseFloat(g.getAttribute('width')) || 0, gh = parseFloat(g.getAttribute('height')) || 1;
+        w += gw; h = Math.max(h, gh); if (g.dataset.anim === 'gelijk' || gw / gh > 1.9) breed = true; });
+      w += 18 * Math.max(0, gs.length - 1);
+      // hoe breed moeten de formules rechts zijn om niet af te breken? de figuur maakt plaats, tot een minimum
+      const reken = rij.querySelector(':scope > .reken'), B = rij.clientWidth;
+      let nodig = 0;
+      if (reken && !breed) {
+        reken.classList.add('meet');
+        reken.querySelectorAll('.stap > div').forEach(d => {
+          const f = formuleDeel(d); if (f) nodig = Math.max(nodig, f.offsetWidth + (f === d ? 0 : 30) + (parseFloat(d.style.paddingLeft) || 0) + 18); });
+        reken.classList.remove('meet');
+      }
+      const ruimte = Math.max(0.33 * B, Math.min(0.5 * B, 0.7 * w), Math.min(0.55 * B, B - 24 - nodig - 30)), f = Math.min(1, ruimte / (w || 1));
+      rij.classList.toggle('breed', breed);
+      gs.forEach(g => { g.style.width = breed || f >= 1 ? '' : (parseFloat(g.getAttribute('width')) * f) + 'px'; g.style.height = breed || f >= 1 ? '' : 'auto'; });
+    }
+  });
+  // past een formule toch niet in de kolom, dan mag hij gewoon afbreken
+  root.querySelectorAll('.reken').forEach(r => r.querySelectorAll('.stap > div').forEach(d => {
+    const f = formuleDeel(d); if (!f) return;
+    f.style.whiteSpace = ''; if (f.offsetWidth + (parseFloat(d.style.paddingLeft) || 0) > r.clientWidth - 24) f.style.whiteSpace = 'normal';
+  }));
+  root.querySelectorAll('.uitwerking.zonderfig').forEach(u => {
+    if (u._hoog === hoog) return;   // niet opnieuw schikken: verplaatsen start de animaties opnieuw
+    u._hoog = hoog;
+    const r = u.querySelector('.reken'), delen = [...r.querySelectorAll('.stap')];
+    r.replaceChildren(...delen);
+    const hs = delen.map(d => d.offsetHeight), tot = hs.reduce((x, y) => x + y, 0);
+    if (tot <= hoog) return;
+    // links tot onderaan het scherm, dan rechts bovenaan verder; is dat ook vol, dan een nieuw paar kolommen eronder
+    const groepen = []; let g = null, gh = 0;
+    delen.forEach((d, i) => { if (!g || gh + hs[i] > 1.9 * hoog) { groepen.push(g = { el: document.createElement('div'), h: 0 }); g.el.className = 'kol'; gh = 0; } g.el.appendChild(d); gh += hs[i]; g.h = gh; });
+    r.replaceChildren(...groepen.map(x => x.el));
+    for (const x of groepen) {
+      let k = Math.min(hoog, x.h / 2 + 40); x.el.style.height = k + 'px';
+      for (let t = 0; t < 40 && x.el.scrollWidth > x.el.clientWidth + 2; t++) { k *= 1.05; x.el.style.height = k + 'px'; }
+    }
+  });
 }
 function tekenBlokken() {
   vel.innerHTML = '';
@@ -1013,12 +1113,13 @@ function tekenBlokken() {
   schaal();
 }
 const blokEl = id => vel.querySelector(`.blok[data-id="${id}"]`);
-const aantalStappen = b => b.soort === 'opgave' ? blokEl(b.id)?.querySelectorAll('.stap').length || 0 : 0;
+const telStappen = el => { let n = 0; el.querySelectorAll('.stap').forEach(d => { n = Math.max(n, +d.dataset.i + 1); }); return n; };
+const aantalStappen = b => { const el = b.soort === 'opgave' && blokEl(b.id); return el ? telStappen(el) : 0; };
 function zetStap(b, n, anim = true) {
   const el = blokEl(b.id); if (!el) return;
-  const st = el.querySelectorAll('.stap'); n = Math.max(0, Math.min(st.length, n)); b.stap = n;
-  st.forEach((s, i) => {
-    const zien = i < n;
+  const st = el.querySelectorAll('.stap'), tot = telStappen(el); n = Math.max(0, Math.min(tot, n)); b.stap = n;
+  st.forEach(s => {
+    const zien = +s.dataset.i < n;
     if (zien && !s.classList.contains('zien') && anim) {
       const tekst = s.textContent.length, heeftSvg = s.querySelector('svg');
       s.classList.toggle('schrijf', !heeftSvg);
@@ -1029,8 +1130,8 @@ function zetStap(b, n, anim = true) {
     s.classList.toggle('zien', zien);
     if (zien && (!was || !anim)) startAnims(s, !anim); else if (!zien) stopAnims(s);
   });
-  const t = el.querySelector('.teller'); if (t) t.textContent = `${n}/${st.length}`;
-  const v = el.querySelector('[data-k="verder"]'); if (v) v.disabled = n >= st.length;
+  const t = el.querySelector('.teller'); if (t) t.textContent = `${n}/${tot}`;
+  const v = el.querySelector('[data-k="verder"]'); if (v) v.disabled = n >= tot;
   const tr = el.querySelector('[data-k="terug"]'); if (tr) tr.disabled = n === 0;
   bewaarBord();
 }
@@ -1052,7 +1153,7 @@ function volgendeStap(richting = 1, id = null) {
   if (!b) { melding(richting > 0 ? 'Alle stappen staan op het bord' : 'Er is geen stap om terug te gaan'); return; }
   actief = b.id;
   zetStap(b, (b.stap || 0) + richting);
-  if (richting > 0) { const st = blokEl(b.id).querySelectorAll('.stap')[b.stap - 1]; if (st) inBeeldScrollen(st); }
+  if (richting > 0) { const st = [...blokEl(b.id).querySelectorAll(`.stap[data-i="${b.stap - 1}"]`)].pop(); if (st) inBeeldScrollen(st); }
 }
 function inBeeldScrollen(el) {
   const r = el.getBoundingClientRect(), br = bord.getBoundingClientRect();
@@ -1094,7 +1195,7 @@ function schaal() {
   vel.style.transform = `scale(${s})`;
   vel.style.minHeight = (bord.clientHeight / s) + 'px';
   schaalEl.style.width = VELB * s + 'px';
-  lijnUit();
+  rijIndeling(); lijnUit();
   schaalEl.style.height = Math.max(vel.offsetHeight, bord.clientHeight / s) * s + 'px';
   maatCanvas();
 }
@@ -2137,13 +2238,14 @@ $('importBestand').addEventListener('change', async () => {
 /* ================= menu Meer ================= */
 function zetAchtergrond(a) { inst.achtergrond = a; bewaarInst(); vel.className = a; document.querySelectorAll('#achtergrondKeuze span').forEach(x => x.classList.toggle('aan', x.dataset.a === a)); }
 function zetZoom(z) { inst.zoom = z; bewaarInst(); document.querySelectorAll('#zoomKeuze span').forEach(x => x.classList.toggle('aan', +x.dataset.z === z)); schaal(); }
-function toonPen() { $('alleenPenSchakel').classList.toggle('aan', inst.alleenPen || penGezien); $('gradenSchakel').classList.toggle('aan', !!inst.graden); }
+function toonPen() { $('alleenPenSchakel').classList.toggle('aan', inst.alleenPen || penGezien); $('gradenSchakel').classList.toggle('aan', !!inst.graden); $('naastSchakel').classList.toggle('aan', inst.naast !== false); }
 $('meerKnop').addEventListener('click', () => { toonPen(); $('meer').showModal(); });
 $('meer').addEventListener('click', e => {
   const b = e.target.closest('[data-actie]'); if (!b) return;
   const a = b.dataset.actie;
   if (a === 'achtergrond') { const sp = e.target.closest('[data-a]'); zetAchtergrond(sp ? sp.dataset.a : ['', 'ruitjes', 'lijnen'][(['', 'ruitjes', 'lijnen'].indexOf(inst.achtergrond) + 1) % 3]); return; }
   if (a === 'zoom') { const sp = e.target.closest('[data-z]'); if (sp) zetZoom(+sp.dataset.z); return; }
+  if (a === 'naast') { inst.naast = inst.naast === false; bewaarInst(); toonPen(); tekenBlokken(); return; }
   if (a === 'graden') { inst.graden = !inst.graden; bewaarInst(); toonPen(); return; }
   if (a === 'alleenPen') { const aan = !(inst.alleenPen || penGezien); inst.alleenPen = aan; penGezien = aan && penGezien; opslag.schrijf('penGezien', penGezien); bewaarInst(); toonPen(); return; }
   $('meer').close();
