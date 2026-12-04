@@ -63,6 +63,24 @@ button{font:inherit;color:inherit;cursor:pointer}
 #vel.ruitjes{background-image:linear-gradient(#d7e3f3 1px,transparent 1px),linear-gradient(90deg,#d7e3f3 1px,transparent 1px);background-size:30px 30px}
 #vel.lijnen{background-image:linear-gradient(transparent 39px,#d7e3f3 39px);background-size:100% 40px}
 html,body{touch-action:manipulation}
+/* knoppenbalk onder, links of rechts */
+body.balk-onder #balk{top:auto;bottom:0;height:calc(var(--balk) + env(safe-area-inset-bottom));padding:0 8px env(safe-area-inset-bottom);border-bottom:0;border-top:1px solid var(--line)}
+body.balk-onder #bord{top:0;bottom:calc(var(--balk) + env(safe-area-inset-bottom))}
+body.balk-onder #assenBalk,body.balk-onder #melding,body.balk-onder #terugBalk{bottom:calc(var(--balk) + 18px + env(safe-area-inset-bottom))}
+body.balk-links #balk,body.balk-rechts #balk{bottom:0;height:auto;width:calc(106px + env(safe-area-inset-left));flex-direction:column;padding:calc(6px + env(safe-area-inset-top)) 4px 8px;gap:4px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;border-bottom:0}
+body.balk-links #balk{right:auto;border-right:1px solid var(--line);padding-left:calc(4px + env(safe-area-inset-left))}
+body.balk-rechts #balk{left:auto;border-left:1px solid var(--line);padding-right:calc(4px + env(safe-area-inset-right))}
+body.balk-links #balk::-webkit-scrollbar,body.balk-rechts #balk::-webkit-scrollbar{display:none}
+body.balk-links #bord{top:0;left:calc(106px + env(safe-area-inset-left))}
+body.balk-rechts #bord{top:0;right:calc(106px + env(safe-area-inset-right))}
+body.balk-links .groep,body.balk-rechts .groep{display:grid;grid-template-columns:repeat(2,46px);justify-items:center;border-right:0;border-bottom:1px solid var(--line);padding:5px 0;gap:3px}
+body.balk-links .groep:last-child,body.balk-rechts .groep:last-child{border-bottom:0}
+body.balk-links .naam,body.balk-rechts .naam,body.balk-links .kleur[data-extra],body.balk-rechts .kleur[data-extra]{display:none}
+body.balk-links .verberg-smal,body.balk-rechts .verberg-smal{display:grid}
+body.balk-links #menuKnop,body.balk-rechts #menuKnop{width:96px;justify-content:center;padding:0;font-size:14px}
+body.balk-links #stapKnop,body.balk-rechts #stapKnop{grid-column:1/-1;width:96px;justify-content:center;padding:0;font-size:14px;order:-1}
+body.balk-links #stapKnop span,body.balk-rechts #stapKnop span{display:inline}
+body.balk-links .kleur,body.balk-rechts .kleur{margin:4px}
 #bord,#bord *{touch-action:none}
 #bord img{-webkit-user-drag:none}
 .nw{white-space:nowrap}
@@ -361,6 +379,7 @@ dialog.klein{max-width:min(460px,94vw)}
     <button data-actie="assen">Assenstelsel toevoegen<small>Kies kwadranten, raster en waar het komt: hier, ertussen of eronder</small></button>
     <hr>
     <button data-actie="achtergrond">Achtergrond<span class="keuzes" id="achtergrondKeuze"><span data-a="">wit</span><span data-a="ruitjes">ruitjes</span><span data-a="lijnen">lijnen</span></span></button>
+    <button data-actie="balkPlek">Knoppenbalk<span class="keuzes" id="balkKeuze"><span data-b="">boven</span><span data-b="onder">onder</span><span data-b="links">links</span><span data-b="rechts">rechts</span></span></button>
     <button data-actie="zoom">Grootte<span class="keuzes" id="zoomKeuze"><span data-z="0.8">klein</span><span data-z="1">normaal</span><span data-z="1.25">groot</span></span></button>
     <button data-actie="naast">Uitwerking naast de figuur<small>De figuur links en de berekening rechts ernaast. Uit: de berekening komt onder de figuur</small><span class="schakel" id="naastSchakel"></span></button>
     <button data-actie="graden">Graden bij hoekboogjes<small>Teken je een boogje in een hoek tussen twee lijnen, dan zet de app het aantal graden erbij</small><span class="schakel" id="gradenSchakel"></span></button>
@@ -3954,8 +3973,7 @@ function openAssenPaneel() {
   $('apRaster').innerHTML = [['geen', 'geen'], ['ruit', 'lijntjes'], ['punt', 'puntjes'], ['licht', 'licht'], ['donker', 'donker']].map(([r, t]) => `<button class="pp-keuze${(inst.raster || 'geen') === r ? ' aan' : ''}" data-ar="${r}">${t}</button>`).join('');
   $('apWaar').innerHTML = ASSEN_WAAR.map(([w, t]) => `<button class="pp-keuze${(inst.assenWaar || 'hier') === w ? ' aan' : ''}" data-aw="${w}" title="${{ hier: 'Midden op het stuk bord waar je nu naar kijkt', tussen: 'Op een nieuw vel, na het stuk bord waar je nu naar kijkt', onder: 'Op een nieuw vel helemaal onderaan het bord' }[w]}">${t}</button>`).join('');
   pp.hidden = false;
-  const r = $('assenKnop').getBoundingClientRect(), w = pp.offsetWidth;
-  pp.style.top = (r.bottom + 8) + 'px'; pp.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+  plaatsPopup(pp, $('assenKnop'));
 }
 function sluitAssenPaneel() { $('assenPaneel').hidden = true; }
 function tekenLive() {
@@ -4931,8 +4949,7 @@ function vulPenPaneel() {
 function openPenPaneel() {
   const pp = $('penPaneel'), voor = inst.tool === 'marker' ? 'marker' : inst.tool === 'gum' ? 'gum' : 'pen';
   pp.dataset.voor = voor; vulPenPaneel(); pp.hidden = false;
-  const r = $('dikteKnop').getBoundingClientRect(), w = pp.offsetWidth;
-  pp.style.top = (r.bottom + 8) + 'px'; pp.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+  plaatsPopup(pp, $('dikteKnop'));
 }
 function sluitPenPaneel() { $('penPaneel').hidden = true; }
 $('dikteKnop').addEventListener('click', e => { e.stopPropagation(); $('penPaneel').hidden ? openPenPaneel() : sluitPenPaneel(); });
@@ -5118,6 +5135,23 @@ $('importBestand').addEventListener('change', async () => {
 });
 
 /* ================= menu Meer ================= */
+function zetBalkPlek(b) {
+  inst.balk = b || ''; bewaarInst();
+  document.body.classList.remove('balk-onder', 'balk-links', 'balk-rechts'); if (inst.balk) document.body.classList.add('balk-' + inst.balk);
+  document.querySelectorAll('#balkKeuze span').forEach(x => x.classList.toggle('aan', x.dataset.b === inst.balk));
+  sluitPenPaneel(); sluitAssenPaneel(); schaal();
+}
+/* een keuzepaneel naast zijn knop: onder de knop, of erboven / ernaast als de balk onder, links of rechts staat */
+function plaatsPopup(pp, knop) {
+  const r = knop.getBoundingClientRect(), w = pp.offsetWidth, h = pp.offsetHeight, plek = inst.balk || '';
+  if (plek === 'links' || plek === 'rechts') {
+    pp.style.top = Math.max(8, Math.min(innerHeight - h - 8, r.top + r.height / 2 - h / 2)) + 'px';
+    pp.style.left = (plek === 'links' ? r.right + 8 : r.left - w - 8) + 'px';
+  } else {
+    pp.style.top = (plek === 'onder' ? Math.max(8, r.top - h - 8) : r.bottom + 8) + 'px';
+    pp.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+  }
+}
 function zetAchtergrond(a) { inst.achtergrond = a; bewaarInst(); vel.className = a; document.querySelectorAll('#achtergrondKeuze span').forEach(x => x.classList.toggle('aan', x.dataset.a === a)); }
 function zetZoom(z) { inst.zoom = z; bewaarInst(); document.querySelectorAll('#zoomKeuze span').forEach(x => x.classList.toggle('aan', +x.dataset.z === z)); schaal(); }
 function toonPen() { $('alleenPenSchakel').classList.toggle('aan', inst.alleenPen || penGezien); $('gradenSchakel').classList.toggle('aan', !!inst.graden); $('penVormSchakel').classList.toggle('aan', !!inst.penVorm); $('naastSchakel').classList.toggle('aan', inst.naast !== false); }
@@ -5126,6 +5160,7 @@ $('meer').addEventListener('click', e => {
   const b = e.target.closest('[data-actie]'); if (!b) return;
   const a = b.dataset.actie;
   if (a === 'achtergrond') { const sp = e.target.closest('[data-a]'); zetAchtergrond(sp ? sp.dataset.a : ['', 'ruitjes', 'lijnen'][(['', 'ruitjes', 'lijnen'].indexOf(inst.achtergrond) + 1) % 3]); return; }
+  if (a === 'balkPlek') { const sp = e.target.closest('[data-b]'); if (sp) zetBalkPlek(sp.dataset.b); return; }
   if (a === 'zoom') { const sp = e.target.closest('[data-z]'); if (sp) zetZoom(+sp.dataset.z); return; }
   if (a === 'naast') { inst.naast = inst.naast === false; bewaarInst(); toonPen(); tekenBlokken(); return; }
   if (a === 'graden') { inst.graden = !inst.graden; bewaarInst(); toonPen(); return; }
@@ -5171,7 +5206,7 @@ let mt; function melding(t) { const m = $('melding'); m.textContent = t; m.class
 
 /* ================= start ================= */
 for (const l of bordData.lijnen) if (l.y0 == null) grenzen(l);
-zetTool(inst.tool); toonPenKnop(); zetAchtergrond(inst.achtergrond); zetZoom(inst.zoom);
+zetTool(inst.tool); toonPenKnop(); zetAchtergrond(inst.achtergrond); zetBalkPlek(inst.balk); zetZoom(inst.zoom);
 zetTool('hand');   // de app begint altijd met het handje (aanwijzen en schuiven)
 knoppenBij();
 laadEigen().then(() => { tekenBlokken(); vulBoeken(); });
