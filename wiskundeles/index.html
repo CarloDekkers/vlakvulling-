@@ -2494,6 +2494,9 @@ bord.addEventListener('pointerdown', e => {
   if (e.target.closest('button, a, input, select, textarea')) return;
   if (e.button > 0 && e.pointerType === 'mouse') return;
   if (!$('penPaneel').hidden) { sluitPenPaneel(); return; }   // eerst alleen het keuzepaneel dicht
+  // de eerste vinger (of muis/pen) van een nieuwe aanraking: wat er nog van een vorige aanraking 'vastzit'
+  // (een gemist loslaten na knijpen of een menu) ruimen we op, anders blijft het bord op schuiven hangen
+  if (e.isPrimary) ruimOp(e.pointerType);
   if (e.pointerType === 'pen') { if (!penGezien) { penGezien = true; opslag.schrijf('penGezien', true); } penTijd = performance.now(); if (pan) pan = null;
     if (bezig && !bezig.pen && bezig.soort !== 'gum') { bezig = null; tekenLive(); }
     else if (bezig && bezig.pen) eindeWijzer({ pointerId: bezig.pointer, type: 'pointerup', pointerType: 'pen' }); }   // het optillen is gemist: vorige streek afmaken   // de pen gaat voor: een lijn van de handpalm vervalt
@@ -2693,6 +2696,12 @@ function tekenHandvatten() {
     lctx.fillStyle = h.top ? '#e8833aee' : '#ffffffee'; lctx.fill(); lctx.lineWidth = 3 / s; lctx.strokeStyle = h.top ? '#ffffff' : '#1f5fd1'; lctx.stroke();
   }
 }
+function ruimOp(type) {
+  for (const [id, w] of wijzers) if (!type || w.type === type) wijzers.delete(id);
+  pan = null;
+  if (sleep && (!type || !wijzers.has(sleep.pointer))) { const sl = sleep; eindeWijzer({ pointerId: sl.pointer, type: 'pointercancel', pointerType: type || 'touch' }); }
+  if (bezig && (!type || !bezig.pen || type === 'pen')) eindeWijzer({ pointerId: bezig.pointer, type: 'pointercancel', pointerType: bezig.pen ? 'pen' : type || 'touch' });
+}
 function eindeWijzer(e) {
   const w = wijzers.get(e.pointerId); wijzers.delete(e.pointerId);
   if (e.pointerType === 'pen') penTijd = performance.now();
@@ -2746,6 +2755,9 @@ for (const t of ['touchstart', 'touchmove', 'touchend']) bord.addEventListener(t
 bord.addEventListener('dblclick', e => e.preventDefault());
 for (const t of ['gesturestart', 'gesturechange']) document.addEventListener(t, e => e.preventDefault(), { passive: false });
 bord.addEventListener('pointercancel', eindeWijzer);
+for (const t of ['blur', 'pagehide']) window.addEventListener(t, () => ruimOp());
+document.addEventListener('visibilitychange', () => { if (document.hidden) ruimOp(); });
+document.querySelectorAll('dialog').forEach(d => new MutationObserver(() => { if (d.open) ruimOp(); }).observe(d, { attributes: true, attributeFilter: ['open'] }));
 bord.addEventListener('contextmenu', e => e.preventDefault());
 
 function gummen(p, tops = blokTops()) {
@@ -2947,7 +2959,7 @@ function actiefBijY(y) { const id = blokBijY(y), b = bordData.blokken.find(x => 
 
 /* ================= knoppenbalk ================= */
 function zetTool(t) {
-  const was = inst.tool;
+  const was = inst.tool; ruimOp();
   inst.tool = t; bewaarInst(); vulKleuren(); toonPenKnop();
   if (!$('penPaneel').hidden) openPenPaneel();
   document.querySelectorAll('[data-tool]').forEach(k => k.classList.toggle('aan', k.dataset.tool === t));
@@ -3218,7 +3230,7 @@ let mt; function melding(t) { const m = $('melding'); m.textContent = t; m.class
 /* ================= start ================= */
 for (const l of bordData.lijnen) if (l.y0 == null) grenzen(l);
 zetTool(inst.tool); toonPenKnop(); zetAchtergrond(inst.achtergrond); zetZoom(inst.zoom);
-if (inst.tool !== 'pen' && inst.tool !== 'vorm' && inst.tool !== 'marker') zetTool('pen');
+zetTool('hand');   // de app begint altijd met het handje (aanwijzen en schuiven)
 knoppenBij();
 laadEigen().then(() => { tekenBlokken(); vulBoeken(); });
 document.fonts && document.fonts.ready.then(schaal);
