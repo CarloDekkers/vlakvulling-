@@ -37,6 +37,16 @@
      hoek: 135          een hoek die openklapt, de graden tellen mee
      eenheidscirkel: 30 de eenheidscirkel met cos en sin bij 30 graden
      eenheidscirkel: rond   het punt blijft rondlopen
+     [[AB | BC // AP | PQ]]   verhoudingstabel (kolommen met |, rijen met //);
+                        een ! voor een vakje laat het oplichten
+     {{regel ;; regel}} △ABC ∼ △APQ    twee regels met een accolade erachter
+     | BC = 5 sin(70°)  het =-teken komt recht onder dat van de regel erboven
+     gelijkvormig: A(0,0) B(4,0) C(4,3) P(3,0) Q(3,2.25) ; ABC ~ APQ ; hoek: A ; recht: B
+                        de twee driehoeken schuiven los en komen in dezelfde stand
+     foto: A(16,70) B(87,70) P(48,35) ; hoek: A=88°
+                        tekent over het plaatje van de opgave (punten in procenten)
+     in driehoek: ook  cirkel: M 5 ; boog: M A B ; sector: M A B ; vlak: ABCD ;
+                       gelijk: AD DB ; stippel: CD ; recht: ADC
 
    Zet hier geen tekst uit een lesboek: dit bestand staat online.
    Opgaven uit het boek lees je in met Opgaven → Importeren;
