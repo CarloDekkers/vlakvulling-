@@ -143,6 +143,7 @@ sub{font-size:.62em;vertical-align:-.3em;line-height:0}
 .haak{display:inline-block;vertical-align:middle;padding:0 .14em;margin:0 .06em;border-left:2px solid currentColor;border-right:2px solid currentColor;
   background:linear-gradient(currentColor,currentColor) left top/.22em 2px no-repeat,linear-gradient(currentColor,currentColor) left bottom/.22em 2px no-repeat,linear-gradient(currentColor,currentColor) right top/.22em 2px no-repeat,linear-gradient(currentColor,currentColor) right bottom/.22em 2px no-repeat}
 .haak+sub{vertical-align:-.9em}
+.lpijl{display:inline-flex;flex-direction:column;align-items:stretch;vertical-align:middle;margin:0 .25em;line-height:1}.lpijl>.lpt{font-size:.68em;text-align:center;padding:0 .3em .15em;white-space:nowrap}.lpijl>svg{height:.55em;width:100%;min-width:2em;display:block}
 .wortel{white-space:nowrap}.wortel>.wi{font-size:.6em;vertical-align:.75em;margin-right:-.45em;position:relative;left:.05em}.wortel>.onder{border-top:2px solid currentColor;padding:0 .1em;margin-left:-.05em}
 .k-rood{color:#d62f2f}.k-blauw{color:#1f5fd1}.k-groen{color:#1f8a4c}.k-oranje{color:#e07b12}.k-paars{color:#8a3fc4}
 
@@ -475,11 +476,12 @@ const ACCOLADE = '<span class="acc-h"><svg viewBox="0 0 14 100" preserveAspectRa
 function fmt(s) {
   s = String(s);
   const blok = [], zet = h => '\u0004' + (blok.push(h) - 1) + '\u0005';
+  s = s.replace(/-\[((?:\[[a-z\/]*\]|[^\[\]])+)\]->/g, (m, t) => zet(`<span class="lpijl"><span class="lpt">${fmt(t)}</span><svg viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 5H96" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/><path d="M88 0L100 5L88 10" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg></span>`));   // pijl met tekst erboven: -[3 naar rechts]->
   s = s.replace(/\[\[([\s\S]+?)\]\](?!\])/g, (m, t) => zet(tabelHTML(t)));                       // [[AB | BC // AP | PQ]]
-  s = s.replace(/\{\{(?:<|&lt;)\s*([\s\S]+?)\}\}/g, (m, t) => zet(`<span class="acc">${ACCOLADE.replace('class="acc-h"', 'class="acc-h links"')}<span class="acc-r st">${t.split(';;').map(x => { x = x.trim(); const k = x.match(/^\[(rood|blauw|groen|oranje|paars)\]([\s\S]*)\[\/\]$/), kern = k ? k[2] : x, i = kern.indexOf('=');
+  s = s.replace(/\{\{(?:<|&lt;)\s*([\s\S]+?)\}\}(?!\})/g, (m, t) => zet(`<span class="acc">${ACCOLADE.replace('class="acc-h"', 'class="acc-h links"')}<span class="acc-r st">${t.split(';;').map(x => { x = x.trim(); const k = x.match(/^\[(rood|blauw|groen|oranje|paars)\]([\s\S]*)\[\/\]$/), kern = k ? k[2] : x, i = kern.indexOf('=');
       const kl = v => k ? `[${k[1]}]${v}[/]` : v;
       return i < 0 ? `<span class="sl">${fmt(x)}</span><span></span>` : `<span class="sl">${fmt(kl(kern.slice(0, i).trim()))}</span><span>${fmt(kl('= ' + kern.slice(i + 1).trim()))}</span>`; }).join('')}</span></span>`));   // {{< stelsel ;; ... }}: accolade links
-  s = s.replace(/\{\{([\s\S]+?)\}\}/g, (m, t) => !t.includes(';;') ? m : zet(`<span class="acc"><span class="acc-r">${t.split(';;').map(x => `<span>${fmt(x.trim())}</span>`).join('')}</span>${ACCOLADE}</span>`));   // {{ regel ;; regel }}
+  s = s.replace(/\{\{([\s\S]+?)\}\}(?!\})/g, (m, t) => !t.includes(';;') ? m : zet(`<span class="acc"><span class="acc-r">${t.split(';;').map(x => `<span>${fmt(x.trim())}</span>`).join('')}</span>${ACCOLADE}</span>`));   // {{ regel ;; regel }}
   let h = esc(s);
   h = h.replace(/∠/g, () => zet(TK_HOEK)).replace(/△/g, () => zet(TK_DRIEHOEK));
   h = h.replace(/&lt;=&gt;/g, '⇔').replace(/=&gt;/g, '⇒').replace(/-&gt;/g, '→').replace(/&lt;=/g, '≤').replace(/&gt;=/g, '≥').replace(/!=/g, '≠');
@@ -504,9 +506,9 @@ function fmt(s) {
   h = h.replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])((?:[A-Z]'?){1,5}|[a-z])(?![A-Za-zÀ-ÿ])/g, (m, p, w, off, str) => (/^(GR|SOS|CAS|TOA|TI|HP|MAX|MIN|ROOT|ISCT|INTSCT|ZERO|TABLE|CALC|TRACE|FUNC|MATH|MENU|MODE|GRAPH|SHIFT|ALPHA|ENTER|SOLVE|VARS|STAT|EXE|ANS|DEL|OK|OF|BMI|BTW|CO|NS|KNMI|CBS|VS|EU|LED|TV|PC|ICT|AM|PM)$/.test(w) || /^\d/.test(str.slice(off + m.length))) || w === 'm' && /\d\s$/.test(str.slice(0, off + p.length))
     || /^[a-z]$/.test(w) && (/(^|[^A-Za-z])(km|m|cm|mm|dm|kg|g|l|ml|mg|kWh|W|N|€)\/$/.test(str.slice(0, off + p.length)) && /^[suhlgm]$/.test(w) || /^[mgl]$/.test(w) && /^\/(s|u|h|min|uur|sec|l|kg|m|dag|jaar|km|cm)(?![A-Za-z])/.test(str.slice(off + m.length)))
     || /(<b>|\*\*)$/.test(str.slice(0, off + p.length)) && /^(<\/b>|\*\*)/.test(str.slice(off + m.length)) && /^[A-Z]$/.test(w)
-    || /^[a-z]$/.test(w) && (/^\.[a-z]\./.test(str.slice(off + m.length)) || /[a-z]\.$/.test(str.slice(0, off + p.length)) && /^\./.test(str.slice(off + m.length))) || /[°'’]$/.test(str.slice(0, off + p.length)) || /^-[a-z]{2}/.test(str.slice(off + m.length)) || /^(I|II|III|IV)$/.test(w)
+    || /^[a-z]$/.test(w) && (/^\.[a-z]\./.test(str.slice(off + m.length)) || /[a-z]\.$/.test(str.slice(0, off + p.length)) && /^\./.test(str.slice(off + m.length))) || /[°'’]$/.test(str.slice(0, off + p.length)) || /^-[a-z]{2}/.test(str.slice(off + m.length)) && !/^-(as|assen|co|waarde|richting|stelsel)/.test(str.slice(off + m.length)) || /^(I|II|III|IV)$/.test(w)
     || /^[a-h]$/.test(w) && /^\s*$/.test(str.slice(0, off + p.length).replace(/<[^>]*>/g, '')) && /^\.\s/.test(str.slice(off + m.length)) ? m : p + '\u000e' + w + '\u000f');   // eenheden als m/s en km/u rechtop
-  h = h.replace(/-(?!(?!sqrt)[a-zA-ZÀ-ÿ]{2})/g, '−');   // min-teken, maar een streepje in woorden (x-as) blijft
+  h = h.replace(/-(?!(?!sqrt|root)[a-zA-ZÀ-ÿ]{2})/g, '−');   // min-teken, maar een streepje in woorden (x-as) blijft
   {  // breuken, ook een breuk in een breuk: eerst de binnenste
     const br = []; let v;
     do { v = h; h = h.replace(/\{([^{}]+?)\/([^{}]+?)\}/g, (m, a, b) => '\u0001' + (br.push([a, b]) - 1) + '\u0002'); } while (h !== v);
