@@ -138,6 +138,9 @@ sub{font-size:.62em;vertical-align:-.3em;line-height:0}
 .acc-h{position:relative;width:.75em;margin-left:.15em}
 .acc-h svg{position:absolute;left:0;top:0;width:100%;height:100%}
 .breuk>span:first-child{border-bottom:2px solid currentColor}
+.haak{display:inline-block;vertical-align:middle;padding:0 .14em;margin:0 .06em;border-left:2px solid currentColor;border-right:2px solid currentColor;
+  background:linear-gradient(currentColor,currentColor) left top/.22em 2px no-repeat,linear-gradient(currentColor,currentColor) left bottom/.22em 2px no-repeat,linear-gradient(currentColor,currentColor) right top/.22em 2px no-repeat,linear-gradient(currentColor,currentColor) right bottom/.22em 2px no-repeat}
+.haak+sub{vertical-align:-.9em}
 .wortel{white-space:nowrap}.wortel>.onder{border-top:2px solid currentColor;padding:0 .1em;margin-left:-.05em}
 .k-rood{color:#d62f2f}.k-blauw{color:#1f5fd1}.k-groen{color:#1f8a4c}.k-oranje{color:#e07b12}.k-paars{color:#8a3fc4}
 
@@ -473,9 +476,16 @@ function fmt(s) {
   h = h.replace(/&lt;=&gt;/g, '⇔').replace(/=&gt;/g, '⇒').replace(/-&gt;/g, '→').replace(/&lt;=/g, '≤').replace(/&gt;=/g, '≥').replace(/!=/g, '≠');
   h = h.replace(/\[(rood|blauw|groen|oranje|paars)\]/g, (m, k) => String.fromCharCode(0x12 + 'rood blauw groen oranje paars'.split(' ').indexOf(k))).replace(/\[\/\]/g, '\u0011');   // kleur: eerst apart zetten (de / is geen breukstreep)
   h = h.replace(/(^|[^\w])pi(?![a-z])/g, '$1π');
+  h = h.replace(/_\(([^()]*)\)/g, (m, t) => '_(' + t.replace(/=/g, '\u0019') + ')');   // = in een onderschrift telt niet mee
   h = h.replace(/[=≈]/, '\u0006$&');   // het eerste = of ≈: daarop lijnen we regels uit
+  h = h.replace(/\u0019/g, '=');
+  // letters na een getal (2ab, 4xy) of voor een macht (ax^n) zijn variabelen, geen woord
+  const GEEN = /^(km|cm|mm|dm|kg|ms|uur|min|sec|dy|dx|dt|ds|sin|cos|tan|log|ln|exp|en|of|is|op|in|de|het|een)$/;
+  h = h.replace(/(\d)([a-z]{2,3})(?![A-Za-zÀ-ÿ(])/g, (m, c, w) => GEEN.test(w) ? m : c + '\u000e' + w + '\u000f')
+   .replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])([a-z]{2,3})(?=\^)/g, (m, p, w) => GEEN.test(w) ? m : p + '\u000e' + w + '\u000f');
   // variabelen en namen van punten schuin: x, a, AB, △ABC (niet: sin, cos, woorden, de m van meter)
-  h = h.replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])((?:[A-Z]'?){1,5}|[a-z])(?![A-Za-zÀ-ÿ])/g, (m, p, w, off, str) => /^(GR|SOS|CAS|TOA)$/.test(w) || w === 'm' && /\d\s$/.test(str.slice(0, off + p.length)) ? m : p + '\u000e' + w + '\u000f');
+  h = h.replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])((?:[A-Z]'?){1,5}|[a-z])(?![A-Za-zÀ-ÿ])/g, (m, p, w, off, str) => /^(GR|SOS|CAS|TOA)$/.test(w) || w === 'm' && /\d\s$/.test(str.slice(0, off + p.length))
+    || /^[a-z]$/.test(w) && (/[a-z]\/$/.test(str.slice(0, off + p.length)) || /^\/[a-z]/.test(str.slice(off + m.length))) ? m : p + '\u000e' + w + '\u000f');   // eenheden als m/s en km/u rechtop
   h = h.replace(/-(?!(?!sqrt)[a-zA-ZÀ-ÿ]{2})/g, '−');   // min-teken, maar een streepje in woorden (x-as) blijft
   {  // breuken, ook een breuk in een breuk: eerst de binnenste
     const br = []; let v;
@@ -484,13 +494,15 @@ function fmt(s) {
     const klein = t => t.replace(/(\d)\u0001(\d+)\u0002/g, (m, c, i) => /^\d+$/.test(br[i][0]) && /^\d+$/.test(br[i][1]) ? `${c}<span class="breuk gemengd"><span>${br[i][0]}</span><span>${br[i][1]}</span></span>` : m)
       .replace(/(^|[^\d\u0002])\u0001(\d+)\u0002(?=[A-Za-z(√\u000e]|sqrt|\s(?:√|sqrt))/g, (m, c, i) => /^\d$/.test(br[i][0]) && /^\d$/.test(br[i][1]) ? `${c}<span class="breuk gemengd"><span>${br[i][0]}</span><span>${br[i][1]}</span></span>` : m);
     h = klein(h); for (const b of br) { b[0] = klein(b[0]); b[1] = klein(b[1]); }
+    h = h.replace(/\[(\u0001\d+\u0002)\]_\(([^()]*)\)/g, '\u0017$1\u0018<sub>$2</sub>');   // [dy/dx] met x = 4 eronder
     while (/\u0001/.test(h)) h = h.replace(/\u0001(\d+)\u0002/g, (m, i) => `<span class="breuk"><span>${br[i][0]}</span><span>${br[i][1]}</span></span>`);
   }
+  h = h.replace(/\u0017/g, '<span class="haak">').replace(/\u0018/g, '</span>');
   h = wortels(h);
   h = h.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
   h = h.replace(/ \* /g, ' · ').replace(/(\S)\*(\S)/g, '$1·$2');
   h = h.replace(/\^\(([^()]*)\)/g, '<sup>$1</sup>').replace(/\^(−?\d+(?:[.,]\d+)?|\u000e[^\u000f]*\u000f|[a-zA-Z])/g, '<sup>$1</sup>');
-  h = h.replace(/([a-zA-Z]\u000f?)_\(([^()]*)\)/g, '$1<sub>$2</sub>').replace(/([a-zA-Z]\u000f?)_(\d+|\u000e[^\u000f]*\u000f|[a-zA-Z])/g, '$1<sub>$2</sub>');
+  h = h.replace(/([a-zA-Z\]]\u000f?)_\(([^()]*)\)/g, '$1<sub>$2</sub>').replace(/([a-zA-Z]\u000f?)_(\d+|\u000e[^\u000f]*\u000f|[a-zA-Z])/g, '$1<sub>$2</sub>');
   h = h.replace(/\u000e/g, '<i class="v">').replace(/\u000f/g, '</i>');
   h = h.replace(/[\u0012-\u0016]/g, c => `<span class="k-${'rood blauw groen oranje paars'.split(' ')[c.charCodeAt(0) - 0x12]}">`).replace(/\u0011/g, '</span>');
   h = h.replace(/\u0006(.)/, '<span class="is">$1</span>');
