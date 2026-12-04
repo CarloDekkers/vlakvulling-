@@ -70,6 +70,9 @@ canvas.inkt{position:fixed;left:0;top:calc(var(--balk) + env(safe-area-inset-top
 .blokknoppen .teller{font-size:15px;color:var(--soft);font-weight:700;align-self:center;min-width:auto;border:0;background:none;padding:0}
 .vraag{background:#f7f1e2;border-radius:14px;padding:16px 24px;margin-bottom:18px}
 .vraag img{display:block;max-width:100%;max-height:560px;margin:10px 0;border-radius:8px}
+.vraag img.rechts{float:right;max-width:46%;max-height:520px;margin:0 0 10px 22px}
+.vraag::after{content:"";display:block;clear:both}
+.par{font-size:14px;font-weight:800;color:#8a6d3b;margin:10px 4px 4px;text-transform:none}
 .uitwerking{padding-left:8px;border-left:6px solid #efe6d4;margin-left:4px}
 .stap{padding:4px 0 4px 18px;opacity:0;transition:opacity .25s}
 .stap.zien{opacity:1}
@@ -306,7 +309,26 @@ const KLEUREN = ['#1d1d1f', '#1f5fd1', '#d62f2f', '#1f8a4c', '#f2c200', '#8a3fc4
 const DIKTES = [2.5, 4.5, 8];
 
 /* ================= opgaven ================= */
-let eigen = opslag.lees('opgaven', []);
+let eigen = [];
+/* eigen opgaven staan in IndexedDB: plaatjes passen niet in localStorage */
+const idb = {
+  db: null,
+  open() { return this.db || (this.db = new Promise((res, rej) => { const r = indexedDB.open('wiskundeles', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); },
+  async get(k) { const d = await this.open(); return new Promise((res, rej) => { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); },
+  async set(k, v) { const d = await this.open(); return new Promise((res, rej) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => res(true); t.onerror = t.onabort = () => rej(t.error); }); }
+};
+async function laadEigen() {
+  try {
+    const v = await idb.get('opgaven');
+    if (Array.isArray(v)) eigen = v;
+    else { eigen = opslag.lees('opgaven', []); if (eigen.length) await idb.set('opgaven', eigen); }
+    localStorage.removeItem('wiskundeles-opgaven');
+  } catch (e) { eigen = opslag.lees('opgaven', []); }
+}
+async function bewaarEigen() {
+  try { await idb.set('opgaven', eigen); return true; }
+  catch (e) { return opslag.schrijf('opgaven', eigen); }
+}
 const sleutel = o => `${o.boek}|${o.hoofdstuk}|${o.nr}`;
 function alleOpgaven() {
   const m = new Map();
@@ -315,6 +337,7 @@ function alleOpgaven() {
   return [...m.values()];
 }
 const zoekOpgave = k => alleOpgaven().find(o => sleutel(o) === k);
+const opgSort = (a, b) => ((a.volgorde ?? 1e9) - (b.volgorde ?? 1e9)) || nrSort(a.nr, b.nr);
 const nrSort = (a, b) => (parseFloat(a) - parseFloat(b)) || String(a).localeCompare(String(b), 'nl', { numeric: true });
 
 /* ================= wiskunde-opmaak ================= */
@@ -334,7 +357,11 @@ function fmt(s) {
   h = h.replace(/&lt;=&gt;/g, '⇔').replace(/=&gt;/g, '⇒').replace(/-&gt;/g, '→').replace(/&lt;=/g, '≤').replace(/&gt;=/g, '≥').replace(/!=/g, '≠');
   h = h.replace(/(^|[^\w])pi(?![a-z])/g, '$1π');
   h = h.replace(/-(?![a-zA-ZÀ-ÿ]{2})/g, '−');   // min-teken, maar een streepje in woorden (x-as) blijft
-  h = h.replace(/\{([^{}]+?)\/([^{}]+?)\}/g, '<span class="breuk"><span>$1</span><span>$2</span></span>');
+  {  // breuken, ook een breuk in een breuk: eerst de binnenste
+    const br = []; let v;
+    do { v = h; h = h.replace(/\{([^{}]+?)\/([^{}]+?)\}/g, (m, a, b) => '\u0001' + (br.push([a, b]) - 1) + '\u0002'); } while (h !== v);
+    while (/\u0001/.test(h)) h = h.replace(/\u0001(\d+)\u0002/g, (m, i) => `<span class="breuk"><span>${br[i][0]}</span><span>${br[i][1]}</span></span>`);
+  }
   h = wortels(h);
   h = h.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
   h = h.replace(/ \* /g, ' · ').replace(/(\S)\*(\S)/g, '$1·$2');
@@ -519,8 +546,8 @@ function driehoekSVG(regel) {
     else if ((m = d.match(/^licht\s*:\s*(.+)$/i))) licht.push(...(m[1].match(/[A-Z]'?(?:[A-Z]'?)?/g) || []));
     else if ((m = d.match(/^punt(?:en)?\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(PUNT)) extraPt[q[1]] = [+q[2], +q[3]];
     else if ((m = d.match(/^lijn(?:en|stukken)?\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(/([A-Z]'?)([A-Z]'?)/g)) extraLijn.push([q[1], q[2]]);
-    else if ((m = d.match(/^hoek(?:en)?\s*:\s*(.+)$/i))) for (const h of m[1].split(',')) { const q = h.trim().match(/^((?:[A-Z]'?){1,3}?)\s*(?:=\s*(.+))?$/); if (q) hoeken[q[1]] = q[2] ? q[2].trim() : ''; }
-    else for (const z of d.split(',')) {
+    else if ((m = d.match(/^hoek(?:en)?\s*:\s*(.+)$/i))) for (const h of m[1].split(/,(?!\d)/)) { const q = h.trim().match(/^((?:[A-Z]'?){1,3}?)\s*(?:=\s*(.+))?$/); if (q) hoeken[q[1]] = q[2] ? q[2].trim() : ''; }
+    else for (const z of d.split(/,(?!\d)/)) {
       const q = z.trim().match(/^([A-Z]'?)([A-Z]'?)\s*=\s*(.+)$/);
       if (q) { const k = sk(q[1], q[2]); zl[k] = { p: q[1], q: q[2], t: q[3].trim() }; const v = parseFloat(q[3].replace(',', '.')); if (isFinite(v) && v > 0) zw[k] = v; }
     }
@@ -699,7 +726,9 @@ function stappenVan(o) {
   return st;
 }
 function regelHTML(r) {
-  const t = r.trim();
+  let t = r.trim();
+  const dl = t.match(/^([a-z]\.)\s+(?=(grafiek|getallenlijn|driehoek|hoek|eenheidscirkel)\s*:)/i);   // "a. driehoek: ..."
+  if (dl) return `<b>${dl[1]}</b><br>` + regelHTML(t.slice(dl[0].length));
   try {
     if (/^grafiek\s*:/i.test(t)) return grafiekSVG(t.replace(/^grafiek\s*:/i, ''));
     if (/^getallenlijn\s*:/i.test(t)) return getallenlijnSVG(t);
@@ -725,7 +754,7 @@ function blokHTML(b) {
   const vraag = String(o.vraag || '').split('\n').map(r => `<div>${regelHTML(r)}</div>`).join('');
   return `<div class="kop"><span class="label">H${esc(o.hoofdstuk)} · ${esc(o.nr)}</span><span class="titel">${fmt(o.titel || '')}</span>
       <div class="blokknoppen">${st.length ? `<span class="teller"></span><button data-k="terug" title="Stap terug">◀</button><button class="vol" data-k="verder">Volgende ▶</button>` : ''}<button data-k="weg" title="Weghalen">✕</button></div></div>
-    <div class="vraag zien">${vraag}${o.afbeelding ? `<img src="${esc(o.afbeelding)}" alt="">` : ''}</div>
+    <div class="vraag zien">${o.afbeelding ? `<img class="rechts" src="${esc(o.afbeelding)}" alt="" onload="if(this.naturalWidth>1.7*this.naturalHeight)this.classList.remove('rechts')">` : ''}${vraag}</div>
     ${st.length ? `<div class="uitwerking">${st.map((regels, i) => `<div class="stap" data-i="${i}">${regels.map(r => `<div>${regelHTML(r)}</div>`).join('')}</div>`).join('')}</div>` : ''}
     <div class="schrijfruimte"></div>`;
 }
@@ -1509,8 +1538,10 @@ $('zoek').addEventListener('input', vulLijst);
 function past(o, z) {
   if (!z.length) return true;
   return z.some(w => {
+    if (String(o.nr).toLowerCase() === w) return true;
     const m = w.match(/^(\d+)[.\-:](\w+)$/);
     if (m) return String(o.hoofdstuk) === m[1] && String(o.nr).toLowerCase() === m[2];
+    if (/^[a-z]\d+$/.test(w)) return String(o.nr).toLowerCase() === w;
     if (/^\d+\w?$/.test(w)) return String(o.nr).toLowerCase() === w || String(o.nr).toLowerCase().startsWith(w) && /^\d+[a-z]$/.test(String(o.nr).toLowerCase());
     return (o.titel + ' ' + o.htitel + ' ' + o.vraag).toLowerCase().includes(w);
   });
@@ -1522,7 +1553,7 @@ function vulLijst() {
   for (const o of lijst) { const k = `${o.boek}|${o.hoofdstuk}`; if (!groepen.has(k)) groepen.set(k, { o, lijst: [] }); groepen.get(k).lijst.push(o); }
   const kop = [...groepen.values()].sort((a, b) => a.o.boek.localeCompare(b.o.boek, 'nl', { numeric: true }) || nrSort(a.o.hoofdstuk, b.o.hoofdstuk));
   $('lijst').innerHTML = kop.length ? kop.map(g => `<div class="hst">${boek ? '' : esc(g.o.boek) + ' · '}Hoofdstuk ${esc(g.o.hoofdstuk)}${g.o.htitel ? ' · ' + esc(g.o.htitel) : ''}</div>` +
-    g.lijst.sort((a, b) => nrSort(a.nr, b.nr)).map(o => `<div class="opg ${gekozen.has(sleutel(o)) ? 'kies' : ''}" data-k="${esc(sleutel(o))}" role="button" tabindex="0">
+    g.lijst.sort(opgSort).map((o, i, a) => (o.paragraaf && o.paragraaf !== a[i - 1]?.paragraaf ? `<div class="par">${esc(o.paragraaf)}</div>` : '') + `<div class="opg ${gekozen.has(sleutel(o)) ? 'kies' : ''}" data-k="${esc(sleutel(o))}" role="button" tabindex="0">
       <span class="nr">${esc(o.nr)}</span><span class="t">${fmt(o.titel || String(o.vraag || '').split('\n')[0].slice(0, 70))}<small>${stappenVan(o).length} stappen${o.eigen ? ' · eigen opgave' : ''}</small></span>
       <button class="bew" data-bew title="Bewerken">✎</button></div>`).join('')).join('')
     : `<div class="leeg-melding">Geen opgaven gevonden. Maak er een met <b>+ Nieuwe opgave</b>.</div>`;
@@ -1536,7 +1567,7 @@ $('lijst').addEventListener('click', e => {
 });
 $('opBord').addEventListener('click', () => {
   // in de volgorde van hoofdstuk en nummer
-  const lijst = [...gekozen].map(zoekOpgave).filter(Boolean).sort((a, b) => nrSort(a.hoofdstuk, b.hoofdstuk) || nrSort(a.nr, b.nr));
+  const lijst = [...gekozen].map(zoekOpgave).filter(Boolean).sort((a, b) => nrSort(a.hoofdstuk, b.hoofdstuk) || opgSort(a, b));
   let eerste = null;
   for (const o of lijst) { const b = { id: nieuwId(), soort: 'opgave', ref: sleutel(o), stap: 0 }; eerste = eerste || b; voegBlokToe(b, false); }
   gekozen.clear(); sluitPaneel();
@@ -1569,24 +1600,25 @@ $('eBeeld').addEventListener('change', () => {
   };
   img.src = URL.createObjectURL(f);
 });
-$('eBewaar').addEventListener('click', () => {
-  const o = { boek: $('eBoek').value.trim() || 'Mijn opgaven', hoofdstuk: $('eHst').value.trim() || '1', htitel: $('eHtitel').value.trim(),
+$('eBewaar').addEventListener('click', async () => {
+  const o = Object.assign({}, bewerkt || {}, { boek: $('eBoek').value.trim() || 'Mijn opgaven', hoofdstuk: $('eHst').value.trim() || '1', htitel: $('eHtitel').value.trim(),
     nr: $('eNr').value.trim(), titel: $('eTitel').value.trim(), vraag: $('eVraag').value.replace(/\s+$/, ''),
-    stappen: $('eStappen').value.split('\n').map(r => r.replace(/\s+$/, '')).filter(r => r.trim()) };
+    stappen: $('eStappen').value.split('\n').map(r => r.replace(/\s+$/, '')).filter(r => r.trim()) });
+  delete o.eigen; delete o.afbeelding;
   if (beeldData) o.afbeelding = beeldData;
   if (!o.nr) { alert('Vul het nummer van de opgave in.'); return; }
   if (/^\d+$/.test(o.hoofdstuk)) o.hoofdstuk = +o.hoofdstuk;
   const oud = bewerkt ? sleutel(bewerkt) : null;
   if (!bewerkt && alleOpgaven().some(x => sleutel(x) === sleutel(o) && x.eigen) && !confirm('Deze opgave bestaat al. Vervangen?')) return;
   eigen = eigen.filter(x => sleutel(x) !== oud && sleutel(x) !== sleutel(o)); eigen.push(o);
-  if (!opslag.schrijf('opgaven', eigen)) return;
+  if (!await bewaarEigen()) { melding('Opslaan lukt niet: het geheugen is vol'); return; }
   opslag.schrijf('laatsteBoek', o.boek); opslag.schrijf('laatsteHst', o.hoofdstuk);
   if (oud && oud !== sleutel(o)) bordData.blokken.forEach(b => { if (b.ref === oud) b.ref = sleutel(o); });
   $('editor').close(); vulBoeken(); vulLijst(); tekenBlokken(); bewaarBord(); melding('Opgave bewaard');
 });
-$('eWeg').addEventListener('click', () => {
+$('eWeg').addEventListener('click', async () => {
   if (!bewerkt || !confirm('Deze opgave verwijderen?')) return;
-  eigen = eigen.filter(x => sleutel(x) !== sleutel(bewerkt)); opslag.schrijf('opgaven', eigen);
+  eigen = eigen.filter(x => sleutel(x) !== sleutel(bewerkt)); await bewaarEigen();
   $('editor').close(); vulBoeken(); vulLijst(); tekenBlokken();
 });
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-sluit]')) d.close(); }));
@@ -1606,12 +1638,13 @@ $('importBestand').addEventListener('change', async () => {
   try {
     const d = JSON.parse(await f.text()), lijst = Array.isArray(d) ? d : d.opgaven;
     if (!Array.isArray(lijst)) throw new Error();
-    const nieuw = lijst.filter(o => o && o.nr != null && o.boek);
+    const nieuw = lijst.filter(o => o && o.nr != null && o.boek).map(o => { const c = Object.assign({}, o); delete c.eigen; return c; });
     const ks = new Set(nieuw.map(sleutel));
     eigen = eigen.filter(o => !ks.has(sleutel(o))).concat(nieuw);
-    opslag.schrijf('opgaven', eigen); vulBoeken(); vulLijst(); tekenBlokken();
+    if (!await bewaarEigen()) throw new Error('vol');
+    vulBoeken(); vulLijst(); tekenBlokken();
     melding(`${nieuw.length} opgaven ingelezen`);
-  } catch (e) { alert('Dit bestand kan ik niet lezen. Kies een bestand dat met Exporteren is gemaakt.'); }
+  } catch (e) { if (e.message === 'vol') { alert('Opslaan lukt niet: het geheugen van het apparaat is vol.'); } else alert('Dit bestand kan ik niet lezen. Kies een bestand dat met Exporteren is gemaakt.'); }
   $('importBestand').value = '';
 });
 
@@ -1651,11 +1684,12 @@ let mt; function melding(t) { const m = $('melding'); m.textContent = t; m.class
 for (const l of bordData.lijnen) if (l.y0 == null) grenzen(l);
 zetTool(inst.tool); zetKleur(inst.kleur); zetDikte(inst.dikte); zetStippel(!!inst.stippel); zetAchtergrond(inst.achtergrond); zetZoom(inst.zoom);
 if (inst.tool !== 'pen' && inst.tool !== 'vorm' && inst.tool !== 'marker') zetTool('pen');
-knoppenBij(); tekenBlokken();
+knoppenBij();
+laadEigen().then(() => { tekenBlokken(); vulBoeken(); });
 document.fonts && document.fonts.ready.then(schaal);
 if (!opslag.lees('uitlegGezien', false)) { opslag.schrijf('uitlegGezien', true); $('uitleg').showModal(); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-window.__wl = { herken, maakFunctie, fmt };   // voor testen
+window.__wl = { herken, maakFunctie, fmt, regelHTML, stappenVan };   // voor testen
 </script>
 </body>
 </html>
