@@ -166,7 +166,8 @@ dialog.grdlg{max-width:min(1240px,98vw);overflow:auto}
 #grKeuze{display:flex;gap:6px;padding:4px 20px 8px;overflow-x:auto;scrollbar-width:thin}#grKeuze button{flex:none}#grKeuze[hidden]{display:none}
 #grKeuze button{border:1px solid var(--line);background:#fffaf0;border-radius:999px;padding:6px 12px;font:700 14px Nunito,sans-serif;color:var(--ink);cursor:pointer}
 #grKeuze button.aan{background:var(--klei);color:#fff;border-color:var(--klei)}
-.grbody{display:flex;gap:22px;padding:4px 20px 16px;align-items:flex-start}
+.grbody{display:flex;flex-direction:column;gap:10px;padding:4px 20px 16px}
+.grrij{display:flex;gap:18px;justify-content:center;align-items:flex-start}.grrij.onder{flex-direction:column;align-items:center}
 .gkpad{flex:none;width:340px;display:grid;grid-template-columns:repeat(5,1fr);gap:3px 7px;background:linear-gradient(#36404e,#252c36);border-radius:22px 22px 34px 34px;padding:16px 14px 22px;box-shadow:inset 0 0 0 3px #5aa0e6,0 6px 18px #0004;-webkit-user-select:none;user-select:none}
 .gkc{display:flex;flex-direction:column}
 .gkl{display:flex;justify-content:space-between;font:800 9px/1 Nunito,sans-serif;height:11px;padding:0 2px;white-space:nowrap}
@@ -181,16 +182,14 @@ dialog.grdlg{max-width:min(1240px,98vw);overflow:auto}
 .gkpijl{position:relative;align-self:center;justify-self:center;width:100px;height:78px}
 .gkpijl .gk{position:absolute;width:33px;height:25px;font-size:14px;background:#5d6676}
 .gkpijl .up{left:33px;top:0}.gkpijl .down{left:33px;bottom:0}.gkpijl .left{left:0;top:26px}.gkpijl .right{right:0;top:26px}
-.grrechts{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
-#grScherm{width:min(100%,660px,calc((100vh - 400px) * 1.33));min-width:300px}#grScherm svg{width:100%;height:auto;display:block}
+#grScherm{flex:none}#grScherm svg{width:100%;height:100%;display:block;margin:0}
 #grScherm.stil svg *{transition:none!important}
 #grIntro{font-size:18px;line-height:1.35;color:var(--soft)}#grIntro:empty{display:none}
-#grUitleg{font-size:21px;line-height:1.45;min-height:64px;background:#fffaf0;border-radius:12px;padding:10px 14px;border:1px solid var(--line)}
+#grUitleg{font-size:21px;line-height:1.45;min-height:64px;margin-bottom:10px;background:#fffaf0;border-radius:12px;padding:10px 14px;border:1px solid var(--line)}
 .grknoppen{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .grknoppen button{height:44px;min-width:44px;border-radius:12px;border:1px solid var(--line);background:#fffaf0;font:800 16px Nunito,sans-serif;padding:0 14px;color:var(--ink);cursor:pointer}
 .grknoppen .hoofd{background:var(--klei);color:#fff;border-color:var(--klei);min-width:130px}
 #grTeller{color:var(--soft);font-weight:700;margin:0 6px}
-@media (max-width:980px){.grbody{flex-direction:column-reverse;align-items:center}.grrechts{width:100%}}
 svg.gr{font-family:Arial,'Liberation Sans','Helvetica Neue',Helvetica,sans-serif}
 svg.grafiek .vu{opacity:1;transition:opacity .2s}.zien svg.grafiek .vu{opacity:0;transition-delay:var(--d,0s)}
 .toets{display:inline-block;font-family:Nunito,system-ui,sans-serif;font-weight:800;font-size:.6em;line-height:1;padding:.32em .55em .38em;margin:0 .08em;border-radius:.35em;background:#3d4650;color:#fff;vertical-align:.15em;box-shadow:0 .12em 0 #222;white-space:nowrap}.toets.k2nd{background:#9fd0f0;color:#10263a}.toets.kalpha{background:#a8d88a;color:#123}.toets.kwit{background:#fff;color:#111;border:1px solid #888}.toets .t2{display:block;font-size:.72em;color:#7fd0ff;margin-bottom:.15em}.toets.k2nd .t2,.toets.kwit .t2{color:#1d6fb0}
@@ -426,8 +425,9 @@ label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:va
 <dialog id="grDemo" class="grdlg">
   <div class="dkop"><h2 id="grTitel">Grafische rekenmachine</h2><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="grKeuze" hidden></div>
-  <div class="grbody"><div class="gkpad" id="grPad"></div>
-    <div class="grrechts"><div id="grIntro"></div><div id="grScherm"></div><div id="grUitleg"></div>
+  <div class="grbody"><div id="grIntro"></div>
+    <div class="grrij"><div class="gkpad" id="grPad"></div><div id="grScherm"></div></div>
+    <div><div id="grUitleg"></div>
       <div class="grknoppen"><button id="grBegin" title="Naar het begin">⏮</button><button id="grTerug" title="Stap terug">◀</button><button id="grSpeel" class="hoofd">▶ Afspelen</button><button id="grVerder" title="Volgende toets">▶|</button><span id="grTeller"></span><button id="grTempo">Tempo: normaal</button><span style="color:var(--soft);font-size:14px;flex:1;min-width:180px">Of druk zelf op de toets met de rode stippellijn.</span></div>
     </div></div>
 </dialog>
@@ -1234,9 +1234,24 @@ function grOpen(regel, titel, hulp) {
   try { grSpeler.st = grStappen(regel); } catch (e) { grSpeler.st = [{ k: null, s: regel, t: 'Dit scherm kan ik niet afspelen: ' + e.message }]; }
   grSpeler.i = 0; grStop();
   if (!d.open) d.showModal();
-  grToon(false);
+  grToon(false); grMaat();
   setTimeout(() => grSpeel(), 700);
 }
+/* toetsen en scherm naast elkaar en precies even hoog; alles past in het venster */
+function grMaat() {
+  const d = $('grDemo'); if (!d.open) return;
+  const pad = $('grPad'), sch = $('grScherm'), rij = pad.parentElement, R = 246 / 326;
+  pad.style.zoom = 1; const h0 = pad.offsetHeight, w0 = pad.offsetWidth;
+  const breed = rij.clientWidth, overig = d.querySelector('.dkop').offsetHeight + ($('grKeuze').hidden ? 0 : $('grKeuze').offsetHeight) + $('grIntro').offsetHeight + $('grUitleg').offsetHeight + d.querySelector('.grknoppen').offsetHeight + 70;
+  const hoog = window.innerHeight * 0.92 - overig;
+  let H = Math.min(hoog, (breed - 18) / (w0 / h0 + 1 / R), 680);
+  const onder = H < 260; rij.classList.toggle('onder', onder);
+  if (onder) H = Math.min(breed * R, 420);
+  pad.style.zoom = (onder ? Math.min(1, breed / w0) : H / h0).toFixed(3);
+  sch.style.height = H + 'px'; sch.style.width = H / R + 'px';
+  if (!onder) { const echt = pad.getBoundingClientRect().height; if (echt > 0 && Math.abs(echt - H) > 1) pad.style.zoom = (+pad.style.zoom * H / echt).toFixed(4); }
+}
+window.addEventListener('resize', grMaat);
 function grToon(anim) {
   const sp = grSpeler, s = sp.st[sp.i], el = $('grScherm');
   el.classList.remove('zien'); el.classList.toggle('stil', !anim);
