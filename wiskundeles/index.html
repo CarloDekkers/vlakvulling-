@@ -277,6 +277,7 @@ dialog.klein{max-width:min(460px,94vw)}
 #assenBalk button{height:44px;min-width:44px;padding:0 12px;border-radius:11px;border:1px solid var(--line);background:#fff;font-weight:800;font-size:15px;color:var(--ink)}
 #assenBalk button.aan{background:#dbe7f7;border-color:#1f5fd1}
 #assenBalk .ab-ok{background:var(--klei);border-color:var(--klei);color:#fff;padding:0 18px}
+#assenBalk .ab-rij[hidden]{display:none}
 #assenBalk .ab-rij{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
 #assenBalk .ab-scheid{width:1px;align-self:stretch;background:var(--line);margin:0 4px}
 #assenBalk input{width:58px;height:40px;border:1px solid var(--line);border-radius:10px;font:inherit;font-weight:800;font-size:15px;text-align:center;background:#fff;color:var(--ink)}
@@ -453,6 +454,7 @@ dialog.klein{max-width:min(460px,94vw)}
   </div>
   <div class="ab-rij">
     <button data-r="streep" title="Streepjes op de assen">streepjes</button><button data-r="getal" title="Getallen bij de streepjes">getallen</button>
+    <span id="abElk" class="ab-rij"><span class="ab-k">bij elk</span><button data-ge="1">1e</button><button data-ge="2">2e</button><button data-ge="3">3e</button><button data-ge="5">5e</button><span class="ab-k">streepje</span></span>
     <span class="ab-scheid"></span>
     <span class="ab-k"><i>x</i></span><input id="abXmin" inputmode="decimal" title="x van"><span class="ab-k">t/m</span><input id="abXmax" inputmode="decimal" title="x tot en met">
     <span class="ab-k"><i>y</i></span><input id="abYmin" inputmode="decimal" title="y van"><span class="ab-k">t/m</span><input id="abYmax" inputmode="decimal" title="y tot en met">
@@ -3886,6 +3888,7 @@ function assenBalkBij() {
   const q = greep.param;
   b.querySelectorAll('[data-r]').forEach(k => k.classList.toggle('aan', k.dataset.r === (q.raster || 'geen') || k.dataset.r === 'streep' && q.streep !== false || k.dataset.r === 'getal' && !!q.getal));
   b.dataset.bron = greep.bron ? 'ja' : 'nee';
+  $('abElk').hidden = !q.getal; $('abElk').querySelectorAll('[data-ge]').forEach(k => k.classList.toggle('aan', +k.dataset.ge === (q.getalElk || 1)));
   const br = assenBereik(q), kw = assenKwadrant(q);
   $('abKwad').innerHTML = KWADRANTEN.map(([c, t]) => `<button class="kw${c === kw ? ' aan' : ''}" data-kw="${c}" title="${t}">${kwadIcoon(c)}</button>`).join('');
   // de getallen alleen opnieuw invullen als het om een ander assenstelsel gaat of als je er niet in typt
@@ -4491,14 +4494,19 @@ function tekenAssen(ctx, l, dy) {
   }
   ctx.strokeStyle = l.kleur; ctx.fillStyle = l.kleur; ctx.lineWidth = l.dikte; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   ctx.beginPath(); ctx.moveTo(X0, oy); ctx.lineTo(X1, oy); ctx.moveTo(ox, Y1); ctx.lineTo(ox, Y0);
-  const k = Math.max(5, Math.min(9, e * 0.18));
-  if (q.streep !== false) { for (const x of xs) { ctx.moveTo(x, oy - k); ctx.lineTo(x, oy + k); } for (const y of ys) { ctx.moveTo(ox - k, y); ctx.lineTo(ox + k, y); } }
+  const k = Math.max(3.5, Math.min(6, e * 0.12));
   ctx.stroke();
+  if (q.streep !== false) {   // streepjes: korter en dunner dan de as zelf
+    ctx.lineWidth = Math.max(1.2, l.dikte * 0.55); ctx.beginPath();
+    for (const x of xs) { ctx.moveTo(x, oy - k); ctx.lineTo(x, oy + k); } for (const y of ys) { ctx.moveTo(ox - k, y); ctx.lineTo(ox + k, y); }
+    ctx.stroke(); ctx.lineWidth = l.dikte;
+  }
   if (q.getal) {   // getallen bij de streepjes; staan ze te dicht op elkaar, dan bij elk 2e, 5e ... streepje
     const stap = q.stap || 1, fs = Math.max(13, Math.min(22, e * 0.42)), tekst = i => { const v = +(i * stap).toPrecision(10); return (v < 0 ? '−' : '') + String(Math.abs(v)).replace('.', ','); };
     ctx.font = `700 ${fs}px Nunito, system-ui, sans-serif`;
     const nx = Math.round((X1 - ox) / e), nxa = Math.round((ox - X0) / e), ny = Math.round((oy - Y0) / e), nyb = Math.round((Y1 - oy) / e);
-    const breed = Math.max(ctx.measureText(tekst(nx)).width, ctx.measureText(tekst(-nxa)).width), elk = [1, 2, 5, 10, 20, 50].find(m => m * e >= breed + 8) || 100, elkY = [1, 2, 5, 10, 20, 50].find(m => m * e >= fs * 1.2) || 100;
+    const breed = Math.max(ctx.measureText(tekst(nx)).width, ctx.measureText(tekst(-nxa)).width), om = q.getalElk || 1, past = (m, min) => m * e >= min, kies = min => [1, 2, 3, 4, 5, 10, 20, 50].map(m => m * om).find(m => past(m, min)) || 100 * om,
+      elk = kies(breed + 8), elkY = kies(fs * 1.2);
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     for (const x of xs) { const i = Math.round((x - ox) / e); if (i % elk === 0) ctx.fillText(tekst(i), x, oy + k + 4); }
     ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
@@ -4623,6 +4631,8 @@ function eindeWijzer(e) {
 }
 bord.addEventListener('pointerup', eindeWijzer);
 $('assenBalk').addEventListener('click', e => {
+  const ge = e.target.closest('[data-ge]');
+  if (ge && greep && greep.vorm === 'assen') { wijzigAssen(q => { q.getalElk = +ge.dataset.ge; }); return; }
   const kw = e.target.closest('[data-kw]');
   if (kw && greep && greep.vorm === 'assen') { const c = kw.dataset.kw; wijzigAssen(q => zetAssenBereik(q, kwadrantBereik(assenBereik(q), c), false)); return; }
   const k = e.target.closest('[data-r]'); if (!k || !greep || greep.vorm !== 'assen') return;
