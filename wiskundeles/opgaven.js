@@ -128,5 +128,42 @@ window.OPGAVEN = [
       'Zo loopt het punt de hele cirkel rond:',
       'eenheidscirkel: rond'
     ]
+  },
+  {
+    boek: 'Voorbeeld (Getal & Ruimte)', hoofdstuk: 5, htitel: 'Cosinusregel', nr: '1',
+    titel: 'BC berekenen via hoek D',
+    vraag: 'In driehoek ABC ligt D op AB, met AC = 5, CD = 6, AD = 4 en DB = 3.\nBereken BC. Rond af op één decimaal.\ndriehoek: A(0,0) B(7,0) C(0.625,4.961) ; punt: D(4,0) ; lijn: CD ; AC=5, CD=6, AD=4, DB=3',
+    stappen: [
+      'Eerst hoek ADC, in driehoek ACD (cosinusregel).',
+      'driehoek: A(0,0) B(7,0) C(0.625,4.961) ; punt: D(4,0) ; lijn: CD ; AC=5, CD=6, AD=4, DB=3 ; licht: AC CD AD ; hoek: ADC=?',
+      'AC^2 = AD^2 + CD^2 - 2 * AD * CD * cos ∠ADC',
+      '& 5^2 = 4^2 + 6^2 - 2 * 4 * 6 * cos ∠ADC',
+      '25 = 52 - 48 cos ∠ADC  =>  cos ∠ADC = {27/48} = {9/16}',
+      '∠BDC = 180° - ∠ADC, dus cos ∠BDC = -{9/16}',
+      '& (∠ADC ≈ 55,8° en ∠BDC ≈ 124,2°)',
+      'Nu BC, in driehoek BCD.',
+      'driehoek: A(0,0) B(7,0) C(0.625,4.961) ; punt: D(4,0) ; lijn: CD ; AC=5, CD=6, AD=4, DB=3 ; licht: CD DB ; hoek: BDC=124,2° ; BC=?',
+      'BC^2 = CD^2 + DB^2 - 2 * CD * DB * cos ∠BDC',
+      '& BC^2 = 6^2 + 3^2 - 2 * 6 * 3 * (-{9/16}) = 45 + 20,25 = 65,25',
+      'antwoord: BC = sqrt(65,25) ≈ 8,1'
+    ]
+  },
+  {
+    boek: 'Voorbeeld (Getal & Ruimte)', hoofdstuk: 5, htitel: 'Cosinusregel', nr: '2',
+    titel: 'AC exact berekenen',
+    vraag: 'In driehoek ABC ligt D op BC, met AB = 5, AD = 4, BD = 2 en CD = 4{1/2}.\nBereken exact AC.\ndriehoek: A(0,0) B(5,0) C(0.775,4.94) ; punt: D(3.7,1.52) ; lijn: AD ; AB=5, AD=4, BD=2, CD=4{1/2}',
+    stappen: [
+      'Eerst cos ∠B, in driehoek ABD (cosinusregel).',
+      'driehoek: A(0,0) B(5,0) C(0.775,4.94) ; punt: D(3.7,1.52) ; lijn: AD ; AB=5, AD=4, BD=2, CD=4{1/2} ; licht: AB BD AD ; hoek: ABD=?',
+      'AD^2 = AB^2 + BD^2 - 2 * AB * BD * cos ∠B',
+      '& 4^2 = 5^2 + 2^2 - 2 * 5 * 2 * cos ∠B',
+      '16 = 29 - 20 cos ∠B  =>  cos ∠B = {13/20}',
+      'Nu AC, in driehoek ABC. Daarin is BC = BD + DC = 2 + 4{1/2} = 6{1/2}.',
+      'driehoek: A(0,0) B(5,0) C(0.775,4.94) ; punt: D(3.7,1.52) ; lijn: AD ; AB=5, AD=4, BD=2, CD=4{1/2} ; licht: AB BC ; hoek: ABD=? ; AC=?',
+      'AC^2 = AB^2 + BC^2 - 2 * AB * BC * cos ∠B',
+      '& AC^2 = 5^2 + (6{1/2})^2 - 2 * 5 * 6{1/2} * {13/20}',
+      '& AC^2 = 25 + 42{1/4} - 42{1/4} = 25',
+      'antwoord: AC = sqrt(25) = 5'
+    ]
   }
 ];

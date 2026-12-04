@@ -498,23 +498,31 @@ function toppen(f, a, b) {
 }
 
 /* ---------- driehoek met letters, zijden, hoeken en oplichten ---------- */
+/* tekst in een plaatje: breuken als ½, wortel als √, echt minteken */
+function svgTekst(t) {
+  const B = { '1/2': '½', '1/3': '⅓', '2/3': '⅔', '1/4': '¼', '3/4': '¾', '1/5': '⅕', '1/8': '⅛' };
+  return esc(String(t).replace(/\{(\d+)\/(\d+)\}/g, (m, a, b) => B[a + '/' + b] || a + '/' + b).replace(/sqrt\(([^()]*)\)/g, '√$1').replace(/-/g, '−'));
+}
 function driehoekSVG(regel) {
   const delen = regel.split(';').map(x => x.trim()).filter(Boolean);
   const kop = delen.shift() || 'ABC';
+  const PUNT = /([A-Z]'?)\s*\(\s*(-?[\d.]+)\s*[,;]\s*(-?[\d.]+)\s*\)/g;
   let namen, xy = {};
-  const cm = [...kop.matchAll(/([A-Z]'?)\s*\(\s*(-?[\d.]+)\s*[,;]\s*(-?[\d.]+)\s*\)/g)];
-  if (cm.length === 3) { namen = cm.map(m => m[1]); cm.forEach(m => xy[m[1]] = [+m[2], +m[3]]); }
+  const cm = [...kop.matchAll(PUNT)];
+  if (cm.length >= 3) { namen = cm.slice(0, 3).map(m => m[1]); cm.forEach(m => xy[m[1]] = [+m[2], +m[3]]); }
   else { const n = kop.replace(/\s/g, '').match(/[A-Z]'?/g); namen = n && n.length === 3 ? n : ['A', 'B', 'C']; xy = null; }
   const sk = (p, q) => [p, q].sort().join('');
-  const zl = {}, zw = {}, hoeken = {}, licht = []; let recht = null;
+  const zl = {}, zw = {}, hoeken = {}, licht = [], extraPt = {}, extraLijn = []; let recht = null;
   for (const d of delen) {
     let m;
     if ((m = d.match(/^recht(?:e hoek)?\s*:\s*([A-Z]'?)/i))) recht = m[1];
     else if ((m = d.match(/^licht\s*:\s*(.+)$/i))) licht.push(...(m[1].match(/[A-Z]'?(?:[A-Z]'?)?/g) || []));
-    else if ((m = d.match(/^hoek(?:en)?\s*:\s*(.+)$/i))) for (const h of m[1].split(',')) { const q = h.trim().match(/^([A-Z]'?)\s*(?:=\s*(.+))?$/); if (q) hoeken[q[1]] = q[2] ? q[2].trim() : ''; }
+    else if ((m = d.match(/^punt(?:en)?\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(PUNT)) extraPt[q[1]] = [+q[2], +q[3]];
+    else if ((m = d.match(/^lijn(?:en|stukken)?\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(/([A-Z]'?)([A-Z]'?)/g)) extraLijn.push([q[1], q[2]]);
+    else if ((m = d.match(/^hoek(?:en)?\s*:\s*(.+)$/i))) for (const h of m[1].split(',')) { const q = h.trim().match(/^((?:[A-Z]'?){1,3}?)\s*(?:=\s*(.+))?$/); if (q) hoeken[q[1]] = q[2] ? q[2].trim() : ''; }
     else for (const z of d.split(',')) {
       const q = z.trim().match(/^([A-Z]'?)([A-Z]'?)\s*=\s*(.+)$/);
-      if (q) { const k = sk(q[1], q[2]); zl[k] = q[3].trim(); const v = parseFloat(q[3].replace(',', '.')); if (isFinite(v) && v > 0) zw[k] = v; }
+      if (q) { const k = sk(q[1], q[2]); zl[k] = { p: q[1], q: q[2], t: q[3].trim() }; const v = parseFloat(q[3].replace(',', '.')); if (isFinite(v) && v > 0) zw[k] = v; }
     }
   }
   const [P, Q, R] = namen;
@@ -540,36 +548,48 @@ function driehoekSVG(regel) {
       xy = { [U]: [0, 0], [W]: [lang, 0], [T]: [x, Math.sqrt(Math.max(0, dUT * dUT - x * x))] };
     }
   }
+  Object.assign(xy, extraPt);
+  const alle = Object.keys(xy);
   // schalen naar het plaatje (y omhoog)
-  const ps = namen.map(n => xy[n]);
+  const ps = alle.map(n => xy[n]);
   const mnx = Math.min(...ps.map(p => p[0])), mxx = Math.max(...ps.map(p => p[0])), mny = Math.min(...ps.map(p => p[1])), mxy = Math.max(...ps.map(p => p[1]));
   const k = Math.min(560 / Math.max(mxx - mnx, 1e-6), 330 / Math.max(mxy - mny, 1e-6)), m = 64;
   const W = (mxx - mnx) * k + 2 * m, H = (mxy - mny) * k + 2 * m;
-  const pt = {}; namen.forEach(n => pt[n] = [m + (xy[n][0] - mnx) * k, m + (mxy - xy[n][1]) * k]);
+  const pt = {}; alle.forEach(n => pt[n] = [m + (xy[n][0] - mnx) * k, m + (mxy - xy[n][1]) * k]);
   const zw2 = [(pt[P][0] + pt[Q][0] + pt[R][0]) / 3, (pt[P][1] + pt[Q][1] + pt[R][1]) / 3];
   const nrm = v => { const l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; };
-  let svg = `<svg class="grafiek" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
-  // oplichtende hoeken (vlak) onder de rest
-  const boog = (V, r) => { const [Y, Z] = namen.filter(n => n !== V), u1 = nrm([pt[Y][0] - pt[V][0], pt[Y][1] - pt[V][1]]), u2 = nrm([pt[Z][0] - pt[V][0], pt[Z][1] - pt[V][1]]);
+  const r1 = v => Math.round(v * 10) / 10;
+  let svg = `<svg class="grafiek" width="${r1(W)}" height="${r1(H)}" viewBox="0 0 ${r1(W)} ${r1(H)}">`;
+  // hoek bij V tussen de stralen naar Y en Z
+  const boog = (V, Y, Z, r) => { const u1 = nrm([pt[Y][0] - pt[V][0], pt[Y][1] - pt[V][1]]), u2 = nrm([pt[Z][0] - pt[V][0], pt[Z][1] - pt[V][1]]);
     const sw = u1[0] * u2[1] - u1[1] * u2[0] > 0 ? 1 : 0;
-    return { u1, u2, d: `M${pt[V][0] + r * u1[0]} ${pt[V][1] + r * u1[1]}A${r} ${r} 0 0 ${sw} ${pt[V][0] + r * u2[0]} ${pt[V][1] + r * u2[1]}`, sw }; };
-  for (const l of licht) if (l.length <= 2 && namen.includes(l)) { const b = boog(l, 46);
-    svg += `<path class="vs" style="--d:2.3s" d="M${pt[l][0]} ${pt[l][1]}L${b.d.slice(1)}Z" fill="#e07b12" opacity=".35"/>`; }
+    return { u1, u2, d: `M${r1(pt[V][0] + r * u1[0])} ${r1(pt[V][1] + r * u1[1])}A${r} ${r} 0 0 ${sw} ${r1(pt[V][0] + r * u2[0])} ${r1(pt[V][1] + r * u2[1])}` }; };
+  const hoekVan = naam => { const l = naam.match(/[A-Z]'?/g) || [];   // 'B' (hoek van de driehoek) of 'ADC'
+    if (l.length === 3 && pt[l[0]] && pt[l[1]] && pt[l[2]]) return [l[1], l[0], l[2]];
+    if (l.length === 1 && namen.includes(l[0])) { const [Y, Z] = namen.filter(n => n !== l[0]); return [l[0], Y, Z]; }
+    return null; };
+  // oplichtende hoeken (vlak) onder de rest
+  for (const l of licht) { const h = (l.length <= 2 && !/[A-Z]'?[A-Z]/.test(l)) ? hoekVan(l) : null; if (!h) continue;
+    const b = boog(...h, 46); svg += `<path class="vs" style="--d:2.3s" d="M${r1(pt[h[0]][0])} ${r1(pt[h[0]][1])}L${b.d.slice(1)}Z" fill="#e07b12" opacity=".35"/>`; }
+  const lijn = (a, b, cls, extra) => `<path class="${cls}" pathLength="1" d="M${r1(pt[a][0])} ${r1(pt[a][1])}L${r1(pt[b][0])} ${r1(pt[b][1])}" ${extra}/>`;
   const zijden = [[P, Q], [Q, R], [R, P]];
-  zijden.forEach(([a, b], i) => svg += `<path class="teken" pathLength="1" d="M${pt[a][0]} ${pt[a][1]}L${pt[b][0]} ${pt[b][1]}" stroke="#2e2a23" stroke-width="3.5" stroke-linecap="round" style="--d:${i * 0.45}s;--t:.5s"/>`);
-  for (const l of licht) if (!namen.includes(l)) { const a = l.match(/[A-Z]'?/g); if (a && a.length === 2 && namen.includes(a[0]) && namen.includes(a[1]))
-    svg += `<path class="teken gloei" pathLength="1" d="M${pt[a[0]][0]} ${pt[a[0]][1]}L${pt[a[1]][0]} ${pt[a[1]][1]}" stroke="#e07b12" stroke-width="9" stroke-linecap="round" opacity=".85" style="--d:2.3s;--t:.6s"/>`; }
-  if (recht && pt[recht]) { const b = boog(recht, 1), z = 20, V = pt[recht];
-    svg += `<path class="vs" style="--d:1.8s" d="M${V[0] + z * b.u1[0]} ${V[1] + z * b.u1[1]}l${z * b.u2[0]} ${z * b.u2[1]}l${-z * b.u1[0]} ${-z * b.u1[1]}" fill="none" stroke="#2e2a23" stroke-width="2.5"/>`; }
-  for (const [V, w] of Object.entries(hoeken)) if (pt[V] && V !== recht) { const b = boog(V, 38), bis = nrm([b.u1[0] + b.u2[0], b.u1[1] + b.u2[1]]);
+  zijden.forEach(([a, b], i) => svg += lijn(a, b, 'teken', `stroke="#2e2a23" stroke-width="3.5" stroke-linecap="round" style="--d:${i * 0.45}s;--t:.5s"`));
+  extraLijn.forEach(([a, b], i) => { if (pt[a] && pt[b]) svg += lijn(a, b, 'teken', `stroke="#2e2a23" stroke-width="3" stroke-linecap="round" style="--d:${1.35 + i * 0.35}s;--t:.45s"`); });
+  for (const l of licht) { const a = l.match(/[A-Z]'?/g); if (a && a.length === 2 && pt[a[0]] && pt[a[1]])
+    svg += lijn(a[0], a[1], 'teken gloei', `stroke="#e07b12" stroke-width="9" stroke-linecap="round" opacity=".85" style="--d:2.3s;--t:.6s"`); }
+  if (recht && pt[recht] && namen.includes(recht)) { const [Y, Z] = namen.filter(n => n !== recht), b = boog(recht, Y, Z, 1), z = 20, V = pt[recht];
+    svg += `<path class="vs" style="--d:1.8s" d="M${r1(V[0] + z * b.u1[0])} ${r1(V[1] + z * b.u1[1])}l${r1(z * b.u2[0])} ${r1(z * b.u2[1])}l${r1(-z * b.u1[0])} ${r1(-z * b.u1[1])}" fill="none" stroke="#2e2a23" stroke-width="2.5"/>`; }
+  for (const [naam, w] of Object.entries(hoeken)) { const h = hoekVan(naam); if (!h || (naam === recht)) continue;
+    const b = boog(...h, 38), bis = nrm([b.u1[0] + b.u2[0], b.u1[1] + b.u2[1]]), V = pt[h[0]];
     const tekst = /^-?[\d.,]+$/.test(w) ? w + '°' : w;
-    svg += `<g class="vs" style="--d:1.9s"><path d="${b.d}" fill="none" stroke="#1f5fd1" stroke-width="2.5"/>${tekst ? `<text x="${pt[V][0] + 66 * bis[0]}" y="${pt[V][1] + 66 * bis[1] + 7}" font-size="21" font-weight="700" text-anchor="middle" fill="#1f5fd1">${fmt(tekst)}</text>` : ''}</g>`; }
-  namen.forEach(n => { const u = nrm([pt[n][0] - zw2[0], pt[n][1] - zw2[1]]);
-    svg += `<text class="vs" style="--d:1.3s" x="${pt[n][0] + 28 * u[0]}" y="${pt[n][1] + 28 * u[1] + 9}" font-size="26" font-weight="800" text-anchor="middle" fill="#2e2a23">${esc(n)}</text>`; });
-  zijden.forEach(([a, b]) => { const t = zl[sk(a, b)]; if (!t) return;
+    svg += `<g class="vs" style="--d:1.9s"><path d="${b.d}" fill="none" stroke="#1f5fd1" stroke-width="2.5"/>${tekst ? `<text x="${r1(V[0] + 66 * bis[0])}" y="${r1(V[1] + 66 * bis[1] + 7)}" font-size="21" font-weight="700" text-anchor="middle" fill="#1f5fd1" paint-order="stroke" stroke="#fff" stroke-width="5">${svgTekst(tekst)}</text>` : ''}</g>`; }
+  alle.forEach(n => { const u = nrm([pt[n][0] - zw2[0], pt[n][1] - zw2[1]]);
+    svg += `<text class="vs" style="--d:${namen.includes(n) ? 1.3 : 1.6}s" x="${r1(pt[n][0] + 28 * u[0])}" y="${r1(pt[n][1] + 28 * u[1] + 9)}" font-size="26" font-weight="800" text-anchor="middle" fill="#2e2a23">${esc(n)}</text>`;
+    if (!namen.includes(n)) svg += `<circle class="vs" style="--d:1.6s" cx="${r1(pt[n][0])}" cy="${r1(pt[n][1])}" r="4.5" fill="#2e2a23"/>`; });
+  for (const { p: a, q: b, t } of Object.values(zl)) { if (!pt[a] || !pt[b]) continue;
     const mid = [(pt[a][0] + pt[b][0]) / 2, (pt[a][1] + pt[b][1]) / 2];
     let nn = nrm([-(pt[b][1] - pt[a][1]), pt[b][0] - pt[a][0]]); if ((mid[0] - zw2[0]) * nn[0] + (mid[1] - zw2[1]) * nn[1] < 0) nn = [-nn[0], -nn[1]];
-    svg += `<text class="vs" style="--d:1.6s" x="${mid[0] + 26 * nn[0]}" y="${mid[1] + 26 * nn[1] + 8}" font-size="22" font-weight="700" text-anchor="middle" fill="#d62f2f">${fmt(t)}</text>`; });
+    svg += `<text class="vs" style="--d:1.9s" x="${r1(mid[0] + 24 * nn[0])}" y="${r1(mid[1] + 24 * nn[1] + 8)}" font-size="22" font-weight="700" text-anchor="middle" fill="#d62f2f" paint-order="stroke" stroke="#fff" stroke-width="5">${svgTekst(t)}</text>`; }
   return svg + '</svg>';
 }
 
@@ -705,7 +725,7 @@ function blokHTML(b) {
   const vraag = String(o.vraag || '').split('\n').map(r => `<div>${regelHTML(r)}</div>`).join('');
   return `<div class="kop"><span class="label">H${esc(o.hoofdstuk)} · ${esc(o.nr)}</span><span class="titel">${fmt(o.titel || '')}</span>
       <div class="blokknoppen">${st.length ? `<span class="teller"></span><button data-k="terug" title="Stap terug">◀</button><button class="vol" data-k="verder">Volgende ▶</button>` : ''}<button data-k="weg" title="Weghalen">✕</button></div></div>
-    <div class="vraag">${vraag}${o.afbeelding ? `<img src="${esc(o.afbeelding)}" alt="">` : ''}</div>
+    <div class="vraag zien">${vraag}${o.afbeelding ? `<img src="${esc(o.afbeelding)}" alt="">` : ''}</div>
     ${st.length ? `<div class="uitwerking">${st.map((regels, i) => `<div class="stap" data-i="${i}">${regels.map(r => `<div>${regelHTML(r)}</div>`).join('')}</div>`).join('')}</div>` : ''}
     <div class="schrijfruimte"></div>`;
 }
@@ -715,6 +735,7 @@ function tekenBlokken() {
     const el = document.createElement('section');
     el.className = 'blok ' + b.soort; el.dataset.id = b.id; el.innerHTML = blokHTML(b);
     vel.appendChild(el); zetStap(b, b.stap || 0, false);
+    const vr = el.querySelector('.vraag'); if (vr) startAnims(vr, true);
   }
   vel.querySelectorAll('img').forEach(i => i.addEventListener('load', schaal));
   schaal();
