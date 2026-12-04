@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Wiskundeles">
@@ -62,6 +62,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 #vel{position:absolute;left:0;top:0;width:1200px;transform-origin:0 0;background:#fff;box-shadow:0 2px 18px #5c54462a;min-height:100%}
 #vel.ruitjes{background-image:linear-gradient(#d7e3f3 1px,transparent 1px),linear-gradient(90deg,#d7e3f3 1px,transparent 1px);background-size:30px 30px}
 #vel.lijnen{background-image:linear-gradient(transparent 39px,#d7e3f3 39px);background-size:100% 40px}
+html,body{touch-action:manipulation}
+#bord,#bord *{touch-action:none}
+#bord img{-webkit-user-drag:none}
 canvas.inkt{position:fixed;left:0;top:calc(var(--balk) + env(safe-area-inset-top));pointer-events:none;z-index:5}
 #bord.hand{cursor:grab}#bord.pen{cursor:crosshair}#bord.gum{cursor:cell}
 
@@ -954,7 +957,7 @@ let bordData = opslag.lees('bord', null) || { blokken: [{ id: nieuwId(), soort: 
 function nieuwId() { return Math.random().toString(36).slice(2, 9); }
 function bewaarBord() {   // pas opslaan als de pen even rust: opslaan kost tijd en mag het schrijven niet laten haperen
   clearTimeout(bewaarBord.t);
-  bewaarBord.t = setTimeout(function nu() { if (bezig || performance.now() - penTijd < 600) { bewaarBord.t = setTimeout(nu, 700); return; } bewaarBord.t = 0; opslag.schrijf('bord', bordData); }, 1500);
+  bewaarBord.t = setTimeout(function nu() { if (bezig || performance.now() - penTijd < 2000) { bewaarBord.t = setTimeout(nu, 700); return; } bewaarBord.t = 0; opslag.schrijf('bord', bordData); }, 2000);
 }
 function bewaarBordNu() { if (bewaarBord.t) { clearTimeout(bewaarBord.t); bewaarBord.t = 0; opslag.schrijf('bord', bordData); } }
 addEventListener('pagehide', bewaarBordNu);
@@ -1062,7 +1065,7 @@ vel.addEventListener('click', e => {
 let s = 1, dpr = 1;
 function schaal() {
   const beschikbaar = bord.clientWidth - (bord.clientWidth > 900 ? 40 : 12);
-  s = Math.max(0.3, beschikbaar / VELB * inst.zoom);
+  s = Math.max(0.12, beschikbaar / VELB * inst.zoom);
   vel.style.transform = `scale(${s})`;
   vel.style.minHeight = (bord.clientHeight / s) + 'px';
   schaalEl.style.width = VELB * s + 'px';
@@ -1526,7 +1529,7 @@ function knijp() {
   knijpVraag = 0; if (!pan || !pan.ids || pan.ids.length < 2) return;
   const m = midden(pan.ids);
   let z = pan.z0 * m.d / pan.d0; if (Math.abs(z - 1) < 0.04) z = 1;   // klikt vast op de gewone grootte
-  z = Math.max(0.6, Math.min(4, z));
+  z = Math.max(0.3, Math.min(4, z));
   if (Math.abs(z - inst.zoom) > 0.002) { inst.zoom = z; schaal(); }
   bord.scrollLeft = schaalEl.offsetLeft + pan.vp[0] * s - m.x;
   bord.scrollTop = schaalEl.offsetTop + pan.vp[1] * s - m.y;
@@ -1537,7 +1540,7 @@ let wielTijd = 0;
 bord.addEventListener('wheel', e => {
   if (!e.ctrlKey) return; e.preventDefault();
   const r = bord.getBoundingClientRect(), o = oorsprong(), mx = e.clientX - r.left, my = e.clientY - r.top, vp = [(mx - o.x) / s, (my - o.y) / s];
-  inst.zoom = Math.max(0.6, Math.min(4, inst.zoom * Math.exp(-e.deltaY * 0.01))); schaal();
+  inst.zoom = Math.max(0.3, Math.min(4, inst.zoom * Math.exp(-e.deltaY * 0.01))); schaal();
   bord.scrollLeft = schaalEl.offsetLeft + vp[0] * s - mx; bord.scrollTop = schaalEl.offsetTop + vp[1] * s - my;
   clearTimeout(wielTijd); wielTijd = setTimeout(() => { bewaarInst(); toonZoomKeuze(); }, 400);
 }, { passive: false });
@@ -1549,7 +1552,8 @@ bord.addEventListener('pointerdown', e => {
   if (e.button > 0 && e.pointerType === 'mouse') return;
   if (!$('penPaneel').hidden) { sluitPenPaneel(); return; }   // eerst alleen het keuzepaneel dicht
   if (e.pointerType === 'pen') { if (!penGezien) { penGezien = true; opslag.schrijf('penGezien', true); } penTijd = performance.now(); if (pan) pan = null;
-    if (bezig && !bezig.pen && bezig.soort !== 'gum') { bezig = null; tekenLive(); } }   // de pen gaat voor: een lijn van de handpalm vervalt
+    if (bezig && !bezig.pen && bezig.soort !== 'gum') { bezig = null; tekenLive(); }
+    else if (bezig && bezig.pen) eindeWijzer({ pointerId: bezig.pointer, type: 'pointerup', pointerType: 'pen' }); }   // het optillen is gemist: vorige streek afmaken   // de pen gaat voor: een lijn van de handpalm vervalt
   else if (e.pointerType === 'touch' && penGezien && (performance.now() - penTijd < 1200 || (bezig && bezig.pen))) return;   // handpalm tijdens het schrijven
   bord.setPointerCapture(e.pointerId);
   const p = naarVel(e);
@@ -1702,6 +1706,12 @@ function eindeWijzer(e) {
   tekenLive();
 }
 bord.addEventListener('pointerup', eindeWijzer);
+bord.addEventListener('lostpointercapture', e => { if (bezig && bezig.pointer === e.pointerId) eindeWijzer(e); });
+// iPad: Safari mag niet zelf met de aanraking aan de haal gaan (dubbeltik-zoom, tekst selecteren, slepen).
+// Anders houdt hij een snelle tweede pennenstreek even vast om te kijken of het een dubbeltik is.
+for (const t of ['touchstart', 'touchmove', 'touchend']) bord.addEventListener(t, e => { if (!e.target.closest('button, a, input, select, textarea, label')) e.preventDefault(); }, { passive: false });
+bord.addEventListener('dblclick', e => e.preventDefault());
+for (const t of ['gesturestart', 'gesturechange']) document.addEventListener(t, e => e.preventDefault(), { passive: false });
 bord.addEventListener('pointercancel', eindeWijzer);
 bord.addEventListener('contextmenu', e => e.preventDefault());
 
