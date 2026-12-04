@@ -645,35 +645,36 @@ function svgTekst(t) {
   const B = { '1/2': '½', '1/3': '⅓', '2/3': '⅔', '1/4': '¼', '3/4': '¾', '1/5': '⅕', '1/8': '⅛' };
   return esc(String(t).replace(/\{(\d+)\/(\d+)\}/g, (m, a, b) => B[a + '/' + b] || a + '/' + b).replace(/sqrt\(([^()]*)\)/g, '√$1').replace(/-/g, '−'));
 }
+const puntNaam = n => esc(n).replace(/_(\d)/, '<tspan baseline-shift="sub" font-size="70%">$1</tspan>');
 const PAARKLEUREN = ['#d62f2f', '#1f5fd1', '#18904a'], PAARKLEUR = { rood: '#d62f2f', blauw: '#1f5fd1', groen: '#18904a', oranje: '#e07b12', paars: '#8a3fc4' };
 function driehoekSVG(regel, foto = null) {
   let geenLetters = false; const paren = [];
   const delen = regel.split(';').map(x => x.trim()).filter(Boolean);
   const kop = delen.shift() || 'ABC';
-  const PUNT = /([A-Z]'?)\s*\(\s*(-?[\d.]+)\s*[,;]\s*(-?[\d.]+)\s*\)/g;
+  const PUNT = /([A-Z](?:'|_\d)?)\s*\(\s*(-?[\d.]+)\s*[,;]\s*(-?[\d.]+)\s*\)/g;
   let namen, xy = {};
   const cm = [...kop.matchAll(PUNT)];
   if (cm.length >= 3) { namen = cm.slice(0, 3).map(m => m[1]); cm.forEach(m => xy[m[1]] = [+m[2], +m[3]]); }
-  else { const n = kop.replace(/\s/g, '').match(/[A-Z]'?/g); namen = n && n.length === 3 ? n : ['A', 'B', 'C']; xy = null; }
+  else { const n = kop.replace(/\s/g, '').match(/[A-Z](?:'|_\d)?/g); namen = n && n.length === 3 ? n : ['A', 'B', 'C']; xy = null; }
   const sk = (p, q) => [p, q].sort().join('');
   const zl = {}, zw = {}, hoeken = {}, licht = [], extraPt = {}, extraLijn = [], cirkels = [], bogen = [], vlakken = [], gelijk = [], stippel = [], rechten = []; let recht = null;
-  const lettersVan = t => t.match(/[A-Z]'?/g) || [];
+  const lettersVan = t => t.match(/[A-Z](?:'|_\d)?/g) || [];
   for (const d of delen) {
     let m;
     if (/^letters\s*:\s*(uit|nee|geen)$/i.test(d)) geenLetters = true;
     else if ((m = d.match(/^(?:paar|paren)\s*:\s*(.+)$/i))) for (const it of m[1].split(',')) { const w = it.trim().split(/\s+/); if (w.length >= 2) paren.push({ h: w[0], z: w[1], k: PAARKLEUR[(w[2] || '').toLowerCase()] || PAARKLEUREN[paren.length % 3] }); }
-    else if ((m = d.match(/^recht(?:e hoek(?:en)?)?\s*:\s*(.+)$/i))) rechten.push(...(m[1].match(/(?:[A-Z]'?){1,3}/g) || []));
-    else if ((m = d.match(/^cirkels?\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(/([A-Z]'?)\s*(?:r\s*=\s*)?(\d+(?:[.,]\d+)?)/g)) cirkels.push([q[1], parseFloat(q[2].replace(',', '.'))]);
+    else if ((m = d.match(/^recht(?:e hoek(?:en)?)?\s*:\s*(.+)$/i))) rechten.push(...(m[1].match(/(?:[A-Z](?:'|_\d)?){1,3}/g) || []));
+    else if ((m = d.match(/^cirkels?\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(/([A-Z](?:'|_\d)?)\s*(?:r\s*=\s*)?(\d+(?:[.,]\d+)?)/g)) cirkels.push([q[1], parseFloat(q[2].replace(',', '.'))]);
     else if ((m = d.match(/^(boog|sector)\s*:\s*(.+)$/i))) { const l = lettersVan(m[2]); if (l.length >= 3) bogen.push({ soort: m[1].toLowerCase(), M: l[0], A: l[1], B: l[2], groot: /groot/i.test(m[2]) }); }
     else if ((m = d.match(/^vlak\s*:\s*(.+)$/i))) for (const v of m[1].split(/[,]/)) { const l = lettersVan(v); if (l.length >= 3) vlakken.push(l); }
-    else if ((m = d.match(/^gelijk\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(/([A-Z]'?)([A-Z]'?)/g)) gelijk.push([q[1], q[2]]);
-    else if ((m = d.match(/^stippel\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(/([A-Z]'?)([A-Z]'?)/g)) stippel.push([q[1], q[2]]);
-    else if ((m = d.match(/^licht\s*:\s*(.+)$/i))) licht.push(...(m[1].match(/[A-Z]'?(?:[A-Z]'?)?/g) || []));
+    else if ((m = d.match(/^gelijk\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(/([A-Z](?:'|_\d)?)([A-Z](?:'|_\d)?)/g)) gelijk.push([q[1], q[2]]);
+    else if ((m = d.match(/^stippel\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(/([A-Z](?:'|_\d)?)([A-Z](?:'|_\d)?)/g)) stippel.push([q[1], q[2]]);
+    else if ((m = d.match(/^licht\s*:\s*(.+)$/i))) licht.push(...(m[1].match(/[A-Z](?:'|_\d)?(?:[A-Z](?:'|_\d)?)?/g) || []));
     else if ((m = d.match(/^punt(?:en)?\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(PUNT)) extraPt[q[1]] = [+q[2], +q[3]];
-    else if ((m = d.match(/^lijn(?:en|stukken)?\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(/([A-Z]'?)([A-Z]'?)/g)) extraLijn.push([q[1], q[2]]);
-    else if ((m = d.match(/^hoek(?:en)?\s*:\s*(.+)$/i))) for (const h of m[1].split(/,(?!\d)/)) { const q = h.trim().match(/^((?:[A-Z]'?){1,3}?)\s*(?:=\s*(.+))?$/); if (q) hoeken[q[1]] = q[2] ? q[2].trim() : ''; }
+    else if ((m = d.match(/^lijn(?:en|stukken)?\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(/([A-Z](?:'|_\d)?)([A-Z](?:'|_\d)?)/g)) extraLijn.push([q[1], q[2]]);
+    else if ((m = d.match(/^hoek(?:en)?\s*:\s*(.+)$/i))) for (const h of m[1].split(/,(?!\d)/)) { const q = h.trim().match(/^((?:[A-Z](?:'|_\d)?){1,3}?)\s*(?:=\s*(.+))?$/); if (q) hoeken[q[1]] = q[2] ? q[2].trim() : ''; }
     else for (const z of d.split(/,(?!\d)/)) {
-      const q = z.trim().match(/^([A-Z]'?)([A-Z]'?)\s*=\s*(.+)$/);
+      const q = z.trim().match(/^([A-Z](?:'|_\d)?)([A-Z](?:'|_\d)?)\s*=\s*(.+)$/);
       if (q) { const k = sk(q[1], q[2]); zl[k] = { p: q[1], q: q[2], t: q[3].trim() }; const v = parseFloat(q[3].replace(',', '.')); if (isFinite(v) && v > 0) zw[k] = v; }
     }
   }
@@ -733,12 +734,12 @@ function driehoekSVG(regel, foto = null) {
   const boog = (V, Y, Z, r) => { const u1 = nrm([pt[Y][0] - pt[V][0], pt[Y][1] - pt[V][1]]), u2 = nrm([pt[Z][0] - pt[V][0], pt[Z][1] - pt[V][1]]);
     const sw = u1[0] * u2[1] - u1[1] * u2[0] > 0 ? 1 : 0;
     return { u1, u2, d: `M${r1(pt[V][0] + r * u1[0])} ${r1(pt[V][1] + r * u1[1])}A${r} ${r} 0 0 ${sw} ${r1(pt[V][0] + r * u2[0])} ${r1(pt[V][1] + r * u2[1])}` }; };
-  const hoekVan = naam => { const l = naam.match(/[A-Z]'?/g) || [];   // 'B' (hoek van de driehoek) of 'ADC'
+  const hoekVan = naam => { const l = naam.match(/[A-Z](?:'|_\d)?/g) || [];   // 'B' (hoek van de driehoek) of 'ADC'
     if (l.length === 3 && pt[l[0]] && pt[l[1]] && pt[l[2]]) return [l[1], l[0], l[2]];
     if (l.length === 1 && namen.includes(l[0])) { const [Y, Z] = namen.filter(n => n !== l[0]); return [l[0], Y, Z]; }
     return null; };
   // oplichtende hoeken (vlak) onder de rest
-  for (const l of licht) { const h = (l.length <= 2 && !/[A-Z]'?[A-Z]/.test(l)) ? hoekVan(l) : null; if (!h) continue;
+  for (const l of licht) { const h = (l.length <= 2 && !/[A-Z](?:'|_\d)?[A-Z]/.test(l)) ? hoekVan(l) : null; if (!h) continue;
     const b = boog(...h, 46); svg += `<path class="vs" style="--d:2.3s" d="M${r1(pt[h[0]][0])} ${r1(pt[h[0]][1])}L${b.d.slice(1)}Z" fill="#e07b12" fill-opacity=".35"/>`; }
   const lijn = (a, b, cls, extra) => `<path class="${cls}" pathLength="1" d="M${r1(pt[a][0])} ${r1(pt[a][1])}L${r1(pt[b][0])} ${r1(pt[b][1])}" ${extra}/>`;
   const zijden = [[P, Q], [Q, R], [R, P]];
@@ -749,13 +750,13 @@ function driehoekSVG(regel, foto = null) {
   gelijk.forEach(([a, b]) => { if (!pt[a] || !pt[b]) return; const mid = [(pt[a][0] + pt[b][0]) / 2, (pt[a][1] + pt[b][1]) / 2], u = nrm([pt[b][0] - pt[a][0], pt[b][1] - pt[a][1]]);
     svg += `<path class="vs" style="--d:1.7s" d="M${r1(mid[0] - 10 * u[1])} ${r1(mid[1] + 10 * u[0])}l${r1(20 * u[1])} ${r1(-20 * u[0])}" stroke="${kl}" stroke-width="3" fill="none"/>`; });
   bogen.filter(b => b.soort === 'boog').forEach(b => svg += `<path class="teken gloei" pathLength="1" d="${boogPad(b, false)}" stroke="#e07b12" stroke-width="8" stroke-linecap="round" opacity=".9" style="--d:2.1s;--t:.8s"/>`);
-  for (const l of licht) { const a = l.match(/[A-Z]'?/g); if (a && a.length === 2 && pt[a[0]] && pt[a[1]])
+  for (const l of licht) { const a = l.match(/[A-Z](?:'|_\d)?/g); if (a && a.length === 2 && pt[a[0]] && pt[a[1]])
     svg += lijn(a[0], a[1], 'teken gloei', `stroke="#e07b12" stroke-width="9" stroke-linecap="round" opacity=".85" style="--d:2.3s;--t:.6s"`); }
   // paren: een hoek en de zijde die er tegenover ligt in dezelfde kleur
-  paren.forEach((pr, i) => { const h = hoekVan(pr.h), z = pr.z.match(/[A-Z]'?/g), d = 2.5 + i * 0.5;
+  paren.forEach((pr, i) => { const h = hoekVan(pr.h), z = pr.z.match(/[A-Z](?:'|_\d)?/g), d = 2.5 + i * 0.5;
     if (h) { const b = boog(...h, 44); svg += `<path class="vs" style="--d:${d}s" d="M${r1(pt[h[0]][0])} ${r1(pt[h[0]][1])}L${b.d.slice(1)}Z" fill="${pr.k}" fill-opacity=".3" stroke="${pr.k}" stroke-width="2.5"/>`; }
     if (z && z.length === 2 && pt[z[0]] && pt[z[1]]) svg += lijn(z[0], z[1], 'teken', `stroke="${pr.k}" stroke-width="8" stroke-linecap="round" opacity=".8" style="--d:${d + 0.2}s;--t:.6s"`); });
-  for (const rh of rechten) { const rl = rh.match(/[A-Z]'?/g) || [];
+  for (const rh of rechten) { const rl = rh.match(/[A-Z](?:'|_\d)?/g) || [];
     if (rl.length !== 3 || !rl.every(n => pt[n])) continue;
     const b = boog(rl[1], rl[0], rl[2], 1), z = 20, V = pt[rl[1]];
     svg += `<path class="vs" style="--d:1.8s" d="M${r1(V[0] + z * b.u1[0])} ${r1(V[1] + z * b.u1[1])}l${r1(z * b.u2[0])} ${r1(z * b.u2[1])}l${r1(-z * b.u1[0])} ${r1(-z * b.u1[1])}" fill="none" stroke="${foto ? '#fff' : '#2e2a23'}" stroke-width="2.5"/>`; }
@@ -766,29 +767,29 @@ function driehoekSVG(regel, foto = null) {
     const tekst = /^-?[\d.,]+$/.test(w) ? w + '°' : w;
     svg += `<g class="vs" style="--d:1.9s"><path d="${b.d}" fill="none" stroke="#1f5fd1" stroke-width="2.5"/>${tekst ? `<text x="${r1(V[0] + 66 * bis[0])}" y="${r1(V[1] + 66 * bis[1] + 7)}" font-size="21" font-weight="700" text-anchor="middle" fill="#1f5fd1" paint-order="stroke" stroke="#fff" stroke-width="5">${svgTekst(tekst)}</text>` : ''}</g>`; }
   alle.forEach(n => { const u = nrm([pt[n][0] - zw2[0], pt[n][1] - zw2[1]]);
-    if (!geenLetters) svg += `<text class="vs" style="--d:${namen.includes(n) ? 1.3 : 1.6}s" x="${r1(pt[n][0] + 28 * u[0])}" y="${r1(pt[n][1] + 28 * u[1] + 9)}" font-size="27" font-weight="700" font-style="italic" text-anchor="middle" fill="#2e2a23"${foto ? ' paint-order="stroke" stroke="#fff" stroke-width="6"' : ''}>${esc(n)}</text>`;
+    if (!geenLetters) svg += `<text class="vs" style="--d:${namen.includes(n) ? 1.3 : 1.6}s" x="${r1(pt[n][0] + 28 * u[0])}" y="${r1(pt[n][1] + 28 * u[1] + 9)}" font-size="27" font-weight="700" font-style="italic" text-anchor="middle" fill="#2e2a23"${foto ? ' paint-order="stroke" stroke="#fff" stroke-width="6"' : ''}>${puntNaam(n)}</text>`;
     if (!namen.includes(n)) svg += `<circle class="vs" style="--d:1.6s" cx="${r1(pt[n][0])}" cy="${r1(pt[n][1])}" r="4.5" fill="#2e2a23"/>`; });
-  const zijKleur = {}; for (const l of licht) { const a = l.match(/[A-Z]'?/g); if (a && a.length === 2) zijKleur[sk(a[0], a[1])] = '#c8650a'; }
-  paren.forEach(pr => { const z = pr.z.match(/[A-Z]'?/g); if (z && z.length === 2) zijKleur[sk(z[0], z[1])] = pr.k; });
+  const zijKleur = {}; for (const l of licht) { const a = l.match(/[A-Z](?:'|_\d)?/g); if (a && a.length === 2) zijKleur[sk(a[0], a[1])] = '#c8650a'; }
+  paren.forEach(pr => { const z = pr.z.match(/[A-Z](?:'|_\d)?/g); if (z && z.length === 2) zijKleur[sk(z[0], z[1])] = pr.k; });
   for (const { p: a, q: b, t } of Object.values(zl)) { if (!pt[a] || !pt[b]) continue;
     const mid = [(pt[a][0] + pt[b][0]) / 2, (pt[a][1] + pt[b][1]) / 2];
     let nn = nrm([-(pt[b][1] - pt[a][1]), pt[b][0] - pt[a][0]]); if ((mid[0] - zw2[0]) * nn[0] + (mid[1] - zw2[1]) * nn[1] < 0) nn = [-nn[0], -nn[1]];
-    svg += `<text class="vs" style="--d:1.9s" x="${r1(mid[0] + 24 * nn[0])}" y="${r1(mid[1] + 24 * nn[1] + 8)}" font-size="22" font-weight="700" text-anchor="middle" fill="${zijKleur[sk(a, b)] || '#d62f2f'}" paint-order="stroke" stroke="#fff" stroke-width="5">${svgTekst(t)}</text>`; }
+    svg += `<text class="vs" style="--d:1.9s" x="${r1(mid[0] + 24 * nn[0])}" y="${r1(mid[1] + 24 * nn[1] + 8)}" font-size="22" font-weight="700" text-anchor="middle" fill="${zijKleur[sk(a, b)] || (paren.length ? '#2e2a23' : '#d62f2f')}" paint-order="stroke" stroke="#fff" stroke-width="5">${svgTekst(t)}</text>`; }
   return svg + '</svg>';
 }
 
 /* ---------- gelijkvormige driehoeken: los van elkaar en in dezelfde stand ---------- */
 function gelijkvormigSVG(regel) {
   const delen = regel.split(';').map(x => x.trim()).filter(Boolean);
-  const PUNT = /([A-Z]'?)\s*\(\s*(-?[\d.]+)\s*[,;]\s*(-?[\d.]+)\s*\)/g;
+  const PUNT = /([A-Z](?:'|_\d)?)\s*\(\s*(-?[\d.]+)\s*[,;]\s*(-?[\d.]+)\s*\)/g;
   const xy = {}; for (const q of (delen.shift() || '').matchAll(PUNT)) xy[q[1]] = [+q[2], -q[3]];   // y naar beneden
   let T1, T2, recht = null; const zl = [], hoeken = [], extra = [];
   for (const d of delen) { let m;
-    if ((m = d.match(/^((?:[A-Z]'?){3})\s*[~∼]\s*((?:[A-Z]'?){3})$/))) { T1 = m[1].match(/[A-Z]'?/g); T2 = m[2].match(/[A-Z]'?/g); }
-    else if ((m = d.match(/^recht(?:e hoek)?\s*:\s*([A-Z]'?)/i))) recht = m[1];
-    else if ((m = d.match(/^hoek(?:en)?\s*:\s*(.+)$/i))) for (const h of m[1].split(/,(?!\d)/)) { const q = h.trim().match(/^([A-Z]'?)\s*(?:=\s*(.+))?$/); if (q) hoeken.push([q[1], q[2] ? q[2].trim() : '']); }
-    else if ((m = d.match(/^lijn(?:en)?\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(/([A-Z]'?)([A-Z]'?)/g)) extra.push([q[1], q[2]]);
-    else for (const z of d.split(/,(?!\d)/)) { const q = z.trim().match(/^([A-Z]'?)([A-Z]'?)\s*=\s*(.+)$/); if (q) zl.push([q[1], q[2], q[3].trim()]); }
+    if ((m = d.match(/^((?:[A-Z](?:'|_\d)?){3})\s*[~∼]\s*((?:[A-Z](?:'|_\d)?){3})$/))) { T1 = m[1].match(/[A-Z](?:'|_\d)?/g); T2 = m[2].match(/[A-Z](?:'|_\d)?/g); }
+    else if ((m = d.match(/^recht(?:e hoek)?\s*:\s*([A-Z](?:'|_\d)?)/i))) recht = m[1];
+    else if ((m = d.match(/^hoek(?:en)?\s*:\s*(.+)$/i))) for (const h of m[1].split(/,(?!\d)/)) { const q = h.trim().match(/^([A-Z](?:'|_\d)?)\s*(?:=\s*(.+))?$/); if (q) hoeken.push([q[1], q[2] ? q[2].trim() : '']); }
+    else if ((m = d.match(/^lijn(?:en)?\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(/([A-Z](?:'|_\d)?)([A-Z](?:'|_\d)?)/g)) extra.push([q[1], q[2]]);
+    else for (const z of d.split(/,(?!\d)/)) { const q = z.trim().match(/^([A-Z](?:'|_\d)?)([A-Z](?:'|_\d)?)\s*=\s*(.+)$/); if (q) zl.push([q[1], q[2], q[3].trim()]); }
   }
   if (!T1 || !T2 || ![...T1, ...T2].every(n => xy[n])) throw new Error('schrijf bijvoorbeeld: gelijkvormig: A(0,0) B(6,0) C(0,4) D(3,0) E(0,2) ; ABC ~ ADE');
   const z1 = T1.map(n => xy[n]), z2 = T2.map(n => xy[n]);
@@ -819,7 +820,7 @@ function gelijkvormigSVG(regel) {
   lijnen.forEach(([a, b], i) => { const p = S(xy[a]), q = S(xy[b]); svg += `<path class="teken" pathLength="1" d="M${r1(p[0])} ${r1(p[1])}L${r1(q[0])} ${r1(q[1])}" stroke="#2e2a23" stroke-width="3" stroke-linecap="round" style="--d:${i * 0.18}s;--t:.4s"/>`; });
   const mid0 = zw(Object.values(xy).map(S).slice(0, 3));
   for (const n of Object.keys(xy)) { const p = S(xy[n]), u = nrm([p[0] - mid0[0], p[1] - mid0[1]]);
-    svg += `<text class="vs" style="--d:.9s" x="${r1(p[0] + 24 * u[0])}" y="${r1(p[1] + 24 * u[1] + 8)}" font-size="23" font-weight="700" font-style="italic" text-anchor="middle" fill="#6f675a">${esc(n)}</text>`; }
+    svg += `<text class="vs" style="--d:.9s" x="${r1(p[0] + 24 * u[0])}" y="${r1(p[1] + 24 * u[1] + 8)}" font-size="23" font-weight="700" font-style="italic" text-anchor="middle" fill="#6f675a">${puntNaam(n)}</text>`; }
   // twee kopieën die naar rechts schuiven
   const KL = ['#1f5fd1', '#e07b12'], HK = ['#1f8a4c', '#8a3fc4', '#d62f2f'];
   [[T1, P1, C1], [T2, P2, C2]].forEach(([T, P, C], j) => {
@@ -837,7 +838,7 @@ function gelijkvormigSVG(regel) {
       const mid = [(P[i][0] + P[i2][0]) / 2, (P[i][1] + P[i2][1]) / 2]; let nn = nrm([-(P[i2][1] - P[i][1]), P[i2][0] - P[i][0]]);
       if ((mid[0] - C[0]) * nn[0] + (mid[1] - C[1]) * nn[1] < 0) nn = [-nn[0], -nn[1]];
       tekst.push([mid[0] + 22 * nn[0], mid[1] + 22 * nn[1], t, '#d62f2f', 21]); }
-    for (const [x, y, t, kleur, fs] of tekst) svg += `<text class="gt" data-j="${j}" data-x="${r1(x)}" data-y="${r1(y + fs * .35)}" x="${r1(x)}" y="${r1(y + fs * .35)}" font-size="${fs}" font-weight="${/^[A-Z]'?$/.test(t) ? 700 : 800}"${/^[A-Z]'?$/.test(t) ? ' font-style="italic"' : ''} text-anchor="middle" fill="${kleur}" paint-order="stroke" stroke="#fff" stroke-width="5" opacity="0">${svgTekst(t)}</text>`;
+    for (const [x, y, t, kleur, fs] of tekst) svg += `<text class="gt" data-j="${j}" data-x="${r1(x)}" data-y="${r1(y + fs * .35)}" x="${r1(x)}" y="${r1(y + fs * .35)}" font-size="${fs}" font-weight="${/^[A-Z](?:'|_\d)?$/.test(t) ? 700 : 800}"${/^[A-Z](?:'|_\d)?$/.test(t) ? ' font-style="italic"' : ''} text-anchor="middle" fill="${kleur}" paint-order="stroke" stroke="#fff" stroke-width="5" opacity="0">${svgTekst(t)}</text>`;
   });
   return svg + '</svg>';
 }
