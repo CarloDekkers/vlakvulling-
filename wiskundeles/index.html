@@ -1474,7 +1474,7 @@ function emuToets(k) {
   if (id === '2:trace') { if (!emuVastVenster() || !emuVensterOk()) return emuTeken(); return emuMenu('berekenen'); }
   if (id === '2:y=') { emuVastVenster(); return emuMenu('statplot'); }
   if (id === 'stat') { emuVastVenster(); if (!['home', 'lijsten'].includes(e.scherm)) { e.scherm = 'home'; e.g = null; } return emuMenu('stat'); }
-  const MENU = { math: 'wisk', 'a:trace': 'yvar', 'a:y=': 'breuk', frac: 'breuk', 'a:window': 'func', '2:stat': 'lijst', '2:math': 'test', vars: 'distr', prgm: 'prgm' };
+  const MENU = { math: 'wisk', 'a:trace': 'yvar', 'a:y=': 'breuk', frac: 'breuk', 'a:window': 'func', '2:stat': 'lijst', '2:math': 'test', vars: 'distr', ...(EMU_GROEP3 ? { prgm: 'prgm' } : {}) };
   if (id === 'prgm' && e.scherm === 'prgmed') return emuMenu('prgmed');
   if (MENU[id]) { if (!['home', 'y=', 'venster', 'tblset', 'lijsten', 'prgmed'].includes(e.scherm)) { e.scherm = 'home'; e.g = null; } return emuMenu(MENU[id]); }
   if (e.scherm === 'menu') { emuMenuToets(k, tw, al); return emuTeken(); }
@@ -1947,6 +1947,9 @@ const EMU_MOD = {
   0: [() => emu.wisk, w => emu.wisk = w, 2], 1: [() => ['NORMAAL', 'SCI', 'ENG'].indexOf(emu.notatie), w => emu.notatie = ['NORMAAL', 'SCI', 'ENG'][w], 3],
   2: [() => emu.dec == null ? 0 : emu.dec + 1, w => emu.dec = w === 0 ? null : w - 1, 11], 3: [() => emu.hoek || (emu.graden ? 1 : 0), w => { emu.hoek = w; emu.graden = w > 0; }, 3],
   4: [() => emu.gmod, w => { emu.gmod = w; emu.ar = 0; emu.ap = 0; emu.atop = 0; emu.g = null; }, 4], 5: [() => emu.lijn, w => emu.lijn = w, 4], 7: [() => emu.cmode, w => emu.cmode = w, 3], 6: [() => emu.volg, w => emu.volg = w, 2], 8: [() => emu.splits, w => emu.splits = w, 3] };
+// groep 3 (complexe getallen, PARAMETRISCH/POLAIR/RIJ, programma's) staat voorlopig uit: zet op true om alles weer aan te zetten
+const EMU_GROEP3 = false;
+if (!EMU_GROEP3) { delete EMU_MOD[4]; delete EMU_MOD[7]; EMU_MENUS.wisk.tabs[2][1] = null; ['.', '7', '8', '9'].forEach(k => delete EMU_INVOEG2[k]); emu.gmod = 0; emu.cmode = 0; }
 function emuModusToets(id) {
   const rijen = Object.keys(EMU_MOD).map(Number), M = EMU_MOD[emu.mr];
   if (id === 'up' || id === 'down') { const i = rijen.indexOf(emu.mr), j = Math.max(0, Math.min(rijen.length - 1, i + (id === 'up' ? -1 : 1)));
@@ -3909,7 +3912,8 @@ function herken(ruw) {
   }
   // 1. rechte lijn
   let max = 0; for (const q of p) max = Math.max(max, afstTotLijn(q, a, z));
-  if (max < Math.max(5, 0.055 * afst(a, z)) && afst(a, z) > 0.75 * L) return { pts: hoekSnap(a, z), vorm: 'lijn' };
+  // een uit de hand getekende rechte lijn bolt vaak een beetje (tot zo'n 10% van de lengte): dat is nog geen boog
+  if (max < Math.max(5, 0.1 * afst(a, z)) && afst(a, z) > 0.75 * L) return { pts: hoekSnap(a, z), vorm: 'lijn' };
   // totale draaiing (met teken): een gesloten vorm draait ongeveer een hele slag
   let draai = 0; for (let i = 2; i < p.length; i++) { const u = [p[i - 1][0] - p[i - 2][0], p[i - 1][1] - p[i - 2][1]], v = [p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]]; draai += Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1]); }
   draai = Math.abs(draai) * 180 / Math.PI;
