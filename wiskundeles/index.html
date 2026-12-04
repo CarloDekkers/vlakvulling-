@@ -377,7 +377,7 @@ label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:va
       <code>grafiek: y=x^2-4x+3 ; x=-1..5 ; y=-2..6 ; punten: (1,0) (3,0)</code> een grafiek die zichzelf tekent (meer grafieken: nog een <code>y=...</code>)<br>
       &nbsp; extra bij een grafiek: <code>; nulpunten</code> <code>; snijpunten</code> <code>; toppen</code> <code>; raaklijn: 3</code> <code>; lijn: x=2</code> <code>; kleuren: rood blauw</code> <code>; a: 1 -&gt; 3</code> (animatie) <code>; duur: 4</code><br>
       <code>getallenlijn: -3..6 ; punten: -2, 4 ; interval: -2..4</code><br>
-      <code>driehoek: ABC ; AC=6, BC=8, AB=? ; recht: C ; hoek: A=? ; licht: AB</code> een driehoek die zichzelf tekent (of met punten: <code>driehoek: A(0,0) B(6,0) C(2,4)</code>)<br>
+      <code>driehoek: ABC ; AC=6, BC=8, AB=? ; recht: C ; hoek: A=? ; licht: AB</code> een driehoek die zichzelf tekent (of met punten: <code>driehoek: A(0,0) B(6,0) C(2,4)</code>). Ligt er een punt op een zijde met een lengte (D op AB), dan komt er vanzelf een oranje maatpijl van A tot B; met <code>maat: AB</code> forceer je die pijl<br>
       <code>hoek: 135</code> een hoek die openklapt &nbsp; <code>eenheidscirkel: 30</code> of <code>eenheidscirkel: rond</code><br>
       <code>gr: grafiek ; Y1=X^2-2X ; Y2=X-1 ; x=-5..5 ; y=-4..6 ; snijpunt: 3</code> een scherm van de grafische rekenmachine (TI-84). Andere schermen: <code>gr: y= ; Y1=...</code> <code>gr: venster ; x=-5..5 ; y=-4..6</code> <code>gr: tabel ; Y1=... ; start: 0 ; stap: 1 ; x: 2</code> <code>gr: tabelinstelling ; start: 0 ; stap: 1</code> <code>gr: menu berekenen ; kies: 5</code> (ook <code>menu wisk</code>, <code>menu zoom</code>) <code>gr: modus ; graden</code> <code>gr: reken ; 0.375▸Breuk =&gt; 3/8 ;; 2^5 =&gt; 32</code>. Bij <code>gr: grafiek</code> ook <code>nulpunt: 2</code>, <code>minimum</code>, <code>maximum</code>, <code>waarde: 2</code>, <code>dy/dx: 2</code>, <code>op: Y2</code>, bij snijpunt ook <code>met: Y3</code>. Bij elk GR-scherm staat een knop ▶ toetsen die laat zien welke toetsen je indrukt<br>
       toetsen in de tekst: <code>[toets:2nd]</code> <code>[toets:trace|calc]</code> <code>[toets:graph]</code>
@@ -1367,7 +1367,7 @@ function driehoekSVG(regel, foto = null) {
   if (cm.length >= 3) { namen = cm.slice(0, 3).map(m => m[1]); cm.forEach(m => xy[m[1]] = [+m[2], +m[3]]); }
   else { const n = kop.replace(/\s/g, '').match(/[A-Z](?:'|_\d)?/g); namen = n && n.length === 3 ? n : ['A', 'B', 'C']; xy = null; }
   const sk = (p, q) => [p, q].sort().join('');
-  const zl = {}, zw = {}, hoeken = {}, licht = [], extraPt = {}, extraLijn = [], cirkels = [], bogen = [], vlakken = [], gelijk = [], stippel = [], rechten = []; let recht = null;
+  const maat = new Set(), zl = {}, zw = {}, hoeken = {}, licht = [], extraPt = {}, extraLijn = [], cirkels = [], bogen = [], vlakken = [], gelijk = [], stippel = [], rechten = []; let recht = null;
   const lettersVan = t => t.match(/[A-Z](?:'|_\d)?/g) || [];
   for (const d of delen) {
     let m;
@@ -1379,6 +1379,7 @@ function driehoekSVG(regel, foto = null) {
     else if ((m = d.match(/^vlak\s*:\s*(.+)$/i))) for (const v of m[1].split(/[,]/)) { const l = lettersVan(v); if (l.length >= 3) vlakken.push(l); }
     else if ((m = d.match(/^gelijk\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(/([A-Z](?:'|_\d)?)([A-Z](?:'|_\d)?)/g)) gelijk.push([q[1], q[2]]);
     else if ((m = d.match(/^stippel\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(/([A-Z](?:'|_\d)?)([A-Z](?:'|_\d)?)/g)) stippel.push([q[1], q[2]]);
+    else if ((m = d.match(/^maat\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(/([A-Z](?:'|_\d)?)([A-Z](?:'|_\d)?)/g)) maat.add(sk(q[1], q[2]));
     else if ((m = d.match(/^licht\s*:\s*(.+)$/i))) licht.push(...(m[1].match(/[A-Z](?:'|_\d)?(?:[A-Z](?:'|_\d)?)?/g) || []));
     else if ((m = d.match(/^punt(?:en)?\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(PUNT)) extraPt[q[1]] = [+q[2], +q[3]];
     else if ((m = d.match(/^lijn(?:en|stukken)?\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(/([A-Z](?:'|_\d)?)([A-Z](?:'|_\d)?)/g)) extraLijn.push([q[1], q[2]]);
@@ -1481,10 +1482,41 @@ function driehoekSVG(regel, foto = null) {
     if (!namen.includes(n)) svg += `<circle class="vs" style="--d:1.6s" cx="${r1(pt[n][0])}" cy="${r1(pt[n][1])}" r="4.5" fill="#2e2a23"/>`; });
   const zijKleur = {}; for (const l of licht) { const a = l.match(/[A-Z](?:'|_\d)?/g); if (a && a.length === 2) zijKleur[sk(a[0], a[1])] = '#c8650a'; }
   paren.forEach(pr => { const z = pr.z.match(/[A-Z](?:'|_\d)?/g); if (z && z.length === 2) zijKleur[sk(z[0], z[1])] = pr.k; });
+  // ligt er een punt op het lijnstuk (D op AB), dan is een getal bij de zijde dubbelzinnig: een oranje maatpijl van A tot B
+  const opLijnstuk = (a, b, n) => { const A = pt[a], B = pt[b], N = pt[n], v = [B[0] - A[0], B[1] - A[1]], L2 = v[0] ** 2 + v[1] ** 2; if (!L2) return false;
+    const t = ((N[0] - A[0]) * v[0] + (N[1] - A[1]) * v[1]) / L2, d = Math.abs((N[0] - A[0]) * v[1] - (N[1] - A[1]) * v[0]) / Math.sqrt(L2);
+    return t > 0.02 && t < 0.98 && d < 2.5; };
+  const mid_ = Math.random().toString(36).slice(2, 7);
+  let maatDefs = false; const uit = [];
   for (const { p: a, q: b, t } of Object.values(zl)) { if (!pt[a] || !pt[b]) continue;
     const mid = [(pt[a][0] + pt[b][0]) / 2, (pt[a][1] + pt[b][1]) / 2];
     let nn = nrm([-(pt[b][1] - pt[a][1]), pt[b][0] - pt[a][0]]); if ((mid[0] - zw2[0]) * nn[0] + (mid[1] - zw2[1]) * nn[1] < 0) nn = [-nn[0], -nn[1]];
-    svg += `<text class="vs" style="--d:1.9s" x="${r1(mid[0] + 24 * nn[0])}" y="${r1(mid[1] + 24 * nn[1] + 8)}" font-size="22" font-weight="700" text-anchor="middle" fill="${zijKleur[sk(a, b)] || (paren.length ? '#2e2a23' : '#d62f2f')}" paint-order="stroke" stroke="#fff" stroke-width="5">${svgTekst(t)}</text>`; }
+    const tussen = alle.filter(n => n !== a && n !== b && opLijnstuk(a, b, n));
+    let af = 24;
+    // een pijl naast een lijnstuk binnen de figuur (diagonaal) wordt rommelig: dan alleen als er maat: staat
+    const binnen = q => { const hp = alle.map(n => pt[n]);
+
+      // q ligt binnen het omhulsel als er een driehoek van punten is die q bevat
+      for (let i = 0; i < hp.length; i++) for (let j = i + 1; j < hp.length; j++) for (let l = j + 1; l < hp.length; l++) { const [u, v, w] = [hp[i], hp[j], hp[l]];
+        const z = (p1, p2) => (p2[0] - p1[0]) * (q[1] - p1[1]) - (p2[1] - p1[1]) * (q[0] - p1[0]), d1 = z(u, v), d2 = z(v, w), d3 = z(w, u);
+        if ((d1 > 0 && d2 > 0 && d3 > 0) || (d1 < 0 && d2 < 0 && d3 < 0)) return true; }
+      return false; };
+    if (maat.has(sk(a, b)) || (tussen.length && !binnen([mid[0] + 30 * nn[0], mid[1] + 30 * nn[1]]))) {
+      // staat er ook een getal bij een deel van dit lijnstuk (AD = 4), dan gaat de pijl een stukje verder naar buiten
+      const delen = Object.values(zl).some(z => z !== zl[sk(a, b)] && pt[z.p] && pt[z.q] && [z.p, z.q].every(n => n === a || n === b || tussen.includes(n)));
+      const o1 = (tussen.length ? 42 : 20) + (delen ? 26 : 0), A = [pt[a][0] + o1 * nn[0], pt[a][1] + o1 * nn[1]], B = [pt[b][0] + o1 * nn[0], pt[b][1] + o1 * nn[1]];
+      if (!maatDefs) { svg += `<defs><marker id="mp${mid_}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e07b12"/></marker></defs>`; maatDefs = true; }
+      svg += `<g class="vs" style="--d:1.9s" stroke="#e07b12" fill="none">` +
+        [a, b].map(n => `<path d="M${r1(pt[n][0] + 5 * nn[0])} ${r1(pt[n][1] + 5 * nn[1])}L${r1(pt[n][0] + (o1 + 7) * nn[0])} ${r1(pt[n][1] + (o1 + 7) * nn[1])}" stroke-width="1.8"/>`).join('') +
+        `<path d="M${r1(A[0])} ${r1(A[1])}L${r1(B[0])} ${r1(B[1])}" stroke-width="2.6" marker-start="url(#mp${mid_})" marker-end="url(#mp${mid_})"/></g>`;
+      af = o1 + 20;
+      for (const p of [A, B, [mid[0] + (af + 14) * nn[0], mid[1] + (af + 14) * nn[1]]]) uit.push(p);
+    }
+    svg += `<text class="vs" style="--d:1.9s" x="${r1(mid[0] + af * nn[0])}" y="${r1(mid[1] + af * nn[1] + 8)}" font-size="22" font-weight="700" text-anchor="middle" fill="${zijKleur[sk(a, b)] || (paren.length ? '#2e2a23' : '#d62f2f')}" paint-order="stroke" stroke="#fff" stroke-width="5">${svgTekst(t)}</text>`; }
+  if (uit.length && !foto) {   // past de maatpijl niet binnen de rand, dan wordt het plaatje groter
+    const x0 = Math.min(0, ...uit.map(p => p[0] - 8)), y0 = Math.min(0, ...uit.map(p => p[1] - 8)), x1 = Math.max(W, ...uit.map(p => p[0] + 8)), y1 = Math.max(H, ...uit.map(p => p[1] + 8));
+    svg = svg.replace(`width="${r1(W)}" height="${r1(H)}" viewBox="0 0 ${r1(W)} ${r1(H)}"`, `width="${r1(x1 - x0)}" height="${r1(y1 - y0)}" viewBox="${r1(x0)} ${r1(y0)} ${r1(x1 - x0)} ${r1(y1 - y0)}"`);
+  }
   return svg + '</svg>';
 }
 
