@@ -267,13 +267,22 @@ label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:va
 .keuzes span.aan{background:var(--ink);color:#fff;border-color:var(--ink)}
 #melding{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:.25s;z-index:50;pointer-events:none}
 #melding.zien{opacity:1;transform:translate(-50%,0)}
-#assenBalk{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:#fffaf0;border:1px solid var(--line);border-radius:16px;padding:8px 10px;box-shadow:0 6px 24px #0002;z-index:40;font-weight:800}
+#assenBalk{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;max-width:96vw;width:max-content;row-gap:8px;align-items:center;gap:6px;background:#fffaf0;border:1px solid var(--line);border-radius:16px;padding:8px 10px;box-shadow:0 6px 24px #0002;z-index:40;font-weight:800}
 #assenBalk[hidden]{display:none}
 #assenBalk .ab-t{font-size:14px;color:var(--soft);padding:0 6px}
 #assenBalk button{height:44px;min-width:44px;padding:0 12px;border-radius:11px;border:1px solid var(--line);background:#fff;font-weight:800;font-size:15px;color:var(--ink)}
 #assenBalk button.aan{background:#dbe7f7;border-color:#1f5fd1}
 #assenBalk .ab-ok{background:var(--klei);border-color:var(--klei);color:#fff;padding:0 18px}
-@media (max-width:700px){#assenBalk .ab-t{display:none}#assenBalk button{padding:0 8px;font-size:13px}}
+#assenBalk .ab-rij{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+#assenBalk .ab-scheid{width:1px;align-self:stretch;background:var(--line);margin:0 4px}
+#assenBalk input{width:58px;height:40px;border:1px solid var(--line);border-radius:10px;font:inherit;font-weight:800;font-size:15px;text-align:center;background:#fff;color:var(--ink)}
+#assenBalk .ab-k{font-size:14px;color:var(--soft)}
+#assenBalk button svg,#assenPaneel svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#assenBalk button.kw{padding:0 6px}
+#assenBalk[data-bron="nee"] [data-r="lijnen"]{display:none}
+#assenPaneel .pp-keuze{height:58px;min-width:62px}
+#assenPaneel .pp-keuze svg{width:40px;height:40px}
+@media (max-width:700px){#assenBalk .ab-t{display:none}#assenBalk button{padding:0 8px;font-size:13px}#assenBalk input{width:48px}}
 </style>
 </head>
 <body>
@@ -307,6 +316,7 @@ label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:va
   <div class="groep">
     <button class="ik dikte" id="dikteKnop" title="Kleuren, diktes, lijnsoorten, markeerstiften en gum"><i></i></button>
     <button class="ik" id="stippelKnop" title="Soort lijn: doorgetrokken, streepjes, puntjes, streep-punt (S)"><svg viewBox="0 0 24 24"><path d="M3 12h3.2M10.4 12h3.2M17.8 12H21"/></svg></button>
+    <button class="ik" id="assenKnop" title="Assenstelsel neerzetten (A)"><svg viewBox="0 0 24 24"><path d="M3 15H21M9 21V3M18.5 13L21 15L18.5 17M7 5.5L9 3L11 5.5"/></svg></button>
     <button class="ik" id="terug" title="Ongedaan maken (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button>
     <button class="ik verberg-smal" id="vooruit" title="Opnieuw (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg></button>
   </div>
@@ -410,6 +420,7 @@ label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:va
       <li><b>hoekteken</b>: teken een klein haakje in de hoek tussen twee lijnen; het komt precies in de hoek</li>
       <li><b>hoekboogje</b>: teken een boogje in een hoek tussen twee lijnen; zet bij Meer "Graden bij hoekboogjes" aan om het aantal graden erbij te krijgen</li>
       <li><b>gelijke zijden</b>: een kort streepje dwars over een zijde wordt een net streepje</li>
+      <li><b>assenstelsel met de knop</b>: tik in de bovenste balk op de knop met de assen en kies alle vier de kwadranten, alleen het eerste, of het eerste en tweede of eerste en vierde kwadrant. Onderin kies je het raster (lijntjes of puntjes), streepjes, getallen en van welk getal tot welk getal de assen lopen. Sleep het oranje bolletje om te verschuiven en het vierkantje om groter of kleiner te maken. Tik op <b>✓ Klaar</b>; later aanpassen doe je met de <b>hand</b>: tik op een as. Met de pen kun je gewoon in het assenstelsel tekenen zonder dat het verschuift.</li>
       <li><b>assenstelsel</b>: teken een kruis (een lange horizontale en een lange verticale lijn) en houd de pen aan het eind even stil. Kies onderin het raster (geen, licht, ruitjes, donker, puntjes), sleep de bolletjes om de assen langer te maken, het vierkantje om alles groter of kleiner te maken, het oranje bolletje om te verschuiven. Met <b>✓ Vast</b> staat het vast.</li>
       <li><b>hyperbool met asymptoten</b>: teken in een assenstelsel eerst de twee asymptoten (een horizontale en een verticale lijn), dan een tak en houd de pen even stil. De asymptoten worden gestippeld; teken daarna de tweede tak.</li>
       <li><b>soort lijn</b>: de knop met de streepjes wisselt tussen doorgetrokken, streepjes, puntjes en streep-punt (of druk op S)</li>
@@ -421,11 +432,28 @@ label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:va
   </div>
 </dialog>
 
+<div id="assenPaneel" class="popup" hidden>
+  <div class="pp-kop">Assenstelsel neerzetten</div><div class="pp-rij" id="apKwad"></div>
+  <div class="pp-kop">Raster</div><div class="pp-rij" id="apRaster"></div>
+  <div class="hulp" style="max-width:330px">Tik op een assenstelsel om het neer te zetten. Later aanpassen: kies de <b>hand</b> en tik op een as.</div>
+</div>
 <div id="assenBalk" hidden>
-  <span class="ab-t">Raster</span>
-  <button data-r="geen">geen</button><button data-r="licht">licht</button><button data-r="ruit">ruitjes</button><button data-r="donker">donker</button><button data-r="punt">puntjes</button>
-  <button data-r="lijnen" title="Geen assenstelsel: gewoon twee lijnen">twee lijnen</button>
-  <button data-r="klaar" class="ab-ok">✓ Vast</button>
+  <div class="ab-rij">
+    <span class="ab-t">Raster</span>
+    <button data-r="geen">geen</button><button data-r="licht">licht</button><button data-r="ruit">ruitjes</button><button data-r="donker">donker</button><button data-r="punt">puntjes</button>
+    <span class="ab-scheid"></span>
+    <span id="abKwad" class="ab-rij"></span>
+  </div>
+  <div class="ab-rij">
+    <button data-r="streep" title="Streepjes op de assen">streepjes</button><button data-r="getal" title="Getallen bij de streepjes">getallen</button>
+    <span class="ab-scheid"></span>
+    <span class="ab-k"><i>x</i></span><input id="abXmin" inputmode="decimal" title="x van"><span class="ab-k">t/m</span><input id="abXmax" inputmode="decimal" title="x tot en met">
+    <span class="ab-k"><i>y</i></span><input id="abYmin" inputmode="decimal" title="y van"><span class="ab-k">t/m</span><input id="abYmax" inputmode="decimal" title="y tot en met">
+    <span class="ab-k">per hokje</span><input id="abStap" inputmode="decimal" title="Hoeveel is één hokje">
+    <span class="ab-scheid"></span>
+    <button data-r="lijnen" title="Geen assenstelsel: gewoon twee lijnen">twee lijnen</button>
+    <button data-r="klaar" class="ab-ok">✓ Klaar</button>
+  </div>
 </div>
 <dialog id="grDemo" class="grdlg">
   <div class="dkop"><h2 id="grTitel">Grafische rekenmachine</h2><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -1401,10 +1429,10 @@ const EMU_CMD = ['Stat 1-Var ', 'Stat 2-Var ', 'LinReg(ax+b) ', 'KwadReg ', 'LnR
   'WisLijst ', 'SorterenOp(', 'SorterenAf(', 'PlotsUit', 'PlotsAan', 'SetUpEditor', 'Opvullen(', 'Selecteren(', 'ArcerenNorm(', 'Arceren_t(', 'Arcerenχ²(', 'ArcerenF(', 'ANOVA('];
 EMU_VOC.push(...EMU_CMD.map(c => c.trim())); EMU_VOC.sort((a, b) => b.length - a.length);
 const EMU_NR = i => i < 9 ? String(i + 1) : i === 9 ? '0' : String.fromCharCode(55 + i);   // 1..9, 0, A, B, ...
-const EMU_VENSTER = [['Xmin', 'xmin'], ['Xmax', 'xmax'], ['Xscl', 'xscl'], ['Ymin', 'ymin'], ['Ymax', 'ymax'], ['Yscl', 'yscl'], ['Xres', null], ['ΔX', null]];
+const EMU_VENSTER = [['Xmin', 'xmin'], ['Xmax', 'xmax'], ['Xscl', 'xscl'], ['Ymin', 'ymin'], ['Ymax', 'ymax'], ['Yscl', 'yscl'], ['Xres', 'xres'], ['ΔX', 'dx']];
 const emu = { scherm: 'home', tweede: false, alpha: false, alock: false, hist: [], regel: [], pos: 0, Ans: 0, X: 0, graden: false, sel: null, notatie: 'NORMAAL', dec: null,
   vars: {}, L: [[], [], [], [], [], []], plots: [0, 1, 2].map(i => ({ aan: false, type: 0, x: 0, y: 1, mark: 0 })),
-  Y: {}, venster: { xmin: -10, xmax: 10, xscl: 1, ymin: -10, ymax: 10, yscl: 1 }, tbl: { start: 0, stap: 1 },
+  Y: {}, venster: { xmin: -10, xmax: 10, xscl: 1, ymin: -10, ymax: 10, yscl: 1 }, tbl: { start: 0, stap: 1, onafh: 0, afh: 0 }, tblX: [], tbBuf: null, tbOn: {}, tk: 0,
   yRij: 1, yTop: 1, yPos: 0, vRij: 0, vBuf: null, tRij: 0, tBuf: null, menu: null, g: null, tb: null, fout: null, bericht: '', mr: 1, mk: 0,
   lj: { k: 0, r: 0, l: 0, top: 0, buf: null }, su: null, pk: 0, pr: 0, fact: { x: 4, y: 4 }, zsto: null, zvorig: null, fRij: 0, fBuf: null,
   wisk: 1, hoek: 0, cmode: 0, gmod: 0, prgms: {}, pe: null, pnaam: '', run: null, getkey: 0, ar: 0, ap: 0, atop: 0, vTop: 0,
@@ -1412,7 +1440,7 @@ const emu = { scherm: 'home', tweede: false, alpha: false, alock: false, hist: [
 for (let n = 0; n <= 9; n++) emu.Y[n] = { tok: [], aan: true };
 for (let n = 1; n <= 6; n++) { emu.P[n] = { x: [], y: [], aan: true }; emu.R[n] = { tok: [], aan: true }; }
 Object.assign(emu.venster, { tmin: 0, tmax: 2 * Math.PI, tstep: Math.PI / 24, qmin: 0, qmax: 2 * Math.PI, qstep: Math.PI / 24, nmin: 1, nmax: 10, pstart: 1, pstep: 1 });
-const EMU_BEWAAR = ['Y', 'venster', 'tbl', 'graden', 'Ans', 'notatie', 'dec', 'vars', 'L', 'plots', 'fact', 'zsto', 'wisk', 'hoek', 'lijn', 'volg', 'splits', 'cmode', 'gmod', 'P', 'R', 'S', 'prgms'];
+const EMU_BEWAAR = ['Y', 'venster', 'tbl', 'graden', 'Ans', 'notatie', 'dec', 'vars', 'L', 'plots', 'fact', 'zsto', 'wisk', 'hoek', 'lijn', 'volg', 'splits', 'cmode', 'gmod', 'P', 'R', 'S', 'prgms', 'tblX'];
 function emuBewaar() { try { const d = {}; EMU_BEWAAR.forEach(k => d[k] = emu[k]); localStorage.setItem('wiskundeles-gr', JSON.stringify(d)); } catch (e) {} }
 function emuLaad() { try { const d = JSON.parse(localStorage.getItem('wiskundeles-gr') || 'null'); if (!d) return;
   for (const k of EMU_BEWAAR) if (d[k] != null) { if (typeof emu[k] === 'object' && !Array.isArray(emu[k]) && emu[k]) Object.assign(emu[k], d[k]); else emu[k] = d[k]; } } catch (e) {} }
@@ -1469,7 +1497,7 @@ function emuToets(k) {
   if (id === '2:window') { emuVastVenster(); e.scherm = 'tblset'; e.tRij = 0; e.tBuf = null; return emuTeken(); }
   if (id === 'graph') { if (!emuVastVenster() || !emuVensterOk()) return emuTeken(); e.scherm = 'grafiek'; e.g = null; return emuTeken(); }
   if (id === 'trace') { if (!emuVastVenster() || !emuVensterOk()) return emuTeken(); e.scherm = 'grafiek'; if (e.gmod) emuATraceStart(); else emuTraceStart(); return emuTeken(); }
-  if (id === '2:graph') { if (!emuVastVenster() || !emuVensterOk()) return emuTeken(); e.scherm = 'tabel'; e.tb = { top: 0, r: 0, c: 0, l: 0 }; return emuTeken(); }
+  if (id === '2:graph') { if (!emuVastVenster() || !emuVensterOk()) return emuTeken(); e.scherm = 'tabel'; e.tb = { top: 0, r: 0, c: 0, l: 0 }; e.tbOn = {}; e.tbBuf = null; return emuTeken(); }
   if (id === 'zoom') { if (!emuVastVenster() || !emuVensterOk()) return emuTeken(); return emuMenu('zoom'); }
   if (id === '2:trace') { if (!emuVastVenster() || !emuVensterOk()) return emuTeken(); return emuMenu('berekenen'); }
   if (id === '2:y=') { emuVastVenster(); return emuMenu('statplot'); }
@@ -1482,7 +1510,7 @@ function emuToets(k) {
   if (e.scherm === 'prgmed') { const tk = k === 'xt' && !tw && !al ? EMU_VAR[e.gmod || 0] : tw ? EMU_INVOEG2[k] : al ? ({ '0': ' ', '+': '"', mem: '"', '.': ':', '(-)': '?' }[k] || emuLetter(k)) : EMU_INVOEG[k];
     if (tk) { emuInvoeg(tk); return emuTeken(); } if (['left', 'right', 'up', 'down', 'del', 'clear', 'enter', '2:del'].includes(id)) emuPrgToets(id); return emuTeken(); }
   if (e.scherm === 'grafiek') { emuGrafToets(id); return emuTeken(); }
-  if (e.scherm === 'tabel') { emuTabelToets(id); return emuTeken(); }
+  if (e.scherm === 'tabel') { const tk = emuTblVragen() && e.tb.c === 0 ? (tw ? EMU_INVOEG2[k] : al ? emuLetter(k) : EMU_INVOEG[k]) : null; if (tk) { emuInvoeg(tk); return emuTeken(); } emuTabelToets(id); return emuTeken(); }
   if (e.scherm === 'modus') { emuModusToets(id); return emuTeken(); }
   if (e.scherm === 'statuit') { emuStatUitToets(id); return emuTeken(); }
   if (e.scherm === 'tekening') { if (['clear', 'enter'].includes(id)) e.scherm = 'toets'; return emuTeken(); }
@@ -1506,6 +1534,7 @@ function emuVeld() {
   if (e.scherm === 'y=' && e.gmod) { const r = emuAltRijen()[e.ar]; return { tok: r.obj[r.k], pos: Math.max(0, e.ap), zet: (t, p) => { r.obj[r.k] = t; e.ap = p; emuBewaar(); } }; }
   if (e.scherm === 'y=') { const y = e.Y[e.yRij]; return { tok: y.tok, pos: Math.max(0, e.yPos), zet: (t, p) => { y.tok = t; e.yPos = p; emuBewaar(); } }; }
   if (e.scherm === 'venster') { if (emuVensterRijen()[e.vRij][1] == null) return null; if (!e.vBuf) e.vBuf = { tok: [], pos: 0 }; return { tok: e.vBuf.tok, pos: e.vBuf.pos, zet: (t, p) => { e.vBuf = { tok: t, pos: p }; } }; }
+  if (e.scherm === 'tabel') { if (!emuTblVragen() || e.tb.c !== 0) return null; if (!e.tbBuf) e.tbBuf = { tok: [], pos: 0 }; return { tok: e.tbBuf.tok, pos: e.tbBuf.pos, zet: (t, p) => { e.tbBuf = { tok: t, pos: p }; } }; }
   if (e.scherm === 'tblset') { if (e.tRij > 1) return null; if (!e.tBuf) e.tBuf = { tok: [], pos: 0 }; return { tok: e.tBuf.tok, pos: e.tBuf.pos, zet: (t, p) => { e.tBuf = { tok: t, pos: p }; } }; }
   if (e.scherm === 'toets') return emuToetsVeld();
   if (e.scherm === 'prgmed') return emuPrgVeld();
@@ -1568,6 +1597,8 @@ function emuBewerk(id) {
   if (e.scherm === 'factoren') {
     if (id === 'del' || id === 'clear') { e.fBuf = null; return; }
     if (!emuVastFactor()) return; if (id === 'up' || id === 'down' || id === 'enter') e.fRij = id === 'up' ? 0 : 1; return; }
+  if (e.scherm === 'tblset' && e.tRij > 1 && ['left', 'right', 'enter'].includes(id)) {   // ONAFH/AFH: AUTO of VRAGEN
+    if (id === 'enter') { e.tbl[e.tRij === 2 ? 'onafh' : 'afh'] = e.tk; emuBewaar(); } else e.tk = id === 'left' ? 0 : 1; return; }
   if (e.scherm === 'venster' || e.scherm === 'tblset') {
     const isV = e.scherm === 'venster', buf = isV ? e.vBuf : e.tBuf;
     if (id === 'left' || id === 'right') { if (buf) buf.pos = Math.max(0, Math.min(buf.tok.length, buf.pos + (id === 'left' ? -1 : 1))); return; }
@@ -1575,7 +1606,7 @@ function emuBewerk(id) {
     if (id === 'clear') { if (isV) e.vBuf = { tok: [], pos: 0 }; else e.tBuf = { tok: [], pos: 0 }; return; }
     if (!emuVastVenster()) return;
     if (isV) { const n = emuVensterRijen().filter(r => r[1]).length; e.vRij = Math.max(0, Math.min(n - 1, e.vRij + (id === 'up' ? -1 : 1))); if (e.vRij < e.vTop) e.vTop = e.vRij; if (e.vRij > e.vTop + 7) e.vTop = e.vRij - 7; }
-    else e.tRij = Math.max(0, Math.min(1, e.tRij + (id === 'up' ? -1 : 1)));
+    else { e.tRij = Math.max(0, Math.min(3, e.tRij + (id === 'up' ? -1 : 1))); if (e.tRij > 1) e.tk = e.tbl[e.tRij === 2 ? 'onafh' : 'afh']; }
   }
 }
 function emuVastFactor() { const e = emu; if (!e.fBuf || !e.fBuf.tok.length) { e.fBuf = null; return true; }
@@ -1620,7 +1651,10 @@ function emuVastVenster() {
   for (const [isV, buf] of [[true, e.vBuf], [false, e.tBuf]]) {
     if (!buf || !buf.tok.length) { if (isV) e.vBuf = null; else e.tBuf = null; continue; }
     let v; try { v = emuParse(buf.tok)(emuEnv()); } catch (f) { if (isV) e.vBuf = null; else e.tBuf = null; emuFoutScherm(f.fout || 'SYNTAX', null); return false; }
-    if (isV) { const sl = emuVensterRijen()[e.vRij][1]; if (sl) e.venster[sl] = v; e.vBuf = null; }
+    if (isV) { const sl = emuVensterRijen()[e.vRij][1]; e.vBuf = null;
+      if (sl === 'xres') { if (!(v >= 1 && v <= 8 && v === Math.round(v))) { emuFoutScherm('DOMEIN', null); return false; } e.venster.xres = v; }
+      else if (sl === 'dx') { if (!(v > 0)) { emuFoutScherm('DOMEIN', null); return false; } e.venster.xmax = e.venster.xmin + v * (emuGW() - 2); }
+      else if (sl) e.venster[sl] = v; }
     else { if (e.tRij === 0) e.tbl.start = v; else if (v === 0) { e.tBuf = null; emuFoutScherm('DOMEIN', null); return false; } else e.tbl.stap = v; e.tBuf = null; }
     emuBewaar();
   }
@@ -2331,7 +2365,26 @@ function emuZoom(naam) {
     if (isFinite(lo)) { if (lo === hi) { lo -= 1; hi += 1; } Object.assign(v, { ymin: lo, ymax: hi }); } }
   emuBewaar();
 }
+/* tabel: de x-waarde op rij i (bij ONAFH: VRAGEN typ je die zelf in; dan is een lege rij null) */
+const emuTblX = i => emu.tbl.onafh && !emu.gmod ? (i >= 0 && i < emu.tblX.length ? emu.tblX[i] : null) : emu.tbl.start + i * emu.tbl.stap;
+const emuTblVragen = () => !!emu.tbl.onafh && !emu.gmod;
+// bij AFH: VRAGEN staat een y-waarde pas in de tabel als je erop enter drukt
+const emuTblToon = (i, n, x) => !emu.tbl.afh || emu.gmod || emu.tbOn[i + '|' + n + '|' + x];
+function emuTblInvoer(id) {   // ONAFH: VRAGEN, cursor in de X-kolom
+  const e = emu, t = e.tb, i = t.top + t.r;
+  if (id === 'enter') { if (!e.tbBuf || !e.tbBuf.tok.length) return false; let v; try { v = emuGetal1(emuParse(e.tbBuf.tok)(emuEnv())); } catch (f) { e.tbBuf = null; emuFoutScherm(f.fout || 'SYNTAX', null); return true; }
+    e.tbBuf = null; const j = Math.min(i, e.tblX.length); e.tblX[j] = v; emuBewaar(); if (t.r < 10) t.r = Math.min(10, j - t.top + 1); else t.top++; return true; }
+  if (id === 'del') { if (e.tbBuf && e.tbBuf.tok.length) { e.tbBuf.tok.pop(); e.tbBuf.pos = e.tbBuf.tok.length; } else if (i < e.tblX.length) { e.tblX.splice(i, 1); emuBewaar(); } return true; }
+  if (id === 'clear' && e.tbBuf) { e.tbBuf = null; return true; }
+  return false;
+}
 function emuTabelToets(id) {
+  const e0 = emu;
+  if (emuTblVragen() && e0.tb.c === 0 && emuTblInvoer(id)) return;
+  if (e0.tbBuf && ['up', 'down', 'left', 'right'].includes(id)) e0.tbBuf = null;
+  if (id === 'enter' && e0.tbl.afh && !e0.gmod && e0.tb.c > 0) { const i = e0.tb.top + e0.tb.r, x = emuTblX(i), n = emuActief()[e0.tb.c - 1]; if (x != null && n != null) e0.tbOn[i + '|' + n + '|' + x] = 1; return; }
+  if (emuTblVragen() && id === 'down' && e0.tb.top + e0.tb.r >= e0.tblX.length) return;
+  if (emuTblVragen() && id === 'up' && e0.tb.r === 0 && e0.tb.top <= 0) return;
   const t = emu.tb, kol = emu.splits === 2 ? 2 : emu.gmod ? 1 + emuAltKolommen().length : 1 + Math.min(emuActief().length, 9);
   if (id === 'down') { if (t.r < 10) t.r++; else t.top++; }
   else if (id === 'up') { if (t.r > 0) t.r--; else t.top--; }
@@ -2470,7 +2523,7 @@ function emuSVG() {
     s += kopBalk('VENSTER');
     emuVensterRijen().slice(e.vTop, e.vTop + 8).forEach(([l, k], i0) => { const i = i0 + e.vTop, y = 58 + (i0 + 0.5) * 21, grijs = k == null, hier = e.vRij === i;
       s += T(e.gmod === 3 ? 84 : 68, y + 5, l + '=', 14, grijs ? '#aaa' : '#111', 'text-anchor="end"');
-      const w = k ? v[k] : i === 6 ? 1 : emuDX();
+      const w = k === 'dx' ? emuDX() : k === 'xres' ? (v.xres || 1) : k ? v[k] : i === 6 ? 1 : emuDX();
       const vx = e.gmod === 3 ? 90 : 74;
       if (hier && e.vBuf && e.vBuf.tok.length) s += regel(vx, y + 5, e.vBuf.tok, e.vBuf.pos, W - vx - 6);
       else s += (hier ? `<rect class="grcur" x="${vx}" y="${y - 8}" width="9" height="15" fill="${TI.lichtblauw}"/>` : '') + T(vx, y + 5, emuGetal(w), 14, grijs ? '#aaa' : '#111');
@@ -2524,9 +2577,10 @@ function emuSVG() {
       s += T(140, y, l, 14, '#111', 'text-anchor="end"');
       if (hier && e.tBuf && e.tBuf.tok.length) s += regel(150, y, e.tBuf.tok, e.tBuf.pos, W - 156);
       else s += (hier ? `<rect class="grcur" x="150" y="${y - 13}" width="9" height="15" fill="${TI.lichtblauw}"/>` : '') + T(150, y, emuGetal(w), 14); });
-    [['ONAFH:', 133], ['AFH:', 153]].forEach(([l, y]) => { s += T(140, y, l, 13, '#666', 'text-anchor="end"') +
-      `<rect x="146" y="${y - 13}" width="76" height="17" fill="${TI.donker}"/>` + T(184, y, 'AUTO', 12.5, '#fff', 'text-anchor="middle"') +
-      `<rect x="225" y="${y - 13}" width="76" height="17" fill="#fff" stroke="#ddd"/>` + T(263, y, 'VRAGEN', 12.5, '#bbb', 'text-anchor="middle"'); });
+    [['ONAFH:', 133, 'onafh', 2], ['AFH:', 153, 'afh', 3]].forEach(([l, y, sl, rij]) => { s += T(140, y, l, 13, '#111', 'text-anchor="end"');
+      ['AUTO', 'VRAGEN'].forEach((t, j) => { const x = 146 + j * 79, aan = e.tbl[sl] === j, cur = e.tRij === rij && e.tk === j;
+        s += `<rect x="${x}" y="${y - 13}" width="76" height="17" fill="${aan ? TI.donker : '#fff'}" stroke="${aan ? TI.donker : '#ccc'}"/>` + T(x + 38, y, t, 12.5, aan ? '#fff' : '#111', 'text-anchor="middle"') +
+          (cur ? `<rect class="grcur" x="${x - 2}" y="${y - 15}" width="80" height="21" fill="none" stroke="${TI.sel}" stroke-width="2.2"/>` : ''); }); });
   } else if (scherm === 'menu') {
     const m = e.menu, def = EMU_MENUS[m.naam], items = emuItems(m), rh = 20.6;
     s += `<rect x="0" y="31" width="${W}" height="24" fill="${TI.kop}"/>`;
@@ -2599,7 +2653,7 @@ function emuSVG() {
     s += T(8, 232, kk ? kk[0] + '=' + emuGetal(kk[1](xs)) : EMU_VAR[e.gmod] + '=' + emuGetal(xs), 15);
   } else if (scherm === 'tabel') {
     const act = emuActief(), t = e.tb, cw = 61, top = 31, kh = 19, rh = 14.2, kols = [null, ...act].slice(0, 1).concat(act.slice(t.l, t.l + 4));
-    const xr = r => e.tbl.start + (t.top + r) * e.tbl.stap;
+    const xr = r => emuTblX(t.top + r);
     s += `<rect x="0" y="${top}" width="${W}" height="${kh}" fill="#d0d0d6"/>` + T(cw / 2, top + 15, 'X', 14, '#111', 'text-anchor="middle"');
     kols.slice(1).forEach((n, k) => { s += T(cw * (k + 1.5), top + 15, `Y<tspan font-size="10">${n}</tspan>`, 14, TI_KL[((n || 10) - 1) % 6], 'text-anchor="middle"'); });
     for (let k = 1; k <= 5; k++) s += `<line x1="${cw * k}" y1="${top}" x2="${cw * k}" y2="${top + kh + 11 * rh}" stroke="${k === 1 ? '#111' : '#bbb'}" stroke-width="${k === 1 ? 2 : 1}"/>`;
@@ -2609,10 +2663,12 @@ function emuSVG() {
     for (let r = 0; r < 11; r++) { const x = xr(r), y = top + kh + (r + 0.78) * rh;
       if (r === t.r) s += `<rect x="${cw * kolHier + 2}" y="${top + kh + r * rh + 1}" width="${cw - 4}" height="${rh - 1}" fill="${TI.sel}"/>`;
       s += `<line x1="0" y1="${top + kh + (r + 1) * rh}" x2="${W}" y2="${top + kh + (r + 1) * rh}" stroke="#e2e2e6"/>`;
+      if (x == null) continue;
       s += T(7, y, kort(x), 13, r === t.r && kolHier === 0 ? '#fff' : '#111');
-      kols.slice(1).forEach((n, k) => { s += T(cw * (k + 1) + 7, y, kort(emuWaarde(n, x)), 13, r === t.r && kolHier === k + 1 ? '#fff' : TI_KL[((n || 10) - 1) % 6]); }); }
+      kols.slice(1).forEach((n, k) => { if (emuTblToon(t.top + r, n, x)) s += T(cw * (k + 1) + 7, y, kort(emuWaarde(n, x)), 13, r === t.r && kolHier === k + 1 ? '#fff' : TI_KL[((n || 10) - 1) % 6]); }); }
     const xs = xr(t.r), n = t.c ? act[t.c - 1] : null;
-    s += T(8, 232, n == null ? 'X=' + emuGetal(xs) : `Y<tspan font-size="10">${n}</tspan>=` + emuGetal(emuWaarde(n, xs)), 15);
+    if (n == null && e.tbBuf && e.tbBuf.tok.length) s += T(8, 232, 'X=', 15) + regel(30, 232, e.tbBuf.tok, e.tbBuf.pos, W - 36);
+    else s += T(8, 232, n == null ? 'X=' + (xs == null ? '' : emuGetal(xs)) : `Y<tspan font-size="10">${n}</tspan>=` + (xs == null || !emuTblToon(t.top + t.r, n, xs) ? '' : emuGetal(emuWaarde(n, xs))), 15);
   } else if (scherm === 'grafiek' && !split) s += emuGrafiek(id, T, cursor);
   else if (scherm === 'fout') {
     const f = e.fout, gaNaar = f.code === 'SYNTAX' && f.terug;
@@ -2630,9 +2686,10 @@ function emuMiniTabel(T, actief) {   // GRAFIEK-TABEL: rechts een smalle tabel (
   const kort = w => { if (!isFinite(w)) return 'FOUT'; for (let p = 6; p >= 1; p--) { const q = emuGetal(w, p); if (q.length <= 6) return q; } return emuGetal(w, 1); };
   let s = `<rect x="${x0 - 2}" y="${top}" width="${EMU_W / 2}" height="${kh}" fill="#d0d0d6"/>` + T(x0 + cw / 2, top + 15, 'X', 13, '#111', 'text-anchor="middle"') + (n != null ? T(x0 + cw * 1.5, top + 15, `Y<tspan font-size="9">${n}</tspan>`, 13, TI_KL[((n || 10) - 1) % 6], 'text-anchor="middle"') : '');
   s += `<line x1="${x0 + cw}" y1="${top}" x2="${x0 + cw}" y2="${EMU_H}" stroke="#111" stroke-width="1.5"/>`;
-  for (let r = 0; r < 11; r++) { const x = e.tbl.start + (t.top + r) * e.tbl.stap, y = top + kh + (r + 0.8) * rh, hier = actief && r === t.r;
+  for (let r = 0; r < 11; r++) { const x = emuTblX(t.top + r), y = top + kh + (r + 0.8) * rh, hier = actief && r === t.r;
     if (hier) s += `<rect x="${x0 + (t.c ? cw : 0)}" y="${top + kh + r * rh + 1}" width="${cw - 2}" height="${rh - 1}" fill="${TI.sel}"/>`;
-    s += T(x0 + 4, y, kort(x), 12.5, hier && !t.c ? '#fff' : '#111') + (n != null ? T(x0 + cw + 4, y, kort(emuWaarde(n, x)), 12.5, hier && t.c ? '#fff' : TI_KL[((n || 10) - 1) % 6]) : ''); }
+    if (x == null) continue;
+    s += T(x0 + 4, y, kort(x), 12.5, hier && !t.c ? '#fff' : '#111') + (n != null && emuTblToon(t.top + r, n, x) ? T(x0 + cw + 4, y, kort(emuWaarde(n, x)), 12.5, hier && t.c ? '#fff' : TI_KL[((n || 10) - 1) % 6]) : ''); }
   return s; }
 function emuGrafiek(id, T, cursor) {
   const e = emu, v = e.venster, W = emuGW(), H = emuGH(), top = EMU_TOP, PH = H - top - 1;
@@ -2653,7 +2710,7 @@ function emuGrafiek(id, T, cursor) {
     s += `<path d="${krommePad(a.pdf, v.xmin, v.xmax, v.ymin, v.ymax, X, Y, 400)}" fill="none" stroke="#111" stroke-width="1.6"/>`; }
   const lw = e.lijn >= 2 ? 1.2 : 2.2, stip = e.lijn % 2 ? ` stroke-dasharray="0.1 ${lw * 2.6}" stroke-linecap="round"` : '';
   if (e.gmod) s += emuAltSVG(X, Y, lw, stip);
-  for (const n of act) s += `<path d="${krommePad(x => emuWaarde(n, x), v.xmin, v.xmax, v.ymin, v.ymax, X, Y, 640)}" fill="none" stroke="${TI_KL[((n || 10) - 1) % 6]}" stroke-width="${stip ? lw * 1.4 : lw}"${stip}/>`;
+  for (const n of act) s += `<path d="${krommePad(x => emuWaarde(n, x), v.xmin, v.xmax, v.ymin, v.ymax, X, Y, Math.round(640 / (v.xres || 1)))}" fill="none" stroke="${TI_KL[((n || 10) - 1) % 6]}" stroke-width="${stip ? lw * 1.4 : lw}"${stip}/>`;
   s += '</g>';
   if (e.arceer && !g) { const a = e.arceer, r = ['Opp=' + emuGetal(a.opp, 6), 'ondergr=' + emuGetal(a.lo, 6), 'bovengr=' + emuGetal(a.hi, 6)];
     r.forEach((t, k) => { s += `<rect x="4" y="${top + 4 + k * 18}" width="${emuBreed(t, 13) + 8}" height="17" fill="#fff" opacity=".85"/>` + T(8, top + 17 + k * 18, esc(t), 13); }); }
@@ -3804,10 +3861,68 @@ function liveStuk() {
   lctx.stroke(); b.k = L - 2;
 }
 function assenBalkBij() {
-  const b = $('assenBalk'), aan = !!(greep && greep.vorm === 'assen' && !greep.param.vast && bordData.lijnen.includes(greep));
+  const b = $('assenBalk'), aan = !!(greep && greep.vorm === 'assen' && bordData.lijnen.includes(greep));
   if (b.hidden === aan) b.hidden = !aan;
-  if (aan) b.querySelectorAll('[data-r]').forEach(k => k.classList.toggle('aan', k.dataset.r === (greep.param.raster || 'geen')));
+  if (!aan) { b.dataset.van = ''; return; }
+  const q = greep.param;
+  b.querySelectorAll('[data-r]').forEach(k => k.classList.toggle('aan', k.dataset.r === (q.raster || 'geen') || k.dataset.r === 'streep' && q.streep !== false || k.dataset.r === 'getal' && !!q.getal));
+  b.dataset.bron = greep.bron ? 'ja' : 'nee';
+  const br = assenBereik(q), kw = assenKwadrant(q);
+  $('abKwad').innerHTML = KWADRANTEN.map(([c, t]) => `<button class="kw${c === kw ? ' aan' : ''}" data-kw="${c}" title="${t}">${kwadIcoon(c)}</button>`).join('');
+  // de getallen alleen opnieuw invullen als het om een ander assenstelsel gaat of als je er niet in typt
+  const sleutel = JSON.stringify(br);
+  if (b.dataset.van !== sleutel) { b.dataset.van = sleutel; const fm = v => String(+v.toPrecision(10)).replace('.', ',');
+    for (const [id, v] of [['abXmin', br.xmin], ['abXmax', br.xmax], ['abYmin', br.ymin], ['abYmax', br.ymax], ['abStap', br.stap]]) if (document.activeElement !== $(id)) $(id).value = fm(v); }
 }
+/* bereik van een assenstelsel: hoeveel hokjes elke kant op, maal de waarde van een hokje */
+function assenBereik(q) {
+  const e = q.e, st = q.stap || 1, n = d => Math.max(0, Math.floor((d - 4) / e + 1e-6));
+  return { xmin: -n(q.ox - q.xa) * st, xmax: n(q.xb - q.ox) * st, ymin: -n(q.yb - q.oy) * st, ymax: n(q.oy - q.ya) * st, stap: st };
+}
+function zetAssenBereik(q, b, zelfdeHokjes) {   // b: xmin ≤ 0 < xmax, ymin ≤ 0 < ymax, stap > 0
+  const st = b.stap, nxa = Math.round(-b.xmin / st), nxb = Math.round(b.xmax / st), nyb = Math.round(-b.ymin / st), nya = Math.round(b.ymax / st);
+  if (!zelfdeHokjes) {   // het assenstelsel blijft ongeveer even groot; de hokjes worden groter of kleiner
+    const S = Math.max(q.xb - q.xa, q.yb - q.ya), N = Math.max(nxa + nxb, nya + nyb) + 1.2;
+    q.e = Math.max(10, Math.min(160, S / N));
+  }
+  const e = q.e, pad = 0.8 * e;
+  q.stap = st; q.xa = nxa ? q.ox - nxa * e - pad : q.ox; q.xb = q.ox + nxb * e + pad; q.ya = q.oy - nya * e - pad; q.yb = nyb ? q.oy + nyb * e + pad : q.oy;
+}
+const KWADRANTEN = [['alle', 'Alle vier de kwadranten'], ['1', 'Alleen het eerste kwadrant'], ['12', 'Eerste en tweede kwadrant (boven)'], ['14', 'Eerste en vierde kwadrant (rechts)']];
+function assenKwadrant(q) { const l = q.xa < q.ox - 1, o = q.yb > q.oy + 1; return l && o ? 'alle' : l ? '12' : o ? '14' : '1'; }
+function kwadIcoon(c) {
+  const l = c === 'alle' || c === '12', o = c === 'alle' || c === '14', x0 = l ? 3 : 7, y1 = o ? 21 : 17, ox = l ? 12 : 7, oy = o ? 12 : 17;
+  return `<svg viewBox="0 0 24 24"><path d="M${x0} ${oy}H21M${ox} ${y1}V3" /><path d="M19 ${oy - 2}L21 ${oy}L19 ${oy + 2}M${ox - 2} 5L${ox} 3L${ox + 2} 5" stroke-width="1.6"/></svg>`;
+}
+function wijzigAssen(f) {   // een nieuwe versie van het gekozen assenstelsel (zodat ongedaan maken werkt)
+  if (!greep || greep.vorm !== 'assen') return; const oud = greep, n = JSON.parse(JSON.stringify(oud));
+  if (f(n.param) === false) return; n.pts = assenPts(n.param); grenzen(n); doe({ t: 'vervang', weg: [oud], erbij: [n] }); greep = n; tekenLive();
+}
+function kwadrantBereik(br, c) { const X = Math.max(br.xmax, -br.xmin, br.stap), Y = Math.max(br.ymax, -br.ymin, br.stap);
+  return { xmin: c === 'alle' || c === '12' ? -X : 0, xmax: X, ymin: c === 'alle' || c === '14' ? -Y : 0, ymax: Y, stap: br.stap }; }
+/* assenstelsel neerzetten via de knop in de balk */
+function nieuwAssenstelsel(c) {
+  const r = bord.getBoundingClientRect(), m = naarVel({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }), vw = r.width / s, vh = r.height / s;
+  const e = 40, half = Math.max(2, Math.min(6, Math.floor(0.36 * Math.min(vw, vh) / e))), heel = Math.max(3, Math.min(10, Math.floor(0.68 * Math.min(vw, vh) / e)));
+  const l2 = c === 'alle' || c === '12', o2 = c === 'alle' || c === '14';
+  const nx = l2 ? half : heel, ny = o2 ? half : heel;
+  const ox = l2 ? m[0] : m[0] - nx * e / 2, oyVel = o2 ? m[1] : m[1] + ny * e / 2;
+  const blok = blokBijY(oyVel), top = blokTops()[blok] || 0, oy = oyVel - top;
+  const q = { ox, oy, e, raster: inst.raster || 'geen', streep: true, getal: false, stap: 1, xa: 0, xb: 0, ya: 0, yb: 0 };
+  zetAssenBereik(q, { xmin: l2 ? -nx : 0, xmax: nx, ymin: o2 ? -ny : 0, ymax: ny, stap: 1 }, true);
+  const l = { blok, soort: 'pen', kleur: KLEUREN[0], dikte: DIKTES[1], vorm: 'assen', dicht: false, param: q, pts: assenPts(q), tijd: Date.now() };
+  l.pts = l.pts.map(p => p ? [+p[0].toFixed(1), +p[1].toFixed(1)] : null); grenzen(l);
+  doe({ t: 'erbij', lijnen: [l] }); greep = l; tekenLive();
+}
+function openAssenPaneel() {
+  const pp = $('assenPaneel');
+  $('apKwad').innerHTML = KWADRANTEN.map(([c, t]) => `<button class="pp-keuze" data-kw="${c}" title="${t}">${kwadIcoon(c)}</button>`).join('');
+  $('apRaster').innerHTML = [['geen', 'geen'], ['ruit', 'lijntjes'], ['punt', 'puntjes'], ['licht', 'licht'], ['donker', 'donker']].map(([r, t]) => `<button class="pp-keuze${(inst.raster || 'geen') === r ? ' aan' : ''}" data-ar="${r}">${t}</button>`).join('');
+  pp.hidden = false;
+  const r = $('assenKnop').getBoundingClientRect(), w = pp.offsetWidth;
+  pp.style.top = (r.bottom + 8) + 'px'; pp.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+}
+function sluitAssenPaneel() { $('assenPaneel').hidden = true; }
 function tekenLive() {
   assenBalkBij();
   lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, live.width, live.height);
@@ -4177,6 +4292,7 @@ function opnieuw() { const a = toekomst.pop(); if (a) doe(a, true); }
 function grenzen(l) {
   if (l.soort === 'tekst') { l.y0 = l.y - l.size; l.y1 = l.y + l.size; return; }
   let a = Infinity, b = -Infinity; for (const q of l.pts) if (q) { a = Math.min(a, q[1]); b = Math.max(b, q[1]); } l.y0 = a; l.y1 = b;
+  if (l.vorm === 'assen') { l.y0 -= 20; l.y1 += 50; }
 }
 /* knijpen met twee vingers: inzoomen; het punt tussen de vingers blijft onder de vingers */
 const midden = ids => { const r = bord.getBoundingClientRect(); return { x: (ids[0].x + ids[1].x) / 2 - r.left, y: (ids[0].y + ids[1].y) / 2 - r.top, d: Math.max(20, Math.hypot(ids[0].x - ids[1].x, ids[0].y - ids[1].y)) }; };
@@ -4310,7 +4426,9 @@ function kwartPts(q) { const f = kwartF(q), pts = []; for (let i = 0; i <= 200; 
 /* assenstelsel als één geheel: oorsprong (ox, oy), assen van xa tot xb en van ya (boven) tot yb (onder), hokjes e */
 function assenPts(q) { return [[q.xa, q.oy], [q.xb, q.oy], null, [q.ox, q.yb], [q.ox, q.ya]]; }
 function assenHandvatten(q) {
-  return [{ k: 'o', p: [q.ox, q.oy], top: 1 }, { k: 'xa', p: [q.xa, q.oy] }, { k: 'xb', p: [q.xb, q.oy] }, { k: 'ya', p: [q.ox, q.ya] }, { k: 'yb', p: [q.ox, q.yb] }, { k: 'z', p: [q.xb, q.yb], schaal: 1 }];
+  // een as die bij de oorsprong ophoudt (bijvoorbeeld alleen het eerste kwadrant) heeft aan die kant geen bolletje
+  return [{ k: 'o', p: [q.ox, q.oy], top: 1 }, { k: 'xb', p: [q.xb, q.oy] }, { k: 'ya', p: [q.ox, q.ya] }, { k: 'z', p: [q.xb, q.ya], schaal: 1 },
+    ...(q.xa < q.ox - 1 ? [{ k: 'xa', p: [q.xa, q.oy] }] : []), ...(q.yb > q.oy + 1 ? [{ k: 'yb', p: [q.ox, q.yb] }] : [])];
 }
 function sleepAssen(q, k, pl) {
   const m = q.e;
@@ -4319,8 +4437,8 @@ function sleepAssen(q, k, pl) {
   else if (k === 'xb') q.xb = Math.max(pl[0], q.ox + m);
   else if (k === 'ya') q.ya = Math.min(pl[1], q.oy - m);
   else if (k === 'yb') q.yb = Math.max(pl[1], q.oy + m);
-  else if (k === 'z') {   // hoek rechtsonder: alles groter of kleiner vanuit de oorsprong
-    const vx = q.xb - q.ox, vy = q.yb - q.oy, n = vx * vx + vy * vy || 1;
+  else if (k === 'z') {   // hoek rechtsboven: alles groter of kleiner vanuit de oorsprong
+    const vx = q.xb - q.ox, vy = q.ya - q.oy, n = vx * vx + vy * vy || 1;
     const f = Math.max(0.2, ((pl[0] - q.ox) * vx + (pl[1] - q.oy) * vy) / n), nf = Math.max(12 / q.e, Math.min(4, f));
     q.e *= nf; for (const c of ['xa', 'xb']) q[c] = q.ox + (q[c] - q.ox) * nf; for (const c of ['ya', 'yb']) q[c] = q.oy + (q[c] - q.oy) * nf;
   }
@@ -4341,13 +4459,26 @@ function tekenAssen(ctx, l, dy) {
   ctx.strokeStyle = l.kleur; ctx.fillStyle = l.kleur; ctx.lineWidth = l.dikte; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   ctx.beginPath(); ctx.moveTo(X0, oy); ctx.lineTo(X1, oy); ctx.moveTo(ox, Y1); ctx.lineTo(ox, Y0);
   const k = Math.max(5, Math.min(9, e * 0.18));
-  for (const x of xs) { ctx.moveTo(x, oy - k); ctx.lineTo(x, oy + k); } for (const y of ys) { ctx.moveTo(ox - k, y); ctx.lineTo(ox + k, y); }
+  if (q.streep !== false) { for (const x of xs) { ctx.moveTo(x, oy - k); ctx.lineTo(x, oy + k); } for (const y of ys) { ctx.moveTo(ox - k, y); ctx.lineTo(ox + k, y); } }
   ctx.stroke();
+  if (q.getal) {   // getallen bij de streepjes; staan ze te dicht op elkaar, dan bij elk 2e, 5e ... streepje
+    const stap = q.stap || 1, fs = Math.max(13, Math.min(22, e * 0.42)), tekst = i => { const v = +(i * stap).toPrecision(10); return (v < 0 ? '−' : '') + String(Math.abs(v)).replace('.', ','); };
+    ctx.font = `700 ${fs}px Nunito, system-ui, sans-serif`;
+    const nx = Math.round((X1 - ox) / e), nxa = Math.round((ox - X0) / e), ny = Math.round((oy - Y0) / e), nyb = Math.round((Y1 - oy) / e);
+    const breed = Math.max(ctx.measureText(tekst(nx)).width, ctx.measureText(tekst(-nxa)).width), elk = [1, 2, 5, 10, 20, 50].find(m => m * e >= breed + 8) || 100, elkY = [1, 2, 5, 10, 20, 50].find(m => m * e >= fs * 1.2) || 100;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for (const x of xs) { const i = Math.round((x - ox) / e); if (i % elk === 0) ctx.fillText(tekst(i), x, oy + k + 4); }
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (const y of ys) { const i = Math.round((oy - y) / e); if (i % elkY === 0) ctx.fillText(tekst(i), ox - k - 5, y); }
+    void ny; void nyb;
+  }
   const pk = (E, van) => { const p = pijlkop(E, van, l.dikte); ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]); ctx.lineTo(E[0], E[1]); ctx.lineTo(p[2][0], p[2][1]); ctx.stroke(); };
   pk([X1, oy], [X0, oy]); pk([ox, Y0], [ox, Y1]);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = 'italic 700 28px Nunito, system-ui, sans-serif'; ctx.fillText('x', X1 - 4, oy + 30); ctx.fillText('y', ox - 26, Y0 + 12);
-  ctx.font = '700 20px Nunito, system-ui, sans-serif'; ctx.fillText('O', ox - 16, oy + 20);
+  ctx.font = 'italic 700 28px Nunito, system-ui, sans-serif';
+  if (q.getal) { ctx.fillText('x', X1 - 2, oy - 24); ctx.fillText('y', ox + 22, Y0 + 8); }   // links en onder staan dan de getallen
+  else { ctx.fillText('x', X1 - 4, oy + 30); ctx.fillText('y', ox - 26, Y0 + 12); }
+  ctx.font = '700 20px Nunito, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(q.getal ? '0' : 'O', ox - 14, oy + 18);
   ctx.restore();
 }
 function handvatten(l) {   // in coördinaten van het blok
@@ -4398,9 +4529,9 @@ function sleepHandvat(l, k, pl) {   // pl: punt in coördinaten van het blok
 }
 let greep = null, sleep = null;
 function kies(l) { greep = l; if (!bezig) tekenLive(); }
-function lijnMetHandvatBij(p, r) {   // een bewerkbare grafiek vlak bij punt p (vel)
+function lijnMetHandvatBij(p, r, hand = false) {   // een bewerkbare grafiek vlak bij punt p (vel); een assenstelsel alleen met de hand
   const tops = blokTops(); let best = null, bd = r;
-  for (const l of bordData.lijnen) { if (!l.param || !l.pts || l.param.vast) continue; const dy = tops[l.blok]; if (dy == null) continue;
+  for (const l of bordData.lijnen) { if (!l.param || !l.pts) continue; if (l.vorm === 'assen' ? !hand : l.param.vast) continue; const dy = tops[l.blok]; if (dy == null) continue;
     for (let i = 0; i + 1 < l.pts.length; i++) { if (!l.pts[i] || !l.pts[i + 1]) continue; const d = afstTotLijn(p, [l.pts[i][0], l.pts[i][1] + dy], [l.pts[i + 1][0], l.pts[i + 1][1] + dy]); if (d < bd) { bd = d; best = l; } } }
   return best;
 }
@@ -4432,7 +4563,7 @@ function eindeWijzer(e) {
   if (pan) {
     if (pan.ids && pan.ids.length) { if (pan.ids.includes(w)) { bewaarInst(); toonZoomKeuze(); } if (![...wijzers.values()].some(x => x.type === 'touch')) pan = null; else pan.ids = []; return; }
     if (pan.een === e.pointerId) {
-      if (pan.tik && w && e.type === 'pointerup' && performance.now() - w.t0 < 400) { const g = lijnMetHandvatBij(naarVel(e), 30 / s); if (g) kies(g); else tikOpBord(e); }
+      if (pan.tik && w && e.type === 'pointerup' && performance.now() - w.t0 < 400) { const g = lijnMetHandvatBij(naarVel(e), 30 / s, true); if (g) kies(g); else tikOpBord(e); }
       pan = null;
     }
     return;
@@ -4457,8 +4588,13 @@ function eindeWijzer(e) {
 }
 bord.addEventListener('pointerup', eindeWijzer);
 $('assenBalk').addEventListener('click', e => {
+  const kw = e.target.closest('[data-kw]');
+  if (kw && greep && greep.vorm === 'assen') { const c = kw.dataset.kw; wijzigAssen(q => zetAssenBereik(q, kwadrantBereik(assenBereik(q), c), false)); return; }
   const k = e.target.closest('[data-r]'); if (!k || !greep || greep.vorm !== 'assen') return;
   const r = k.dataset.r, oud = greep;
+  if (r === 'streep') return wijzigAssen(q => { q.streep = q.streep === false; });
+  if (r === 'getal') return wijzigAssen(q => { q.getal = !q.getal; });
+  if (r === 'klaar') { greep = null; tekenLive(); melding('Later aanpassen? Kies de hand en tik op een as.'); return; }
   if (r === 'lijnen') { if (oud.bron) { doe({ t: 'vervang', weg: [oud], erbij: oud.bron.map(x => { const n = JSON.parse(JSON.stringify(x)); grenzen(n); return n; }) }); } greep = null; tekenLive(); return; }
   const n = JSON.parse(JSON.stringify(oud));
   if (r === 'klaar') { n.param.vast = true; delete n.bron; }
@@ -4466,6 +4602,29 @@ $('assenBalk').addEventListener('click', e => {
   grenzen(n); doe({ t: 'vervang', weg: [oud], erbij: [n] });
   greep = r === 'klaar' ? null : n; tekenLive();
 });
+$('assenBalk').addEventListener('change', e => {
+  if (!e.target.matches('input') || !greep || greep.vorm !== 'assen') return;
+  const g = id => { const v = parseFloat(String($(id).value).replace(',', '.').replace('−', '-')); return isFinite(v) ? v : NaN; };
+  const b = { xmin: g('abXmin'), xmax: g('abXmax'), ymin: g('abYmin'), ymax: g('abYmax'), stap: g('abStap') };
+  const fout = t => { melding(t); $('assenBalk').dataset.van = ''; assenBalkBij(); };
+  if (Object.values(b).some(isNaN)) return fout('Vul overal een getal in');
+  if (!(b.stap > 0)) return fout('Een hokje moet meer dan 0 zijn');
+  if (b.xmin > 0 || b.ymin > 0) return fout('Het begin moet 0 of negatief zijn: de assen gaan door de oorsprong');
+  if (!(b.xmax > 0 && b.ymax > 0)) return fout('Het eind moet groter dan 0 zijn');
+  if ((b.xmax - b.xmin) / b.stap > 60 || (b.ymax - b.ymin) / b.stap > 60) return fout('Te veel hokjes: kies een groter getal per hokje');
+  // alleen de waarde per hokje veranderd: de hokjes blijven, de getallen veranderen mee
+  const oud = assenBereik(greep.param);
+  if (b.stap !== oud.stap && b.xmin === oud.xmin && b.xmax === oud.xmax && b.ymin === oud.ymin && b.ymax === oud.ymax) { const f = b.stap / oud.stap; b.xmin *= f; b.xmax *= f; b.ymin *= f; b.ymax *= f; }
+  wijzigAssen(q => zetAssenBereik(q, b, false));
+});
+$('assenBalk').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') e.target.blur(); });
+$('assenKnop').addEventListener('click', e => { e.stopPropagation(); sluitPenPaneel(); $('assenPaneel').hidden ? openAssenPaneel() : sluitAssenPaneel(); });
+$('assenPaneel').addEventListener('click', e => {
+  e.stopPropagation(); const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.ar) { inst.raster = b.dataset.ar; bewaarInst(); openAssenPaneel(); return; }
+  if (b.dataset.kw) { sluitAssenPaneel(); nieuwAssenstelsel(b.dataset.kw); }
+});
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#assenPaneel, #assenKnop')) sluitAssenPaneel(); });
 bord.addEventListener('lostpointercapture', e => { if (bezig && bezig.pointer === e.pointerId) eindeWijzer(e); });
 // iPad: Safari mag niet zelf met de aanraking aan de haal gaan (dubbeltik-zoom, tekst selecteren, slepen).
 // Anders houdt hij een snelle tweede pennenstreek even vast om te kijken of het een dubbeltik is.
@@ -4755,7 +4914,8 @@ document.addEventListener('keydown', e => {
   else if (k === 'ArrowDown') bord.scrollBy({ top: 120, behavior: 'smooth' });
   else if (k === 'ArrowUp') bord.scrollBy({ top: -120, behavior: 'smooth' });
   else if (k.toLowerCase() === 's') zetStippel(LIJNSOORTEN[(LIJNSOORTEN.indexOf(inst.stippel) + 1) % LIJNSOORTEN.length]);
-  else if (k === 'Escape') sluitPenPaneel();
+  else if (k.toLowerCase() === 'a') $('assenPaneel').hidden ? openAssenPaneel() : sluitAssenPaneel();
+  else if (k === 'Escape') { sluitPenPaneel(); sluitAssenPaneel(); }
   else { const t = { p: 'pen', v: 'vorm', m: 'marker', g: 'gum', h: 'hand' }[k.toLowerCase()]; if (t) zetTool(t); }
 });
 
