@@ -498,7 +498,7 @@ function fmt(s) {
   h = h.replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])((?:[A-Z]'?){1,5}|[a-z])(?![A-Za-zÀ-ÿ])/g, (m, p, w, off, str) => (/^(GR|SOS|CAS|TOA|TI|HP|MAX|MIN|ROOT|ISCT|ZERO|TABLE|CALC|TRACE|OK|OF|BMI|BTW|CO|NS|KNMI|CBS|VS|EU|LED|TV|PC|ICT|AM|PM)$/.test(w) || /^\d/.test(str.slice(off + m.length))) || w === 'm' && /\d\s$/.test(str.slice(0, off + p.length))
     || /^[a-z]$/.test(w) && (/(^|[^A-Za-z])(km|m|cm|mm|dm|kg|g|l|ml|mg|kWh|W|N|€)\/$/.test(str.slice(0, off + p.length)) && /^[suhlgm]$/.test(w) || /^[mgl]$/.test(w) && /^\/(s|u|h|min|uur|sec|l|kg|m|dag|jaar|km|cm)(?![A-Za-z])/.test(str.slice(off + m.length)))
     || /(<b>|\*\*)$/.test(str.slice(0, off + p.length)) && /^(<\/b>|\*\*)/.test(str.slice(off + m.length)) && /^[A-Z]$/.test(w)
-    || /[°'’]$/.test(str.slice(0, off + p.length)) || /^(I|II|III|IV)$/.test(w)
+    || /[°'’]$/.test(str.slice(0, off + p.length)) || /^-[a-z]{2}/.test(str.slice(off + m.length)) || /^(I|II|III|IV)$/.test(w)
     || /^[a-h]$/.test(w) && /^\s*$/.test(str.slice(0, off + p.length).replace(/<[^>]*>/g, '')) && /^\.\s/.test(str.slice(off + m.length)) ? m : p + '\u000e' + w + '\u000f');   // eenheden als m/s en km/u rechtop
   h = h.replace(/-(?!(?!sqrt)[a-zA-ZÀ-ÿ]{2})/g, '−');   // min-teken, maar een streepje in woorden (x-as) blijft
   {  // breuken, ook een breuk in een breuk: eerst de binnenste
@@ -506,7 +506,7 @@ function fmt(s) {
     do { v = h; h = h.replace(/\{([^{}]+?)\/([^{}]+?)\}/g, (m, a, b) => '\u0001' + (br.push([a, b]) - 1) + '\u0002'); } while (h !== v);
     // klein, zoals in het boek: een gemengd getal (3½) en een getal voor een letter of wortel (½BD, ⅓√52)
     const klein = t => t.replace(/(\d)\u0001(\d+)\u0002/g, (m, c, i) => /^\d+$/.test(br[i][0]) && /^\d+$/.test(br[i][1]) ? `${c}<span class="breuk gemengd"><span>${br[i][0]}</span><span>${br[i][1]}</span></span>` : m)
-      .replace(/(^|[^\d\u0002])\u0001(\d+)\u0002(?=[A-Za-z(√\u000e]|sqrt|\s(?:√|sqrt)|\s*[*·×])/g, (m, c, i) => /^\d$/.test(br[i][0]) && /^\d$/.test(br[i][1]) ? `${c}<span class="breuk gemengd"><span>${br[i][0]}</span><span>${br[i][1]}</span></span>` : m);
+      .replace(/(^|[^\d\u0002])\u0001(\d+)\u0002/g, (m, c, i, off, str) => /^\d$/.test(br[i][0]) && /^\d$/.test(br[i][1]) && (+br[i][0] < +br[i][1] || /^(?:[A-Za-z(√\u000e]|sqrt|\s(?:√|sqrt)|\s*[*·×])/.test(str.slice(off + m.length))) ? `${c}<span class="breuk gemengd"><span>${br[i][0]}</span><span>${br[i][1]}</span></span>` : m);
     h = klein(h); for (const b of br) { b[0] = klein(b[0]); b[1] = klein(b[1]); }
     h = h.replace(/\[(\u0001\d+\u0002)\]_\(([^()]*)\)/g, '\u0017$1\u0018<sub>$2</sub>');   // [dy/dx] met x = 4 eronder
     while (/\u0001/.test(h)) h = h.replace(/\u0001(\d+)\u0002/g, (m, i) => `<span class="breuk"><span>${br[i][0]}</span><span>${br[i][1]}</span></span>`);
@@ -530,7 +530,7 @@ function lijnUit(root = vel) {
     if (u.classList.contains('uitwerking') && u.querySelector('.rij')) return;   // rijen: per kolom
     let vorige = null;
     for (const l of u.querySelectorAll('.stap > div, :scope > div')) {
-      const is = l.querySelector(':scope > .is, :scope > .kader > .is');
+      const is = l.querySelector(':scope > .is, :scope > .kader > .is, :scope > .nw > .is, :scope > .kader > .nw > .is');
       if (is && vorige && l.firstElementChild && l.firstElementChild.classList.contains('uitl-m')) {
         l.style.paddingLeft = '0px';
         const dx = (vorige.getBoundingClientRect().left - is.getBoundingClientRect().left) / s;
