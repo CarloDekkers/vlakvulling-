@@ -486,7 +486,9 @@ function fmt(s) {
    .replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])([a-z]{2,3})(?=\^)/g, (m, p, w) => GEEN.test(w) ? m : p + '\u000e' + w + '\u000f');
   // variabelen en namen van punten schuin: x, a, AB, △ABC (niet: sin, cos, woorden, de m van meter)
   h = h.replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])((?:[A-Z]'?){1,5}|[a-z])(?![A-Za-zÀ-ÿ])/g, (m, p, w, off, str) => /^(GR|SOS|CAS|TOA)$/.test(w) || w === 'm' && /\d\s$/.test(str.slice(0, off + p.length))
-    || /^[a-z]$/.test(w) && (/[a-z]\/$/.test(str.slice(0, off + p.length)) || /^\/[a-z]/.test(str.slice(off + m.length))) ? m : p + '\u000e' + w + '\u000f');   // eenheden als m/s en km/u rechtop
+    || /^[a-z]$/.test(w) && (/[a-z]\/$/.test(str.slice(0, off + p.length)) || /^\/[a-z]/.test(str.slice(off + m.length)))
+    || /[°'’]$/.test(str.slice(0, off + p.length)) || /^(I|II|III|IV)$/.test(w)
+    || /^[a-h]$/.test(w) && /^\s*$/.test(str.slice(0, off + p.length).replace(/<[^>]*>/g, '')) && /^\.\s/.test(str.slice(off + m.length)) ? m : p + '\u000e' + w + '\u000f');   // eenheden als m/s en km/u rechtop
   h = h.replace(/-(?!(?!sqrt)[a-zA-ZÀ-ÿ]{2})/g, '−');   // min-teken, maar een streepje in woorden (x-as) blijft
   {  // breuken, ook een breuk in een breuk: eerst de binnenste
     const br = []; let v;
@@ -558,7 +560,12 @@ function maakFunctie(expr) {
   return new Function('x', '"use strict";return ' + js + ';');
 }
 function opties(regel) {
-  const o = { functies: [], punten: [], x: null, y: null, interval: null };
+  const o = { functies: [], punten: [], x: null, y: null, interval: null, params: [] };
+  // parameters die bewegen: "p: 0 -> 3" (een letter, niet x of y)
+  for (const deel of regel.split(';')) { const m = deel.trim().match(/^([a-wzA-Z])\s*:\s*(-?[\d.,]+)\s*(?:->|→)\s*(-?[\d.,]+)$/);
+    if (m) o.params.push({ n: m[1], a: parseFloat(m[2].replace(',', '.')), b: parseFloat(m[3].replace(',', '.')) }); }
+  const vul = (ex, w) => { for (const p of o.params) ex = ex.replace(new RegExp('(?<![a-zA-Z])' + p.n + '(?![a-zA-Z])', 'g'), '(' + (w ? w[p.n] : p.a) + ')'); return ex; };
+  o.vul = vul;
   for (let deel of regel.split(';')) {
     deel = deel.trim(); if (!deel) continue;
     let m;
@@ -575,12 +582,20 @@ function opties(regel) {
     else if ((m = deel.match(/^punten?\s*:\s*(.*)$/i))) o.puntTekst = m[1];
     else if ((m = deel.match(/^interval\s*:\s*(-?[\d.,]*)\s*\.\.\s*(-?[\d.,]*)$/i))) { const iv = [m[1] ? num(m[1]) : -Infinity, m[2] ? num(m[2]) : Infinity]; o.interval = o.interval || iv; (o.intervallen = o.intervallen || []).push(iv); }
     else if ((m = deel.match(/^(-?[\d.,]+)\s*\.\.\s*(-?[\d.,]+)$/))) o.x = [parseFloat(m[1]), parseFloat(m[2])];
+    else if (/^[a-wzA-Z]\s*:\s*-?[\d.,]+\s*(->|→)/.test(deel)) continue;
+    else if ((m = deel.match(/^labels?\s*:?\s*(uit|geen)$/i))) o.geenLabels = true;
     else if ((m = deel.match(/^schaal\s*:?\s*(gelijk|los)$/i))) o.schaal = m[1].toLowerCase();
     else if (/^nulpunten$/i.test(deel)) o.nulpunten = true;
     else if (/^snijpunten$/i.test(deel)) o.snijpunten = true;
     else if (/^(top|toppen|extremen)$/i.test(deel)) o.top = true;
     else if ((m = deel.match(/^raaklijn(?:en)?\s*(?::|bij|in)?\s*(?:x\s*=\s*)?(.+)$/i))) o.raaklijn = m[1].split(/\s+/).map(v => parseFloat(v.replace(',', '.'))).filter(isFinite);
-    else if ((m = deel.match(/^(?:[a-z]\s*\(\s*x\s*\)|y)\s*=\s*(.+)$/i))) o.functies.push({ tekst: deel, f: maakFunctie(m[1]) });
+    else if ((m = deel.match(/^(?:[a-z]\s*\(\s*x\s*\)|y)\s*=\s*(.+)$/i))) {
+      // "y = ... voor x = 2..5": alleen op dat stuk tekenen
+      let ex = m[1], dom = null; const dm = ex.match(/\s+(?:voor|op)\s+(?:x\s*=\s*)?(-?[\d.,]*)\s*\.\.\s*(-?[\d.,]*)\s*$/i);
+      if (dm) { ex = ex.slice(0, dm.index); dom = [dm[1] ? num(dm[1]) : -Infinity, dm[2] ? num(dm[2]) : Infinity]; }
+      const g = maakFunctie(vul(ex)), f = dom ? x => x >= dom[0] - 1e-9 && x <= dom[1] + 1e-9 ? g(x) : NaN : g;
+      o.functies.push({ tekst: deel, ex, f, dom });
+    }
   }
   return o;
 }
@@ -624,7 +639,7 @@ function getalD(v, d = 3) { let r = Math.round(v * 10 ** d) / 10 ** d; if (Objec
 function grafiekSVG(regel, maxB = 640, maxH = 440) {
   const o = opties(regel);
   const [x0, x1] = o.x || [-5, 5];
-  const fs = o.functies.map(x => x.f), f0 = fs[0], expr0 = o.functies[0] ? o.functies[0].tekst.replace(/^(?:[a-z]\s*\(\s*x\s*\)|y)\s*=\s*/i, '') : '';
+  const fs = o.functies.map(x => x.f), f0 = fs[0], expr0 = o.functies[0] ? o.functies[0].ex : '';
   const [y0, y1] = o.y || bereik(fs, x0, x1);
   const df = f0 ? afgeleide(f0) : null;
   const hb = o.helling && df ? (o.helling === true ? bereik([df], x0, x1) : o.helling) : null;
@@ -639,25 +654,29 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
   if (hb) { top2 = m + H + 2 * m + 6; e2 = Math.min(Math.max(ey, 160 / (hb[1] - hb[0])), 260 / (hb[1] - hb[0])); P2 = paneelSVG({ x0, x1, y0: hb[0], y1: hb[1], ex, ey: e2, m, top: top2, lx: o.as ? o.as[0] : 'x', ly: 'helling', id }); }
   const zijB = (o.koorde && o.koorde.anim) || (o.glijden && !hb) ? 300 : 0;   // ruimte rechts voor de getallen
   const W = B + 2 * m + zijB, Ht = (hb ? top2 + P2.H + m : H + 2 * m) + (o.zoom != null && f0 ? 40 : 0);
-  const anim = o.koorde && o.koorde.anim ? 'koorde' : o.glijden && f0 ? 'glijden' : o.zoom != null && f0 ? 'zoom' : '';
-  const data = { f: expr0, M: [m, x0, y1, ex, ey], xr: [x0, x1], yr: [y0, y1] };
-  let s = `<svg class="grafiek"${anim ? ` data-anim="${anim}" data-wacht="${600 + fs.length * 1200}" data-k="${esc(JSON.stringify(Object.assign(data, anim === 'koorde' ? { a: o.koorde.a, b: o.koorde.b, px: B + 2 * m + 10 } : anim === 'glijden' ? { M2: hb ? [top2, hb[1], e2] : null, px: B + 2 * m + 10 } : { a: o.zoom })))}" data-duur="${anim === 'koorde' ? 9800 : anim === 'glijden' ? 9000 : 6000}"` : ''} width="${W}" height="${Ht}" viewBox="0 0 ${W} ${Ht}"><defs><clipPath id="c${id}"><rect x="${m}" y="${m}" width="${B}" height="${H}"/></clipPath>
+  const anim = o.params.length && f0 ? 'param' : o.koorde && o.koorde.anim ? 'koorde' : o.glijden && f0 ? 'glijden' : o.zoom != null && f0 ? 'zoom' : '';
+  const AX = o.as ? o.as.map(v => v.replace(/^Δ/, '')) : ['x', 'y'];
+  const data = { as: AX, f: expr0, M: [m, x0, y1, ex, ey], xr: [x0, x1], yr: [y0, y1] };
+  let s = `<svg class="grafiek"${anim ? ` data-anim="${anim}" data-wacht="${600 + fs.length * 1200}" data-k="${esc(JSON.stringify(Object.assign(data, anim === 'koorde' ? { a: o.koorde.a, b: o.koorde.b, px: B + 2 * m + 10 } : anim === 'glijden' ? { M2: hb ? [top2, hb[1], e2] : null, px: B + 2 * m + 10 } : anim === 'param' ? { ps: o.params, ex: o.functies[0].ex, yr: [y0, y1] } : { a: o.zoom })))}" data-duur="${anim === 'koorde' ? 9800 : anim === 'glijden' ? 9000 : anim === 'param' ? 2600 * o.params.length : 6000}"` : ''} width="${W}" height="${Ht}" viewBox="0 0 ${W} ${Ht}"><defs><clipPath id="c${id}"><rect x="${m}" y="${m}" width="${B}" height="${H}"/></clipPath>
     ${hb ? `<clipPath id="c2${id}"><rect x="${m}" y="${top2}" width="${B}" height="${P2.H}"/></clipPath><clipPath id="cg${id}"><rect class="gclip" x="${m - 6}" y="${top2 - 6}" width="${B + 12}" height="${P2.H + 12}"/></clipPath>` : ''}
     <marker id="pijl${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e2a23"/></marker>
     <marker id="rpijl${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d62f2f"/></marker></defs>`;
   if (anim === 'zoom') s += `<g clip-path="url(#c${id})"><g class="zg">`;
   s += P.s;
   const KL = ['#1f5fd1', '#d62f2f', '#1f8a4c', '#e07b12'];
+  (o.intervallen || []).forEach(([p0, q0], n) => { const p = X(Math.max(x0, p0)), q = X(Math.min(x1, q0)), ya = Y(Math.min(Math.max(0, y0), y1));
+    if (q > p) s += `<rect class="vs" style="--d:${0.3 + n * 0.3}s" x="${p}" y="${ya - 7}" width="${q - p}" height="14" rx="7" fill="#e07b12" opacity=".45"/>`; });
+  if (anim === 'param') s += `<path d="${krommePad(f0, x0, x1, y0, y1, X, Y)}" stroke="#b9b2a6" stroke-width="3" stroke-dasharray="8 7" fill="none" clip-path="url(#c${id})"/>`;
   o.functies.forEach(({ f }, n) => {
-    s += `<path class="kromme" pathLength="1" clip-path="url(#c${id})" d="${krommePad(f, x0, x1, y0, y1, X, Y, anim === 'zoom' ? 2400 : 600, anim === 'zoom' ? 3 : 1)}" stroke="${KL[n % 4]}" style="transition-delay:${n * 1.2}s"/>`;
+    s += `<path class="kromme${n === 0 && anim === 'param' ? ' pm' : ''}" pathLength="1" clip-path="url(#c${id})" d="${krommePad(f, x0, x1, y0, y1, X, Y, anim === 'zoom' ? 2400 : 600, anim === 'zoom' ? 3 : 1)}" stroke="${KL[n % 4]}" style="transition-delay:${n * 1.2}s"/>`;
   });
   if (anim === 'zoom') s += `</g></g>`;
   if (o.puntTekst) {
-    const pts = [...o.puntTekst.matchAll(/\(\s*(-?[\d.,]+)\s*[;,]\s*(-?[\d.,]+)\s*\)/g)].map(m => [parseFloat(m[1]), parseFloat(m[2])]);
-    pts.forEach(([px, py], n) => {
+    const pts = [...o.puntTekst.matchAll(/([A-Z][A-Za-z']*_?\(?[a-z0-9]?\)?)?\s*\(\s*(-?[\d.,]+)\s*[;,]\s*(-?[\d.,]+)\s*\)/g)].map(m => [parseFloat(m[2].replace(',', '.')), parseFloat(m[3].replace(',', '.')), m[1]]);
+    pts.forEach(([px, py, naam], n) => {
       const d = 0.4 + o.functies.length * 1.3 + n * 0.35;
       s += `<g class="pt" style="--d:${d}s"><circle cx="${X(px)}" cy="${Y(py)}" r="7" fill="#d62f2f" stroke="#fff" stroke-width="2"/>
-        <text x="${X(px) + 10}" y="${Y(py) - 12}" font-size="18" font-weight="700" fill="#d62f2f">${coord(px, py)}</text></g>`;
+        ${naam ? `<text x="${X(px) + (X(px) > X(x1) - 40 ? -10 : 10)}" y="${Y(py) - 12}" text-anchor="${X(px) > X(x1) - 40 ? 'end' : 'start'}" font-size="20" font-weight="700" font-style="italic" fill="#d62f2f" paint-order="stroke" stroke="#fff" stroke-width="5">${esc(naam)}</text>` : o.geenLabels ? '' : `<text x="${X(px) + (X(px) > X(x1) - 90 ? -10 : 10)}" y="${Y(py) - 12}" text-anchor="${X(px) > X(x1) - 90 ? 'end' : 'start'}" font-size="18" font-weight="700" fill="#d62f2f" paint-order="stroke" stroke="#fff" stroke-width="4">${coord(px, py)}</text>`}</g>`;
     });
   }
   // berekende punten: nulpunten, snijpunten, toppen, raaklijnen
@@ -669,7 +688,10 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
   extra = extra.filter(([x, y]) => y >= y0 && y <= y1).sort((a, b) => a[0] - b[0]);
   extra.forEach(([px, py], n) => {
     s += `<g class="vs" style="--d:${klaar + 0.2 + n * 0.4}s"><circle cx="${X(px)}" cy="${Y(py)}" r="7" fill="#e07b12" stroke="#fff" stroke-width="2"/>
-      <text x="${X(px) + 10}" y="${Y(py) + (py >= 0 ? -12 : 26)}" font-size="18" font-weight="700" fill="#b35f0a" paint-order="stroke" stroke="#fff" stroke-width="4">${coord(px, py)}</text></g>`;
+      ${o.geenLabels ? '' : `<text x="${X(px) + (X(px) > X(x1) - 90 ? -10 : 10)}" text-anchor="${X(px) > X(x1) - 90 ? 'end' : 'start'}" y="${Y(py) + (py >= 0 ? -12 : 26)}" font-size="18" font-weight="700" fill="#b35f0a" paint-order="stroke" stroke="#fff" stroke-width="4">${coord(px, py)}</text>`}</g>`;
+    // bij een hellinggrafiek: stippellijn van de top naar het nulpunt van de hellinggrafiek
+    if (hb && o.top && fs[0] && Math.abs(df(px)) < 0.05 * Math.max(1, Math.abs(hb[1] - hb[0])) && Math.abs(fs[0](px) - py) < 1e-6)
+      s += `<path class="teken" pathLength="1" d="M${X(px)} ${Y(py)}V${top2 + (hb[1] - 0) * e2}" stroke="#8a8174" stroke-width="2" stroke-dasharray="6 6" style="--d:${klaar + 0.4 + n * 0.4}s;--t:.6s"/>`;
   });
   klaar += extra.length * 0.4;
   (o.raaklijn || []).forEach((a, n) => {
@@ -699,8 +721,8 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
       <line class="kr" clip-path="url(#c${id})" stroke="#e07b12" stroke-width="4" opacity="0"/>
       <line class="kdx" x1="${A[0]}" y1="${A[1]}" x2="${Bp[0]}" y2="${A[1]}" stroke="#1f5fd1" stroke-width="3" stroke-dasharray="8 6"/>
       <line class="kdy" x1="${Bp[0]}" y1="${A[1]}" x2="${Bp[0]}" y2="${Bp[1]}" stroke="#d62f2f" stroke-width="3" stroke-dasharray="8 6"/>
-      <text class="kdxl" x="${(A[0] + Bp[0]) / 2}" y="${A[1] + (Bp[1] < A[1] ? 26 : -12)}" text-anchor="middle" font-size="19" font-weight="700" fill="#1f5fd1" paint-order="stroke" stroke="#fff" stroke-width="5">Δx = ${getalD(b - a)}</text>
-      <text class="kdyl" x="${Bp[0] + 10}" y="${(A[1] + Bp[1]) / 2 + 6}" font-size="19" font-weight="700" fill="#d62f2f" paint-order="stroke" stroke="#fff" stroke-width="5">Δy = ${getalD(f0(b) - f0(a))}</text>
+      <text class="kdxl" x="${(A[0] + Bp[0]) / 2}" y="${A[1] + (Bp[1] < A[1] ? 26 : -12)}" text-anchor="middle" font-size="19" font-weight="700" fill="#1f5fd1" paint-order="stroke" stroke="#fff" stroke-width="5">Δ${AX[0]} = ${getalD(b - a)}</text>
+      <text class="kdyl" x="${Bp[0] + 10}" y="${(A[1] + Bp[1]) / 2 + 6}" font-size="19" font-weight="700" fill="#d62f2f" paint-order="stroke" stroke="#fff" stroke-width="5">Δ${AX[1]} = ${getalD(f0(b) - f0(a))}</text>
       <circle class="kA" cx="${A[0]}" cy="${A[1]}" r="7" fill="#2e2a23" stroke="#fff" stroke-width="2"/><circle class="kB" cx="${Bp[0]}" cy="${Bp[1]}" r="7" fill="#1f5fd1" stroke="#fff" stroke-width="2"/>
       <text class="kAl" x="${A[0] - 12}" y="${A[1] - 12}" text-anchor="end" font-size="20" font-weight="700" font-style="italic" fill="#2e2a23" paint-order="stroke" stroke="#fff" stroke-width="5">A</text>
       <text class="kBl" x="${Bp[0] - 12}" y="${Bp[1] - 12}" text-anchor="end" font-size="20" font-weight="700" font-style="italic" fill="#1f5fd1" paint-order="stroke" stroke="#fff" stroke-width="5">B</text>
@@ -715,6 +737,7 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
   if (anim === 'glijden') s += `<line class="gv" stroke="#8a8174" stroke-width="2" stroke-dasharray="6 6"/><line class="gr" stroke-width="5" stroke-linecap="round"/>
       <circle class="gp" r="7" fill="#2e2a23" stroke="#fff" stroke-width="2"/>${hb ? `<circle class="gq" r="7" fill="#1f5fd1" stroke="#fff" stroke-width="2"/>` : ''}
       <text class="gt" x="${hb ? m + 12 : B + 2 * m + 14}" y="${m + 26}" font-size="22" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="5"></text>`;
+  if (anim === 'param') s += `<text class="pt-info" x="${m + 12}" y="${m + 26}" font-size="22" font-weight="700" fill="#1f5fd1" paint-order="stroke" stroke="#fff" stroke-width="5"></text>`;
   if (anim === 'zoom') s += `<circle class="zp" cx="${X(o.zoom)}" cy="${Y(f0(o.zoom))}" r="7" fill="#e07b12" stroke="#fff" stroke-width="2"/>
       <line class="zr" clip-path="url(#c${id})" stroke="#e07b12" stroke-width="3" stroke-dasharray="10 8" opacity="0"/>
       <text class="zt" x="${m}" y="${H + 2 * m + 26}" font-size="22" font-weight="700" fill="#2e2a23" paint-order="stroke" stroke="#fff" stroke-width="5"></text>`;
@@ -1042,13 +1065,13 @@ const ANIM = {
     zetA(q('.kdx'), { x1: X(a), y1: Y(ya), x2: X(b), y2: Y(ya) }); zetA(q('.kdy'), { x1: X(b), y1: Y(ya), x2: X(b), y2: Y(yb) });
     zetA(q('.kB'), { cx: X(b), cy: Y(yb) }); zetA(q('.kBl'), { x: X(b) + (dx > 0 ? 14 : -14), y: Y(yb) - 12, 'text-anchor': dx > 0 ? 'start' : 'end', opacity: Math.abs(X(b) - X(a)) > 26 ? 1 : 0 });
     const lx = q('.kdxl'), ly = q('.kdyl');
-    zetA(lx, { x: (X(a) + X(b)) / 2, y: Y(ya) + (yb > ya ? 26 : -12), opacity: Math.abs(X(b) - X(a)) > 70 ? 1 : 0 }); lx.textContent = 'Δx = ' + getalD(dx);
-    zetA(ly, { x: X(b) + 10, y: (Y(ya) + Y(yb)) / 2 + 6, opacity: Math.abs(Y(yb) - Y(ya)) > 30 ? 1 : 0 }); ly.textContent = 'Δy = ' + getalD(yb - ya);
+    zetA(lx, { x: (X(a) + X(b)) / 2, y: Y(ya) + (yb > ya ? 26 : -12), opacity: Math.abs(X(b) - X(a)) > 70 ? 1 : 0 }); const as = d.as || ['x', 'y']; lx.textContent = `Δ${as[0]} = ` + getalD(dx);
+    zetA(ly, { x: X(b) + 10, y: (Y(ya) + Y(yb)) / 2 + 6, opacity: Math.abs(Y(yb) - Y(ya)) > 30 ? 1 : 0 }); ly.textContent = `Δ${as[1]} = ` + getalD(yb - ya);
     const sp = svg.querySelectorAll('.kinfo tspan'), x = d.px + 4;
     const iv = v => { const p = Math.min(a, a + v), qq = Math.max(a, a + v); return `[${getalD(p, 3)}; ${getalD(qq, 3)}]`; };
     sp.forEach((tsp, k) => {
       let tx = '', kl = '#2e2a23';
-      if (k === 0) { tx = 'interval      Δy/Δx'; kl = '#6f675a'; }
+      if (k === 0) { tx = `interval      Δ${as[1]}/Δ${as[0]}`; kl = '#6f675a'; }
       else if (k <= rijen) { const v = ds[k - 1], dq = (f(a + v) - ya) / v; tx = `${iv(v)}   ${getalD(dq, 4)}`; kl = k === rijen && !raak ? '#1f5fd1' : '#2e2a23'; }
       else if (k === ds.length + 1 && raak) { tx = `helling in A: ${getalD(rt, 3)}`; kl = '#e07b12'; }
       zetA(tsp, { x, dy: k ? 38 : 0, fill: kl }); tsp.textContent = tx;
@@ -1080,6 +1103,16 @@ const ANIM = {
     const rc = afgeleide(f)(d.a), L = 2000, n = Math.hypot(1, rc * sk);
     zetA(q('.zr'), { x1: cx - L / n, y1: cy + L * rc * sk / n, x2: cx + L / n, y2: cy - L * rc * sk / n, opacity: p >= 1 ? 1 : 0 });
     q('.zt').textContent = t > 0 ? (p >= 1 ? `×${Math.round(k)}: de grafiek is bijna recht, helling ≈ ${getalD(rc, 2)}` : `inzoomen ×${getalD(k, 1)}`) : '';
+  },
+  param(svg, t, tijd) {
+    const d = svg._d || (svg._d = JSON.parse(svg.dataset.k)), [m, x0, y1, e, ey = e] = d.M, X = x => m + (x - x0) * e, Y = y => m + (y1 - y) * ey;
+    const ms = animMs(t, tijd), SEG = 2600, w = {}, ease = x => x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2;
+    d.ps.forEach((p, i) => { const r = !isFinite(ms) ? 1 : Math.max(0, Math.min(1, (ms - i * SEG - 300) / (SEG - 700))); w[p.n] = p.a + (p.b - p.a) * ease(r); });
+    let ex = d.ex; for (const p of d.ps) ex = ex.replace(new RegExp('(?<![a-zA-Z])' + p.n + '(?![a-zA-Z])', 'g'), '(' + w[p.n] + ')');
+    const pad = svg.querySelector('.pm'); let f; try { f = maakFunctie(ex); } catch (err) { return; }
+    pad.setAttribute('d', krommePad(f, d.xr[0], d.xr[1], d.yr[0], d.yr[1], X, Y));
+    if (t > 0) { pad.style.strokeDasharray = 'none'; pad.style.transition = 'none'; } else { pad.style.strokeDasharray = ''; pad.style.transition = ''; }
+    svg.querySelector('.pt-info').textContent = t > 0 ? d.ps.map(p => `${p.n} = ${getalD(w[p.n], 2)}`).join(' · ') : '';
   },
   gelijk(svg, t) {
     const d = svg._gv || (svg._gv = JSON.parse(svg.dataset.gv));
@@ -1268,9 +1301,17 @@ function rijIndeling(root = vel) {
           const f = formuleDeel(d); if (f) nodig = Math.max(nodig, f.offsetWidth + (f === d ? 0 : 30) + (parseFloat(d.style.paddingLeft) || 0) + 18); });
         reken.classList.remove('meet');
       }
-      const ruimte = Math.max(0.33 * B, Math.min(0.5 * B, 0.7 * w), Math.min(0.55 * B, B - 24 - nodig - 30)), f = Math.min(1, ruimte / (w || 1));
-      rij.classList.toggle('breed', breed);
-      gs.forEach(g => { g.style.width = breed || f >= 1 ? '' : (parseFloat(g.getAttribute('width')) * f) + 'px'; g.style.height = breed || f >= 1 ? '' : 'auto'; });
+      const alleen = !reken || !reken.querySelector('.stap');   // geen tekst ernaast: de figuren krijgen de hele breedte
+      const ruimte = alleen ? B - 50 : Math.max(0.33 * B, Math.min(0.5 * B, 0.7 * w), Math.min(0.55 * B, B - 24 - nodig - 30));
+      // passen ze naast elkaar, dan samen verkleinen; anders elk apart (ze lopen dan onder elkaar door)
+      const wmax = Math.max(0, ...gs.map(g => parseFloat(g.getAttribute('width')) || 0));
+      // hoeveel figuren naast elkaar? zoveel dat elk nog minstens 60% van zijn eigen grootte heeft
+      let k = gs.length; while (k > 1 && (ruimte - 18 * (k - 1)) / k < 0.6 * Math.min(wmax, ruimte)) k--;
+      const samen = k === gs.length, per = (ruimte - 18 * (k - 1)) / k;
+      rij.classList.toggle('breed', breed); rij.classList.toggle('alleen', alleen);
+      gs.forEach(g => { const gw = parseFloat(g.getAttribute('width')) || 1, f = Math.min(1, samen ? ruimte / (w || 1) : per / wmax);
+        g.style.width = breed || f >= 1 ? '' : (gw * f) + 'px'; g.style.height = breed || f >= 1 ? '' : 'auto'; });
+      figs.style.maxWidth = alleen ? (B - 4) + 'px' : breed ? 'none' : samen ? '' : (ruimte + 4) + 'px';
     }
   });
   // past een formule toch niet in de kolom, dan mag hij gewoon afbreken
