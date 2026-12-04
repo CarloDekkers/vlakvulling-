@@ -855,7 +855,7 @@ function tiGetal(v) {
   if (/e/.test(t)) t = t.replace(/e\+?/, 'ᴇ');
   return t.replace(/^-/, '⁻');
 }
-const tiEsc = t => esc(String(t)).replace(/\(-\)/g, '⁻').replace(/(^|[(,=])-/g, '$1⁻');
+const tiEsc = t => esc(String(t).replace(/sqrt\(/g, '√(')).replace(/\(-\)/g, '⁻').replace(/(^|[(,=])-/g, '$1⁻');
 /* formule zoals op het Y=-scherm: machten als superscript */
 function tiFormule(t, fs) {
   return tiEsc(t).replace(/\^\(([^()]*)\)|\^(⁻?[\d.]+|[A-Zθ])/g, (m, a, b) => `<tspan dy="${-fs * 0.42}" font-size="${fs * 0.7}">${a ?? b}</tspan><tspan dy="${fs * 0.42}">​</tspan>`);
@@ -1069,7 +1069,7 @@ function grPadHTML() {
 function tiTokens(ex) {
   const T = [['nDeriv(', ['math', '8']], ['sin⁻¹(', ['2nd', 'sin']], ['cos⁻¹(', ['2nd', 'cos']], ['tan⁻¹(', ['2nd', 'tan']], ['sin(', ['sin']], ['cos(', ['cos']], ['tan(', ['tan']],
     ['▸Breuk', ['math', '1']], ['▸Dec', ['math', '2']], ['³√(', ['math', '4']], ['ˣ√', ['math', '5']], ['³', ['math', '3']], ['Ans', ['2nd', '(-)']], ['^2', ['x2']], ['²', ['x2']],
-    ['√(', ['2nd', 'x2']], ['π', ['2nd', '÷']], ['^', ['^']], ['X', ['xt']], ['x', ['xt']], ['*', ['×']], ['×', ['×']], ['/', ['÷']], ['+', ['+']], ['⁻', ['(-)']], ['(', ['(']], [')', [')']], [',', [',']], ['.', ['.']]];
+    ['√(', ['2nd', 'x2']], ['sqrt(', ['2nd', 'x2']], ['ln(', ['ln']], ['log(', ['log']], ['e^(', ['2nd', 'ln']], ['π', ['2nd', '÷']], ['^', ['^']], ['X', ['xt']], ['x', ['xt']], ['*', ['×']], ['×', ['×']], ['/', ['÷']], ['+', ['+']], ['⁻', ['(-)']], ['(', ['(']], [')', [')']], [',', [',']], ['.', ['.']]];
   const uit = []; let i = 0;
   while (i < ex.length) {
     const c = ex[i]; let m;
