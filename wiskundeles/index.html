@@ -5550,9 +5550,14 @@ function kleurenHTML() {
   const mk = inst.tool === 'marker';
   if (balkKleurAantal) {
     const pal = inst.tool === 'laser' ? LKLEUREN : mk ? MKLEUREN : KLEUREN, nu = inst.tool === 'laser' ? inst.lKleur : mk ? inst.mKleur : inst.kleur;
-    const sl = inst.tool === 'laser' ? 'laser' : mk ? 'marker' : 'pen'; inst.k2 = inst.k2 || {};
-    if (nu !== 0) inst.k2[sl] = nu;   // de tweede kleur onthouden: die blijft naast de eerste staan
-    const idx = balkKleurAantal === 2 ? [0, nu !== 0 ? nu : (inst.k2[sl] > 0 && inst.k2[sl] < pal.length ? inst.k2[sl] : 1)] : [...Array(Math.min(balkKleurAantal, pal.length)).keys()];
+    let idx;
+    if (balkKleurAantal <= 3) {   // telefoon: de eerste kleur vast, de andere kies je zelf (nog eens tikken = een andere kleur op die plek)
+      const sl = inst.tool === 'laser' ? 'laser' : mk ? 'marker' : 'pen'; inst.kv = inst.kv || {};
+      let lijst = (inst.kv[sl] || [1, 2]).filter(i => i > 0 && i < pal.length); for (let i = 1; lijst.length < 2 && i < pal.length; i++) if (!lijst.includes(i)) lijst.push(i);
+      const m = Math.max(1, balkKleurAantal - 1); lijst = lijst.slice(0, 2);
+      if (nu !== 0 && !lijst.slice(0, m).includes(nu)) { const p = Math.min(m - 1, inst.kPlek || 0); lijst[p] = nu; }
+      inst.kv[sl] = lijst; idx = [0, ...lijst.slice(0, m)];
+    } else idx = [...Array(Math.min(balkKleurAantal, pal.length)).keys()];
     if (!idx.includes(nu)) idx[idx.length - 1] = nu;
     return idx.map(i => `<button class="kleur${i === nu ? ' aan' : ''}" data-kleur="${i}" style="background:${pal[i]}" title="Kleur"></button>`).join('');
   }
@@ -5583,7 +5588,8 @@ function zetKleur(i) {
 }
 function zetMKleur(i) { inst.mKleur = i; bewaarInst(); if (inst.tool !== 'marker') zetTool('marker'); else { vulKleuren(); toonPenKnop(); } vulPenPaneel(); }
 $('kleuren').addEventListener('click', e => { const k = e.target.closest('.kleur'); if (!k) return;
-  if (document.body.classList.contains('balk2') && k === $('kleuren').children[1] && k.classList.contains('aan') && inst.tool !== 'gum' && inst.tool !== 'hand') { e.stopPropagation(); $('penPaneel').hidden ? openPenPaneel() : sluitPenPaneel(); return; }   /* telefoon: nog eens op de tweede kleur tikken = een andere kleur kiezen */
+  if (document.body.classList.contains('balk2') && k !== $('kleuren').children[0]) inst.kPlek = [...$('kleuren').children].indexOf(k) - 1;   // welke eigen kleurplek je koos
+  if (document.body.classList.contains('balk2') && k !== $('kleuren').children[0] && k.classList.contains('aan') && inst.tool !== 'gum' && inst.tool !== 'hand') { e.stopPropagation(); $('penPaneel').hidden ? openPenPaneel() : sluitPenPaneel(); return; }   /* telefoon: nog eens op de tweede kleur tikken = een andere kleur kiezen */
   if ($('balk').classList.contains('een')) { e.stopPropagation(); if (inst.tool === 'gum' || inst.tool === 'hand') zetTool('pen'); $('penPaneel').hidden ? openPenPaneel() : sluitPenPaneel(); return; }   /* telefoon: de ene kleur opent alle kleuren */ if (inst.tool === 'laser') { zetLKleur(+k.dataset.kleur); return; } inst.tool === 'marker' ? zetMKleur(+k.dataset.kleur) : zetKleur(+k.dataset.kleur); });
 function zetDikte(i) { inst.dikte = i; bewaarInst(); toonPenKnop(); vulPenPaneel(); }
 function zetLKleur(i) { inst.lKleur = i; bewaarInst(); if (inst.tool !== 'laser') zetTool('laser'); else { vulKleuren(); toonPenKnop(); } vulPenPaneel(); }
@@ -5843,9 +5849,10 @@ function pasBalkAan() {
       for (let k = 1; k <= 7; k++) b.classList.remove('k' + k); b.classList.remove('een');
       b.classList.add('k1', 'k2', 'k3', 'k4', 'k5', 'k6'); document.body.classList.add('balk2');
       // twee kleuren (de eerste en een tweede die je zelf kiest); de knoppen lopen gewoon door over twee rijen
-      metAantal(2);
+      metAantal(3);
       const rijen = () => { const m = [...b.querySelectorAll(':scope > *, :scope > .groep > *')].filter(x => x.offsetWidth && x.offsetHeight && !x.classList.contains('groep')).map(x => x.offsetTop + x.offsetHeight / 2).sort((p, q) => p - q); return m.filter((y, i) => !i || y - m[i - 1] > 15).length; };
       if (rijen() > 2) b.classList.add('k7');
+      if (rijen() > 2) metAantal(2);   // past een derde kleur niet, dan twee
       if (rijen() > 2) b.classList.add('smal');   // heel smal scherm (iPhone SE): de strook-knop staat ook bij Meer
       const top = parseFloat(getComputedStyle(b).paddingTop) || 0;
       const onder = Math.max(...[...b.querySelectorAll(':scope > *, :scope > .groep > *')].filter(x => x.offsetHeight && !x.classList.contains('groep')).map(x => x.offsetTop + x.offsetHeight)) + (parseFloat(getComputedStyle(b).paddingBottom) || 0);
