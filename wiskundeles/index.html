@@ -4748,17 +4748,18 @@ function startKnijp() {
   pan.rect = bord.getBoundingClientRect();   // tijdens het knijpen is het bord vergroot: dan klopt deze maat niet meer
   const m = midden(pan.ids, pan.rect), o = oorsprong();
   pan.d0 = m.d; pan.z0 = inst.zoom; pan.vp = [(m.x - o.x) / s, (m.y - o.y) / s]; pan.m0 = m; pan.z = inst.zoom;
+  for (const el of KNIJP_ELS()) el.style.willChange = 'transform';   // als één laag op de grafische kaart: vloeiend vergroten
 }
 /* tijdens het knijpen: bord en inkt samen als één plaatje vergroten (dan kunnen ze nooit uit elkaar lopen, ook niet op de iPad);
    bij loslaten alles scherp opnieuw opbouwen */
 const KNIJP_ELS = () => [bord, inkt, live, $('laser')];
-function zetKnijpBeeld(m, k) {
-  for (const el of KNIJP_ELS()) { el.style.transformOrigin = `${pan.m0.x}px ${pan.m0.y}px`; el.style.transform = `translate(${m.x - pan.m0.x}px, ${m.y - pan.m0.y}px) scale(${k})`; }
+function zetKnijpBeeld(m, k, p = pan) {
+  for (const el of KNIJP_ELS()) { el.style.transformOrigin = `${p.m0.x}px ${p.m0.y}px`; el.style.transform = `translate(${m.x - p.m0.x}px, ${m.y - p.m0.y}px) scale(${k})`; }
 }
 function knijpKlaar(p = pan) {
   if (!p || !p.m0 || p.klaar) return; p.klaar = true;
   const m = p.mNu || p.m0;
-  for (const el of KNIJP_ELS()) { el.style.transform = ''; el.style.transformOrigin = ''; }
+  for (const el of KNIJP_ELS()) { el.style.transform = ''; el.style.transformOrigin = ''; el.style.willChange = ''; }
   if (Math.abs(p.z - inst.zoom) > 0.002) { inst.zoom = p.z; schaal(false); }
   bord.scrollLeft = schaalEl.offsetLeft + strookL() * STROOK * s + p.vp[0] * s - m.x;
   bord.scrollTop = schaalEl.offsetTop + p.vp[1] * s - m.y;
@@ -4769,18 +4770,19 @@ function vraagKnijp() { if (!knijpVraag) knijpVraag = requestAnimationFrame(knij
 function knijp() {
   knijpVraag = 0; if (!pan || !pan.ids || pan.ids.length < 2) return;
   const m = midden(pan.ids, pan.rect);
-  let z = pan.z0 * m.d / pan.d0; if (Math.abs(z - 1) < 0.04) z = 1;   // klikt vast op de gewone grootte
+  let z = pan.z0 * m.d / pan.d0; if (Math.abs(z - 1) < 0.025) z = 1;   // klikt zacht vast op de gewone grootte
   z = Math.max(0.3, Math.min(4, z));
   pan.z = z; pan.mNu = m; zetKnijpBeeld(m, z / pan.z0);
 }
 // computer: Ctrl + scrollwiel of knijpen op het touchpad
-let wielTijd = 0;
+let wielTijd = 0, wiel = null;   // net als knijpen: eerst als plaatje vergroten, na het draaien scherp opbouwen
 bord.addEventListener('wheel', e => {
   if (!e.ctrlKey) return; e.preventDefault();
-  const r = bord.getBoundingClientRect(), o = oorsprong(), mx = e.clientX - r.left, my = e.clientY - r.top, vp = [(mx - o.x) / s, (my - o.y) / s];
-  inst.zoom = Math.max(0.3, Math.min(4, inst.zoom * Math.exp(-e.deltaY * 0.01))); schaal(false);
-  bord.scrollLeft = schaalEl.offsetLeft + strookL() * STROOK * s + vp[0] * s - mx; bord.scrollTop = schaalEl.offsetTop + vp[1] * s - my; tekenAlles();
-  clearTimeout(wielTijd); wielTijd = setTimeout(() => { bewaarInst(); toonZoomKeuze(); }, 400);
+  if (!wiel) { const r = bord.getBoundingClientRect(), o = oorsprong(), m = { x: e.clientX - r.left, y: e.clientY - r.top };
+    wiel = { m0: m, mNu: m, vp: [(m.x - o.x) / s, (m.y - o.y) / s], z0: inst.zoom, z: inst.zoom, raf: 0 }; for (const el of KNIJP_ELS()) el.style.willChange = 'transform'; }
+  const w = wiel; w.z = Math.max(0.3, Math.min(4, w.z * Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * 0.01)));
+  if (!w.raf) w.raf = requestAnimationFrame(() => { w.raf = 0; if (wiel === w) zetKnijpBeeld(w.m0, w.z / w.z0, w); });
+  clearTimeout(wielTijd); wielTijd = setTimeout(() => { wiel = null; if (w.raf) cancelAnimationFrame(w.raf); knijpKlaar(w); }, 180);
 }, { passive: false });
 function toonZoomKeuze() { document.querySelectorAll('#zoomKeuze span').forEach(x => x.classList.toggle('aan', Math.abs(+x.dataset.z - inst.zoom) < 0.01)); }
 function vingerSchuift(e) { return e.pointerType === 'touch' && (inst.alleenPen || penGezien); }
