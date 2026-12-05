@@ -2794,15 +2794,27 @@ function emuSVG() {
       s += `<line x1="0" y1="${y + 13}" x2="${W}" y2="${y + 13}" stroke="#999" stroke-dasharray="2 2"/>`; }
   } else if (scherm === 'y=') {
     s += `<rect x="0" y="31" width="${W}" height="24" fill="${TI.kop}"/>` + [0, 1, 2].map(i => (e.plots[i].aan ? `<rect x="${8 + i * 62}" y="34" width="54" height="18" fill="${TI.donker}"/>` : '') + T(12 + i * 62, 48, 'PLOT' + (i + 1), 12.5, e.plots[i].aan ? '#fff' : '#111')).join('') + `<line x1="0" y1="55" x2="${W}" y2="55" stroke="${TI.donker}" stroke-width="1"/>`;
-    const volg = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0], i0 = volg.indexOf(e.yTop);
-    for (let r = 0; r < 7; r++) {
-      const n = volg[i0 + r]; if (n == null) break; const Yn = e.Y[n], y = 55 + (r + 0.5) * 26.5, kl = TI_KL[((n || 10) - 1) % 6], hier = e.yRij === n;
+    // zoals de TI-84: een lange formule loopt door op de volgende regel(s), de rijen eronder schuiven op
+    const volg = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0], RH = 26.5, LH = 21, maxB = W - 84;
+    const lijnen = n => { const L = [[]]; let w = 0; for (const k of e.Y[n].tok) { const kw = emuBreed(tok([k])); if (w + kw > maxB && L[L.length - 1].length) { L.push([]); w = 0; } L[L.length - 1].push(k); w += kw; } return L; };
+    const hoogte = n => RH + (lijnen(n).length - 1) * LH;
+    { const ia = volg.indexOf(e.yRij); let it = volg.indexOf(e.yTop);   // de rij waar je typt moet helemaal in beeld zijn
+      const onderVan = () => { let h = 55; for (let j = it; j <= ia; j++) h += hoogte(volg[j]); return h; };
+      while (it < ia && onderVan() > H - 2) it++; e.yTop = volg[it]; }
+    let yb = 55;
+    for (let r = volg.indexOf(e.yTop); r < volg.length && yb < H - 4; r++) {
+      if (yb + hoogte(volg[r]) > H + 2 && r > volg.indexOf(e.yTop)) break;   // geen halve rij onderaan
+      const n = volg[r], Yn = e.Y[n], L = lijnen(n), y = yb + RH / 2, kl = TI_KL[((n || 10) - 1) % 6], hier = e.yRij === n;
       s += `<rect x="17" y="${y - 6}" width="8" height="10" fill="${kl}"/>` + T(30, y + 4, '\\', 13) + T(46, y + 5, `Y<tspan font-size="9">${n}</tspan>`, 14);
       const vol = Yn.tok.length && Yn.aan;
       s += vol ? `<rect x="64" y="${y - 7}" width="8" height="12" fill="${TI.donker}"/>` + T(65, y + 4, '=', 12, '#fff') : T(65, y + 4, '=', 12);
       if (hier && e.yPos < 0) s += `<rect class="grcur" x="63" y="${y - 8}" width="10" height="14" fill="none" stroke="${TI.sel}" stroke-width="2"/>`;
-      s += regel(76, y + 5, Yn.tok, Math.max(0, e.yPos), W - 82, hier && e.yPos >= 0);
-      s += `<line x1="0" y1="${y + 13}" x2="${W}" y2="${y + 13}" stroke="#999" stroke-dasharray="2 2"/>`;
+      let rest = hier && e.yPos >= 0 ? e.yPos : -1;
+      L.forEach((lijn, li) => { const ly = y + 5 + li * LH; s += T(76, ly, esc(tok(lijn)));
+        if (rest >= 0 && (rest < lijn.length || li === L.length - 1 || rest === lijn.length && li === L.length - 1)) { s += cursor(76 + emuBreed(tok(lijn.slice(0, rest))) + 0.5, ly); rest = -1; }
+        else if (rest >= 0) rest -= lijn.length; });
+      yb += RH + (L.length - 1) * LH;
+      s += `<line x1="0" y1="${yb}" x2="${W}" y2="${yb}" stroke="#999" stroke-dasharray="2 2"/>`;
     }
   } else if (scherm === 'venster') {
     s += kopBalk('VENSTER');
