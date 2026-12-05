@@ -86,7 +86,10 @@ body.balk2 #balk{flex-wrap:wrap;align-content:center;row-gap:4px;column-gap:0;he
 body.balk2 #balk .groep{border:0;padding:0}body.balk2 #balk .ruimte{flex:1 1 0;min-width:4px}
 body.balk2 #balk .breek{display:block;flex-basis:100%;height:0}body.balk2 #balk #kleuren{flex:1 1 0;min-width:0;justify-content:space-evenly;gap:4px;padding:0 0 0 10px}
 body.balk2 #gereedschap{margin-left:6px}body.balk2 #balk .ik,body.balk2 #menuKnop{height:40px}
-.breek{display:none}body.balk2 #balk.k7 .ik{width:28px}body.balk2 #balk.k7 .ik svg{width:21px;height:21px}body.balk2 #balk.k7 .groep{gap:1px}body.balk2 #balk.k7{column-gap:0}body.balk2 #balk.k7 .ruimte{min-width:0}
+.breek{display:none}
+/* telefoon: niet tegen de ronde hoeken aan, en een ruimer raakvlak (een vinger raakt vaak net onder het knopje) */
+body.telefoon #balk{padding-left:calc(env(safe-area-inset-left) + 14px);padding-right:calc(env(safe-area-inset-right) + 14px)}
+body.telefoon #balk button{position:relative}body.telefoon #balk button::after{content:'';position:absolute;left:-2px;right:-2px;top:-4px;bottom:-12px}body.balk2 #balk.k7 .ik{width:28px}body.balk2 #balk.k7 .ik svg{width:21px;height:21px}body.balk2 #balk.k7 .groep{gap:1px}body.balk2 #balk.k7{column-gap:0}body.balk2 #balk.k7 .ruimte{min-width:0}
 #balk.k8{overflow-x:auto;scrollbar-width:none}#balk.k8::-webkit-scrollbar{display:none}
 #balkGreep{flex:none;width:22px;height:44px;display:grid;place-items:center;cursor:grab;touch-action:none;color:#a89f8f;border-radius:8px}
 #balkGreep svg{width:12px;height:24px;fill:currentColor}
@@ -5023,6 +5026,10 @@ bord.addEventListener('lostpointercapture', e => { if (bezig && bezig.pointer ==
 for (const t of ['touchstart', 'touchmove', 'touchend']) bord.addEventListener(t, e => { if (!e.target.closest('button, a, input, select, textarea, label')) e.preventDefault(); }, { passive: false });
 bord.addEventListener('dblclick', e => e.preventDefault());
 for (const t of ['gesturestart', 'gesturechange']) document.addEventListener(t, e => e.preventDefault(), { passive: false });
+/* iPhone: de pagina zelf mag nooit verschuiven (bv. na het toetsenbord of de adresbalk), anders vallen tikken naast de knopjes */
+{ const terug = () => { if (isTelefoon() && (window.scrollX || window.scrollY)) window.scrollTo(0, 0); };
+  window.addEventListener('scroll', terug); if (window.visualViewport) visualViewport.addEventListener('resize', terug);
+  document.addEventListener('focusout', () => setTimeout(terug, 60)); }
 bord.addEventListener('pointercancel', eindeWijzer);
 for (const t of ['blur', 'pagehide']) window.addEventListener(t, () => ruimOp());
 document.addEventListener('visibilitychange', () => { if (document.hidden) ruimOp(); });
@@ -5087,7 +5094,7 @@ function richtingenVan(H, segs) {   // de richtingen waarin lijnen vanuit H vert
 function verfijn(l) {
   const gewoon = { t: 'erbij', lijnen: [l] };
   if (!l.vorm || l.soort === 'marker') return gewoon;
-  const P = l.pts, segs = segmenten(l.blok);
+  let P = l.pts; const segs = segmenten(l.blok);
   // 0. een tak van een hyperbool tussen twee getekende asymptoten (een horizontale en een verticale lijn)
   if (['hyperbool', 'boog', 'exponentieel', 'parabool'].includes(l.vorm)) { const h = hyperboolTak(l); if (h) return h; }
   // 1. een los getekende pijlpunt aan het eind van een lijn
@@ -5132,9 +5139,10 @@ function verfijn(l) {
       const rs = richtingenVan(H, segs), dA = afst(A, H), dZ = afst(Z, H), r0 = (dA + dZ) / 2;
       const opLijn = q => { const h = Math.atan2(q[1] - H[1], q[0] - H[0]); let b = null, bd = 0.3; for (const x of rs) if (Math.abs(hverschil(x, h)) < bd) { bd = Math.abs(hverschil(x, h)); b = x; } return b; };
       const rA = opLijn(A), rZ = opLijn(Z);
-      if (rA != null && rZ != null && rA !== rZ && Math.abs(dA - dZ) < 0.45 * r0 && r0 > 10 && r0 < max) {
-        let d = hverschil(rZ, rA); const dm = hverschil(Math.atan2(mid[1] - H[1], mid[0] - H[0]), rA);
-        if (Math.sign(dm) !== Math.sign(d) || Math.abs(dm) > Math.abs(d)) d -= Math.sign(d) * 2 * Math.PI;   // de andere kant om
+      let d = rA != null && rZ != null ? hverschil(rZ, rA) : 0;
+      if (d) { const dm = hverschil(Math.atan2(mid[1] - H[1], mid[0] - H[0]), rA);
+        if (Math.sign(dm) !== Math.sign(d) || Math.abs(dm) > Math.abs(d)) d -= Math.sign(d) * 2 * Math.PI; }   // de andere kant om
+      if (rA != null && rZ != null && rA !== rZ && Math.abs(dA - dZ) < 0.45 * r0 && r0 > 10 && r0 < max && Math.abs(d) > 15 * Math.PI / 180) {   // een hoekboogje alleen in een hoek groter dan 15°
         const pts = []; for (let i = 0; i <= 48; i++) { const h = rA + d * i / 48; pts.push([H[0] + r0 * Math.cos(h), H[1] + r0 * Math.sin(h)]); }
         l.pts = pts; l.vorm = 'hoekboog';
         if (!inst.graden) return gewoon;
@@ -5143,8 +5151,9 @@ function verfijn(l) {
         return { t: 'erbij', lijnen: [l, tekst] };
       }
     }
-    if (l.vorm === 'boog') return gewoon;
   }
+  // een los boogje wordt een rechte lijn: wie de pen stilhoudt, wil een rechte lijn (cirkel en ellips blijven wel)
+  if (l.vorm === 'boog') { l.pts = hoekSnap(P[0], P[P.length - 1]); l.vorm = 'lijn'; P = l.pts; }
   if (l.vorm === 'lijn') {
     const len = afst(P[0], P[1]);
     // 4. streepje op een zijde (gelijke zijden): precies loodrecht in het midden van het streepje
@@ -5576,7 +5585,8 @@ function pasBalkAan() {
       const rijen = () => { const m = [...b.children].filter(x => x.offsetWidth && x.offsetHeight).map(x => x.offsetTop + x.offsetHeight / 2).sort((p, q) => p - q); return m.filter((y, i) => !i || y - m[i - 1] > 15).length; };
       if (rijen() > 2) { b.classList.add('k7'); n = 1; metAantal(1); while (n < 12) { metAantal(n + 1); if (!past() || $('kleuren').children.length <= n) break; n++; } metAantal(n); }
       const top = parseFloat(getComputedStyle(b).paddingTop) || 0;
-      document.body.style.setProperty('--balk', Math.round(b.scrollHeight - top + 4) + 'px');
+      const onder = Math.max(...[...b.children].filter(x => x.offsetHeight).map(x => x.offsetTop + x.offsetHeight)) + (parseFloat(getComputedStyle(b).paddingBottom) || 0);
+      document.body.style.setProperty('--balk', Math.round(onder - top + 1) + 'px');
     }
     return;
   }
