@@ -336,6 +336,7 @@ dialog.klein{max-width:min(460px,94vw)}
     <div class="pp-kop">Kleur</div><div class="pp-rij" id="ppKleuren"></div>
     <div class="pp-kop">Dikte</div><div class="pp-rij" id="ppDiktes"></div>
     <div class="pp-kop">Lijn</div><div class="pp-rij" id="ppLijnen"></div>
+    <div class="pp-kop">Pijl</div><div class="pp-rij" id="ppPijlen"></div>
   </div>
   <div class="pp-sectie" data-voor="marker">
     <div class="pp-kop">Markeerstift</div><div class="pp-rij" id="ppMKleuren"></div>
@@ -361,7 +362,7 @@ dialog.klein{max-width:min(460px,94vw)}
   <div class="groep" id="kleuren"></div>
   <div class="groep">
     <button class="ik dikte" id="dikteKnop" title="Kleuren, diktes, lijnsoorten, markeerstiften en gum"><i></i></button>
-    <button class="ik" id="stippelKnop" title="Soort lijn: doorgetrokken, streepjes, puntjes, streep-punt (S)"><svg viewBox="0 0 24 24"><path d="M3 12h3.2M10.4 12h3.2M17.8 12H21"/></svg></button>
+    <button class="ik" id="stippelKnop" title="Soort lijn: doorgetrokken, streepjes, puntjes, streep-punt (S). Pijlen kies je in het paneel bij de dikte"><svg viewBox="0 0 24 24"><path d="M3 12h3.2M10.4 12h3.2M17.8 12H21"/></svg></button>
     <button class="ik" id="leegKnop" title="Leeg blad onderaan toevoegen"><svg viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 005 4.5v15A1.5 1.5 0 006.5 21h11a1.5 1.5 0 001.5-1.5V8z"/><path d="M14 3v5h5"/><path d="M12 11.5v6M9 14.5h6"/></svg></button>
     <button class="ik" id="strookKnop" title="Strook naast het blad: links, rechts of allebei"><svg viewBox="0 0 24 24"><rect x="7.5" y="4" width="9" height="16" rx="1"/><path d="M5 4H3.5v16H5M19 4h1.5v16H19" stroke-dasharray="2 2.2"/></svg></button>
     <button class="ik" id="assenKnop" title="Assenstelsel neerzetten (A)"><svg viewBox="0 0 24 24"><path d="M3 15H21M9 21V3M18.5 13L21 15L18.5 17M7 5.5L9 3L11 5.5"/></svg></button>
@@ -569,6 +570,8 @@ const LIJNSOORTEN = ['', 'streep', 'punt', 'streeppunt'];
 if (inst.v !== 2) { inst.dikte = Math.min(4, (inst.dikte ?? 1) + 1); inst.stippel = inst.stippel === true ? 'streep' : (inst.stippel || ''); inst.v = 2; }
 Object.assign(inst, Object.assign({ mKleur: 0, lKleur: 0, mDikte: 1, gum: 1, mRecht: false }, inst));
 if (!LIJNSOORTEN.includes(inst.stippel)) inst.stippel = '';
+const PIJLEN = ['', 'eind', 'beide'];   // geen pijl, een pijlpunt aan het eind, aan beide kanten
+if (!PIJLEN.includes(inst.pijl)) inst.pijl = '';
 
 /* ================= opgaven ================= */
 let eigen = [];
@@ -3943,6 +3946,25 @@ function pad(ctx, l, dy) {
     const z = p[p.length - 1]; ctx.lineTo(z[0], z[1] + dy);
   }
   ctx.stroke();
+  if (l.pijl && !l.dicht) pijlPunten(ctx, l, dy);
+}
+/* pijlpunt: richting over een stukje van het eind, zodat een trillende hand niet uitmaakt */
+function pijlPunten(ctx, l, dy) {
+  const d = l.dikte, len = d * 2.6 + 7, br = d * 1.15 + 3.2;
+  const kant = pts => {
+    const z = pts[pts.length - 1]; let a = z, n = 0;
+    for (let i = pts.length - 2; i >= 0; i--) { a = pts[i]; n += afst(pts[i], pts[i + 1]); if (n >= len) break; }
+    let ux = z[0] - a[0], uy = z[1] - a[1]; const m = Math.hypot(ux, uy); if (m < 0.5) return; ux /= m; uy /= m;
+    const tx = z[0] + ux * d * 0.5, ty = z[1] + dy + uy * d * 0.5, bx = tx - ux * len, by = ty - uy * len;
+    ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(bx - uy * br, by + ux * br); ctx.lineTo(bx + ux * len * 0.18, by + uy * len * 0.18); ctx.lineTo(bx + uy * br, by - ux * br); ctx.closePath();
+    ctx.fillStyle = ctx.strokeStyle; ctx.lineWidth = Math.min(d, 2); ctx.fill(); ctx.stroke(); ctx.lineWidth = d;
+  };
+  // bij vormen met pen-optillen (null) de buitenste stukken nemen
+  const stukken = []; let st = []; for (const q of l.pts) { if (!q) { if (st.length) stukken.push(st); st = []; } else st.push(q); } if (st.length) stukken.push(st);
+  if (!stukken.length) return;
+  const eind = stukken[stukken.length - 1], begin = stukken[0];
+  if (eind.length > 1) kant(eind);
+  if (l.pijl === 'beide' && begin.length > 1) kant(begin.slice().reverse());
 }
 function stijl(ctx, l) {
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -3975,7 +3997,7 @@ let liveRaf = 0;
 function vraagLive() { if (!liveRaf) liveRaf = requestAnimationFrame(() => { liveRaf = 0; liveStuk(); }); }
 function liveStuk() {
   const b = bezig;
-  if (!b || b.soort !== 'pen' || b.stippel || b.vast || !b.tf) { tekenLive(); return; }
+  if (!b || b.soort !== 'pen' || b.stippel || b.pijl || b.vast || !b.tf) { tekenLive(); return; }
   const p = b.ruw, L = p.length; if (L < 3) { if (b.k == null) { tekenLive(); b.k = 0; } return; }
   if (b.k == null) b.k = 0;
   if (b.k >= L - 2) return;
@@ -4516,7 +4538,7 @@ bord.addEventListener('pointerdown', e => {
   const blok = blokBijY(p[1]), top = blokTops()[blok], mk = inst.tool === 'marker';
   bezig = { pointer: e.pointerId, soort: mk ? 'marker' : 'pen', vormModus: inst.tool === 'vorm',
     kleur: mk ? MKLEUREN[inst.mKleur] : KLEUREN[inst.kleur], dikte: mk ? MDIKTES[inst.mDikte] : DIKTES[inst.dikte], mRecht: mk && inst.mRecht,
-    blok, top, ruw: [p], pts: [[p[0], p[1] - top]], dyLive: top, pen: e.pointerType === 'pen', stippel: mk ? '' : inst.stippel, stil: performance.now(), stilPos: p, kaart, tf };
+    blok, top, ruw: [p], pts: [[p[0], p[1] - top]], dyLive: top, pen: e.pointerType === 'pen', stippel: mk ? '' : inst.stippel, pijl: mk ? '' : inst.pijl, stil: performance.now(), stilPos: p, kaart, tf };
   actiefBijY(p[1]);
   tekenLive();
 });
@@ -4795,6 +4817,7 @@ function eindeWijzer(e) {
   const lijn = { blok: l.blok, soort: l.soort, kleur: l.kleur, dikte: l.dikte, pts: l.pts.map(q => [+q[0].toFixed(1), +q[1].toFixed(1)]), vorm: l.vorm || null, dicht: l.dicht || false, tijd: Date.now() };
   if (l.param) lijn.param = l.param;
   if (l.stippel) lijn.stippel = l.stippel;
+  if (l.pijl) lijn.pijl = l.pijl;
   grenzen(lijn);
   let actie; try { actie = verfijn(lijn); } catch (er) { actie = { t: 'erbij', lijnen: [lijn] }; }
   for (const x of [...(actie.lijnen || []), ...(actie.erbij || [])]) { if (x.pts) x.pts = x.pts.map(q => q ? [+q[0].toFixed(1), +q[1].toFixed(1)] : null); grenzen(x); }
@@ -5117,8 +5140,9 @@ function toonPenKnop() {
   if (inst.tool === 'laser') { el.style.width = el.style.height = '9px'; el.style.borderRadius = '50%'; el.style.background = 'currentColor'; el.style.border = '0'; el.style.boxShadow = '0 0 6px 2px currentColor'; $('dikteKnop').style.color = LKLEUREN[inst.lKleur]; }
   else { el.style.boxShadow = ''; $('dikteKnop').style.color = gum ? 'var(--ink)' : mk ? MKLEUREN[inst.mKleur] : KLEUREN[inst.kleur]; }
   const ls = inst.stippel, pat = { '': '', streep: '5 4', punt: '0.1 4.5', streeppunt: '6 3.5 0.1 3.5' }[ls];
-  $('stippelKnop').classList.toggle('aan', !!ls);
-  $('stippelKnop').innerHTML = `<svg viewBox="0 0 24 24"><path d="M2.5 12H21.5" stroke-dasharray="${pat || 'none'}" stroke-linecap="round" stroke-width="${ls === 'punt' ? 3 : 2.2}"/></svg>`;
+  const pj = inst.pijl, x0 = pj === 'beide' ? 4 : 2.5, x1 = pj ? 19.5 : 21.5;
+  $('stippelKnop').classList.toggle('aan', !!ls || !!pj);
+  $('stippelKnop').innerHTML = `<svg viewBox="0 0 24 24"><path d="M${x0} 12H${x1}" stroke-dasharray="${pat || 'none'}" stroke-linecap="round" stroke-width="${ls === 'punt' ? 3 : 2.2}"/>${pj ? '<path d="M17 8.5L21.5 12L17 15.5" stroke-width="2.2" stroke-linejoin="round"/>' : ''}${pj === 'beide' ? '<path d="M7 8.5L2.5 12L7 15.5" stroke-width="2.2" stroke-linejoin="round"/>' : ''}</svg>`;
 }
 function zetKleur(i) {
   inst.kleur = i; bewaarInst();
@@ -5128,6 +5152,7 @@ function zetKleur(i) {
 function zetMKleur(i) { inst.mKleur = i; bewaarInst(); if (inst.tool !== 'marker') zetTool('marker'); else { vulKleuren(); toonPenKnop(); } vulPenPaneel(); }
 $('kleuren').addEventListener('click', e => { const k = e.target.closest('.kleur'); if (!k) return; if (inst.tool === 'laser') { inst.lKleur = +k.dataset.kleur; bewaarInst(); vulKleuren(); toonPenKnop(); return; } inst.tool === 'marker' ? zetMKleur(+k.dataset.kleur) : zetKleur(+k.dataset.kleur); });
 function zetDikte(i) { inst.dikte = i; bewaarInst(); toonPenKnop(); vulPenPaneel(); }
+function zetPijl(v) { inst.pijl = v; bewaarInst(); toonPenKnop(); vulPenPaneel(); if (inst.tool !== 'pen' && inst.tool !== 'vorm') zetTool('pen'); }
 function zetStippel(v) { inst.stippel = v; bewaarInst(); toonPenKnop(); vulPenPaneel(); }
 $('stippelKnop').addEventListener('click', () => { zetStippel(LIJNSOORTEN[(LIJNSOORTEN.indexOf(inst.stippel) + 1) % LIJNSOORTEN.length]); if (inst.tool !== 'pen' && inst.tool !== 'vorm') zetTool('pen'); });
 /* keuzepaneel: kleuren, diktes, lijnsoorten, markeerstiften en gumgroottes */
@@ -5137,6 +5162,8 @@ function vulPenPaneel() {
   $('ppDiktes').innerHTML = DIKTES.map((d, i) => `<button class="pp-keuze${inst.dikte === i ? ' aan' : ''}" data-pd="${i}"><span style="display:block;width:${Math.round(d * 1.6 + 3)}px;height:${Math.round(d * 1.6 + 3)}px;border-radius:50%;background:${inst.dikte === i ? '#fff' : KLEUREN[inst.kleur]}"></span></button>`).join('');
   const pat = { '': 'none', streep: '7 5', punt: '0.1 6', streeppunt: '8 4.5 0.1 4.5' };
   $('ppLijnen').innerHTML = LIJNSOORTEN.map(l => `<button class="pp-keuze${inst.stippel === l ? ' aan' : ''}" data-pl="${l}" title="${{ '': 'doorgetrokken', streep: 'streepjes', punt: 'puntjes', streeppunt: 'streep-punt' }[l]}"><svg viewBox="0 0 44 20"><path d="M3 10H41" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${pat[l]}" fill="none"/></svg></button>`).join('');
+  const pv = { '': 'M3 10H41', eind: 'M3 10H38M31 4.5L39 10L31 15.5', beide: 'M6 10H38M31 4.5L39 10L31 15.5M13 4.5L5 10L13 15.5' };
+  $('ppPijlen').innerHTML = PIJLEN.map(v => `<button class="pp-keuze${inst.pijl === v ? ' aan' : ''}" data-pp="${v}" title="${{ '': 'geen pijl', eind: 'pijl aan het eind', beide: 'pijl aan beide kanten' }[v]}"><svg viewBox="0 0 44 20"><path d="${pv[v]}" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>`).join('');
   $('ppMKleuren').innerHTML = MKLEUREN.map((k, i) => `<button class="kleur${inst.mKleur === i ? ' aan' : ''}" data-pmk="${i}" style="background:${k}"></button>`).join('');
   $('ppMDiktes').innerHTML = MDIKTES.map((d, i) => `<button class="pp-keuze${inst.mDikte === i ? ' aan' : ''}" data-pmd="${i}"><span style="display:block;width:34px;height:${Math.round(d * 2.2)}px;border-radius:3px;background:${MKLEUREN[inst.mKleur]};opacity:.75"></span></button>`).join('');
   $('ppMRecht').classList.toggle('aan', !!inst.mRecht);
@@ -5151,7 +5178,7 @@ function sluitPenPaneel() { $('penPaneel').hidden = true; }
 $('dikteKnop').addEventListener('click', e => { e.stopPropagation(); $('penPaneel').hidden ? openPenPaneel() : sluitPenPaneel(); });
 $('penPaneel').addEventListener('click', e => {
   e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.pk != null) zetKleur(+d.pk); else if (d.pd != null) zetDikte(+d.pd); else if (d.pl != null) zetStippel(d.pl);
+  if (d.pk != null) zetKleur(+d.pk); else if (d.pd != null) zetDikte(+d.pd); else if (d.pl != null) zetStippel(d.pl); else if (d.pp != null) zetPijl(d.pp);
   else if (d.pmk != null) zetMKleur(+d.pmk); else if (d.pmd != null) { inst.mDikte = +d.pmd; bewaarInst(); toonPenKnop(); vulPenPaneel(); }
   else if (b.id === 'ppMRecht') { inst.mRecht = !inst.mRecht; bewaarInst(); vulPenPaneel(); }
   else if (d.pg != null) { inst.gum = +d.pg; bewaarInst(); toonPenKnop(); vulPenPaneel(); }
