@@ -355,6 +355,7 @@ dialog.klein{max-width:min(460px,94vw)}
     <button class="ik" data-tool="vorm" title="Vormen: lijnen, cirkels, parabolen en assenstelsels worden vanzelf netjes (V). De pen schrijft alleen."><svg viewBox="0 0 24 24"><path d="M3 20L12 4"/><circle cx="16.5" cy="15.5" r="4.5"/></svg></button>
     <button class="ik" data-tool="marker" title="Markeerstift (M)"><svg viewBox="0 0 24 24"><path d="M9 15l-3 3v2h5l3-3"/><path d="M9 15l7-11 5 5-11 7z"/><path d="M3 21h18" stroke-width="3" stroke="#f2c200"/></svg></button>
     <button class="ik" data-tool="gum" title="Gum (G)"><svg viewBox="0 0 24 24"><path d="M8 20h12"/><path d="M4.5 14.5L14 5l6 6-8.5 8.5a2 2 0 01-2.8 0L4.5 17.3a2 2 0 010-2.8z"/><path d="M9 10l6 6"/></svg></button>
+    <button class="ik" data-tool="laser" title="Laseraanwijzer: aanwijzen en omcirkelen, het vervaagt vanzelf (L)"><svg viewBox="0 0 24 24"><path d="M4 20l7.5-7.5"/><path d="M10 11l3 3"/><circle cx="16.5" cy="7.5" r="2.2" fill="currentColor"/><path d="M16.5 2.5v1.3M16.5 11.2v1.3M21.5 7.5h-1.3M12.8 7.5h-1.3M20 4l-.9.9M13.9 10.1l-.9.9M20 11l-.9-.9M13.9 4.9L13 4"/></svg></button>
     <button class="ik" data-tool="hand" title="Aanwijzen en schuiven: tik op een opgave voor de volgende stap (H)"><svg viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 013 0V11"/><path d="M11 10.5v-2a1.5 1.5 0 013 0V11"/><path d="M14 10a1.5 1.5 0 013 0v1"/><path d="M17 11a1.5 1.5 0 013 0v4a6 6 0 01-6 6h-2a6 6 0 01-4.8-2.4L4.6 15a1.6 1.6 0 012.5-2L8 14"/></svg></button>
   </div>
   <div class="groep" id="kleuren"></div>
@@ -379,6 +380,7 @@ dialog.klein{max-width:min(460px,94vw)}
 <div id="bord" class="pen"><div id="schaal"><div class="strook" id="strookL"></div><div class="strook" id="strookR"></div><div id="vel"></div></div></div>
 <canvas class="inkt" id="inkt"></canvas>
 <canvas class="inkt" id="live"></canvas>
+<canvas class="inkt" id="laser"></canvas>
 
 <div id="scherm"></div>
 <aside id="paneel" aria-label="Opgaven">
@@ -462,6 +464,7 @@ dialog.klein{max-width:min(460px,94vw)}
     <p><b>Stap voor stap.</b> Tik op <b>Volgende stap</b> (of op de knop bij de opgave). Met een presenter of het toetsenbord werkt ook: spatie, pijl rechts of Page Down. Terug: pijl links. Met het handje kun je ook gewoon op de opgave tikken.</p>
     <p><b>Schrijven.</b> Met de pen schrijf je overal, ook in de opgave en in plaatjes. Wat je schrijft blijft bij de opgave, ook als je opgaven weghaalt of stappen toont.</p>
     <p><b>Nette vormen.</b> De <b>pen</b> is om gewoon te schrijven: daar verandert niets aan. Met het gereedschap <b>Vormen</b> (de knop met de lijn en het rondje) wordt alles wat je tekent vanzelf netjes. Wil je dat de pen ook vormen netjes maakt als je hem aan het eind even stilhoudt, zet dat dan aan bij Meer. Een lijn die bijna recht staat, komt precies horizontaal of verticaal.</p>
+    <p><b>Laseraanwijzer.</b> Met de knop met het lichtpuntje (of de toets L) wijs je iets aan of omcirkel je het. Kies rood, groen of blauw in de balk. Zolang je aanwijst blijft alles staan; als je de pen optilt, blijft het nog even zichtbaar en vervaagt het dan vanzelf. Er wordt niets bewaard. De aanwijzer blijft aan tot je een ander gereedschap kiest.</p>
     <ul style="margin:-6px 0 12px;padding-left:22px">
       <li>lijn, cirkel, ellips, boog, driehoek, rechthoek en andere veelhoeken</li>
       <li>parabool, derdegraads grafiek (twee toppen), vierdegraads grafiek (drie toppen), sinus/cosinus, hyperbool en exponentiële grafiek</li>
@@ -558,12 +561,13 @@ const bewaarInst = () => opslag.schrijf('instellingen', inst);
 
 const KLEUREN = ['#1d1d1f', '#1f5fd1', '#d62f2f', '#1f8a4c', '#f2c200', '#8a3fc4', '#ef7d1a', '#8b5a2b', '#e64c9a', '#18a5c9', '#0f5f35', '#1b2f6b', '#8f1d1d', '#7cc242', '#8a8a8a'];
 const DIKTES = [1.6, 2.5, 4.5, 8, 13];
+const LKLEUREN = ['#ff2d2d', '#1fd35c', '#2f86ff'];   // laseraanwijzer: rood, groen, blauw
 const MKLEUREN = ['#f7d417', '#5fd35f', '#ff6fb5', '#5ab4ff', '#ffa43a', '#b98cff'];
 const MDIKTES = [2.6, 4.6, 8];          // markeerstift: × 4,5 = 12, 21 en 36 pixels breed
 const GUMMEN = [10, 18, 34];            // straal van de gum in schermpixels
 const LIJNSOORTEN = ['', 'streep', 'punt', 'streeppunt'];
 if (inst.v !== 2) { inst.dikte = Math.min(4, (inst.dikte ?? 1) + 1); inst.stippel = inst.stippel === true ? 'streep' : (inst.stippel || ''); inst.v = 2; }
-Object.assign(inst, Object.assign({ mKleur: 0, mDikte: 1, gum: 1, mRecht: false }, inst));
+Object.assign(inst, Object.assign({ mKleur: 0, lKleur: 0, mDikte: 1, gum: 1, mRecht: false }, inst));
 if (!LIJNSOORTEN.includes(inst.stippel)) inst.stippel = '';
 
 /* ================= opgaven ================= */
@@ -3844,7 +3848,7 @@ function schaal(teken = true) {   // teken = false: de inkt pas tekenen als het 
 function maatCanvas(teken = true) {
   dpr = Math.min(window.devicePixelRatio || 1, 2);
   const r = bord.getBoundingClientRect();
-  for (const c of [inkt, live]) {
+  for (const c of [inkt, live, $('laser')]) {
     c.style.left = r.left + 'px'; c.style.top = r.top + 'px'; c.style.width = r.width + 'px'; c.style.height = r.height + 'px';
     const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
@@ -4060,6 +4064,7 @@ function openAssenPaneel() {
 function sluitAssenPaneel() { $('assenPaneel').hidden = true; }
 function tekenLive() {
   assenBalkBij();
+  if (bezig && bezig.soort === 'laser') return;
   lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, live.width, live.height);
   if (!bezig) { if (greep) tekenHandvatten(); return; }
   zetTransform(lctx);
@@ -4438,7 +4443,7 @@ function startKnijp() {
 }
 /* tijdens het knijpen: bord en inkt samen als één plaatje vergroten (dan kunnen ze nooit uit elkaar lopen, ook niet op de iPad);
    bij loslaten alles scherp opnieuw opbouwen */
-const KNIJP_ELS = () => [bord, inkt, live];
+const KNIJP_ELS = () => [bord, inkt, live, $('laser')];
 function zetKnijpBeeld(m, k) {
   for (const el of KNIJP_ELS()) { el.style.transformOrigin = `${pan.m0.x}px ${pan.m0.y}px`; el.style.transform = `translate(${m.x - pan.m0.x}px, ${m.y - pan.m0.y}px) scale(${k})`; }
 }
@@ -4480,7 +4485,7 @@ bord.addEventListener('pointerdown', e => {
   // (een gemist loslaten na knijpen of een menu) ruimen we op, anders blijft het bord op schuiven hangen
   if (e.isPrimary) ruimOp(e.pointerType);
   if (e.pointerType === 'pen') { if (!penGezien) { penGezien = true; opslag.schrijf('penGezien', true); } penTijd = performance.now(); if (pan) { knijpKlaar(); pan = null; }
-    if (bezig && !bezig.pen && bezig.soort !== 'gum') { bezig = null; tekenLive(); }
+    if (bezig && !bezig.pen && bezig.soort !== 'gum') { if (bezig.soort === 'laser') laserLos(); bezig = null; tekenLive(); }
     else if (bezig && bezig.pen) eindeWijzer({ pointerId: bezig.pointer, type: 'pointerup', pointerType: 'pen' }); }   // het optillen is gemist: vorige streek afmaken   // de pen gaat voor: een lijn van de handpalm vervalt
   else if (e.pointerType === 'touch' && penGezien && (performance.now() - penTijd < 1200 || (bezig && bezig.pen))) return;   // handpalm tijdens het schrijven
   bord.setPointerCapture(e.pointerId);
@@ -4506,6 +4511,7 @@ bord.addEventListener('pointerdown', e => {
   if (inst.tool === 'hand' || vingerSchuift(e)) { pan = { een: e.pointerId, tik: true }; return; }
   const rb = bord.getBoundingClientRect(), oo = oorsprong(), kaart = { l: rb.left + oo.x, t: rb.top + oo.y }, tf = [dpr * s, 0, 0, dpr * s, dpr * oo.x, dpr * oo.y];
   sluitPenPaneel();
+  if (inst.tool === 'laser') { bezig = { soort: 'laser', pointer: e.pointerId, pen: e.pointerType === 'pen', kaart }; laserBegin(p); return; }
   if (inst.tool === 'gum') { const tops = blokTops(); bezig = { soort: 'gum', pointer: e.pointerId, pos: p, weg: [], kaart, tops }; gummen(p, tops); tekenLive(); return; }
   const blok = blokBijY(p[1]), top = blokTops()[blok], mk = inst.tool === 'marker';
   bezig = { pointer: e.pointerId, soort: mk ? 'marker' : 'pen', vormModus: inst.tool === 'vorm',
@@ -4533,6 +4539,7 @@ bord.addEventListener('pointermove', e => {
   for (const ev of (lijst.length ? lijst : [e])) {
     const p = [(ev.clientX - k.l) / s, (ev.clientY - k.t) / s];
     if (bezig.soort === 'gum') { bezig.pos = p; gummen(p, bezig.tops); continue; }
+    if (bezig.soort === 'laser') { laserPunt(p); continue; }
     if (bezig.vast) continue;            // vorm staat al vast (pen even stilgehouden)
     const l = bezig.ruw[bezig.ruw.length - 1];
     if (afst(l, p) < 0.8 / s) continue;
@@ -4543,7 +4550,7 @@ bord.addEventListener('pointermove', e => {
 });
 // pen even stilhouden: vorm wordt netjes
 setInterval(() => {
-  if (!bezig || bezig.soort === 'gum' || bezig.vast) return;
+  if (!bezig || bezig.soort === 'gum' || bezig.soort === 'laser' || bezig.vast) return;
   if (!bezig.vormModus && !inst.penVorm) return;   // de gewone pen schrijft alleen; vormen herkennen doet het gereedschap Vormen
   if (performance.now() - bezig.stil > 480 && bezig.ruw.length > 6) {
     const v = herken(bezig.ruw);
@@ -4779,6 +4786,7 @@ function eindeWijzer(e) {
   }
   if (!bezig || bezig.pointer !== e.pointerId) return;
   const l = bezig; bezig = null;
+  if (l.soort === 'laser') { laserLos(); return; }
   if (l.soort === 'gum') { if (l.weg.length) doe({ t: 'weg', lijnen: l.weg }); tekenLive(); return; }   // lijnen zijn al weg; dit zet het gummen in de geschiedenis
   if (e.type === 'pointercancel' && l.ruw.length < 3) { tekenLive(); return; }
   if ((l.vormModus || l.pen) && lengte(l.ruw) < 6 / s && e.type === 'pointerup') { const g = lijnMetHandvatBij(l.ruw[0], 24 / s, false, l.vormModus); if (g && (l.vormModus || performance.now() - (w ? w.t0 : 0) < 250)) { tekenLive(); kies(g); return; } }
@@ -5046,6 +5054,43 @@ function tikOpBord(e) {
 }
 function actiefBijY(y) { const id = blokBijY(y), b = bordData.blokken.find(x => x.id === id); if (b && b.soort === 'opgave') actief = id; }
 
+/* ================= laseraanwijzer =================
+   strepen in velcoordinaten (ze schuiven mee met het bord), niet bewaard en niet in de geschiedenis;
+   zolang je aanwijst blijft alles staan, na het optillen nog 1,5 s en dan vervaagt het */
+const LASER_BLIJF = 1500, LASER_VERVAAG = 600;
+const laser = { strepen: [], los: 0, raf: 0, ctx: null };
+function laserBegin(p) { laser.strepen.push({ kleur: LKLEUREN[inst.lKleur], pts: [p] }); laser.los = 0; laserTeken(); }
+function laserPunt(p) { const st = laser.strepen[laser.strepen.length - 1]; if (!st) return; const l = st.pts[st.pts.length - 1]; if (afst(l, p) >= 0.8 / s) st.pts.push(p); }
+function laserLos() { laser.los = performance.now(); }
+function laserTeken() {
+  if (!laser.raf) laser.raf = requestAnimationFrame(() => { laser.raf = 0; laserFrame(); });
+}
+function laserFrame() {
+  const c = $('laser'), x = laser.ctx || (laser.ctx = c.getContext('2d'));
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height);
+  if (!laser.strepen.length) return;
+  const bezigMet = bezig && bezig.soort === 'laser', t = laser.los ? performance.now() - laser.los : 0;
+  const a = bezigMet || !laser.los ? 1 : t < LASER_BLIJF ? 1 : 1 - (t - LASER_BLIJF) / LASER_VERVAAG;
+  if (a <= 0) { laser.strepen = []; return; }
+  zetTransform(x); x.lineCap = 'round'; x.lineJoin = 'round'; x.setLineDash([]);
+  const pad = st => { x.beginPath(); x.moveTo(st.pts[0][0], st.pts[0][1]); if (st.pts.length === 1) x.lineTo(st.pts[0][0] + 0.01, st.pts[0][1]);
+    for (let i = 1; i < st.pts.length - 1; i++) { const p = st.pts[i], q = st.pts[i + 1]; x.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2); }
+    if (st.pts.length > 1) { const z = st.pts[st.pts.length - 1]; x.lineTo(z[0], z[1]); } };
+  for (const st of laser.strepen) {
+    pad(st);
+    x.shadowColor = st.kleur; x.shadowBlur = 14 * dpr; x.globalAlpha = 0.45 * a; x.strokeStyle = st.kleur; x.lineWidth = 9 / s; x.stroke();
+    x.shadowBlur = 6 * dpr; x.globalAlpha = a; x.lineWidth = 4.5 / s; x.stroke();
+    x.shadowBlur = 0; x.globalAlpha = 0.85 * a; x.strokeStyle = '#ffffff'; x.lineWidth = 1.6 / s; x.stroke();
+  }
+  if (bezigMet) {   // gloeiend puntje bij de punt van de pen
+    const st = laser.strepen[laser.strepen.length - 1], z = st.pts[st.pts.length - 1];
+    x.globalAlpha = 1; x.shadowColor = st.kleur; x.shadowBlur = 18 * dpr; x.fillStyle = st.kleur; x.beginPath(); x.arc(z[0], z[1], 6 / s, 0, 7); x.fill();
+    x.shadowBlur = 0; x.fillStyle = '#ffffff'; x.beginPath(); x.arc(z[0], z[1], 2.4 / s, 0, 7); x.fill();
+  }
+  x.globalAlpha = 1; x.shadowBlur = 0;
+  laserTeken();
+}
+
 /* ================= knoppenbalk ================= */
 function zetTool(t) {
   const was = inst.tool; ruimOp();
@@ -5059,7 +5104,7 @@ document.querySelectorAll('[data-tool]').forEach(k => k.addEventListener('click'
 /* snelle kleuren in de balk: bij de markeerstift de markeerkleuren */
 function vulKleuren() {
   const mk = inst.tool === 'marker';
-  const lijst = mk ? MKLEUREN.map((k, i) => [k, i, inst.mKleur === i]) : [0, 1, 2, 3, 4, inst.kleur >= 6 ? inst.kleur : 5].map(i => [KLEUREN[i], i, inst.kleur === i]);
+  const lijst = inst.tool === 'laser' ? LKLEUREN.map((k, i) => [k, i, inst.lKleur === i]) : mk ? MKLEUREN.map((k, i) => [k, i, inst.mKleur === i]) : [0, 1, 2, 3, 4, inst.kleur >= 6 ? inst.kleur : 5].map(i => [KLEUREN[i], i, inst.kleur === i]);
   $('kleuren').innerHTML = lijst.map(([k, i, aan], n) => `<button class="kleur${aan ? ' aan' : ''}" data-kleur="${i}" ${n >= 4 ? 'data-extra' : ''} style="background:${k}" title="Kleur"></button>`).join('');
   if (typeof pasBalkAan === 'function') pasBalkAan();
 }
@@ -5069,7 +5114,8 @@ function toonPenKnop() {
   const d = gum ? [10, 16, 24][inst.gum] : mk ? [8, 12, 18][inst.mDikte] : [4, 6, 9, 13, 18][inst.dikte];
   el.style.width = d + 'px'; el.style.height = (mk ? Math.round(d * 0.7) : d) + 'px'; el.style.borderRadius = mk ? '3px' : '50%';
   el.style.background = gum ? 'transparent' : 'currentColor'; el.style.border = gum ? '2px solid currentColor' : '0';
-  $('dikteKnop').style.color = gum ? 'var(--ink)' : mk ? MKLEUREN[inst.mKleur] : KLEUREN[inst.kleur];
+  if (inst.tool === 'laser') { el.style.width = el.style.height = '9px'; el.style.borderRadius = '50%'; el.style.background = 'currentColor'; el.style.border = '0'; el.style.boxShadow = '0 0 6px 2px currentColor'; $('dikteKnop').style.color = LKLEUREN[inst.lKleur]; }
+  else { el.style.boxShadow = ''; $('dikteKnop').style.color = gum ? 'var(--ink)' : mk ? MKLEUREN[inst.mKleur] : KLEUREN[inst.kleur]; }
   const ls = inst.stippel, pat = { '': '', streep: '5 4', punt: '0.1 4.5', streeppunt: '6 3.5 0.1 3.5' }[ls];
   $('stippelKnop').classList.toggle('aan', !!ls);
   $('stippelKnop').innerHTML = `<svg viewBox="0 0 24 24"><path d="M2.5 12H21.5" stroke-dasharray="${pat || 'none'}" stroke-linecap="round" stroke-width="${ls === 'punt' ? 3 : 2.2}"/></svg>`;
@@ -5080,7 +5126,7 @@ function zetKleur(i) {
   vulPenPaneel();
 }
 function zetMKleur(i) { inst.mKleur = i; bewaarInst(); if (inst.tool !== 'marker') zetTool('marker'); else { vulKleuren(); toonPenKnop(); } vulPenPaneel(); }
-$('kleuren').addEventListener('click', e => { const k = e.target.closest('.kleur'); if (!k) return; inst.tool === 'marker' ? zetMKleur(+k.dataset.kleur) : zetKleur(+k.dataset.kleur); });
+$('kleuren').addEventListener('click', e => { const k = e.target.closest('.kleur'); if (!k) return; if (inst.tool === 'laser') { inst.lKleur = +k.dataset.kleur; bewaarInst(); vulKleuren(); toonPenKnop(); return; } inst.tool === 'marker' ? zetMKleur(+k.dataset.kleur) : zetKleur(+k.dataset.kleur); });
 function zetDikte(i) { inst.dikte = i; bewaarInst(); toonPenKnop(); vulPenPaneel(); }
 function zetStippel(v) { inst.stippel = v; bewaarInst(); toonPenKnop(); vulPenPaneel(); }
 $('stippelKnop').addEventListener('click', () => { zetStippel(LIJNSOORTEN[(LIJNSOORTEN.indexOf(inst.stippel) + 1) % LIJNSOORTEN.length]); if (inst.tool !== 'pen' && inst.tool !== 'vorm') zetTool('pen'); });
@@ -5129,7 +5175,7 @@ document.addEventListener('keydown', e => {
   else if (k.toLowerCase() === 's') zetStippel(LIJNSOORTEN[(LIJNSOORTEN.indexOf(inst.stippel) + 1) % LIJNSOORTEN.length]);
   else if (k.toLowerCase() === 'a') $('assenPaneel').hidden ? openAssenPaneel() : sluitAssenPaneel();
   else if (k === 'Escape') { sluitPenPaneel(); sluitAssenPaneel(); }
-  else { const t = { p: 'pen', v: 'vorm', m: 'marker', g: 'gum', h: 'hand' }[k.toLowerCase()]; if (t) zetTool(t); }
+  else { const t = { p: 'pen', v: 'vorm', m: 'marker', g: 'gum', h: 'hand', l: 'laser' }[k.toLowerCase()]; if (t) zetTool(t); }
 });
 
 /* ================= paneel met opgaven ================= */
