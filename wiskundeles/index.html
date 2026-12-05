@@ -382,6 +382,21 @@ body.tel1 #balk{justify-content:space-between;gap:0;overflow:hidden}body.tel1 #b
 body.tel1 #balk .ik{flex:0 1 46px;width:auto;min-width:22px}body.tel1 #balk .ik svg{width:min(24px,72%);height:auto}
 body.tel1 #balk #menuKnop{flex:0 1 60px;width:auto;min-width:32px;padding:0;justify-content:center}body.tel1 #balk #menuKnop span{display:none}
 body.tel1 #balk .stapk{flex:0 1 44px;height:40px}
+#grKiesOpg{font-weight:800;margin:4px 0 6px}#grKiesLijst{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+#grKiesLijst label{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fffaf0;cursor:pointer;font-size:17px}
+#grKiesLijst input{width:20px;height:20px;flex:none;accent-color:#5c7a4d}#grKiesLijst .yn{font:800 13px Nunito,sans-serif;color:#2c6db5;flex:none;min-width:22px}
+#grKiesMet{background:#5c7a4d!important;color:#fff!important;border-radius:12px}#grKiesMet small{color:#e8f0e2!important}
+/* rekenmachine op een telefoon: het hele scherm; staand het scherm boven en de toetsen eronder, liggend de toetsen links en het scherm rechts */
+dialog.grdlg.telgr{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0;overflow:hidden;box-sizing:border-box;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.telgr .dkop{padding:6px 12px 4px 16px;min-height:44px;box-sizing:border-box}.telgr .dkop h2{font-size:18px}.telgr .dkop .ik{width:40px;height:40px}
+.telgr #grIntro,.telgr #grEmuBalk span{display:none}.telgr .grbody{padding:0 10px 8px;margin:0}
+.telgr #grEmuBalk{position:absolute;top:calc(env(safe-area-inset-top) + 6px);right:calc(env(safe-area-inset-right) + 60px)}.telgr #grEmuBalk button{padding:7px 10px;font-size:13px}
+.telgr .grrij{gap:10px;align-items:center;justify-content:center}.telgr.staand .grrij{flex-direction:column}.telgr.staand #grScherm{order:-1}
+.telgr:not(.staand) .dkop{position:absolute;top:env(safe-area-inset-top);right:env(safe-area-inset-right);padding:8px 10px;min-height:0;z-index:2}.telgr:not(.staand) .dkop h2{display:none}
+.telgr:not(.staand) .grbody{padding:10px 76px 8px 10px}.telgr:not(.staand) #grEmuBalk{top:calc(env(safe-area-inset-top) + 62px);right:calc(env(safe-area-inset-right) + 8px)}
+.telgr:not(.staand) #grEmuBalk button{width:58px;padding:6px 4px;font-size:12px;line-height:1.15;white-space:normal}
+@media (max-width:345px){body.tel1 #balk{padding-left:calc(env(safe-area-inset-left) + 10px);padding-right:calc(env(safe-area-inset-right) + 10px)}body.tel1 #balk .ik{min-width:20px}body.tel1 #balk #menuKnop{min-width:30px}body.tel1 #balk .stapk{min-width:24px}}
 </style>
 </head>
 <body>
@@ -427,6 +442,7 @@ body.tel1 #balk .stapk{flex:0 1 44px;height:40px}
     <button class="ik" id="strookKnop" title="Strook naast het blad: links, rechts of allebei"><svg viewBox="0 0 24 24"><rect x="7.5" y="4" width="9" height="16" rx="1"/><path d="M5 4H3.5v16H5M19 4h1.5v16H19" stroke-dasharray="2 2.2"/></svg></button>
     <button class="ik" id="assenKnop" title="Assenstelsel neerzetten (A)"><svg viewBox="0 0 24 24"><path d="M3 15H21M9 21V3M18.5 13L21 15L18.5 17M7 5.5L9 3L11 5.5"/></svg></button>
     <button class="ik" id="beeldKnop" title="Afbeelding toevoegen: uit een map of uit je foto's"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M4 18l5.5-5.5 4 4 2.5-2.5 4 4"/></svg></button><input type="file" id="beeldBestand" accept="image/*" hidden>
+    <button class="ik" id="grKnop" title="Grafische rekenmachine: zelf rekenen (leeg, of met de formules van de opgave)"><svg viewBox="0 0 24 24"><rect x="5.5" y="2.5" width="13" height="19" rx="2"/><rect x="8" y="5" width="8" height="4" rx=".6"/><path d="M8.5 12.5h.01M12 12.5h.01M15.5 12.5h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01M8.5 18.5h.01M12 18.5h.01M15.5 18.5h.01" stroke-width="2.4"/></svg></button>
     <button class="ik" id="terug" title="Ongedaan maken (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button>
     <button class="ik verberg-smal" id="vooruit" title="Opnieuw (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg></button>
     <button class="ik" id="lesOpen" title="Les openen: een opgeslagen les terughalen"><svg viewBox="0 0 24 24"><path d="M3.5 18.5V6a1.5 1.5 0 0 1 1.5-1.5h4l2 2h6.5A1.5 1.5 0 0 1 19 8v2"/><path d="M3.5 18.5l2.6-7.2a1.5 1.5 0 0 1 1.4-1h12.3a1 1 0 0 1 .95 1.33L18.3 18.5z"/></svg></button><input type="file" id="lesBestand" accept=".json,application/json" hidden>
@@ -612,6 +628,16 @@ body.tel1 #balk .stapk{flex:0 1 44px;height:40px}
 <div id="balkDoel" hidden></div>
 <div id="terugBalk" hidden><span id="terugTekst"></span><button id="terugKnop">Terugzetten</button></div>
 <dialog id="deelVenster" class="klein"><div class="dinh"><b id="deelTekst">De pdf is klaar</b><div class="rij"><button class="hoofd" id="deelNu">Delen</button><button id="deelDownload">Downloaden</button><button id="deelDicht">Sluiten</button></div></div></dialog>
+<dialog id="grKiesVenster" class="klein">
+  <div class="dkop"><h2>Rekenmachine</h2><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dinh menu-lijst">
+    <button id="grKiesLeeg"><span>Zelf invoeren<small>De rekenmachine met wat er al in stond; jij typt zelf</small></span></button>
+    <hr>
+    <div id="grKiesOpg"></div>
+    <div id="grKiesLijst"></div>
+    <button id="grKiesMet" class="hoofd-keuze"><span>Met deze formules<small>Ze staan meteen in Y=; druk op graph voor de grafiek</small></span></button>
+  </div>
+</dialog>
 <dialog id="schoonVraag" class="klein">
   <div class="dkop"><h2>Bord schoonmaken?</h2><button class="ik" data-sluit title="Annuleren"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="dinh menu-lijst">
@@ -3177,6 +3203,9 @@ function grOpen(regel, titel, hulp) {
 function grMaat() {
   // toetsenbord (geschaald met transform: werkt in Safari en Chrome gelijk) en scherm even hoog naast elkaar, en alles binnen het venster
   const d = $('grDemo'); if (!d.open) return;
+  const tel = TELEFOON && d.classList.contains('emu'); d.classList.toggle('telgr', tel);
+  if (tel) return grMaatTel();
+  d.classList.remove('staand'); $('grPad').style.width = ''; $('grHuls').parentElement.classList.remove('onder');
   const pad = $('grPad'), huls = $('grHuls'), sch = $('grScherm'), rij = huls.parentElement, R = 246 / 326;
   const w0 = pad.offsetWidth, h0 = pad.offsetHeight; if (!w0 || !h0) return;
   const zet = (H, onder) => {
@@ -3201,6 +3230,28 @@ function grMaat() {
     if (te <= 1 || H <= 120) break;
     H = Math.max(120, H - te * (onder ? 0.5 : 1) - 2); zet(H, onder);
   }
+}
+function grMaatTel() {
+  const d = $('grDemo'), pad = $('grPad'), huls = $('grHuls'), sch = $('grScherm'), rij = huls.parentElement, R = 246 / 326;
+  const vb = window.visualViewport, vw = vb ? vb.width : innerWidth, vh = vb ? vb.height : innerHeight, staand = vh >= vw;
+  d.classList.toggle('staand', staand); rij.classList.remove('onder');
+  const cs = getComputedStyle(d), bodyCs = getComputedStyle(rij.parentElement);
+  const W = vw - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - parseFloat(bodyCs.paddingLeft) - parseFloat(bodyCs.paddingRight) - (staand ? 0 : 66);   // liggend: rechts een kolom met sluiten en wissen
+  const H = vh - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (staand ? d.querySelector('.dkop').offsetHeight : 0) - parseFloat(bodyCs.paddingBottom) - (staand ? 4 : 12);
+  pad.style.width = '340px'; const h0 = pad.offsetHeight, gap = 10;
+  let sc, pw, SH;
+  if (staand) {   // scherm boven (zo breed als het kan, hooguit 40% van de hoogte), toetsen eronder over de hele breedte
+    SH = Math.min(W * R, H * 0.42); sc = Math.min((H - SH - gap) / h0, W / 340 * 1.25);
+    pw = Math.max(340, Math.min(W / sc, 560));
+    if (pw * sc > W) sc = W / pw;
+  } else {         // toetsen links (de hele hoogte), scherm rechts
+    sc = H / h0; pw = Math.max(340, Math.min(W * 0.46 / sc, 470));
+    SH = Math.min(H, (W - pw * sc - gap) * R);
+  }
+  pad.style.width = pw + 'px'; const h1 = pad.offsetHeight;
+  pad.style.transform = `scale(${sc.toFixed(4)})`;
+  huls.style.width = pw * sc + 'px'; huls.style.height = h1 * sc + 'px';
+  sch.style.height = SH + 'px'; sch.style.width = SH / R + 'px';
 }
 window.addEventListener('resize', grMaat); if (window.visualViewport) visualViewport.addEventListener('resize', grMaat);
 function grToon(anim) {
@@ -4107,6 +4158,75 @@ function grZelf(regel) {
   emuTeken(); grMaat();
 }
 $('grZelf').addEventListener('click', () => grZelf(grSpeler.regel));
+/* ---------- knop Rekenmachine op de werkbalk: leeg, of met de formules van de opgave waar je mee bezig bent ---------- */
+function opgaveInBeeld() {
+  const kand = bordData.blokken.filter(x => x.soort === 'opgave'); if (!kand.length) return null;
+  const boven = bord.scrollTop, onder = boven + bord.clientHeight;
+  const zicht = x => { const r = blokPos(x.id); return r && r.onder * s > boven - schaalEl.offsetTop && r.boven * s < onder - schaalEl.offsetTop; };
+  const a = kand.find(x => x.id === actief);
+  return a && zicht(a) ? a : kand.find(zicht) || a || null;
+}
+function tiFormule(ex, v = 'x') {   // een formule uit de les (x, pi, {a/b}, komma) zoals je hem in de GR typt (X, π, punt); null als het niet kan
+  let t = String(ex).replace(/\[\/?[a-z]+\]|\*\*/g, '').replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/[·×]/g, '*').replace(/(\d),(\d)/g, '$1.$2')
+    .replace(/²/g, '^2').replace(/³/g, '^3').replace(/√/g, 'sqrt').replace(/π/g, 'pi');
+  for (let n = 0; n < 4 && /\{[^{}]+\/[^{}]+\}/.test(t); n++) t = t.replace(/\{([^{}]+)\/([^{}]+)\}/g, '(($1)/($2))');
+  t = t.replace(/\(\((\d+)\)\/\((\d+)\)\)/g, '($1/$2)').replace(/[.,]+$/, '');
+  if (!t || /[{}=<>≤≥|;:]/.test(t)) return null;
+  t = t.replace(new RegExp('(?<![a-zA-Z])' + v + '(?![a-zA-Z])', 'g'), 'X');
+  const rest = t.replace(/sqrt|sin|cos|tan|log|ln|abs|pi|X|e(?![a-zA-Z])/g, '');
+  if (/[a-zA-Z]/.test(rest) || !/X/.test(t)) return null;
+  try { const f = maakFunctie(t.replace(/X/g, 'x')); if (![-3.1, -1.2, 0.7, 2.3, 5.9].some(x => isFinite(f(x)))) return null; } catch (e) { return null; }
+  t = t.replace(/pi/g, 'π');
+  try { emuTokens(t); } catch (e) { return null; }
+  return t;
+}
+function opgaveFormules(o) {
+  const uit = [], gezien = new Set(); let venster = null;
+  const P = [-2.7, -0.9, 0.35, 1.6, 3.3, 7.1], waarden = ti => { try { const f = maakFunctie(ti.replace(/X/g, 'x')); return P.map(f); } catch (e) { return null; } };
+  const zelfde = (a, b) => a && b && a.every((v, i) => isFinite(v) ? Math.abs(v - b[i]) < 1e-6 * (1 + Math.abs(v)) : !isFinite(b[i]));
+  const voeg = (naam, toon, ti) => { if (!ti || gezien.has(ti) || uit.length >= 10) return; const w = waarden(ti); if (uit.some(u => zelfde(u.w, w))) return;   // dezelfde formule anders geschreven
+    gezien.add(ti); uit.push({ naam, toon, ti, w }); };
+  const lesVorm = t => String(t).replace(/X/g, 'x').replace(/(\d)\.(\d)/g, '$1,$2');
+  const regels = [String(o.vraag || '')].concat((o.stappen || []).map(String));
+  for (const r0 of regels) for (const r of r0.split('\n')) {
+    const r1 = r.replace(/^\s*&\s?/, '').trim();
+    if (/^grafiek\s*:/i.test(r1)) { try { const op = opties(r1.replace(/^grafiek\s*:/i, ''));
+        let n = 0; for (const f of op.functies) { if (op.params && op.params.length) break; const ti = tiFormule(f.ex); if (ti && !venster && op.x && op.y) venster = { x: op.x, y: op.y }; voeg(f.naam ? f.naam + '(x)' : 'y', (f.naam ? f.naam + '(x)' : 'y') + ' = ' + lesVorm(f.ex), ti); n++; } } catch (e) {} continue; }
+    if (/^gr\s*:/i.test(r1)) { try { const { o: g } = grLees(r1); for (const f of g.fs || []) voeg('y', 'y = ' + lesVorm(f.ex).replace(/π/g, 'pi'), tiFormule(lesVorm(f.ex).replace(/,/g, '.'))); } catch (e) {} continue; }
+    if (/^(driehoek|eenheidscirkel|foto|tabel|cirkel)\s*:/i.test(r1)) continue;
+    for (const m of r1.matchAll(/(?:^|[^A-Za-z_])((?:[a-zA-Z](?:_\(\w+\))?)\(([a-z])\)|y)\s*=\s*([^=;∨]+?)(?=\s*(?:$|[.;]\s|\.$|,\s|\s(?:en|geeft|dus|is|met|voor|op|waarbij|heeft|∨)\s|=))/g)) {
+      const naam = m[1], v = m[2] || 'x', ex = m[3].trim();
+      voeg(naam, naam + ' = ' + ex, tiFormule(ex, v));
+    }
+  }
+  return { lijst: uit, venster };
+}
+function grKnop() {
+  const b = opgaveInBeeld(), o = b && zoekOpgave(b.ref), F = o ? opgaveFormules(o) : { lijst: [] };
+  if (!F.lijst.length) { grZelfLeeg(); return; }
+  $('grKiesOpg').innerHTML = regelHTML(`Formules uit ${o.hoofdstuk ? 'H' + o.hoofdstuk + ': ' : ''}${/^\d/.test(o.nr) ? 'opgave ' : ''}${o.nr}`);
+  $('grKiesLijst').innerHTML = F.lijst.map((f, i) => `<label><input type="checkbox" data-i="${i}" checked><span class="yn">Y${(i + 1) % 10}</span><span>${regelHTML(f.toon)}</span></label>`).join('');
+  $('grKiesLijst').querySelectorAll('input').forEach(c => c.addEventListener('change', () => {   // de nummers Y1, Y2, ... schuiven mee
+    let n = 0; $('grKiesLijst').querySelectorAll('label').forEach(l => { const aan = l.querySelector('input').checked; l.querySelector('.yn').textContent = aan ? 'Y' + (++n % 10) : ''; }); }));
+  grKiesData = F; $('grKiesVenster').showModal();
+}
+let grKiesData = null;
+function grZelfLeeg() { grZelf(null); grTelTitel(); }
+function grTelTitel() { if (TELEFOON) { $('grTitel').textContent = 'Rekenmachine'; $('grEmuReset').textContent = 'Wissen'; } }
+$('grKnop').addEventListener('click', e => { e.stopPropagation(); sluitPenPaneel(); sluitAssenPaneel(); grKnop(); });
+$('grKiesLeeg').addEventListener('click', () => { $('grKiesVenster').close(); grZelfLeeg(); });
+$('grKiesMet').addEventListener('click', () => {
+  const F = grKiesData; if (!F) return;
+  const gekozen = [...$('grKiesLijst').querySelectorAll('input')].filter(c => c.checked).map(c => F.lijst[+c.dataset.i]);
+  $('grKiesVenster').close();
+  if (!gekozen.length) { grZelfLeeg(); return; }
+  const g = v => String(Math.round(v * 1000) / 1000);
+  let regel = 'gr: grafiek ; ' + gekozen.map((f, i) => `Y${(i + 1) % 10}=${f.ti}`).join(' ; ');
+  if (F.venster) regel += ` ; x=${g(F.venster.x[0])}..${g(F.venster.x[1])} ; y=${g(F.venster.y[0])}..${g(F.venster.y[1])}`;
+  grZelf(regel); $('grEmuTerug').hidden = true; grTelTitel();
+  $('grIntro').innerHTML = regelHTML('De formules van de opgave staan in [toets:y=]. Druk op [toets:graph] voor de grafiek, of reken zelf verder.');
+});
+
 $('grEmuTerug').addEventListener('click', () => grOpen(grSpeler.regel, grSpeler.titel, grSpeler.hulp));
 $('grEmuReset').addEventListener('click', () => { for (let n = 0; n <= 9; n++) emu.Y[n] = { tok: [], aan: true };
   Object.assign(emu, { hist: [], regel: [], pos: 0, Ans: 0, X: 0, graden: false, venster: { xmin: -10, xmax: 10, xscl: 1, ymin: -10, ymax: 10, yscl: 1 }, tbl: { start: 0, stap: 1 }, scherm: 'home', g: null, menu: null, yRij: 1, yTop: 1 });
@@ -5971,7 +6091,7 @@ $('eWeg').addEventListener('click', async () => {
   eigen = eigen.filter(x => sleutel(x) !== sleutel(bewerkt)); await bewaarEigen();
   $('editor').close(); vulBoeken(); vulLijst(); tekenBlokken();
 });
-document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-sluit]')) d.close(); }));
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d && !d.classList.contains('telgr') || e.target.closest('[data-sluit]')) d.close(); }));
 
 /* ---------- exporteren en importeren ---------- */
 $('exporteer').addEventListener('click', async () => {
@@ -6132,7 +6252,7 @@ $('meer').addEventListener('click', e => {
   else if (a === 'inktWeg' || a === 'nieuwBord') vraagSchoon();
   else if (a === 'uitleg') $('uitleg').showModal();
   else if (a === 'grhulp') grOpen(GR_HULP[0][2], null, true);
-  else if (a === 'grzelf') grZelf(null);
+  else if (a === 'grzelf') grZelfLeeg();
 });
 
 /* bord schoonmaken: eerst vragen, en daarna nog even de kans om het terug te zetten */
