@@ -3270,6 +3270,19 @@ function nullen(g, a, b) {
     }
     px = x; py = y;
   }
+  {  // raakpunten: de grafiek raakt de as zonder van teken te wisselen (sin(x) = 1)
+    const N2 = 900, xs = [], ys = [];
+    for (let k = 0; k <= N2; k++) { const x = a + (b - a) * k / N2; xs.push(x); ys.push(g(x)); }
+    for (let k = 1; k < N2; k++) {
+      const y0 = ys[k - 1], y1 = ys[k], y2 = ys[k + 1];
+      if (!(isFinite(y0) && isFinite(y1) && isFinite(y2)) || y0 * y2 <= 0 || y1 * y0 <= 0 || Math.abs(y1) > Math.abs(y0) || Math.abs(y1) > Math.abs(y2)) continue;
+      let lo = xs[k - 1], hi = xs[k + 1];
+      for (let i = 0; i < 100; i++) { const m1 = lo + (hi - lo) / 3, m2 = hi - (hi - lo) / 3; if (Math.abs(g(m1)) < Math.abs(g(m2))) hi = m2; else lo = m1; }
+      const m = (lo + hi) / 2;
+      if (Math.abs(g(m)) < 1e-9 * (1 + Math.abs(y0) + Math.abs(y2)) && !uit.some(u => Math.abs(u - m) < 1e-6)) uit.push(m);
+    }
+    uit.sort((p, q) => p - q);
+  }
   if (isFinite(py) && Math.abs(py) < 1e-9) uit.push(px);
   uit.sort((p, q) => p - q);
   return uit.filter((x, i) => !i || Math.abs(x - uit[i - 1]) > 1e-6);
