@@ -863,6 +863,20 @@ function opties(regel) {
     else if ((m = deel.match(/^(-?[\d.,]+)\s*\.\.\s*(-?[\d.,]+)$/))) o.x = [parseFloat(m[1]), parseFloat(m[2])];
     else if (/^[a-wzA-Z]\s*:\s*-?[\d.,]+\s*(->|→)/.test(deel)) continue;
     else if ((m = deel.match(/^(?:lijn(?:en)?|asympto(?:o|ten)t?|symmetrieas|stippellijn)\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(/([xy])\s*=\s*(.+?)(?=\s*(?:,\s*|\s+)[xy]\s*=|\s*$)/g)) (o.lijnen = o.lijnen || []).push({ as: q[1], ex: q[2].replace(/\s+(rood|blauw|groen|oranje|paars|grijs)$/, ''), kl: (q[2].match(/\s(rood|blauw|groen|oranje|paars|grijs)$/) || [])[1] });
+    else if ((m = deel.match(/^cirkels?\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(/(?:([A-Z][a-z']*)\s*)?\(\s*(-?[\d.,]+)\s*[;,]\s*(-?[\d.,]+)\s*\)\s*(?:r\s*=\s*)?(sqrt\(\s*[\d.,]+\s*\)|[\d.,]+)\s*(rood|blauw|groen|oranje|paars|grijs)?/g))
+      (o.cirkels = o.cirkels || []).push({ naam: q[1] || '', cx: num(q[2]), cy: num(q[3]), r: /sqrt/.test(q[4]) ? Math.sqrt(num(q[4].replace(/[^\d.,]/g, ''))) : num(q[4]), kl: q[5] });
+    else if ((m = deel.match(/^lijnstukk?(?:en)?\s*:\s*(.+)$/i))) (o.lijnstukken = o.lijnstukken || []).push(...m[1].split(/\s*,\s*(?![^()]*\))/).filter(Boolean));
+    else if ((m = deel.match(/^x\s*=\s*(-?[\d.,]+)$/))) (o.vlijnen = o.vlijnen || []).push(num(m[1]));
+    else if (/^(?:[a-z]\s*:\s*)?[^:=]*=[^:=]*$/i.test(deel) && /y/.test(deel) && /x/.test(deel) && !/^\s*y\s*=/.test(deel) && !/^\s*[a-z]\s*\(\s*x\s*\)\s*=/.test(deel)) {
+      // een lijn als ax + by = c (ook x - 2y + 4 = 0): omzetten naar y = ... of een verticale lijn
+      const [L, R] = deel.replace(/^[a-z]\s*:\s*/i, '').split('=');
+      const F = (x, y) => { try { return maakFunctie(L.replace(/y/g, '(' + y + ')'))(x) - maakFunctie((R || '0').replace(/y/g, '(' + y + ')'))(x); } catch (e) { return NaN; } };
+      const c0 = F(0, 0), a = F(1, 0) - c0, b = F(0, 1) - c0;
+      if ([a, b, c0].every(isFinite) && Math.abs(F(2, 3) - (2 * a + 3 * b + c0)) < 1e-9) {
+        if (Math.abs(b) > 1e-12) o.functies.push({ tekst: deel, ex: deel, f: x => -(a * x + c0) / b, dom: null });
+        else if (Math.abs(a) > 1e-12) (o.vlijnen = o.vlijnen || []).push(-c0 / a);
+      }
+    }
     else if ((m = deel.match(/^kleuren?\s*:\s*(.+)$/i))) o.kleuren = m[1].split(/[\s,]+/).filter(Boolean);
     else if ((m = deel.match(/^duur\s*:?\s*([\d.,]+)\s*s?$/i))) o.duur = num(m[1]);
     else if ((m = deel.match(/^namen?\s*:\s*(.+)$/i))) o.namen = m[1].split(/[\s,]+/).filter(Boolean);
@@ -926,7 +940,8 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
   const o = opties(regel);
   const [x0, x1] = o.x || [-5, 5];
   const fs = o.functies.map(x => x.f), f0 = fs[0], expr0 = o.functies[0] ? o.functies[0].ex : '';
-  const [y0, y1] = o.y || bereik(fs, x0, x1);
+  const [y0, y1] = o.y || (fs.length ? bereik(fs, x0, x1) : o.cirkels ? [Math.floor(Math.min(0, ...o.cirkels.map(c => c.cy - c.r)) - 1), Math.ceil(Math.max(0, ...o.cirkels.map(c => c.cy + c.r)) + 1)] : bereik(fs, x0, x1));
+  if (o.cirkels && !o.schaal) o.schaal = 'gelijk';   // een cirkel moet rond zijn
   const df = f0 ? afgeleide(f0) : null;
   const hb = o.helling && df ? (o.helling === true ? bereik([df], x0, x1) : o.helling) : null;
   if (hb) maxH = Math.min(maxH, 330);
@@ -962,6 +977,26 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
       <text x="${vert ? X(v) + 7 : X(x1) - 6}" y="${vert ? Y(y1) + 20 : Y(v) - 8}" text-anchor="${vert ? 'start' : 'end'}" font-size="18" font-weight="700" font-style="italic" fill="${kl}" paint-order="stroke" stroke="#fff" stroke-width="4">${lab}</text></g>`; });
   (o.intervallen || []).forEach(([p0, q0], n) => { const p = X(Math.max(x0, p0)), q = X(Math.min(x1, q0)), ya = Y(Math.min(Math.max(0, y0), y1));
     if (q > p) s += `<rect class="vs" style="--d:${0.3 + n * 0.3}s" x="${p}" y="${ya - 7}" width="${q - p}" height="14" rx="7" fill="#e07b12" opacity=".45"/>`; });
+  // verticale lijnen uit ax + by = c, cirkels en lijnstukken (tekenen zich na de krommen)
+  let dExtra = 0.3 + o.functies.length * 1.2;
+  (o.vlijnen || []).forEach(v => { s += `<path class="teken" pathLength="1" clip-path="url(#c${id})" d="M${X(v)} ${Y(y1)}V${Y(y0)}" stroke="${KL[(o.functies.length) % 4]}" stroke-width="3.5" style="--d:${dExtra}s;--t:1s"/>`; dExtra += 1; });
+  (o.cirkels || []).forEach((c, n) => {
+    const kl = KLN[c.kl] || KL[(o.functies.length + n) % 4], rx = c.r * ex, ry = c.r * ey, cx = X(c.cx), cy = Y(c.cy);
+    s += `<path class="teken" pathLength="1" clip-path="url(#c${id})" d="M${cx + rx} ${cy}A${rx} ${ry} 0 1 0 ${cx - rx} ${cy}A${rx} ${ry} 0 1 0 ${cx + rx} ${cy}" stroke="${kl}" stroke-width="3.5" style="--d:${dExtra}s;--t:1.4s"/>`;
+    if (c.naam) s += `<g class="pt" style="--d:${dExtra + 0.2}s"><circle cx="${cx}" cy="${cy}" r="5" fill="${kl}"/><text x="${cx + 8}" y="${cy - 9}" font-size="20" font-weight="700" font-style="italic" fill="${kl}" paint-order="stroke" stroke="#fff" stroke-width="4">${svgTekst(c.naam)}</text></g>`;
+    dExtra += 1.4;
+  });
+  if (o.lijnstukken) {
+    const genoemd = {}; for (const q of (o.puntTekst || '').matchAll(/([A-Z][A-Za-z']*)\s*\(\s*(-?[\d.,]+)\s*[;,]\s*(-?[\d.,]+)\s*\)/g)) genoemd[q[1]] = [parseFloat(q[2].replace(',', '.')), parseFloat(q[3].replace(',', '.'))];
+    for (const c of o.cirkels || []) if (c.naam) genoemd[c.naam] = [c.cx, c.cy];
+    o.lijnstukken.forEach(t => {
+      const kl = KLN[(t.match(/\b(rood|blauw|groen|oranje|paars|grijs|zwart)\b/) || [])[1]] || '#2e2a23', stip = /stippel/.test(t);
+      const ps = [...t.matchAll(/\(\s*(-?[\d.,]+)\s*[;,]\s*(-?[\d.,]+)\s*\)|\b([A-Z][a-z']*)(?![a-z(])/g)].map(q => q[3] ? genoemd[q[3]] : [parseFloat(q[1].replace(',', '.')), parseFloat(q[2].replace(',', '.'))]).filter(Boolean);
+      if (ps.length < 2) return;
+      s += `<path class="${stip ? 'vs' : 'teken'}" ${stip ? 'fill="none"' : 'pathLength="1"'} d="${ps.map((q, i) => (i ? 'L' : 'M') + X(q[0]) + ' ' + Y(q[1])).join('')}" stroke="${kl}" stroke-width="3"${stip ? ' stroke-dasharray="8 6"' : ''} style="--d:${dExtra}s;--t:.8s"/>`;
+      dExtra += 0.8;
+    });
+  }
   if (anim === 'param') o.functies.forEach(({ f, ex }) => { if (heeftP(ex)) s += `<path d="${krommePad(f, x0, x1, y0, y1, X, Y)}" stroke="#b9b2a6" stroke-width="3" stroke-dasharray="8 7" fill="none" clip-path="url(#c${id})"/>`; });
   if (false) s += `<path d="${krommePad(f0, x0, x1, y0, y1, X, Y)}" stroke="#b9b2a6" stroke-width="3" stroke-dasharray="8 7" fill="none" clip-path="url(#c${id})"/>`;
   o.functies.forEach(({ f }, n) => {
