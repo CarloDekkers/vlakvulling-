@@ -217,6 +217,12 @@ sub{font-size:.62em;vertical-align:-.3em;line-height:0}
 .haak+sub{vertical-align:-.9em}
 .lpijl{display:inline-flex;flex-direction:column;align-items:stretch;vertical-align:middle;margin:0 .25em;line-height:1}.lpijl>.lpt{font-size:.68em;text-align:center;padding:0 .3em .15em;white-space:nowrap}.lpijl>svg{height:.55em;width:100%;min-width:2em;display:block}
 .wortel{white-space:nowrap}.wortel>.wi{font-size:.6em;vertical-align:.75em;margin-right:-.45em;position:relative;left:.05em}.wortel>.onder{border-top:2px solid currentColor;padding:0 .1em;margin-left:-.05em}
+/* examentraining: schuifregelaar onder een figuur */
+.schuif{display:flex;align-items:center;gap:12px;margin:8px 0 2px;font-family:Nunito,system-ui,sans-serif;font-size:20px;max-width:640px}
+.schuif input{flex:1;min-width:120px;accent-color:#1f5fd1;height:34px}
+.schuif .sw{font-family:"Times New Roman",Times,serif;font-size:26px;white-space:nowrap;min-width:5.2em}
+.schuif .sspeel{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#1f5fd1;color:#fff;font-size:18px;box-shadow:0 1px 3px #0004}
+.schuif .sspeel.aan{background:#d62f2f}
 /* examentraining: vectoren, limieten, integralen, grote haken, figuren, stam en bron */
 .kolv,.grh{display:inline-flex;align-items:stretch;vertical-align:middle;margin:0 .12em}
 .kolv>.kr{display:flex;flex-direction:column;justify-content:center;padding:.05em .08em;line-height:1.2}.kolv>.kr>span{text-align:center;white-space:nowrap}
@@ -867,6 +873,59 @@ function fmt(s) {
   h = formuleBijElkaar(h);
   return h.replace(/ {2,}/g, m => '&nbsp;'.repeat(m.length - 1) + ' ');
 }
+/* examentraining: figuren met een schuifregelaar.
+   In de SVG: data-schuif="t|0|2|0.01|1.5|2" op de svg; op elementen data-s-<attribuut>="tekst met {formule}",
+   data-s-tekst="..." (inhoud), data-s-zicht="formule" (zichtbaar als > 0), data-s-pad="fx;fy;van;tot;stappen" (kromme).
+   In formules: s is de waarde van de schuif, x de variabele langs een kromme. Alleen rekenen, geen code. */
+const SF = new Map(), SFUN = Object.assign({ arctan: 'Math.atan', atan: 'Math.atan', sqrt: 'Math.sqrt', sin: 'Math.sin', cos: 'Math.cos', tan: 'Math.tan', abs: 'Math.abs', ln: 'Math.log', log: 'Math.log10', exp: 'Math.exp' }, { min: 'Math.min', max: 'Math.max', atan2: 'Math.atan2', acos: 'Math.acos', asin: 'Math.asin', stap: '((z)=>z>0?1:0)', teken: 'Math.sign' });
+function schuifFormule(expr) {
+  if (SF.has(expr)) return SF.get(expr);
+  const s = expr.replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/·|×/g, '*').replace(/π/g, 'pi'), t = []; let i = 0;
+  const namen = Object.keys(SFUN).sort((a, b) => b.length - a.length);
+  while (i < s.length) { const c = s[i];
+    if (/[\d.]/.test(c)) { let j = i; while (j < s.length && /[\d.]/.test(s[j])) j++; t.push({ k: 'n', v: s.slice(i, j) }); i = j; }
+    else if (/[a-zA-Z]/.test(c)) { const f = namen.find(f => s.startsWith(f, i));
+      if (f) { t.push({ k: 'f', v: SFUN[f] }); i += f.length; }
+      else if (s.startsWith('pi', i)) { t.push({ k: 'n', v: 'Math.PI' }); i += 2; }
+      else if (c === 'x' || c === 's') { t.push({ k: 'n', v: c }); i++; }
+      else if (c === 'e') { t.push({ k: 'n', v: 'Math.E' }); i++; }
+      else throw new Error('Onbekend: ' + c); }
+    else if ('+-*/^(),'.includes(c)) { t.push({ k: c, v: c }); i++; }
+    else throw new Error('Onbekend teken: ' + c); }
+  let js = '', v = null;
+  for (const k of t) { const b = k.k === 'n' || k.k === 'f' || k.k === '(';
+    if (b && v && (v.k === 'n' || v.k === ')')) js += '*';
+    if (k.k === '-' && (!v || '(+-*/,'.includes(v.k))) js += '(-1)*'; else if (k.k === '-' && v.k === '^') js += '-'; else js += k.k === '^' ? '**' : k.v; v = k; }
+  const f = new Function('x', 's', '"use strict";return ' + js + ';'); SF.set(expr, f); return f;
+}
+const schuifGetal = (v, d) => d == null ? String(Math.round(v * 100) / 100) : v.toFixed(d).replace('.', ',').replace(/^-/, '−');
+function schuifVul(t, s) { return t.replace(/\{([^{}|]+)(?:\|(\d))?\}/g, (m, e, d) => { try { const v = schuifFormule(e)(0, s); return isFinite(v) ? schuifGetal(v, d == null ? null : +d) : '0'; } catch (z) { return '?'; } }); }
+function schuifZet(svg, s) {
+  for (const el of svg.querySelectorAll('*')) for (const a of [...el.attributes]) {
+    if (!a.name.startsWith('data-s-')) continue; const n = a.name.slice(7);
+    try {
+      if (n === 'tekst') el.textContent = schuifVul(a.value, s);
+      else if (n === 'zicht') el.style.display = schuifFormule(a.value)(0, s) > 0 ? '' : 'none';
+      else if (n === 'pad') { const [fx, fy, van, tot, st] = a.value.split(';'), A = schuifFormule(van)(0, s), B = schuifFormule(tot)(0, s), N = +st || 160, FX = schuifFormule(fx), FY = schuifFormule(fy);
+        let d = ''; for (let i = 0; i <= N; i++) { const x = A + (B - A) * i / N, px = FX(x, s), py = FY(x, s); if (isFinite(px) && isFinite(py)) d += (d ? 'L' : 'M') + px.toFixed(1) + ' ' + py.toFixed(1); }
+        el.setAttribute('d', d || 'M0 0'); }
+      else el.setAttribute(n, schuifVul(a.value, s));
+    } catch (z) {}
+  }
+  const r = svg.parentElement && svg.parentElement.querySelector('.schuif'); if (r) { const sp = svg.dataset.schuif.split('|'), d = +sp[5] || 2;
+    r.querySelector('.sw b').textContent = schuifGetal(s, d); if (+r.querySelector('input').value !== s) r.querySelector('input').value = s; }
+}
+function schuifStart(root) { root.querySelectorAll('svg[data-schuif]').forEach(svg => { if (svg._sch) return; svg._sch = 1; schuifZet(svg, +svg.dataset.schuif.split('|')[4]); }); }
+new MutationObserver(() => schuifStart(vel)).observe(vel, { childList: true, subtree: true });
+vel.addEventListener('input', e => { const i = e.target.closest('.schuif input'); if (!i) return; const svg = i.closest('.fig').querySelector('svg[data-schuif]'); if (svg) schuifZet(svg, +i.value); });
+vel.addEventListener('click', e => { const k = e.target.closest('.sspeel'); if (!k) return;
+  const fig = k.closest('.fig'), svg = fig.querySelector('svg[data-schuif]'), inp = fig.querySelector('.schuif input'); if (!svg) return;
+  if (svg._loop) { cancelAnimationFrame(svg._loop); svg._loop = 0; k.classList.remove('aan'); k.textContent = '▶'; return; }
+  const a = +inp.min, b = +inp.max, duur = 5000; let t0 = null, v0 = +inp.value; if (v0 >= b - 1e-9) v0 = a;
+  k.classList.add('aan'); k.textContent = '❚❚';
+  const stap = t => { if (t0 == null) t0 = t - (v0 - a) / (b - a) * duur; const v = Math.min(b, a + (b - a) * (t - t0) / duur);
+    inp.value = v; schuifZet(svg, +inp.value); if (v < b && svg.isConnected) svg._loop = requestAnimationFrame(stap); else { svg._loop = 0; k.classList.remove('aan'); k.textContent = '▶'; } };
+  svg._loop = requestAnimationFrame(stap); });
 /* examentraining: kol(4 ; 3), vec(PA), groot(...), abs(...), lim_(x->1), int_(2)^(5) */
 const HK_L = '<span class="hk"><svg viewBox="0 0 10 100" preserveAspectRatio="none"><path d="M8 2Q1 50 8 98" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></span>';
 const HK_R = HK_L.replace('M8 2Q1 50 8 98', 'M2 2Q9 50 2 98');
@@ -4003,7 +4062,9 @@ function regelHTML(r) {
     { const f = t.match(/^figuur(\s+rechts)?\s*:\s*(.+)$/i);
       if (f) { const k = f[2].trim(), svg = huidig && huidig.figuren && huidig.figuren[k];
         if (!svg) throw new Error('figuur ' + k + ' ontbreekt');
-        return `<span class="fig${f[1] ? ' rechts' : ''}">${k.startsWith('_') ? '' : `<b>${esc(k)}</b>`}${svg}</span>`; } }
+        const sch = svg.match(/data-schuif="([^"]*)"/), sp = sch && sch[1].split('|');   // naam|van|tot|stap|begin|decimalen
+        const regel = sp ? `<span class="schuif"><button class="sspeel" title="Laat bewegen">▶</button><input type="range" min="${sp[1]}" max="${sp[2]}" step="${sp[3]}" value="${sp[4]}"><span class="sw">${fmt(sp[0])} = <b>${String((+sp[4]).toFixed(+sp[5] || 2)).replace('.', ',')}</b></span></span>` : '';
+        return `<span class="fig${f[1] ? ' rechts' : ''}">${k.startsWith('_') ? '' : `<b>${esc(k)}</b>`}${svg}${regel}</span>`; } }
     if (/^gr\s*:/i.test(t)) return `<span class="grfig">${grSVG(t)}<button class="grspeel" data-gr="${esc(t.trim())}" title="Laat zien welke toetsen je indrukt">▶ toetsen</button></span>`;
     if (/^grafiek\s*:/i.test(t)) return grafiekSVG(t.replace(/^grafiek\s*:/i, ''));
     if (/^getallenlijn\s*:/i.test(t)) return getallenlijnSVG(t);
