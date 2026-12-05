@@ -78,6 +78,10 @@ html,body{touch-action:manipulation}
 #balk.k5 .ik{width:36px}#balk.k5 .verberg-smal{display:none}#balk.k5 .kleur{width:27px;height:27px;margin:0 1px}#balk.k5 #balkGreep{width:16px}
 #balk.k6 .ik{width:32px}#balk.k6 .ik svg{width:23px;height:23px}#balk.k6 .kleur{width:24px;height:24px}#balk.k6 .groep{padding:0 2px}#balk.k6{gap:2px;padding-left:4px;padding-right:4px}
 #balk.k7 .ik{width:30px}#balk.k7 .ik svg{width:22px;height:22px}#balk.k7 .kleur{width:22px;height:22px}#balk.k7{gap:1px}#balk.k7 #balkGreep{width:12px}
+/* telefoon: de balk staat altijd boven; staand eerst één kleur (tik erop voor de andere), en past het dan nog niet: twee rijen */
+body.telefoon #balkGreep,body.telefoon [data-actie="balkPlek"]{display:none!important}
+#balk.een .kleur:not(.aan){display:none}#balk.een .kleur.aan{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--ink)}
+body.balk2 #balk{flex-wrap:wrap;align-content:center;row-gap:2px;height:auto;padding-bottom:3px;padding-top:calc(env(safe-area-inset-top) + 2px)}body.balk2 #balk .ruimte{flex:0 0 0;min-width:0}
 #balk.k8{overflow-x:auto;scrollbar-width:none}#balk.k8::-webkit-scrollbar{display:none}
 #balkGreep{flex:none;width:22px;height:44px;display:grid;place-items:center;cursor:grab;touch-action:none;color:#a89f8f;border-radius:8px}
 #balkGreep svg{width:12px;height:24px;fill:currentColor}
@@ -5273,7 +5277,8 @@ function zetKleur(i) {
   vulPenPaneel();
 }
 function zetMKleur(i) { inst.mKleur = i; bewaarInst(); if (inst.tool !== 'marker') zetTool('marker'); else { vulKleuren(); toonPenKnop(); } vulPenPaneel(); }
-$('kleuren').addEventListener('click', e => { const k = e.target.closest('.kleur'); if (!k) return; if (inst.tool === 'laser') { zetLKleur(+k.dataset.kleur); return; } inst.tool === 'marker' ? zetMKleur(+k.dataset.kleur) : zetKleur(+k.dataset.kleur); });
+$('kleuren').addEventListener('click', e => { const k = e.target.closest('.kleur'); if (!k) return;
+  if ($('balk').classList.contains('een')) { e.stopPropagation(); if (inst.tool === 'gum' || inst.tool === 'hand') zetTool('pen'); $('penPaneel').hidden ? openPenPaneel() : sluitPenPaneel(); return; }   /* telefoon: de ene kleur opent alle kleuren */ if (inst.tool === 'laser') { zetLKleur(+k.dataset.kleur); return; } inst.tool === 'marker' ? zetMKleur(+k.dataset.kleur) : zetKleur(+k.dataset.kleur); });
 function zetDikte(i) { inst.dikte = i; bewaarInst(); toonPenKnop(); vulPenPaneel(); }
 function zetLKleur(i) { inst.lKleur = i; bewaarInst(); if (inst.tool !== 'laser') zetTool('laser'); else { vulKleuren(); toonPenKnop(); } vulPenPaneel(); }
 function zetPijl(v) { inst.pijl = v; bewaarInst(); toonPenKnop(); vulPenPaneel(); if (inst.tool !== 'pen' && inst.tool !== 'vorm') zetTool('pen'); }
@@ -5487,7 +5492,7 @@ $('importBestand').addEventListener('change', async () => {
 /* ================= menu Meer ================= */
 function zetBalkPlek(b) {
   inst.balk = b || ''; bewaarInst();
-  document.body.classList.remove('balk-onder', 'balk-links', 'balk-rechts'); if (inst.balk) document.body.classList.add('balk-' + inst.balk);
+  document.body.classList.remove('balk-onder', 'balk-links', 'balk-rechts'); if (inst.balk && !isTelefoon()) document.body.classList.add('balk-' + inst.balk);
   document.querySelectorAll('#balkKeuze span').forEach(x => x.classList.toggle('aan', x.dataset.b === inst.balk));
   sluitPenPaneel(); sluitAssenPaneel(); pasBalkAan(); schaal();
 }
@@ -5500,7 +5505,7 @@ function zetBalkPlek(b) {
       : { left: '6px', top: r === 'onder' ? (innerHeight - B - 6) + 'px' : '6px', width: (innerWidth - 12) + 'px', height: B + 'px' }); };
   const start = e => {
     if (e.target.closest('button') || e.button > 0) return;
-    if (!e.target.closest('#balkGreep, #balk .ruimte, #balk .naam')) return;
+    if (isTelefoon() || !e.target.closest('#balkGreep, #balk .ruimte, #balk .naam')) return;   // op een telefoon blijft de balk boven
     e.preventDefault(); sl = { id: e.pointerId, x: e.clientX, y: e.clientY, bezig: false }; $('balk').setPointerCapture(e.pointerId);
   };
   $('balk').addEventListener('pointerdown', start);
@@ -5518,15 +5523,29 @@ function zetBalkPlek(b) {
   };
   $('balk').addEventListener('pointerup', einde); $('balk').addEventListener('pointercancel', einde);
 }
+function isTelefoon() { return Math.min(screen.width, screen.height) < 600; }
 function pasBalkAan() {
-  const b = $('balk'); b.classList.remove('k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8', 'v1', 'v2', 'v3', 'v4');
+  const b = $('balk'), tel = isTelefoon(); b.classList.remove('k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8', 'v1', 'v2', 'v3', 'v4', 'een');
+  document.body.classList.toggle('telefoon', tel);
+  if (document.body.classList.contains('balk2')) { document.body.classList.remove('balk2'); document.body.style.removeProperty('--balk'); }
+  if (tel) {   // telefoon: één kleur, dan compacter, en dan twee rijen
+    for (let k = 1; k <= 4 && b.scrollWidth > b.clientWidth + 1; k++) b.classList.add('k' + k);   // liggend past het vaak gewoon
+    if (b.scrollWidth > b.clientWidth + 1) { b.classList.add('een'); for (let k = 5; k <= 7 && b.scrollWidth > b.clientWidth + 1; k++) b.classList.add('k' + k); }
+    if (b.scrollWidth > b.clientWidth + 1) { for (let k = 1; k <= 7; k++) b.classList.remove('k' + k); b.classList.add('k1', 'k2', 'k3', 'k4', 'k5', 'k6');
+      document.body.classList.add('balk2');
+      const rijen = () => new Set([...b.children].filter(x => x.offsetWidth).map(x => Math.round(x.offsetTop / 20))).size;
+      if (rijen() > 2) b.classList.add('k7');
+      const top = parseFloat(getComputedStyle(b).paddingTop) || 0;
+      document.body.style.setProperty('--balk', Math.round(b.scrollHeight - top + 4) + 'px'); }
+    return;
+  }
   if (inst.balk === 'links' || inst.balk === 'rechts') { for (let k = 1; k <= 4 && b.scrollHeight > b.clientHeight + 1; k++) b.classList.add('v' + k); return; }
   for (let k = 1; k <= 8 && b.scrollWidth > b.clientWidth + 1; k++) for (let j = 1; j <= k; j++) b.classList.add('k' + j);
 }
 window.addEventListener('resize', pasBalkAan); if (window.visualViewport) visualViewport.addEventListener('resize', pasBalkAan);
 /* een keuzepaneel naast zijn knop: onder de knop, of erboven / ernaast als de balk onder, links of rechts staat */
 function plaatsPopup(pp, knop) {
-  const r = knop.getBoundingClientRect(), w = pp.offsetWidth, h = pp.offsetHeight, plek = inst.balk || '';
+  const r = knop.getBoundingClientRect(), w = pp.offsetWidth, h = pp.offsetHeight, plek = isTelefoon() ? '' : inst.balk || '';
   if (plek === 'links' || plek === 'rechts') {
     pp.style.top = Math.max(8, Math.min(innerHeight - h - 8, r.top + r.height / 2 - h / 2)) + 'px';
     pp.style.left = (plek === 'links' ? r.right + 8 : r.left - w - 8) + 'px';
