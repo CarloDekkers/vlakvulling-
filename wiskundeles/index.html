@@ -847,14 +847,14 @@ function maakFunctie(expr) {
 function opties(regel) {
   const o = { functies: [], punten: [], x: null, y: null, interval: null, params: [] };
   // parameters die bewegen: "p: 0 -> 3" (een letter, niet x of y)
-  for (const deel of regel.split(';')) { const m = deel.trim().match(/^([a-wzA-Z])\s*:\s*(-?[\d.,]*(?:\/\d+)?(?:pi|π)?(?:\/\d+)?)\s*(?:->|→)\s*(-?[\d.,]*(?:\/\d+)?(?:pi|π)?(?:\/\d+)?)$/);
+  for (const deel of regel.split(/;(?![^()]*\))/)) { const m = deel.trim().match(/^([a-wzA-Z])\s*:\s*(-?[\d.,]*(?:\/\d+)?(?:pi|π)?(?:\/\d+)?)\s*(?:->|→)\s*(-?[\d.,]*(?:\/\d+)?(?:pi|π)?(?:\/\d+)?)$/);
     if (m && m[2] && m[3]) o.params.push({ n: m[1], a: piGetal(m[2]), b: piGetal(m[3]), pi: /pi|π/.test(m[2] + m[3]) || undefined }); }
   const vul = (ex, w) => { for (const p of o.params) ex = ex.replace(new RegExp('(?<![a-zA-Z])' + p.n + '(?![a-wzA-Z])', 'g'), '(' + (w ? w[p.n] : p.a) + ')'); return ex; };
   o.vul = vul;
   let wacht = null;   // naam voor een lijn of kromme: "k: 2x + 3y = 12", "l: y = 2x - 1"
   const geefNaam = () => { if (!wacht) return; if (wacht.kl && o.functies.length > wacht.f) { o.kleuren = o.kleuren || []; for (let i = 0; i < wacht.f; i++) o.kleuren[i] = o.kleuren[i] || ['blauw', 'rood', 'groen', 'oranje'][i % 4]; o.kleuren[wacht.f] = wacht.kl; }
     if (!wacht.n) { wacht = null; return; } if (o.functies.length > wacht.f) o.functies[wacht.f].naam = wacht.n; else if ((o.vlijnen || []).length > wacht.v) (o.vnamen = o.vnamen || {})[wacht.v] = wacht.n; wacht = null; };
-  for (let deel of regel.split(';')) {
+  for (let deel of regel.split(/;(?![^()]*\))/)) {
     deel = deel.trim(); if (!deel) continue;
     let m; geefNaam();
     { const q = deel.match(/^([a-wz](?:_\(\w+\)|_\w|\d)?)\s*:\s*(?=[^:]*=)/); if (q && !/->|→/.test(deel)) { wacht = { n: q[1], f: o.functies.length, v: (o.vlijnen || []).length }; deel = deel.slice(q[0].length); }
@@ -1022,7 +1022,7 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
     for (const c of o.cirkels || []) if (c.naam) genoemd[nk(c.naam)] = [c.cx, c.cy];
     o.lijnstukken.forEach(t => {
       const kl = KLN[(t.match(/\b(rood|blauw|groen|oranje|paars|grijs|zwart)\b/) || [])[1]] || '#2e2a23', stip = /stippel/.test(t);
-      const ps = [...t.matchAll(/\(\s*(-?[\d.,]+)\s*[;,]\s*(-?[\d.,]+)\s*\)|([A-Z]'*(?:_\(\w+\)|_\w|\d)?)/g)].map(q => q[3] ? genoemd[nk(q[3])] : [parseFloat(q[1].replace(',', '.')), parseFloat(q[2].replace(',', '.'))]).filter(Boolean);
+      const ps = [...t.matchAll(/\(\s*(-?[\d.]*(?:\/\d+)?\s*(?:pi|π)(?:\/\d+)?|-?[\d.]+(?:\/[\d.]+)?|-?[\d,]+)\s*[;,]\s*(-?[\d.]*(?:\/\d+)?\s*(?:pi|π)(?:\/\d+)?|-?[\d.]+(?:\/[\d.]+)?|-?[\d,]+)\s*\)|([A-Z]'*(?:_\(\w+\)|_\w|\d)?)/g)].map(q => q[3] ? genoemd[nk(q[3])] : [ptGetal(q[1]), ptGetal(q[2])]).filter(Boolean);
       if (ps.length < 2) return;
       s += `<path class="${stip ? 'vs' : 'teken'}" ${stip ? 'fill="none"' : 'pathLength="1"'} d="${ps.map((q, i) => (i ? 'L' : 'M') + X(q[0]) + ' ' + Y(q[1])).join('')}" stroke="${kl}" stroke-width="3"${stip ? ' stroke-dasharray="8 6"' : ''} style="--d:${dExtra}s;--t:.8s"/>`;
       dExtra += 0.8;
