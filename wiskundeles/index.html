@@ -373,10 +373,20 @@ dialog.klein{max-width:min(460px,94vw)}
 #assenBalk button.kw{padding:0 6px}
 @media (max-width:820px){#assenBalk{padding:4px 10px}#assenBalk .ab-t{width:auto;margin-right:2px}#assenBalk button{padding:0 9px}#assenBalk .ab-vink{padding:0 10px 0 8px;gap:6px}#assenBalk input{width:50px}#assenBalk .ab-rij{gap:6px}}
 #assenBalk[data-bron="nee"] [data-r="lijnen"]{display:none}
-#assenPaneel .pp-keuze{height:58px;min-width:62px}
+#assenPaneel{background:#fffdf8;border-color:#e6dcc8;border-radius:20px;box-shadow:0 16px 44px #2e2a2326,0 2px 8px #2e2a2314;padding:4px 16px 16px}
+#assenPaneel .pp-kop{font-size:11px;letter-spacing:.08em;margin:14px 2px 7px}
+#assenPaneel .ap-seg{display:inline-flex;gap:2px;padding:3px;background:#f1ebdf;border-radius:13px;max-width:none}
+#assenPaneel .ap-seg .pp-keuze{height:38px;min-width:0;padding:0 12px;border:0;background:transparent;border-radius:10px;color:var(--soft);font-weight:700;transition:background .15s,color .15s}
+#assenPaneel .ap-seg .pp-keuze.aan{background:var(--acc);color:#fff;box-shadow:0 1px 4px #2e2a2333}
+#assenPaneel #apKwad .pp-keuze{height:60px;min-width:64px;border:1px solid #e2d8c4;border-radius:14px;color:var(--acc);transition:border-color .15s,background .15s,transform .1s}
+#assenPaneel #apKwad .pp-keuze:hover{border-color:var(--acc);background:#f3f6ee}
+#assenPaneel #apKwad .pp-keuze:active{transform:scale(.96)}
+#assenPaneel #apKwad .ap-breed{display:flex;gap:12px;padding:0 18px 0 12px;text-align:left}
+@media (max-width:500px){#assenPaneel .ap-seg{flex-wrap:nowrap}#assenPaneel .ap-seg .pp-keuze{padding:0 9px;font-size:14px}}
+#assenPaneel .ap-breed span{display:flex;flex-direction:column;color:var(--ink);line-height:1.2}#assenPaneel .ap-breed small{color:var(--soft);font-weight:600;font-size:12px}
 #strookPaneel .pp-keuze{height:62px;min-width:66px}
 #spZoom .pp-keuze{height:46px;font-size:22px;font-weight:800}#spZoom .pp-keuze span{font-size:14px}#spZoom small{color:var(--soft)}
-#assenPaneel .pp-keuze svg{width:40px;height:40px}
+#assenPaneel #apKwad svg{width:40px;height:40px}
 @media (max-width:700px){#assenBalk .ab-t,#beeldBalk .ab-t{display:none}#assenBalk button{padding:0 8px;font-size:13px}#assenBalk input{width:48px}#assenBalk .ab-rij{justify-content:center;gap:6px}}
 #deelVenster .dinh{display:flex;flex-direction:column;gap:10px;padding:18px 20px}#deelVenster .rij{display:flex;gap:10px;flex-wrap:wrap}
 #deelVenster button{height:48px;padding:0 20px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:800;font-size:16px;color:var(--ink)}#deelVenster button.hoofd{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -600,8 +610,9 @@ dialog.grdlg.telgr{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh
   <div class="hulp" style="max-width:320px">Een strook van een half blad breed, om in te tekenen, te schrijven of een assenstelsel neer te zetten. Inzoomen kan ook met twee vingers.</div>
 </div>
 <div id="assenPaneel" class="popup" hidden>
-  <div class="pp-kop">Raster</div><div class="pp-rij" id="apRaster"></div>
-  <div class="pp-kop">Waar</div><div class="pp-rij" id="apWaar"></div>
+  <div class="pp-kop">Papier</div><div class="pp-rij ap-seg" id="apPapier"></div>
+  <div class="pp-kop">Raster</div><div class="pp-rij ap-seg" id="apRaster"></div>
+  <div class="pp-kop">Waar</div><div class="pp-rij ap-seg" id="apWaar"></div>
   <div class="pp-kop">Tik om neer te zetten</div><div class="pp-rij" id="apKwad"></div>
   <div class="hulp" style="max-width:330px">Het komt midden op de plek waar je nu kijkt. Verplaatsen: sleep het oranje bolletje, ook naar een ander stuk bord of een strook. <b>ertussen</b> maakt eerst ruimte op een nieuw vel. Later aanpassen: kies de <b>hand</b> en tik op een as.</div>
 </div>
@@ -4505,6 +4516,13 @@ function kwadrantBereik(br, c) { const X = Math.max(br.xmax, -br.xmin, br.stap),
 /* assenstelsel neerzetten via de knop in de balk
    waar: 'hier' = midden op het stuk bord waar je naar kijkt, 'tussen' = op een nieuw vel na dat stuk, 'onder' = op een nieuw vel helemaal onderaan */
 const ASSEN_WAAR = [['hier', 'hier'], ['onder', 'eronder']];
+const ASSEN_PAPIER = [['', 'gewoon', 'Gewoon assenstelsel'], ['log', 'enkel log', 'Enkel logaritmisch: de y-as logaritmisch'], ['loglog', 'dubbel log', 'Dubbel logaritmisch: beide assen logaritmisch'], ['normaal', 'normaal', 'Normaal waarschijnlijkheidspapier: de y-as in procenten']];
+function papierIcoon(p) {   // klein voorbeeldje: eerste kwadrant met de lijnen van het papier
+  const lg = [0, 0.301, 0.477, 0.602, 0.699, 0.778, 0.845, 0.903, 0.954, 1], log = [], norm = [0.02, 0.1, 0.25, 0.5, 0.75, 0.9, 0.98].map(v => 0.5 + 0.21 * Math.log(v / (1 - v)));
+  for (const d of [0, 1]) for (const v of lg) if (d + v <= 2) log.push((d + v) / 2);
+  const h = (p === 'normaal' ? norm : log).map(t => `M5 ${(19 - 15 * t).toFixed(1)}H21`).join(''), v = p === 'loglog' ? log.map(t => `M${(5 + 15 * t).toFixed(1)} 19V4`).join('') : [1, 2, 3, 4, 5].map(i => `M${5 + 3 * i} 19V4`).join('');
+  return `<svg viewBox="0 0 24 24"><path d="${h}${v}" stroke-width=".55" opacity=".45"/><path d="M5 19H21M5 19V3" /><path d="M19 17L21 19L19 21M3 5L5 3L7 5" stroke-width="1.6"/></svg>`;
+}
 function nieuwAssenstelsel(c, waar = assenWaar) {
   const r = bord.getBoundingClientRect(), vw = r.width / s, vh = r.height / s;
   let m = naarVel({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 });
@@ -4523,6 +4541,8 @@ function nieuwAssenstelsel(c, waar = assenWaar) {
   const blok = nieuwBlok ? nieuwBlok.id : blokBijY(oyVel), top = blokTops()[blok] || 0, oy = oyVel - top;
   const q = { ox, oy, e, raster: inst.raster || 'geen', streep: true, getal: false, stap: 1, xa: 0, xb: 0, ya: 0, yb: 0 };
   zetAssenBereik(q, { xmin: l2 ? -nx : 0, xmax: nx, ymin: o2 ? -ny : 0, ymax: ny, stap: 1 }, true);
+  const pa = inst.papier || '';
+  if (pa && c === '1') { q.papier = pa; q.ydec = [0, 3]; if (pa === 'loglog') { q.xdec = [0, 3]; q.xa = q.ox; } q.yb = q.oy; if (q.raster === 'geen') q.raster = 'ruit'; q.getal = true; }   // net als bij Papier in de balk
   const l = { blok, soort: 'pen', kleur: KLEUREN[0], dikte: DIKTES[1], vorm: 'assen', dicht: false, param: q, pts: assenPts(q), tijd: Date.now() };
   l.pts = l.pts.map(p => p ? [+p[0].toFixed(1), +p[1].toFixed(1)] : null); grenzen(l);
   doe({ t: 'erbij', lijnen: [l] }); greep = l; tekenLive();
@@ -4746,7 +4766,11 @@ $('printKnop').addEventListener('click', e => { e.stopPropagation(); drukAf(); }
 let assenWaar = 'hier';   // niet onthouden: standaard komt een assenstelsel waar je bent
 function openAssenPaneel() {
   const pp = $('assenPaneel'); if (pp.hidden) assenWaar = 'hier';
-  $('apKwad').innerHTML = KWADRANTEN.map(([c, t]) => `<button class="pp-keuze" data-kw="${c}" title="${t}">${kwadIcoon(c)}</button>`).join('');
+  const pa = inst.papier || '';
+  $('apPapier').innerHTML = ASSEN_PAPIER.map(([v, t, u]) => `<button class="pp-keuze${pa === v ? ' aan' : ''}" data-ap="${v}" title="${u}">${t}</button>`).join('');
+  // log- en waarschijnlijkheidspapier bestaan alleen in het eerste kwadrant: dan één tegel met een voorbeeldje van het papier
+  $('apKwad').innerHTML = pa ? `<button class="pp-keuze ap-breed" data-kw="1" title="Neerzetten: eerste kwadrant">${papierIcoon(pa)}<span><b>${ASSEN_PAPIER.find(x => x[0] === pa)[1]}</b><small>alleen het eerste kwadrant</small></span></button>`
+    : KWADRANTEN.map(([c, t]) => `<button class="pp-keuze" data-kw="${c}" title="${t}">${kwadIcoon(c)}</button>`).join('');
   $('apRaster').innerHTML = [['geen', 'geen'], ['ruit', 'lijntjes'], ['punt', 'puntjes'], ['licht', 'licht'], ['donker', 'donker']].map(([r, t]) => `<button class="pp-keuze${(inst.raster || 'geen') === r ? ' aan' : ''}" data-ar="${r}">${t}</button>`).join('');
   $('apWaar').innerHTML = ASSEN_WAAR.map(([w, t]) => `<button class="pp-keuze${assenWaar === w ? ' aan' : ''}" data-aw="${w}" title="${{ hier: 'Midden op het stuk bord waar je nu naar kijkt', tussen: 'Op een nieuw vel, na het stuk bord waar je nu naar kijkt', onder: 'Op een nieuw vel helemaal onderaan het bord' }[w]}">${t}</button>`).join('');
   pp.hidden = false;
@@ -5690,6 +5714,7 @@ $('assenKnop').addEventListener('click', e => { e.stopPropagation(); sluitPenPan
 $('assenPaneel').addEventListener('click', e => {
   e.stopPropagation(); const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.ar) { inst.raster = b.dataset.ar; bewaarInst(); openAssenPaneel(); return; }
+  if (b.dataset.ap !== undefined) { inst.papier = b.dataset.ap; bewaarInst(); openAssenPaneel(); return; }
   if (b.dataset.aw) { assenWaar = b.dataset.aw; openAssenPaneel(); return; }
   if (b.dataset.kw) { sluitAssenPaneel(); nieuwAssenstelsel(b.dataset.kw); }
 });
