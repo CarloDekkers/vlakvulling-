@@ -876,7 +876,7 @@ function fmt(s) {
 }
 /* examentraining: figuren met een schuifregelaar.
    In de SVG: data-schuif="t|0|2|0.01|1.5|2" op de svg; op elementen data-s-<attribuut>="tekst met {formule}",
-   data-s-tekst="..." (inhoud), data-s-zicht="formule" (zichtbaar als > 0), data-s-pad="fx;fy;van;tot;stappen" (kromme).
+   data-s-tekst="..." (inhoud), data-s-zicht="formule" (zichtbaar als > 0), data-s-pad="fx;fy;van;tot;stappen;na" (kromme; na wordt erachter geplakt, met {formules}).
    In formules: s is de waarde van de schuif, x de variabele langs een kromme. Alleen rekenen, geen code. */
 const SF = new Map(), SFUN = Object.assign({ arctan: 'Math.atan', atan: 'Math.atan', sqrt: 'Math.sqrt', sin: 'Math.sin', cos: 'Math.cos', tan: 'Math.tan', abs: 'Math.abs', ln: 'Math.log', log: 'Math.log10', exp: 'Math.exp' }, { min: 'Math.min', max: 'Math.max', atan2: 'Math.atan2', acos: 'Math.acos', asin: 'Math.asin', stap: '((z)=>z>0?1:0)', teken: 'Math.sign' });
 function schuifFormule(expr) {
@@ -907,9 +907,9 @@ function schuifZet(svg, s) {
     try {
       if (n === 'tekst') el.textContent = schuifVul(a.value, s);
       else if (n === 'zicht') el.style.display = schuifFormule(a.value)(0, s) > 0 ? '' : 'none';
-      else if (n === 'pad') { const [fx, fy, van, tot, st] = a.value.split(';'), A = schuifFormule(van)(0, s), B = schuifFormule(tot)(0, s), N = +st || 160, FX = schuifFormule(fx), FY = schuifFormule(fy);
+      else if (n === 'pad') { const [fx, fy, van, tot, st, na] = a.value.split(';'), A = schuifFormule(van)(0, s), B = schuifFormule(tot)(0, s), N = +st || 160, FX = schuifFormule(fx), FY = schuifFormule(fy);
         let d = ''; for (let i = 0; i <= N; i++) { const x = A + (B - A) * i / N, px = FX(x, s), py = FY(x, s); if (isFinite(px) && isFinite(py)) d += (d ? 'L' : 'M') + px.toFixed(1) + ' ' + py.toFixed(1); }
-        el.setAttribute('d', d || 'M0 0'); }
+        el.setAttribute('d', d ? d + (na ? schuifVul(na, s) : '') : 'M0 0'); }   // na: wat er achter komt, bv. terug naar de x-as en dicht (Z)
       else el.setAttribute(n, schuifVul(a.value, s));
     } catch (z) {}
   }
@@ -926,7 +926,7 @@ function schuifNaar(svg, doel, duur, klaar) {
   if (k) { k.classList.add('aan'); k.textContent = '❚❚'; }
   const glad = u => u < .5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u);
   const stap = t => { if (t0 == null) t0 = t; const u = Math.min(1, (t - t0) / duur), v = v0 + (doel - v0) * glad(u);
-    inp.value = v; schuifZet(svg, v); if (u < 1 && svg.isConnected) svg._loop = requestAnimationFrame(stap); else { schuifStop(svg); if (u >= 1) { inp.value = doel; schuifZet(svg, +inp.value); klaar && klaar(); } } };
+    inp.value = v; schuifZet(svg, v); if (u < 1 && svg.isConnected) svg._loop = requestAnimationFrame(stap); else { schuifStop(svg); if (u >= 1) { inp.value = doel; schuifZet(svg, doel); klaar && klaar(); } } };
   svg._loop = requestAnimationFrame(stap);
 }
 const ZACHT = matchMedia('(prefers-reduced-motion: reduce)').matches;
