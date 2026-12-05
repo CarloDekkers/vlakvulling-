@@ -5633,7 +5633,7 @@ function tekenHandvatten() {
   if (vrijeVorm(greep) && greep.vorm !== 'lijn') { const b = vormKader(greep.pts), m = 14;
     lctx.setLineDash([6 / s, 5 / s]); lctx.lineWidth = 1.5 / s; lctx.strokeStyle = '#1f5fd1aa'; lctx.strokeRect(b.x0 - m, b.y0 - m + dy, b.x1 - b.x0 + 2 * m, b.y1 - b.y0 + 2 * m); lctx.setLineDash([]); }
   for (const h of handvattenMetSchuif(greep)) {
-    if (h.k === 'mv' && greep.vorm !== 'beeld') { tekenSchuifSymbool(h.p[0], h.p[1] + dy); continue; }
+    if (h.k === 'mv' && greep.vorm !== 'beeld' || h.k === 'o' && greep.vorm === 'beeld') { tekenSchuifSymbool(h.p[0], h.p[1] + dy); continue; }
     lctx.beginPath();
     if (h.schaal) { const z = 12 / s; lctx.rect(h.p[0] - z, h.p[1] + dy - z, 2 * z, 2 * z); } else lctx.arc(h.p[0], h.p[1] + dy, (h.top ? 13 : 10) / s, 0, 7);
     lctx.fillStyle = h.top ? '#e8833aee' : '#ffffffee'; lctx.fill(); lctx.lineWidth = 3 / s; lctx.strokeStyle = h.top ? '#ffffff' : '#1f5fd1'; lctx.stroke();
