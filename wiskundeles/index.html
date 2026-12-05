@@ -359,6 +359,7 @@ dialog.klein{max-width:min(460px,94vw)}
 #assenBalk .ab-vink::before{content:"";width:18px;height:18px;border-radius:6px;border:2px solid #cfc3ab;background:#fff center/12px no-repeat;box-sizing:border-box;flex:none}
 #assenBalk .ab-vink.aan{background:#e8f0fc;border-color:#b8cdf1;color:var(--blauw)}
 #assenBalk .ab-vink.aan::before{border-color:var(--blauw);background-color:var(--blauw);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.3l2.3 2.3 4.7-5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#assenBalk .ab-namen i{font-family:"Times New Roman",Times,serif;font-size:18px}
 #assenBalk .ab-vink i{font-family:"Times New Roman",Times,serif;font-size:17px}
 #assenBalk .ab-ok,#beeldBalk .ab-ok{background:var(--acc);border-color:var(--acc);color:#fff;padding:0 18px;font-weight:800}
 #assenBalk .ab-weg{color:#a8432a}
@@ -617,7 +618,7 @@ dialog.grdlg.telgr{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh
   </div>
   <div class="ab-rij">
     <span class="ab-t">Assen</span>
-    <button class="ab-vink" data-r="streep" title="Streepjes op de assen">streepjes</button><button class="ab-vink" data-r="getal" title="Getallen bij de streepjes">getallen</button><button class="ab-vink" data-r="namen" title="De letters x en y bij de assen zetten"><span><i>x</i> en <i>y</i></span></button>
+    <button class="ab-vink" data-r="streep" title="Streepjes op de assen">streepjes</button><button class="ab-vink" data-r="getal" title="Getallen bij de streepjes">getallen</button><span class="ab-groep"><span class="ab-k">letters</span><span class="ab-seg ab-namen"><button data-nm="" title="Geen letters bij de assen">geen</button><button data-nm="xy" title="x en y bij de assen"><i>x</i>,&thinsp;<i>y</i></button><button data-nm="tN" title="t (tijd) en N (aantal) bij de assen"><i>t</i>,&thinsp;<i>N</i></button><button data-nm="tv" title="t (tijd) en v (snelheid) bij de assen"><i>t</i>,&thinsp;<i>v</i></button></span></span>
     <span id="abElk" class="ab-groep"><span class="ab-k">bij elk</span><span class="ab-seg"><button data-ge="1">1e</button><button data-ge="2">2e</button><button data-ge="3">3e</button><button data-ge="5">5e</button></span><span class="ab-k">streepje</span></span>
   </div>
   <div class="ab-rij">
@@ -4460,7 +4461,8 @@ function assenBalkBij() {
   if (b.hidden === aan) b.hidden = !aan;
   if (!aan) { b.dataset.van = ''; return; }
   const q = greep.param;
-  b.querySelectorAll('[data-r]').forEach(k => k.classList.toggle('aan', k.dataset.r === (q.raster || 'geen') || k.dataset.r === 'streep' && q.streep !== false || k.dataset.r === 'getal' && !!q.getal || k.dataset.r === 'namen' && !!q.namen));
+  b.querySelectorAll('[data-r]').forEach(k => k.classList.toggle('aan', k.dataset.r === (q.raster || 'geen') || k.dataset.r === 'streep' && q.streep !== false || k.dataset.r === 'getal' && !!q.getal));
+  b.querySelectorAll('[data-nm]').forEach(k => k.classList.toggle('aan', k.dataset.nm === assenNamen(q)));
   b.dataset.bron = greep.bron ? 'ja' : 'nee';
   $('abElk').hidden = !q.getal; $('abElk').querySelectorAll('[data-ge]').forEach(k => k.classList.toggle('aan', +k.dataset.ge === (q.getalElk || 1)));
   const br = assenBereik(q), kw = assenKwadrant(q);
@@ -5383,6 +5385,7 @@ function bijzStreepjes(q, as) {
 }
 const SERIF = '"Times New Roman", Times, "STIX Two Text", "Liberation Serif", "Noto Serif", serif';
 const RASTER = { licht: '#dde6f2', ruit: '#b8c8de', donker: '#8199bb', punt: '#7189ab' };
+const assenNamen = q => q.namen === true ? 'xy' : q.namen || '';   // letters bij de assen: x en y, t en N, t en v (standaard geen)
 function tekenAssen(ctx, l, dy) {
   const q = l.param, e = q.e, X0 = q.xa, X1 = q.xb, Y0 = q.ya + dy, Y1 = q.yb + dy, ox = q.ox, oy = q.oy + dy;
   const xs = [], ys = [];
@@ -5430,7 +5433,7 @@ function tekenAssen(ctx, l, dy) {
   pk([X1, oy], [X0, oy]); pk([ox, Y0], [ox, Y1]);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   // x onder de x-as, y links van de y-as; schuin, in het lettertype van de uitwerkingen
-  if (q.namen) { ctx.font = `italic 30px ${SERIF}`; ctx.fillText('x', bx && q.getal ? X1 + 14 : X1 - 6, oy + 24); ctx.fillText('y', ox - 20, Y0 + 8); }   // alleen als je het aanvinkt
+  const nm = assenNamen(q); if (nm) { ctx.font = `italic 30px ${SERIF}`; ctx.fillText(nm[0], bx && q.getal ? X1 + 14 : X1 - 6, oy + 24); ctx.fillText(nm[1], nm[1] === 'N' ? ox - 24 : ox - 20, Y0 + 8); }   // alleen als je het aanvinkt
   ctx.font = `${q.getal ? 22 : 24}px ${SERIF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   if (!q.papier) ctx.fillText(q.getal ? '0' : 'O', ox - 14, oy + 18);
   else if (!bx && q.getal) ctx.fillText('0', ox, oy + k + 4 + 11);   // de x-as begint gewoon bij 0; de y-as heeft zijn eigen begin
@@ -5636,6 +5639,8 @@ $('assenBalk').addEventListener('click', e => {
   if (pp && greep && greep.vorm === 'assen') { const p = pp.dataset.pp; wijzigAssen(q => { if ((q.papier || '') === p) return false; q.papier = p; if (!p) return;
     q.ydec = q.ydec || [0, 3]; if (p === 'loglog') { q.xdec = q.xdec || [0, 3]; q.xa = q.ox; }
     q.yb = q.oy; if ((q.raster || 'geen') === 'geen') q.raster = 'ruit'; q.getal = true; }); return; }   // log en normaal: alleen het eerste kwadrant
+  const nm = e.target.closest('[data-nm]');
+  if (nm && greep && greep.vorm === 'assen') { wijzigAssen(q => { q.namen = nm.dataset.nm || false; }); return; }
   const ge = e.target.closest('[data-ge]');
   if (ge && greep && greep.vorm === 'assen') { wijzigAssen(q => { q.getalElk = +ge.dataset.ge; }); return; }
   const kw = e.target.closest('[data-kw]');
@@ -5644,7 +5649,6 @@ $('assenBalk').addEventListener('click', e => {
   const r = k.dataset.r, oud = greep;
   if (r === 'streep') return wijzigAssen(q => { q.streep = q.streep === false; });
   if (r === 'getal') return wijzigAssen(q => { q.getal = !q.getal; });
-  if (r === 'namen') return wijzigAssen(q => { q.namen = !q.namen; });
   if (r === 'weg') { doe({ t: 'weg', lijnen: [oud] }); greep = null; tekenAlles(); melding('Assenstelsel weggehaald. Ongedaan maken kan met de pijl terug.'); return; }
   if (r === 'klaar') { greep = null; tekenLive(); melding('Later aanpassen? Kies de hand en tik op een as.'); return; }
   if (r === 'lijnen') { if (oud.bron) { doe({ t: 'vervang', weg: [oud], erbij: oud.bron.map(x => { const n = JSON.parse(JSON.stringify(x)); grenzen(n); return n; }) }); } greep = null; tekenLive(); return; }
