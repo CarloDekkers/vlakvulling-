@@ -39,7 +39,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .naam{font-weight:800;font-size:18px;margin:0 8px 0 4px;white-space:nowrap}
 .kleur{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);padding:0;flex:none;margin:0 2px}
 .kleur.aan{box-shadow:0 0 0 3px var(--ink)}
-.popup{position:fixed;z-index:60;background:#fffaf0;border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px #0003;padding:6px 16px 16px;width:max-content;max-width:94vw}
+.popup{position:fixed;z-index:60;background:#fffaf0;border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px #0003;padding:6px 16px 16px;width:max-content;max-width:94vw;max-height:calc(100% - 16px);overflow-y:auto;overscroll-behavior:contain}
 .popup[hidden]{display:none}
 .pp-sectie{display:none}.popup[data-voor="pen"] [data-voor="pen"],.popup[data-voor="marker"] [data-voor="marker"],.popup[data-voor="gum"] [data-voor="gum"],.popup[data-voor="laser"] [data-voor="laser"]{display:block}
 .pp-kop{font-size:13px;font-weight:800;color:var(--soft);margin:12px 2px 8px;text-transform:uppercase;letter-spacing:.04em}
@@ -104,8 +104,8 @@ body.balk-links #balk,body.balk-rechts #balk{bottom:0;height:auto;width:calc(58p
 body.balk-links #balk{right:auto;border-right:1px solid var(--line);padding-left:env(safe-area-inset-left)}
 body.balk-rechts #balk{left:auto;border-left:1px solid var(--line);padding-right:env(safe-area-inset-right)}
 body.balk-links #balk::-webkit-scrollbar,body.balk-rechts #balk::-webkit-scrollbar{display:none}
-body.balk-links #bord{top:0;left:calc(58px + env(safe-area-inset-left))}
-body.balk-rechts #bord{top:0;right:calc(58px + env(safe-area-inset-right))}
+body.balk-links #bord{top:0;left:calc(var(--bzij,58px) + env(safe-area-inset-left))}
+body.balk-rechts #bord{top:0;right:calc(var(--bzij,58px) + env(safe-area-inset-right))}
 body.balk-links .groep,body.balk-rechts .groep{flex-direction:column;border-right:0;border-top:1px solid var(--line);padding:4px 0;gap:1px;width:44px}
 body.balk-links .naam,body.balk-rechts .naam,body.balk-links .kleur[data-extra],body.balk-rechts .kleur[data-extra],body.balk-links #menuKnop span,body.balk-rechts #menuKnop span,body.balk-links #stapKnop span,body.balk-rechts #stapKnop span{display:none}
 body.balk-links .ik,body.balk-rechts .ik{width:44px;height:35px}
@@ -115,6 +115,21 @@ body.balk-links .kleur,body.balk-rechts .kleur{width:26px;height:26px;margin:2px
 body.balk-links #balkGreep,body.balk-rechts #balkGreep{width:44px;height:18px}
 body.balk-links #balkGreep svg,body.balk-rechts #balkGreep svg{transform:rotate(90deg)}
 body.balk-links .ruimte,body.balk-rechts .ruimte{flex:1;min-height:6px}
+/* iPad en computer: past de balk niet meer, dan wordt hij in zijn geheel kleiner (tot een grens), zie pasBalkAan */
+body.bschaal #balk{transform-origin:0 0;transform:scale(var(--bs));right:auto;width:calc(100% / var(--bs));height:calc((var(--balk) + env(safe-area-inset-top)) / var(--bs));padding-top:calc(env(safe-area-inset-top) / var(--bs))}
+body.bschaal.balk-onder #balk{top:auto;transform-origin:0 100%;height:calc((var(--balk) + env(safe-area-inset-bottom)) / var(--bs));padding-top:0;padding-bottom:calc(env(safe-area-inset-bottom) / var(--bs))}
+body.bschaal.balk-links #balk,body.bschaal.balk-rechts #balk{bottom:auto;width:calc(58px + env(safe-area-inset-left) / var(--bs));height:calc(100% / var(--bs));padding-top:calc((4px + env(safe-area-inset-top)) / var(--bs))}
+body.bschaal.balk-rechts #balk{left:auto;right:0;transform-origin:100% 0;width:calc(58px + env(safe-area-inset-right) / var(--bs))}
+/* iPhone liggend: de balk staat links, de knoppen in een paar kolommen naast elkaar */
+body.zijbalk #balk{display:grid;grid-template-columns:repeat(var(--zk,3),auto);align-content:start;justify-content:center;justify-items:center;align-items:center;gap:3px 2px;overflow:hidden;width:auto;right:auto;bottom:0;height:auto;
+  padding:calc(env(safe-area-inset-top) + 8px) 8px 8px calc(env(safe-area-inset-left) + 6px);border-bottom:0;border-right:1px solid var(--line)}
+body.zijbalk #balk .groep{display:contents}
+body.zijbalk #balk .naam,body.zijbalk #balk .ruimte,body.zijbalk #balk .breek,body.zijbalk #balkGreep,body.zijbalk #menuKnop span,body.zijbalk #stapKnop span{display:none}
+body.zijbalk #balk .ik,body.zijbalk #menuKnop,body.zijbalk #stapKnop{width:40px;height:var(--zh,38px);padding:0;margin:0;justify-content:center}
+body.zijbalk #balk .kleur{width:28px;height:28px;margin:0}body.zijbalk #balk .verberg-smal{display:grid}
+body.zijbalk #balk #menuKnop{width:40px}
+body.zijbalk #bord{top:0;left:var(--bzij)}
+body.zijbalk #balk button::after{left:-1px;right:-1px;top:-1px;bottom:-1px}
 /* staande balk op een laag scherm: stap voor stap compacter */
 #balk.v1 .ik{height:32px}#balk.v1 .kleur{width:24px;height:24px}#balk.v1 .groep{padding:3px 0}
 #balk.v2 .verberg-smal{display:none}#balk.v2 #balkGreep{height:12px}#balk.v2 #menuKnop,#balk.v2 #stapKnop{height:34px}
@@ -5842,7 +5857,6 @@ $('importBestand').addEventListener('change', async () => {
 /* ================= menu Meer ================= */
 function zetBalkPlek(b) {
   inst.balk = b || ''; bewaarInst();
-  document.body.classList.remove('balk-onder', 'balk-links', 'balk-rechts'); if (inst.balk && !isTelefoon()) document.body.classList.add('balk-' + inst.balk);
   document.querySelectorAll('#balkKeuze span').forEach(x => x.classList.toggle('aan', x.dataset.b === inst.balk));
   sluitPenPaneel(); sluitAssenPaneel(); pasBalkAan(); schaal();
 }
@@ -5855,7 +5869,7 @@ function zetBalkPlek(b) {
       : { left: '6px', top: r === 'onder' ? (innerHeight - B - 6) + 'px' : '6px', width: (innerWidth - 12) + 'px', height: B + 'px' }); };
   const start = e => {
     if (e.target.closest('button') || e.button > 0) return;
-    if (isTelefoon() || !e.target.closest('#balkGreep, #balk .ruimte, #balk .naam')) return;   // op een telefoon blijft de balk boven
+    if (document.body.classList.contains('telefoon') || !e.target.closest('#balkGreep, #balk .ruimte, #balk .naam')) return;   // op een telefoon blijft de balk boven
     e.preventDefault(); sl = { id: e.pointerId, x: e.clientX, y: e.clientY, bezig: false }; $('balk').setPointerCapture(e.pointerId);
   };
   $('balk').addEventListener('pointerdown', start);
@@ -5864,7 +5878,7 @@ function zetBalkPlek(b) {
     const dx = e.clientX - sl.x, dy = e.clientY - sl.y;
     if (!sl.bezig && Math.hypot(dx, dy) < 8) return;
     if (!sl.bezig) { sl.bezig = true; sluitPenPaneel(); sluitAssenPaneel(); $('balk').classList.add('sleept'); }
-    $('balk').style.transform = `translate(${dx}px, ${dy}px)`; toonDoel(randBij(e.clientX, e.clientY));
+    $('balk').style.transform = `translate(${dx}px, ${dy}px) scale(var(--bs, 1))`; toonDoel(randBij(e.clientX, e.clientY));
   });
   const einde = e => {
     if (!sl || e.pointerId !== sl.id) return; const was = sl; sl = null;
@@ -5874,47 +5888,65 @@ function zetBalkPlek(b) {
   $('balk').addEventListener('pointerup', einde); $('balk').addEventListener('pointercancel', einde);
 }
 function isTelefoon() { return Math.min(screen.width, screen.height) < 600; }
+const BALK_MIN = 0.62;   // kleiner dan dit wordt de balk niet: dan liever twee rijen
 function pasBalkAan() {
-  const b = $('balk'), tel = isTelefoon(); b.classList.remove('smal', 'smal2', 'k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8', 'v1', 'v2', 'v3', 'v4', 'een');
-  document.body.classList.toggle('telefoon', tel);
-  if (document.body.classList.contains('balk2')) { document.body.classList.remove('balk2'); document.body.style.removeProperty('--balk'); }
-  if (tel) {   // telefoon: liggend één rij (zo nodig met één kleur); staand twee nette rijen
-    const metAantal = n => { if (balkKleurAantal !== n) { balkKleurAantal = n; $('kleuren').innerHTML = kleurenHTML(); } };
-    metAantal(0);
-    for (let k = 1; k <= 4 && b.scrollWidth > b.clientWidth + 1; k++) b.classList.add('k' + k);   // liggend past het vaak gewoon
-    if (b.scrollWidth > b.clientWidth + 1) { b.classList.add('een'); for (let k = 5; k <= 7 && b.scrollWidth > b.clientWidth + 1; k++) b.classList.add('k' + k); }
-    if (b.scrollWidth > b.clientWidth + 1) { b.classList.add('smal'); if (b.scrollWidth > b.clientWidth + 1) b.classList.remove('smal'); }   // liggend liever één rij: leeg vel en strook staan ook bij Meer
-    if (b.scrollWidth > b.clientWidth + 1) {
-      for (let k = 1; k <= 7; k++) b.classList.remove('k' + k); b.classList.remove('een', 'smal');
-      b.classList.add('k1', 'k2', 'k3', 'k4', 'k5', 'k6'); document.body.classList.add('balk2');
-      // twee kleuren (de eerste en een tweede die je zelf kiest); de knoppen lopen gewoon door over twee rijen
-      metAantal(3);
-      const rijen = () => { const m = [...b.querySelectorAll(':scope > *, :scope > .groep > *')].filter(x => x.offsetWidth && x.offsetHeight && !x.classList.contains('groep')).map(x => x.offsetTop + x.offsetHeight / 2).sort((p, q) => p - q); return m.filter((y, i) => !i || y - m[i - 1] > 15).length; };
-      if (rijen() > 2) b.classList.add('k7');
-      if (rijen() > 2) metAantal(2);   // past een derde kleur niet, dan twee
-      if (rijen() > 2) metAantal(1);
-      if (rijen() > 2) b.classList.add('smal2');   // iPhone SE: afdrukken gaat ook via de deelknop
-      if (rijen() > 2) b.classList.add('smal');   // heel smal scherm (iPhone SE): de strook-knop staat ook bij Meer
-      const top = parseFloat(getComputedStyle(b).paddingTop) || 0;
-      const onder = Math.max(...[...b.querySelectorAll(':scope > *, :scope > .groep > *')].filter(x => x.offsetHeight && !x.classList.contains('groep')).map(x => x.offsetTop + x.offsetHeight)) + (parseFloat(getComputedStyle(b).paddingBottom) || 0);
-      document.body.style.setProperty('--balk', Math.round(onder - top + 1) + 'px');
-    }
+  const b = $('balk'), bd = document.body, tel = isTelefoon();
+  b.classList.remove('smal', 'smal2', 'k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8', 'v1', 'v2', 'v3', 'v4', 'een');
+  bd.classList.remove('balk2', 'bschaal', 'zijbalk', 'balk-onder', 'balk-links', 'balk-rechts');
+  for (const v of ['--balk', '--bs', '--bzij', '--zk', '--zh']) bd.style.removeProperty(v);
+  const metAantal = n => { if (balkKleurAantal !== n) { balkKleurAantal = n; $('kleuren').innerHTML = kleurenHTML(); } };
+  const breedTeVeel = () => b.scrollWidth > b.clientWidth + 1, hoogTeVeel = () => b.scrollHeight > b.clientHeight + 1;
+  // twee nette rijen (iPhone staand, of een heel smal venster op iPad of computer)
+  const tweeRijen = () => {
+    bd.classList.add('telefoon');
+    b.classList.add('k1', 'k2', 'k3', 'k4', 'k5', 'k6'); bd.classList.add('balk2');
+    metAantal(3);   // de eerste kleur en twee die je zelf kiest; de knoppen lopen gewoon door over twee rijen
+    const rijen = () => { const m = [...b.querySelectorAll(':scope > *, :scope > .groep > *')].filter(x => x.offsetWidth && x.offsetHeight && !x.classList.contains('groep')).map(x => x.offsetTop + x.offsetHeight / 2).sort((p, q) => p - q); return m.filter((y, i) => !i || y - m[i - 1] > 15).length; };
+    if (rijen() > 2) b.classList.add('k7');
+    if (rijen() > 2) metAantal(2);
+    if (rijen() > 2) metAantal(1);
+    if (rijen() > 2) b.classList.add('smal2');   // iPhone SE: afdrukken gaat ook via de deelknop
+    if (rijen() > 2) b.classList.add('smal');    // de strook-knop en leeg vel staan ook bij Meer
+    const top = parseFloat(getComputedStyle(b).paddingTop) || 0;
+    const onder = Math.max(...[...b.querySelectorAll(':scope > *, :scope > .groep > *')].filter(x => x.offsetHeight && !x.classList.contains('groep')).map(x => x.offsetTop + x.offsetHeight)) + (parseFloat(getComputedStyle(b).paddingBottom) || 0);
+    bd.style.setProperty('--balk', Math.round(onder - top + 1) + 'px');
+  };
+  if (tel && innerWidth > innerHeight) {   // iPhone liggend: de balk links, de knoppen in kolommen (weinig hoogte, breedte genoeg)
+    bd.classList.add('telefoon', 'zijbalk'); metAantal(3);
+    zoek: for (let k = 2; k <= 5; k++) for (const h of [38, 35, 32, 30]) {   // liefst smal: eerst wat lagere knoppen, dan pas een kolom erbij
+      bd.style.setProperty('--zk', k); bd.style.setProperty('--zh', h + 'px'); if (!hoogTeVeel()) break zoek; }
+    bd.style.setProperty('--bzij', b.offsetWidth + 'px');
     return;
   }
-  // iPad en computer: past de balk niet, dan eerst vier kleuren (de laatste drie kies je zelf), daarna kleinere knoppen
-  const zet = n => { if (balkKleurAantal !== n) { balkKleurAantal = n; $('kleuren').innerHTML = kleurenHTML(); } };
-  zet(0);
-  if (inst.balk === 'links' || inst.balk === 'rechts') { if (b.scrollHeight > b.clientHeight + 1) zet(4); for (let k = 1; k <= 4 && b.scrollHeight > b.clientHeight + 1; k++) b.classList.add('v' + k); return; }
-  if (b.scrollWidth > b.clientWidth + 1) zet(4);
-  for (let k = 1; k <= 8 && b.scrollWidth > b.clientWidth + 1; k++) { if (k === 7) { zet(2); if (b.scrollWidth <= b.clientWidth + 1) break; b.classList.add('smal'); if (b.scrollWidth <= b.clientWidth + 1) break; } for (let j = 1; j <= k; j++) b.classList.add('k' + j); }   // smal (iPad staand): twee kleuren
+  if (tel || innerWidth < 600) { tweeRijen(); return; }
+  bd.classList.remove('telefoon');
+  if (inst.balk) bd.classList.add('balk-' + inst.balk);
+  const schaalBalk = z => { z = Math.floor(z * 1000) / 1000; bd.classList.add('bschaal'); bd.style.setProperty('--bs', z); return z; };
+  metAantal(0);
+  if (inst.balk === 'links' || inst.balk === 'rechts') {   // staand: eerst compacter, dan in zijn geheel kleiner, en anders schuiven
+    if (hoogTeVeel()) metAantal(4);
+    for (let k = 1; k <= 3 && hoogTeVeel(); k++) b.classList.add('v' + k);
+    if (hoogTeVeel()) { const z = b.clientHeight / b.scrollHeight; if (z >= BALK_MIN) bd.style.setProperty('--bzij', 58 * schaalBalk(z) + 'px'); else b.classList.add('v4'); }
+    return;
+  }
+  // boven of onder: eerst vier kleuren en geen woorden, daarna wordt de hele balk kleiner, in verhouding met het venster
+  if (breedTeVeel()) metAantal(4);
+  for (let k = 1; k <= 3 && breedTeVeel(); k++) b.classList.add('k' + k);
+  if (!breedTeVeel()) return;
+  let z = b.clientWidth / b.scrollWidth;
+  if (z < 0.8) { metAantal(2); b.classList.add('smal'); z = b.clientWidth / b.scrollWidth; }   // nog smaller: twee kleuren, leeg vel en strook via Meer
+  if (z >= BALK_MIN) { bd.style.setProperty('--balk', 58 * schaalBalk(z) + 'px'); return; }
+  b.classList.remove('smal', 'k1', 'k2', 'k3'); bd.classList.remove('balk-onder'); tweeRijen();   // de grens: dan twee rijen bovenaan
 }
-window.addEventListener('resize', pasBalkAan); if (window.visualViewport) visualViewport.addEventListener('resize', pasBalkAan);
+{ let wacht = 0; const opnieuw = () => { cancelAnimationFrame(wacht); pasBalkAan(); wacht = requestAnimationFrame(() => { pasBalkAan(); schaal(); }); };   // ook na het draaien en bij Split View
+  window.addEventListener('resize', opnieuw); window.addEventListener('orientationchange', opnieuw); if (window.visualViewport) visualViewport.addEventListener('resize', opnieuw);
+  new ResizeObserver(opnieuw).observe(document.documentElement); }
 /* een keuzepaneel naast zijn knop: onder de knop, of erboven / ernaast als de balk onder, links of rechts staat */
 function plaatsPopup(pp, knop) {
-  const r = knop.getBoundingClientRect(), w = pp.offsetWidth, h = pp.offsetHeight, plek = isTelefoon() ? '' : inst.balk || '';
+  const r = knop.getBoundingClientRect(), w = pp.offsetWidth, h = pp.offsetHeight, plek = document.body.classList.contains('zijbalk') ? 'links' : ['links', 'rechts', 'onder'].find(x => document.body.classList.contains('balk-' + x)) || '';
   if (plek === 'links' || plek === 'rechts') {
     pp.style.top = Math.max(8, Math.min(innerHeight - h - 8, r.top + r.height / 2 - h / 2)) + 'px';
-    pp.style.left = (plek === 'links' ? r.right + 8 : r.left - w - 8) + 'px';
+    pp.style.left = (plek === 'links' ? Math.max(r.right, document.body.classList.contains('zijbalk') ? $('balk').getBoundingClientRect().right : 0) + 8 : r.left - w - 8) + 'px';
   } else {
     pp.style.top = (plek === 'onder' ? Math.max(8, r.top - h - 8) : r.bottom + 8) + 'px';
     pp.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
