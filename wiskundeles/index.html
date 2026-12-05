@@ -4066,7 +4066,7 @@ function kwadrantBereik(br, c) { const X = Math.max(br.xmax, -br.xmin, br.stap),
   return { xmin: c === 'alle' || c === '12' ? -X : 0, xmax: X, ymin: c === 'alle' || c === '14' ? -Y : 0, ymax: Y, stap: br.stap }; }
 /* assenstelsel neerzetten via de knop in de balk
    waar: 'hier' = midden op het stuk bord waar je naar kijkt, 'tussen' = op een nieuw vel na dat stuk, 'onder' = op een nieuw vel helemaal onderaan */
-const ASSEN_WAAR = [['hier', 'hier'], ['tussen', 'ertussen'], ['onder', 'eronder']];
+const ASSEN_WAAR = [['hier', 'hier'], ['onder', 'eronder']];
 function nieuwAssenstelsel(c, waar = assenWaar) {
   const r = bord.getBoundingClientRect(), vw = r.width / s, vh = r.height / s;
   let m = naarVel({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 });
@@ -4184,8 +4184,26 @@ function hoekSnap(a, b) {   // bijna horizontaal / verticaal / 45 graden: precie
   if (Math.abs(h - k) < 0.1) return [a, [a[0] + L * Math.cos(k), a[1] + L * Math.sin(k)]];
   return [a, b];
 }
+/* het trillen van de pen opruimen: bij het neerzetten en bij het stilhouden aan het eind beweegt de punt
+   een klein beetje heen en weer. Die honderden kleine stapjes tellen anders mee als lengte en bocht,
+   waardoor een rechte lijn een boogje werd. */
+function ontdril(ruw, stap = 2.5, rust = 6) {
+  if (ruw.length < 3) return ruw;
+  const uit = [ruw[0]];
+  for (let i = 1; i < ruw.length; i++) if (afst(ruw[i], uit[uit.length - 1]) >= stap) uit.push(ruw[i]);
+  const z = ruw[ruw.length - 1]; if (uit[uit.length - 1] !== z) { if (afst(z, uit[uit.length - 1]) < stap && uit.length > 1) uit.pop(); uit.push(z); }
+  // het stuk waar de pen aan het eind stil stond (alles vlak bij het eindpunt) eraf, eindpunt = waar hij tot rust kwam
+  let e = uit.length - 1; while (e > 1 && afst(uit[e - 1], z) < rust) e--;
+  const zr = uit.slice(e).reduce((m, q) => [m[0] + q[0], m[1] + q[1]], [0, 0]).map(v => v / (uit.length - e));
+  // en hetzelfde bij het neerzetten
+  const a = uit[0]; let b = 0; while (b < e - 1 && afst(uit[b + 1], a) < rust) b++;
+  const ar = uit.slice(0, b + 1).reduce((m, q) => [m[0] + q[0], m[1] + q[1]], [0, 0]).map(v => v / (b + 1));
+  const mid = uit.slice(b + 1, e);
+  return [ar, ...mid, zr];
+}
 function herken(ruw) {
-  if (ruw.length < 4) return null;
+  ruw = ontdril(ruw);
+  if (ruw.length < 4) { if (ruw.length >= 2 && afst(ruw[0], ruw[ruw.length - 1]) >= 24) return { pts: hoekSnap(ruw[0], ruw[ruw.length - 1]), vorm: 'lijn' }; return null; }
   const L = lengte(ruw); if (L < 24) return null;
   const p = herbemonster(ruw, 64);
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
@@ -4995,7 +5013,7 @@ function verfijn(l) {
   }
   // 3. hoekboogje: een boogje (of een kort, bijna recht streepje) waarvan de uiteinden op twee lijnen
   //    liggen die in één punt samenkomen
-  if (l.vorm === 'boog' || (l.vorm === 'lijn' && afst(P[0], P[P.length - 1]) < 100)) {
+  if (l.vorm === 'boog' || (l.vorm === 'lijn' && afst(P[0], P[P.length - 1]) < 40)) {   // een echte lijn blijft een lijn; alleen een heel kort streepje in een hoek wordt een hoekboogje
     const A = P[0], Z = P[P.length - 1], mid = P[Math.floor(P.length / 2)], max = l.vorm === 'boog' ? 120 : 65;
     const H = hoekpuntBij(mid, segs, max + 20);
     if (H) {
