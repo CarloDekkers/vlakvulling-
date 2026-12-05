@@ -629,7 +629,7 @@ dialog.grdlg.telgr{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh
   </div>
   <div class="ab-rij">
     <span class="ab-t">Assen</span>
-    <button class="ab-vink" data-r="streep" title="Streepjes op de assen">streepjes</button><button class="ab-vink" data-r="getal" title="Getallen bij de streepjes">getallen</button><span class="ab-groep"><span class="ab-k">letters</span><span class="ab-seg ab-namen"><button data-nm="" title="Geen letters bij de assen">geen</button><button data-nm="xy" title="x en y bij de assen"><i>x</i>,&thinsp;<i>y</i></button><button data-nm="tN" title="t (tijd) en N (aantal) bij de assen"><i>t</i>,&thinsp;<i>N</i></button><button data-nm="tv" title="t (tijd) en v (snelheid) bij de assen"><i>t</i>,&thinsp;<i>v</i></button></span></span>
+    <button class="ab-vink" data-r="streep" title="Streepjes op de assen">streepjes</button><button class="ab-vink" data-r="getal" title="Getallen bij de streepjes">getallen</button><button class="ab-vink" data-r="pijl" title="Pijlpuntjes aan het eind van de assen">pijlpunten</button><span class="ab-groep"><span class="ab-k">letters</span><span class="ab-seg ab-namen"><button data-nm="" title="Geen letters bij de assen">geen</button><button data-nm="xy" title="x en y bij de assen"><i>x</i>,&thinsp;<i>y</i></button><button data-nm="tN" title="t (tijd) en N (aantal) bij de assen"><i>t</i>,&thinsp;<i>N</i></button><button data-nm="tv" title="t (tijd) en v (snelheid) bij de assen"><i>t</i>,&thinsp;<i>v</i></button></span></span>
     <span id="abElk" class="ab-groep"><span class="ab-k">bij elk</span><span class="ab-seg"><button data-ge="1">1e</button><button data-ge="2">2e</button><button data-ge="3">3e</button><button data-ge="5">5e</button></span><span class="ab-k">streepje</span></span>
   </div>
   <div class="ab-rij">
@@ -4499,7 +4499,7 @@ function assenBalkBij() {
   schaalEl.style.marginBottom = aan ? b.offsetHeight + 30 + 'px' : '';   // ruimte onderaan: ook iets op het laatste vel kun je boven de balk schuiven
   if (!aan) { b.dataset.van = ''; return; }
   const q = greep.param;
-  b.querySelectorAll('[data-r]').forEach(k => k.classList.toggle('aan', k.dataset.r === (q.raster || 'geen') || k.dataset.r === 'streep' && q.streep !== false || k.dataset.r === 'getal' && !!q.getal));
+  b.querySelectorAll('[data-r]').forEach(k => k.classList.toggle('aan', k.dataset.r === (q.raster || 'geen') || k.dataset.r === 'streep' && q.streep !== false || k.dataset.r === 'getal' && !!q.getal || k.dataset.r === 'pijl' && q.pijl !== false));
   b.querySelectorAll('[data-nm]').forEach(k => k.classList.toggle('aan', k.dataset.nm === assenNamen(q)));
   b.dataset.bron = greep.bron ? 'ja' : 'nee';
   $('abElk').hidden = !q.getal; $('abElk').querySelectorAll('[data-ge]').forEach(k => k.classList.toggle('aan', +k.dataset.ge === (q.getalElk || 1)));
@@ -5493,7 +5493,7 @@ function tekenAssen(ctx, l, dy) {
   // klein dicht driehoekje, net als in de uitleg en de opgaven: de as loopt door
   const pk = (E, van) => { const L = Math.max(11, Math.min(18, 4 + 3.2 * l.dikte)), b = L * 0.45, d = [E[0] - van[0], E[1] - van[1]], n = Math.hypot(...d) || 1, u = [d[0] / n, d[1] / n];
     ctx.beginPath(); ctx.moveTo(E[0] + u[0] * 3, E[1] + u[1] * 3); ctx.lineTo(E[0] - u[0] * (L - 3) - u[1] * b, E[1] - u[1] * (L - 3) + u[0] * b); ctx.lineTo(E[0] - u[0] * (L - 3) + u[1] * b, E[1] - u[1] * (L - 3) - u[0] * b); ctx.closePath(); ctx.fill(); };
-  pk([X1, oy], [X0, oy]); pk([ox, Y0], [ox, Y1]);
+  if (q.pijl !== false) { pk([X1, oy], [X0, oy]); pk([ox, Y0], [ox, Y1]); }   // pijlpunten: standaard aan, in de balk uit te zetten
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   // x onder de x-as, y links van de y-as; schuin, in het lettertype van de uitwerkingen
   const nm = assenNamen(q); if (nm) { ctx.font = `italic 30px ${SERIF}`; ctx.fillText(nm[0], bx && q.getal ? X1 + 14 : X1 - 6, oy + 24); ctx.fillText(nm[1], nm[1] === 'N' ? ox - 24 : ox - 20, Y0 + 8); }   // alleen als je het aanvinkt
@@ -5713,6 +5713,7 @@ $('assenBalk').addEventListener('click', e => {
   const r = k.dataset.r, oud = greep;
   if (r === 'streep') return wijzigAssen(q => { q.streep = q.streep === false; });
   if (r === 'getal') return wijzigAssen(q => { q.getal = !q.getal; });
+  if (r === 'pijl') return wijzigAssen(q => { q.pijl = q.pijl === false; });
   if (r === 'weg') { doe({ t: 'weg', lijnen: [oud] }); greep = null; tekenAlles(); melding('Assenstelsel weggehaald. Ongedaan maken kan met de pijl terug.'); return; }
   if (r === 'klaar') { greep = null; tekenLive(); melding('Later aanpassen? Kies de hand en tik op een as.'); return; }
   if (r === 'lijnen') { if (oud.bron) { doe({ t: 'vervang', weg: [oud], erbij: oud.bron.map(x => { const n = JSON.parse(JSON.stringify(x)); grenzen(n); return n; }) }); } greep = null; tekenLive(); return; }
