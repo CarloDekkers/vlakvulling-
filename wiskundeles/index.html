@@ -100,6 +100,11 @@ body.balk-links .kleur,body.balk-rechts .kleur{width:26px;height:26px;margin:2px
 body.balk-links #balkGreep,body.balk-rechts #balkGreep{width:44px;height:18px}
 body.balk-links #balkGreep svg,body.balk-rechts #balkGreep svg{transform:rotate(90deg)}
 body.balk-links .ruimte,body.balk-rechts .ruimte{flex:1;min-height:6px}
+/* staande balk op een laag scherm: stap voor stap compacter */
+#balk.v1 .ik{height:32px}#balk.v1 .kleur{width:24px;height:24px}#balk.v1 .groep{padding:3px 0}
+#balk.v2 .verberg-smal{display:none}#balk.v2 #balkGreep{height:12px}#balk.v2 #menuKnop,#balk.v2 #stapKnop{height:34px}
+#balk.v3 .ik{height:29px}#balk.v3 .ik svg{width:22px;height:22px}#balk.v3 .kleur{width:22px;height:22px;margin:1px 0}#balk.v3 .groep{padding:2px 0}#balk.v3{gap:0}
+#balk.v4 .ik{height:27px}#balk.v4 .ik svg{width:21px;height:21px}#balk.v4 .kleur{width:20px;height:20px}#balk.v4 #menuKnop,#balk.v4 #stapKnop{height:30px}
 #bord,#bord *{touch-action:none}
 #bord img{-webkit-user-drag:none}
 .nw{white-space:nowrap}
@@ -3878,8 +3883,12 @@ function zetStroken(w) {
   const weg = bordData.lijnen.filter(l => { const b = l.soort === 'tekst' ? [l.x, l.x] : (() => { let a = Infinity, z = -Infinity; for (const p of l.pts || []) if (p) { a = Math.min(a, p[0]); z = Math.max(z, p[0]); } return [a, z]; })();
     return (/l/.test(oud) && !/l/.test(w) && b[1] < 0) || (/r/.test(oud) && !/r/.test(w) && b[0] > VELB); });
   if (weg.length && !confirm('Op de strook die weggaat staat iets getekend. Dat gaat dan ook weg. Doorgaan?')) return;
+  // het stuk van het blad dat je nu ziet, moet in beeld blijven (het blad wordt kleiner of groter)
+  const my = bord.clientHeight / 2, vy = (my - oorsprong().y) / s;
   bordData.stroken = w; if (weg.length) doe({ t: 'weg', lijnen: weg }); else bewaarBord();
-  schaal(); lijnStrokenUit(); tekenAlles();
+  schaal(false); lijnStrokenUit();
+  bord.scrollTop = Math.max(0, Math.min(bord.scrollHeight - bord.clientHeight, schaalEl.offsetTop + vy * s - my));
+  tekenAlles();
 }
 /* strook rechts: alles naar links uitlijnen; strook links: naar rechts; allebei of geen: in het midden */
 function lijnStrokenUit() {
@@ -5406,8 +5415,8 @@ function zetBalkPlek(b) {
   $('balk').addEventListener('pointerup', einde); $('balk').addEventListener('pointercancel', einde);
 }
 function pasBalkAan() {
-  const b = $('balk'); b.classList.remove('k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7');
-  if (inst.balk === 'links' || inst.balk === 'rechts') return;
+  const b = $('balk'); b.classList.remove('k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'v1', 'v2', 'v3', 'v4');
+  if (inst.balk === 'links' || inst.balk === 'rechts') { for (let k = 1; k <= 4 && b.scrollHeight > b.clientHeight + 1; k++) b.classList.add('v' + k); return; }
   for (let k = 1; k <= 7 && b.scrollWidth > b.clientWidth + 1; k++) for (let j = 1; j <= k; j++) b.classList.add('k' + j);
 }
 window.addEventListener('resize', pasBalkAan); if (window.visualViewport) visualViewport.addEventListener('resize', pasBalkAan);
