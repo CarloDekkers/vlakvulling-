@@ -184,7 +184,7 @@ span.kader{font-weight:700}
 .stap.nieuw{background:linear-gradient(90deg,#fff3c4,#fff3c400 70%);border-radius:8px}
 span.kader{display:inline-block;border:3px solid var(--klei);border-radius:12px;padding:2px 16px;font-weight:800}
 .schrijfruimte{height:220px}
-.leegvlak{height:900px}
+.leegvlak{height:900px}.blok.leeg:last-child .leegvlak{min-height:var(--schermH,900px)}
 .blok.assen{display:flex;justify-content:center;padding-bottom:30px}
 .wegknop{position:absolute;right:14px;top:14px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fffaf0;color:var(--soft);font-size:20px;z-index:1}
 .blok.leeg .wegknop{top:10px}
@@ -4100,7 +4100,10 @@ function legeOnderBij() {
   for (const id of gebruikt) if (!ids.has(id) && autoWeg.has(id)) { B.push(autoWeg.get(id)); autoWeg.delete(id); ids.add(id); terug = true; }
   if (terug) { const L = B.filter(b => !leeg(b) || !b.auto); B.length = 0; B.push(...L); }   // teruggezet vel: de lege automatische vellen ervoor ruimen we op
   while (B.length >= 2 && leeg(B[B.length - 1]) && leeg(B[B.length - 2]) && B[B.length - 1].auto) { const b = B.pop(); autoWeg.set(b.id, b); weg.push(b); }
-  if (!B.length || !leeg(B[B.length - 1])) { const b = { id: nieuwId(), soort: 'leeg', auto: true }; B.push(b); erbij.push(b); }
+  if (!B.length || !leeg(B[B.length - 1])) {
+    const vor = B[B.length - 1], v = vor && vor.soort === 'leeg' && !vor.h && blokEl(vor.id)?.querySelector('.leegvlak');
+    if (v && v.offsetHeight > 900) { vor.h = Math.round(v.offsetHeight); v.style.height = vor.h + 'px'; }   // het vel was een scherm hoog: zo houden, anders schuift wat erop staat over de rand
+    const b = { id: nieuwId(), soort: 'leeg', auto: true }; B.push(b); erbij.push(b); }
   return terug ? 'alles' : (erbij.length || weg.length) ? { erbij, weg } : null;
 }
 function zorgLegeOnder() {
@@ -4324,6 +4327,7 @@ function schaal(teken = true) {   // teken = false: de inkt pas tekenen als het 
   s = Math.max(0.12, beschikbaar / breed * inst.zoom);
   vel.style.transform = `scale(${s})`; vel.style.left = L * STROOK * s + 'px';
   vel.style.minHeight = (bord.clientHeight / s) + 'px';
+  vel.style.setProperty('--schermH', (bord.clientHeight / s) + 'px');   // het lege vel onderaan is minstens een scherm hoog: zo kun je het helemaal in beeld schuiven
   schaalEl.style.width = breed * s + 'px';
   rijIndeling(); lijnUit();
   schaalEl.style.height = Math.max(vel.offsetHeight, bord.clientHeight / s) * s + 'px';
