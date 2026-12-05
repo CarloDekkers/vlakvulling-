@@ -84,7 +84,7 @@ body.telefoon #balkGreep,body.telefoon [data-actie="balkPlek"]{display:none!impo
 #balk.een .kleur:not(.aan){display:none}#balk.een .kleur.aan{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--ink)}
 body.balk2 #balk{flex-wrap:wrap;align-content:center;row-gap:4px;column-gap:0;height:auto;padding-bottom:4px;padding-top:calc(env(safe-area-inset-top) + 4px)}
 body.balk2 #balk .groep{border:0;padding:0}body.balk2 #balk .ruimte{flex:1 1 0;min-width:4px}
-body.balk2 #balk .breek{display:block;flex-basis:100%;height:0}body.balk2 #balk #kleuren{flex:1 1 0;min-width:0;justify-content:space-evenly;gap:4px;padding:0 0 0 10px}
+body.balk2 #balk .groep{display:contents}body.balk2 #balk{column-gap:2px}body.balk2 #kleuren>.kleur{margin:0 4px}body.balk2 #kleuren>.kleur:first-child{margin-left:9px}body.balk2 #balk.smal #kleuren>.kleur{margin:0 1px}body.balk2 #balk.smal #kleuren>.kleur:first-child{margin-left:5px}body.balk2 #balk #kleuren{flex:1 1 0;min-width:0;justify-content:space-evenly;gap:4px;padding:0 0 0 10px}
 body.balk2 #gereedschap{margin-left:6px}body.balk2 #balk .ik,body.balk2 #menuKnop{height:40px}
 .breek{display:none}#balk.smal #strookKnop,#balk.smal #leegKnop{display:none}body.telefoon #balk.smal{padding-left:calc(env(safe-area-inset-left) + 8px);padding-right:calc(env(safe-area-inset-right) + 8px)}
 /* telefoon: niet tegen de ronde hoeken aan, en een ruimer raakvlak (een vinger raakt vaak net onder het knopje) */
@@ -347,7 +347,6 @@ dialog.klein{max-width:min(460px,94vw)}
 #spZoom .pp-keuze{height:46px;font-size:22px;font-weight:800}#spZoom .pp-keuze span{font-size:14px}#spZoom small{color:var(--soft)}
 #assenPaneel .pp-keuze svg{width:40px;height:40px}
 @media (max-width:700px){#assenBalk .ab-t,#beeldBalk .ab-t{display:none}#assenBalk button{padding:0 8px;font-size:13px}#assenBalk input{width:48px}}
-body.telefoon #printKnop{display:none}
 #deelVenster .dinh{display:flex;flex-direction:column;gap:10px;padding:18px 20px}#deelVenster .rij{display:flex;gap:10px;flex-wrap:wrap}
 #deelVenster button{height:48px;padding:0 20px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:800;font-size:16px;color:var(--ink)}#deelVenster button.hoofd{background:var(--acc);border-color:var(--acc);color:#fff}
 #afdruk{display:none}
@@ -5551,7 +5550,10 @@ function kleurenHTML() {
   const mk = inst.tool === 'marker';
   if (balkKleurAantal) {
     const pal = inst.tool === 'laser' ? LKLEUREN : mk ? MKLEUREN : KLEUREN, nu = inst.tool === 'laser' ? inst.lKleur : mk ? inst.mKleur : inst.kleur;
-    const idx = [...Array(Math.min(balkKleurAantal, pal.length)).keys()]; if (!idx.includes(nu)) idx[idx.length - 1] = nu;
+    const sl = inst.tool === 'laser' ? 'laser' : mk ? 'marker' : 'pen'; inst.k2 = inst.k2 || {};
+    if (nu !== 0) inst.k2[sl] = nu;   // de tweede kleur onthouden: die blijft naast de eerste staan
+    const idx = balkKleurAantal === 2 ? [0, nu !== 0 ? nu : (inst.k2[sl] > 0 && inst.k2[sl] < pal.length ? inst.k2[sl] : 1)] : [...Array(Math.min(balkKleurAantal, pal.length)).keys()];
+    if (!idx.includes(nu)) idx[idx.length - 1] = nu;
     return idx.map(i => `<button class="kleur${i === nu ? ' aan' : ''}" data-kleur="${i}" style="background:${pal[i]}" title="Kleur"></button>`).join('');
   }
   const lijst = inst.tool === 'laser' ? [0, 1, inst.lKleur >= 2 ? inst.lKleur : 2].map(i => [LKLEUREN[i], i, inst.lKleur === i]) : mk ? MKLEUREN.map((k, i) => [k, i, inst.mKleur === i]) : [0, 1, 2, 3, 4, inst.kleur >= 6 ? inst.kleur : 5].map(i => [KLEUREN[i], i, inst.kleur === i]);
@@ -5581,6 +5583,7 @@ function zetKleur(i) {
 }
 function zetMKleur(i) { inst.mKleur = i; bewaarInst(); if (inst.tool !== 'marker') zetTool('marker'); else { vulKleuren(); toonPenKnop(); } vulPenPaneel(); }
 $('kleuren').addEventListener('click', e => { const k = e.target.closest('.kleur'); if (!k) return;
+  if (document.body.classList.contains('balk2') && k === $('kleuren').children[1] && k.classList.contains('aan') && inst.tool !== 'gum' && inst.tool !== 'hand') { e.stopPropagation(); $('penPaneel').hidden ? openPenPaneel() : sluitPenPaneel(); return; }   /* telefoon: nog eens op de tweede kleur tikken = een andere kleur kiezen */
   if ($('balk').classList.contains('een')) { e.stopPropagation(); if (inst.tool === 'gum' || inst.tool === 'hand') zetTool('pen'); $('penPaneel').hidden ? openPenPaneel() : sluitPenPaneel(); return; }   /* telefoon: de ene kleur opent alle kleuren */ if (inst.tool === 'laser') { zetLKleur(+k.dataset.kleur); return; } inst.tool === 'marker' ? zetMKleur(+k.dataset.kleur) : zetKleur(+k.dataset.kleur); });
 function zetDikte(i) { inst.dikte = i; bewaarInst(); toonPenKnop(); vulPenPaneel(); }
 function zetLKleur(i) { inst.lKleur = i; bewaarInst(); if (inst.tool !== 'laser') zetTool('laser'); else { vulKleuren(); toonPenKnop(); } vulPenPaneel(); }
@@ -5839,17 +5842,13 @@ function pasBalkAan() {
     if (b.scrollWidth > b.clientWidth + 1) {
       for (let k = 1; k <= 7; k++) b.classList.remove('k' + k); b.classList.remove('een');
       b.classList.add('k1', 'k2', 'k3', 'k4', 'k5', 'k6'); document.body.classList.add('balk2');
-      // bovenste rij: Opgaven, gereedschap en dan zoveel kleuren als er nog passen
-      const past = () => { const k = $('kleuren'); return k.offsetTop - $('menuKnop').offsetTop < 10 && k.scrollWidth <= k.clientWidth + 1; };
-      let n = 1; metAantal(1);
-      while (n < 12) { metAantal(n + 1); if (!past() || $('kleuren').children.length <= n) break; n++; }
-      metAantal(n);
-      const rijen = () => { const m = [...b.children].filter(x => x.offsetWidth && x.offsetHeight).map(x => x.offsetTop + x.offsetHeight / 2).sort((p, q) => p - q); return m.filter((y, i) => !i || y - m[i - 1] > 15).length; };
+      // twee kleuren (de eerste en een tweede die je zelf kiest); de knoppen lopen gewoon door over twee rijen
+      metAantal(2);
+      const rijen = () => { const m = [...b.querySelectorAll(':scope > *, :scope > .groep > *')].filter(x => x.offsetWidth && x.offsetHeight && !x.classList.contains('groep')).map(x => x.offsetTop + x.offsetHeight / 2).sort((p, q) => p - q); return m.filter((y, i) => !i || y - m[i - 1] > 15).length; };
       if (rijen() > 2) b.classList.add('k7');
       if (rijen() > 2) b.classList.add('smal');   // heel smal scherm (iPhone SE): de strook-knop staat ook bij Meer
-      if (b.classList.contains('k7')) { n = 1; metAantal(1); while (n < 12) { metAantal(n + 1); if (!past() || $('kleuren').children.length <= n) break; n++; } metAantal(n); }
       const top = parseFloat(getComputedStyle(b).paddingTop) || 0;
-      const onder = Math.max(...[...b.children].filter(x => x.offsetHeight).map(x => x.offsetTop + x.offsetHeight)) + (parseFloat(getComputedStyle(b).paddingBottom) || 0);
+      const onder = Math.max(...[...b.querySelectorAll(':scope > *, :scope > .groep > *')].filter(x => x.offsetHeight && !x.classList.contains('groep')).map(x => x.offsetTop + x.offsetHeight)) + (parseFloat(getComputedStyle(b).paddingBottom) || 0);
       document.body.style.setProperty('--balk', Math.round(onder - top + 1) + 'px');
     }
     return;
