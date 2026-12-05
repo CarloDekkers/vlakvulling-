@@ -906,13 +906,23 @@ function schuifFormule(expr) {
     if (k.k === '-' && (!v || '(+-*/,'.includes(v.k))) js += '(-1)*'; else if (k.k === '-' && v.k === '^') js += '-'; else js += k.k === '^' ? '**' : k.v; v = k; }
   const f = new Function('x', 's', '"use strict";return ' + js + ';'); SF.set(expr, f); return f;
 }
+/* wiskundige opmaak van tekst die meebeweegt (data-wisk): losse letters cursief, getallen en woorden rechtop (zoals in fig.js) */
+const WFN = new Set(['sin', 'cos', 'tan', 'ln', 'log', 'lim', 'max', 'min', 'exp', 'rc', 'opp', 'is', 'en', 'op', 'de', 'in', 'of', 'na', 'te', 'om', 'zo', 'nu', 'al', 'én']), WLET = 'A-Za-zÀ-ÖØ-öø-ÿα-ωΑ-Ω';
+const WEENH = new Set(['m', 'cm', 'km', 'mm', 's', 'kg', 'g', 'h', 'min', 'L', 'l', 'kWh', 'kW', 'W', 'N']);
+const WISK_RE = new RegExp(`([${WLET}]+)(?:_(\\w+))?|([^${WLET}]+)`, 'g');
+const WPIJL = '<tspan dx="-0.83em" dy="-0.92em" font-size="0.6em" font-style="normal">→</tspan><tspan dx="-0.1em" dy="0.55em">\u200b</tspan>';   // vec(v): pijltje boven de letter
+const wiskSvg = t => { let vorige = '', vEenh = false; return t.replace(/vec\(([A-Za-z])\)/g, '\u0001$1').replace(WISK_RE, (m, w, sub, rest, off, str) => { if (rest != null) { vorige = rest; return rest.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  // een eenheid na een getal (6 m, 8,45 m/s) staat rechtop, net als woorden en functienamen
+  const eenh = (/°$/.test(vorige) && w.length <= 2) || WEENH.has(w) && (/\d\s?$/.test(vorige) || (vEenh && vorige === '/')) && !/^[(\w]/.test(str.slice(off + m.length));
+  const woord = (w.length >= 3 && /^[a-zà-ÿ]+$/.test(w)) || WFN.has(w) || eenh; vorige = w; vEenh = eenh;
+  return (woord ? w : `<tspan font-style="italic">${w}</tspan>`) + (sub ? `<tspan font-size="0.66em" dy="6">${sub}</tspan><tspan dy="-6"> </tspan>` : ''); }).replace(/\u0001(<tspan font-style="italic">[A-Za-z]<\/tspan>)/g, '$1' + WPIJL).replace(/\u0001/g, ''); };
 const schuifGetal = (v, d) => d == null ? String(Math.round(v * 100) / 100) : v.toFixed(d).replace('.', ',').replace(/^-/, '−');
 function schuifVul(t, s) { return t.replace(/\{([^{}|]+)(?:\|(\d))?\}/g, (m, e, d) => { try { const v = schuifFormule(e)(0, s); return isFinite(v) ? schuifGetal(v, d == null ? null : +d) : '0'; } catch (z) { return '?'; } }); }
 function schuifZet(svg, s) {
   for (const el of svg.querySelectorAll('*')) for (const a of [...el.attributes]) {
     if (!a.name.startsWith('data-s-')) continue; const n = a.name.slice(7);
     try {
-      if (n === 'tekst') el.textContent = schuifVul(a.value, s);
+      if (n === 'tekst') { const t = schuifVul(a.value, s); if (el.hasAttribute('data-wisk')) el.innerHTML = wiskSvg(t); else el.textContent = t; if (svg._k > 1) figTekstPas(el, svg); }
       else if (n === 'zicht') el.style.display = schuifFormule(a.value)(0, s) > 0 ? '' : 'none';
       else if (n === 'pad') { const [fx, fy, van, tot, st, na] = a.value.split(';'), A = schuifFormule(van)(0, s), B = schuifFormule(tot)(0, s), N = +st || 160, FX = schuifFormule(fx), FY = schuifFormule(fy);
         let d = ''; for (let i = 0; i <= N; i++) { const x = A + (B - A) * i / N, px = FX(x, s), py = FY(x, s); if (isFinite(px) && isFinite(py)) d += (d ? 'L' : 'M') + px.toFixed(1) + ' ' + py.toFixed(1); }
@@ -4179,6 +4189,24 @@ function formuleDeel(d) {
   } else if (d.querySelector('.kader, .vtab, .breuk, .acc')) uit = d;
   return d._fd = uit;
 }
+/* een figuur die smaller getoond wordt dan hij getekend is (naast de berekening, rechts naast de vraag):
+   letters en punten krijgen weer hun echte grootte, anders worden ze onleesbaar klein */
+function figTekstMaat(g) {
+  const gw = parseFloat(g.getAttribute('width')), bw = g.clientWidth; if (!gw || !bw) return;
+  const k = Math.min(1.3, Math.max(1, gw / bw)); if (Math.abs((g._k || 1) - k) < 0.02) return; g._k = k;
+  g.querySelectorAll('[font-size]').forEach(t => { const o = t.dataset.fs ?? (t.dataset.fs = t.getAttribute('font-size')); if (!/^[\d.]+$/.test(o)) return; t.setAttribute('font-size', Math.round(o * k * 10) / 10); });
+  g.querySelectorAll('circle[stroke="#fff"]').forEach(c => { const o = c.dataset.r ?? (c.dataset.r = c.getAttribute('r')); if (o > 3 && o < 9) c.setAttribute('r', Math.round(o * k * 10) / 10); });
+  g.querySelectorAll('text[data-fs]').forEach(t => figTekstPas(t, g));
+}
+/* een vergrote tekst die buiten de figuur zou vallen, wordt zo groot als er past (niet kleiner dan getekend) */
+function figTekstPas(t, g) {
+  const o = +t.dataset.fs, k = g._k || 1; if (!(o > 0) || k <= 1) return;
+  t.setAttribute('font-size', Math.round(o * k * 10) / 10);
+  let b; try { b = t.getBBox(); } catch (e) { return; } if (!b.width) return;
+  const W = g.viewBox.baseVal.width || parseFloat(g.getAttribute('width')), x = +t.getAttribute('x') || b.x;
+  const a = t.getAttribute('text-anchor') || 'start', ruim = a === 'end' ? x - 2 : a === 'middle' ? 2 * Math.min(x - 2, W - 2 - x) : W - 2 - x;
+  if (b.width > ruim && ruim > 0) t.setAttribute('font-size', Math.round(Math.max(o, o * k * ruim / b.width) * 10) / 10);
+}
 /* na het tekenen: te brede figuren krijgen de berekening eronder; een lange berekening zonder figuur
    loopt tot onderaan het scherm (bij passend vel) door en gaat dan rechts bovenaan verder */
 function rijIndeling(root = vel) {
@@ -4204,7 +4232,9 @@ function rijIndeling(root = vel) {
         reken.classList.remove('meet');
       }
       const alleen = !reken || !reken.querySelector('.stap');   // geen tekst ernaast: de figuren krijgen de hele breedte
-      const ruimte = alleen ? B - 50 : Math.max(0.33 * B, Math.min(0.5 * B, 0.7 * w), Math.min(0.55 * B, B - 24 - nodig - 30));
+      let ruimte = alleen ? B - 50 : Math.max(0.33 * B, Math.min(0.5 * B, 0.7 * w), Math.min(0.55 * B, B - 24 - nodig - 30));
+      // een figuur met een schuifregelaar (animatie) houdt zijn eigen grootte, anders worden de letters te klein
+      if (!alleen && gs.length === 1 && gs[0].dataset.schuif) ruimte = Math.max(ruimte, Math.min(w, 0.56 * B));
       // passen ze naast elkaar, dan samen verkleinen; anders elk apart (ze lopen dan onder elkaar door)
       const wmax = Math.max(0, ...gs.map(g => parseFloat(g.getAttribute('width')) || 0));
       // hoeveel figuren naast elkaar? zoveel dat elk nog minstens 60% van zijn eigen grootte heeft
@@ -4216,6 +4246,7 @@ function rijIndeling(root = vel) {
       figs.style.maxWidth = alleen ? (B - 4) + 'px' : breed ? 'none' : samen ? '' : (ruimte + 4) + 'px';
     }
   });
+  root.querySelectorAll('svg.grafiek').forEach(figTekstMaat);
   // past een formule toch niet in de kolom, dan mag hij gewoon afbreken
   root.querySelectorAll('.reken').forEach(r => r.querySelectorAll('.stap > div').forEach((d, i, alle) => {
     const f = formuleDeel(d); if (!f) return;
