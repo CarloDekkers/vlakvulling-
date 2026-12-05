@@ -3238,8 +3238,20 @@ function driehoekSVG(regel, foto = null) {
     if (l.length === 3 && pt[l[0]] && pt[l[1]] && pt[l[2]]) return [l[1], l[0], l[2]];
     if (l.length === 1 && namen.includes(l[0])) { const [Y, Z] = namen.filter(n => n !== l[0]); return [l[0], Y, Z]; }
     return null; };
-  // oplichtende hoeken (vlak) onder de rest
-  for (const l of licht) { const h = (l.length <= 2 && !/[A-Z](?:'|_\d)?[A-Z]/.test(l)) ? hoekVan(l) : null; if (!h) continue;
+  // hoek van een paar: 'P' met de zijde QR ertegenover is de hoek QPR (ook als P een los punt is, zoals S op QP)
+  const paarHoekVan = pr => { const z = pr.z.match(/[A-Z](?:'|_\d)?/g), l = pr.h.match(/[A-Z](?:'|_\d)?/g) || [];
+    if (l.length === 1 && z && z.length === 2 && !z.includes(l[0]) && pt[l[0]] && pt[z[0]] && pt[z[1]]) return [l[0], z[0], z[1]];
+    return hoekVan(pr.h); };
+  // dezelfde hoek kan verschillend heten (P of RPS als S op PQ ligt): vergelijk het hoekpunt en de richting van de benen
+  const hoekSleutel = h => { if (!h || !h.every(n => pt[n])) return null; const V = pt[h[0]], r = n => Math.round(((Math.atan2(pt[n][1] - V[1], pt[n][0] - V[0]) * 180 / Math.PI) + 360) % 360 / 2) % 180;
+    return h[0] + '|' + [r(h[1]), r(h[2])].sort((a, b) => a - b).join(','); };
+  const paarHoek = {}, paarZijde = {};
+  paren.forEach(pr => { const z = pr.z.match(/[A-Z](?:'|_\d)?/g); if (z && z.length === 2) paarZijde[sk(z[0], z[1])] = pr.k; const h = paarHoekVan(pr); if (h) paarHoek[hoekSleutel(h)] = pr.k; });
+  const hoekKleur = h => { if (!h) return null; const k = paarHoek[hoekSleutel(h)]; if (k) return k;
+    if (pt[h[1]] && pt[h[2]] && h.every(n => namen.includes(n))) return paarZijde[sk(h[1], h[2])] || null;   // hoek van de driehoek: kleur van de zijde ertegenover
+    return null; };
+  // oplichtende hoeken (vlak) onder de rest (een gekleurde hoek van een paar niet: dat wordt een vieze mengkleur)
+  for (const l of licht) { const h = (l.length <= 2 && !/[A-Z](?:'|_\d)?[A-Z]/.test(l)) ? hoekVan(l) : null; if (!h || hoekKleur(h)) continue;
     const b = boog(...h, 46); svg += `<path class="vs" style="--d:2.3s" d="M${r1(pt[h[0]][0])} ${r1(pt[h[0]][1])}L${b.d.slice(1)}Z" fill="#e07b12" fill-opacity=".35"/>`; }
   const lijn = (a, b, cls, extra) => `<path class="${cls}" pathLength="1" d="M${r1(pt[a][0])} ${r1(pt[a][1])}L${r1(pt[b][0])} ${r1(pt[b][1])}" ${extra}/>`;
   const zijden = [[P, Q], [Q, R], [R, P]];
@@ -3255,16 +3267,10 @@ function driehoekSVG(regel, foto = null) {
   // paren: een hoek en de zijde die er tegenover ligt in dezelfde kleur.
   // Eén hoek krijgt maar één boogje: hoort hij bij een paar (of ligt er een gekleurde zijde tegenover),
   // dan is het boogje, de vulling en de waarde in die kleur. Zo staat er nooit een blauw boogje in een rode hoek.
-  const hoekSleutel = h => h ? h[0] + '|' + sk(h[1], h[2]) : null;
-  const paarHoek = {}, paarZijde = {};
-  paren.forEach(pr => { const z = pr.z.match(/[A-Z](?:'|_\d)?/g); if (z && z.length === 2) paarZijde[sk(z[0], z[1])] = pr.k; const h = hoekVan(pr.h); if (h) paarHoek[hoekSleutel(h)] = pr.k; });
-  const hoekKleur = h => { if (!h) return null; const k = paarHoek[hoekSleutel(h)]; if (k) return k;
-    if (namen.includes(h[0]) && namen.includes(h[1]) && namen.includes(h[2])) return paarZijde[sk(h[1], h[2])] || null;   // hoek van de driehoek: kleur van de zijde ertegenover
-    return null; };
   const gekleurd = new Set();
   const kleurHoek = (h, k, d) => { const key = hoekSleutel(h); if (gekleurd.has(key)) return; gekleurd.add(key);
     const b = boog(...h, 44); svg += `<path class="vs" style="--d:${d}s" d="M${r1(pt[h[0]][0])} ${r1(pt[h[0]][1])}L${b.d.slice(1)}Z" fill="${k}" fill-opacity=".3" stroke="none"/><path class="vs" style="--d:${d}s" d="${b.d}" fill="none" stroke="${k}" stroke-width="3"/>`; };
-  paren.forEach((pr, i) => { const h = hoekVan(pr.h), z = pr.z.match(/[A-Z](?:'|_\d)?/g), d = 2.5 + i * 0.5;
+  paren.forEach((pr, i) => { const h = paarHoekVan(pr), z = pr.z.match(/[A-Z](?:'|_\d)?/g), d = 2.5 + i * 0.5;
     if (h) kleurHoek(h, pr.k, d);
     if (z && z.length === 2 && pt[z[0]] && pt[z[1]]) svg += lijn(z[0], z[1], 'teken', `stroke="${pr.k}" stroke-width="8" stroke-linecap="round" opacity=".8" style="--d:${d + 0.2}s;--t:.6s"`); });
   for (const rh of rechten) { const rl = rh.match(/[A-Z](?:'|_\d)?/g) || [];
