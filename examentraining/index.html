@@ -777,7 +777,7 @@ function alleOpgaven() {
   return [...m.values()];
 }
 const zoekOpgave = k => alleOpgaven().find(o => sleutel(o) === k) || (typeof bordData !== 'undefined' && bordData.lesOpgaven || []).find(o => sleutel(o) === k);   // ook opgaven uit een geopende les
-const opgLabel = o => o.soort === 'theorie' ? String(o.nr) : o.punten != null ? `${o.hoofdstuk} · ${o.nr}` : `H${o.hoofdstuk}: ${o.nr}`;
+const opgLabel = o => o.soort === 'theorie' || o.leerlijn ? String(o.nr) : o.punten != null ? `${o.hoofdstuk} · ${o.nr}` : `H${o.hoofdstuk}: ${o.nr}`;
 const opgSort = (a, b) => ((a.volgorde ?? 1e9) - (b.volgorde ?? 1e9)) || nrSort(a.nr, b.nr);
 const nrSort = (a, b) => (parseFloat(a) - parseFloat(b)) || String(a).localeCompare(String(b), 'nl', { numeric: true });
 
