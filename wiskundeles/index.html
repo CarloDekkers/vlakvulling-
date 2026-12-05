@@ -347,6 +347,19 @@ dialog.klein{max-width:min(460px,94vw)}
 #spZoom .pp-keuze{height:46px;font-size:22px;font-weight:800}#spZoom .pp-keuze span{font-size:14px}#spZoom small{color:var(--soft)}
 #assenPaneel .pp-keuze svg{width:40px;height:40px}
 @media (max-width:700px){#assenBalk .ab-t,#beeldBalk .ab-t{display:none}#assenBalk button{padding:0 8px;font-size:13px}#assenBalk input{width:48px}}
+body.telefoon #printKnop{display:none}
+#afdruk{display:none}
+@media print{
+  @page{size:A4;margin:12mm}
+  html,body{height:auto!important;overflow:visible!important;background:#fff!important}
+  body>*:not(#afdruk){display:none!important}
+  #afdruk{display:block!important}
+  .dpagina{position:relative;overflow:hidden;contain:strict;break-inside:avoid;break-after:page;page-break-after:always;background:#fff}
+  .dpagina:last-child{break-after:auto;page-break-after:auto}
+}
+#afdruk,#afdruk *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#afdruk *{animation:none!important;transition:none!important}
+#afdruk .wegknop,#afdruk .blokknoppen,#afdruk button.wegknop{visibility:hidden!important}
 </style>
 </head>
 <body>
@@ -394,6 +407,7 @@ dialog.klein{max-width:min(460px,94vw)}
     <button class="ik" id="beeldKnop" title="Afbeelding toevoegen: uit een map of uit je foto's"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M4 18l5.5-5.5 4 4 2.5-2.5 4 4"/></svg></button><input type="file" id="beeldBestand" accept="image/*" hidden>
     <button class="ik" id="terug" title="Ongedaan maken (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button>
     <button class="ik verberg-smal" id="vooruit" title="Opnieuw (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg></button>
+    <button class="ik" id="printKnop" title="Afdrukken: het hele bord precies zoals het er staat"><svg viewBox="0 0 24 24"><path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/></svg></button>
     <button class="ik" id="schoonKnop" title="Bord schoonmaken"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v5.5M14 11v5.5"/></svg></button>
   </div>
   <div class="ruimte"></div>
@@ -443,6 +457,7 @@ dialog.klein{max-width:min(460px,94vw)}
     <button data-actie="volscherm">Volledig scherm<small>Op de iPad: deel, "Zet op beginscherm" voor een app zonder balken</small></button>
     <hr>
     <button data-actie="inktWeg">Alle tekeningen wissen<small>De opgaven blijven staan</small></button>
+    <button data-actie="afdrukken">Afdrukken<small>Het hele bord op A4, precies zoals het er staat: opgaven, stappen, tekeningen en wat je erbij schreef</small></button>
     <button data-actie="nieuwBord">Nieuw bord<small>Alles van het bord halen</small></button>
     <button data-actie="uitleg">Hoe werkt het?</button>
   </div>
@@ -4254,6 +4269,67 @@ $('beeldBalk').addEventListener('click', e => {
   if (k.dataset.r === 'weg') { doe({ t: 'weg', lijnen: [greep] }); greep = null; tekenAlles(); melding('Afbeelding weggehaald. Ongedaan maken kan met de pijl terug.'); }
   else { greep = null; tekenLive(); }
 });
+/* ---------- afdrukken: het hele bord op A4, precies zoals het er staat ---------- */
+function drukAf() {
+  sluitPenPaneel(); sluitAssenPaneel(); greep = null; tekenLive();
+  const oud = $('afdruk'); if (oud) oud.remove();
+  const L = strookL(), R = strookR(), x0 = -L * STROOK, W = VELB + (L + R) * STROOK;
+  const PB = 703, PH = 1015, f = PB / W, Hp = PH / f, k = 2;   // A4 met 12 mm rand: 186 × 273 mm
+  const vr = vel.getBoundingClientRect(), vy = el => (el.getBoundingClientRect().top - vr.top) / s, vyb = el => (el.getBoundingClientRect().bottom - vr.top) / s;
+  // wat niet doorgesneden mag worden: regels, figuren, tabellen
+  const blokkig = el => { const d = getComputedStyle(el).display; return d === 'block' || d === 'flex' || d === 'grid' || d === 'table' || d === 'list-item'; };
+  const atomen = [];
+  for (const el of vel.querySelectorAll('*')) {
+    if (!el.offsetParent && el.tagName !== 'svg') continue; if (el.closest('svg') && el.tagName !== 'svg') continue;
+    if (el.closest('.wegknop, .blokknoppen') || el.parentElement === vel) continue;   // een leeg vel zelf telt niet: alleen wat erop staat
+    const isAtoom = el.tagName === 'svg' || el.tagName === 'IMG' || el.tagName === 'CANVAS' || el.tagName === 'TABLE' || (blokkig(el) && ![...el.children].some(c => blokkig(c) && c.offsetHeight));
+    if (isAtoom && (el.tagName === 'svg' || el.tagName === 'IMG' || el.tagName === 'CANVAS' || el.textContent.trim() || el.querySelector('svg, img, canvas'))) { const a = vy(el), b = vyb(el); if (b - a > 1) atomen.push([a, b]); }   // lege vlakken tellen niet
+  }
+  const tops = blokTops(), streken = [];
+  for (const l of bordData.lijnen) { const dy = tops[l.blok]; if (dy == null || l.y0 == null) continue; streken.push([l.y0 + dy - 4, l.y1 + dy + 4]); }
+  let eind = 40; for (const [, b] of atomen.concat(streken)) eind = Math.max(eind, b);
+  eind = Math.min(eind + 30, vel.offsetHeight);
+  // pagina's: zo laag mogelijk afbreken, maar niet door een regel, figuur of tekening heen
+  const kand = [...new Set(atomen.flat().concat(streken.flat(), Object.values(tops)).map(y => Math.round(y)))].sort((a, b) => a - b);
+  const binnen = (y, lijst, max = Infinity) => lijst.some(([a, b]) => a < y - 1 && b > y + 1 && b - a < max);
+  const grenzen2 = [0];
+  while (eind - grenzen2[grenzen2.length - 1] > Hp) {
+    const v = grenzen2[grenzen2.length - 1], max = v + Hp, laag = v + 0.55 * Hp;
+    const ok = kand.filter(y => y > laag && y <= max);
+    const y = [...ok].reverse().find(y => !binnen(y, atomen, Hp) && !binnen(y, streken, 0.6 * Hp)) ?? [...ok].reverse().find(y => !binnen(y, atomen, Hp)) ?? Math.floor(max);
+    grenzen2.push(y);
+  }
+  if (grenzen2.length > 1 && eind - grenzen2[grenzen2.length - 1] < 60 && eind - grenzen2[grenzen2.length - 2] <= Hp + 60) grenzen2.pop();   // geen bijna lege laatste pagina
+  grenzen2.push(eind);
+  const doos = document.createElement('div'); doos.id = 'afdruk';
+  const achter = getComputedStyle(vel);
+  let nr = 0;
+  for (let p = 0; p + 1 < grenzen2.length; p++) {
+    const a = grenzen2[p], b = grenzen2[p + 1], hoog = (b - a) * f;
+    const pag = document.createElement('div'); pag.className = 'dpagina'; pag.style.cssText = `width:${PB}px;height:${Math.ceil(hoog)}px`;
+    const inh = document.createElement('div'); inh.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${b}px;transform-origin:0 0;transform:scale(${f}) translateY(${-a}px)`;
+    const kl = vel.cloneNode(true); kl.removeAttribute('id');
+    kl.style.cssText = `position:absolute;left:${-x0}px;top:0;width:${VELB}px;min-height:0;transform:none;background-color:#fff;background-image:${achter.backgroundImage};background-size:${achter.backgroundSize}`;
+    // eigen id's per pagina, anders verwijzen pijlpunten en verlopen naar het (verborgen) bord
+    const z = '_d' + (++nr), ids = new Set();
+    kl.querySelectorAll('[id]').forEach(e => { ids.add(e.id); e.id += z; });
+    if (ids.size) kl.querySelectorAll('*').forEach(e => { for (const at of [...e.attributes]) if (/url\(#|^#/.test(at.value)) { const w = at.value.replace(/url\(#([^)]+)\)/g, (m, i) => ids.has(i) ? `url(#${i}${z})` : m).replace(/^#(.+)$/, (m, i) => ids.has(i) ? `#${i}${z}` : m); if (w !== at.value) e.setAttribute(at.name, w); } });
+    inh.appendChild(kl); pag.appendChild(inh);
+    // de inkt van dit stuk
+    const c = document.createElement('canvas'); c.width = Math.round(PB * k); c.height = Math.max(1, Math.round(hoog * k));
+    const ctx = c.getContext('2d'); ctx.setTransform(k * f, 0, 0, k * f, -x0 * k * f, -a * k * f); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const volg = bordData.lijnen.filter(l => l.vorm === 'beeld').concat(bordData.lijnen.filter(l => l.vorm === 'assen'), bordData.lijnen.filter(l => l.vorm !== 'assen' && l.vorm !== 'beeld'));
+    for (const l of volg) { const dy = tops[l.blok]; if (dy == null || l.y1 + dy < a - 40 || l.y0 + dy > b + 40) continue; stijl(ctx, l); pad(ctx, l, dy); }
+    const img = document.createElement('img'); img.src = c.toDataURL('image/png'); img.style.cssText = `position:absolute;left:0;top:0;width:${PB}px;height:${hoog}px`;
+    pag.appendChild(img); doos.appendChild(pag);
+  }
+  document.body.appendChild(doos);
+  const klaar = () => { window.removeEventListener('afterprint', klaar); setTimeout(() => doos.remove(), 500); };
+  window.addEventListener('afterprint', klaar);
+  melding(`${grenzen2.length - 1} pagina${grenzen2.length > 2 ? "'s" : ''} afdrukken`);
+  Promise.all([...doos.querySelectorAll('img')].map(i => i.decode ? i.decode().catch(() => {}) : null)).then(() => setTimeout(() => window.print(), 150));
+}
+$('printKnop').addEventListener('click', e => { e.stopPropagation(); drukAf(); });
 let assenWaar = 'hier';   // niet onthouden: standaard komt een assenstelsel waar je bent
 function openAssenPaneel() {
   const pp = $('assenPaneel'); if (pp.hidden) assenWaar = 'hier';
@@ -5682,6 +5758,7 @@ $('meer').addEventListener('click', e => {
   $('meer').close();
   if (a === 'leeg') voegBlokToe({ id: nieuwId(), soort: 'leeg' });
   else if (a === 'assen') openAssenPaneel();
+  else if (a === 'afdrukken') drukAf();
   else if (a === 'beeld') $('beeldBestand').click();
   else if (a === 'strook') openStrookPaneel();
   else if (a === 'volscherm') {
