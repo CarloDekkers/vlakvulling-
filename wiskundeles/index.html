@@ -376,8 +376,12 @@ dialog.klein{max-width:min(460px,94vw)}
 #afdruk,#afdruk *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #afdruk *{animation:none!important;transition:none!important}
 #afdruk .wegknop,#afdruk .blokknoppen,#afdruk button.wegknop{visibility:hidden!important}
-.telefoon #gereedschap,.telefoon #kleuren,.telefoon #dikteKnop,.telefoon #stippelKnop,.telefoon #leegKnop,.telefoon #strookKnop,.telefoon #penPaneel,
+.telefoon #balkGreep,.telefoon #meer [data-actie=balkPlek],.telefoon #gereedschap,.telefoon #kleuren,.telefoon #dikteKnop,.telefoon #stippelKnop,.telefoon #leegKnop,.telefoon #strookKnop,.telefoon #penPaneel,
 .telefoon #meer [data-actie=leeg],.telefoon #meer [data-actie=strook],.telefoon #meer [data-actie=graden],.telefoon #meer [data-actie=penVorm],.telefoon #meer [data-actie=alleenPen],.telefoon #meer [data-actie=inktWeg]{display:none!important}
+body.tel1 #balk{justify-content:space-between;gap:0;overflow:hidden}body.tel1 #balk .groep{display:contents}body.tel1 #balk .naam,body.tel1 #balk .ruimte{display:none}
+body.tel1 #balk .ik{flex:0 1 46px;width:auto;min-width:22px}body.tel1 #balk .ik svg{width:min(24px,72%);height:auto}
+body.tel1 #balk #menuKnop{flex:0 1 60px;width:auto;min-width:32px;padding:0;justify-content:center}body.tel1 #balk #menuKnop span{display:none}
+body.tel1 #balk .stapk{flex:0 1 44px;height:40px}
 </style>
 </head>
 <body>
@@ -6032,10 +6036,11 @@ const BALK_MIN = 0.62;   // kleiner dan dit wordt de balk niet: dan liever twee 
 function pasBalkAan() {
   const b = $('balk'), bd = document.body, tel = isTelefoon();
   b.classList.remove('smal', 'smal2', 'k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8', 'v1', 'v2', 'v3', 'v4', 'een');
-  bd.classList.remove('balk2', 'bschaal', 'zijbalk', 'balk-onder', 'balk-links', 'balk-rechts');
-  for (const v of ['--balk', '--bs', '--bzij', '--zk', '--zh']) bd.style.removeProperty(v);
+  bd.classList.remove('tel1', 'balk2', 'bschaal', 'zijbalk', 'balk-onder', 'balk-links', 'balk-rechts');
+  for (const v of ['--balk', '--bs', '--bzij', '--zk', '--zh', '--tk']) bd.style.removeProperty(v);
   const metAantal = n => { if (balkKleurAantal !== n) { balkKleurAantal = n; $('kleuren').innerHTML = kleurenHTML(); } };
   const breedTeVeel = () => b.scrollWidth > b.clientWidth + 1, hoogTeVeel = () => b.scrollHeight > b.clientHeight + 1;
+  const schaalBalk = z => { z = Math.floor(z * 1000) / 1000; bd.classList.add('bschaal'); bd.style.setProperty('--bs', z); return z; };
   // twee nette rijen (iPhone staand, of een heel smal venster op iPad of computer)
   const tweeRijen = () => {
     bd.classList.add('telefoon');
@@ -6051,6 +6056,10 @@ function pasBalkAan() {
     const onder = Math.max(...[...b.querySelectorAll(':scope > *, :scope > .groep > *')].filter(x => x.offsetHeight && !x.classList.contains('groep')).map(x => x.offsetTop + x.offsetHeight)) + (parseFloat(getComputedStyle(b).paddingBottom) || 0);
     bd.style.setProperty('--balk', Math.round(onder - top + 1) + 'px');
   };
+  if (TELEFOON) {   // telefoon (zonder tekengereedschap): altijd één rij bovenaan, staand en liggend, met ruimte tot de randen
+    bd.classList.add('telefoon', 'tel1'); metAantal(0);
+    return;
+  }
   if (tel && innerWidth > innerHeight) {   // iPhone liggend: de balk links, de knoppen in kolommen (weinig hoogte, breedte genoeg)
     bd.classList.add('telefoon', 'zijbalk'); metAantal(3);
     zoek: for (let k = 2; k <= 5; k++) for (const h of [38, 35, 32, 30]) {   // liefst smal: eerst wat lagere knoppen, dan pas een kolom erbij
@@ -6061,7 +6070,6 @@ function pasBalkAan() {
   if (tel || innerWidth < 600) { tweeRijen(); return; }
   bd.classList.remove('telefoon');
   if (inst.balk) bd.classList.add('balk-' + inst.balk);
-  const schaalBalk = z => { z = Math.floor(z * 1000) / 1000; bd.classList.add('bschaal'); bd.style.setProperty('--bs', z); return z; };
   metAantal(0);
   if (inst.balk === 'links' || inst.balk === 'rechts') {   // staand: eerst compacter, dan in zijn geheel kleiner, en anders schuiven
     if (hoogTeVeel()) metAantal(4);
