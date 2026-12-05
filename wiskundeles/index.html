@@ -4090,7 +4090,33 @@ function rijIndeling(root = vel) {
     }
   });
 }
+/* onderaan het bord staat altijd precies één leeg vel: komt er iets op het laatste vel, dan komt er een nieuw leeg vel onder;
+   haal je dat weer weg, dan verdwijnt het extra lege vel ook weer. Zo kun je wat je gemaakt hebt altijd omhoog schuiven. */
+const autoWeg = new Map();   // automatisch weggehaalde vellen: ongedaan maken kan er weer iets op zetten
+function legeOnderBij() {
+  const B = bordData.blokken, ids = new Set(B.map(b => b.id)), gebruikt = new Set(bordData.lijnen.map(l => l.blok)), erbij = [], weg = [];
+  const leeg = b => b.soort === 'leeg' && !gebruikt.has(b.id);
+  let terug = false;
+  for (const id of gebruikt) if (!ids.has(id) && autoWeg.has(id)) { B.push(autoWeg.get(id)); autoWeg.delete(id); ids.add(id); terug = true; }
+  if (terug) { const L = B.filter(b => !leeg(b) || !b.auto); B.length = 0; B.push(...L); }   // teruggezet vel: de lege automatische vellen ervoor ruimen we op
+  while (B.length >= 2 && leeg(B[B.length - 1]) && leeg(B[B.length - 2]) && B[B.length - 1].auto) { const b = B.pop(); autoWeg.set(b.id, b); weg.push(b); }
+  if (!B.length || !leeg(B[B.length - 1])) { const b = { id: nieuwId(), soort: 'leeg', auto: true }; B.push(b); erbij.push(b); }
+  return terug ? 'alles' : (erbij.length || weg.length) ? { erbij, weg } : null;
+}
+function zorgLegeOnder() {
+  const v = legeOnderBij(); if (!v) return;
+  if (v === 'alles') { tekenBlokken(); bewaarBord(); return; }
+  for (const b of v.weg) { const el = blokEl(b.id); if (el) el.remove(); }
+  for (const b of v.erbij) vel.appendChild(maakBlokEl(b));
+  schaal(); bewaarBord();
+}
+function maakBlokEl(b) {
+  const el = document.createElement('section');
+  el.className = 'blok ' + b.soort; el.dataset.id = b.id; el.innerHTML = blokHTML(b);
+  return el;
+}
 function tekenBlokken() {
+  legeOnderBij();
   vel.innerHTML = '';
   for (const b of bordData.blokken) {
     const el = document.createElement('section');
@@ -4534,6 +4560,7 @@ function nieuwAssenstelsel(c, waar = assenWaar) {
   if (waar !== 'hier') {   // een nieuw vel, net zo hoog als het assenstelsel (met wat ruimte)
     const h = Math.round((o2 ? 2 * ny : ny) * e + 2 * e + 120);
     nieuwBlok = { id: nieuwId(), soort: 'leeg', h };
+    if (waar === 'onder') { const B = bordData.blokken; while (B.length > 1 && B[B.length - 1].auto && B[B.length - 1].soort === 'leeg' && !bordData.lijnen.some(x => x.blok === B[B.length - 1].id)) B.pop(); }   // het automatische lege vel onderaan wordt dit vel; daaronder komt straks weer een leeg vel
     const i = waar === 'onder' ? bordData.blokken.length : bordData.blokken.findIndex(b => b.id === blokBijY(m[1])) + 1;
     bordData.blokken.splice(i, 0, nieuwBlok); tekenBlokken();
     const el = blokEl(nieuwBlok.id); m = [el.offsetWidth / 2, el.offsetTop + h / 2];
@@ -5179,13 +5206,14 @@ function doe(actie, opnieuw = false) {
   if (!opnieuw) toekomst.length = 0;
   geschiedenis.push(actie); knoppenBij(); bewaarBord();
   if (actie.t === 'erbij') tekenErbij(actie.lijnen); else tekenAlles();
+  zorgLegeOnder();
 }
 function ongedaan() {
   const a = geschiedenis.pop(); if (!a) return; greep = null;
   if (a.t === 'erbij') { const set = new Set(a.lijnen); bordData.lijnen = bordData.lijnen.filter(l => !set.has(l)); }
   else if (a.t === 'weg') bordData.lijnen.push(...a.lijnen);
   else if (a.t === 'vervang') { const set = new Set(a.erbij); bordData.lijnen = bordData.lijnen.filter(l => !set.has(l)).concat(a.weg); }
-  toekomst.push(a); knoppenBij(); bewaarBord(); tekenAlles();
+  toekomst.push(a); knoppenBij(); bewaarBord(); tekenAlles(); zorgLegeOnder();
 }
 function opnieuw() { const a = toekomst.pop(); if (a) doe(a, true); }
 
