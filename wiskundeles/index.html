@@ -5687,7 +5687,7 @@ function eindeWijzer(e) {
     else if (vrijeVorm(sl.nieuw)) verhuisNaarBlok(sl.nieuw, vormKader(sl.nieuw.pts).cy);
     if (JSON.stringify(sl.orig.pts) !== JSON.stringify(sl.nieuw.pts) || sl.orig.blok !== sl.nieuw.blok) { geschiedenis.push({ t: 'vervang', weg: [sl.orig], erbij: [sl.nieuw] }); toekomst.length = 0; knoppenBij(); bewaarBord(); }
     else { const i = bordData.lijnen.indexOf(sl.nieuw); if (i >= 0) bordData.lijnen[i] = sl.orig; greep = sl.orig; }
-    tekenAlles(); return;
+    tekenAlles(); zorgLegeOnder(); return;   // iets naar het laatste vel geschoven: ook dan een leeg vel eronder
   }
   if (pan) {
     if (pan.ids && pan.ids.length) { if (pan.ids.includes(w)) knijpKlaar(); if (![...wijzers.values()].some(x => x.type === 'touch')) pan = null; else pan.ids = []; return; }
