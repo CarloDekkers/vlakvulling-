@@ -533,6 +533,7 @@ dialog.klein{max-width:min(460px,94vw)}
     <span class="ab-k">per hokje</span><input id="abStap" inputmode="decimal" title="Hoeveel is één hokje">
     <span class="ab-scheid"></span>
     <button data-r="lijnen" title="Geen assenstelsel: gewoon twee lijnen">twee lijnen</button>
+    <button data-r="weg" title="Dit assenstelsel weghalen (de gum laat het staan)">Weghalen</button>
     <button data-r="klaar" class="ab-ok">✓ Klaar</button>
   </div>
 </div>
@@ -4963,6 +4964,7 @@ $('assenBalk').addEventListener('click', e => {
   const r = k.dataset.r, oud = greep;
   if (r === 'streep') return wijzigAssen(q => { q.streep = q.streep === false; });
   if (r === 'getal') return wijzigAssen(q => { q.getal = !q.getal; });
+  if (r === 'weg') { doe({ t: 'weg', lijnen: [oud] }); greep = null; tekenAlles(); melding('Assenstelsel weggehaald. Ongedaan maken kan met de pijl terug.'); return; }
   if (r === 'klaar') { greep = null; tekenLive(); melding('Later aanpassen? Kies de hand en tik op een as.'); return; }
   if (r === 'lijnen') { if (oud.bron) { doe({ t: 'vervang', weg: [oud], erbij: oud.bron.map(x => { const n = JSON.parse(JSON.stringify(x)); grenzen(n); return n; }) }); } greep = null; tekenLive(); return; }
   const n = JSON.parse(JSON.stringify(oud));
@@ -5011,6 +5013,7 @@ function gummen(p, tops = blokTops()) {
   const r = GUMMEN[inst.gum] / s;
   const weg = [];
   for (const l of bordData.lijnen) {
+    if (l.vorm === 'assen') continue;   // de gum laat een assenstelsel staan: weghalen kan met de knop Weghalen bij het assenstelsel
     const dy = tops[l.blok]; if (dy == null || p[1] < l.y0 + dy - r - 20 || p[1] > l.y1 + dy + r + 20) continue;
     if (l.soort === 'tekst') { if (Math.abs(p[0] - l.x) < l.size * 0.32 * l.tekst.length + r && Math.abs(p[1] - l.y - dy) < l.size * 0.55 + r) weg.push(l); continue; }
     const extra = (l.soort === 'marker' ? l.dikte * 2.2 : l.dikte / 2) + r;
@@ -5022,7 +5025,7 @@ function gummen(p, tops = blokTops()) {
   }
   // een assenstelsel of hoek met graden gaat in één keer weg
   const groepen = new Set(weg.map(l => l.groep).filter(Boolean));
-  if (groepen.size) for (const l of bordData.lijnen) if (groepen.has(l.groep) && !weg.includes(l)) weg.push(l);
+  if (groepen.size) for (const l of bordData.lijnen) if (groepen.has(l.groep) && !weg.includes(l) && l.vorm !== 'assen') weg.push(l);
   if (weg.length) {
     const set = new Set(weg); bordData.lijnen = bordData.lijnen.filter(l => !set.has(l));
     if (bezig && bezig.weg) bezig.weg.push(...weg);
