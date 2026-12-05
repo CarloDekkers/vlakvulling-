@@ -4207,6 +4207,47 @@ function figTekstPas(t, g) {
   const a = t.getAttribute('text-anchor') || 'start', ruim = a === 'end' ? x - 2 : a === 'middle' ? 2 * Math.min(x - 2, W - 2 - x) : W - 2 - x;
   if (b.width > ruim && ruim > 0) t.setAttribute('font-size', Math.round(Math.max(o, o * k * ruim / b.width) * 10) / 10);
 }
+/* het label bij een punt mag niet door de tekening lopen: valt het over een lijn, kromme, ander punt of andere tekst,
+   dan zoekt het rondom het punt (8 richtingen) de vrije plek die het dichtst bij de oorspronkelijke ligt */
+function figLabels(g) {
+  if (window.GEEN_LABELS) return;
+  if (g._lab === (g._k || 1)) return; g._lab = g._k || 1;
+  const vb = g.viewBox.baseVal; if (!vb || !vb.width) return;
+  const vorm = [...g.querySelectorAll('path,line,polyline,polygon,circle,ellipse')].filter(e => e.ownerSVGElement === g && !e.closest('clipPath,defs,marker') && getComputedStyle(e).display !== 'none');
+  const punten = vorm.filter(e => e.tagName === 'circle' && +e.getAttribute('r') > 2.5 && +e.getAttribute('r') < 13 && !e.hasAttribute('data-s-cx'));
+  const teksten = [...g.querySelectorAll('text')].filter(t => t.ownerSVGElement === g && !t.closest('defs') && ![...t.attributes].some(a => a.name.startsWith('data-s-')) && t.textContent.trim());
+  if (!punten.length || !teksten.length) return;
+  // dunne lijnen tijdelijk dikker, zodat ook een rakelings geraakte lijn telt
+  // ook lijnen die nog aan het intekenen zijn (stippel-animatie) moeten volledig meetellen
+  const oud = vorm.map(e => [e.style.strokeWidth, e.style.strokeDasharray, e.style.animation]); vorm.forEach(e => { const w = parseFloat(getComputedStyle(e).strokeWidth) || 0; if (getComputedStyle(e).stroke !== 'none') { e.style.animation = 'none'; e.style.strokeDasharray = 'none'; e.style.strokeWidth = Math.max(w, 5) + 'px'; } });
+  const pt = g.createSVGPoint(), doos = t => { const b = t.getBBox(), m = t.transform.baseVal.consolidate(); return m ? { x: b.x + m.matrix.e, y: b.y + m.matrix.f, width: b.width, height: b.height } : b; };
+  const raak = (x0, y0, w, h, eigen, zelf) => { let n = 0;
+    const ni = Math.max(3, Math.ceil(w / 5)), nj = Math.max(3, Math.ceil(h / 4));   // fijn raster: om de 4 à 5 px, zodat geen lijn ertussendoor glipt
+    for (let i = 0; i <= ni; i++) for (let j = 0; j <= nj; j++) { pt.x = x0 + 1 + (w - 2) * i / ni; pt.y = y0 + 1 + (h - 2) * j / nj;
+      for (const e of vorm) { if (e === eigen) continue; const isPunt = punten.includes(e);
+        try { if ((getComputedStyle(e).stroke !== 'none' && e.isPointInStroke(pt)) || (isPunt && e.isPointInFill(pt))) { n += (isPunt ? 4 : 1) * 28 / ((ni + 1) * (nj + 1)); break; } } catch (z) {} } }
+    for (const t of teksten) { if (t === zelf) continue; const b = doos(t); const ox = Math.min(x0 + w, b.x + b.width) - Math.max(x0, b.x), oy = Math.min(y0 + h, b.y + b.height) - Math.max(y0, b.y); if (ox > 0 && oy > 0) n += 3 * ox * oy / (w * h) * 28; }
+    return n; };
+  for (const t of teksten) {
+    const inh = t.textContent.trim(); if (inh.length > 9 || /°$/.test(inh) || /^[xy]$/.test(inh)) continue;   // hoeken, aslabels en lange teksten blijven waar ze staan
+    const b = doos(t), mx = b.x + b.width / 2, my = b.y + b.height / 2;
+    let anker = null, best = Infinity;   // het punt waar dit label bij hoort: het dichtstbijzijnde, hooguit 34 px van de rand
+    for (const c of punten) { const cx = +c.getAttribute('cx'), cy = +c.getAttribute('cy'); const dx = Math.max(b.x - cx, 0, cx - b.x - b.width), dy = Math.max(b.y - cy, 0, cy - b.y - b.height), d = Math.hypot(dx, dy);
+      if (d < 34 && d < best) { best = d; anker = c; } }
+    if (!anker) continue;
+    const s0 = raak(b.x, b.y, b.width, b.height, anker, t); if (s0 === 0) continue;
+    const cx = +anker.getAttribute('cx'), cy = +anker.getAttribute('cy'), gap = +anker.getAttribute('r') + 4;
+    let keus = null, kScore = s0;
+    for (const extra of [0, 10, 22]) for (let a = 0; a < 8; a++) {
+      const ux = Math.round(Math.cos(a * Math.PI / 4) * 100) / 100, uy = -Math.round(Math.sin(a * Math.PI / 4) * 100) / 100;
+      const nx = cx + ux * (b.width / 2 + gap + extra) - b.width / 2, ny = cy + uy * (b.height / 2 + gap + extra) - b.height / 2;
+      if (nx < vb.x + 1 || ny < vb.y + 1 || nx + b.width > vb.x + vb.width - 1 || ny + b.height > vb.y + vb.height - 1) continue;
+      const sc = raak(nx, ny, b.width, b.height, anker, t) + Math.hypot(nx + b.width / 2 - mx, ny + b.height / 2 - my) / 60 + extra / 15;
+      if (sc < kScore - 0.5) { kScore = sc; keus = [nx - b.x, ny - b.y]; } }
+    if (keus && raak(b.x + keus[0], b.y + keus[1], b.width, b.height, anker, t) <= s0 / 3) { const m = t.transform.baseVal.consolidate(); const ex = m ? m.matrix.e : 0, ey = m ? m.matrix.f : 0; t.setAttribute('transform', `translate(${Math.round((ex + keus[0]) * 10) / 10} ${Math.round((ey + keus[1]) * 10) / 10})`); }
+  }
+  vorm.forEach((e, i) => { [e.style.strokeWidth, e.style.strokeDasharray, e.style.animation] = oud[i]; });
+}
 /* na het tekenen: te brede figuren krijgen de berekening eronder; een lange berekening zonder figuur
    loopt tot onderaan het scherm (bij passend vel) door en gaat dan rechts bovenaan verder */
 function rijIndeling(root = vel) {
@@ -4246,7 +4287,7 @@ function rijIndeling(root = vel) {
       figs.style.maxWidth = alleen ? (B - 4) + 'px' : breed ? 'none' : samen ? '' : (ruimte + 4) + 'px';
     }
   });
-  root.querySelectorAll('svg.grafiek').forEach(figTekstMaat);
+  root.querySelectorAll('svg.grafiek').forEach(g => { figTekstMaat(g); figLabels(g); });
   // past een formule toch niet in de kolom, dan mag hij gewoon afbreken
   root.querySelectorAll('.reken').forEach(r => r.querySelectorAll('.stap > div').forEach((d, i, alle) => {
     const f = formuleDeel(d); if (!f) return;
