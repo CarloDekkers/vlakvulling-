@@ -451,7 +451,7 @@ dialog.grdlg.telgr{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh
 .telgr #grEmuBalk{position:absolute;top:calc(env(safe-area-inset-top) + 6px);right:calc(env(safe-area-inset-right) + 60px)}.telgr #grEmuBalk button{padding:7px 10px;font-size:13px}
 .telgr .grrij{gap:10px;align-items:center;justify-content:center}.telgr.staand .grrij{flex-direction:column}.telgr.staand #grScherm{order:-1}
 .telgr:not(.staand) .dkop{position:absolute;top:env(safe-area-inset-top);right:env(safe-area-inset-right);padding:8px 10px;min-height:0;z-index:2}.telgr:not(.staand) .dkop h2{display:none}
-.telgr:not(.staand) .grbody{padding:10px 76px 8px 10px}.telgr:not(.staand) #grEmuBalk{top:calc(env(safe-area-inset-top) + 62px);right:calc(env(safe-area-inset-right) + 8px)}
+.telgr:not(.staand) .grbody{padding:10px 76px 8px 10px;height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center}.telgr:not(.staand) #grEmuBalk{top:calc(env(safe-area-inset-top) + 62px);right:calc(env(safe-area-inset-right) + 8px)}
 .telgr:not(.staand) #grEmuBalk{flex-direction:column;gap:8px}.telgr:not(.staand) #grEmuBalk button{width:58px;padding:6px 4px;font-size:12px;line-height:1.15;white-space:normal}
 @media (max-width:345px){body.tel1 #balk{padding-left:calc(env(safe-area-inset-left) + 10px);padding-right:calc(env(safe-area-inset-right) + 10px)}body.tel1 #balk .ik{min-width:20px}body.tel1 #balk #menuKnop{min-width:30px}body.tel1 #balk .stapk{min-width:24px}}
 .gk svg.brk{vertical-align:middle;display:inline-block}
@@ -3417,11 +3417,13 @@ function grMaatTel() {
     SH = Math.min(W * R, H * 0.42); sc = Math.min((H - SH - gap) / h0, W / 340 * 1.25);
     pw = Math.max(340, Math.min(W / sc, 560));
     if (pw * sc > W) sc = W / pw;
-  } else {         // toetsen links (de hele hoogte), scherm rechts
-    sc = H / h0; pw = Math.max(340, Math.min(W * 0.46 / sc, 470));
-    SH = Math.min(H, (W - pw * sc - gap) * R);
+  } else {         // toetsen links, scherm rechts er direct naast en precies even hoog als de toetsen
+    sc = H / h0; pw = (W - gap - H / R) / sc;
+    if (pw < 340) { pw = 340; pad.style.width = '340px'; sc = Math.min(H / h0, (W - gap) / (340 + h0 / R)); }
+    else pw = Math.min(pw, 470);
   }
   pad.style.width = pw + 'px'; const h1 = pad.offsetHeight;
+  if (!staand) { if (h1 * sc > H) sc = H / h1; SH = h1 * sc; }
   pad.style.transform = `scale(${sc.toFixed(4)})`;
   huls.style.width = pw * sc + 'px'; huls.style.height = h1 * sc + 'px';
   sch.style.height = SH + 'px'; sch.style.width = SH / R + 'px';
