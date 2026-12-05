@@ -4398,7 +4398,8 @@ function lesNiveau() {
 async function lesOpslaan() {
   sluitPenPaneel(); sluitAssenPaneel(); bewaarBordNu();
   const d = new Date(), std = `Les ${lesNiveau()}${d.getDate()}-${d.getMonth() + 1}-${d.getFullYear()}`;
-  let naam = prompt('Naam van de les', bordData.lesNaam || std); if (naam == null) return;
+  const auto = /^Les (?:[a-z]+ \d (?:wi [A-D] )?)?\d{1,2}-\d{1,2}-\d{4}$/.test(bordData.lesNaam || '');   // een eerder voorgestelde naam: opnieuw voorstellen, met niveau en de datum van nu
+  let naam = prompt('Naam van de les', (!auto && bordData.lesNaam) || std); if (naam == null) return;
   naam = naam.trim().replace(/[\\/:*?"<>|]+/g, '-') || std;
   const refs = [...new Set(bordData.blokken.map(b => b.ref).filter(Boolean))];
   const bord = Object.assign({}, bordData, { lesNaam: naam, lesOpgaven: refs.map(zoekOpgave).filter(Boolean) });
