@@ -5249,12 +5249,13 @@ bord.addEventListener('pointermove', e => {
     const p = [(ev.clientX - k.l) / s, (ev.clientY - k.t) / s];
     if (bezig.soort === 'gum') { bezig.pos = p; gummen(p, bezig.tops); continue; }
     if (bezig.soort === 'laser') { laserPunt(p); continue; }
-    if (bezig.vast) continue;            // vorm staat al vast (pen even stilgehouden)
+    if (bezig.vast) { bezig.naPen = p; continue; }   // vorm staat al vast (pen even stilgehouden): blijf je drukken, dan beweegt hij mee
     const l = bezig.ruw[bezig.ruw.length - 1];
     if (afst(l, p) < 0.8 / s) continue;
     bezig.ruw.push(p); bezig.pts.push([p[0], p[1] - bezig.top]);
     if (afst(p, bezig.stilPos) > 5 / s) { bezig.stilPos = p; bezig.stil = performance.now(); }
   }
+  if (bezig.vast && bezig.basis && bezig.naPen) vervormVast(bezig, [bezig.naPen[0], bezig.naPen[1] - bezig.top]);
   vraagLive();
 });
 // pen even stilhouden: vorm wordt netjes
@@ -5263,10 +5264,44 @@ setInterval(() => {
   if (!bezig.vormModus && !inst.penVorm) return;   // de gewone pen schrijft alleen; vormen herkennen doet het gereedschap Vormen
   if (performance.now() - bezig.stil > 480 && bezig.ruw.length > 6) {
     const v = herken(bezig.ruw);
-    if (v) { bezig.vast = true; zetVorm(bezig, v); tekenLive(); if (navigator.vibrate) navigator.vibrate(10); }
+    if (v) { bezig.vast = true; zetVorm(bezig, v); const r = bezig.ruw[bezig.ruw.length - 1];
+      bezig.basis = { pts: bezig.pts.map(q => q.slice()), param: bezig.param ? Object.assign({}, bezig.param) : null, E: [r[0], r[1] - bezig.top], los: false };
+      tekenLive(); if (navigator.vibrate) navigator.vibrate(10); }
     else bezig.stil = Infinity;
   }
 }, 60);
+/* na het vastklikken (pen stilgehouden) de pen nog op het scherm houden en bewegen: de vorm beweegt mee
+   lijn, pijl, boog: het eind volgt de pen (draaien en langer/korter); cirkel, ellips, veelhoek: groter of kleiner vanuit het midden;
+   grafieken: uitrekken of indrukken vanuit het beginpunt, ze blijven rechtop */
+function vervormVast(l, P) {
+  const B = l.basis, E = B.E, A = B.pts[0];
+  if (!B.los) { if (afst(P, E) < 4 / s) return; B.los = true; }
+  const v = l.vorm, nieuw = f => { l.pts = B.pts.map(q => q ? f(q) : q); };
+  if (v === 'lijn' || v === 'pijl' || v === 'lijnen' || v === 'boog') {
+    const ux = E[0] - A[0], uy = E[1] - A[1], wx = P[0] - A[0], wy = P[1] - A[1], n = ux * ux + uy * uy || 1;
+    const c = (ux * wx + uy * wy) / n, sn = (ux * wy - uy * wx) / n;   // draaien en schalen om het begin
+    const T = q => [A[0] + c * (q[0] - A[0]) - sn * (q[1] - A[1]), A[1] + sn * (q[0] - A[0]) + c * (q[1] - A[1])];
+    if (v === 'lijn') l.pts = hoekSnap(A, T(B.pts[B.pts.length - 1]));   // ook nu: bijna horizontaal/verticaal wordt precies
+    else if (v === 'pijl') { const a = T(B.pts[0]), b = hoekSnap(a, T(B.pts[1]))[1]; l.pts = [a, b, ...pijlkop(b, a, l.dikte)]; }
+    else nieuw(T);
+    return;
+  }
+  if (v === 'cirkel' || v === 'ellips' || v === 'veelhoek') {
+    const ps = B.pts.filter(Boolean), C = [ps.reduce((t, q) => t + q[0], 0) / ps.length, ps.reduce((t, q) => t + q[1], 0) / ps.length];
+    const f = Math.max(0.1, afst(P, C) / Math.max(1, afst(E, C)));
+    nieuw(q => [C[0] + f * (q[0] - C[0]), C[1] + f * (q[1] - C[1])]); return;
+  }
+  // grafieken: los in x en y, nooit gespiegeld; eindigt de pen op dezelfde hoogte als het begin, dan schuift hij omhoog/omlaag
+  const dxE = E[0] - A[0], dyE = E[1] - A[1];
+  const sx = Math.abs(dxE) > 20 ? Math.max(0.15, (P[0] - A[0]) / dxE) : 1, schaalY = Math.abs(dyE) > 25, sy = schaalY ? Math.max(0.1, (P[1] - A[1]) / dyE) : 1, dy = schaalY ? 0 : P[1] - E[1];
+  const X = x => A[0] + sx * (x - A[0]), Y = y => A[1] + sy * (y - A[1]) + dy;
+  nieuw(q => [X(q[0]), Y(q[1])]);
+  if (B.param) { const q = Object.assign({}, B.param);
+    if (v === 'derdegraads' || v === 'sinus') { q.x1 = X(q.x1); q.x2 = X(q.x2); q.xa = X(q.xa); q.xb = X(q.xb); q.y1 = Y(q.y1); q.y2 = Y(q.y2); }
+    else if (v === 'vierdegraads') { q.x1 = X(q.x1); q.x2 = X(q.x2); q.x3 = X(q.x3); q.xa = X(q.xa); q.xb = X(q.xb); q.k = q.k * sy / sx ** 4; q.c = Y(q.c); }
+    else if (v === 'parabool') { if (q.as) { q.tu = Y(q.tu); q.tv = X(q.tv); q.h *= sy; q.a = q.a * sx / (sy * sy); } else { q.tu = X(q.tu); q.tv = Y(q.tv); q.h *= sx; q.a = q.a * sy / (sx * sx); } }
+    l.param = q; }
+}
 function zetVorm(l, v) {
   l.pts = v.pts.map(([x, y]) => [x, y - l.top]); l.vorm = v.vorm; l.dicht = !!v.dicht;
   if (v.param) { const q = Object.assign({}, v.param);   // parameters ook ten opzichte van het blok
