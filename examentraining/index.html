@@ -6641,7 +6641,10 @@ function zetBalkPlek(b) {
 }
 function isTelefoon() { return Math.min(screen.width, screen.height) < 600; }
 const BALK_MIN = 0.62;   // kleiner dan dit wordt de balk niet: dan liever twee rijen
-/* het gereedschapseiland: op iPad en computer staan pennen, kleuren, dikte en lijnsoort in een los, versleepbaar eiland */
+/* voorlopig alleen op de iPad (ook iPadOS dat zich als Mac voordoet; ?eiland=1 of ?eiland=0 om te proberen) */
+const IPAD = (() => { const q = new URLSearchParams(location.search).get('eiland'); if (q) return q === '1';
+  return /iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); })();
+/* het gereedschapseiland: op de iPad staan pennen, kleuren, dikte en lijnsoort in een los, versleepbaar eiland */
 const eilandAnker = (() => { const a = document.createComment('gereedschap'), b = document.createComment('dikte'); $('gereedschap').before(a); $('dikteKnop').before(b); return [a, b]; })();
 function zetEiland(aan) {
   const e = $('eiland'), bd = document.body;
@@ -6714,7 +6717,7 @@ function pasBalkAan() {
   if (tel || innerWidth < 600) { tweeRijen(); return; }
   bd.classList.remove('telefoon');
   if (inst.balk) bd.classList.add('balk-' + inst.balk);
-  metAantal(0); zetEiland(true);
+  metAantal(0); zetEiland(IPAD);
   if (inst.balk === 'links' || inst.balk === 'rechts') {   // staand: eerst compacter, dan in zijn geheel kleiner, en anders schuiven
     if (hoogTeVeel()) metAantal(4);
     for (let k = 1; k <= 3 && hoogTeVeel(); k++) b.classList.add('v' + k);
