@@ -847,11 +847,14 @@ function opties(regel) {
   const vul = (ex, w) => { for (const p of o.params) ex = ex.replace(new RegExp('(?<![a-zA-Z])' + p.n + '(?![a-wzA-Z])', 'g'), '(' + (w ? w[p.n] : p.a) + ')'); return ex; };
   o.vul = vul;
   let wacht = null;   // naam voor een lijn of kromme: "k: 2x + 3y = 12", "l: y = 2x - 1"
-  const geefNaam = () => { if (!wacht) return; if (o.functies.length > wacht.f) o.functies[wacht.f].naam = wacht.n; else if ((o.vlijnen || []).length > wacht.v) (o.vnamen = o.vnamen || {})[wacht.v] = wacht.n; wacht = null; };
+  const geefNaam = () => { if (!wacht) return; if (wacht.kl && o.functies.length > wacht.f) { o.kleuren = o.kleuren || []; for (let i = 0; i < wacht.f; i++) o.kleuren[i] = o.kleuren[i] || ['blauw', 'rood', 'groen', 'oranje'][i % 4]; o.kleuren[wacht.f] = wacht.kl; }
+    if (!wacht.n) { wacht = null; return; } if (o.functies.length > wacht.f) o.functies[wacht.f].naam = wacht.n; else if ((o.vlijnen || []).length > wacht.v) (o.vnamen = o.vnamen || {})[wacht.v] = wacht.n; wacht = null; };
   for (let deel of regel.split(';')) {
     deel = deel.trim(); if (!deel) continue;
     let m; geefNaam();
-    { const q = deel.match(/^([a-wz](?:_\(\w+\)|_\w|\d)?)\s*:\s*(?=[^:]*=)/); if (q && !/->|→/.test(deel)) { wacht = { n: q[1], f: o.functies.length, v: (o.vlijnen || []).length }; deel = deel.slice(q[0].length); } }
+    { const q = deel.match(/^([a-wz](?:_\(\w+\)|_\w|\d)?)\s*:\s*(?=[^:]*=)/); if (q && !/->|→/.test(deel)) { wacht = { n: q[1], f: o.functies.length, v: (o.vlijnen || []).length }; deel = deel.slice(q[0].length); }
+      const k = /=/.test(deel) && !/^(lijn|asympt|symmetrieas|stippellijn|cirkel|punt)/i.test(deel) && deel.match(/\s+(rood|blauw|groen|oranje|paars|grijs|zwart)$/);
+      if (k) { deel = deel.slice(0, k.index); wacht = wacht || { n: '', f: o.functies.length, v: (o.vlijnen || []).length }; wacht.kl = k[1]; } }
     const num = v => parseFloat(String(v).replace(',', '.'));
     if ((m = deel.match(/^([xy])\s*=\s*(-?[\d.,]+)\s*\.\.\s*(-?[\d.,]+)$/))) o[m[1]] = [parseFloat(m[2].replace(',', '.')), parseFloat(m[3].replace(',', '.'))];
     else if ((m = deel.match(/^x\s*=\s*(-?[\d.,]*(?:\s*\/\s*\d+)?\s*(?:pi|π)?(?:\s*\/\s*\d+)?)\s*\.\.\s*(-?[\d.,]*(?:\s*\/\s*\d+)?\s*(?:pi|π)?(?:\s*\/\s*\d+)?)$/i)) && /pi|π/i.test(deel)) { o.x = [piGetal(m[1]), piGetal(m[2])]; o.pi = true; }
