@@ -744,7 +744,7 @@ function fmt(s) {
   // variabelen en namen van punten schuin: x, a, AB, △ABC (niet: sin, cos, woorden, de m van meter)
   h = h.replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])((?:[A-Z]'?){1,5}|[a-z])(?![A-Za-zÀ-ÿ])/g, (m, p, w, off, str) => (/^(GR|SOS|CAS|TOA|TI|HP|MAX|MIN|ROOT|ISCT|INTSCT|ZERO|TABLE|CALC|TRACE|FUNC|MATH|MENU|MODE|GRAPH|SHIFT|ALPHA|ENTER|SOLVE|VARS|STAT|EXE|ANS|DEL|OK|OF|BMI|BTW|CO|NS|KNMI|CBS|VS|EU|LED|TV|PC|ICT)$/.test(w) && !/^(<sub>|_)/.test(str.slice(off + m.length)) || /^\d/.test(str.slice(off + m.length))) || w === 'm' && /\d\s$/.test(str.slice(0, off + p.length))
     || /^[a-z]$/.test(w) && (/(^|[^A-Za-z])(km|m|cm|mm|dm|kg|g|l|ml|mg|kWh|W|N|€)\/$/.test(str.slice(0, off + p.length)) && /^[suhlgm]$/.test(w) || /^[mgl]$/.test(w) && /^\/(s|u|h|min|uur|sec|l|kg|m|dag|jaar|km|cm)(?![A-Za-z])/.test(str.slice(off + m.length)))
-    || /(<b>|\*\*)$/.test(str.slice(0, off + p.length)) && /^(<\/b>|\*\*)/.test(str.slice(off + m.length)) && /^[A-Z]$/.test(w)
+    || /(<b>|\*\*)$/.test(str.slice(0, off + p.length)) && /^(<\/b>|\*\*)/.test(str.slice(off + m.length)) && /^[A-Za-p]$/.test(w)
     || /^[a-z]$/.test(w) && (/^\.[a-z]\./.test(str.slice(off + m.length)) || /[a-z]\.$/.test(str.slice(0, off + p.length)) && /^\./.test(str.slice(off + m.length))) || /[°'’]$/.test(str.slice(0, off + p.length)) || /^-[a-z]{2}/.test(str.slice(off + m.length)) && !/^-(as|assen|co|waarde|richting|stelsel)/.test(str.slice(off + m.length)) || /^(I|II|III|IV)$/.test(w)
     || /^[a-p]$/.test(w) && /^\s*$/.test(str.slice(0, off + p.length).replace(/<[^>]*>/g, '')) && /^\.\s/.test(str.slice(off + m.length)) ? m : p + '\u000e' + w + '\u000f');   // eenheden als m/s en km/u rechtop
   h = h.replace(/-(?!(?!sqrt|root)[a-zA-ZÀ-ÿ]{2})/g, '−');   // min-teken, maar een streepje in woorden (x-as) blijft
@@ -3240,6 +3240,7 @@ function toenamediagramSVG(regel) {
   return s + '</svg>';
 }
 /* getallen netjes: hooguit 2 decimalen, komma, echt minteken */
+function getal2(v) { return Math.abs(Math.round(v * 100) / 100 - v) < 1e-9 ? getal(v) : (Math.round(v * 100) / 100 || 0).toFixed(2).replace('.', ',').replace('-', '−'); }
 function getal(v) { let r = Math.round(v * 100) / 100; if (Object.is(r, -0)) r = 0; return String(r).replace('.', ',').replace('-', '−'); }
 let PI_AS = false;
 function coord(x, y) { if (PI_AS && /π/.test(piLabel(x))) return `(${piLabel(x)}, ${getal(y)})`; return Number.isInteger(Math.round(x * 100) / 100) && Number.isInteger(Math.round(y * 100) / 100) ? `(${getal(x)}, ${getal(y)})` : `(${getal(x)}; ${getal(y)})`; }
@@ -3783,12 +3784,13 @@ const ANIM = {
       const r0 = 40 + i * 18, n = Math.max(2, Math.ceil(Math.abs(g) / 4)); let d = '';
       if (Math.abs(g) >= 0.5) for (let k = 0; k <= n; k++) { const q = g * k / n, rr = r0 + 9 * Math.abs(q) / 360, a = q * Math.PI / 180; d += (k ? 'L' : 'M') + (cx + rr * Math.cos(a)).toFixed(1) + ' ' + (cy - rr * Math.sin(a)).toFixed(1); }
       zet('.cboog', { d });
-      const lab = t > 0 ? (namen[i] ? namen[i] + ' ' : '') + `(${getal(c)}; ${getal(sn)})` : '', w = 10.5 * lab.length;
+      const lab = t > 0 ? (namen[i] ? namen[i] + ' ' : '') + `(${getal2(c)}; ${getal2(sn)})` : '', w = 10.5 * lab.length;
       let lx = px + (c >= 0 ? 14 : -14), anchor = c >= 0 ? 'start' : 'end';
       if (anchor === 'end' && lx - w < 4) { lx = 4; anchor = 'start'; } if (anchor === 'start' && lx + w > 796) { lx = 796; anchor = 'end'; }
       const pl = zet('.cpl', { x: lx, y: py + (sn >= 0 ? -14 : 28), 'text-anchor': anchor }); pl.textContent = lab;
       const letter = i ? 'β' : 'α', is = v => Math.abs(Math.round(v * 100) / 100 - v) < 1e-9 ? ' = ' : ' ≈ ';
-      if (i === 0) { info[0].textContent = `α = ${hoekTekst(g)}`; info[1].textContent = `cos α${is(c)}${getal(c)}`; info[2].textContent = `sin α${is(sn)}${getal(sn)}`; }
+      const g2 = v => is(v) === ' = ' ? getal(v) : (Math.round(v * 100) / 100 || 0).toFixed(2).replace('.', ',').replace('-', '−');   // afgerond: −0,80
+      if (i === 0) { info[0].textContent = `α = ${hoekTekst(g)}`; info[1].textContent = `cos α${is(c)}${g2(c)}`; info[2].textContent = `sin α${is(sn)}${g2(sn)}`; }
       else info[3].textContent = t > 0 ? `β = ${hoekTekst(g)}` : '';
     });
   }
