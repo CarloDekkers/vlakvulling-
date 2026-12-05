@@ -614,7 +614,7 @@ dialog.grdlg.telgr{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh
   <div class="pp-kop">Raster</div><div class="pp-rij ap-seg" id="apRaster"></div>
   <div class="pp-kop">Waar</div><div class="pp-rij ap-seg" id="apWaar"></div>
   <div class="pp-kop">Tik om neer te zetten</div><div class="pp-rij" id="apKwad"></div>
-  <div class="hulp" style="max-width:330px">Het komt midden op de plek waar je nu kijkt. Verplaatsen: sleep het oranje bolletje, ook naar een ander stuk bord of een strook. <b>ertussen</b> maakt eerst ruimte op een nieuw vel. Later aanpassen: kies de <b>hand</b> en tik op een as.</div>
+  <div class="hulp" style="max-width:330px">Het komt midden op de plek waar je nu kijkt. Verplaatsen: sleep het blauwe rondje met de pijltjes (of het oranje bolletje), ook naar een ander stuk bord of een strook. <b>ertussen</b> maakt eerst ruimte op een nieuw vel. Later aanpassen: kies de <b>hand</b> en tik op een as.</div>
 </div>
 <div id="beeldBalk" hidden><span class="ab-t">Afbeelding: sleep hem, of trek aan het vierkantje</span><button data-r="weg" title="Deze afbeelding weghalen">Weghalen</button><button class="ab-ok" data-r="klaar">Klaar</button></div>
 <div id="assenBalk" hidden>
@@ -4470,6 +4470,7 @@ function liveStuk() {
 function assenBalkBij() {
   const b = $('assenBalk'), aan = !!(greep && greep.vorm === 'assen' && bordData.lijnen.includes(greep));
   if (b.hidden === aan) b.hidden = !aan;
+  schaalEl.style.marginBottom = aan ? b.offsetHeight + 30 + 'px' : '';   // ruimte onderaan: ook iets op het laatste vel kun je boven de balk schuiven
   if (!aan) { b.dataset.van = ''; return; }
   const q = greep.param;
   b.querySelectorAll('[data-r]').forEach(k => k.classList.toggle('aan', k.dataset.r === (q.raster || 'geen') || k.dataset.r === 'streep' && q.streep !== false || k.dataset.r === 'getal' && !!q.getal));
@@ -4546,7 +4547,17 @@ function nieuwAssenstelsel(c, waar = assenWaar) {
   const l = { blok, soort: 'pen', kleur: KLEUREN[0], dikte: DIKTES[1], vorm: 'assen', dicht: false, param: q, pts: assenPts(q), tijd: Date.now() };
   l.pts = l.pts.map(p => p ? [+p[0].toFixed(1), +p[1].toFixed(1)] : null); grenzen(l);
   doe({ t: 'erbij', lijnen: [l] }); greep = l; tekenLive();
-  if (nieuwBlok) requestAnimationFrame(() => { const el = blokEl(nieuwBlok.id); if (el) bord.scrollTo({ top: el.offsetTop * s + schaalEl.offsetTop - 10, behavior: 'smooth' }); });
+  requestAnimationFrame(() => assenInBeeld(l, nieuwBlok));
+}
+/* het nieuwe assenstelsel helemaal in beeld, boven de balk onderin (zodat je het meteen kunt pakken en verplaatsen) */
+function assenInBeeld(l, nieuwBlok) {
+  const q = l.param, dy = blokTops()[l.blok]; if (dy == null) return;
+  const rb = bord.getBoundingClientRect(), o = oorsprong(), ab = $('assenBalk'), onder = ab.hidden ? rb.bottom : ab.getBoundingClientRect().top - 16;
+  const boven = rb.top + o.y + (q.ya + dy - 30) * s, beneden = rb.top + o.y + (q.yb + dy + 30) * s;
+  let d = 0;
+  if (nieuwBlok) { const el = blokEl(nieuwBlok.id); if (el) d = rb.top + o.y + el.offsetTop * s - 10 - rb.top; }
+  if (beneden - d > onder) d = Math.min(boven - rb.top - 10, beneden - onder);   // past het niet, dan in ieder geval de bovenkant in beeld
+  if (Math.abs(d) > 2) bord.scrollBy({ top: d, behavior: 'smooth' });
 }
 /* ---------- afbeeldingen: uit een map of de fotorol, daarna verplaatsen en groter of kleiner maken ---------- */
 const beeldCache = new Map();
@@ -5500,6 +5511,7 @@ function schuifPunt(l, hs) {
 }
 function handvattenMetSchuif(l) {
   const hs = handvatten(l);
+  if (l.vorm === 'assen' && l.param) { const q = l.param; return hs.concat({ k: 'mv', p: [(q.ox + q.xb) / 2, (q.oy + q.ya) / 2], schuif: 1 }); }   // midden in het eerste kwadrant: altijd goed te pakken
   if (!l.param || vrijeVorm(l) || l.vorm === 'assen' || l.vorm === 'beeld' || !l.pts || !l.pts.length) return hs;
   return hs.concat({ k: 'mv', p: schuifPunt(l, hs), schuif: 1 });
 }
@@ -5543,7 +5555,7 @@ function sleepHandvat(l, k, pl) {   // pl: punt in coördinaten van het blok
   } else if (l.vorm === 'beeld') {
     sleepBeeld(q, k, pl); l.pts = beeldPts(q);
   } else if (l.vorm === 'assen') {
-    sleepAssen(q, k, pl); l.pts = assenPts(q);
+    sleepAssen(q, k === 'mv' ? 'o' : k, k === 'mv' ? [pl[0] - (q.xb - q.ox) / 2, pl[1] - (q.ya - q.oy) / 2] : pl); l.pts = assenPts(q);
   } else {
     const u = pl[q.as], v = pl[1 - q.as];
     if (k === 'top') { q.tu = u; q.tv = v; }
@@ -5569,7 +5581,7 @@ function tekenHandvatten() {
   if (vrijeVorm(greep) && greep.vorm !== 'lijn') { const b = vormKader(greep.pts), m = 14;
     lctx.setLineDash([6 / s, 5 / s]); lctx.lineWidth = 1.5 / s; lctx.strokeStyle = '#1f5fd1aa'; lctx.strokeRect(b.x0 - m, b.y0 - m + dy, b.x1 - b.x0 + 2 * m, b.y1 - b.y0 + 2 * m); lctx.setLineDash([]); }
   for (const h of handvattenMetSchuif(greep)) {
-    if (h.k === 'mv' && greep.vorm !== 'beeld' && greep.vorm !== 'assen') { tekenSchuifSymbool(h.p[0], h.p[1] + dy); continue; }
+    if (h.k === 'mv' && greep.vorm !== 'beeld') { tekenSchuifSymbool(h.p[0], h.p[1] + dy); continue; }
     lctx.beginPath();
     if (h.schaal) { const z = 12 / s; lctx.rect(h.p[0] - z, h.p[1] + dy - z, 2 * z, 2 * z); } else lctx.arc(h.p[0], h.p[1] + dy, (h.top ? 13 : 10) / s, 0, 7);
     lctx.fillStyle = h.top ? '#e8833aee' : '#ffffffee'; lctx.fill(); lctx.lineWidth = 3 / s; lctx.strokeStyle = h.top ? '#ffffff' : '#1f5fd1'; lctx.stroke();
