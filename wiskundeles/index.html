@@ -1082,7 +1082,7 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
     const d = klaar + 0.3 + n * 1.4;
     s += `<path class="teken" pathLength="1" clip-path="url(#c${id})" d="M${X(x0)} ${Y(rc * x0 + b)}L${X(x1)} ${Y(rc * x1 + b)}" stroke="#1f8a4c" stroke-width="3" style="--d:${d}s;--t:1s"/>
       <g class="vs" style="--d:${d + 0.9}s"><circle cx="${X(a)}" cy="${Y(f(a))}" r="7" fill="#1f8a4c" stroke="#fff" stroke-width="2"/>
-      <text x="${X(a) + (a >= (x0 + x1) / 2 ? 14 : -14)}" y="${Y(f(a)) + (rc * (a >= (x0 + x1) / 2 ? 1 : -1) > 0 ? 30 : -16)}" text-anchor="${a >= (x0 + x1) / 2 ? 'start' : 'end'}" font-size="19" font-weight="700" fill="#1f8a4c" paint-order="stroke" stroke="#fff" stroke-width="5">y = ${lineair(rc, b)}</text></g>`;
+      <text x="${X(a) + (a >= (x0 + x1) / 2 ? 14 : -14)}" y="${Y(f(a)) + (rc * (a >= (x0 + x1) / 2 ? 1 : -1) > 0 ? 30 : -16)}" text-anchor="${a >= (x0 + x1) / 2 ? 'start' : 'end'}" font-size="19" font-weight="700" fill="#1f8a4c" paint-order="stroke" stroke="#fff" stroke-width="5">${AX[1]} = ${lineair(rc, b, AX[0])}</text></g>`;
   });
   // toename op de grafiek: per interval een trapje (Δx opzij, Δy omhoog of omlaag)
   if (o.toename && f0) {
@@ -3243,9 +3243,9 @@ function toenamediagramSVG(regel) {
 function getal(v) { let r = Math.round(v * 100) / 100; if (Object.is(r, -0)) r = 0; return String(r).replace('.', ',').replace('-', '−'); }
 let PI_AS = false;
 function coord(x, y) { if (PI_AS && /π/.test(piLabel(x))) return `(${piLabel(x)}, ${getal(y)})`; return Number.isInteger(Math.round(x * 100) / 100) && Number.isInteger(Math.round(y * 100) / 100) ? `(${getal(x)}, ${getal(y)})` : `(${getal(x)}; ${getal(y)})`; }
-function lineair(a, b) {
+function lineair(a, b, x = 'x') {
   const ra = Math.round(a * 100) / 100, rb = Math.round(b * 100) / 100;
-  let t = ra === 0 ? '' : ra === 1 ? 'x' : ra === -1 ? '−x' : getal(ra) + 'x';
+  let t = ra === 0 ? '' : ra === 1 ? x : ra === -1 ? '−' + x : getal(ra) + x;
   if (!t) return getal(rb);
   return rb === 0 ? t : t + (rb < 0 ? ' − ' : ' + ') + getal(Math.abs(rb));
 }
