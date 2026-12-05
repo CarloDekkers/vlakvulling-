@@ -4388,9 +4388,16 @@ function maakPdf(paginas) {   // paginas: [{ jpg: Uint8Array, w, h }] → een A4
   return new Blob(delen, { type: 'application/pdf' });
 }
 /* ---------- les opslaan en openen: één bestand met het hele bord, ook de opgaven zelf ---------- */
+/* niveau en vak voor de naam van de les, uit het boek van de opgaven op het bord (anders het gekozen boek): "havo 4 wi B " */
+function lesNiveau() {
+  const boeken = bordData.blokken.map(b => (b.ref || '').replace(/^opgave:/, '').split('|')[0]).filter(Boolean);
+  const boek = boeken[0] || $('boekKeuze').value || opslag.lees('laatsteBoek', '') || '';
+  const n = boek.match(/\b(havo|vwo|vmbo(?:[- ]?(?:gt|kb|bb|tl))?|mavo)\s*(\d)/i), v = boek.match(/wiskunde\s*([A-D])\b/i);
+  return (n ? n[1].toLowerCase() + ' ' + n[2] + ' ' : '') + (v ? 'wi ' + v[1].toUpperCase() + ' ' : '');
+}
 async function lesOpslaan() {
   sluitPenPaneel(); sluitAssenPaneel(); bewaarBordNu();
-  const d = new Date(), std = `Les ${d.getDate()}-${d.getMonth() + 1}-${d.getFullYear()}`;
+  const d = new Date(), std = `Les ${lesNiveau()}${d.getDate()}-${d.getMonth() + 1}-${d.getFullYear()}`;
   let naam = prompt('Naam van de les', bordData.lesNaam || std); if (naam == null) return;
   naam = naam.trim().replace(/[\\/:*?"<>|]+/g, '-') || std;
   const refs = [...new Set(bordData.blokken.map(b => b.ref).filter(Boolean))];
