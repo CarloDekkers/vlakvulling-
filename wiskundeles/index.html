@@ -553,6 +553,10 @@ body.telefoon #printKnop{display:none}
     <span id="abKwad" class="ab-rij"></span>
   </div>
   <div class="ab-rij">
+    <span class="ab-t">Papier</span>
+    <button data-pp="" title="Gewoon assenstelsel">gewoon</button><button data-pp="log" title="Enkel logaritmisch: de y-as logaritmisch">enkel log</button><button data-pp="loglog" title="Dubbel logaritmisch: beide assen logaritmisch">dubbel log</button><button data-pp="normaal" title="Normaal waarschijnlijkheidspapier: de y-as in procenten">normaal</button>
+  </div>
+  <div class="ab-rij">
     <button data-r="streep" title="Streepjes op de assen">streepjes</button><button data-r="getal" title="Getallen bij de streepjes">getallen</button>
     <span id="abElk" class="ab-rij"><span class="ab-k">bij elk</span><button data-ge="1">1e</button><button data-ge="2">2e</button><button data-ge="3">3e</button><button data-ge="5">5e</button><span class="ab-k">streepje</span></span>
     <span class="ab-scheid"></span>
@@ -4165,11 +4169,15 @@ function assenBalkBij() {
   b.dataset.bron = greep.bron ? 'ja' : 'nee';
   $('abElk').hidden = !q.getal; $('abElk').querySelectorAll('[data-ge]').forEach(k => k.classList.toggle('aan', +k.dataset.ge === (q.getalElk || 1)));
   const br = assenBereik(q), kw = assenKwadrant(q);
+  b.querySelectorAll('[data-pp]').forEach(k => k.classList.toggle('aan', k.dataset.pp === (q.papier || '')));
+  $('abKwad').hidden = !!q.papier; $('abYmin').disabled = $('abYmax').disabled = yNorm(q); $('abStap').disabled = !!xLog(q);
   $('abKwad').innerHTML = KWADRANTEN.map(([c, t]) => `<button class="kw${c === kw ? ' aan' : ''}" data-kw="${c}" title="${t}">${kwadIcoon(c)}</button>`).join('');
   // de getallen alleen opnieuw invullen als het om een ander assenstelsel gaat of als je er niet in typt
-  const sleutel = JSON.stringify(br);
+  if (yLog(q)) { br.ymin = 10 ** q.ydec[0]; br.ymax = 10 ** q.ydec[1]; } else if (yNorm(q)) { br.ymin = NORM_RAND[0]; br.ymax = NORM_RAND[1]; }
+  if (xLog(q)) { br.xmin = 10 ** q.xdec[0]; br.xmax = 10 ** q.xdec[1]; }
+  const sleutel = JSON.stringify(br) + (q.papier || '');
   if (b.dataset.van !== sleutel) { b.dataset.van = sleutel; const fm = v => String(+v.toPrecision(10)).replace('.', ',');
-    for (const [id, v] of [['abXmin', br.xmin], ['abXmax', br.xmax], ['abYmin', br.ymin], ['abYmax', br.ymax], ['abStap', br.stap]]) if (document.activeElement !== $(id)) $(id).value = fm(v); }
+    for (const [id, v] of [['abXmin', br.xmin], ['abXmax', br.xmax], ['abYmin', br.ymin], ['abYmax', br.ymax], ['abStap', br.stap]]) if (document.activeElement !== $(id)) $(id).value = q.papier && (id[3] === 'Y' && yLog(q) || id[3] === 'X' && xLog(q)) ? logGetal(v) : fm(v); }
 }
 /* bereik van een assenstelsel: hoeveel hokjes elke kant op, maal de waarde van een hokje */
 function assenBereik(q) {
@@ -4900,6 +4908,27 @@ function sleepAssen(q, k, pl) {
     q.e *= nf; for (const c of ['xa', 'xb']) q[c] = q.ox + (q[c] - q.ox) * nf; for (const c of ['ya', 'yb']) q[c] = q.oy + (q[c] - q.oy) * nf;
   }
 }
+/* bijzonder papier: enkel en dubbel logaritmisch, normaal waarschijnlijkheidspapier */
+const yLog = q => q.papier === 'log' || q.papier === 'loglog', xLog = q => q.papier === 'loglog', yNorm = q => q.papier === 'normaal';
+function probit(p) {   // inverse van de standaardnormale verdeling (Acklam)
+  const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239], b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572],
+    c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783], d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416], pl = 0.02425;
+  if (p < pl) { const q = Math.sqrt(-2 * Math.log(p)); return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+  if (p > 1 - pl) return -probit(1 - p);
+  const q = p - 0.5, r = q * q; return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+}
+const NORM_P = [1, 2, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 98, 99], NORM_LABEL = [1, 5, 10, 20, 50, 80, 90, 95, 99], NORM_RAND = [0.5, 99.5];
+function logGetal(v) { const k = Math.round(Math.log10(v)); if (Math.abs(v - 10 ** k) < 1e-9 * v && (k >= 6 || k <= -4)) return '10' + String(k).replace('-', '⁻').replace(/\d/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]); return String(+v.toPrecision(6)).replace('.', ','); }
+/* streepjes van een bijzondere as: [plek, waarde, met getal?] */
+function bijzStreepjes(q, as) {
+  const pad = 0.8 * q.e, uit = [];
+  if (as === 'y' && yNorm(q)) { const L = q.oy - q.ya - pad, z0 = probit(NORM_RAND[0] / 100), z1 = probit(NORM_RAND[1] / 100);
+    for (const p of NORM_P) uit.push([q.oy - (probit(p / 100) - z0) / (z1 - z0) * L, p, NORM_LABEL.includes(p), NORM_LABEL.includes(p)]); return uit; }
+  const [m0, m1] = (as === 'y' ? q.ydec : q.xdec) || [0, 3], L = as === 'y' ? q.oy - q.ya - pad : q.xb - q.ox - pad, dec = L / (m1 - m0), plek = v => as === 'y' ? q.oy - (Math.log10(v) - m0) * dec : q.ox + (Math.log10(v) - m0) * dec;
+  for (let m = m0; m < m1; m++) for (let k = 1; k <= 9; k++) { const v = k * 10 ** m; uit.push([plek(v), v, k === 1 || dec > 160 && (k === 2 || k === 5) || dec > 300 && k === 3, k === 1]); }
+  uit.push([plek(10 ** m1), 10 ** m1, true, true]);
+  return uit;
+}
 const SERIF = '"Times New Roman", Times, "STIX Two Text", "Liberation Serif", "Noto Serif", serif';
 const RASTER = { licht: '#dde6f2', ruit: '#b8c8de', donker: '#8199bb', punt: '#7189ab' };
 function tekenAssen(ctx, l, dy) {
@@ -4907,12 +4936,18 @@ function tekenAssen(ctx, l, dy) {
   const xs = [], ys = [];
   for (let x = ox + e; x < X1 - 4; x += e) xs.push(x); for (let x = ox - e; x > X0 + 4; x -= e) xs.push(x);
   for (let y = oy + e; y < Y1 - 4; y += e) ys.push(y); for (let y = oy - e; y > Y0 + 4; y -= e) ys.push(y);
+  const by = yLog(q) || yNorm(q) ? bijzStreepjes(q, 'y').map(t => [t[0] + dy, t[1], t[2], t[3]]) : null, bx = xLog(q) ? bijzStreepjes(q, 'x') : null;
+  if (by) { ys.length = 0; for (const t of by) if (Math.abs(t[0] - oy) > 1 && t[0] > Y0 + 2) ys.push(t[0]); }
+  if (bx) { xs.length = 0; for (const t of bx) if (Math.abs(t[0] - ox) > 1 && t[0] < X1 - 2) xs.push(t[0]); }
   ctx.save(); ctx.setLineDash([]); ctx.globalAlpha = 1;
   const r = q.raster || 'geen';
   if (r === 'punt') { ctx.fillStyle = RASTER.punt; for (const x of xs.concat(ox)) for (const y of ys.concat(oy)) { ctx.beginPath(); ctx.arc(x, y, Math.max(1.6, e * 0.06), 0, 7); ctx.fill(); } }
   else if (r !== 'geen') {
     ctx.strokeStyle = RASTER[r]; ctx.lineWidth = r === 'donker' ? 1.6 : 1.2; ctx.beginPath();
     for (const x of xs) { ctx.moveTo(x, Y0); ctx.lineTo(x, Y1); } for (const y of ys) { ctx.moveTo(X0, y); ctx.lineTo(X1, y); } ctx.stroke();
+    if (by || bx) { ctx.lineWidth = r === 'donker' ? 2.6 : 2; ctx.beginPath();   // de hoofdlijnen (decaden) iets dikker
+      for (const t of by || []) if (t[3] && Math.abs(t[0] - oy) > 1) { ctx.moveTo(X0, t[0]); ctx.lineTo(X1, t[0]); }
+      for (const t of bx || []) if (t[3] && Math.abs(t[0] - ox) > 1) { ctx.moveTo(t[0], Y0); ctx.lineTo(t[0], Y1); } ctx.stroke(); }
   }
   ctx.strokeStyle = l.kleur; ctx.fillStyle = l.kleur; ctx.lineWidth = l.dikte; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   ctx.beginPath(); ctx.moveTo(X0, oy); ctx.lineTo(X1, oy); ctx.moveTo(ox, Y1); ctx.lineTo(ox, Y0);
@@ -4930,9 +4965,11 @@ function tekenAssen(ctx, l, dy) {
     const breed = Math.max(ctx.measureText(tekst(nx)).width, ctx.measureText(tekst(-nxa)).width), om = q.getalElk || 1, past = (m, min) => m * e >= min, kies = min => [1, 2, 3, 4, 5, 10, 20, 50].map(m => m * om).find(m => past(m, min)) || 100 * om,
       elk = kies(breed + 8), elkY = kies(fs * 1.2);
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    for (const x of xs) { const i = Math.round((x - ox) / e); if (i % elk === 0 && x < X1 - 22) ctx.fillText(tekst(i), x, oy + k + 4); }
+    if (bx) { for (const t of bx) if (t[2] && t[0] < X1 - 22) ctx.fillText(logGetal(t[1]), t[0], oy + k + 4); }
+    else for (const x of xs) { const i = Math.round((x - ox) / e); if (i % elk === 0 && x < X1 - 22) ctx.fillText(tekst(i), x, oy + k + 4); }
     ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-    for (const y of ys) { const i = Math.round((oy - y) / e); if (i % elkY === 0 && y > Y0 + 24) ctx.fillText(tekst(i), ox - k - 5, y); }
+    if (by) { for (const t of by) if (t[2] && t[0] > Y0 + 24) ctx.fillText(yNorm(q) ? String(t[1]).replace('.', ',') : logGetal(t[1]), ox - k - 5, t[0]); }
+    else for (const y of ys) { const i = Math.round((oy - y) / e); if (i % elkY === 0 && y > Y0 + 24) ctx.fillText(tekst(i), ox - k - 5, y); }
     void ny; void nyb;
   }
   // klein dicht driehoekje, net als in de uitleg en de opgaven: de as loopt door
@@ -4942,7 +4979,10 @@ function tekenAssen(ctx, l, dy) {
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   // x onder de x-as, y links van de y-as; schuin, in het lettertype van de uitwerkingen
   ctx.font = `italic 30px ${SERIF}`; ctx.fillText('x', X1 - 6, oy + 24); ctx.fillText('y', ox - 20, Y0 + 8);
-  ctx.font = `${q.getal ? 22 : 24}px ${SERIF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(q.getal ? '0' : 'O', ox - 14, oy + 18);
+  ctx.font = `${q.getal ? 22 : 24}px ${SERIF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (!q.papier) ctx.fillText(q.getal ? '0' : 'O', ox - 14, oy + 18);
+  else if (!bx && q.getal) ctx.fillText('0', ox, oy + k + 4 + 11);   // de x-as begint gewoon bij 0; de y-as heeft zijn eigen begin
+  if (yNorm(q)) { ctx.font = `${Math.max(15, Math.min(22, e * 0.45))}px ${SERIF}`; ctx.textAlign = 'left'; ctx.fillText('%', ox + 14, Y0 + 8); }
   ctx.restore();
 }
 /* een getekende wiskundefiguur zonder eigen bolletjes (lijn, cirkel, ellips, veelhoek, boog, hyperbool ...) kun je verplaatsen en groter of kleiner maken */
@@ -5113,6 +5153,10 @@ function eindeWijzer(e) {
 }
 bord.addEventListener('pointerup', eindeWijzer);
 $('assenBalk').addEventListener('click', e => {
+  const pp = e.target.closest('[data-pp]');
+  if (pp && greep && greep.vorm === 'assen') { const p = pp.dataset.pp; wijzigAssen(q => { if ((q.papier || '') === p) return false; q.papier = p; if (!p) return;
+    q.ydec = q.ydec || [0, 3]; if (p === 'loglog') { q.xdec = q.xdec || [0, 3]; q.xa = q.ox; }
+    q.yb = q.oy; if ((q.raster || 'geen') === 'geen') q.raster = 'ruit'; q.getal = true; }); return; }   // log en normaal: alleen het eerste kwadrant
   const ge = e.target.closest('[data-ge]');
   if (ge && greep && greep.vorm === 'assen') { wijzigAssen(q => { q.getalElk = +ge.dataset.ge; }); return; }
   const kw = e.target.closest('[data-kw]');
@@ -5135,6 +5179,18 @@ $('assenBalk').addEventListener('change', e => {
   const g = id => { const v = parseFloat(String($(id).value).replace(',', '.').replace('−', '-')); return isFinite(v) ? v : NaN; };
   const b = { xmin: g('abXmin'), xmax: g('abXmax'), ymin: g('abYmin'), ymax: g('abYmax'), stap: g('abStap') };
   const fout = t => { melding(t); $('assenBalk').dataset.van = ''; assenBalkBij(); };
+  const q0 = greep.param;
+  if (q0.papier) {   // bijzonder papier: een logaritmische as gaat van decade tot decade, de normale y-as ligt vast
+    const nb = assenBereik(q0), dec = (a, z, as) => { if (!(a > 0 && z > a)) return null; const m0 = Math.floor(Math.log10(a) + 1e-9); let m1 = Math.ceil(Math.log10(z) - 1e-9); if (m1 <= m0) m1 = m0 + 1; return [m0, m1]; };
+    const g2 = id => { const t = String($(id).value).replace(/10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)/, (m, p) => 'e' + p.replace('⁻', '-').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c))); return parseFloat(t.replace(',', '.').replace(/^e/, '1e')); };
+    let yd = q0.ydec, xd = q0.xdec;
+    if (yLog(q0)) { yd = dec(g2('abYmin'), g2('abYmax')); if (!yd) return fout('Logaritmische y-as: van een getal groter dan 0 tot een groter getal'); if (yd[1] - yd[0] > 8) return fout('Te veel decaden: kies hoogstens 8'); }
+    if (xLog(q0)) { xd = dec(g2('abXmin'), g2('abXmax')); if (!xd) return fout('Logaritmische x-as: van een getal groter dan 0 tot een groter getal'); if (xd[1] - xd[0] > 8) return fout('Te veel decaden: kies hoogstens 8'); }
+    const linX = !xLog(q0) && (b.xmin !== nb.xmin || b.xmax !== nb.xmax || b.stap !== nb.stap);
+    if (linX && (isNaN(b.xmin) || isNaN(b.xmax) || !(b.stap > 0) || b.xmin > 0 || !(b.xmax > 0))) return fout('x: het begin 0 of negatief, het eind groter dan 0');
+    wijzigAssen(q => { q.ydec = yd; q.xdec = xd; if (linX) { const yb = { ymin: nb.ymin, ymax: nb.ymax }; zetAssenBereik(q, { xmin: b.xmin, xmax: b.xmax, ymin: yb.ymin * b.stap / nb.stap, ymax: yb.ymax * b.stap / nb.stap, stap: b.stap }, true); } });
+    return;
+  }
   if (Object.values(b).some(isNaN)) return fout('Vul overal een getal in');
   if (!(b.stap > 0)) return fout('Een hokje moet meer dan 0 zijn');
   if (b.xmin > 0 || b.ymin > 0) return fout('Het begin moet 0 of negatief zijn: de assen gaan door de oorsprong');
