@@ -257,6 +257,7 @@ svg.grafiek .teken{fill:none;stroke-dasharray:1;stroke-dashoffset:1}
 .zien svg.grafiek .teken{stroke-dashoffset:0;transition:stroke-dashoffset var(--t,1s) ease-in-out var(--d,0s)}
 svg.grafiek .vs{opacity:0;transition:opacity .45s}
 .grfig{position:relative;display:inline-block;line-height:0}
+.grfig:has(.grzelfk){margin-bottom:40px}.grzelfk{position:absolute;top:100%;margin-top:7px;left:0;font-size:15px!important;padding:5px 14px!important;padding:3px 10px;border-radius:999px;border:0;background:#1f5fd1;color:#fff;font:800 13px/1.2 Nunito,sans-serif;cursor:pointer;box-shadow:0 1px 3px #0005}
 .grspeel{position:absolute;top:1.2%;right:9%;height:auto;min-width:0;padding:3px 10px;border-radius:999px;border:0;background:#e3262b;color:#fff;font:800 13px/1.2 Nunito,sans-serif;cursor:pointer;box-shadow:0 1px 3px #0005}
 .grcur{animation:grknip 1s steps(1) infinite}@keyframes grknip{50%{opacity:0}}
 dialog.grdlg{max-width:min(1240px,98vw);overflow:auto;max-height:94vh;max-height:94dvh}
@@ -917,10 +918,27 @@ function schuifZet(svg, s) {
 }
 function schuifStart(root) { root.querySelectorAll('svg[data-schuif]').forEach(svg => { if (svg._sch) return; svg._sch = 1; schuifZet(svg, +svg.dataset.schuif.split('|')[4]); }); }
 new MutationObserver(() => schuifStart(vel)).observe(vel, { childList: true, subtree: true });
-vel.addEventListener('input', e => { const i = e.target.closest('.schuif input'); if (!i) return; const svg = i.closest('.fig').querySelector('svg[data-schuif]'); if (svg) schuifZet(svg, +i.value); });
+/* zodra de stap in beeld komt, speelt de figuur één keer vanzelf: van het begin naar het doel (7e veld van data-schuif) */
+function schuifStop(svg) { if (svg._loop) cancelAnimationFrame(svg._loop); svg._loop = 0; const k = svg.closest('.fig') && svg.closest('.fig').querySelector('.sspeel'); if (k) { k.classList.remove('aan'); k.textContent = '▶'; } }
+function schuifNaar(svg, doel, duur, klaar) {
+  const inp = svg.closest('.fig') && svg.closest('.fig').querySelector('.schuif input'); if (!inp) return;
+  schuifStop(svg); const v0 = +inp.value, k = svg.closest('.fig').querySelector('.sspeel'); let t0 = null;
+  if (k) { k.classList.add('aan'); k.textContent = '❚❚'; }
+  const glad = u => u < .5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u);
+  const stap = t => { if (t0 == null) t0 = t; const u = Math.min(1, (t - t0) / duur), v = v0 + (doel - v0) * glad(u);
+    inp.value = v; schuifZet(svg, v); if (u < 1 && svg.isConnected) svg._loop = requestAnimationFrame(stap); else { schuifStop(svg); if (u >= 1) { inp.value = doel; schuifZet(svg, +inp.value); klaar && klaar(); } } };
+  svg._loop = requestAnimationFrame(stap);
+}
+const ZACHT = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function schuifAuto() { if (ZACHT) return; vel.querySelectorAll('.stap.zien svg[data-schuif]').forEach(svg => {
+  if (svg._auto) return; svg._auto = 1; const sp = svg.dataset.schuif.split('|'); if (sp[6] == null || sp[6] === '') return;
+  setTimeout(() => { if (svg._hand || !svg.isConnected) return; schuifNaar(svg, +sp[6], Math.max(2500, Math.abs(+sp[6] - +sp[4]) / (+sp[2] - +sp[1]) * 6000)); }, +(sp[7] || 1800)); }); }
+new MutationObserver(schuifAuto).observe(vel, { attributes: true, attributeFilter: ['class'], subtree: true, childList: true });
+vel.addEventListener('pointerdown', e => { const f = e.target.closest('.fig'); const svg = f && f.querySelector('svg[data-schuif]'); if (svg && e.target.closest('.schuif')) { svg._hand = 1; if (!e.target.closest('.sspeel')) schuifStop(svg); } });
+vel.addEventListener('input', e => { const i = e.target.closest('.schuif input'); if (!i) return; const svg = i.closest('.fig').querySelector('svg[data-schuif]'); if (svg) { svg._hand = 1; schuifStop(svg); schuifZet(svg, +i.value); } });
 vel.addEventListener('click', e => { const k = e.target.closest('.sspeel'); if (!k) return;
   const fig = k.closest('.fig'), svg = fig.querySelector('svg[data-schuif]'), inp = fig.querySelector('.schuif input'); if (!svg) return;
-  if (svg._loop) { cancelAnimationFrame(svg._loop); svg._loop = 0; k.classList.remove('aan'); k.textContent = '▶'; return; }
+  svg._hand = 1; if (svg._loop) { schuifStop(svg); return; }
   const a = +inp.min, b = +inp.max, duur = 5000; let t0 = null, v0 = +inp.value; if (v0 >= b - 1e-9) v0 = a;
   k.classList.add('aan'); k.textContent = '❚❚';
   const stap = t => { if (t0 == null) t0 = t - (v0 - a) / (b - a) * duur; const v = Math.min(b, a + (b - a) * (t - t0) / duur);
@@ -4065,7 +4083,7 @@ function regelHTML(r) {
         const sch = svg.match(/data-schuif="([^"]*)"/), sp = sch && sch[1].split('|');   // naam|van|tot|stap|begin|decimalen
         const regel = sp ? `<span class="schuif"><button class="sspeel" title="Laat bewegen">▶</button><input type="range" min="${sp[1]}" max="${sp[2]}" step="${sp[3]}" value="${sp[4]}"><span class="sw">${fmt(sp[0])} = <b>${String((+sp[4]).toFixed(+sp[5] || 2)).replace('.', ',')}</b></span></span>` : '';
         return `<span class="fig${f[1] ? ' rechts' : ''}">${k.startsWith('_') ? '' : `<b>${esc(k)}</b>`}${svg}${regel}</span>`; } }
-    if (/^gr\s*:/i.test(t)) return `<span class="grfig">${grSVG(t)}<button class="grspeel" data-gr="${esc(t.trim())}" title="Laat zien welke toetsen je indrukt">▶ toetsen</button></span>`;
+    if (/^gr\s*:/i.test(t)) return `<span class="grfig">${grSVG(t)}<button class="grspeel" data-gr="${esc(t.trim())}" title="Laat zien welke toetsen je indrukt">▶ toetsen</button><button class="grzelfk" data-gr="${esc(t.trim())}" title="Een werkende rekenmachine met deze formules: doe het zelf">✎ zelf doen</button></span>`;
     if (/^grafiek\s*:/i.test(t)) return grafiekSVG(t.replace(/^grafiek\s*:/i, ''));
     if (/^getallenlijn\s*:/i.test(t)) return getallenlijnSVG(t);
     if (/^toenamediagram\s*:/i.test(t)) return toenamediagramSVG(t);
@@ -4327,6 +4345,10 @@ vel.addEventListener('click', e => {
   else if (k.dataset.k === 'verder') volgendeStap(1, id);
   else if (k.dataset.k === 'terug') volgendeStap(-1, id);
   else if (k.classList.contains('grspeel')) grOpen(k.dataset.gr, 'Zo doe je het op de GR');
+  else if (k.classList.contains('grzelfk')) {   // dezelfde formules en hetzelfde venster, maar nog niets uitgerekend: jij drukt de toetsen
+    const r = k.dataset.gr.replace(/;\s*(snijpunt|nulpunt|minimum|maximum|waarde|dy\/dx|trace|met|op)\b[^;]*/gi, '');
+    grZelf(r); $('grEmuTerug').hidden = true; grTelTitel();
+    $('grIntro').innerHTML = regelHTML('De formules staan al in [toets:y=] en het venster is ingesteld. Druk op [toets:graph] en reken het zelf uit.'); }
 });
 $('grDemo').addEventListener('close', grStop);
 $('grSpeel').addEventListener('click', () => { if (grSpeler.loopt) { grStop(); grToon(false); } else { if (grSpeler.i >= grSpeler.st.length - 1) { grSpeler.i = 0; grToon(false); } grSpeel(); } });
