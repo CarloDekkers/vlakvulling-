@@ -106,10 +106,13 @@ body.eiland #eiland{display:flex}
 #eiland .ik:not(.aan):not(.dikte){color:var(--acc)}
 #eiland.twee .groep{display:grid;grid-template-columns:repeat(2,auto);justify-items:center;column-gap:2px}
 #eiland.twee #kleuren{column-gap:10px}
-#eilandGreep{width:44px;height:18px;display:grid;place-items:center;cursor:grab;touch-action:none;color:#b3a993}
+#eiland{touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}#eiland button{cursor:pointer}
+#eiland.zweeft{transition:left .22s ease,top .22s ease}
+#eilandGreep{width:44px;height:26px;margin-top:2px;border:0;border-radius:9px;background:transparent;padding:0;display:grid;place-items:center;cursor:grab!important;touch-action:none;color:#b3a993}#eilandGreep:active{background:#5f6f4a14}
 #eilandGreep svg{width:22px;height:11px;fill:currentColor}
 #eiland.sleept{opacity:.9;box-shadow:0 16px 44px #0005}
 body.eiland .les-los{display:none}
+body.eiland #balkKeuze [data-b="links"],body.eiland #balkKeuze [data-b="rechts"]{display:none}
 #lesKnop{display:none}
 body.eiland #lesKnop{display:flex;width:auto;gap:4px;padding:0 8px 0 10px;align-items:center;font:inherit;font-weight:800;font-size:16px}
 #lesKnop .pijl{width:16px;height:16px;stroke-width:2.4}
@@ -546,7 +549,7 @@ dialog.grdlg.telgr{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh
 </div>
 
 <div id="eiland" aria-label="Gereedschap">
-  <div id="eilandGreep" title="Sleep om het gereedschap te verplaatsen"><svg viewBox="0 0 24 12"><circle cx="6" cy="3" r="1.6"/><circle cx="12" cy="3" r="1.6"/><circle cx="18" cy="3" r="1.6"/><circle cx="6" cy="9" r="1.6"/><circle cx="12" cy="9" r="1.6"/><circle cx="18" cy="9" r="1.6"/></svg></div>
+  <button id="eilandGreep" title="Sleep om het gereedschap naar links of rechts te zetten" aria-label="Gereedschap verplaatsen"><svg viewBox="0 0 24 12"><circle cx="6" cy="3" r="1.6"/><circle cx="12" cy="3" r="1.6"/><circle cx="18" cy="3" r="1.6"/><circle cx="6" cy="9" r="1.6"/><circle cx="12" cy="9" r="1.6"/><circle cx="18" cy="9" r="1.6"/></svg></button>
   <div class="groep" id="eilandDikte"></div>
 </div>
 <div id="lesMenu" class="popup" hidden>
@@ -6634,7 +6637,7 @@ function zetBalkPlek(b) {
 /* knoppenbalk verslepen: pak hem bij het greepje (of een lege plek) en laat los; hij gaat naar de dichtstbijzijnde rand */
 {
   let sl = null;
-  const randBij = (x, y) => { const d = { '': y, onder: innerHeight - y, links: x, rechts: innerWidth - x }; return Object.keys(d).reduce((a, b) => d[b] < d[a] ? b : a); };
+  const randBij = (x, y) => { const d = { '': y, onder: innerHeight - y, links: x, rechts: innerWidth - x }; if (document.body.classList.contains('eiland')) { delete d.links; delete d.rechts; } return Object.keys(d).reduce((a, b) => d[b] < d[a] ? b : a); };
   const toonDoel = r => { const el = $('balkDoel'), B = 70, st = el.style; el.hidden = false;
     Object.assign(st, r === 'links' ? { left: '6px', top: '6px', width: B + 'px', height: (innerHeight - 12) + 'px' } : r === 'rechts' ? { left: (innerWidth - B - 6) + 'px', top: '6px', width: B + 'px', height: (innerHeight - 12) + 'px' }
       : { left: '6px', top: r === 'onder' ? (innerHeight - B - 6) + 'px' : '6px', width: (innerWidth - 12) + 'px', height: B + 'px' }); };
@@ -6672,24 +6675,38 @@ function zetEiland(aan) {
   if (aan) { $('eilandGreep').after($('gereedschap'), $('kleuren')); $('eilandDikte').append($('dikteKnop'), $('stippelKnop')); plaatsEiland(); }
   else { eilandAnker[0].after($('gereedschap'), $('kleuren')); eilandAnker[1].after($('dikteKnop'), $('stippelKnop')); $('bord').style.marginLeft = $('bord').style.marginRight = ''; }
 }
-function plaatsEiland() {   // staat het eiland tegen de linker- of rechterrand, dan schuift het bord opzij (zoals bij een balk links); ergens midden op het bord zweeft het
+function plaatsEiland() {   // het eiland staat altijd tegen de linker- of rechterkant van het bord (zoals Slide Over op de iPad); het bord schuift opzij en houdt dezelfde breedte
   const e = $('eiland'), bd = $('bord'), ml = parseFloat(bd.style.marginLeft) || 0, mr = parseFloat(bd.style.marginRight) || 0, q = bd.getBoundingClientRect();
   const r = { left: q.left - ml, right: q.right + mr, top: q.top, bottom: q.bottom, height: q.height };
   e.classList.remove('twee'); if (e.offsetHeight > r.height - 16) e.classList.add('twee');
-  const w = e.offsetWidth, h = e.offsetHeight, p = inst.eiland || {};
-  const x = p.x == null ? r.left + 8 : p.rechts ? innerWidth - p.x - w : p.x, y = p.y == null ? r.top + 8 : p.y;
-  const L = Math.round(Math.max(r.left + 6, Math.min(r.right - w - 6, x)));
-  e.style.left = L + 'px'; e.style.top = Math.round(Math.max(r.top + 6, Math.min(r.bottom - h - 6, y))) + 'px';
-  const nl = L <= r.left + 24 ? w + 16 : 0, nr = !nl && L + w >= r.right - 24 ? w + 16 : 0;
+  const w = e.offsetWidth, h = e.offsetHeight, p = inst.eiland || {}, rechts = !!p.rechts;
+  e.style.left = Math.round(rechts ? r.right - w - 8 : r.left + 8) + 'px';
+  e.style.top = Math.round(Math.max(r.top + 8, Math.min(r.bottom - h - 8, p.y == null ? r.top + 8 : p.y))) + 'px';
+  const nl = rechts ? 0 : w + 16, nr = rechts ? w + 16 : 0;
   if (nl !== ml) bd.style.marginLeft = nl ? nl + 'px' : ''; if (nr !== mr) bd.style.marginRight = nr ? nr + 'px' : '';
 }
-{ let sl = null; const g = $('eilandGreep'), e = $('eiland');
-  g.addEventListener('pointerdown', ev => { if (ev.button > 0) return; ev.preventDefault(); const r = e.getBoundingClientRect(); sl = { id: ev.pointerId, dx: ev.clientX - r.left, dy: ev.clientY - r.top }; g.setPointerCapture(ev.pointerId); e.classList.add('sleept'); sluitPenPaneel(); sluitAssenPaneel(); });
-  g.addEventListener('pointermove', ev => { if (!sl || ev.pointerId !== sl.id) return; e.style.left = (ev.clientX - sl.dx) + 'px'; e.style.top = (ev.clientY - sl.dy) + 'px'; });
-  const einde = ev => { if (!sl || ev.pointerId !== sl.id) return; sl = null; e.classList.remove('sleept');
-    const r = e.getBoundingClientRect(), rechts = r.left + r.width / 2 > innerWidth / 2;   // aan de rechterkant: onthoud de afstand tot de rechterrand
-    inst.eiland = { x: Math.round(rechts ? innerWidth - r.right : r.left), y: Math.round(r.top), rechts }; bewaarInst(); plaatsEiland(); };
-  g.addEventListener('pointerup', einde); g.addEventListener('pointercancel', einde); }
+/* slepen: aan het greepje of aan elke plek van het eiland die geen knop is; bij loslaten klikt het tegen de dichtstbijzijnde kant */
+{ let sl = null; const e = $('eiland');
+  const kant = x => x > innerWidth / 2;
+  const toonDoel = (rechts, y) => { const el = $('balkDoel'), r = e.getBoundingClientRect(), b = $('bord').getBoundingClientRect(), ml = parseFloat($('bord').style.marginLeft) || 0, mr = parseFloat($('bord').style.marginRight) || 0;
+    const L = rechts ? b.right + mr - r.width - 8 : b.left - ml + 8; el.hidden = false; Object.assign(el.style, { left: L + 'px', top: Math.max(b.top + 8, Math.min(b.bottom - r.height - 8, y)) + 'px', width: r.width + 'px', height: r.height + 'px' }); };
+  e.addEventListener('pointerdown', ev => {
+    if (ev.button > 0 || sl) return;
+    const greep = ev.target.closest('#eilandGreep'); if (!greep && ev.target.closest('button, .kleur')) return;
+    ev.preventDefault(); const r = e.getBoundingClientRect(); sl = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, dx: ev.clientX - r.left, dy: ev.clientY - r.top, bezig: false };
+    try { e.setPointerCapture(ev.pointerId); } catch (z) {} });
+  e.addEventListener('pointermove', ev => { if (!sl || ev.pointerId !== sl.id) return;
+    if (!sl.bezig) { if (Math.hypot(ev.clientX - sl.x, ev.clientY - sl.y) < 6) return; sl.bezig = true; e.classList.remove('zweeft'); e.classList.add('sleept'); sluitPenPaneel(); sluitAssenPaneel(); }
+    const L = ev.clientX - sl.dx, T = ev.clientY - sl.dy; e.style.left = L + 'px'; e.style.top = T + 'px'; toonDoel(kant(L + e.offsetWidth / 2), T); });
+  const einde = ev => { if (!sl || ev.pointerId !== sl.id) return; const was = sl; sl = null; $('balkDoel').hidden = true; e.classList.remove('sleept');
+    if (!was.bezig) return;
+    const r = e.getBoundingClientRect(); inst.eiland = { y: Math.round(r.top), rechts: kant(r.left + r.width / 2) }; bewaarInst();
+    e.classList.add('zweeft'); plaatsEiland(); setTimeout(() => e.classList.remove('zweeft'), 260); };
+  e.addEventListener('pointerup', einde); e.addEventListener('pointercancel', einde);
+  e.addEventListener('lostpointercapture', einde);
+  // een tik op het greepje is geen knop: niets doen
+  $('eilandGreep').addEventListener('click', ev => ev.preventDefault());
+}
 /* het menu Les: openen, opslaan, delen, afdrukken en schoonmaken op één plek (zoals in Keynote of Word) */
 { const mac = /Mac|iPhone|iPad/.test(navigator.platform) || /Macintosh/.test(navigator.userAgent);
   document.querySelectorAll('#lesMenu kbd').forEach(k => k.textContent = (mac ? '⌘' : 'Ctrl ') + k.dataset.toets);
@@ -6735,9 +6752,10 @@ function pasBalkAan() {
   }
   if (tel || innerWidth < 600) { tweeRijen(); return; }
   bd.classList.remove('telefoon');
-  if (inst.balk) bd.classList.add('balk-' + inst.balk);
+  const plek = IPAD && (inst.balk === 'links' || inst.balk === 'rechts') ? '' : inst.balk;   // naast het eiland staat de balk alleen boven of onder
+  if (plek) bd.classList.add('balk-' + plek);
   metAantal(0); zetEiland(IPAD);
-  if (inst.balk === 'links' || inst.balk === 'rechts') {   // staand: eerst compacter, dan in zijn geheel kleiner, en anders schuiven
+  if (plek === 'links' || plek === 'rechts') {   // staand: eerst compacter, dan in zijn geheel kleiner, en anders schuiven
     if (hoogTeVeel()) metAantal(4);
     for (let k = 1; k <= 3 && hoogTeVeel(); k++) b.classList.add('v' + k);
     if (hoogTeVeel()) { const z = b.clientHeight / b.scrollHeight; if (z >= BALK_MIN) bd.style.setProperty('--bzij', 58 * schaalBalk(z) + 'px'); else b.classList.add('v4'); }
