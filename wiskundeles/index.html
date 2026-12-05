@@ -86,7 +86,7 @@ body.balk2 #balk{flex-wrap:wrap;align-content:center;row-gap:4px;column-gap:0;he
 body.balk2 #balk .groep{border:0;padding:0}body.balk2 #balk .ruimte{flex:1 1 0;min-width:4px}
 body.balk2 #balk .breek{display:block;flex-basis:100%;height:0}body.balk2 #balk #kleuren{flex:1 1 0;min-width:0;justify-content:space-evenly;gap:4px;padding:0 0 0 10px}
 body.balk2 #gereedschap{margin-left:6px}body.balk2 #balk .ik,body.balk2 #menuKnop{height:40px}
-.breek{display:none}
+.breek{display:none}#balk.smal #strookKnop{display:none}body.telefoon #balk.smal{padding-left:calc(env(safe-area-inset-left) + 8px);padding-right:calc(env(safe-area-inset-right) + 8px)}
 /* telefoon: niet tegen de ronde hoeken aan, en een ruimer raakvlak (een vinger raakt vaak net onder het knopje) */
 body.telefoon #balk{padding-left:calc(env(safe-area-inset-left) + 14px);padding-right:calc(env(safe-area-inset-right) + 14px)}
 body.telefoon #balk button{position:relative}body.telefoon #balk button::after{content:'';position:absolute;left:-2px;right:-2px;top:-4px;bottom:-12px}body.balk2 #balk.k7 .ik{width:28px}body.balk2 #balk.k7 .ik svg{width:21px;height:21px}body.balk2 #balk.k7 .groep{gap:1px}body.balk2 #balk.k7{column-gap:0}body.balk2 #balk.k7 .ruimte{min-width:0}
@@ -99,7 +99,7 @@ body.telefoon #balk button{position:relative}body.telefoon #balk button::after{c
 #balkDoel[hidden]{display:none}
 body.balk-onder #balk{top:auto;bottom:0;height:calc(var(--balk) + env(safe-area-inset-bottom));padding:0 8px env(safe-area-inset-bottom);border-bottom:0;border-top:1px solid var(--line)}
 body.balk-onder #bord{top:0;bottom:calc(var(--balk) + env(safe-area-inset-bottom))}
-body.balk-onder #assenBalk,body.balk-onder #melding,body.balk-onder #terugBalk{bottom:calc(var(--balk) + 18px + env(safe-area-inset-bottom))}
+body.balk-onder #assenBalk,body.balk-onder #beeldBalk,body.balk-onder #melding,body.balk-onder #terugBalk{bottom:calc(var(--balk) + 18px + env(safe-area-inset-bottom))}
 body.balk-links #balk,body.balk-rechts #balk{bottom:0;height:auto;width:calc(58px + env(safe-area-inset-left));flex-direction:column;justify-content:flex-start;padding:calc(4px + env(safe-area-inset-top)) 0 6px;gap:2px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;border-bottom:0}
 body.balk-links #balk{right:auto;border-right:1px solid var(--line);padding-left:env(safe-area-inset-left)}
 body.balk-rechts #balk{left:auto;border-left:1px solid var(--line);padding-right:env(safe-area-inset-right)}
@@ -328,12 +328,12 @@ label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:va
 #terugBalk[hidden]{display:none}
 #terugBalk button{height:40px;border:0;border-radius:10px;background:var(--acc);color:#fff;font:inherit;font-weight:800;padding:0 16px}
 dialog.klein{max-width:min(460px,94vw)}
-#assenBalk{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;max-width:96vw;width:max-content;row-gap:8px;align-items:center;gap:6px;background:#fffaf0;border:1px solid var(--line);border-radius:16px;padding:8px 10px;box-shadow:0 6px 24px #0002;z-index:40;font-weight:800}
-#assenBalk[hidden]{display:none}
+#assenBalk,#beeldBalk{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;max-width:96vw;width:max-content;row-gap:8px;align-items:center;gap:6px;background:#fffaf0;border:1px solid var(--line);border-radius:16px;padding:8px 10px;box-shadow:0 6px 24px #0002;z-index:40;font-weight:800}
+#assenBalk[hidden],#beeldBalk[hidden]{display:none}#beeldBalk .ab-t{font-size:14px;color:var(--soft);padding:0 6px}
 #assenBalk .ab-t{font-size:14px;color:var(--soft);padding:0 6px}
-#assenBalk button{height:44px;min-width:44px;padding:0 12px;border-radius:11px;border:1px solid var(--line);background:#fff;font-weight:800;font-size:15px;color:var(--ink)}
+#assenBalk button,#beeldBalk button{height:44px;min-width:44px;padding:0 12px;border-radius:11px;border:1px solid var(--line);background:#fff;font-weight:800;font-size:15px;color:var(--ink)}
 #assenBalk button.aan{background:#dbe7f7;border-color:#1f5fd1}
-#assenBalk .ab-ok{background:var(--acc);border-color:var(--acc);color:#fff;padding:0 18px}
+#assenBalk .ab-ok,#beeldBalk .ab-ok{background:var(--acc);border-color:var(--acc);color:#fff;padding:0 18px}
 #assenBalk .ab-rij[hidden]{display:none}
 #assenBalk .ab-rij{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
 #assenBalk .ab-scheid{width:1px;align-self:stretch;background:var(--line);margin:0 4px}
@@ -346,7 +346,7 @@ dialog.klein{max-width:min(460px,94vw)}
 #strookPaneel .pp-keuze{height:62px;min-width:66px}
 #spZoom .pp-keuze{height:46px;font-size:22px;font-weight:800}#spZoom .pp-keuze span{font-size:14px}#spZoom small{color:var(--soft)}
 #assenPaneel .pp-keuze svg{width:40px;height:40px}
-@media (max-width:700px){#assenBalk .ab-t{display:none}#assenBalk button{padding:0 8px;font-size:13px}#assenBalk input{width:48px}}
+@media (max-width:700px){#assenBalk .ab-t,#beeldBalk .ab-t{display:none}#assenBalk button{padding:0 8px;font-size:13px}#assenBalk input{width:48px}}
 </style>
 </head>
 <body>
@@ -391,6 +391,7 @@ dialog.klein{max-width:min(460px,94vw)}
     <button class="ik" id="leegKnop" title="Leeg blad onderaan toevoegen"><svg viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 005 4.5v15A1.5 1.5 0 006.5 21h11a1.5 1.5 0 001.5-1.5V8z"/><path d="M14 3v5h5"/><path d="M12 11.5v6M9 14.5h6"/></svg></button>
     <button class="ik" id="strookKnop" title="Strook naast het blad: links, rechts of allebei"><svg viewBox="0 0 24 24"><rect x="7.5" y="4" width="9" height="16" rx="1"/><path d="M5 4H3.5v16H5M19 4h1.5v16H19" stroke-dasharray="2 2.2"/></svg></button>
     <button class="ik" id="assenKnop" title="Assenstelsel neerzetten (A)"><svg viewBox="0 0 24 24"><path d="M3 15H21M9 21V3M18.5 13L21 15L18.5 17M7 5.5L9 3L11 5.5"/></svg></button>
+    <button class="ik" id="beeldKnop" title="Afbeelding toevoegen: uit een map of uit je foto's"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M4 18l5.5-5.5 4 4 2.5-2.5 4 4"/></svg></button><input type="file" id="beeldBestand" accept="image/*" hidden>
     <button class="ik" id="terug" title="Ongedaan maken (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button>
     <button class="ik verberg-smal" id="vooruit" title="Opnieuw (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg></button>
     <button class="ik" id="schoonKnop" title="Bord schoonmaken"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v5.5M14 11v5.5"/></svg></button>
@@ -428,6 +429,8 @@ dialog.klein{max-width:min(460px,94vw)}
     <button data-actie="grzelf">Grafische rekenmachine: zelf rekenen<small>Een werkende GR: Y=, grafiek, tabel, berekenen, wisk</small></button>
     <button data-actie="grhulp">Grafische rekenmachine (TI-84)<small>Zo werkt de GR: kijk welke toetsen je indrukt, met voorbeelden</small></button>
     <button data-actie="leeg">Leeg vel toevoegen<small>Extra schrijfruimte onderaan het bord</small></button>
+    <button data-actie="beeld">Afbeelding toevoegen<small>Uit een map of uit je foto's; daarna kun je hem verplaatsen en groter of kleiner maken</small></button>
+    <button data-actie="strook">Strook naast het blad<small>Links, rechts of aan allebei de kanten een strook om in te tekenen</small></button>
     <button data-actie="assen">Assenstelsel toevoegen<small>Komt op de plek waar je nu bent; daarna kun je het overal heen slepen</small></button>
     <hr>
     <button data-actie="achtergrond">Achtergrond<span class="keuzes" id="achtergrondKeuze"><span data-a="">wit</span><span data-a="ruitjes">ruitjes</span><span data-a="lijnen">lijnen</span></span></button>
@@ -526,6 +529,7 @@ dialog.klein{max-width:min(460px,94vw)}
   <div class="pp-kop">Tik om neer te zetten</div><div class="pp-rij" id="apKwad"></div>
   <div class="hulp" style="max-width:330px">Het komt midden op de plek waar je nu kijkt. Verplaatsen: sleep het oranje bolletje, ook naar een ander stuk bord of een strook. <b>ertussen</b> maakt eerst ruimte op een nieuw vel. Later aanpassen: kies de <b>hand</b> en tik op een as.</div>
 </div>
+<div id="beeldBalk" hidden><span class="ab-t">Afbeelding: sleep hem, of trek aan het vierkantje</span><button data-r="weg" title="Deze afbeelding weghalen">Weghalen</button><button class="ab-ok" data-r="klaar">Klaar</button></div>
 <div id="assenBalk" hidden>
   <div class="ab-rij">
     <span class="ab-t">Raster</span>
@@ -4021,7 +4025,7 @@ function toonZoomStand() { const el = $('spZoomNu'); if (el) el.textContent = Ma
 function openStrookPaneel() {
   const pp = $('strookPaneel'), nu = bordData.stroken || '';
   $('spKeuze').innerHTML = [['', 'geen'], ['l', 'links'], ['r', 'rechts'], ['lr', 'allebei']].map(([w, t]) => `<button class="pp-keuze${nu === w ? ' aan' : ''}" data-sw="${w}"><svg viewBox="0 0 44 28" style="width:44px;height:28px"><rect x="14" y="3" width="16" height="22" rx="1.5" fill="#fff" stroke="currentColor" stroke-width="1.6"/>${/l/.test(w) ? '<rect x="3" y="3" width="8" height="22" rx="1" fill="#1f5fd133" stroke="currentColor" stroke-width="1.4"/>' : ''}${/r/.test(w) ? '<rect x="33" y="3" width="8" height="22" rx="1" fill="#1f5fd133" stroke="currentColor" stroke-width="1.4"/>' : ''}</svg><small style="display:block;font-size:12px">${t}</small></button>`).join('');
-  toonZoomStand(); pp.hidden = false; plaatsPopup(pp, $('strookKnop'));
+  toonZoomStand(); pp.hidden = false; plaatsPopup(pp, $('strookKnop').offsetWidth ? $('strookKnop') : $('meerKnop'));
 }
 function sluitStrookPaneel() { $('strookPaneel').hidden = true; }
 $('leegKnop').addEventListener('click', () => { sluitPenPaneel(); sluitAssenPaneel(); sluitStrookPaneel(); voegBlokToe({ id: nieuwId(), soort: 'leeg' }); melding('Leeg blad onderaan toegevoegd'); });
@@ -4056,6 +4060,7 @@ function pad(ctx, l, dy) {
     ctx.font = `${l.italic ? 'italic ' : ''}700 ${l.size}px Nunito, system-ui, sans-serif`; ctx.fillText(l.tekst, l.x, l.y + dy); return;
   }
   if (l.vorm === 'assen' && l.param) { tekenAssen(ctx, l, dy); return; }
+  if (l.vorm === 'beeld' && l.param) { tekenBeeld(ctx, l, dy); return; }
   const ls = l.stippel === true ? 'streep' : l.stippel, d = l.dikte;
   ctx.setLineDash(ls === 'streep' ? [d * 2.4, d * 2.9] : ls === 'punt' ? [0.001, d * 2.3] : ls === 'streeppunt' ? [d * 3.4, d * 2.2, 0.001, d * 2.2] : []);
   const p = l.pts;
@@ -4107,7 +4112,7 @@ function tekenAlles() {
   zetTransform(ictx);
   const tops = blokTops(), hoog = inkt.height / dpr / s, boven = -oorsprong().y / s;
   // assenstelsels eerst: het raster ligt onder wat je schrijft
-  const volg = bordData.lijnen.filter(l => l.vorm === 'assen').concat(bordData.lijnen.filter(l => l.vorm !== 'assen'));
+  const volg = bordData.lijnen.filter(l => l.vorm === 'beeld').concat(bordData.lijnen.filter(l => l.vorm === 'assen'), bordData.lijnen.filter(l => l.vorm !== 'assen' && l.vorm !== 'beeld'));   // afbeeldingen helemaal onderop
   for (const l of volg) {
     const dy = tops[l.blok]; if (dy == null) continue;
     if (l.y1 + dy < boven - 40 || l.y0 + dy > boven + hoog + 40) continue;   // buiten beeld
@@ -4203,6 +4208,52 @@ function nieuwAssenstelsel(c, waar = assenWaar) {
   doe({ t: 'erbij', lijnen: [l] }); greep = l; tekenLive();
   if (nieuwBlok) requestAnimationFrame(() => { const el = blokEl(nieuwBlok.id); if (el) bord.scrollTo({ top: el.offsetTop * s + schaalEl.offsetTop - 10, behavior: 'smooth' }); });
 }
+/* ---------- afbeeldingen: uit een map of de fotorol, daarna verplaatsen en groter of kleiner maken ---------- */
+const beeldCache = new Map();
+let beeldVast = null;   // waar je de afbeelding vastpakte
+function beeldVan(src) { let im = beeldCache.get(src); if (!im) { im = new Image(); im.onload = () => tekenAlles(); im.src = src; beeldCache.set(src, im); } return im; }
+function beeldPts(q) { return [[q.x, q.y], [q.x + q.w, q.y], [q.x + q.w, q.y + q.h], [q.x, q.y + q.h], [q.x, q.y]].map(p => [+p[0].toFixed(1), +p[1].toFixed(1)]); }
+function tekenBeeld(ctx, l, dy) {
+  const q = l.param, im = beeldVan(q.src); ctx.save(); ctx.globalAlpha = 1; ctx.setLineDash([]);
+  if (im.complete && im.naturalWidth) ctx.drawImage(im, q.x, q.y + dy, q.w, q.h); else { ctx.fillStyle = '#eee8dc'; ctx.fillRect(q.x, q.y + dy, q.w, q.h); }
+  ctx.restore();
+}
+function sleepBeeld(q, k, pl) {
+  if (k === 'o') { q.x = pl[0] - q.w / 2; q.y = pl[1] - q.h / 2; }
+  else if (k === 'mv') { const v = beeldVast || [q.w / 2, q.h / 2]; q.x = pl[0] - v[0]; q.y = pl[1] - v[1]; }
+  else if (k === 'z') { const r = q.h / q.w, w = Math.max(40, Math.min(4000, Math.max(pl[0] - q.x, (pl[1] - q.y) / r))); q.w = w; q.h = w * r; }   // de verhouding blijft gelijk
+  for (const c of ['x', 'y', 'w', 'h']) q[c] = +q[c].toFixed(1);
+}
+function beeldBalkBij() { const b = $('beeldBalk'), aan = !!(greep && greep.vorm === 'beeld' && bordData.lijnen.includes(greep)); if (b.hidden === aan) b.hidden = !aan; }
+function nieuweAfbeelding(bestand) {
+  if (!bestand || !/^image\//.test(bestand.type || 'image/')) return;
+  const url = URL.createObjectURL(bestand), im = new Image();
+  im.onerror = () => { URL.revokeObjectURL(url); melding('Deze afbeelding kan ik niet openen.'); };
+  im.onload = () => {
+    // verkleinen en als jpeg bewaren: het bord moet in het geheugen van de browser passen
+    const max = 1400, f = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), cw = Math.max(1, Math.round(im.naturalWidth * f)), ch = Math.max(1, Math.round(im.naturalHeight * f));
+    const c = document.createElement('canvas'); c.width = cw; c.height = ch; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cw, ch); g.drawImage(im, 0, 0, cw, ch);
+    URL.revokeObjectURL(url);
+    const src = c.toDataURL('image/jpeg', 0.82);
+    const r = bord.getBoundingClientRect(), m = naarVel({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 });
+    const vw = r.width / s, vh = r.height / s, w0 = Math.min(0.6 * vw, 0.6 * vh * cw / ch, cw), h0 = w0 * ch / cw;
+    const blok = blokBijY(m[1]), top = blokTops()[blok] || 0;
+    const q = { src, x: +(m[0] - w0 / 2).toFixed(1), y: +(m[1] - top - h0 / 2).toFixed(1), w: +w0.toFixed(1), h: +h0.toFixed(1) };
+    const l = { blok, soort: 'pen', kleur: KLEUREN[0], dikte: DIKTES[1], vorm: 'beeld', dicht: true, param: q, pts: beeldPts(q), tijd: Date.now() };
+    grenzen(l); beeldVan(src);
+    doe({ t: 'erbij', lijnen: [l] }); greep = l;
+    if (inst.tool !== 'hand') zetTool('hand');   // met de hand kun je hem meteen verplaatsen en groter maken
+    tekenAlles();
+  };
+  im.src = url;
+}
+$('beeldKnop').addEventListener('click', e => { e.stopPropagation(); sluitPenPaneel(); sluitAssenPaneel(); $('beeldBestand').click(); });
+$('beeldBestand').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; nieuweAfbeelding(f); });
+$('beeldBalk').addEventListener('click', e => {
+  const k = e.target.closest('[data-r]'); if (!k || !greep || greep.vorm !== 'beeld') return;
+  if (k.dataset.r === 'weg') { doe({ t: 'weg', lijnen: [greep] }); greep = null; tekenAlles(); melding('Afbeelding weggehaald. Ongedaan maken kan met de pijl terug.'); }
+  else { greep = null; tekenLive(); }
+});
 let assenWaar = 'hier';   // niet onthouden: standaard komt een assenstelsel waar je bent
 function openAssenPaneel() {
   const pp = $('assenPaneel'); if (pp.hidden) assenWaar = 'hier';
@@ -4214,7 +4265,7 @@ function openAssenPaneel() {
 }
 function sluitAssenPaneel() { $('assenPaneel').hidden = true; }
 function tekenLive() {
-  assenBalkBij();
+  assenBalkBij(); beeldBalkBij();
   if (bezig && bezig.soort === 'laser') return;
   lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, live.width, live.height);
   if (!bezig) { if (greep) tekenHandvatten(); return; }
@@ -4665,7 +4716,8 @@ bord.addEventListener('pointerdown', e => {
   const p = naarVel(e);
   if (greep && !bezig && !sleep) {
     const dy = blokTops()[greep.blok], r = (e.pointerType === 'touch' ? 34 : 24) / s;
-    const h = dy == null ? null : handvatten(greep).find(h => afst([h.p[0], h.p[1] + dy], p) < r);
+    let h = dy == null ? null : handvatten(greep).find(h => afst([h.p[0], h.p[1] + dy], p) < r);
+    if (!h && dy != null && greep.vorm === 'beeld' && inst.tool === 'hand') { const q = greep.param; if (p[0] > q.x && p[0] < q.x + q.w && p[1] > q.y + dy && p[1] < q.y + q.h + dy) { h = { k: 'mv' }; beeldVast = [p[0] - q.x, p[1] - dy - q.y]; } }   // overal in de afbeelding kun je hem pakken
     if (h) {
       const nieuw = JSON.parse(JSON.stringify(greep)), i = bordData.lijnen.indexOf(greep);
       bordData.lijnen[i] = nieuw; sleep = { pointer: e.pointerId, k: h.k, orig: greep, nieuw, dy }; greep = nieuw;
@@ -4840,6 +4892,7 @@ function handvatten(l) {   // in coördinaten van het blok
   if (vrijeVorm(l)) return vrijeHandvatten(l);
   const q = l.param; if (!q) return [];
   if (l.vorm === 'assen') return assenHandvatten(q);
+  if (l.vorm === 'beeld') return [{ k: 'o', p: [q.x + q.w / 2, q.y + q.h / 2], top: 1 }, { k: 'z', p: [q.x + q.w, q.y + q.h], schaal: 1 }];
   if (l.vorm === 'derdegraads' || l.vorm === 'sinus') { const f = l.vorm === 'sinus' ? sinusF(q) : kubiekF(q); return [{ k: 't1', p: [q.x1, q.y1], top: 1 }, { k: 't2', p: [q.x2, q.y2], top: 1 }, { k: 'a', p: [q.xa, f(q.xa)] }, { k: 'b', p: [q.xb, f(q.xb)] }]; }
   if (l.vorm === 'vierdegraads') { const f = kwartF(q); return [{ k: 't1', p: [q.x1, f(q.x1)], top: 1 }, { k: 't2', p: [q.x2, f(q.x2)], top: 1 }, { k: 't3', p: [q.x3, f(q.x3)], top: 1 }, { k: 'a', p: [q.xa, f(q.xa)] }, { k: 'b', p: [q.xb, f(q.xb)] }]; }
   const pt = (u, v) => q.as ? [v, u] : [u, v], ev = q.a * q.h * q.h + q.tv;
@@ -4874,6 +4927,8 @@ function sleepHandvat(l, k, pl) {   // pl: punt in coördinaten van het blok
       Object.assign(q, nq);
     }
     l.pts = kwartPts(q);
+  } else if (l.vorm === 'beeld') {
+    sleepBeeld(q, k, pl); l.pts = beeldPts(q);
   } else if (l.vorm === 'assen') {
     sleepAssen(q, k, pl); l.pts = assenPts(q);
   } else {
@@ -4889,7 +4944,8 @@ function kies(l) { greep = l; if (!bezig) tekenLive(); }
 function lijnMetHandvatBij(p, r, hand = false, vormTik = false) {   // een bewerkbare figuur vlak bij punt p (vel); een assenstelsel alleen met de hand, lijnen en cirkels met de hand of Vormen
   const tops = blokTops(); let best = null, bd = r;
   for (const l of bordData.lijnen) { if (!l.pts) continue;
-    if (!l.param) { if (!vrijeVorm(l) || !(hand || vormTik)) continue; } else if (l.vorm === 'assen' ? !hand : l.param.vast) continue; const dy = tops[l.blok]; if (dy == null) continue;
+    if (!l.param) { if (!vrijeVorm(l) || !(hand || vormTik)) continue; } else if (l.vorm === 'assen' || l.vorm === 'beeld' ? !hand : l.param.vast) continue; const dy = tops[l.blok]; if (dy == null) continue;
+    if (l.vorm === 'beeld') { const q = l.param; if (p[0] > q.x && p[0] < q.x + q.w && p[1] > q.y + dy && p[1] < q.y + q.h + dy && 0.9 * r < bd) { bd = 0.9 * r; best = l; } continue; }   // in de afbeelding tikken kiest hem (een lijn erop gaat voor)
     for (let i = 0; i + 1 < l.pts.length; i++) { if (!l.pts[i] || !l.pts[i + 1]) continue; const d = afstTotLijn(p, [l.pts[i][0], l.pts[i][1] + dy], [l.pts[i + 1][0], l.pts[i + 1][1] + dy]); if (d < bd) { bd = d; best = l; } } }
   return best;
 }
@@ -4929,6 +4985,7 @@ function verhuisNaarBlok(l, refY) {
   const d = oud - tops[nieuw];
   l.blok = nieuw; l.pts = l.pts.map(p => p ? [p[0], +(p[1] + d).toFixed(1)] : null);
   if (l.vorm === 'assen' && l.param) for (const c of ['oy', 'ya', 'yb']) l.param[c] += d;
+  if (l.vorm === 'beeld' && l.param) l.param.y = +(l.param.y + d).toFixed(1);
   grenzen(l);
 }
 function ruimOp(type) {
@@ -4944,6 +5001,7 @@ function eindeWijzer(e) {
     const sl = sleep; sleep = null;
     if (randRaf) { cancelAnimationFrame(randRaf); randRaf = 0; }
     if (sl.nieuw.vorm === 'assen' && sl.nieuw.param) verhuisNaarBlok(sl.nieuw, sl.nieuw.param.oy);
+    else if (sl.nieuw.vorm === 'beeld' && sl.nieuw.param) verhuisNaarBlok(sl.nieuw, sl.nieuw.param.y + sl.nieuw.param.h / 2);
     else if (vrijeVorm(sl.nieuw)) verhuisNaarBlok(sl.nieuw, vormKader(sl.nieuw.pts).cy);
     if (JSON.stringify(sl.orig.pts) !== JSON.stringify(sl.nieuw.pts) || sl.orig.blok !== sl.nieuw.blok) { geschiedenis.push({ t: 'vervang', weg: [sl.orig], erbij: [sl.nieuw] }); toekomst.length = 0; knoppenBij(); bewaarBord(); }
     else { const i = bordData.lijnen.indexOf(sl.nieuw); if (i >= 0) bordData.lijnen[i] = sl.orig; greep = sl.orig; }
@@ -5040,7 +5098,7 @@ function gummen(p, tops = blokTops()) {
   const r = GUMMEN[inst.gum] / s;
   const weg = [];
   for (const l of bordData.lijnen) {
-    if (l.vorm === 'assen') continue;   // de gum laat een assenstelsel staan: weghalen kan met de knop Weghalen bij het assenstelsel
+    if (l.vorm === 'assen' || l.vorm === 'beeld') continue;   // de gum laat een assenstelsel staan: weghalen kan met de knop Weghalen bij het assenstelsel
     const dy = tops[l.blok]; if (dy == null || p[1] < l.y0 + dy - r - 20 || p[1] > l.y1 + dy + r + 20) continue;
     if (l.soort === 'tekst') { if (Math.abs(p[0] - l.x) < l.size * 0.32 * l.tekst.length + r && Math.abs(p[1] - l.y - dy) < l.size * 0.55 + r) weg.push(l); continue; }
     const extra = (l.soort === 'marker' ? l.dikte * 2.2 : l.dikte / 2) + r;
@@ -5566,7 +5624,7 @@ function zetBalkPlek(b) {
 }
 function isTelefoon() { return Math.min(screen.width, screen.height) < 600; }
 function pasBalkAan() {
-  const b = $('balk'), tel = isTelefoon(); b.classList.remove('k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8', 'v1', 'v2', 'v3', 'v4', 'een');
+  const b = $('balk'), tel = isTelefoon(); b.classList.remove('smal', 'k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8', 'v1', 'v2', 'v3', 'v4', 'een');
   document.body.classList.toggle('telefoon', tel);
   if (document.body.classList.contains('balk2')) { document.body.classList.remove('balk2'); document.body.style.removeProperty('--balk'); }
   if (tel) {   // telefoon: liggend één rij (zo nodig met één kleur); staand twee nette rijen
@@ -5583,7 +5641,9 @@ function pasBalkAan() {
       while (n < 12) { metAantal(n + 1); if (!past() || $('kleuren').children.length <= n) break; n++; }
       metAantal(n);
       const rijen = () => { const m = [...b.children].filter(x => x.offsetWidth && x.offsetHeight).map(x => x.offsetTop + x.offsetHeight / 2).sort((p, q) => p - q); return m.filter((y, i) => !i || y - m[i - 1] > 15).length; };
-      if (rijen() > 2) { b.classList.add('k7'); n = 1; metAantal(1); while (n < 12) { metAantal(n + 1); if (!past() || $('kleuren').children.length <= n) break; n++; } metAantal(n); }
+      if (rijen() > 2) b.classList.add('k7');
+      if (rijen() > 2) b.classList.add('smal');   // heel smal scherm (iPhone SE): de strook-knop staat ook bij Meer
+      if (b.classList.contains('k7')) { n = 1; metAantal(1); while (n < 12) { metAantal(n + 1); if (!past() || $('kleuren').children.length <= n) break; n++; } metAantal(n); }
       const top = parseFloat(getComputedStyle(b).paddingTop) || 0;
       const onder = Math.max(...[...b.children].filter(x => x.offsetHeight).map(x => x.offsetTop + x.offsetHeight)) + (parseFloat(getComputedStyle(b).paddingBottom) || 0);
       document.body.style.setProperty('--balk', Math.round(onder - top + 1) + 'px');
@@ -5622,6 +5682,8 @@ $('meer').addEventListener('click', e => {
   $('meer').close();
   if (a === 'leeg') voegBlokToe({ id: nieuwId(), soort: 'leeg' });
   else if (a === 'assen') openAssenPaneel();
+  else if (a === 'beeld') $('beeldBestand').click();
+  else if (a === 'strook') openStrookPaneel();
   else if (a === 'volscherm') {
     const d = document.documentElement;
     if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
