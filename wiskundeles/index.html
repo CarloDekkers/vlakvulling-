@@ -4571,6 +4571,9 @@ function ontdril(ruw, stap = 2.5, rust = 6) {
   const mid = uit.slice(b + 1, e);
   return [ar, ...mid, zr];
 }
+const BOOG_GRENS = Math.tan(25 / 4 * Math.PI / 180) / 2;   // boogje van 25°: bolling gedeeld door koorde
+/* hoeveel graden een boogje beslaat, uit de koorde en hoe ver het opbolt */
+function boogGraden(P) { const A = P[0], Z = P[P.length - 1], k = afst(A, Z); let m = 0; for (const q of P) m = Math.max(m, afstTotLijn(q, A, Z)); return k < 1 ? 360 : 4 * Math.atan(2 * m / k) * 180 / Math.PI; }
 function herken(ruw) {
   ruw = ontdril(ruw);
   if (ruw.length < 4) { if (ruw.length >= 2 && afst(ruw[0], ruw[ruw.length - 1]) >= 24) return { pts: hoekSnap(ruw[0], ruw[ruw.length - 1]), vorm: 'lijn' }; return null; }
@@ -4594,7 +4597,15 @@ function herken(ruw) {
   // 1. rechte lijn
   // een uit de hand getekende rechte lijn bolt vaak een beetje (tot zo'n 17% van de lengte) en heeft aan
   // het begin of eind vaak een haakje (pen neerzetten, stilhouden): dat is nog geen boog
-  const rechtGenoeg = (q, b, e) => { let m = 0; for (const r of q) m = Math.max(m, afstTotLijn(r, b, e)); const k = afst(b, e); return k > 0.65 * L && m < Math.max(6, 0.17 * k); };
+  // Een lijn: wat de streek bolt, hoort bij een boogje van minder dan 25° (bolling < tan(25°/4)/2 van de koorde, zo'n 5,5%);
+  // het trillen van de hand (ruis rond die bolling) mag wat meer zijn, maar een golf (sinus, derdegraads) is geen lijn.
+  const rechtGenoeg = (q, b, e) => {
+    const k = afst(b, e); if (k < 0.65 * L) return false;
+    const u = [(e[0] - b[0]) / k, (e[1] - b[1]) / k]; let sf = 0, sff = 0; const vs = [];
+    for (const r of q) { const dx = r[0] - b[0], dy = r[1] - b[1], t = (dx * u[0] + dy * u[1]) / k, v = dx * u[1] - dy * u[0], f = 4 * t * (1 - t); vs.push([v, f]); sf += v * f; sff += f * f; }
+    const c = sff ? sf / sff : 0; let e2 = 0, m = 0; for (const [v, f] of vs) { e2 += (v - c * f) ** 2; m = Math.max(m, Math.abs(v)); }
+    return Math.abs(c) < BOOG_GRENS * k + 0.5 && Math.sqrt(e2 / vs.length) < Math.max(3, 0.03 * k) && m < Math.max(8, 0.12 * k);
+  };
   if (rechtGenoeg(p, a, z)) return { pts: hoekSnap(a, z), vorm: 'lijn' };
   { const q = p.slice(4, -4); if (rechtGenoeg(q, q[0], q[q.length - 1])) { const b = q[0], e = q[q.length - 1], u = [e[0] - b[0], e[1] - b[1]], k = Math.hypot(...u);
       const proj = r => ((r[0] - b[0]) * u[0] + (r[1] - b[1]) * u[1]) / k / k, ta = proj(a), tz = proj(z);
@@ -4644,7 +4655,8 @@ function herken(ruw) {
       const richting = (i, j) => Math.atan2(p[j][1] - p[i][1], p[j][0] - p[i][0]);
       const draaiOm = (i, k) => { const i0 = Math.max(0, i - k), i1 = Math.min(p.length - 1, i + k); let d = Math.abs(richting(i, i1) - richting(i0, i)); if (d > Math.PI) d = 2 * Math.PI - d; return d * 180 / Math.PI; };
       const scherp = hk.slice(1, -1).every(h => { const i = p.indexOf(h); if (i < 3 || i > p.length - 4) return false; const kl = draaiOm(i, 3), gr = draaiOm(i, 9); return gr > 35 && kl > 0.8 * gr; });
-      if (scherp && Math.sqrt(e / p.length) / D < 0.02) {
+      const parabBeter = hk.length === 3 && [0, 1].some(as => { const f = kkKromme(p.map(q => q[as]), p.map(q => q[1 - as]), u => [u * u, u, 1], (u, c) => 2 * c[0] * u + c[1]); return f && f.fout < 0.6 * Math.sqrt(e / p.length); });   // een smalle parabool is geen V
+      if (scherp && !parabBeter && Math.sqrt(e / p.length) / D < 0.02) {
         const pts = [hk[0]]; for (let i = 1; i < hk.length; i++) pts.push(hoekSnap(pts[i - 1], hk[i])[1]);
         return { pts, vorm: 'lijnen' };
       }
@@ -5446,7 +5458,7 @@ function verfijn(l) {
   }
   // 3. hoekboogje: een boogje (of een kort, bijna recht streepje) waarvan de uiteinden op twee lijnen
   //    liggen die in één punt samenkomen
-  if (l.vorm === 'boog' || (l.vorm === 'lijn' && afst(P[0], P[P.length - 1]) < 40)) {   // een echte lijn blijft een lijn; alleen een heel kort streepje in een hoek wordt een hoekboogje
+  if (l.vorm === 'boog' && boogGraden(P) >= 25) {   // een lijn blijft een lijn; alleen een echt boogje (meer dan 25°) in een hoek wordt een hoekboogje
     const A = P[0], Z = P[P.length - 1], mid = P[Math.floor(P.length / 2)], max = l.vorm === 'boog' ? 120 : 65;
     const H = hoekpuntBij(mid, segs, max + 20);
     if (H) {
@@ -5456,7 +5468,7 @@ function verfijn(l) {
       let d = rA != null && rZ != null ? hverschil(rZ, rA) : 0;
       if (d) { const dm = hverschil(Math.atan2(mid[1] - H[1], mid[0] - H[0]), rA);
         if (Math.sign(dm) !== Math.sign(d) || Math.abs(dm) > Math.abs(d)) d -= Math.sign(d) * 2 * Math.PI; }   // de andere kant om
-      if (rA != null && rZ != null && rA !== rZ && Math.abs(dA - dZ) < 0.45 * r0 && r0 > 10 && r0 < max && Math.abs(d) > 15 * Math.PI / 180) {   // een hoekboogje alleen in een hoek groter dan 15°
+      if (rA != null && rZ != null && rA !== rZ && Math.abs(dA - dZ) < 0.45 * r0 && r0 > 10 && r0 < max && Math.abs(d) > 25 * Math.PI / 180) {   // een hoekboogje alleen in een hoek groter dan 25°
         const pts = []; for (let i = 0; i <= 48; i++) { const h = rA + d * i / 48; pts.push([H[0] + r0 * Math.cos(h), H[1] + r0 * Math.sin(h)]); }
         l.pts = pts; l.vorm = 'hoekboog';
         if (!inst.graden) return gewoon;
@@ -5466,8 +5478,8 @@ function verfijn(l) {
       }
     }
   }
-  // een los boogje wordt een rechte lijn: wie de pen stilhoudt, wil een rechte lijn (cirkel en ellips blijven wel)
-  if (l.vorm === 'boog') { l.pts = hoekSnap(P[0], P[P.length - 1]); l.vorm = 'lijn'; P = l.pts; }
+  // een flauw boogje (minder dan 25°) wordt een rechte lijn; een boogje van meer dan 25° blijft een boog
+  if (l.vorm === 'boog' && boogGraden(P) < 25) { l.pts = hoekSnap(P[0], P[P.length - 1]); l.vorm = 'lijn'; P = l.pts; }
   if (l.vorm === 'lijn') {
     const len = afst(P[0], P[1]);
     // 4. streepje op een zijde (gelijke zijden): precies loodrecht in het midden van het streepje
