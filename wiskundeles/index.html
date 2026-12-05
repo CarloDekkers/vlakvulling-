@@ -4166,7 +4166,7 @@ function opgaveInBeeld() {
   const a = kand.find(x => x.id === actief);
   return a && zicht(a) ? a : kand.find(zicht) || a || null;
 }
-function tiFormule(ex, v = 'x') {   // een formule uit de les (x, pi, {a/b}, komma) zoals je hem in de GR typt (X, π, punt); null als het niet kan
+function lesNaarTI(ex, v = 'x') {   // een formule uit de les (x, pi, {a/b}, komma) zoals je hem in de GR typt (X, π, punt); null als het niet kan
   let t = String(ex).replace(/\[\/?[a-z]+\]|\*\*/g, '').replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/[·×]/g, '*').replace(/(\d),(\d)/g, '$1.$2')
     .replace(/²/g, '^2').replace(/³/g, '^3').replace(/√/g, 'sqrt').replace(/π/g, 'pi');
   for (let n = 0; n < 4 && /\{[^{}]+\/[^{}]+\}/.test(t); n++) t = t.replace(/\{([^{}]+)\/([^{}]+)\}/g, '(($1)/($2))');
@@ -4191,12 +4191,12 @@ function opgaveFormules(o) {
   for (const r0 of regels) for (const r of r0.split('\n')) {
     const r1 = r.replace(/^\s*&\s?/, '').trim();
     if (/^grafiek\s*:/i.test(r1)) { try { const op = opties(r1.replace(/^grafiek\s*:/i, ''));
-        let n = 0; for (const f of op.functies) { if (op.params && op.params.length) break; const ti = tiFormule(f.ex); if (ti && !venster && op.x && op.y) venster = { x: op.x, y: op.y }; voeg(f.naam ? f.naam + '(x)' : 'y', (f.naam ? f.naam + '(x)' : 'y') + ' = ' + lesVorm(f.ex), ti); n++; } } catch (e) {} continue; }
-    if (/^gr\s*:/i.test(r1)) { try { const { o: g } = grLees(r1); for (const f of g.fs || []) voeg('y', 'y = ' + lesVorm(f.ex).replace(/π/g, 'pi'), tiFormule(lesVorm(f.ex).replace(/,/g, '.'))); } catch (e) {} continue; }
+        let n = 0; for (const f of op.functies) { if (op.params && op.params.length) break; const ti = lesNaarTI(f.ex); if (ti && !venster && op.x && op.y) venster = { x: op.x, y: op.y }; voeg(f.naam ? f.naam + '(x)' : 'y', (f.naam ? f.naam + '(x)' : 'y') + ' = ' + lesVorm(f.ex), ti); n++; } } catch (e) {} continue; }
+    if (/^gr\s*:/i.test(r1)) { try { const { o: g } = grLees(r1); for (const f of g.fs || []) voeg('y', 'y = ' + lesVorm(f.ex).replace(/π/g, 'pi'), lesNaarTI(lesVorm(f.ex).replace(/,/g, '.'))); } catch (e) {} continue; }
     if (/^(driehoek|eenheidscirkel|foto|tabel|cirkel)\s*:/i.test(r1)) continue;
     for (const m of r1.matchAll(/(?:^|[^A-Za-z_])((?:[a-zA-Z](?:_\(\w+\))?)\(([a-z])\)|y)\s*=\s*([^=;∨]+?)(?=\s*(?:$|[.;]\s|\.$|,\s|\s(?:en|geeft|dus|is|met|voor|op|waarbij|heeft|∨)\s|=))/g)) {
       const naam = m[1], v = m[2] || 'x', ex = m[3].trim();
-      voeg(naam, naam + ' = ' + ex, tiFormule(ex, v));
+      voeg(naam, naam + ' = ' + ex, lesNaarTI(ex, v));
     }
   }
   return { lijst: uit, venster };
