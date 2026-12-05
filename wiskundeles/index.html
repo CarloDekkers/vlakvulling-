@@ -376,6 +376,8 @@ dialog.klein{max-width:min(460px,94vw)}
 #afdruk,#afdruk *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #afdruk *{animation:none!important;transition:none!important}
 #afdruk .wegknop,#afdruk .blokknoppen,#afdruk button.wegknop{visibility:hidden!important}
+.telefoon #gereedschap,.telefoon #kleuren,.telefoon #dikteKnop,.telefoon #stippelKnop,.telefoon #leegKnop,.telefoon #strookKnop,.telefoon #penPaneel,
+.telefoon #meer [data-actie=leeg],.telefoon #meer [data-actie=strook],.telefoon #meer [data-actie=graden],.telefoon #meer [data-actie=penVorm],.telefoon #meer [data-actie=alleenPen],.telefoon #meer [data-actie=inktWeg]{display:none!important}
 </style>
 </head>
 <body>
@@ -631,6 +633,12 @@ const opslag = {
 };
 const inst = Object.assign({ tool: 'pen', kleur: 0, dikte: 1, achtergrond: '', zoom: 1, alleenPen: false, stippel: false, graden: false, naast: true }, opslag.lees('instellingen', {}));
 const bewaarInst = () => opslag.schrijf('instellingen', inst);
+// op een telefoon schrijf je niet: geen pen, vormen, markeerstift, gum, laser of kleuren; alleen aanwijzen, schuiven en toevoegen
+const TELEFOON = (() => { const ua = navigator.userAgent;
+  if (/iPhone|iPod/.test(ua) || /Android/.test(ua) && /Mobile/.test(ua) || /Windows Phone|IEMobile|BlackBerry|Opera Mini/i.test(ua)) return true;
+  if (/iPad|Macintosh|Windows NT|CrOS/.test(ua)) return false;   // iPad (ook als Mac), Windows, Chromebook: gewoon tekenen
+  return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600; })();
+if (TELEFOON) { document.documentElement.classList.add('telefoon'); inst.tool = 'hand'; }
 
 const KLEUREN = ['#1d1d1f', '#1f5fd1', '#d62f2f', '#1f8a4c', '#f2c200', '#8a3fc4', '#ef7d1a', '#8b5a2b', '#e64c9a', '#18a5c9', '#0f5f35', '#1b2f6b', '#8f1d1d', '#7cc242', '#8a8a8a'];
 const DIKTES = [1.6, 2.5, 4.5, 8, 13];
@@ -5720,6 +5728,7 @@ function laserFrame() {
 
 /* ================= knoppenbalk ================= */
 function zetTool(t) {
+  if (TELEFOON) t = 'hand';
   const was = inst.tool; ruimOp();
   inst.tool = t; bewaarInst(); vulKleuren(); toonPenKnop();
   if (!$('penPaneel').hidden) openPenPaneel();
