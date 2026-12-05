@@ -81,7 +81,11 @@ html,body{touch-action:manipulation}
 /* telefoon: de balk staat altijd boven; staand eerst één kleur (tik erop voor de andere), en past het dan nog niet: twee rijen */
 body.telefoon #balkGreep,body.telefoon [data-actie="balkPlek"]{display:none!important}
 #balk.een .kleur:not(.aan){display:none}#balk.een .kleur.aan{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--ink)}
-body.balk2 #balk{flex-wrap:wrap;align-content:center;row-gap:2px;height:auto;padding-bottom:3px;padding-top:calc(env(safe-area-inset-top) + 2px)}body.balk2 #balk .ruimte{flex:0 0 0;min-width:0}
+body.balk2 #balk{flex-wrap:wrap;align-content:center;row-gap:4px;column-gap:0;height:auto;padding-bottom:4px;padding-top:calc(env(safe-area-inset-top) + 4px)}
+body.balk2 #balk .groep{border:0;padding:0}body.balk2 #balk .ruimte{flex:1 1 0;min-width:4px}
+body.balk2 #balk .breek{display:block;flex-basis:100%;height:0}body.balk2 #kleuren{flex:1 1 0;min-width:0;justify-content:space-evenly;gap:2px;padding:0 0 0 4px}
+body.balk2 #gereedschap{margin-left:6px}body.balk2 #balk .ik,body.balk2 #menuKnop{height:40px}
+.breek{display:none}body.balk2 #balk.k7 .ik{width:28px}body.balk2 #balk.k7 .ik svg{width:21px;height:21px}body.balk2 #balk.k7 .groep{gap:1px}body.balk2 #balk.k7{column-gap:0}body.balk2 #balk.k7 .ruimte{min-width:0}
 #balk.k8{overflow-x:auto;scrollbar-width:none}#balk.k8::-webkit-scrollbar{display:none}
 #balkGreep{flex:none;width:22px;height:44px;display:grid;place-items:center;cursor:grab;touch-action:none;color:#a89f8f;border-radius:8px}
 #balkGreep svg{width:12px;height:24px;fill:currentColor}
@@ -376,6 +380,7 @@ dialog.klein{max-width:min(460px,94vw)}
     <button class="ik" data-tool="hand" title="Aanwijzen en schuiven: tik op een opgave voor de volgende stap (H)"><svg viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 013 0V11"/><path d="M11 10.5v-2a1.5 1.5 0 013 0V11"/><path d="M14 10a1.5 1.5 0 013 0v1"/><path d="M17 11a1.5 1.5 0 013 0v4a6 6 0 01-6 6h-2a6 6 0 01-4.8-2.4L4.6 15a1.6 1.6 0 012.5-2L8 14"/></svg></button>
   </div>
   <div class="groep" id="kleuren"></div>
+  <div class="breek"></div>
   <div class="groep">
     <button class="ik dikte" id="dikteKnop" title="Kleuren, diktes, lijnsoorten, markeerstiften en gum"><i></i></button>
     <button class="ik" id="stippelKnop" title="Soort lijn: doorgetrokken, streepjes, puntjes, streep-punt (S). Pijlen kies je in het paneel bij de dikte"><svg viewBox="0 0 24 24"><path d="M3 12h3.2M10.4 12h3.2M17.8 12H21"/></svg></button>
@@ -5255,10 +5260,19 @@ function zetTool(t) {
 // tik nog eens op het gekozen gereedschap: het keuzepaneel gaat open
 document.querySelectorAll('[data-tool]').forEach(k => k.addEventListener('click', () => { const t = k.dataset.tool; if (t === inst.tool && ['pen', 'vorm', 'marker', 'gum', 'laser'].includes(t)) { $('penPaneel').hidden ? openPenPaneel() : sluitPenPaneel(); } else zetTool(t); }));
 /* snelle kleuren in de balk: bij de markeerstift de markeerkleuren */
-function vulKleuren() {
+let balkKleurAantal = 0;   // telefoon met twee rijen: zoveel kleuren als er bovenaan passen
+function kleurenHTML() {
   const mk = inst.tool === 'marker';
+  if (balkKleurAantal) {
+    const pal = inst.tool === 'laser' ? LKLEUREN : mk ? MKLEUREN : KLEUREN, nu = inst.tool === 'laser' ? inst.lKleur : mk ? inst.mKleur : inst.kleur;
+    const idx = [...Array(Math.min(balkKleurAantal, pal.length)).keys()]; if (!idx.includes(nu)) idx[idx.length - 1] = nu;
+    return idx.map(i => `<button class="kleur${i === nu ? ' aan' : ''}" data-kleur="${i}" style="background:${pal[i]}" title="Kleur"></button>`).join('');
+  }
   const lijst = inst.tool === 'laser' ? [0, 1, inst.lKleur >= 2 ? inst.lKleur : 2].map(i => [LKLEUREN[i], i, inst.lKleur === i]) : mk ? MKLEUREN.map((k, i) => [k, i, inst.mKleur === i]) : [0, 1, 2, 3, 4, inst.kleur >= 6 ? inst.kleur : 5].map(i => [KLEUREN[i], i, inst.kleur === i]);
-  $('kleuren').innerHTML = lijst.map(([k, i, aan], n) => `<button class="kleur${aan ? ' aan' : ''}" data-kleur="${i}" ${n >= 4 ? 'data-extra' : ''} style="background:${k}" title="Kleur"></button>`).join('');
+  return lijst.map(([k, i, aan], n) => `<button class="kleur${aan ? ' aan' : ''}" data-kleur="${i}" ${n >= 4 ? 'data-extra' : ''} style="background:${k}" title="Kleur"></button>`).join('');
+}
+function vulKleuren() {
+  $('kleuren').innerHTML = kleurenHTML();
   if (typeof pasBalkAan === 'function') pasBalkAan();
 }
 if (document.fonts) document.fonts.ready.then(() => pasBalkAan());
@@ -5531,15 +5545,24 @@ function pasBalkAan() {
   const b = $('balk'), tel = isTelefoon(); b.classList.remove('k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8', 'v1', 'v2', 'v3', 'v4', 'een');
   document.body.classList.toggle('telefoon', tel);
   if (document.body.classList.contains('balk2')) { document.body.classList.remove('balk2'); document.body.style.removeProperty('--balk'); }
-  if (tel) {   // telefoon: één kleur, dan compacter, en dan twee rijen
+  if (tel) {   // telefoon: liggend één rij (zo nodig met één kleur); staand twee nette rijen
+    const metAantal = n => { if (balkKleurAantal !== n) { balkKleurAantal = n; $('kleuren').innerHTML = kleurenHTML(); } };
+    metAantal(0);
     for (let k = 1; k <= 4 && b.scrollWidth > b.clientWidth + 1; k++) b.classList.add('k' + k);   // liggend past het vaak gewoon
     if (b.scrollWidth > b.clientWidth + 1) { b.classList.add('een'); for (let k = 5; k <= 7 && b.scrollWidth > b.clientWidth + 1; k++) b.classList.add('k' + k); }
-    if (b.scrollWidth > b.clientWidth + 1) { for (let k = 1; k <= 7; k++) b.classList.remove('k' + k); b.classList.add('k1', 'k2', 'k3', 'k4', 'k5', 'k6');
-      document.body.classList.add('balk2');
-      const rijen = () => new Set([...b.children].filter(x => x.offsetWidth).map(x => Math.round(x.offsetTop / 20))).size;
-      if (rijen() > 2) b.classList.add('k7');
+    if (b.scrollWidth > b.clientWidth + 1) {
+      for (let k = 1; k <= 7; k++) b.classList.remove('k' + k); b.classList.remove('een');
+      b.classList.add('k1', 'k2', 'k3', 'k4', 'k5', 'k6'); document.body.classList.add('balk2');
+      // bovenste rij: Opgaven, gereedschap en dan zoveel kleuren als er nog passen
+      const past = () => { const k = $('kleuren'); return k.offsetTop - $('menuKnop').offsetTop < 10 && k.scrollWidth <= k.clientWidth + 1; };
+      let n = 1; metAantal(1);
+      while (n < 12) { metAantal(n + 1); if (!past() || $('kleuren').children.length <= n) break; n++; }
+      metAantal(n);
+      const rijen = () => { const m = [...b.children].filter(x => x.offsetWidth && x.offsetHeight).map(x => x.offsetTop + x.offsetHeight / 2).sort((p, q) => p - q); return m.filter((y, i) => !i || y - m[i - 1] > 15).length; };
+      if (rijen() > 2) { b.classList.add('k7'); n = 1; metAantal(1); while (n < 12) { metAantal(n + 1); if (!past() || $('kleuren').children.length <= n) break; n++; } metAantal(n); }
       const top = parseFloat(getComputedStyle(b).paddingTop) || 0;
-      document.body.style.setProperty('--balk', Math.round(b.scrollHeight - top + 4) + 'px'); }
+      document.body.style.setProperty('--balk', Math.round(b.scrollHeight - top + 4) + 'px');
+    }
     return;
   }
   if (inst.balk === 'links' || inst.balk === 'rechts') { for (let k = 1; k <= 4 && b.scrollHeight > b.clientHeight + 1; k++) b.classList.add('v' + k); return; }
