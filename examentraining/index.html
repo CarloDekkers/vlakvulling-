@@ -645,7 +645,6 @@ dialog.pdfdlg{max-width:min(1100px,96vw);display:none;flex-direction:column;heig
     <button data-actie="strook">Ruimte erbij<small>Een leeg blad onderaan, of links, rechts of aan allebei de kanten een strook om in te schrijven</small></button>
     <button data-actie="assen">Assenstelsel toevoegen<small>Komt op de plek waar je nu bent; daarna kun je het overal heen slepen</small></button>
     <hr>
-    <button data-actie="achtergrond">Achtergrond<span class="keuzes" id="achtergrondKeuze"><span data-a="">wit</span><span data-a="ruitjes">ruitjes</span><span data-a="lijnen">lijnen</span></span></button>
     <button data-actie="balkPlek">Knoppenbalk<span class="keuzes" id="balkKeuze"><span data-b="">boven</span><span data-b="onder">onder</span><span data-b="links">links</span><span data-b="rechts">rechts</span></span></button>
     <button data-actie="zoom">Grootte<span class="keuzes" id="zoomKeuze"><span data-z="0.8">klein</span><span data-z="1">normaal</span><span data-z="1.25">groot</span></span></button>
     <button data-actie="naast">Uitwerking naast de figuur<small>De figuur links en de berekening rechts ernaast. Uit: de berekening komt onder de figuur</small><span class="schakel" id="naastSchakel"></span></button>
@@ -735,11 +734,12 @@ dialog.pdfdlg{max-width:min(1100px,96vw);display:none;flex-direction:column;heig
 </dialog>
 
 <div id="strookPaneel" class="popup" hidden>
-  <div class="pp-kop sp-leeg">Blad onderaan</div><div class="pp-rij sp-leeg"><button class="pp-keuze" id="spLeeg" style="width:auto;padding:6px 14px"><svg viewBox="0 0 44 28" style="width:44px;height:28px"><rect x="14" y="2" width="16" height="24" rx="1.5" fill="#fff" stroke="currentColor" stroke-width="1.6"/><path d="M22 9v10M17 14h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><small style="display:block;font-size:12px">leeg blad erbij</small></button></div>
+  <div class="pp-kop">Papier</div><div class="pp-rij" id="spPapier"></div>
+  <div class="pp-kop sp-leeg">Blad onderaan</div><div class="pp-rij sp-leeg"><button class="pp-keuze" id="spLeeg" style="width:auto;padding:6px 14px"><svg viewBox="0 0 44 28" style="width:44px;height:28px"><rect x="14" y="2" width="16" height="24" rx="1.5" fill="#fff" stroke="currentColor" stroke-width="1.6"/><path d="M22 9v10M17 14h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><small style="display:block;font-size:12px">blad erbij</small></button></div>
   <div class="pp-kop">Strook naast het blad</div><div class="pp-rij" id="spKeuze"></div>
   <div class="pp-kop">Inzoomen en uitzoomen</div>
   <div class="pp-rij" id="spZoom"><button class="pp-keuze" data-zm="0.8" title="Kleiner">−</button><button class="pp-keuze" data-zm="0" title="Alles past precies"><span>passend <small id="spZoomNu"></small></span></button><button class="pp-keuze" data-zm="1.25" title="Groter">+</button></div>
-  <div class="hulp" style="max-width:320px">Een strook is een half blad breed, om in te tekenen, te schrijven of een assenstelsel neer te zetten. Inzoomen kan ook met twee vingers.</div>
+  <div class="hulp" style="max-width:320px">Kies eerst het papier, dan een blad erbij of een strook. Een strook die er al staat krijgt het gekozen papier als je zijn knop nog eens aantikt. Inzoomen kan ook met twee vingers.</div>
 </div>
 <div id="assenPaneel" class="popup" hidden>
   <div class="pp-kop">Papier</div><div class="pp-rij ap-seg" id="apPapier"></div>
@@ -4284,7 +4284,7 @@ addEventListener('pagehide', bewaarBordNu);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') bewaarBordNu(); });
 
 function blokHTML(b) {
-  if (b.soort === 'leeg') return `<button class="wegknop" title="Vel weghalen">✕</button><div class="leegvlak"${b.h ? ` style="height:${b.h}px"` : ''}></div>`;
+  if (b.soort === 'leeg') return `<button class="wegknop" title="Vel weghalen">✕</button><div class="leegvlak${papierKlasse(b.papier)}"${b.h ? ` style="height:${b.h}px"` : ''}></div>`;
   if (b.soort === 'assen') return `<button class="wegknop" title="Weghalen">✕</button>${grafiekSVG('x=-8..8 ; y=-6..6', 1000, 750)}`;
   const o = zoekOpgave(b.ref);
   if (!o) return `<div class="kop"><span class="label">?</span><span class="titel">Deze opgave bestaat niet meer</span><div class="blokknoppen"><button data-k="weg" title="Weghalen">✕</button></div></div><div class="schrijfruimte"></div>`;
@@ -4432,7 +4432,7 @@ function figLabels(g) {
       let hit = 0; for (let i = 0; i < l.p.length; i += 2) if (inDoos(l.p[i], l.p[i + 1], m)) hit++;
       n += Math.min(10, hit); }
     pc.forEach((c, i) => { const dx = Math.max(x0 - c[0], 0, c[0] - x1), dy = Math.max(y0 - c[1], 0, c[1] - y1); if (Math.hypot(dx, dy) < c[2] + (punten[i] === eigen ? 5 : 1)) n += 12; });   // ook het eigen punt mag niet onder het label vallen
-    for (const [t, b] of dozen) { if (t === zelf || figNooitSamen(t, zelf)) continue;   // een '?' en later het antwoord op dezelfde plek: nooit samen in beeld const ox = Math.min(x1, b.x + b.width) - Math.max(x0, b.x), oy = Math.min(y1, b.y + b.height) - Math.max(y0, b.y); if (ox > 0 && oy > 0) n += 30 * ox * oy / (w * h) + 3; }
+    for (const [t, b] of dozen) { if (t === zelf || figNooitSamen(t, zelf)) continue; const ox = Math.min(x1, b.x + b.width) - Math.max(x0, b.x), oy = Math.min(y1, b.y + b.height) - Math.max(y0, b.y); if (ox > 0 && oy > 0) n += 30 * ox * oy / (w * h) + 3; }
     return n; };
   for (const t of teksten) {
     if (t.dataset.tr && !/^translate\([^)]*\)$/.test(t.dataset.tr)) continue;   // gedraaide teksten niet verplaatsen
@@ -4575,6 +4575,48 @@ function berekendNaStap(el) {
     lb.parentNode.insertBefore(g, lb); g.appendChild(lb);
   });
 }
+/* papier voor een leeg blad en voor de stroken: alleen daar, nooit door een opgave heen */
+const PAPIER = [['', 'wit'], ['ruit', 'ruitjes licht'], ['ruitd', 'ruitjes donker'], ['punt', 'stippen'], ['lijn', 'lijntjes'], ['mm', 'millimeter'],
+  ['iso', 'driehoekjes'], ['log', 'enkel log'], ['loglog', 'dubbel log'], ['normaal', 'normaal­waarsch.'], ['pool', 'pool­coördinaten']];
+(function papierStijl() {
+  const u = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`, svg = (w, h, d) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${d}</svg>`;
+  const raster = (k, n = 30) => `linear-gradient(${k} 1px,transparent 1px),linear-gradient(90deg,${k} 1px,transparent 1px)`, L = Math.log10;
+  // logaritmisch: één decade is 300 (tien hokjes van 30); de lijnen bij 1 en 10 donkerder
+  const logH = [2, 3, 4, 5, 6, 7, 8, 9].map(k => (300 - 300 * L(k)).toFixed(1));
+  const logY = svg(30, 300, `<path d="M0.5 0V300" stroke="#d7e3f3"/>${logH.map(y => `<path d="M0 ${y}H30" stroke="#d7e3f3"/>`).join('')}<path d="M0 0.5H30" stroke="#9db6d8"/>`);
+  const logXY = svg(300, 300, logH.map(y => `<path d="M0 ${y}H300M${300 - y} 0V300" stroke="#d7e3f3"/>`).join('') + `<path d="M0 0.5H300M0.5 0V300" stroke="#9db6d8"/>`);
+  // normaal waarschijnlijkheidspapier: de percentages op hun z-waarde (900 hoog, z van −3,46 tot 3,46)
+  const NP = [[0.1, -3.09], [0.5, -2.576], [1, -2.326], [2, -2.054], [5, -1.645], [10, -1.282], [20, -0.842], [30, -0.524], [40, -0.253], [50, 0]];
+  const np = NP.concat(NP.slice(0, -1).map(([p, z]) => [Math.round((100 - p) * 10) / 10, -z])).map(([p, z]) => [p, (450 - z * 130).toFixed(1)]);
+  const normLijn = svg(30, 900, `<path d="M0.5 0V900" stroke="#d7e3f3"/>` + np.map(([p, y]) => `<path d="M0 ${y}H30" stroke="${p === 50 ? '#9db6d8' : '#d7e3f3'}"/>`).join(''));
+  const normTekst = svg(64, 900, np.map(([p, y]) => `<text x="4" y="${+y - 4}" font-family="sans-serif" font-size="13" fill="#7f94b3">${String(p).replace('.', ',')}%</text>`).join(''));
+  // poolcoördinaten: cirkels om de 30, lijnen om de 15°, de assen donkerder
+  let pool = ''; for (let r = 30; r <= 270; r += 30) pool += `<circle cx="300" cy="300" r="${r}" fill="none" stroke="${r % 90 ? '#d7e3f3' : '#9db6d8'}"/>`;
+  for (let a = 0; a < 360; a += 15) { const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180);
+    pool += `<path d="M${300 + 30 * c} ${300 - 30 * s}L${300 + 270 * c} ${300 - 270 * s}" stroke="${a % 90 ? '#d7e3f3' : '#9db6d8'}"/>`;
+    if (a % 30 === 0) pool += `<text x="${(300 + 288 * c).toFixed(1)}" y="${(305 - 288 * s).toFixed(1)}" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#7f94b3">${a}°</text>`; }
+  const iso = svg(30, 51.96, '<path d="M0 0.5H30M0 26H30M0 0L30 51.96M30 0L0 51.96" stroke="#cfdcef" fill="none"/>');
+  const regels = {
+    ruit: `background-image:${raster('#d7e3f3')};background-size:30px 30px`,
+    ruitd: `background-image:${raster('#9db6d8')};background-size:30px 30px`,
+    punt: 'background-image:radial-gradient(circle,#7f94b3 1.7px,transparent 2.3px);background-size:30px 30px;background-position:-15px -15px',
+    lijn: 'background-image:linear-gradient(transparent 39px,#c9d8ee 39px);background-size:100% 40px',
+    mm: `background-image:${raster('#b9cce8')},${raster('#e6edf7')};background-size:30px 30px,30px 30px,6px 6px,6px 6px`,
+    iso: `background-image:${u(iso)};background-size:30px 51.96px`,
+    log: `background-image:${u(logY)};background-size:30px 300px`,
+    loglog: `background-image:${u(logXY)};background-size:300px 300px`,
+    normaal: `background-image:${u(normTekst)},${u(normLijn)};background-size:64px 900px,30px 900px;background-repeat:repeat-y,repeat`,
+    pool: `background-image:${u(svg(600, 600, pool))};background-size:560px 560px;background-position:center 40px;background-repeat:no-repeat`,
+  };
+  const st = document.createElement('style');
+  st.textContent = Object.entries(regels).map(([k, v]) => `.papier-${k}{${v};-webkit-print-color-adjust:exact;print-color-adjust:exact}`).join('\n') +
+    '\n.pv{display:block;width:48px;height:34px;overflow:hidden;border:1px solid #c9c2b4;border-radius:3px;background:#fff;margin:0 auto}.pv>span{display:block;width:120px;height:85px;transform:scale(.4);transform-origin:0 0;background-color:#fff}' +
+    '\n.pv>.papier-pool{background-size:110px 110px;background-position:center -12px}' +
+    '\n#spPapier{display:grid;grid-template-columns:repeat(6,auto);gap:4px}#spPapier .pp-keuze{min-width:0;height:auto;padding:4px 3px}#spPapier small{display:block;font-size:11px;line-height:1.1;margin-top:2px;max-width:58px;white-space:normal}';
+  document.head.appendChild(st);
+})();
+const papierKlasse = p => p ? ' papier-' + p : '';
+const strookPapier = w => { const sp = bordData.strookPapier; if (sp && sp[w] != null) return sp[w]; return { ruitjes: 'ruit', lijnen: 'lijn' }[inst.achtergrond] || ''; };   // oude instelling 'achtergrond' telt nog voor de stroken
 function tekenBlokken() {
   legeOnderBij();
   vel.innerHTML = '';
@@ -4831,7 +4873,8 @@ new ResizeObserver(() => { schaalEl.style.height = Math.max(vel.offsetHeight, bo
 function strookMaat() {
   const L = strookL(), R = strookR(), h = Math.max(vel.offsetHeight, bord.clientHeight / s) + 'px';
   for (const [el, aan, x] of [[$('strookL'), L, 0], [$('strookR'), R, (L * STROOK + VELB + STROOKGAT) * s]]) {
-    el.classList.toggle('aan', !!aan); el.style.transform = `scale(${s})`; el.style.left = x + 'px'; el.style.height = h; el.style.width = (STROOK - STROOKGAT) + 'px';
+    el.className = 'strook' + (aan ? ' aan' : '') + papierKlasse(strookPapier(el.id === 'strookL' ? 'l' : 'r'));
+    el.style.transform = `scale(${s})`; el.style.left = x + 'px'; el.style.height = h; el.style.width = (STROOK - STROOKGAT) + 'px';
   }
 }
 function zetStroken(w) {
@@ -4862,15 +4905,23 @@ function zoomStap(f) {
 }
 function toonZoomStand() { const el = $('spZoomNu'); if (el) el.textContent = Math.round(inst.zoom * 100) + '%'; }
 function openStrookPaneel() {
-  const pp = $('strookPaneel'), nu = bordData.stroken || '';
+  const pp = $('strookPaneel'), nu = bordData.stroken || '', pk = inst.papierKeus || '';
+  $('spPapier').innerHTML = PAPIER.map(([k, t]) => `<button class="pp-keuze${pk === k ? ' aan' : ''}" data-pap="${k}" title="${t.replace('\u00ad', '')}"><span class="pv"><span class="${papierKlasse(k).trim()}"></span></span><small>${t}</small></button>`).join('');
   $('spKeuze').innerHTML = [['', 'geen'], ['l', 'links'], ['r', 'rechts'], ['lr', 'allebei']].map(([w, t]) => `<button class="pp-keuze${nu === w ? ' aan' : ''}" data-sw="${w}"><svg viewBox="0 0 44 28" style="width:44px;height:28px"><rect x="14" y="3" width="16" height="22" rx="1.5" fill="#fff" stroke="currentColor" stroke-width="1.6"/>${/l/.test(w) ? '<rect x="3" y="3" width="8" height="22" rx="1" fill="#1f5fd133" stroke="currentColor" stroke-width="1.4"/>' : ''}${/r/.test(w) ? '<rect x="33" y="3" width="8" height="22" rx="1" fill="#1f5fd133" stroke="currentColor" stroke-width="1.4"/>' : ''}</svg><small style="display:block;font-size:12px">${t}</small></button>`).join('');
   toonZoomStand(); pp.hidden = false; plaatsPopup(pp, $('leegKnop').offsetWidth ? $('leegKnop') : $('meerKnop'));
 }
 function sluitStrookPaneel() { $('strookPaneel').hidden = true; }
-$('spLeeg').addEventListener('click', e => { e.stopPropagation(); sluitStrookPaneel(); voegBlokToe({ id: nieuwId(), soort: 'leeg' }); melding('Leeg blad onderaan toegevoegd'); });
+$('spLeeg').addEventListener('click', e => { e.stopPropagation(); sluitStrookPaneel(); const pk = inst.papierKeus || ''; voegBlokToe(Object.assign({ id: nieuwId(), soort: 'leeg' }, pk ? { papier: pk } : {}));
+  melding('Blad onderaan toegevoegd' + (pk ? ' (' + PAPIER.find(x => x[0] === pk)[1].replace('\u00ad', '') + ')' : '')); });
 $('leegKnop').addEventListener('click', e => { e.stopPropagation(); sluitPenPaneel(); sluitAssenPaneel(); $('strookPaneel').hidden ? openStrookPaneel() : sluitStrookPaneel(); });
 $('strookPaneel').addEventListener('click', e => { e.stopPropagation(); const z = e.target.closest('[data-zm]'); if (z) { zoomStap(+z.dataset.zm); return; }
-  const b = e.target.closest('[data-sw]'); if (!b) return; sluitStrookPaneel(); zetStroken(b.dataset.sw); });
+  const pa = e.target.closest('[data-pap]'); if (pa) { inst.papierKeus = pa.dataset.pap; bewaarInst(); openStrookPaneel(); return; }
+  const b = e.target.closest('[data-sw]'); if (!b) return; sluitStrookPaneel();
+  // een nieuwe strook krijgt het gekozen papier; de knop van wat er al staat nog eens aantikken: dan krijgen de stroken het gekozen papier
+  const oud = bordData.stroken || '', w = b.dataset.sw, pk = inst.papierKeus || '';
+  bordData.strookPapier = Object.assign({ l: strookPapier('l'), r: strookPapier('r') }, bordData.strookPapier);
+  for (const k of ['l', 'r']) if (w.includes(k) && (!oud.includes(k) || oud === w)) bordData.strookPapier[k] = pk;
+  if (w === oud) { bewaarBord(); strookMaat(); } else zetStroken(w); });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#strookPaneel, #leegKnop')) sluitStrookPaneel(); });
 bord.addEventListener('scroll', () => {
   if (plakTimer && $('plakTip')) sluitPlakKnop();
@@ -7434,7 +7485,7 @@ function plaatsPopup(pp, knop) {
     pp.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
   }
 }
-function zetAchtergrond(a) { inst.achtergrond = a; bewaarInst(); vel.className = a; for (const id of ['strookL', 'strookR']) { const el = $(id), aan = el.classList.contains('aan'); el.className = 'strook ' + (a || '') + (aan ? ' aan' : ''); } document.querySelectorAll('#achtergrondKeuze span').forEach(x => x.classList.toggle('aan', x.dataset.a === a)); }
+function zetAchtergrond(a) { inst.achtergrond = a; bewaarInst(); vel.className = ''; strookMaat(); }   // papier staat nu per leeg blad en per strook (knop Ruimte erbij)
 function zetZoom(z) { inst.zoom = z; bewaarInst(); document.querySelectorAll('#zoomKeuze span').forEach(x => x.classList.toggle('aan', +x.dataset.z === z)); schaal(); }
 function toonPen() { $('alleenPenSchakel').classList.toggle('aan', inst.alleenPen || penGezien); $('gradenSchakel').classList.toggle('aan', !!inst.graden); $('penVormSchakel').classList.toggle('aan', !!inst.penVorm); $('naastSchakel').classList.toggle('aan', inst.naast !== false); }
 $('meerKnop').addEventListener('click', () => { toonPen(); $('meer').showModal(); });
