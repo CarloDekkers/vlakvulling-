@@ -5626,6 +5626,7 @@ function bouwAfdruk() {
     const volg = bordData.lijnen.filter(l => l.vorm === 'beeld').concat(bordData.lijnen.filter(l => l.vorm === 'assen'), bordData.lijnen.filter(l => l.vorm !== 'assen' && l.vorm !== 'beeld'));
     for (const l of volg) { const dy = tops[l.blok]; if (dy == null || l.y1 + dy < a - 40 || l.y0 + dy > b + 40) continue; stijl(ctx, l); pad(ctx, l, dy); }
     const img = document.createElement('img'); img.src = c.toDataURL('image/png'); img.style.cssText = `position:absolute;left:0;top:0;width:${PB}px;height:${hoog}px`;
+    img.className = 'dinkt'; pag._inkt = c;   // delen als pdf tekent de inkt zelf op de pagina
     pag.appendChild(img); doos.appendChild(pag);
   }
   document.body.appendChild(doos);
@@ -5895,12 +5896,21 @@ async function deelPdf() {
     doos.style.cssText = 'display:block;position:fixed;left:-30000px;top:0;z-index:-1';   // zichtbaar voor de opmaak, maar buiten beeld
     await Promise.all([...doos.querySelectorAll('img')].map(i => i.decode ? i.decode().catch(() => {}) : null));
     const paginas = [];
+    // Safari (iPad, iPhone) kan grote plaatjes in een schermafdruk niet aan: de inkt gaat er daarom niet in,
+    // maar wordt er daarna zelf overheen getekend. Op een telefoon iets minder scherp, zodat het geheugen niet volloopt.
+    const sc = Math.min(window.innerWidth, window.innerHeight) < 600 ? 1.5 : 2;
+    const metTijd = (pr, ms) => Promise.race([pr, new Promise((ok, mis) => setTimeout(() => mis(new Error('het duurde te lang')), ms))]);
+    let nr = 0;
     for (const pag of doos.querySelectorAll('.dpagina')) {
+      melding(`De pdf wordt gemaakt… (pagina ${++nr})`);
       pag.style.cssText += ';position:relative;overflow:hidden;contain:strict;background:#fff';
-      const url = await modernScreenshot.domToJpeg(pag, { scale: 2, quality: 0.88, backgroundColor: '#ffffff' });
+      const inkt = pag._inkt, im = pag.querySelector('img.dinkt'); if (im) im.remove();
+      const cv = await metTijd(modernScreenshot.domToCanvas(pag, { scale: sc, backgroundColor: '#ffffff', timeout: 8000 }), 45000);
+      const ctx = cv.getContext('2d'); if (inkt) ctx.drawImage(inkt, 0, 0, inkt.width / 2 * sc, inkt.height / 2 * sc);   // de inkt is op schaal 2 getekend
+      const url = cv.toDataURL('image/jpeg', 0.88);
       const bin = atob(url.split(',')[1]), jpg = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) jpg[i] = bin.charCodeAt(i);
-      const im = new Image(); im.src = url; await im.decode();
-      paginas.push({ jpg, w: im.naturalWidth, h: im.naturalHeight });
+      paginas.push({ jpg, w: cv.width, h: cv.height });
+      cv.width = cv.height = 1;   // geheugen vrijgeven (Safari)
     }
     const d = new Date(), naam = `Examentraining ${d.getDate()}-${d.getMonth() + 1}-${d.getFullYear()}.pdf`;
     deelBestand = new File([maakPdf(paginas)], naam, { type: 'application/pdf' });
@@ -5908,7 +5918,7 @@ async function deelPdf() {
     $('deelNu').hidden = !kan;
     $('deelTekst').textContent = `De pdf is klaar (${paginas.length} pagina${paginas.length > 1 ? "'s" : ''}).` + (kan ? ' Delen: mailen, appen of bewaren.' : '');
     $('deelVenster').showModal();
-  } catch (er) { console.error(er); melding('De pdf maken lukte niet. Afdrukken kan wel, en daar kun je ook als pdf bewaren.'); }
+  } catch (er) { console.error(er); melding(`De pdf maken lukte niet (${er && er.message || er}). Kies Afdrukken: daar kun je hem ook als pdf bewaren of delen.`, 9000); }
   finally { if (doos) doos.remove(); deelBezig = false; }
 }
 $('deelKnop').addEventListener('click', e => { e.stopPropagation(); deelPdf(); });
