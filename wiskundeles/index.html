@@ -544,6 +544,20 @@ dialog.grdlg.telgr{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh
 dialog.tidlg.telti{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0;overflow:hidden;box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .telti .dkop{padding:6px 12px 4px 16px;min-height:44px;box-sizing:border-box}.telti .dkop h2{font-size:18px}.telti .tibalk span{display:none}.telti .grbody{padding:0 10px 8px}.telti .tibalk button{padding:6px 10px;font-size:13px}
 .telti .tirij{gap:10px}
+/* afbeelding, PDF of plakken */
+#beeldKeuze .menu-lijst button svg{width:28px;height:28px;flex:none;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+dialog.pdfdlg{max-width:min(1100px,96vw);display:none;flex-direction:column;height:min(860px,92vh);height:min(860px,92dvh)}dialog.pdfdlg[open]{display:flex}
+.pdfbalk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:4px 20px 10px}.pdfbalk span{flex:1;min-width:180px;color:var(--soft);font-size:15px}
+.pdfbalk button{border:1px solid var(--line);background:#fffaf0;border-radius:10px;padding:8px 14px;font:700 15px Nunito,sans-serif;color:var(--ink);cursor:pointer}.pdfbalk button.hoofd{background:var(--acc);border-color:var(--acc);color:#fff}.pdfbalk button:disabled{opacity:.45;cursor:default}
+#pdfRaster{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;padding:6px 20px 20px;align-content:start;-webkit-overflow-scrolling:touch}
+.pdfp{position:relative;border:0;padding:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font:700 14px Nunito,sans-serif;color:var(--soft)}
+.pdfp .pv{width:100%;aspect-ratio:var(--r,.707);background:#fff;border-radius:6px;box-shadow:0 1px 4px #0003;outline:3px solid transparent;outline-offset:2px;overflow:hidden;display:grid;place-items:center}
+.pdfp canvas{width:100%;height:100%;display:block}
+.pdfp.aan .pv{outline-color:var(--acc)}.pdfp.aan{color:var(--acc)}
+.pdfp .vink{position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid #b9b2a3;display:grid;place-items:center;color:#fff;font-size:16px;line-height:1}
+.pdfp.aan .vink{background:var(--acc);border-color:var(--acc)}
+.pdfp .laad{width:22px;height:22px;border:3px solid #d8d2c4;border-top-color:var(--acc);border-radius:50%;animation:pdfdraai .8s linear infinite}@keyframes pdfdraai{to{transform:rotate(360deg)}}
+#bord.sleepdoel{outline:4px dashed var(--acc);outline-offset:-10px}
 @media (max-width:345px){body.tel1 #balk{padding-left:calc(env(safe-area-inset-left) + 10px);padding-right:calc(env(safe-area-inset-right) + 10px)}body.tel1 #balk .ik{min-width:20px}body.tel1 #balk #menuKnop{min-width:30px}body.tel1 #balk .stapk{min-width:24px}}
 .gk svg.brk{vertical-align:middle;display:inline-block}
 </style>
@@ -590,7 +604,7 @@ dialog.tidlg.telti{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh
     <button class="ik" id="leegKnop" title="Leeg blad onderaan toevoegen"><svg viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 005 4.5v15A1.5 1.5 0 006.5 21h11a1.5 1.5 0 001.5-1.5V8z"/><path d="M14 3v5h5"/><path d="M12 11.5v6M9 14.5h6"/></svg></button>
     <button class="ik" id="strookKnop" title="Strook naast het blad: links, rechts of allebei"><svg viewBox="0 0 24 24"><rect x="7.5" y="4" width="9" height="16" rx="1"/><path d="M5 4H3.5v16H5M19 4h1.5v16H19" stroke-dasharray="2 2.2"/></svg></button>
     <button class="ik" id="assenKnop" title="Assenstelsel neerzetten (A)"><svg viewBox="0 0 24 24"><path d="M3 15H21M9 21V3M18.5 13L21 15L18.5 17M7 5.5L9 3L11 5.5"/></svg></button>
-    <button class="ik" id="beeldKnop" title="Afbeelding toevoegen: uit een map of uit je foto's"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M4 18l5.5-5.5 4 4 2.5-2.5 4 4"/></svg></button><input type="file" id="beeldBestand" accept="image/*" hidden>
+    <button class="ik" id="beeldKnop" title="Afbeelding of PDF toevoegen, of een plaatje plakken"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M4 18l5.5-5.5 4 4 2.5-2.5 4 4"/></svg></button><input type="file" id="beeldBestand" accept="image/*,application/pdf,.pdf" hidden>
     <button class="ik" id="grKnop" title="Rekenmachine: de grafische (TI-84) of de gewone (TI-30XS)"><svg viewBox="0 0 24 24"><rect x="5.5" y="2.5" width="13" height="19" rx="2"/><rect x="8" y="5" width="8" height="4" rx=".6"/><path d="M8.5 12.5h.01M12 12.5h.01M15.5 12.5h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01M8.5 18.5h.01M12 18.5h.01M15.5 18.5h.01" stroke-width="2.4"/></svg></button>
     <button class="ik" id="terug" title="Ongedaan maken (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button>
     <button class="ik verberg-smal" id="vooruit" title="Opnieuw (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg></button>
@@ -648,7 +662,7 @@ dialog.tidlg.telti{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh
     <button data-actie="grzelf">Grafische rekenmachine: zelf rekenen<small>Een werkende GR: Y=, grafiek, tabel, berekenen, wisk</small></button>
     <button data-actie="grhulp">Grafische rekenmachine (TI-84)<small>Zo werkt de GR: kijk welke toetsen je indrukt, met voorbeelden</small></button>
     <button data-actie="leeg">Leeg vel toevoegen<small>Extra schrijfruimte onderaan het bord</small></button>
-    <button data-actie="beeld">Afbeelding toevoegen<small>Uit een map of uit je foto's; daarna kun je hem verplaatsen en groter of kleiner maken</small></button>
+    <button data-actie="beeld">Afbeelding of PDF toevoegen<small>Uit je foto's of een map, of een gekopieerd plaatje plakken; van een PDF kies je de pagina's</small></button>
     <button data-actie="strook">Strook naast het blad<small>Links, rechts of aan allebei de kanten een strook om in te tekenen</small></button>
     <button data-actie="assen">Assenstelsel toevoegen<small>Komt op de plek waar je nu bent; daarna kun je het overal heen slepen</small></button>
     <hr>
@@ -794,6 +808,19 @@ dialog.tidlg.telti{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh
 <div id="melding"></div>
 <div id="balkDoel" hidden></div>
 <div id="terugBalk" hidden><span id="terugTekst"></span><button id="terugKnop">Terugzetten</button></div>
+<dialog id="beeldKeuze" class="klein">
+  <div class="dkop"><h2>Toevoegen</h2><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dinh menu-lijst">
+    <button id="bkFoto"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M4 17l5-5 4 4 3-3 4 4"/></svg><span>Afbeelding<small>Een foto of plaatje (JPG, PNG, HEIC, …) uit je foto's of een map</small></span></button>
+    <button id="bkPdf"><svg viewBox="0 0 24 24"><path d="M6 2.5h8l4.5 4.5v14.5H6z"/><path d="M14 2.5V7h4.5"/><path d="M8.5 12.5h7M8.5 15.5h7M8.5 18.5h4.5"/></svg><span>PDF<small>Kies welke pagina's op het bord komen; je kunt erop schrijven</small></span></button>
+    <button id="bkPlak"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4"/><path d="M9 4h6v2.5H9z"/></svg><span>Plakken<small>Een gekopieerd plaatje of schermafbeelding (op een computer ook met Ctrl/⌘ + V)</small></span></button>
+  </div>
+</dialog>
+<dialog id="pdfVenster" class="pdfdlg">
+  <div class="dkop"><h2 id="pdfTitel">PDF</h2><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="pdfbalk"><span id="pdfInfo">Tik de pagina's aan die op het bord moeten</span><button id="pdfAlles">Alles</button><button id="pdfNiets">Niets</button><button id="pdfZet" class="hoofd">Op het bord</button></div>
+  <div id="pdfRaster"></div>
+</dialog>
 <dialog id="deelVenster" class="klein"><div class="dinh"><b id="deelTekst">De pdf is klaar</b><div class="rij"><button class="hoofd" id="deelNu">Delen</button><button id="deelDownload">Downloaden</button><button id="deelDicht">Sluiten</button></div></div></dialog>
 <dialog id="rkKeuze" class="klein">
   <div class="dkop"><h2>Rekenmachine</h2><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -4994,8 +5021,125 @@ function grNaarBord() {
   };
   im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(c));
 }
-$('beeldKnop').addEventListener('click', e => { e.stopPropagation(); sluitPenPaneel(); sluitAssenPaneel(); $('beeldBestand').click(); });
-$('beeldBestand').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; nieuweAfbeelding(f); });
+$('beeldKnop').addEventListener('click', e => { e.stopPropagation(); openBeeldKeuze(); });
+$('beeldBestand').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; nieuwBestand(f); });
+/* ================= PDF: pagina's als plaatjes op het bord (pdf.js van Mozilla, pas geladen als je een PDF kiest) ================= */
+let pdfLib = null, pdfDoc = null, pdfKeuze = new Set(), pdfObs = null, pdfRij = Promise.resolve();
+const PDF_MAP = new URL('../pdfjs/', location.href).href;
+async function laadPdfLib() {
+  if (pdfLib) return pdfLib;
+  pdfLib = await import(PDF_MAP + 'pdf.min.mjs');
+  pdfLib.GlobalWorkerOptions.workerSrc = PDF_MAP + 'pdf.worker.min.mjs';
+  return pdfLib;
+}
+async function openPdf(bestand) {
+  melding('De PDF wordt geopend…');
+  try {
+    const lib = await laadPdfLib(), data = new Uint8Array(await bestand.arrayBuffer());
+    if (pdfDoc) { pdfDoc.destroy(); pdfDoc = null; }
+    pdfDoc = await lib.getDocument({ data, standardFontDataUrl: PDF_MAP + 'standard_fonts/', isEvalSupported: false }).promise;
+  } catch (e) {
+    melding(e && e.name === 'PasswordException' ? 'Deze PDF is met een wachtwoord beveiligd en kan niet geopend worden.' : 'Deze PDF kan ik niet openen.');
+    return;
+  }
+  const n = pdfDoc.numPages;
+  if (n === 1) { pdfKeuze = new Set([1]); pdfOpBord(); return; }   // één pagina: meteen op het bord
+  pdfKeuze = new Set();
+  $('pdfTitel').textContent = (bestand.name || 'PDF').replace(/\.pdf$/i, '') + ` (${n} pagina's)`;
+  const r = $('pdfRaster'); r.innerHTML = '';
+  if (pdfObs) pdfObs.disconnect();
+  pdfObs = new IntersectionObserver(items => items.forEach(it => { if (it.isIntersecting) { pdfObs.unobserve(it.target); pdfMiniatuur(it.target); } }), { root: r, rootMargin: '300px' });
+  for (let i = 1; i <= n; i++) {
+    const b = document.createElement('button'); b.className = 'pdfp'; b.dataset.n = i;
+    b.innerHTML = `<span class="pv"><span class="laad"></span></span><span class="vink">✓</span>Pagina ${i}`;
+    b.addEventListener('click', () => { pdfKeuze.has(i) ? pdfKeuze.delete(i) : pdfKeuze.add(i); pdfKeuzeBij(); });
+    r.appendChild(b); pdfObs.observe(b);
+  }
+  pdfKeuzeBij();
+  $('pdfVenster').showModal(); r.scrollTop = 0;
+}
+function pdfMiniatuur(el) {   // één voor één, anders loopt het geheugen van de iPad vol
+  pdfRij = pdfRij.then(async () => {
+    if (!pdfDoc || !el.isConnected) return;
+    try {
+      const p = await pdfDoc.getPage(+el.dataset.n), v0 = p.getViewport({ scale: 1 }), sc = 300 / v0.width, v = p.getViewport({ scale: sc });
+      const c = document.createElement('canvas'); c.width = Math.round(v.width); c.height = Math.round(v.height);
+      await p.render({ canvasContext: c.getContext('2d'), viewport: v, background: '#fff' }).promise; p.cleanup();
+      const pv = el.querySelector('.pv'); pv.style.setProperty('--r', (v.width / v.height).toFixed(4)); pv.innerHTML = ''; pv.appendChild(c);
+    } catch (e) { el.querySelector('.pv').textContent = '?'; }
+  });
+}
+function pdfKeuzeBij() {
+  $('pdfRaster').querySelectorAll('.pdfp').forEach(b => b.classList.toggle('aan', pdfKeuze.has(+b.dataset.n)));
+  const k = pdfKeuze.size, z = $('pdfZet');
+  z.disabled = !k; z.textContent = k ? `Op het bord (${k})` : 'Op het bord';
+  $('pdfInfo').textContent = k > 12 ? 'Veel pagina\'s: het bord wordt zwaar en kan te vol raken om te bewaren' : 'Tik de pagina\'s aan die op het bord moeten';
+}
+$('pdfAlles').addEventListener('click', () => { for (let i = 1; i <= (pdfDoc ? pdfDoc.numPages : 0); i++) pdfKeuze.add(i); pdfKeuzeBij(); });
+$('pdfNiets').addEventListener('click', () => { pdfKeuze.clear(); pdfKeuzeBij(); });
+$('pdfZet').addEventListener('click', () => { if (pdfKeuze.size) { $('pdfVenster').close(); pdfOpBord(); } });
+$('pdfVenster').addEventListener('close', () => { if (pdfObs) pdfObs.disconnect(); });
+/* elke gekozen pagina op een eigen vel, onder het stuk bord waar je naar kijkt */
+async function pdfOpBord() {
+  const nrs = [...pdfKeuze].sort((a, b) => a - b); if (!nrs.length || !pdfDoc) return;
+  const B = bordData.blokken, r = bord.getBoundingClientRect(), m = naarVel({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 });
+  const hier = blokBijY(m[1]); let i = B.findIndex(b => b.id === hier);
+  const gebruikt = new Set(bordData.lijnen.map(l => l.blok));
+  if (i < 0) i = B.length - 1; else if (!(B[i].soort === 'leeg' && !gebruikt.has(B[i].id))) i++;   // een leeg vel waar je naar kijkt: de pagina's komen daar
+  const W = 1100, X = (VELB - W) / 2, RAND = 40, nieuw = [], lijnen = [];
+  for (const [k, nr] of nrs.entries()) {
+    melding(nrs.length > 1 ? `Pagina ${k + 1} van ${nrs.length}…` : 'De pagina komt op het bord…');
+    let url, cw, ch;
+    try {
+      const p = await pdfDoc.getPage(nr), v0 = p.getViewport({ scale: 1 }), sc = 1500 / v0.width, v = p.getViewport({ scale: sc });
+      const c = document.createElement('canvas'); c.width = cw = Math.round(v.width); c.height = ch = Math.round(v.height);
+      await p.render({ canvasContext: c.getContext('2d'), viewport: v, background: '#fff' }).promise; p.cleanup();
+      url = c.toDataURL('image/jpeg', 0.85); c.width = c.height = 0;
+    } catch (e) { continue; }
+    const h = W * ch / cw, b = { id: nieuwId(), soort: 'leeg', h: Math.round(h + 2 * RAND) };
+    const q = { src: url, x: X, y: RAND, w: W, h: +h.toFixed(1) };
+    const l = { blok: b.id, soort: 'pen', kleur: KLEUREN[0], dikte: DIKTES[1], vorm: 'beeld', dicht: true, param: q, pts: beeldPts(q), tijd: Date.now() };
+    grenzen(l); beeldVan(url); nieuw.push(b); lijnen.push(l);
+  }
+  if (!nieuw.length) { melding('De pagina\'s konden niet gemaakt worden.'); return; }
+  B.splice(i, 0, ...nieuw);
+  tekenBlokken();
+  doe({ t: 'erbij', lijnen });
+  requestAnimationFrame(() => { const el = blokEl(nieuw[0].id); if (el) bord.scrollTo({ top: el.offsetTop * s + schaalEl.offsetTop - 10, behavior: 'smooth' }); });
+  melding(nieuw.length === 1 ? 'De pagina staat op het bord: je kunt erop schrijven.' : `${nieuw.length} pagina's staan op het bord, elk op een eigen vel.`);
+}
+/* een bestand (afbeelding of PDF) uit het keuzevenster, van plakken of van slepen */
+function nieuwBestand(f) {
+  if (!f) return;
+  if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name || '')) { openPdf(f); return; }
+  if (/^image\//.test(f.type) || /\.(jpe?g|png|gif|webp|heic|heif|bmp|svg)$/i.test(f.name || '')) { nieuweAfbeelding(f); return; }
+  melding('Dit soort bestand kan niet op het bord: kies een afbeelding of een PDF.');
+}
+function kiesBestand(accept) { const i = $('beeldBestand'); i.accept = accept; i.click(); }
+function openBeeldKeuze() { sluitPenPaneel(); sluitAssenPaneel(); $('beeldKeuze').showModal(); }
+$('bkFoto').addEventListener('click', () => { $('beeldKeuze').close(); kiesBestand('image/*'); });
+$('bkPdf').addEventListener('click', () => { $('beeldKeuze').close(); kiesBestand('application/pdf,.pdf'); });
+$('bkPlak').addEventListener('click', async () => {
+  $('beeldKeuze').close();
+  if (!navigator.clipboard || !navigator.clipboard.read) { melding('Plakken lukt hier niet met de knop: gebruik Ctrl/⌘ + V.'); return; }
+  try {
+    for (const it of await navigator.clipboard.read()) {
+      const t = it.types.find(x => /^image\//.test(x)) || it.types.find(x => x === 'application/pdf');
+      if (t) { const blob = await it.getType(t); nieuwBestand(new File([blob], t === 'application/pdf' ? 'geplakt.pdf' : 'geplakt', { type: t })); return; }
+    }
+    melding('Er is geen plaatje gekopieerd. Kopieer eerst een afbeelding of maak een schermafbeelding.');
+  } catch (e) { melding('Plakken is niet gelukt. Kopieer eerst een afbeelding, of sta plakken toe.'); }
+});
+document.addEventListener('paste', e => {   // Ctrl/⌘ + V: een plaatje of PDF op het bord (niet als je in een tekstvak typt)
+  const t = e.target; if (t && (t.closest('input, textarea, [contenteditable="true"]'))) return;
+  if ([...document.querySelectorAll('dialog[open]')].length) return;
+  const f = [...(e.clipboardData ? e.clipboardData.files : [])][0]; if (!f) return;
+  e.preventDefault(); nieuwBestand(f);
+});
+bord.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); bord.classList.add('sleepdoel'); } });
+bord.addEventListener('dragleave', e => { if (e.target === bord) bord.classList.remove('sleepdoel'); });
+bord.addEventListener('drop', e => { bord.classList.remove('sleepdoel'); const f = e.dataTransfer && e.dataTransfer.files[0]; if (!f) return; e.preventDefault(); nieuwBestand(f); });
+
 $('beeldBalk').addEventListener('click', e => {
   const k = e.target.closest('[data-r]'); if (!k || !greep || greep.vorm !== 'beeld') return;
   if (k.dataset.r === 'weg') { doe({ t: 'weg', lijnen: [greep] }); greep = null; tekenAlles(); melding('Afbeelding weggehaald. Ongedaan maken kan met de pijl terug.'); }
@@ -7055,7 +7199,7 @@ $('meer').addEventListener('click', e => {
   else if (a === 'delen') deelPdf();
   else if (a === 'lesBewaar') lesOpslaan();
   else if (a === 'lesOpen') $('lesOpen').click();
-  else if (a === 'beeld') $('beeldBestand').click();
+  else if (a === 'beeld') openBeeldKeuze();
   else if (a === 'strook') openStrookPaneel();
   else if (a === 'volscherm') {
     const d = document.documentElement;
