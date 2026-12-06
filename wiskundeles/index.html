@@ -555,7 +555,7 @@ dialog.tidlg.telti{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh
 #beeldKeuze .menu-lijst button svg{width:28px;height:28px;flex:none;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 dialog.pdfdlg{max-width:min(1100px,96vw);display:none;flex-direction:column;height:min(860px,92vh);height:min(860px,92dvh)}dialog.pdfdlg[open]{display:flex}
 .pdfbalk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:4px 20px 10px}.pdfbalk span{flex:1;min-width:180px;color:var(--soft);font-size:15px}
-.pdfbalk button{border:1px solid var(--line);background:#fffaf0;border-radius:10px;padding:8px 14px;font:700 15px Nunito,sans-serif;color:var(--ink);cursor:pointer}.pdfbalk button.hoofd{background:var(--acc);border-color:var(--acc);color:#fff}.pdfbalk button:disabled{opacity:.45;cursor:default}
+.pdfbalk button{border:1px solid var(--line);background:#fffaf0;border-radius:10px;padding:8px 14px;font:700 15px Nunito,sans-serif;color:var(--ink);cursor:pointer}.pdfbalk button.hoofd{background:var(--acc);border-color:var(--acc);color:#fff}.pdfbalk button:disabled{opacity:.45;cursor:default}#pdfWaar{padding-top:0}#pdfWaar b{color:var(--soft);font-size:15px;margin-right:2px}#pdfWaar button.aan{border-color:var(--acc);background:#fde9cf;box-shadow:inset 0 0 0 1px var(--acc)}
 #pdfRaster{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;padding:6px 20px 20px;align-content:start;-webkit-overflow-scrolling:touch}
 .pdfp{position:relative;border:0;padding:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font:700 14px Nunito,sans-serif;color:var(--soft)}
 .pdfp .pv{width:100%;aspect-ratio:var(--r,.707);background:#fff;border-radius:6px;box-shadow:0 1px 4px #0003;outline:3px solid transparent;outline-offset:2px;overflow:hidden;display:grid;place-items:center}
@@ -827,6 +827,7 @@ dialog.pdfdlg{max-width:min(1100px,96vw);display:none;flex-direction:column;heig
 <dialog id="pdfVenster" class="pdfdlg">
   <div class="dkop"><h2 id="pdfTitel">PDF</h2><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="pdfbalk"><span id="pdfInfo">Tik de pagina's aan die op het bord moeten</span><button id="pdfAlles">Alles</button><button id="pdfNiets">Niets</button><button id="pdfZet" class="hoofd">Op het bord</button></div>
+  <div class="pdfbalk" id="pdfWaar"></div>
   <div id="pdfRaster"></div>
 </dialog>
 <dialog id="deelVenster" class="klein"><div class="dinh"><b id="deelTekst">De pdf is klaar</b><div class="rij"><button class="hoofd" id="deelNu">Delen</button><button id="deelDownload">Downloaden</button><button id="deelDicht">Sluiten</button></div></div></dialog>
@@ -5152,13 +5153,13 @@ function nieuweAfbeelding(bestand, waar = null) {
     const max = 1400, f = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), cw = Math.max(1, Math.round(im.naturalWidth * f)), ch = Math.max(1, Math.round(im.naturalHeight * f));
     const c = document.createElement('canvas'); c.width = cw; c.height = ch; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cw, ch); g.drawImage(im, 0, 0, cw, ch);
     URL.revokeObjectURL(url);
-    plaatsBeeld(c.toDataURL('image/jpeg', 0.82), cw, ch, 0.6, waar);
+    plaatsBeeld(c.toDataURL('image/jpeg', 0.82), cw, ch, 0.3, waar);   // klein, zodat je hem zelf groter of kleiner maakt
   };
   im.src = url;
 }
 function plaatsBeeld(src, cw, ch, maxB = 0.6, waar = null) {   // een plaatje midden op het stuk bord waar je naar kijkt (of waar je tikte), meteen gekozen
   const r = bord.getBoundingClientRect(), m = waar ? [...waar] : naarVel({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 });
-  const vw = r.width / s, vh = r.height / s, w0 = Math.min(maxB * vw, 0.6 * vh * cw / ch, cw), h0 = w0 * ch / cw;
+  const vw = r.width / s, vh = r.height / s, w0 = Math.min(maxB * vw, maxB * vh * cw / ch, cw), h0 = w0 * ch / cw;
   if (waar) { m[0] = Math.max(w0 / 2, Math.min(VELB - w0 / 2, m[0])); m[1] += h0 / 2; }   // getikt: daar de bovenkant, binnen het blad
   const blok = blokBijY(m[1]), top = blokTops()[blok] || 0;
   const q = { src, x: +(m[0] - w0 / 2).toFixed(1), y: +(m[1] - top - h0 / 2).toFixed(1), w: +w0.toFixed(1), h: +h0.toFixed(1) };
@@ -5188,7 +5189,7 @@ function grNaarBord() {
 $('beeldKnop').addEventListener('click', e => { e.stopPropagation(); openBeeldKeuze(); });
 $('beeldBestand').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; nieuwBestand(f); });
 /* ================= PDF: pagina's als plaatjes op het bord (pdf.js van Mozilla, pas geladen als je een PDF kiest) ================= */
-let pdfLib = null, pdfDoc = null, pdfKeuze = new Set(), pdfObs = null, pdfRij = Promise.resolve();
+let pdfLib = null, pdfDoc = null, pdfKeuze = new Set(), pdfObs = null, pdfRij = Promise.resolve(), pdfPlek = null, pdfWaar = 'blad';
 const PDF_MAP = new URL('../pdfjs/', location.href).href;
 async function laadPdfLib() {
   if (pdfLib) return pdfLib;
@@ -5204,7 +5205,8 @@ async function laadPdfLib() {
   pdfLib.GlobalWorkerOptions.workerSrc = PDF_MAP + 'v3/pdf.worker.min.js';
   return pdfLib;
 }
-async function openPdf(bestand) {
+async function openPdf(bestand, waar = null) {
+  pdfPlek = waar;
   melding('De PDF wordt geopend…');
   if (!bestand.arrayBuffer) bestand.arrayBuffer = function () { return new Response(this).arrayBuffer(); };
   try {
@@ -5219,8 +5221,7 @@ async function openPdf(bestand) {
     return;
   }
   const n = pdfDoc.numPages;
-  if (n === 1) { pdfKeuze = new Set([1]); pdfOpBord(); return; }   // één pagina: meteen op het bord
-  pdfKeuze = new Set();
+  pdfKeuze = new Set(n === 1 ? [1] : []);   // ook bij één pagina het venster: dan kies je waar hij komt
   $('pdfTitel').textContent = (bestand.name || 'PDF').replace(/\.pdf$/i, '') + ` (${n} pagina's)`;
   const r = $('pdfRaster'); r.innerHTML = '';
   if (pdfObs) pdfObs.disconnect();
@@ -5250,11 +5251,14 @@ function pdfMiniatuur(el) {   // één voor één, anders loopt het geheugen van
   });
 }
 function pdfKeuzeBij() {
+  $('pdfWaar').innerHTML = '<b>Waar:</b>' + [['blad', 'op een hele pagina'], ['l', 'op de strook links'], ['r', 'op de strook rechts']]
+    .map(([k, t]) => `<button data-pw="${k}"${pdfWaar === k ? ' class="aan"' : ''}>${t}</button>`).join('');
   $('pdfRaster').querySelectorAll('.pdfp').forEach(b => b.classList.toggle('aan', pdfKeuze.has(+b.dataset.n)));
   const k = pdfKeuze.size, z = $('pdfZet');
   z.disabled = !k; z.textContent = k ? `Op het bord (${k})` : 'Op het bord';
   $('pdfInfo').textContent = k > 12 ? 'Veel pagina\'s: het bord wordt zwaar en kan te vol raken om te bewaren' : 'Tik de pagina\'s aan die op het bord moeten';
 }
+$('pdfWaar').addEventListener('click', e => { const b = e.target.closest('[data-pw]'); if (b) { pdfWaar = b.dataset.pw; pdfKeuzeBij(); } });
 $('pdfAlles').addEventListener('click', () => { for (let i = 1; i <= (pdfDoc ? pdfDoc.numPages : 0); i++) pdfKeuze.add(i); pdfKeuzeBij(); });
 $('pdfNiets').addEventListener('click', () => { pdfKeuze.clear(); pdfKeuzeBij(); });
 $('pdfZet').addEventListener('click', () => { if (pdfKeuze.size) { $('pdfVenster').close(); pdfOpBord(); } });
@@ -5262,7 +5266,8 @@ $('pdfVenster').addEventListener('close', () => { if (pdfObs) pdfObs.disconnect(
 /* elke gekozen pagina op een eigen vel, onder het stuk bord waar je naar kijkt */
 async function pdfOpBord() {
   const nrs = [...pdfKeuze].sort((a, b) => a - b); if (!nrs.length || !pdfDoc) return;
-  const B = bordData.blokken, r = bord.getBoundingClientRect(), m = naarVel({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 });
+  if (pdfWaar !== 'blad') return pdfOpStrook(nrs, pdfWaar);
+  const B = bordData.blokken, r = bord.getBoundingClientRect(), m = pdfPlek ? [...pdfPlek] : naarVel({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 });
   const hier = blokBijY(m[1]); let i = B.findIndex(b => b.id === hier);
   const gebruikt = new Set(bordData.lijnen.map(l => l.blok));
   if (i < 0) i = B.length - 1; else if (!(B[i].soort === 'leeg' && !gebruikt.has(B[i].id))) i++;   // een leeg vel waar je naar kijkt: de pagina's komen daar
@@ -5288,10 +5293,39 @@ async function pdfOpBord() {
   requestAnimationFrame(() => { const el = blokEl(nieuw[0].id); if (el) bord.scrollTo({ top: el.offsetTop * s + schaalEl.offsetTop - 10, behavior: 'smooth' }); });
   melding(nieuw.length === 1 ? 'De pagina staat op het bord: je kunt erop schrijven.' : `${nieuw.length} pagina's staan op het bord, elk op een eigen vel.`);
 }
+/* een pdf-pagina als plaatje (breedte in pixels) */
+async function pdfPagina(nr, px = 1500) {
+  const p = await pdfDoc.getPage(nr), v0 = p.getViewport({ scale: 1 }), v = p.getViewport({ scale: px / v0.width });
+  const c = document.createElement('canvas'); c.width = Math.round(v.width); c.height = Math.round(v.height);
+  await p.render({ canvasContext: c.getContext('2d'), viewport: v, background: '#fff' }).promise; p.cleanup();
+  const uit = { url: c.toDataURL('image/jpeg', 0.85), cw: c.width, ch: c.height }; c.width = c.height = 0; return uit;
+}
+/* pdf-pagina's op de strook links of rechts, naast het blad waar je bent; onder elkaar, onder wat er al staat */
+async function pdfOpStrook(nrs, k) {
+  const r = bord.getBoundingClientRect(), m = pdfPlek ? [...pdfPlek] : naarVel({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 });
+  const blok = blokBijY(m[1]); if (!blok) return;
+  const oud = bordData.stroken || ''; if (!oud.includes(k)) zetStroken(['l', 'r'].filter(x => oud.includes(x) || x === k).join(''));
+  const RAND = 20, W = STROOK - STROOKGAT - 2 * RAND, X = k === 'l' ? -STROOK + RAND : VELB + STROOKGAT + RAND;
+  let y = RAND;
+  for (const l of bordData.lijnen) if (l.blok === blok && l.vorm === 'beeld' && (k === 'l' ? l.param.x < 0 : l.param.x > VELB)) y = Math.max(y, l.param.y + l.param.h + RAND);
+  const lijnen = [];
+  for (const [i, nr] of nrs.entries()) {
+    melding(nrs.length > 1 ? `Pagina ${i + 1} van ${nrs.length}…` : 'De pagina komt op de strook…');
+    let pg; try { pg = await pdfPagina(nr, 1100); } catch (e) { continue; }
+    const h = W * pg.ch / pg.cw, q = { src: pg.url, x: X, y: +y.toFixed(1), w: W, h: +h.toFixed(1) };
+    const l = { blok, soort: 'pen', kleur: KLEUREN[0], dikte: DIKTES[1], vorm: 'beeld', dicht: true, param: q, pts: beeldPts(q), tijd: Date.now() };
+    grenzen(l); beeldVan(pg.url); lijnen.push(l); y += h + RAND;
+  }
+  if (!lijnen.length) { melding('De pagina\'s konden niet gemaakt worden.'); return; }
+  doe({ t: 'erbij', lijnen }); strookMaat(); tekenAlles();
+  const top = blokTops()[blok] || 0, el = $(k === 'l' ? 'strookL' : 'strookR');
+  bord.scrollTo({ top: schaalEl.offsetTop + (top + lijnen[0].param.y - 30) * s, left: k === 'l' ? 0 : bord.scrollWidth, behavior: 'smooth' });
+  melding((lijnen.length === 1 ? 'De pagina staat' : `${lijnen.length} pagina's staan`) + ` op de strook ${k === 'l' ? 'links' : 'rechts'}: je kunt erop schrijven.`);
+}
 /* een bestand (afbeelding of PDF) uit het keuzevenster, van plakken of van slepen */
 function nieuwBestand(f, waar = null) {
   if (!f) return;
-  if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name || '')) { openPdf(f); return; }
+  if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name || '')) { openPdf(f, waar); return; }
   if (/^image\//.test(f.type) || /\.(jpe?g|png|gif|webp|heic|heif|bmp|svg)$/i.test(f.name || '')) { nieuweAfbeelding(f, waar); return; }
   melding('Dit soort bestand kan niet op het bord: kies een afbeelding of een PDF.');
 }
