@@ -763,7 +763,7 @@ dialog.pdfdlg{max-width:min(1100px,96vw);display:none;flex-direction:column;heig
   <div class="pp-kop">Lijnen</div><div class="pp-rij" id="spLijn"></div>
   <div class="pp-kop">Kleur</div><div class="pp-rij" id="spKleur"></div>
   <div class="pp-kop sp-leeg">Blad onderaan</div><div class="pp-rij sp-leeg"><button class="pp-keuze" id="spLeeg" style="width:auto;padding:6px 14px"><svg viewBox="0 0 44 28" style="width:44px;height:28px"><rect x="14" y="2" width="16" height="24" rx="1.5" fill="#fff" stroke="currentColor" stroke-width="1.6"/><path d="M22 9v10M17 14h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><small style="display:block;font-size:12px">blad erbij</small></button></div>
-  <div class="pp-kop">Strook naast het blad</div><div class="pp-rij" id="spKeuze"></div>
+  <div class="pp-kop">Strook naast het blad</div><div class="pp-rij" id="spBereik"></div><div class="pp-rij" id="spKeuze"></div>
   <div class="pp-kop">Inzoomen en uitzoomen</div>
   <div class="pp-rij" id="spZoom"><button class="pp-keuze" data-zm="0.8" title="Kleiner">−</button><button class="pp-keuze" data-zm="0" title="Alles past precies"><span>passend <small id="spZoomNu"></small></span></button><button class="pp-keuze" data-zm="1.25" title="Groter">+</button></div>
   <div class="hulp" style="max-width:320px">Kies het papier, de lijnen en de kleur, en dan een blad erbij of een strook. Een strook die er al staat krijgt het gekozen papier als je zijn knop nog eens aantikt. Inzoomen kan ook met twee vingers.</div>
@@ -4583,6 +4583,7 @@ function papierRegel(naam, soort, lijn, K) {
   const st = document.createElement('style');
   st.textContent = '.pv{display:block;width:48px;height:34px;overflow:hidden;border:1px solid #c9c2b4;border-radius:3px;background:#fff;margin:0 auto}.pv>span{display:block;width:88px;height:62px;transform:scale(.55);transform-origin:0 0;background-color:#fff}' +
     '#spPapier{display:grid;grid-template-columns:repeat(5,auto);gap:4px}#spPapier .pp-keuze,#spKleur .pp-keuze{min-width:0;height:auto;padding:4px 3px}#spPapier small,#spKleur small{display:block;font-size:11px;line-height:1.1;margin-top:2px;max-width:58px;white-space:normal}' +
+    '.strookstuk{position:absolute;left:0;right:0}#spBereik{display:flex;gap:4px;margin-bottom:4px}#spBereik .pp-keuze{height:auto;padding:6px 9px;font-size:13px;min-width:0}' +
     '#spLijn{display:flex;flex-wrap:wrap;gap:4px}#spLijn .pp-keuze{min-width:0;height:auto;padding:6px 9px;font-size:13px}#spLijn .pp-keuze:disabled{opacity:.35;cursor:not-allowed}' +
     '#strookPaneel{max-height:calc(100dvh - 70px);overflow-y:auto}#strookPaneel .pp-kop{margin-top:6px}#strookPaneel .hulp{display:none}#spKeuze .pp-keuze,#spZoom .pp-keuze,#spLeeg{height:auto;padding-top:4px;padding-bottom:4px}' +
     '#spKleur{display:grid;grid-template-columns:repeat(7,auto);gap:4px}.pk-bol{display:block;width:30px;height:30px;border-radius:50%;margin:0 auto;border:1px solid #c9c2b4}';
@@ -4844,8 +4845,16 @@ function strookMaat() {
   for (const [el, aan, x] of [[$('strookL'), L, 0], [$('strookR'), R, (L * STROOK + VELB + STROOKGAT) * s]]) {
     el.className = 'strook' + (aan ? ' aan' : '') + papierKlasse(strookPapier(el.id === 'strookL' ? 'l' : 'r'));
     el.style.transform = `scale(${s})`; el.style.left = x + 'px'; el.style.height = h; el.style.width = (STROOK - STROOKGAT) + 'px';
+    // naast een blad met eigen papier voor deze kant: alleen dat stuk van de strook
+    const k = el.id === 'strookL' ? 'l' : 'r', v0 = vel.getBoundingClientRect().top;
+    el.innerHTML = aan ? bordData.blokken.filter(b => b.zijPapier && b.zijPapier[k]).map(b => { const be = blokEl(b.id); if (!be) return '';
+      const r = be.getBoundingClientRect(); return `<div class="strookstuk${papierKlasse(b.zijPapier[k])}" style="top:${Math.round((r.top - v0) / s)}px;height:${Math.round(r.height / s)}px"></div>`; }).join('') : '';
   }
 }
+/* het blad (opgave of pagina) midden in beeld */
+function bladInBeeld() { const m = bord.getBoundingClientRect().top + bord.clientHeight / 2; let best = null, d = Infinity;
+  for (const b of bordData.blokken) { const be = blokEl(b.id); if (!be) continue; const r = be.getBoundingClientRect(), a = m < r.top ? r.top - m : m > r.bottom ? m - r.bottom : 0; if (a < d) { d = a; best = b; } }
+  return best; }
 function zetStroken(w) {
   const oud = bordData.stroken || '';
   // wat op een strook staat die weggaat, gaat ook weg (eerst vragen)
@@ -4876,9 +4885,11 @@ function toonZoomStand() { const el = $('spZoomNu'); if (el) el.textContent = Ma
 function openStrookPaneel() {
   const pp = $('strookPaneel'), nu = bordData.stroken || '', ps = inst.papierSoort || '', pl = inst.papierLijn || 'licht', pkl = inst.papierKleur || 'wit';
   $('spPapier').innerHTML = PAPIER_SOORT.map(([k, t]) => `<button class="pp-keuze${ps === k ? ' aan' : ''}" data-pap="${k}" title="${t.replace(/­/g, '')}"><span class="pv"><span class="${(papierKlasse(k === '' ? (pkl === 'wit' ? '' : `|licht|${pkl}`) : `${k}|${pl === 'stip' && !stipKan(k) ? 'licht' : pl}|${pkl}`) || ' ').trim()}"></span></span><small>${t}</small></button>`).join('');
+  const ber = inst.strookBereik || 'heel';
+  $('spBereik').innerHTML = [['heel', 'papier op de hele strook'], ['blad', 'alleen naast dit blad']].map(([k, t]) => `<button class="pp-keuze${ber === k ? ' aan' : ''}" data-ber="${k}">${t}</button>`).join('');
   $('spLijn').innerHTML = PAPIER_LIJN.map(([k, t]) => { const uit = ps === '' || (k === 'stip' && !stipKan(ps));
     return `<button class="pp-keuze${!uit && pl === k ? ' aan' : ''}" data-pst="${k}"${uit ? ' disabled title="Kan niet bij dit papier"' : ''}>${t}</button>`; }).join('');
-  $('spKleur').innerHTML = PAPIER_KLEUR.map(([k, t, bg]) => `<button class="pp-keuze${pkl === k ? ' aan' : ''}" data-pkl="${k}" title="${t}"><span class="pk-bol" style="background:${bg}"></span><small>${t}</small></button>`).join('');
+  $('spKleur').innerHTML = PAPIER_KLEUR.map(([k, t, bg]) => `<button class="pp-keuze${pkl === k ? ' aan' : ''}" data-pkl="${k}" title="${t}"><span class="pk-bol" style="background:${bg}"></span></button>`).join('');
   $('spKeuze').innerHTML = [['', 'geen'], ['l', 'links'], ['r', 'rechts'], ['lr', 'allebei']].map(([w, t]) => `<button class="pp-keuze${nu === w ? ' aan' : ''}" data-sw="${w}"><svg viewBox="0 0 44 28" style="width:44px;height:28px"><rect x="14" y="3" width="16" height="22" rx="1.5" fill="#fff" stroke="currentColor" stroke-width="1.6"/>${/l/.test(w) ? '<rect x="3" y="3" width="8" height="22" rx="1" fill="#1f5fd133" stroke="currentColor" stroke-width="1.4"/>' : ''}${/r/.test(w) ? '<rect x="33" y="3" width="8" height="22" rx="1" fill="#1f5fd133" stroke="currentColor" stroke-width="1.4"/>' : ''}</svg><small style="display:block;font-size:12px">${t}</small></button>`).join('');
   toonZoomStand(); pp.hidden = false; plaatsPopup(pp, $('leegKnop').offsetWidth ? $('leegKnop') : $('meerKnop'));
 }
@@ -4887,12 +4898,19 @@ $('spLeeg').addEventListener('click', e => { e.stopPropagation(); sluitStrookPan
   melding('Blad onderaan toegevoegd (' + papierNaam(pk) + ')'); });
 $('leegKnop').addEventListener('click', e => { e.stopPropagation(); sluitPenPaneel(); sluitAssenPaneel(); $('strookPaneel').hidden ? openStrookPaneel() : sluitStrookPaneel(); });
 $('strookPaneel').addEventListener('click', e => { e.stopPropagation(); const z = e.target.closest('[data-zm]'); if (z) { zoomStap(+z.dataset.zm); return; }
+  const be = e.target.closest('[data-ber]'); if (be) { inst.strookBereik = be.dataset.ber; bewaarInst(); openStrookPaneel(); return; }
   const pa = e.target.closest('[data-pap],[data-pst],[data-pkl]');
   if (pa) { if (pa.disabled) return; const d = pa.dataset; if (d.pap != null) inst.papierSoort = d.pap; if (d.pst) inst.papierLijn = d.pst; if (d.pkl) inst.papierKleur = d.pkl; bewaarInst(); openStrookPaneel(); return; }
   const b = e.target.closest('[data-sw]'); if (!b) return; sluitStrookPaneel();
   // een nieuwe strook krijgt het gekozen papier; de knop van wat er al staat nog eens aantikken: dan krijgen de stroken het gekozen papier
   const oud = bordData.stroken || '', w = b.dataset.sw, pk = papierNu();
   bordData.strookPapier = Object.assign({ l: strookPapier('l'), r: strookPapier('r') }, bordData.strookPapier);
+  if ((inst.strookBereik || 'heel') === 'blad' && w) {   // alleen naast het blad in beeld; een nieuwe strook is verder wit
+    const bl = bladInBeeld(); if (!bl) return;
+    for (const k of ['l', 'r']) if (w.includes(k)) { if (!oud.includes(k)) bordData.strookPapier[k] = ''; bl.zijPapier = Object.assign({}, bl.zijPapier, { [k]: pk }); if (!pk) delete bl.zijPapier[k]; }
+    const nw = ['l', 'r'].filter(k => oud.includes(k) || w.includes(k)).join('');
+    if (nw === oud) { bewaarBord(); strookMaat(); } else zetStroken(nw);
+    melding('Papier naast dit blad: ' + papierNaam(pk)); return; }
   for (const k of ['l', 'r']) if (w.includes(k) && (!oud.includes(k) || oud === w)) bordData.strookPapier[k] = pk;
   if (w === oud) { bewaarBord(); strookMaat(); } else zetStroken(w); });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#strookPaneel, #leegKnop')) sluitStrookPaneel(); });
