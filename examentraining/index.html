@@ -4396,6 +4396,9 @@ function figTekstPas(t, g) {
 }
 /* het label bij een punt mag niet door de tekening lopen: valt het over een lijn, kromme, ander punt of andere tekst,
    dan zoekt het rondom het punt (8 richtingen) de vrije plek die het dichtst bij de oorspronkelijke ligt */
+/* staan twee teksten nooit tegelijk in beeld? (de ene verdwijnt bij een stap, de andere verschijnt pas daarna) */
+function figNooitSamen(u, t) { const grens = (e, a) => { const h = e.closest(`[${a}]`); return h ? +h.getAttribute(a) : null; };
+  for (const [p, q] of [[u, t], [t, u]]) { const tot = grens(p, 'data-tot'), van = grens(q, 'data-stap'); if (tot != null && van != null && van >= tot) return true; } return false; }
 function figLabels(g) {
   if (window.GEEN_LABELS) return;
   const k = g._r || 1; if (g._lab === k) return; g._lab = k;
@@ -4429,7 +4432,7 @@ function figLabels(g) {
       let hit = 0; for (let i = 0; i < l.p.length; i += 2) if (inDoos(l.p[i], l.p[i + 1], m)) hit++;
       n += Math.min(10, hit); }
     pc.forEach((c, i) => { const dx = Math.max(x0 - c[0], 0, c[0] - x1), dy = Math.max(y0 - c[1], 0, c[1] - y1); if (Math.hypot(dx, dy) < c[2] + (punten[i] === eigen ? 5 : 1)) n += 12; });   // ook het eigen punt mag niet onder het label vallen
-    for (const [t, b] of dozen) { if (t === zelf) continue; const ox = Math.min(x1, b.x + b.width) - Math.max(x0, b.x), oy = Math.min(y1, b.y + b.height) - Math.max(y0, b.y); if (ox > 0 && oy > 0) n += 30 * ox * oy / (w * h) + 3; }
+    for (const [t, b] of dozen) { if (t === zelf || figNooitSamen(t, zelf)) continue;   // een '?' en later het antwoord op dezelfde plek: nooit samen in beeld const ox = Math.min(x1, b.x + b.width) - Math.max(x0, b.x), oy = Math.min(y1, b.y + b.height) - Math.max(y0, b.y); if (ox > 0 && oy > 0) n += 30 * ox * oy / (w * h) + 3; }
     return n; };
   for (const t of teksten) {
     if (t.dataset.tr && !/^translate\([^)]*\)$/.test(t.dataset.tr)) continue;   // gedraaide teksten niet verplaatsen
