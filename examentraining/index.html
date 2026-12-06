@@ -4577,7 +4577,7 @@ function berekendNaStap(el) {
 }
 /* papier voor een leeg blad en voor de stroken: alleen daar, nooit door een opgave heen */
 const PAPIER = [['', 'wit'], ['ruit', 'ruitjes licht'], ['ruitd', 'ruitjes donker'], ['punt', 'stippen'], ['lijn', 'lijntjes'], ['mm', 'millimeter'],
-  ['iso', 'driehoekjes'], ['log', 'enkel log'], ['loglog', 'dubbel log'], ['normaal', 'normaal­waarsch.'], ['pool', 'pool­coördinaten']];
+  ['iso', 'drie­hoekjes'], ['log', 'enkel log'], ['loglog', 'dubbel log'], ['normaal', 'normaal­waarsch.'], ['pool', 'pool­coördinaten']];
 (function papierStijl() {
   const u = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`, svg = (w, h, d) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${d}</svg>`;
   const raster = (k, n = 30) => `linear-gradient(${k} 1px,transparent 1px),linear-gradient(90deg,${k} 1px,transparent 1px)`, L = Math.log10;
@@ -4610,8 +4610,8 @@ const PAPIER = [['', 'wit'], ['ruit', 'ruitjes licht'], ['ruitd', 'ruitjes donke
   };
   const st = document.createElement('style');
   st.textContent = Object.entries(regels).map(([k, v]) => `.papier-${k}{${v};-webkit-print-color-adjust:exact;print-color-adjust:exact}`).join('\n') +
-    '\n.pv{display:block;width:48px;height:34px;overflow:hidden;border:1px solid #c9c2b4;border-radius:3px;background:#fff;margin:0 auto}.pv>span{display:block;width:120px;height:85px;transform:scale(.4);transform-origin:0 0;background-color:#fff}' +
-    '\n.pv>.papier-pool{background-size:110px 110px;background-position:center -12px}' +
+    '\n.pv{display:block;width:48px;height:34px;overflow:hidden;border:1px solid #c9c2b4;border-radius:3px;background:#fff;margin:0 auto}.pv>span{display:block;width:88px;height:62px;transform:scale(.55);transform-origin:0 0;background-color:#fff}' +
+    '\n.pv>.papier-pool{background-size:150px 150px;background-position:center -20px}' +
     '\n#spPapier{display:grid;grid-template-columns:repeat(6,auto);gap:4px}#spPapier .pp-keuze{min-width:0;height:auto;padding:4px 3px}#spPapier small{display:block;font-size:11px;line-height:1.1;margin-top:2px;max-width:58px;white-space:normal}';
   document.head.appendChild(st);
 })();
