@@ -805,7 +805,7 @@ dialog.pdfdlg{max-width:min(1100px,96vw);display:none;flex-direction:column;heig
   <div class="pdfbalk" id="pdfWaar"></div>
   <div id="pdfRaster"></div>
 </dialog>
-<dialog id="deelVenster" class="klein"><div class="dinh"><b id="deelTekst">De pdf is klaar</b><div class="rij"><button class="hoofd" id="deelNu">Delen</button><button id="deelDownload">Downloaden</button><button id="deelDicht">Sluiten</button></div></div></dialog>
+<dialog id="deelVenster" class="klein"><div class="dinh"><b id="deelTekst">De pdf is klaar</b><div class="rij"><button class="hoofd" id="deelNu">Delen</button><button id="deelDownload">Downloaden</button><button id="deelPrint" hidden>Afdrukken of als pdf bewaren</button><button id="deelDicht">Sluiten</button></div></div></dialog>
 <dialog id="grKiesVenster" class="klein">
   <div class="dkop"><h2>Rekenmachine</h2><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="dinh menu-lijst">
@@ -5890,22 +5890,24 @@ async function deelPdf() {
   if (deelBezig) return; deelBezig = true;
   let doos = null;
   try {
-    melding('De pdf wordt gemaakt…');
-    if (!window.modernScreenshot) await laadScript('modern-screenshot.js');
+    // elke stap heeft een tijdslimiet: Safari kan anders eindeloos blijven wachten zonder fout
+    const metTijd = (pr, ms, wat) => Promise.race([pr, new Promise((ok, mis) => setTimeout(() => mis(new Error(wat + ' duurde te lang')), ms))]);
+    melding('De pdf wordt gemaakt…', 60000);
+    if (!window.modernScreenshot) await metTijd(laadScript('modern-screenshot.js'), 15000, 'laden');
     const r = bouwAfdruk(); doos = r.doos;
     doos.style.cssText = 'display:block;position:fixed;left:-30000px;top:0;z-index:-1';   // zichtbaar voor de opmaak, maar buiten beeld
-    await Promise.all([...doos.querySelectorAll('img')].map(i => i.decode ? i.decode().catch(() => {}) : null));
+    const geladen = i => i.complete && i.naturalWidth ? null : new Promise(ok => { i.addEventListener('load', ok, { once: true }); i.addEventListener('error', ok, { once: true }); setTimeout(ok, 4000); });
+    await Promise.all([...doos.querySelectorAll('img')].map(geladen));
     const paginas = [];
     // Safari (iPad, iPhone) kan grote plaatjes in een schermafdruk niet aan: de inkt gaat er daarom niet in,
     // maar wordt er daarna zelf overheen getekend. Op een telefoon iets minder scherp, zodat het geheugen niet volloopt.
     const sc = Math.min(window.innerWidth, window.innerHeight) < 600 ? 1.5 : 2;
-    const metTijd = (pr, ms) => Promise.race([pr, new Promise((ok, mis) => setTimeout(() => mis(new Error('het duurde te lang')), ms))]);
     let nr = 0;
     for (const pag of doos.querySelectorAll('.dpagina')) {
-      melding(`De pdf wordt gemaakt… (pagina ${++nr})`);
+      melding(`De pdf wordt gemaakt… (pagina ${++nr} van ${r.n})`, 60000);
       pag.style.cssText += ';position:relative;overflow:hidden;contain:strict;background:#fff';
       const inkt = pag._inkt, im = pag.querySelector('img.dinkt'); if (im) im.remove();
-      const cv = await metTijd(modernScreenshot.domToCanvas(pag, { scale: sc, backgroundColor: '#ffffff', timeout: 8000 }), 45000);
+      const cv = await metTijd(modernScreenshot.domToCanvas(pag, { scale: sc, backgroundColor: '#ffffff', timeout: 5000, ...(IOS ? { font: false, drawImageInterval: 250 } : {}) }), 25000, 'pagina ' + nr);
       const ctx = cv.getContext('2d'); if (inkt) ctx.drawImage(inkt, 0, 0, inkt.width / 2 * sc, inkt.height / 2 * sc);   // de inkt is op schaal 2 getekend
       const url = cv.toDataURL('image/jpeg', 0.88);
       const bin = atob(url.split(',')[1]), jpg = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) jpg[i] = bin.charCodeAt(i);
@@ -5915,10 +5917,15 @@ async function deelPdf() {
     const d = new Date(), naam = `Examentraining ${d.getDate()}-${d.getMonth() + 1}-${d.getFullYear()}.pdf`;
     deelBestand = new File([maakPdf(paginas)], naam, { type: 'application/pdf' });
     const kan = !!(navigator.canShare && navigator.canShare({ files: [deelBestand] }));
-    $('deelNu').hidden = !kan;
+    melding('', 1);
+    $('deelNu').hidden = !kan; $('deelDownload').hidden = false; $('deelPrint').hidden = true;
     $('deelTekst').textContent = `De pdf is klaar (${paginas.length} pagina${paginas.length > 1 ? "'s" : ''}).` + (kan ? ' Delen: mailen, appen of bewaren.' : '');
     $('deelVenster').showModal();
-  } catch (er) { console.error(er); melding(`De pdf maken lukte niet (${er && er.message || er}). Kies Afdrukken: daar kun je hem ook als pdf bewaren of delen.`, 9000); }
+  } catch (er) {   // dan meteen de uitweg: afdrukken, en in dat scherm kun je ook als pdf bewaren of delen
+    console.error(er); melding('', 1); deelBestand = null;
+    $('deelNu').hidden = true; $('deelDownload').hidden = true; $('deelPrint').hidden = false;
+    $('deelTekst').textContent = `De pdf maken lukte niet op dit apparaat (${er && er.message || er}). Kies Afdrukken: in dat scherm kun je de pagina's ook als pdf bewaren of delen (op de iPad en iPhone met het deelknopje).`;
+    $('deelVenster').showModal(); }
   finally { if (doos) doos.remove(); deelBezig = false; }
 }
 $('deelKnop').addEventListener('click', e => { e.stopPropagation(); deelPdf(); });
@@ -5932,6 +5939,7 @@ $('deelDownload').addEventListener('click', () => {
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); $('deelVenster').close();
 });
 $('deelDicht').addEventListener('click', () => $('deelVenster').close());
+$('deelPrint').addEventListener('click', () => { $('deelVenster').close(); drukAf(); });
 $('printKnop').addEventListener('click', e => { e.stopPropagation(); drukAf(); });
 let assenWaar = 'hier';   // niet onthouden: standaard komt een assenstelsel waar je bent
 function openAssenPaneel() {
