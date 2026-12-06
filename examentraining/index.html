@@ -598,6 +598,7 @@ dialog.grdlg.telgr{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh
     <button data-actie="naast">Uitwerking naast de figuur<small>De figuur links en de berekening rechts ernaast. Uit: de berekening komt onder de figuur</small><span class="schakel" id="naastSchakel"></span></button>
     <button data-actie="graden">Graden bij hoekboogjes<small>Teken je een boogje in een hoek tussen twee lijnen, dan zet de app het aantal graden erbij</small><span class="schakel" id="gradenSchakel"></span></button>
     <button data-actie="penVorm">Pen herkent vormen bij stilhouden<small>Uit: de pen schrijft alleen en vormen maak je met het gereedschap Vormen. Aan: houd je de pen aan het eind even stil, dan wordt de vorm ook netjes</small><span class="schakel" id="penVormSchakel"></span></button>
+    <button data-actie="glad">Gladde inkt<small>Hoe sterk het trillen van je hand wordt gladgestreken als je schrijft</small><span class="keuzes" id="gladKeuze"><span data-g="0">minder</span><span data-g="1">normaal</span><span data-g="2">meer</span></span></button>
     <button data-actie="alleenPen">Alleen de pen schrijft<small>Met je vinger schuif je dan het bord. Gaat vanzelf aan als je een pen (Apple Pencil) gebruikt.</small><span class="schakel" id="alleenPenSchakel"></span></button>
     <button data-actie="volscherm">Volledig scherm<small>Op de iPad: deel, "Zet op beginscherm" voor een app zonder balken</small></button>
     <hr>
@@ -4812,7 +4813,13 @@ let liveRaf = 0;
 function vraagLive() { if (!liveRaf) liveRaf = requestAnimationFrame(() => { liveRaf = 0; liveStuk(); }); }
 /* gladde inkt (zoals Notability): elke penpositie gaat door een "One Euro"-filter. Langzaam schrijven (waar het trillen van hand en pen
    zichtbaar is) wordt sterk gladgestreken, snel schrijven bijna niet, zodat de inkt niet achter de pen aan blijft hangen. */
-const GLAD = { min: 1.2, beta: 0.012, d: 1.2 };   // afsnijfrequentie in Hz bij stilstand, toename per (schermpixel per seconde), voor de snelheid
+const GLAD = { min: 1.2, beta: 0.012, d: 1.2, sigma: 5.5 };   // sigma: hoe sterk de streek bij het optillen wordt gladgestreken (schermpixels)
+function zetGlad() {   // menu Meer: minder / normaal / meer
+  const g = inst.glad == null ? 1 : inst.glad;
+  Object.assign(GLAD, [{ min: 1.8, beta: 0.016, sigma: 3.5 }, { min: 1.2, beta: 0.012, sigma: 5.5 }, { min: 0.8, beta: 0.008, sigma: 8 }][g]);
+  document.querySelectorAll('#gladKeuze span').forEach(x => x.classList.toggle('aan', +x.dataset.g === g));
+}
+zetGlad();   // afsnijfrequentie in Hz bij stilstand, toename per (schermpixel per seconde), voor de snelheid
 function glad(b, p, t) {
   const f = b.gf || (b.gf = { x: b.gl[0][0] * s, y: b.gl[0][1] * s, vx: 0, vy: 0, t: t - 8 });
   const dt = Math.max(1 / 480, Math.min(0.1, (t - f.t) / 1000 || 1 / 120)); f.t = t;
@@ -4826,9 +4833,21 @@ function glad(b, p, t) {
 }
 function gladEinde(b) {   // bij het optillen: de hele streek nog eens rustig gladstrijken, op de echte penposities (dus zonder achterstand); begin en eind blijven precies waar ze waren
   if (!b.gl || b.vorm || b.vast || b.mRecht || b.ruw.length < 4) return;
-  const S = 1.5 / s, sig = 4.5 / s, r = b.ruw, P = [r[0]];
+  const S = 1.5 / s, sig = GLAD.sigma / s, r = b.ruw, P = [r[0]];
+  // eerst een vloeiende kromme door de penposities (centripetale Catmull-Rom): geen rechte stukjes met hoekjes ertussen
+  const fijn = [r[0]];
+  for (let i = 0; i < r.length - 1; i++) {
+    const p0 = r[Math.max(0, i - 1)], p1 = r[i], p2 = r[i + 1], p3 = r[Math.min(r.length - 1, i + 2)];
+    const d = afst(p1, p2), n = Math.max(1, Math.ceil(d / S));
+    const t01 = Math.sqrt(afst(p0, p1)) || 1e-4, t12 = Math.sqrt(d) || 1e-4, t23 = Math.sqrt(afst(p2, p3)) || 1e-4;
+    const m1 = [0, 1].map(k => t12 * ((p1[k] - p0[k]) / t01 - (p2[k] - p0[k]) / (t01 + t12) + (p2[k] - p1[k]) / t12)),
+          m2 = [0, 1].map(k => t12 * ((p2[k] - p1[k]) / t12 - (p3[k] - p1[k]) / (t12 + t23) + (p3[k] - p2[k]) / t23));
+    for (let j = 1; j <= n; j++) { const t = j / n, t2 = t * t, t3 = t2 * t, h1 = 2 * t3 - 3 * t2 + 1, h2 = t3 - 2 * t2 + t, h3 = -2 * t3 + 3 * t2, h4 = t3 - t2;
+      fijn.push([0, 1].map(k => h1 * p1[k] + h2 * m1[k] + h3 * p2[k] + h4 * m2[k])); }
+  }
+  // dan op gelijke afstanden (elke 1,5 schermpixel) langs die kromme
   let over = 0;
-  for (let i = 1; i < r.length; i++) { const a = r[i - 1], c = r[i], d = afst(a, c); let t = S - over;
+  for (let i = 1; i < fijn.length; i++) { const a = fijn[i - 1], c = fijn[i], d = afst(a, c); if (!d) continue; let t = S - over;
     while (t <= d) { P.push([a[0] + (c[0] - a[0]) * t / d, a[1] + (c[1] - a[1]) * t / d]); t += S; }
     over = d - (t - S); }
   if (afst(P[P.length - 1], r[r.length - 1]) > 0.2 / s) P.push(r[r.length - 1]);
@@ -6855,6 +6874,7 @@ $('meer').addEventListener('click', e => {
   if (a === 'achtergrond') { const sp = e.target.closest('[data-a]'); zetAchtergrond(sp ? sp.dataset.a : ['', 'ruitjes', 'lijnen'][(['', 'ruitjes', 'lijnen'].indexOf(inst.achtergrond) + 1) % 3]); return; }
   if (a === 'balkPlek') { const sp = e.target.closest('[data-b]'); if (sp) zetBalkPlek(sp.dataset.b); return; }
   if (a === 'zoom') { const sp = e.target.closest('[data-z]'); if (sp) zetZoom(+sp.dataset.z); return; }
+  if (a === 'glad') { const sp = e.target.closest('[data-g]'); if (sp) { inst.glad = +sp.dataset.g; bewaarInst(); zetGlad(); } return; }
   if (a === 'naast') { inst.naast = inst.naast === false; bewaarInst(); toonPen(); tekenBlokken(); return; }
   if (a === 'graden') { inst.graden = !inst.graden; bewaarInst(); toonPen(); return; }
   if (a === 'penVorm') { inst.penVorm = !inst.penVorm; bewaarInst(); toonPen(); return; }
