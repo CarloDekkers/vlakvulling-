@@ -7064,8 +7064,8 @@ function verfijn(l) {
       }
     }
   }
-  // een flauw boogje (minder dan 25°) wordt een rechte lijn; een boogje van meer dan 25° blijft een boog
-  if (l.vorm === 'boog' && boogGraden(P) < 25) { l.pts = hoekSnap(P[0], P[P.length - 1]); l.vorm = 'lijn'; P = l.pts; }
+  // een boog pas vanaf een sectorhoek van 45°; een flauwer boogje wordt een rechte lijn
+  if (l.vorm === 'boog' && boogGraden(P) < 45) { l.pts = hoekSnap(P[0], P[P.length - 1]); l.vorm = 'lijn'; P = l.pts; }
   if (l.vorm === 'lijn') {
     const len = afst(P[0], P[1]);
     // 4. streepje op een zijde (gelijke zijden): precies loodrecht in het midden van het streepje
