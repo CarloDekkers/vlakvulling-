@@ -5302,16 +5302,29 @@ $('bkPdf').addEventListener('click', () => { $('beeldKeuze').close(); kiesBestan
 $('bkPlak').addEventListener('click', () => { $('beeldKeuze').close(); plakUitKlembord(); });
 /* het klembord lezen. Op de iPad moet dit direct na de tik gebeuren; iPadOS laat dan zelf nog een knopje 'Plakken' zien.
    Soms staat er geen plaatje maar een link of een stukje webpagina met een plaatje erin: dat halen we er dan uit. */
-async function plakUitKlembord(waar = null) {
-  if (!navigator.clipboard || !navigator.clipboard.read) { melding('Plakken lukt hier niet met een knop: gebruik Ctrl/⌘ + V.'); return; }
+/* wat voor bestand is het echt? (de iPad geeft een plaatje soms door onder een andere soort) */
+async function plakSoort(blob) {
+  try { const b = new Uint8Array(await blob.slice(0, 12).arrayBuffer()), h = [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+    if (h.startsWith('89504e47')) return 'image/png'; if (h.startsWith('ffd8ff')) return 'image/jpeg'; if (h.startsWith('47494638')) return 'image/gif';
+    if (h.startsWith('52494646') && h.slice(16, 24) === '57454250') return 'image/webp'; if (h.startsWith('25504446')) return 'application/pdf';
+    if (h.slice(8, 16) === '66747970') return 'image/heic'; if (/^3c(3f78|737667)/.test(h)) return 'image/svg+xml';
+  } catch (e) {}
+  return /^image\/|^application\/pdf$/.test(blob.type) ? blob.type : '';
+}
+const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+async function plakUitKlembord(waar = null, stil = false) {
+  if (!navigator.clipboard || !navigator.clipboard.read) { if (!stil) melding('Plakken lukt hier niet met een knop: gebruik Ctrl/⌘ + V.'); return; }
   let items;
   try { items = await navigator.clipboard.read(); }
-  catch (e) { melding(e && e.name === 'NotAllowedError' ? 'Plakken is niet toegestaan. Tik op het knopje Plakken dat je iPad laat zien, of sta plakken toe.' : 'Plakken is niet gelukt.'); return; }
+  catch (e) { if (!stil) melding(e && e.name === 'NotAllowedError' ? 'Plakken is niet toegestaan. Tik op het knopje Plakken dat je iPad laat zien, of sta plakken toe.' : 'Plakken is niet gelukt.'); return; }   // stil: de iPad-knop niet aangetikt
   const soorten = [];
   for (const it of items) {
     soorten.push(...it.types);
-    for (const t of [...it.types.filter(x => /image\//.test(x)), ...it.types.filter(x => x === 'application/pdf')]) {
-      try { const blob = await it.getType(t), type = /^image\/|^application\/pdf$/.test(blob.type) ? blob.type : t.replace(/^web /, '');
+    // eerst de plaatjes en pdf's, dan alle andere soorten (ook png en jpeg proberen als ze niet genoemd worden)
+    const probeer = [...new Set([...it.types.filter(x => /image\/|application\/pdf/.test(x)), 'image/png', 'image/jpeg', ...it.types])];
+    for (const t of probeer) {
+      if (/^text\//.test(t)) continue;
+      try { const blob = await it.getType(t), type = await plakSoort(blob); if (!type) continue;
         nieuwBestand(new File([blob], type === 'application/pdf' ? 'geplakt.pdf' : 'geplakt', { type }), waar); return; } catch (e) {}
     }
   }
@@ -5326,6 +5339,7 @@ async function plakUitKlembord(waar = null) {
     } catch (e) {}
   }
   const wat = [...new Set(soorten)].filter(Boolean);
+  if (stil === 'ios' && !wat.length) return;
   melding(wat.length ? `Op het klembord staat geen plaatje dat ik kan gebruiken (wel: ${wat.join(', ')}). Kopieer de afbeelding zelf, of bewaar hem en kies Afbeelding.` : 'Het klembord is leeg. Kopieer eerst een afbeelding of maak een schermafbeelding.', 6000);
 }
 /* tik op een lege plek van het bord: een klein knopje 'Plakken' (niet op een plaatje, assenstelsel of iets dat je getekend hebt,
@@ -5348,6 +5362,8 @@ function plekBezet(p) {
 function toonPlakKnop(e, p) {
   sluitPlakKnop();
   if (plekBezet(p)) return;
+  // iPad en iPhone: meteen het eigen knopje Plakken van iOS op de plek van de tik (één knop, en zo mag de app het klembord lezen)
+  if (IOS && navigator.clipboard && navigator.clipboard.read) { plakUitKlembord(p, 'ios'); return; }
   const k = document.createElement('button'); k.id = 'plakTip'; k.type = 'button'; k.textContent = 'Plakken';
   const r = bord.getBoundingClientRect();
   k.style.left = Math.max(r.left + 50, Math.min(r.right - 50, e.clientX)) + 'px'; k.style.top = Math.max(r.top + 48, e.clientY - 14) + 'px';
