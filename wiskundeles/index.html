@@ -784,7 +784,7 @@ dialog.pdfdlg{max-width:min(1100px,96vw);display:none;flex-direction:column;heig
   </div>
   <div class="ab-rij">
     <span class="ab-t">Papier</span>
-    <span class="ab-seg"><button data-pp="" title="Gewoon assenstelsel">gewoon</button><button data-pp="log" title="Enkel logaritmisch: de y-as logaritmisch">enkel log</button><button data-pp="loglog" title="Dubbel logaritmisch: beide assen logaritmisch">dubbel log</button><button data-pp="normaal" title="Normaal waarschijnlijkheidspapier: de y-as in procenten">normaal</button></span>
+    <span class="ab-seg"><button data-pp="" title="Gewoon assenstelsel">gewoon</button><button data-pp="log" title="Enkel logaritmisch: de y-as logaritmisch">enkel log</button><button data-pp="loglog" title="Dubbel logaritmisch: beide assen logaritmisch">dubbel log</button><button data-pp="normaal" title="Normaal waarschijnlijkheidspapier: de y-as in procenten">normaal</button><button data-pp="pool" title="Poolcoördinaten: cirkels om de oorsprong en lijnen om de 15°">pool</button></span>
   </div>
   <div class="ab-rij">
     <span class="ab-t">Assen</span>
@@ -4526,7 +4526,7 @@ function berekendNaStap(el) {
 /* papier voor een leeg blad en voor de stroken: alleen daar, nooit door een opgave heen.
    Een papier is 'soort|lijnen|kleur', bijvoorbeeld 'ruit|licht|creme'. */
 const PAPIER_SOORT = [['', 'blanco'], ['ruit', 'ruitjes'], ['lijn', 'lijntjes'], ['mm', 'millimeter'], ['iso', 'drie­hoekjes'],
-  ['log', 'enkel log'], ['loglog', 'dubbel log'], ['normaal', 'normaal­waarsch.'], ['pool', 'pool­coördinaten']];
+  ['pool', 'pool­coördinaten']];   // log, dubbel log en normaal: bij het assenstelsel
 const PAPIER_LIJN = [['licht', 'licht'], ['donker', 'donker'], ['kleur', 'gekleurd'], ['streep', 'gestippeld'], ['stip', 'puntjes']];
 // subtiele achtergronden; bij 'gekleurd' horen lijnen in een bijpassende tint
 const PAPIER_KLEUR = [['wit', 'wit', '#ffffff', '#6f9fd8'], ['creme', 'crème', '#fbf7ee', '#c8a676'], ['blauw', 'ijsblauw', '#f1f5fb', '#6f9fd8'],
@@ -4568,15 +4568,15 @@ function papierRegel(naam, soort, lijn, K) {
     const np = NP.concat(NP.slice(0, -1).map(([q, zz]) => [Math.round((100 - q) * 10) / 10, -zz])).map(([q, zz]) => [q, (450 - zz * 130).toFixed(1)]);
     laag(svg(64, 900, np.map(([q, y]) => `<text x="4" y="${+y - 4}" font-family="sans-serif" font-size="13" fill="${z}">${String(q).replace('.', ',')}%</text>`).join('')), 64, 900, '0 0', 'repeat-y');
     laag(svg(30, 900, p('M0.5 0V900' + np.filter(([q]) => q !== 50).map(([, y]) => `M0 ${y}H30`).join('')) + p(`M0 ${np.find(([q]) => q === 50)[1]}H30`, z)), 30, 900); }
-  else if (soort === 'pool') {   // cirkels om de 30, lijnen om de 15°, de assen zwaarder, met de gradenmaat
-    let s = ''; for (let r = 30; r <= 270; r += 30) s += `<circle cx="300" cy="300" r="${r}" fill="none" stroke="${r % 90 ? f : z}"${st}/>`;
-    for (let a = 0; a < 360; a += 15) { const c = Math.cos(a * Math.PI / 180), si = Math.sin(a * Math.PI / 180);
-      s += p(`M${(300 + 30 * c).toFixed(1)} ${(300 - 30 * si).toFixed(1)}L${(300 + 270 * c).toFixed(1)} ${(300 - 270 * si).toFixed(1)}`, a % 90 ? f : z);
-      if (a % 30 === 0) s += `<text x="${(300 + 288 * c).toFixed(1)}" y="${(305 - 288 * si).toFixed(1)}" text-anchor="middle" font-family="sans-serif" font-size="13" fill="${z}">${a}°</text>`; }
-    laag(svg(600, 600, s), 560, 560, 'center 40px', 'no-repeat'); }
+  else if (soort === 'pool') {   // over het hele blad: cirkels om de 30, lijnen om de 15°, de assen zwaarder, met de gradenmaat
+    let s = ''; for (let r = 30; r <= 990; r += 30) s += `<circle cx="700" cy="700" r="${r}" fill="none" stroke="${r % 150 ? f : z}"${st}/>`;
+    for (let a = 0; a < 360; a += 15) { const c = Math.cos(a * Math.PI / 180), si = Math.sin(a * Math.PI / 180), r0 = a % 90 ? (a % 45 ? 60 : 30) : 0;
+      s += p(`M${(700 + r0 * c).toFixed(1)} ${(700 - r0 * si).toFixed(1)}L${(700 + 990 * c).toFixed(1)} ${(700 - 990 * si).toFixed(1)}`, a % 90 ? f : z);
+      if (a % 30 === 0) s += `<text x="${(700 + 318 * c).toFixed(1)}" y="${(705 - 318 * si).toFixed(1)}" text-anchor="middle" font-family="sans-serif" font-size="13" fill="${z}" paint-order="stroke" stroke="${K[2]}" stroke-width="4">${a}°</text>`; }
+    laag(svg(1400, 1400, s), 1400, 1400, 'center center', 'repeat-y'); }
   const el = document.createElement('style');
   el.textContent = `.${naam}{background-color:${K[2]}${lagen.length ? `;background-image:${lagen.join(',')};background-size:${maten.join(',')};background-position:${plek.join(',')};background-repeat:${herh.join(',')}` : ''};-webkit-print-color-adjust:exact;print-color-adjust:exact}` +
-    `.pv>.${naam}{background-size:${maten.map(m => m.split(' ').map(v => soort === 'pool' ? '150px' : v).join(' ')).join(',')};background-position:${soort === 'pool' ? 'center -20px' : plek.join(',')}}`;
+    `.pv>.${naam}{background-size:${maten.map(m => m.split(' ').map(v => soort === 'pool' ? '420px' : v).join(' ')).join(',')};background-position:${soort === 'pool' ? 'center center' : plek.join(',')}}`;
   document.head.appendChild(el);
 }
 (function () {
@@ -4593,7 +4593,7 @@ function papierRegel(naam, soort, lijn, K) {
 const papierNu = () => { const s = inst.papierSoort || '', l = inst.papierLijn || 'licht', k = inst.papierKleur || 'wit';
   return s === '' && k === 'wit' ? '' : `${s}|${l === 'stip' && !stipKan(s) ? 'licht' : l}|${k}`; };
 const papierNaam = p => { p = papierNorm(p); if (!p) return 'blanco'; const [s, l, k] = p.split('|');
-  return [PAPIER_SOORT.find(x => x[0] === s)[1], s ? PAPIER_LIJN.find(x => x[0] === l)[1] : '', k !== 'wit' ? PAPIER_KLEUR.find(x => x[0] === k)[1] : ''].filter(Boolean).join(', ').replace(/­/g, ''); };
+  return [(PAPIER_SOORT.find(x => x[0] === s) || [s, s])[1], s ? PAPIER_LIJN.find(x => x[0] === l)[1] : '', k !== 'wit' ? PAPIER_KLEUR.find(x => x[0] === k)[1] : ''].filter(Boolean).join(', ').replace(/­/g, ''); };
 const strookPapier = w => { const sp = bordData.strookPapier; if (sp && sp[w] != null) return sp[w]; return { ruitjes: 'ruit|licht|wit', lijnen: 'lijn|licht|wit' }[inst.achtergrond] || ''; };   // oude instelling 'achtergrond' telt nog voor de stroken
 function tekenBlokken() {
   legeOnderBij();
@@ -5042,7 +5042,7 @@ function assenBalkBij() {
   b.dataset.bron = greep.bron ? 'ja' : 'nee';
   $('abElk').hidden = !q.getal; $('abElk').querySelectorAll('[data-ge]').forEach(k => k.classList.toggle('aan', +k.dataset.ge === (q.getalElk || 1)));
   const br = assenBereik(q), kw = assenKwadrant(q);
-  b.querySelectorAll('[data-pp]').forEach(k => k.classList.toggle('aan', k.dataset.pp === (q.papier || '')));
+  b.querySelectorAll('[data-pp]').forEach(k => k.classList.toggle('aan', k.dataset.pp === (q.pool ? 'pool' : q.papier || '')));
   $('abKwad').hidden = !!q.papier; $('abYmin').disabled = $('abYmax').disabled = yNorm(q); $('abStap').disabled = !!xLog(q);
   $('abKwad').innerHTML = KWADRANTEN.map(([c, t]) => `<button class="kw${c === kw ? ' aan' : ''}" data-kw="${c}" title="${t}">${kwadIcoon(c)}</button>`).join('');
   // de getallen alleen opnieuw invullen als het om een ander assenstelsel gaat of als je er niet in typt
@@ -5081,8 +5081,9 @@ function kwadrantBereik(br, c) { const X = Math.max(br.xmax, -br.xmin, br.stap),
 /* assenstelsel neerzetten via de knop in de balk
    waar: 'hier' = midden op het stuk bord waar je naar kijkt, 'tussen' = op een nieuw vel na dat stuk, 'onder' = op een nieuw vel helemaal onderaan */
 const ASSEN_WAAR = [['hier', 'hier'], ['onder', 'eronder']];
-const ASSEN_PAPIER = [['', 'gewoon', 'Gewoon assenstelsel'], ['log', 'enkel log', 'Enkel logaritmisch: de y-as logaritmisch'], ['loglog', 'dubbel log', 'Dubbel logaritmisch: beide assen logaritmisch'], ['normaal', 'normaal', 'Normaal waarschijnlijkheidspapier: de y-as in procenten']];
+const ASSEN_PAPIER = [['', 'gewoon', 'Gewoon assenstelsel'], ['log', 'enkel log', 'Enkel logaritmisch: de y-as logaritmisch'], ['loglog', 'dubbel log', 'Dubbel logaritmisch: beide assen logaritmisch'], ['normaal', 'normaal', 'Normaal waarschijnlijkheidspapier: de y-as in procenten'], ['pool', 'pool', 'Poolcoördinaten: cirkels om de oorsprong en lijnen om de 15°']];
 function papierIcoon(p) {   // klein voorbeeldje: eerste kwadrant met de lijnen van het papier
+  if (p === 'pool') return `<svg viewBox="0 0 24 24"><g stroke-width=".55" opacity=".5" fill="none"><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="10.5"/><path d="M3 3L21 21M21 3L3 21"/></g><path d="M1 12H23M12 23V1"/></svg>`;
   const lg = [0, 0.301, 0.477, 0.602, 0.699, 0.778, 0.845, 0.903, 0.954, 1], log = [], norm = [0.02, 0.1, 0.25, 0.5, 0.75, 0.9, 0.98].map(v => 0.5 + 0.21 * Math.log(v / (1 - v)));
   for (const d of [0, 1]) for (const v of lg) if (d + v <= 2) log.push((d + v) / 2);
   const h = (p === 'normaal' ? norm : log).map(t => `M5 ${(19 - 15 * t).toFixed(1)}H21`).join(''), v = p === 'loglog' ? log.map(t => `M${(5 + 15 * t).toFixed(1)} 19V4`).join('') : [1, 2, 3, 4, 5].map(i => `M${5 + 3 * i} 19V4`).join('');
@@ -5108,7 +5109,8 @@ function nieuwAssenstelsel(c, waar = assenWaar) {
   const q = { ox, oy, e, raster: inst.raster || 'geen', streep: true, getal: false, stap: 1, xa: 0, xb: 0, ya: 0, yb: 0 };
   zetAssenBereik(q, { xmin: l2 ? -nx : 0, xmax: nx, ymin: o2 ? -ny : 0, ymax: ny, stap: 1 }, true);
   const pa = inst.papier || '';
-  if (pa && c === '1') { q.papier = pa; q.ydec = [0, 3]; if (pa === 'loglog') { q.xdec = [0, 3]; q.xa = q.ox; } q.yb = q.oy; if (q.raster === 'geen') q.raster = 'ruit'; q.getal = true; }   // net als bij Papier in de balk
+  if (pa === 'pool') q.pool = true;   // poolcoördinaten: gewoon assenstelsel, alle kwadranten
+  else if (pa && c === '1') { q.papier = pa; q.ydec = [0, 3]; if (pa === 'loglog') { q.xdec = [0, 3]; q.xa = q.ox; } q.yb = q.oy; if (q.raster === 'geen') q.raster = 'ruit'; q.getal = true; }   // net als bij Papier in de balk
   const l = { blok, soort: 'pen', kleur: KLEUREN[0], dikte: DIKTES[1], vorm: 'assen', dicht: false, param: q, pts: assenPts(q), tijd: Date.now() };
   l.pts = l.pts.map(p => p ? [+p[0].toFixed(1), +p[1].toFixed(1)] : null); grenzen(l);
   doe({ t: 'erbij', lijnen: [l] }); greep = l; tekenLive();
@@ -5732,7 +5734,7 @@ function openAssenPaneel() {
   const pa = inst.papier || '';
   $('apPapier').innerHTML = ASSEN_PAPIER.map(([v, t, u]) => `<button class="pp-keuze${pa === v ? ' aan' : ''}" data-ap="${v}" title="${u}">${t}</button>`).join('');
   // log- en waarschijnlijkheidspapier bestaan alleen in het eerste kwadrant: dan één tegel met een voorbeeldje van het papier
-  $('apKwad').innerHTML = pa ? `<button class="pp-keuze ap-breed" data-kw="1" title="Neerzetten: eerste kwadrant">${papierIcoon(pa)}<span><b>${ASSEN_PAPIER.find(x => x[0] === pa)[1]}</b><small>alleen het eerste kwadrant</small></span></button>`
+  $('apKwad').innerHTML = pa && pa !== 'pool' ? `<button class="pp-keuze ap-breed" data-kw="1" title="Neerzetten: eerste kwadrant">${papierIcoon(pa)}<span><b>${ASSEN_PAPIER.find(x => x[0] === pa)[1]}</b><small>alleen het eerste kwadrant</small></span></button>`
     : KWADRANTEN.map(([c, t]) => `<button class="pp-keuze" data-kw="${c}" title="${t}">${kwadIcoon(c)}</button>`).join('');
   $('apRaster').innerHTML = [['geen', 'geen'], ['ruit', 'lijntjes'], ['punt', 'puntjes'], ['licht', 'licht'], ['donker', 'donker']].map(([r, t]) => `<button class="pp-keuze${(inst.raster || 'geen') === r ? ' aan' : ''}" data-ar="${r}">${t}</button>`).join('');
   $('apWaar').innerHTML = ASSEN_WAAR.map(([w, t]) => `<button class="pp-keuze${assenWaar === w ? ' aan' : ''}" data-aw="${w}" title="${{ hier: 'Midden op het stuk bord waar je nu naar kijkt', tussen: 'Op een nieuw vel, na het stuk bord waar je nu naar kijkt', onder: 'Op een nieuw vel helemaal onderaan het bord' }[w]}">${t}</button>`).join('');
@@ -6418,7 +6420,21 @@ function tekenAssen(ctx, l, dy) {
   if (bx) { xs.length = 0; for (const t of bx) if (Math.abs(t[0] - ox) > 1 && t[0] < X1 - 2) xs.push(t[0]); }
   ctx.save(); ctx.setLineDash([]); ctx.globalAlpha = 1;
   const r = q.raster || 'geen';
-  if (r === 'punt') { ctx.fillStyle = RASTER.punt; for (const x of xs.concat(ox)) for (const y of ys.concat(oy)) { ctx.beginPath(); ctx.arc(x, y, Math.max(1.6, e * 0.06), 0, 7); ctx.fill(); } }
+  if (q.pool) {   // poolcoördinaten: cirkels om de oorsprong (om de eenheid) en lijnen om de 15°, alleen binnen het assenstelsel
+    ctx.save(); ctx.beginPath(); ctx.rect(X0, Y0, X1 - X0, Y1 - Y0); ctx.clip();
+    const kl = RASTER[r === 'geen' || r === 'punt' ? 'licht' : r], R = Math.max(...[[X0, Y0], [X1, Y0], [X0, Y1], [X1, Y1]].map(([x, y]) => Math.hypot(x - ox, y - oy)));
+    ctx.strokeStyle = kl; ctx.lineWidth = r === 'donker' ? 1.6 : 1.2; ctx.beginPath();
+    for (let rr = e; rr <= R; rr += e) { ctx.moveTo(ox + rr, oy); ctx.arc(ox, oy, rr, 0, 2 * Math.PI); }
+    for (let a = 15; a < 360; a += 15) if (a % 90) { const c = Math.cos(a * Math.PI / 180), si = -Math.sin(a * Math.PI / 180), r0 = a % 45 ? 2 * e : e; ctx.moveTo(ox + r0 * c, oy + r0 * si); ctx.lineTo(ox + R * c, oy + R * si); }
+    ctx.stroke();
+    // de gradenmaat langs de rand, om de 30°
+    ctx.fillStyle = RASTER.donker; ctx.font = `${Math.max(13, Math.min(18, e * 0.38))}px ${SERIF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let a = 30; a < 360; a += 30) if (a % 90) { const c = Math.cos(a * Math.PI / 180), si = -Math.sin(a * Math.PI / 180);
+      const t = Math.min(c > 0 ? (X1 - ox) / c : c < 0 ? (X0 - ox) / c : Infinity, si > 0 ? (Y1 - oy) / si : si < 0 ? (Y0 - oy) / si : Infinity) - 16;
+      if (t > 2 * e) ctx.fillText(a + '°', ox + t * c, oy + t * si); }
+    ctx.restore();
+  }
+  else if (r === 'punt') { ctx.fillStyle = RASTER.punt; for (const x of xs.concat(ox)) for (const y of ys.concat(oy)) { ctx.beginPath(); ctx.arc(x, y, Math.max(1.6, e * 0.06), 0, 7); ctx.fill(); } }
   else if (r !== 'geen') {
     ctx.strokeStyle = RASTER[r]; ctx.lineWidth = r === 'donker' ? 1.6 : 1.2; ctx.beginPath();
     for (const x of xs) { ctx.moveTo(x, Y0); ctx.lineTo(x, Y1); } for (const y of ys) { ctx.moveTo(X0, y); ctx.lineTo(X1, y); } ctx.stroke();
@@ -6660,7 +6676,8 @@ function eindeWijzer(e) {
 bord.addEventListener('pointerup', eindeWijzer);
 $('assenBalk').addEventListener('click', e => {
   const pp = e.target.closest('[data-pp]');
-  if (pp && greep && greep.vorm === 'assen') { const p = pp.dataset.pp; wijzigAssen(q => { if ((q.papier || '') === p) return false; q.papier = p; if (!p) return;
+  if (pp && greep && greep.vorm === 'assen') { const p = pp.dataset.pp; wijzigAssen(q => { if (p === 'pool') { if (q.pool) return false; q.pool = true; q.papier = ''; return; }
+    if ((q.papier || '') === p && !q.pool) return false; q.pool = false; q.papier = p; if (!p) return;
     q.ydec = q.ydec || [0, 3]; if (p === 'loglog') { q.xdec = q.xdec || [0, 3]; q.xa = q.ox; }
     q.yb = q.oy; if ((q.raster || 'geen') === 'geen') q.raster = 'ruit'; q.getal = true; }); return; }   // log en normaal: alleen het eerste kwadrant
   const nm = e.target.closest('[data-nm]');
