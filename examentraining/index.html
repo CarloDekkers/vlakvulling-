@@ -287,6 +287,11 @@ svg.grafiek .pt{opacity:0;transition:opacity .4s}
 svg.grafiek .teken{fill:none;stroke-dasharray:1;stroke-dashoffset:1}
 .zien svg.grafiek .teken{stroke-dashoffset:0;transition:stroke-dashoffset var(--t,1s) ease-in-out var(--d,0s)}
 svg.grafiek .vs{opacity:0;transition:opacity .45s}
+/* onderdelen van een figuur die pas bij een latere stap horen (wat je nog moet uitrekenen staat er niet al) */
+svg.grafiek g[data-stap]{opacity:0;transition:opacity .5s}svg.grafiek g[data-stap].nu{opacity:1}
+svg.grafiek g[data-stap]:not(.nu) .teken{stroke-dashoffset:1!important;transition:none!important}
+svg.grafiek g[data-stap]:not(.nu) .pt,svg.grafiek g[data-stap]:not(.nu) .vs{opacity:0!important;transition:none!important}
+svg.grafiek g[data-tot]{transition:opacity .4s}svg.grafiek g[data-tot].weg{opacity:0}
 .grfig{position:relative;display:inline-block;line-height:0}
 .grfig:has(.grzelfk){margin-bottom:40px}.grzelfk{position:absolute;top:100%;margin-top:7px;left:0;font-size:15px!important;padding:5px 14px!important;padding:3px 10px;border-radius:999px;border:0;background:#1f5fd1;color:#fff;font:800 13px/1.2 Nunito,sans-serif;cursor:pointer;box-shadow:0 1px 3px #0005}
 .grspeel{position:absolute;top:1.2%;right:9%;height:auto;min-width:0;padding:3px 10px;border-radius:999px;border:0;background:#e3262b;color:#fff;font:800 13px/1.2 Nunito,sans-serif;cursor:pointer;box-shadow:0 1px 3px #0005}
@@ -4550,6 +4555,8 @@ function zetStap(b, n, anim = true) {
     s.classList.toggle('zien', zien);
     if (zien && (!was || !anim)) startAnims(s, !anim); else if (!zien) stopAnims(s);
   });
+  el.querySelectorAll('svg.grafiek g[data-stap]').forEach(g => g.classList.toggle('nu', n > +g.dataset.stap));   // pas zichtbaar vanaf die stap
+  el.querySelectorAll('svg.grafiek g[data-tot]').forEach(g => g.classList.toggle('weg', n > +g.dataset.tot));     // weg zodra die stap er staat
   const t = el.querySelector('.teller'); if (t) t.textContent = `${n}/${tot}`;
   const v = el.querySelector('[data-k="verder"]'); if (v) v.disabled = n >= tot;
   const tr = el.querySelector('[data-k="terug"]'); if (tr) tr.disabled = n === 0;
@@ -6390,11 +6397,11 @@ function tekenAssen(ctx, l, dy) {
     const breed = Math.max(ctx.measureText(tekst(nx)).width, ctx.measureText(tekst(-nxa)).width), om = q.getalElk || 1, past = (m, min) => m * e >= min, kies = min => [1, 2, 3, 4, 5, 10, 20, 50].map(m => m * om).find(m => past(m, min)) || 100 * om,
       elk = kies(breed + 8), elkY = kies(fs * 1.2);
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    if (bx) { for (const t of bx) if (t[2] && t[0] < X1 - 22) ctx.fillText(logGetal(t[1]), t[0], oy + k + 4); }
-    else for (const x of xs) { const i = Math.round((x - ox) / e); if (i % elk === 0 && x < X1 - 22) ctx.fillText(tekst(i), x, oy + k + 4); }
+    if (bx) { for (const t of bx) if (t[2] && t[0] < X1 - 22) ctx.fillText(logGetal(t[1]), t[0], oy + k + 6); }
+    else for (const x of xs) { const i = Math.round((x - ox) / e); if (i % elk === 0 && x < X1 - 22) ctx.fillText(tekst(i), x, oy + k + 6); }
     ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-    if (by) { for (const t of by) if (t[2] && t[0] > Y0 + 24) ctx.fillText(yNorm(q) ? String(t[1]).replace('.', ',') : logGetal(t[1]), ox - k - 5, t[0]); }
-    else for (const y of ys) { const i = Math.round((oy - y) / e); if (i % elkY === 0 && y > Y0 + 24) ctx.fillText(tekst(i), ox - k - 5, y); }
+    if (by) { for (const t of by) if (t[2] && t[0] > Y0 + 24) ctx.fillText(yNorm(q) ? String(t[1]).replace('.', ',') : logGetal(t[1]), ox - k - 7, t[0]); }
+    else for (const y of ys) { const i = Math.round((oy - y) / e); if (i % elkY === 0 && y > Y0 + 24) ctx.fillText(tekst(i), ox - k - 7, y); }
     void ny; void nyb;
   }
   // klein dicht driehoekje, net als in de uitleg en de opgaven: de as loopt door
@@ -6405,7 +6412,7 @@ function tekenAssen(ctx, l, dy) {
   // x onder de x-as, y links van de y-as; schuin, in het lettertype van de uitwerkingen
   const nm = assenNamen(q); if (nm) { ctx.font = `italic 30px ${SERIF}`; ctx.fillText(nm[0], bx && q.getal ? X1 + 14 : X1 - 6, oy + 24); ctx.fillText(nm[1], nm[1] === 'N' ? ox - 24 : ox - 20, Y0 + 8); }   // alleen als je het aanvinkt
   ctx.font = `${q.getal ? 22 : 24}px ${SERIF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  if (!q.papier) ctx.fillText(q.getal ? '0' : 'O', ox - 14, oy + 18);
+  if (!q.papier) ctx.fillText(q.getal ? '0' : 'O', ox - 17, oy + 20);   // linksonder, vrij van beide assen
   else if (!bx && q.getal) ctx.fillText('0', ox, oy + k + 4 + 11);   // de x-as begint gewoon bij 0; de y-as heeft zijn eigen begin
   if (yNorm(q)) { ctx.font = `${Math.max(15, Math.min(22, e * 0.45))}px ${SERIF}`; ctx.textAlign = 'left'; ctx.fillText('%', ox + 14, Y0 + 8); }
   ctx.restore();
