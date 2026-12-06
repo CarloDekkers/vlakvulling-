@@ -421,6 +421,10 @@ dialog.lessen .dkop h2{flex:0 1 auto;white-space:nowrap;overflow:hidden;text-ove
 .tegel:active .duim{transform:scale(.97)}
 .tegel.map .duim{background:#efe6d4;display:grid;place-items:center;box-shadow:none;border-color:#e0d3ba}
 .tegel.map .duim svg{width:46%;height:46%;fill:#dccfb4;stroke:var(--acc);stroke-width:1.4;stroke-linejoin:round}
+.tegel.map[style] .duim{background:var(--ml);border-color:transparent}.tegel.map[style] .duim svg{fill:var(--mf);stroke:var(--mk)}
+.kleurrij{display:flex;flex-wrap:wrap;gap:10px;padding:6px 4px 12px}.kleurrij button{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #d6cab3;padding:0;flex:none}.kleurrij button.aan{box-shadow:0 0 0 3px var(--ink)}
+#bwHulp.let{background:#fbe3df;color:#8c1d16;font-weight:600}
+#lsTitel .mstip{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:10px;vertical-align:1px}
 .tegel .tnaam{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:800;font-size:15px;line-height:1.25;margin-top:8px;overflow-wrap:anywhere}
 .tegel .tdatum{display:block;font-size:13px;color:var(--soft);margin-top:2px}
 .tegel .tmeer{position:absolute;top:6px;right:6px;width:34px;height:34px;border-radius:50%;border:1px solid #e3d9c6;background:#fffdf7ee;display:grid;place-items:center;padding:0;color:var(--ink)}
@@ -5248,7 +5252,7 @@ let bwHuidig = null;
 async function lesOpslaan() {
   sluitPenPaneel(); sluitAssenPaneel(); bewaarBordNu();
   const [mappen, huidig] = await Promise.all([lsDoe('mappen', 'alle').catch(() => []), bordData.lesId ? lsDoe('lessen', 'een', bordData.lesId).catch(() => null) : null]);
-  bwHuidig = huidig || null;
+  bwHuidig = huidig || null; bwDubbel = {}; bwHerstel(); $('bwHulp').hidden = true;
   const auto = /^Les (?:[a-z]+ \d (?:wi [A-D] )?)?\d{1,2}-\d{1,2}-\d{4}$/.test(bordData.lesNaam || '');
   $('bwNaam').value = bwHuidig ? bwHuidig.naam : (!auto && bordData.lesNaam) || standaardNaam();
   const kies = bwHuidig ? bwHuidig.map : lsMap;
@@ -5262,27 +5266,48 @@ $('bwMap').addEventListener('change', async () => {
   const m = await nieuweMap(); if (!m) { $('bwMap').value = ''; return; }
   const o = document.createElement('option'); o.value = m.id; o.textContent = m.naam; $('bwMap').insertBefore(o, $('bwMap').lastElementChild); $('bwMap').value = m.id;
 });
+let bwDubbel = null;   // een andere les met dezelfde naam in die map: eerst waarschuwen, nog eens tikken = vervangen
+function bwHerstel() { if (!bwDubbel) return; bwDubbel = null; $('bwOk').textContent = 'Opslaan'; $('bwHulp').classList.remove('let'); $('bwHulp').hidden = !bwHuidig;
+  if (bwHuidig) $('bwHulp').textContent = `Deze les staat al in je lessen. Opslaan vervangt hem; met "Als nieuwe les" bewaar je een kopie.`; }
+$('bwNaam').addEventListener('input', bwHerstel); $('bwMap').addEventListener('change', bwHerstel);
 async function bwBewaar(nieuw) {
   const naam = ($('bwNaam').value.trim().replace(/[\\/:*?"<>|]+/g, '-')) || standaardNaam(), map = $('bwMap').value === '+' ? '' : $('bwMap').value;
+  const eigen = (!nieuw && bwHuidig) ? bwHuidig.id : null, dub = await lsDubbel(naam, map, eigen);
+  if (dub && (!bwDubbel || bwDubbel.id !== dub.id)) {
+    bwDubbel = dub; $('bwOk').textContent = 'Vervangen'; $('bwHulp').hidden = false; $('bwHulp').classList.add('let');
+    $('bwHulp').textContent = `Er staat al een les "${dub.naam}" in ${map ? 'deze map' : 'je lessen'} (${lsDatum(dub.gewijzigd)}). Tik op Vervangen om die te vervangen, of kies een andere naam.`;
+    return;
+  }
   $('bwOk').disabled = $('bwNieuw').disabled = true; $('bwOk').textContent = 'Bezig…';
   try {
     bordData.lesNaam = naam; bewaarBordNu();
     const les = lesObject(naam), duim = await maakDuim();
-    const id = (!nieuw && bwHuidig) ? bwHuidig.id : lsId();
+    const id = dub ? dub.id : (!nieuw && bwHuidig) ? bwHuidig.id : lsId();
     await lsDoe('lessen', 'zet', { id, naam, map, gewijzigd: Date.now(), gemaakt: (!nieuw && bwHuidig && bwHuidig.gemaakt) || Date.now(), duim, les });
+    if (dub && eigen && eigen !== dub.id) await lsDoe('lessen', 'weg', eigen);   // deze les heet nu zoals die andere en vervangt hem
     bordData.lesId = id; bewaarBord(); lsMap = map;
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});   // vraag de iPad de lessen niet zomaar op te ruimen
     $('bewaarVenster').close(); melding(`"${naam}" opgeslagen`);
   } catch (er) { melding('Opslaan lukte niet'); }
-  finally { $('bwOk').disabled = $('bwNieuw').disabled = false; $('bwOk').textContent = 'Opslaan'; }
+  finally { $('bwOk').disabled = $('bwNieuw').disabled = false; bwDubbel = {}; bwHerstel(); }
 }
 $('bwOk').addEventListener('click', () => bwBewaar(false));
 $('bwNieuw').addEventListener('click', () => bwBewaar(true));
 $('bwNaam').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); bwBewaar(false); } });
 $('bwBestand').addEventListener('click', () => { const naam = $('bwNaam').value.trim().replace(/[\\/:*?"<>|]+/g, '-') || standaardNaam(); lesBestandOpslaan(naam + '.les', lesObject(naam)); });
+/* kleuren van de mappen: [naam, sterk, licht, vulling] */
+const MAP_KLEUREN = [['groen', '#56703f', '#e4ebd8', '#bccba6'], ['blauw', '#2c5fa3', '#dde7f5', '#a9c1e4'], ['rood', '#b3362d', '#f7dfdb', '#e8aba4'], ['oranje', '#c2661a', '#f9e6d2', '#efbf8f'],
+  ['geel', '#a8820a', '#f6efcc', '#e6d27a'], ['paars', '#74449c', '#ece1f4', '#c8afde'], ['roze', '#b2457a', '#f7e0eb', '#e5abc7'], ['grijs', '#5f5f5f', '#e9e7e2', '#c4c1b9']];
+const mapKleur = m => MAP_KLEUREN.find(k => k[0] === (m && m.kleur));
 async function nieuweMap(naam) {
   naam = (naam != null ? naam : prompt('Naam van de nieuwe map (bijvoorbeeld een klas)', '')); if (naam == null || !naam.trim()) return null;
-  const m = { id: lsId(), naam: naam.trim() }; await lsDoe('mappen', 'zet', m); return m;
+  const n = (await lsDoe('mappen', 'alle').catch(() => [])).length;
+  const m = { id: lsId(), naam: naam.trim(), kleur: MAP_KLEUREN[n % MAP_KLEUREN.length][0] }; await lsDoe('mappen', 'zet', m); return m;
+}
+/* een andere les met dezelfde naam in dezelfde map */
+const lsZelfdeNaam = (n = '') => n.trim().toLocaleLowerCase('nl');
+async function lsDubbel(naam, map, behalve) {
+  return (await lsDoe('lessen', 'alle').catch(() => [])).find(l => l.id !== behalve && (l.map || '') === (map || '') && lsZelfdeNaam(l.naam) === lsZelfdeNaam(naam)) || null;
 }
 /* het venster met tegels */
 const MAP_SVG = '<svg viewBox="0 0 24 24"><path d="M3 18.5V6a1.5 1.5 0 0 1 1.5-1.5h4.2l2 2h8.8A1.5 1.5 0 0 1 21 8v10.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg>';
@@ -5292,12 +5317,12 @@ async function toonLessen(map) {
   let [lessen, mappen] = await Promise.all([lsDoe('lessen', 'alle'), lsDoe('mappen', 'alle')]).catch(() => [[], []]);
   if (lsMap && !mappen.some(m => m.id === lsMap)) lsMap = '';
   const dezeMap = mappen.find(m => m.id === lsMap);
-  $('lsTitel').textContent = dezeMap ? dezeMap.naam : 'Lessen'; $('lsTerug').hidden = !dezeMap; $('lsNieuweMap').hidden = !!dezeMap;
+  $('lsTitel').textContent = dezeMap ? dezeMap.naam : 'Lessen'; if (mapKleur(dezeMap)) $('lsTitel').insertAdjacentHTML('afterbegin', `<span class="mstip" style="background:${mapKleur(dezeMap)[1]}"></span>`); $('lsTerug').hidden = !dezeMap; $('lsNieuweMap').hidden = !!dezeMap;
   const hier = lessen.filter(l => (l.map || '') === lsMap).sort((a, b) => b.gewijzigd - a.gewijzigd);
   // een les in een map die niet meer bestaat, komt bovenaan bij de losse lessen
   if (!lsMap) hier.push(...lessen.filter(l => l.map && !mappen.some(m => m.id === l.map)));
   const mapTegels = lsMap ? '' : mappen.sort((a, b) => a.naam.localeCompare(b.naam, 'nl')).map(m => { const n = lessen.filter(l => l.map === m.id).length;
-    return `<div class="tegel map" role="button" tabindex="0" data-map="${m.id}"><span class="duim">${MAP_SVG}</span><span class="tnaam">${lsEsc(m.naam)}</span><span class="tdatum">${n === 1 ? '1 les' : n + ' lessen'}</span><button class="tmeer" data-mmeer="${m.id}" title="Map: naam wijzigen of verwijderen">${MEER_SVG}</button></div>`; }).join('');
+    const k = mapKleur(m); return `<div class="tegel map" role="button" tabindex="0" data-map="${m.id}"${k ? ` style="--mk:${k[1]};--ml:${k[2]};--mf:${k[3]}"` : ''}><span class="duim">${MAP_SVG}</span><span class="tnaam">${lsEsc(m.naam)}</span><span class="tdatum">${n === 1 ? '1 les' : n + ' lessen'}</span><button class="tmeer" data-mmeer="${m.id}" title="Map: naam wijzigen of verwijderen">${MEER_SVG}</button></div>`; }).join('');
   const lesTegels = hier.map(l => `<div class="tegel${l.id === bordData.lesId ? ' nu' : ''}" role="button" tabindex="0" data-les="${l.id}"><span class="duim"${l.duim ? ` style="background-image:url(${l.duim})"` : ''}></span><span class="tnaam">${lsEsc(l.naam)}</span><span class="tdatum">${lsDatum(l.gewijzigd)}</span><button class="tmeer" data-lmeer="${l.id}" title="Les: naam wijzigen, verplaatsen, verwijderen">${MEER_SVG}</button></div>`).join('');
   $('lsTegels').innerHTML = mapTegels + lesTegels;
   const leeg = !mapTegels && !lesTegels; $('lsLeeg').hidden = !leeg;
@@ -5324,17 +5349,21 @@ const TG = { open: '<svg viewBox="0 0 24 24"><path d="M3.5 18.5V6a1.5 1.5 0 0 1 
   weg: '<svg viewBox="0 0 24 24" style="stroke:#b3261e"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6 7l1 13h10l1-13"/></svg>' };
 function tegelMenu(titel, items) {
   $('tgTitel').textContent = titel;
-  $('tgLijst').innerHTML = items.map((it, i) => it === '-' ? '<hr>' : `<button data-i="${i}"${it.rood ? ' style="color:#b3261e"' : ''}>${TG[it.ik] || ''}<span>${lsEsc(it.t)}${it.k ? `<small>${lsEsc(it.k)}</small>` : ''}</span></button>`).join('');
-  $('tgLijst').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; $('tegelVenster').close(); items[+b.dataset.i].f(); };
+  $('tgLijst').innerHTML = items.map((it, i) => it === '-' ? '<hr>' : it.kleuren ? `<div class="kleurrij">${MAP_KLEUREN.map(k => `<button data-i="${i}" data-k="${k[0]}" title="${k[0]}" class="${k[0] === it.kleuren ? 'aan' : ''}" style="background:${k[1]}"></button>`).join('')}</div>` : `<button data-i="${i}"${it.rood ? ' style="color:#b3261e"' : ''}>${TG[it.ik] || ''}<span>${lsEsc(it.t)}${it.k ? `<small>${lsEsc(it.k)}</small>` : ''}</span></button>`).join('');
+  $('tgLijst').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; $('tegelVenster').close(); items[+b.dataset.i].f(b.dataset.k); };
   $('tegelVenster').showModal();
 }
 async function lesMenu(id) {
   const l = await lsDoe('lessen', 'een', id); if (!l) return;
   const mappen = (await lsDoe('mappen', 'alle')).sort((a, b) => a.naam.localeCompare(b.naam, 'nl'));
   const items = [{ ik: 'open', t: 'Openen', k: 'Op het bord zetten', f: () => lesUitBieb(id) },
-    { ik: 'naam', t: 'Naam wijzigen', f: async () => { const n = prompt('Nieuwe naam', l.naam); if (n == null || !n.trim()) return; l.naam = n.trim(); l.les.naam = l.naam; await lsDoe('lessen', 'zet', l); if (bordData.lesId === id) { bordData.lesNaam = l.naam; bewaarBord(); } toonLessen(); } }];
+    { ik: 'naam', t: 'Naam wijzigen', f: async () => { const n = prompt('Nieuwe naam', l.naam); if (n == null || !n.trim()) return; const dub = await lsDubbel(n, l.map, l.id);
+    if (dub) { if (!confirm(`Er staat al een les "${dub.naam}" in ${l.map ? 'deze map' : 'je lessen'}. Die vervangen door deze les?`)) return; await lsDoe('lessen', 'weg', dub.id); if (bordData.lesId === dub.id) { delete bordData.lesId; bewaarBord(); } }
+    l.naam = n.trim(); l.les.naam = l.naam; await lsDoe('lessen', 'zet', l); if (bordData.lesId === id) { bordData.lesNaam = l.naam; bewaarBord(); } toonLessen(); } }];
   const naar = [{ id: '', naam: 'Lessen (buiten een map)' }, ...mappen].filter(m => m.id !== (l.map || ''));
-  if (naar.length) items.push({ ik: 'map', t: 'Verplaatsen naar een map', k: naar.map(m => m.naam).join(', '), f: () => tegelMenu('Verplaatsen naar', naar.map(m => ({ ik: 'map', t: m.naam, f: async () => { l.map = m.id; await lsDoe('lessen', 'zet', l); toonLessen(); melding(`Verplaatst naar ${m.id ? '"' + m.naam + '"' : 'Lessen'}`); } }))) });
+  if (naar.length) items.push({ ik: 'map', t: 'Verplaatsen naar een map', k: naar.map(m => m.naam).join(', '), f: () => tegelMenu('Verplaatsen naar', naar.map(m => ({ ik: 'map', t: m.naam, f: async () => { const dub = await lsDubbel(l.naam, m.id, l.id);
+    if (dub) { if (!confirm(`In "${m.naam}" staat al een les "${dub.naam}". Die vervangen door deze les?`)) return; await lsDoe('lessen', 'weg', dub.id); }
+    l.map = m.id; await lsDoe('lessen', 'zet', l); toonLessen(); melding(`Verplaatst naar ${m.id ? '"' + m.naam + '"' : 'Lessen'}`); } }))) });
   items.push({ ik: 'map', t: 'Nieuwe map en daarheen verplaatsen', f: async () => { const m = await nieuweMap(); if (!m) return; l.map = m.id; await lsDoe('lessen', 'zet', l); toonLessen(); } });
   items.push({ ik: 'bestand', t: 'Bewaren als bestand', k: 'Om door te sturen of op een andere iPad te openen', f: () => lesBestandOpslaan(l.naam + '.les', l.les) }, '-');
   items.push({ ik: 'weg', t: 'Verwijderen', rood: true, f: async () => { if (!confirm(`"${l.naam}" verwijderen? Dit kun je niet ongedaan maken.`)) return; await lsDoe('lessen', 'weg', id); if (bordData.lesId === id) { delete bordData.lesId; bewaarBord(); } toonLessen(); } });
@@ -5342,7 +5371,7 @@ async function lesMenu(id) {
 }
 async function mapMenu(id) {
   const m = await lsDoe('mappen', 'een', id); if (!m) return;
-  tegelMenu(m.naam, [{ ik: 'open', t: 'Openen', f: () => toonLessen(id) },
+  tegelMenu(m.naam, [{ kleuren: m.kleur || '', f: async k => { m.kleur = k; await lsDoe('mappen', 'zet', m); toonLessen(); } }, { ik: 'open', t: 'Openen', f: () => toonLessen(id) },
     { ik: 'naam', t: 'Naam wijzigen', f: async () => { const n = prompt('Nieuwe naam van de map', m.naam); if (n == null || !n.trim()) return; m.naam = n.trim(); await lsDoe('mappen', 'zet', m); toonLessen(); } }, '-',
     { ik: 'weg', t: 'Map verwijderen', k: 'De lessen erin blijven bewaard en komen los bij Lessen te staan', rood: true, f: async () => { if (!confirm(`Map "${m.naam}" verwijderen? De lessen erin blijven bewaard.`)) return;
       for (const l of (await lsDoe('lessen', 'alle')).filter(l => l.map === id)) { l.map = ''; await lsDoe('lessen', 'zet', l); }
@@ -5366,7 +5395,10 @@ async function lesUitBestand(tekst) {
   }
   if (!o || o.soort !== LES_SOORT || !o.bord) return melding('Dit is geen opgeslagen les');
   // een losse les: in de bibliotheek zetten (in de map die open staat) en openen
-  const id = lsId(), naam = o.naam || 'Les';
+  let id = lsId(), naam = o.naam || 'Les';
+  const dub = await lsDubbel(naam, lsMap);
+  if (dub) { if (confirm(`Er staat al een les "${dub.naam}" in ${lsMap ? 'deze map' : 'je lessen'}. Vervangen door de les uit het bestand?\n\nKies Annuleren om hem ernaast te zetten als "${naam} (2)".`)) id = dub.id;
+    else { let i = 2; while (await lsDubbel(`${naam} (${i})`, lsMap)) i++; naam = `${naam} (${i})`; o.naam = naam; } }
   await lsDoe('lessen', 'zet', { id, naam, map: lsMap, gewijzigd: Date.now(), gemaakt: Date.now(), duim: '', les: o });
   $('lessenVenster').close();
   if (lesOpenen(o, id)) setTimeout(async () => { const l = await lsDoe('lessen', 'een', id); if (l && !l.duim) { l.duim = await maakDuim(); lsDoe('lessen', 'zet', l); } }, 1200);
