@@ -583,7 +583,7 @@ dialog.pdfdlg{max-width:min(1100px,96vw);display:none;flex-direction:column;heig
     <button class="ik" id="stippelKnop" title="Soort lijn: doorgetrokken, streepjes, puntjes, streep-punt (S). Pijlen kies je in het paneel bij de dikte"><svg viewBox="0 0 24 24"><path d="M3 12h3.2M10.4 12h3.2M17.8 12H21"/></svg></button>
     <button class="ik" id="leegKnop" title="Ruimte erbij: een leeg blad onderaan, of een strook links of rechts naast het blad"><svg viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 005 4.5v15A1.5 1.5 0 006.5 21h11a1.5 1.5 0 001.5-1.5V8z"/><path d="M14 3v5h5"/><path d="M12 11.5v6M9 14.5h6"/></svg></button>
     <button class="ik" id="assenKnop" title="Assenstelsel neerzetten (A)"><svg viewBox="0 0 24 24"><path d="M3 15H21M9 21V3M18.5 13L21 15L18.5 17M7 5.5L9 3L11 5.5"/></svg></button>
-    <button class="ik" id="beeldKnop" title="Afbeelding of PDF toevoegen, of een plaatje plakken"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M4 18l5.5-5.5 4 4 2.5-2.5 4 4"/></svg></button><input type="file" id="beeldBestand" accept="image/*,application/pdf,.pdf" hidden>
+    <button class="ik" id="beeldKnop" title="Invoegen: foto, afbeelding, PDF of plakken"><svg viewBox="0 0 24 24"><path d="M9 10V2.5h7l4 4v11h-6"/><path d="M16 2.5v4h4"/><rect x="3" y="10" width="11" height="11" rx="1.8"/><circle cx="6.6" cy="13.6" r="1.1"/><path d="M3.6 20l3.6-3.6 2.4 2.4 1.6-1.6 2.4 2.4"/></svg></button><input type="file" id="beeldBestand" accept="image/*,application/pdf,.pdf" hidden>
     <button class="ik" id="grKnop" title="Grafische rekenmachine: zelf rekenen (leeg, of met de formules van de opgave)"><svg viewBox="0 0 24 24"><rect x="5.5" y="2.5" width="13" height="19" rx="2"/><rect x="8" y="5" width="8" height="4" rx=".6"/><path d="M8.5 12.5h.01M12 12.5h.01M15.5 12.5h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01M8.5 18.5h.01M12 18.5h.01M15.5 18.5h.01" stroke-width="2.4"/></svg></button>
     <button class="ik" id="terug" title="Ongedaan maken (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button>
     <button class="ik verberg-smal" id="vooruit" title="Opnieuw (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg></button>
@@ -792,9 +792,9 @@ dialog.pdfdlg{max-width:min(1100px,96vw);display:none;flex-direction:column;heig
 <div id="balkDoel" hidden></div>
 <div id="terugBalk" hidden><span id="terugTekst"></span><button id="terugKnop">Terugzetten</button></div>
 <dialog id="beeldKeuze" class="klein">
-  <div class="dkop"><h2>Toevoegen</h2><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dkop"><h2>Invoegen</h2><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="dinh menu-lijst">
-    <button id="bkFoto"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M4 17l5-5 4 4 3-3 4 4"/></svg><span>Afbeelding<small>Een foto of plaatje (JPG, PNG, HEIC, …) uit je foto's of een map</small></span></button>
+    <button id="bkFoto"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M4 17l5-5 4 4 3-3 4 4"/></svg><span>Foto of afbeelding<small>Een foto of plaatje (JPG, PNG, HEIC, …) uit je foto's of een map</small></span></button>
     <button id="bkPdf"><svg viewBox="0 0 24 24"><path d="M6 2.5h8l4.5 4.5v14.5H6z"/><path d="M14 2.5V7h4.5"/><path d="M8.5 12.5h7M8.5 15.5h7M8.5 18.5h4.5"/></svg><span>PDF<small>Kies welke pagina's op het bord komen; je kunt erop schrijven</small></span></button>
     <button id="bkPlak"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4"/><path d="M9 4h6v2.5H9z"/></svg><span>Plakken<small>Een gekopieerd plaatje of schermafbeelding (op een computer ook met Ctrl/⌘ + V)</small></span></button>
   </div>
@@ -5483,6 +5483,7 @@ async function plakUitKlembord(waar = null, stil = false) {
   }
   const wat = [...new Set(soorten)].filter(Boolean);
   if (stil === 'ios' && !wat.length) { toonFotoKies(waar); return; }
+  if (IOS && !wat.length) { melding('Een foto uit je fotorol kan Safari niet plakken. Kies in Invoegen: Foto of afbeelding.', 6000); return; }
   melding(wat.length ? `Op het klembord staat geen plaatje dat ik kan gebruiken (wel: ${wat.join(', ')}). Kopieer de afbeelding zelf, of bewaar hem en kies Afbeelding.` : 'Het klembord is leeg. Kopieer eerst een afbeelding of maak een schermafbeelding.', 6000);
 }
 /* tik op een lege plek van het bord: een klein knopje 'Plakken' (niet op een plaatje, assenstelsel of iets dat je getekend hebt,
@@ -7145,7 +7146,7 @@ function hyperboolTak(l) {
 function tikOpBord(e) {
   const p = naarVel(e), id = blokBijY(p[1]), b = bordData.blokken.find(x => x.id === id);
   if (b && b.soort === 'opgave' && (b.stap || 0) < aantalStappen(b)) { volgendeStap(1, id); return; }   // eerst de stappen
-  if (tikMag) toonPlakKnop(e, p);   // opgave helemaal open of een lege plek: plakken kan
+  // plaatjes en pdf's komen er alleen via de knop Invoegen in de taakbalk, niet meer met een tik op het bord
 }
 function actiefBijY(y) { const id = blokBijY(y), b = bordData.blokken.find(x => x.id === id); if (b && b.soort === 'opgave') actief = id; }
 
