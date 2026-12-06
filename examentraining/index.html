@@ -169,6 +169,7 @@ body.zijbalk #balk button::after{left:-1px;right:-1px;top:-1px;bottom:-1px}
 #bord img{-webkit-user-drag:none}
 .nw{white-space:nowrap}
 canvas.inkt{position:fixed;left:0;top:calc(var(--balk) + env(safe-area-inset-top));pointer-events:none;z-index:5}
+#inktRaam{position:fixed;overflow:hidden;pointer-events:none;z-index:5;contain:strict}#inktRaam>canvas.inkt{position:absolute;left:0;top:0;will-change:transform}
 #bord.hand{cursor:grab}#bord.pen{cursor:crosshair}#bord.gum{cursor:cell}
 
 /* blokken op het bord */
@@ -596,7 +597,7 @@ dialog.grdlg.telgr{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh
 </div>
 
 <div id="bord" class="pen"><div id="schaal"><div class="strook" id="strookL"></div><div class="strook" id="strookR"></div><div id="vel"></div></div></div>
-<canvas class="inkt" id="inkt"></canvas>
+<div id="inktRaam"><canvas class="inkt" id="inkt"></canvas></div>
 <canvas class="inkt" id="live"></canvas>
 <canvas class="inkt" id="laser"></canvas>
 
@@ -4720,14 +4721,24 @@ function schaal(teken = true) {   // teken = false: de inkt pas tekenen als het 
   strookMaat();
   maatCanvas(teken);
 }
+/* soepel schuiven: de inkt staat op een canvas dat een half scherm boven en onder het beeld doorloopt.
+   Bij schuiven gaat dat canvas als geheel mee (de grafische kaart doet dat); pas als je bijna aan de rand bent, wordt het opnieuw getekend */
+var inktM = 0, inktB = { x: 0, y: 0 }, inktKnijpt = false, liveLeeg = false;
 function maatCanvas(teken = true) {
   dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const r = bord.getBoundingClientRect();
+  const r = bord.getBoundingClientRect(), raam = $('inktRaam');
+  raam.style.left = r.left + 'px'; raam.style.top = r.top + 'px'; raam.style.width = r.width + 'px'; raam.style.height = r.height + 'px';
+  inktM = Math.round(r.height * 0.5);
+  const maxH = 16e6 / Math.max(1, Math.round(r.width * dpr)) / dpr;   // iPad: een canvas mag niet groter zijn dan ±16 miljoen pixels
+  if (r.height + 2 * inktM > maxH) inktM = Math.max(0, Math.floor((maxH - r.height) / 2));
   for (const c of [inkt, live, $('laser')]) {
-    c.style.left = r.left + 'px'; c.style.top = r.top + 'px'; c.style.width = r.width + 'px'; c.style.height = r.height + 'px';
-    const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+    const m = c === inkt ? inktM : 0;
+    if (c === inkt) { c.style.left = '0px'; c.style.top = -m + 'px'; } else { c.style.left = r.left + 'px'; c.style.top = r.top + 'px'; }
+    c.style.width = r.width + 'px'; c.style.height = r.height + 2 * m + 'px';
+    const w = Math.round(r.width * dpr), h = Math.round((r.height + 2 * m) * dpr);
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
   }
+  liveLeeg = false;
   if (teken) tekenAlles();
 }
 new ResizeObserver(schaal).observe(bord);
@@ -4776,7 +4787,12 @@ $('strookKnop').addEventListener('click', e => { e.stopPropagation(); sluitPenPa
 $('strookPaneel').addEventListener('click', e => { e.stopPropagation(); const z = e.target.closest('[data-zm]'); if (z) { zoomStap(+z.dataset.zm); return; }
   const b = e.target.closest('[data-sw]'); if (!b) return; sluitStrookPaneel(); zetStroken(b.dataset.sw); });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#strookPaneel, #strookKnop')) sluitStrookPaneel(); });
-bord.addEventListener('scroll', () => { if (tekenVraag) { cancelAnimationFrame(tekenVraag); tekenVraag = 0; } tekenAlles(); }, { passive: true });
+bord.addEventListener('scroll', () => {
+  if (tekenVraag) { cancelAnimationFrame(tekenVraag); tekenVraag = 0; tekenAlles(); return; }
+  const dx = bord.scrollLeft - inktB.x, dy = bord.scrollTop - inktB.y;
+  if (!inktKnijpt && Math.abs(dx) < 0.5 && Math.abs(dy) < inktM * 0.6) { inkt.style.transform = `translate3d(0,${-dy}px,0)`; tekenLive(); }
+  else tekenAlles();
+}, { passive: true });
 let tekenVraag = 0;
 function vraagTekenen() { if (!tekenVraag) tekenVraag = requestAnimationFrame(() => { tekenVraag = 0; tekenAlles(); }); }
 
@@ -4850,10 +4866,12 @@ function stijl(ctx, l) {
   ctx.globalAlpha = l.soort === 'marker' ? 0.33 : 1;
 }
 function zetTransform(ctx) { const o = oorsprong(); ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * o.x, dpr * o.y); }
+function zetInktTransform() { const o = oorsprong(); ictx.setTransform(dpr * s, 0, 0, dpr * s, dpr * o.x, dpr * (o.y + inktM)); }
 function tekenAlles() {
   ictx.setTransform(1, 0, 0, 1, 0, 0); ictx.clearRect(0, 0, inkt.width, inkt.height);
-  zetTransform(ictx);
-  const tops = blokTops(), hoog = inkt.height / dpr / s, boven = -oorsprong().y / s;
+  inktB = { x: bord.scrollLeft, y: bord.scrollTop }; if (!inktKnijpt) inkt.style.transform = '';
+  zetInktTransform();
+  const tops = blokTops(), hoog = inkt.height / dpr / s, boven = (-oorsprong().y - inktM) / s;
   // assenstelsels eerst: het raster ligt onder wat je schrijft
   const volg = bordData.lijnen.filter(l => l.vorm === 'beeld').concat(bordData.lijnen.filter(l => l.vorm === 'assen'), bordData.lijnen.filter(l => l.vorm !== 'assen' && l.vorm !== 'beeld'));   // afbeeldingen helemaal onderop
   for (const l of volg) {
@@ -4865,7 +4883,8 @@ function tekenAlles() {
   tekenLive();
 }
 function tekenErbij(lijnen) {   // alleen de nieuwe lijnen erbij, niet alles opnieuw
-  zetTransform(ictx); const tops = blokTops();
+  if (Math.abs(bord.scrollLeft - inktB.x) > 0.5 || Math.abs(bord.scrollTop - inktB.y) > 0.5 || inktKnijpt) { tekenAlles(); return; }
+  zetInktTransform(); const tops = blokTops();
   for (const l of lijnen) { const dy = tops[l.blok]; if (dy == null) continue; stijl(ictx, l); pad(ictx, l, dy); }
   ictx.globalAlpha = 1; tekenLive();
 }
@@ -4926,7 +4945,7 @@ function liveStuk() {
   if (b.k == null) b.k = 0;
   if (b.k >= L - 2) return;
   const m = j => j === 0 ? p[0] : [(p[j][0] + p[j + 1][0]) / 2, (p[j][1] + p[j + 1][1]) / 2];
-  lctx.setTransform(...b.tf); lctx.globalAlpha = 1; lctx.setLineDash([]); lctx.lineCap = 'round'; lctx.lineJoin = 'round'; lctx.strokeStyle = b.kleur; lctx.lineWidth = b.dikte;
+  liveLeeg = false; lctx.setTransform(...b.tf); lctx.globalAlpha = 1; lctx.setLineDash([]); lctx.lineCap = 'round'; lctx.lineJoin = 'round'; lctx.strokeStyle = b.kleur; lctx.lineWidth = b.dikte;
   lctx.beginPath(); const s0 = m(b.k); lctx.moveTo(s0[0], s0[1]);
   for (let j = b.k + 1; j <= L - 2; j++) { const e = m(j); lctx.quadraticCurveTo(p[j][0], p[j][1], e[0], e[1]); }
   lctx.stroke(); b.k = L - 2;
@@ -5462,7 +5481,8 @@ function sluitAssenPaneel() { $('assenPaneel').hidden = true; }
 function tekenLive() {
   assenBalkBij(); beeldBalkBij();
   if (bezig && bezig.soort === 'laser') return;
-  lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, live.width, live.height);
+  if (!bezig && !greep) { if (!liveLeeg) { lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, live.width, live.height); liveLeeg = true; } return; }
+  lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, live.width, live.height); liveLeeg = false;
   if (!bezig) { if (greep) tekenHandvatten(); return; }
   zetTransform(lctx);
   if (bezig.soort === 'gum') {
@@ -5878,12 +5898,15 @@ function startKnijp() {
    bij loslaten alles scherp opnieuw opbouwen */
 const KNIJP_ELS = () => [bord, inkt, live, $('laser')];
 function zetKnijpBeeld(m, k, p = pan) {
-  for (const el of KNIJP_ELS()) { el.style.transformOrigin = `${p.m0.x}px ${p.m0.y}px`; el.style.transform = `translate(${m.x - p.m0.x}px, ${m.y - p.m0.y}px) scale(${k})`; }
+  if (!inktKnijpt && (Math.abs(bord.scrollTop - inktB.y) > 0.5 || Math.abs(bord.scrollLeft - inktB.x) > 0.5)) tekenAlles();   // eerst de inkt weer recht onder het beeld
+  inktKnijpt = true;
+  for (const el of KNIJP_ELS()) { const oy = el === inkt ? inktM : 0; el.style.transformOrigin = `${p.m0.x}px ${p.m0.y + oy}px`; el.style.transform = `translate(${m.x - p.m0.x}px, ${m.y - p.m0.y}px) scale(${k})`; }
 }
 function knijpKlaar(p = pan) {
   if (!p || !p.m0 || p.klaar) return; p.klaar = true;
   const m = p.mNu || p.m0;
-  for (const el of KNIJP_ELS()) { el.style.transform = ''; el.style.transformOrigin = ''; el.style.willChange = ''; }
+  inktKnijpt = false;
+  for (const el of KNIJP_ELS()) { el.style.transform = ''; el.style.transformOrigin = ''; el.style.willChange = el === inkt ? 'transform' : ''; }
   if (Math.abs(p.z - inst.zoom) > 0.002) { inst.zoom = p.z; schaal(false); }
   bord.scrollLeft = schaalEl.offsetLeft + strookL() * STROOK * s + p.vp[0] * s - m.x;
   bord.scrollTop = schaalEl.offsetTop + p.vp[1] * s - m.y;
@@ -5896,12 +5919,12 @@ function knijp() {
   const m = midden(pan.ids, pan.rect);
   let z = pan.z0 * m.d / pan.d0; if (Math.abs(z - 1) < 0.025) z = 1;   // klikt zacht vast op de gewone grootte
   z = Math.max(0.3, Math.min(4, z));
-  pan.z = z; pan.mNu = m; zetKnijpBeeld(m, z / pan.z0);
+  volgSpoor(pan, m.x, m.y); pan.z = z; pan.mNu = m; zetKnijpBeeld(m, z / pan.z0);
 }
 // computer: Ctrl + scrollwiel of knijpen op het touchpad
 let wielTijd = 0, wiel = null;   // net als knijpen: eerst als plaatje vergroten, na het draaien scherp opbouwen
 bord.addEventListener('wheel', e => {
-  if (!e.ctrlKey) return; e.preventDefault();
+  stopGlijden(); if (!e.ctrlKey) return; e.preventDefault();
   if (!wiel) { const r = bord.getBoundingClientRect(), o = oorsprong(), m = { x: e.clientX - r.left, y: e.clientY - r.top };
     wiel = { m0: m, mNu: m, vp: [(m.x - o.x) / s, (m.y - o.y) / s], z0: inst.zoom, z: inst.zoom, raf: 0 }; for (const el of KNIJP_ELS()) el.style.willChange = 'transform'; }
   const w = wiel; w.z = Math.max(0.3, Math.min(4, w.z * Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * 0.01)));
@@ -5909,6 +5932,35 @@ bord.addEventListener('wheel', e => {
   clearTimeout(wielTijd); wielTijd = setTimeout(() => { wiel = null; if (w.raf) cancelAnimationFrame(w.raf); knijpKlaar(w); }, 180);
 }, { passive: false });
 function toonZoomKeuze() { document.querySelectorAll('#zoomKeuze span').forEach(x => x.classList.toggle('aan', Math.abs(+x.dataset.z - inst.zoom) < 0.01)); }
+/* doorrollen na het loslaten, zoals op de iPad zelf: de snelheid van de laatste 0,1 s, en dan rustig uitlopen (iOS: 0,998 per ms) */
+var glij = null;
+function volgSpoor(p, x, y) { const t = performance.now(), sp = p.spoor || (p.spoor = []); sp.push([t, x, y]); while (sp.length > 2 && t - sp[0][0] > 100) sp.shift(); }
+function snelheid(p) {
+  const sp = p && p.spoor; if (!sp || sp.length < 2) return [0, 0];
+  const a = sp[0], b = sp[sp.length - 1], dt = b[0] - a[0];
+  if (performance.now() - b[0] > 70 || dt < 10) return [0, 0];   // vinger stilgehouden voor het loslaten: niet doorrollen
+  return [(b[1] - a[1]) / dt, (b[2] - a[2]) / dt];
+}
+function stopGlijden() { if (glij) { cancelAnimationFrame(glij.raf); glij = null; } }
+function startGlijden(vx, vy) {
+  stopGlijden();
+  const v = Math.hypot(vx, vy); if (v < 0.25) return;
+  if (v > 7) { vx *= 7 / v; vy *= 7 / v; }
+  const g = glij = { vx, vy, x: bord.scrollLeft, y: bord.scrollTop, t: performance.now(), raf: 0 };
+  const stap = t => {
+    if (glij !== g) return;
+    const dt = Math.max(1, Math.min(40, t - g.t)); g.t = t;
+    const f = Math.pow(0.998, dt), k = (f - 1) / Math.log(0.998);   // afgelegde weg in dt bij afnemende snelheid
+    const maxX = bord.scrollWidth - bord.clientWidth, maxY = bord.scrollHeight - bord.clientHeight;
+    g.x += g.vx * k; g.y += g.vy * k; g.vx *= f; g.vy *= f;
+    if (g.x < 0 || g.x > maxX) { g.x = Math.max(0, Math.min(maxX, g.x)); g.vx = 0; }
+    if (g.y < 0 || g.y > maxY) { g.y = Math.max(0, Math.min(maxY, g.y)); g.vy = 0; }
+    bord.scrollLeft = g.x; bord.scrollTop = g.y;
+    if (Math.hypot(g.vx, g.vy) < 0.015) { glij = null; return; }
+    g.raf = requestAnimationFrame(stap);
+  };
+  g.raf = requestAnimationFrame(stap);
+}
 function vingerSchuift(e) { return e.pointerType === 'touch' && (inst.alleenPen || penGezien); }
 
 bord.addEventListener('pointerdown', e => {
@@ -5917,6 +5969,7 @@ bord.addEventListener('pointerdown', e => {
   if (!$('penPaneel').hidden) { sluitPenPaneel(); return; }   // eerst alleen het keuzepaneel dicht
   // de eerste vinger (of muis/pen) van een nieuwe aanraking: wat er nog van een vorige aanraking 'vastzit'
   // (een gemist loslaten na knijpen of een menu) ruimen we op, anders blijft het bord op schuiven hangen
+  const gleed = !!glij; stopGlijden();
   if (e.isPrimary) ruimOp(e.pointerType);
   if (e.pointerType === 'pen') { if (!penGezien) { penGezien = true; opslag.schrijf('penGezien', true); } penTijd = performance.now(); if (pan) { knijpKlaar(); pan = null; }
     if (bezig && !bezig.pen && bezig.soort !== 'gum') { if (bezig.soort === 'laser') laserLos(); bezig = null; tekenLive(); }
@@ -5943,7 +5996,7 @@ bord.addEventListener('pointerdown', e => {
     pan = { ids: aanraak.slice(0, 2) }; startKnijp(); return;
   }
   if (bezig) return;                   // al met iets bezig (bijvoorbeeld de pen)
-  if (inst.tool === 'hand' || vingerSchuift(e)) { pan = { een: e.pointerId, tik: true }; return; }
+  if (inst.tool === 'hand' || vingerSchuift(e)) { pan = { een: e.pointerId, tik: !gleed }; volgSpoor(pan, e.clientX, e.clientY); return; }
   const rb = bord.getBoundingClientRect(), oo = oorsprong(), kaart = { l: rb.left + oo.x, t: rb.top + oo.y }, tf = [dpr * s, 0, 0, dpr * s, dpr * oo.x, dpr * oo.y];
   sluitPenPaneel();
   if (inst.tool === 'laser') { bezig = { soort: 'laser', pointer: e.pointerId, pen: e.pointerType === 'pen', kaart }; laserBegin(p); return; }
@@ -5963,7 +6016,7 @@ bord.addEventListener('pointermove', e => {
   if (pan && (pan.ids ? pan.ids.includes(w) : pan.een === e.pointerId)) {
     if (pan.ids) { vraagKnijp(); return; }   // twee vingers: schuiven en knijpen (zoomen)
     {
-      bord.scrollLeft -= e.clientX - vorige.x; bord.scrollTop -= e.clientY - vorige.y;
+      bord.scrollLeft -= e.clientX - vorige.x; bord.scrollTop -= e.clientY - vorige.y; volgSpoor(pan, e.clientX, e.clientY);
       if (Math.hypot(e.clientX - w.x0, e.clientY - w.y0) > 10) pan.tik = false;
     }
     return;
@@ -6314,8 +6367,9 @@ function eindeWijzer(e) {
     tekenAlles(); zorgLegeOnder(); return;   // iets naar het laatste vel geschoven: ook dan een leeg vel eronder
   }
   if (pan) {
-    if (pan.ids && pan.ids.length) { if (pan.ids.includes(w)) knijpKlaar(); if (![...wijzers.values()].some(x => x.type === 'touch')) pan = null; else pan.ids = []; return; }
+    if (pan.ids && pan.ids.length) { if (pan.ids.includes(w)) { const v = snelheid(pan), alleenSchuiven = pan.z0 && Math.abs(pan.z / pan.z0 - 1) < 0.04, al = pan.klaar; knijpKlaar(); if (alleenSchuiven && !al) startGlijden(-v[0], -v[1]); } if (![...wijzers.values()].some(x => x.type === 'touch')) pan = null; else pan.ids = []; return; }
     if (pan.een === e.pointerId) {
+      if (!pan.tik && e.type === 'pointerup') { const v = snelheid(pan); startGlijden(-v[0], -v[1]); }
       if (pan.tik && w && e.type === 'pointerup' && performance.now() - w.t0 < 400) { const g = lijnMetHandvatBij(naarVel(e), 30 / s, true); if (g) kies(g); else tikOpBord(e); }
       pan = null;
     }
