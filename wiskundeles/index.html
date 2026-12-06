@@ -545,6 +545,8 @@ dialog.tidlg.telti{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh
 .telti .dkop{padding:6px 12px 4px 16px;min-height:44px;box-sizing:border-box}.telti .dkop h2{font-size:18px}.telti .tibalk span{display:none}.telti .grbody{padding:0 10px 8px}.telti .tibalk button{padding:6px 10px;font-size:13px}
 .telti .tirij{gap:10px}
 /* afbeelding, PDF of plakken */
+#plakTip{position:fixed;z-index:60;transform:translate(-50%,-100%);background:rgba(34,31,27,.9);color:#fff;border:0;border-radius:10px;padding:9px 16px;font:600 15px/1 system-ui,-apple-system,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.22);opacity:0;transition:opacity .12s;-webkit-tap-highlight-color:transparent;cursor:pointer}
+#plakTip.zie{opacity:1}#plakTip::after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:rgba(34,31,27,.9)}
 #beeldKeuze .menu-lijst button svg{width:28px;height:28px;flex:none;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 dialog.pdfdlg{max-width:min(1100px,96vw);display:none;flex-direction:column;height:min(860px,92vh);height:min(860px,92dvh)}dialog.pdfdlg[open]{display:flex}
 .pdfbalk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:4px 20px 10px}.pdfbalk span{flex:1;min-width:180px;color:var(--soft);font-size:15px}
@@ -4754,6 +4756,7 @@ $('strookPaneel').addEventListener('click', e => { e.stopPropagation(); const z 
   const b = e.target.closest('[data-sw]'); if (!b) return; sluitStrookPaneel(); zetStroken(b.dataset.sw); });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#strookPaneel, #leegKnop')) sluitStrookPaneel(); });
 bord.addEventListener('scroll', () => {
+  if (plakTimer && $('plakTip')) sluitPlakKnop();
   if (tekenVraag) { cancelAnimationFrame(tekenVraag); tekenVraag = 0; tekenAlles(); return; }
   const dx = bord.scrollLeft - inktB.x, dy = bord.scrollTop - inktB.y;
   if (!inktKnijpt && Math.abs(dx) < 0.5 && Math.abs(dy) < inktM * 0.6) { inkt.style.transform = `translate3d(0,${-dy}px,0)`; tekenLive(); }
@@ -4979,7 +4982,7 @@ function sleepBeeld(q, k, pl) {
   for (const c of ['x', 'y', 'w', 'h']) q[c] = +q[c].toFixed(1);
 }
 function beeldBalkBij() { const b = $('beeldBalk'), aan = !!(greep && greep.vorm === 'beeld' && bordData.lijnen.includes(greep)); if (b.hidden === aan) b.hidden = !aan; }
-function nieuweAfbeelding(bestand) {
+function nieuweAfbeelding(bestand, waar = null) {
   if (!bestand || !/^image\//.test(bestand.type || 'image/')) return;
   const url = URL.createObjectURL(bestand), im = new Image();
   im.onerror = () => { URL.revokeObjectURL(url); melding('Deze afbeelding kan ik niet openen.'); };
@@ -4988,13 +4991,14 @@ function nieuweAfbeelding(bestand) {
     const max = 1400, f = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), cw = Math.max(1, Math.round(im.naturalWidth * f)), ch = Math.max(1, Math.round(im.naturalHeight * f));
     const c = document.createElement('canvas'); c.width = cw; c.height = ch; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cw, ch); g.drawImage(im, 0, 0, cw, ch);
     URL.revokeObjectURL(url);
-    plaatsBeeld(c.toDataURL('image/jpeg', 0.82), cw, ch);
+    plaatsBeeld(c.toDataURL('image/jpeg', 0.82), cw, ch, 0.6, waar);
   };
   im.src = url;
 }
-function plaatsBeeld(src, cw, ch, maxB = 0.6) {   // een plaatje midden op het stuk bord waar je naar kijkt, meteen gekozen
-  const r = bord.getBoundingClientRect(), m = naarVel({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 });
+function plaatsBeeld(src, cw, ch, maxB = 0.6, waar = null) {   // een plaatje midden op het stuk bord waar je naar kijkt (of waar je tikte), meteen gekozen
+  const r = bord.getBoundingClientRect(), m = waar ? [...waar] : naarVel({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 });
   const vw = r.width / s, vh = r.height / s, w0 = Math.min(maxB * vw, 0.6 * vh * cw / ch, cw), h0 = w0 * ch / cw;
+  if (waar) { m[0] = Math.max(w0 / 2, Math.min(VELB - w0 / 2, m[0])); m[1] += h0 / 2; }   // getikt: daar de bovenkant, binnen het blad
   const blok = blokBijY(m[1]), top = blokTops()[blok] || 0;
   const q = { src, x: +(m[0] - w0 / 2).toFixed(1), y: +(m[1] - top - h0 / 2).toFixed(1), w: +w0.toFixed(1), h: +h0.toFixed(1) };
   const l = { blok, soort: 'pen', kleur: KLEUREN[0], dikte: DIKTES[1], vorm: 'beeld', dicht: true, param: q, pts: beeldPts(q), tijd: Date.now() };
@@ -5124,27 +5128,74 @@ async function pdfOpBord() {
   melding(nieuw.length === 1 ? 'De pagina staat op het bord: je kunt erop schrijven.' : `${nieuw.length} pagina's staan op het bord, elk op een eigen vel.`);
 }
 /* een bestand (afbeelding of PDF) uit het keuzevenster, van plakken of van slepen */
-function nieuwBestand(f) {
+function nieuwBestand(f, waar = null) {
   if (!f) return;
   if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name || '')) { openPdf(f); return; }
-  if (/^image\//.test(f.type) || /\.(jpe?g|png|gif|webp|heic|heif|bmp|svg)$/i.test(f.name || '')) { nieuweAfbeelding(f); return; }
+  if (/^image\//.test(f.type) || /\.(jpe?g|png|gif|webp|heic|heif|bmp|svg)$/i.test(f.name || '')) { nieuweAfbeelding(f, waar); return; }
   melding('Dit soort bestand kan niet op het bord: kies een afbeelding of een PDF.');
 }
 function kiesBestand(accept) { const i = $('beeldBestand'); i.accept = accept; i.click(); }
 function openBeeldKeuze() { sluitPenPaneel(); sluitAssenPaneel(); $('beeldKeuze').showModal(); }
 $('bkFoto').addEventListener('click', () => { $('beeldKeuze').close(); kiesBestand('image/*'); });
 $('bkPdf').addEventListener('click', () => { $('beeldKeuze').close(); kiesBestand('application/pdf,.pdf'); });
-$('bkPlak').addEventListener('click', async () => {
-  $('beeldKeuze').close();
-  if (!navigator.clipboard || !navigator.clipboard.read) { melding('Plakken lukt hier niet met de knop: gebruik Ctrl/⌘ + V.'); return; }
-  try {
-    for (const it of await navigator.clipboard.read()) {
-      const t = it.types.find(x => /^image\//.test(x)) || it.types.find(x => x === 'application/pdf');
-      if (t) { const blob = await it.getType(t); nieuwBestand(new File([blob], t === 'application/pdf' ? 'geplakt.pdf' : 'geplakt', { type: t })); return; }
+$('bkPlak').addEventListener('click', () => { $('beeldKeuze').close(); plakUitKlembord(); });
+/* het klembord lezen. Op de iPad moet dit direct na de tik gebeuren; iPadOS laat dan zelf nog een knopje 'Plakken' zien.
+   Soms staat er geen plaatje maar een link of een stukje webpagina met een plaatje erin: dat halen we er dan uit. */
+async function plakUitKlembord(waar = null) {
+  if (!navigator.clipboard || !navigator.clipboard.read) { melding('Plakken lukt hier niet met een knop: gebruik Ctrl/⌘ + V.'); return; }
+  let items;
+  try { items = await navigator.clipboard.read(); }
+  catch (e) { melding(e && e.name === 'NotAllowedError' ? 'Plakken is niet toegestaan. Tik op het knopje Plakken dat je iPad laat zien, of sta plakken toe.' : 'Plakken is niet gelukt.'); return; }
+  const soorten = [];
+  for (const it of items) {
+    soorten.push(...it.types);
+    for (const t of [...it.types.filter(x => /image\//.test(x)), ...it.types.filter(x => x === 'application/pdf')]) {
+      try { const blob = await it.getType(t), type = /^image\/|^application\/pdf$/.test(blob.type) ? blob.type : t.replace(/^web /, '');
+        nieuwBestand(new File([blob], type === 'application/pdf' ? 'geplakt.pdf' : 'geplakt', { type }), waar); return; } catch (e) {}
     }
-    melding('Er is geen plaatje gekopieerd. Kopieer eerst een afbeelding of maak een schermafbeelding.');
-  } catch (e) { melding('Plakken is niet gelukt. Kopieer eerst een afbeelding, of sta plakken toe.'); }
-});
+  }
+  for (const it of items) for (const t of ['text/html', 'text/uri-list', 'text/plain']) {   // een plaatje als link of in html
+    if (!it.types.includes(t)) continue;
+    try {
+      const txt = await (await it.getType(t)).text();
+      const m = t === 'text/html' ? txt.match(/<img[^>]+src\s*=\s*["']([^"']+)["']/i) : txt.trim().match(/^(data:image\/\S+|https?:\/\/\S+)$/i);
+      if (!m) continue;
+      const blob = await (await fetch(m[1].replace(/&amp;/g, '&'))).blob();
+      if (/^image\//.test(blob.type)) { nieuwBestand(new File([blob], 'geplakt', { type: blob.type }), waar); return; }
+    } catch (e) {}
+  }
+  const wat = [...new Set(soorten)].filter(Boolean);
+  melding(wat.length ? `Op het klembord staat geen plaatje dat ik kan gebruiken (wel: ${wat.join(', ')}). Kopieer de afbeelding zelf, of bewaar hem en kies Afbeelding.` : 'Het klembord is leeg. Kopieer eerst een afbeelding of maak een schermafbeelding.', 6000);
+}
+/* tik op een lege plek van het bord: een klein knopje 'Plakken' (niet op een plaatje, assenstelsel of iets dat je getekend hebt,
+   en niet in een opgave die nog stappen heeft: daar gaat een tik naar de volgende stap) */
+let tikMag = true, plakTimer = 0, plakWasOpen = false;
+function sluitPlakKnop() { const k = $('plakTip'); if (!k) return false; clearTimeout(plakTimer); k.remove(); return true; }
+function plekBezet(p) {
+  const tops = blokTops(), m = 18 / s;
+  for (const l of bordData.lijnen) {
+    const dy = tops[l.blok]; if (dy == null) continue;
+    let x0, x1, y0, y1;
+    if (l.soort === 'tekst') { const n = String(l.tekst || '').length, z = l.size || 24; x0 = l.x - z * n * 0.3; x1 = l.x + z * n * 0.6; y0 = l.y - z; y1 = l.y + z * 0.4; }
+    else if (l.pts) { x0 = y0 = Infinity; x1 = y1 = -Infinity; for (const q of l.pts) if (q) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); } }
+    else continue;
+    if (l.vorm === 'assen') { y0 -= 20; y1 += 40; x0 -= 20; x1 += 20; }
+    if (p[0] > x0 - m && p[0] < x1 + m && p[1] > y0 + dy - m && p[1] < y1 + dy + m) return true;
+  }
+  return false;
+}
+function toonPlakKnop(e, p) {
+  sluitPlakKnop();
+  if (plekBezet(p)) return;
+  const k = document.createElement('button'); k.id = 'plakTip'; k.type = 'button'; k.textContent = 'Plakken';
+  const r = bord.getBoundingClientRect();
+  k.style.left = Math.max(r.left + 50, Math.min(r.right - 50, e.clientX)) + 'px'; k.style.top = Math.max(r.top + 48, e.clientY - 14) + 'px';
+  k.addEventListener('click', () => { sluitPlakKnop(); plakUitKlembord(p); });   // meteen lezen: dat wil de iPad
+  document.body.appendChild(k); requestAnimationFrame(() => k.classList.add('zie'));
+  plakTimer = setTimeout(sluitPlakKnop, 4000);
+}
+document.addEventListener('pointerdown', e => { plakWasOpen = false; if (!e.target.closest('#plakTip')) plakWasOpen = sluitPlakKnop(); }, true);   // een tik die het knopje wegtikt, zet het niet meteen weer neer
+document.addEventListener('keydown', e => { if (e.key === 'Escape') sluitPlakKnop(); });
 document.addEventListener('paste', e => {   // Ctrl/⌘ + V: een plaatje of PDF op het bord (niet als je in een tekstvak typt)
   const t = e.target; if (t && (t.closest('input, textarea, [contenteditable="true"]'))) return;
   if ([...document.querySelectorAll('dialog[open]')].length) return;
@@ -6021,7 +6072,7 @@ bord.addEventListener('pointerdown', e => {
   if (!$('penPaneel').hidden) { sluitPenPaneel(); return; }   // eerst alleen het keuzepaneel dicht
   // de eerste vinger (of muis/pen) van een nieuwe aanraking: wat er nog van een vorige aanraking 'vastzit'
   // (een gemist loslaten na knijpen of een menu) ruimen we op, anders blijft het bord op schuiven hangen
-  const gleed = !!glij; stopGlijden();
+  const gleed = !!glij; stopGlijden(); tikMag = !plakWasOpen;
   if (e.isPrimary) ruimOp(e.pointerType);
   if (e.pointerType === 'pen') { if (!penGezien) { penGezien = true; opslag.schrijf('penGezien', true); } penTijd = performance.now(); if (pan) { knijpKlaar(); pan = null; }
     if (bezig && !bezig.pen && bezig.soort !== 'gum') { if (bezig.soort === 'laser') laserLos(); bezig = null; tekenLive(); }
@@ -6039,7 +6090,7 @@ bord.addEventListener('pointerdown', e => {
       wijzers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType, t0: performance.now(), x0: e.clientX, y0: e.clientY });
       return;
     }
-    greep = null; tekenLive();
+    greep = null; tekenLive(); tikMag = false;
   }
   wijzers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType, t0: performance.now(), x0: e.clientX, y0: e.clientY });
   const aanraak = [...wijzers.values()].filter(w => w.type === 'touch');
@@ -6722,7 +6773,8 @@ function hyperboolTak(l) {
 }
 function tikOpBord(e) {
   const p = naarVel(e), id = blokBijY(p[1]), b = bordData.blokken.find(x => x.id === id);
-  if (b && b.soort === 'opgave') volgendeStap(1, id);
+  if (b && b.soort === 'opgave' && (b.stap || 0) < aantalStappen(b)) { volgendeStap(1, id); return; }   // eerst de stappen
+  if (tikMag) toonPlakKnop(e, p);   // opgave helemaal open of een lege plek: plakken kan
 }
 function actiefBijY(y) { const id = blokBijY(y), b = bordData.blokken.find(x => x.id === id); if (b && b.soort === 'opgave') actief = id; }
 
@@ -7249,7 +7301,7 @@ $('terugKnop').addEventListener('click', () => {
   if (!terugData) return; bordData = terugData; terugData = null; clearTimeout(terugT); $('terugBalk').hidden = true;
   geschiedenis.length = toekomst.length = 0; knoppenBij(); tekenBlokken(); bewaarBord(); melding('Teruggezet');
 });
-let mt; function melding(t) { const m = $('melding'); m.textContent = t; m.classList.add('zien'); clearTimeout(mt); mt = setTimeout(() => m.classList.remove('zien'), 2200); }
+let mt; function melding(t, ms = 2200) { const m = $('melding'); m.textContent = t; m.classList.add('zien'); clearTimeout(mt); mt = setTimeout(() => m.classList.remove('zien'), ms); }
 
 /* ================= start ================= */
 for (const l of bordData.lijnen) if (l.y0 == null) grenzen(l);
