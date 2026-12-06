@@ -228,7 +228,7 @@ sub{font-size:.62em;vertical-align:-.3em;line-height:0}
 .breuk.gemengd{font-size:.62em;margin-left:.04em;line-height:1.05}.breuk.gemengd>span{padding:0 .1em}.breuk.gemengd>span:first-child{border-bottom-width:1.5px}
 /* verhoudingstabel en accolade */
 .acc-h.links svg{transform:scaleX(-1)}
-.acc-r.st{display:inline-grid!important;grid-template-columns:auto auto;column-gap:.3em;align-items:baseline}.acc-r.st>.sl{text-align:right}
+.acc-r.st{display:inline-grid!important;grid-template-columns:auto auto;column-gap:.3em;align-items:baseline}.acc-r.st>.sl{text-align:right}.acc-r.st>.sl.heel{grid-column:1/-1;text-align:left}
 .vtab{display:inline-grid;vertical-align:middle;margin:0 .3em;line-height:1.2}
 .vtab>span{padding:.14em .55em;text-align:center;white-space:nowrap}
 .vtab>span.b{border-bottom:2px solid #2a74c9}
@@ -991,7 +991,7 @@ function fmt(s) {
   s = s.replace(/\[\[([\s\S]+?)\]\](?!\])/g, (m, t) => zet(tabelHTML(t)));                       // [[AB | BC // AP | PQ]]
   s = s.replace(/\{\{(?:<|&lt;)\s*([\s\S]+?)\}\}(?!\})/g, (m, t) => zet(`<span class="acc">${ACCOLADE.replace('class="acc-h"', 'class="acc-h links"')}<span class="acc-r st">${t.split(';;').map(x => { x = x.trim(); const k = x.match(/^\[(rood|blauw|groen|oranje|paars)\]([\s\S]*)\[\/\]$/), kern = k ? k[2] : x, i = kern.indexOf('=');
       const kl = v => k ? `[${k[1]}]${v}[/]` : v;
-      return i < 0 ? `<span class="sl">${fmt(x)}</span><span></span>` : `<span class="sl">${fmt(kl(kern.slice(0, i).trim()))}</span><span>${fmt(kl('= ' + kern.slice(i + 1).trim()))}</span>`; }).join('')}</span></span>`));   // {{< stelsel ;; ... }}: accolade links
+      return i < 0 ? `<span class="sl heel">${fmt(x)}</span>` : `<span class="sl">${fmt(kl(kern.slice(0, i).trim()))}</span><span>${fmt(kl('= ' + kern.slice(i + 1).trim()))}</span>`; }).join('')}</span></span>`));   // {{< stelsel ;; ... }}: accolade links
   s = s.replace(/\{\{([\s\S]+?)\}\}(?!\})/g, (m, t) => !t.includes(';;') ? m : zet(`<span class="acc"><span class="acc-r">${t.split(';;').map(x => `<span>${fmt(x.trim())}</span>`).join('')}</span>${ACCOLADE}</span>`));   // {{ regel ;; regel }}
   // △ABC ∼ △PQR samen op één regel houden: de tweede driehoek niet los op de volgende regel
   s = s.replace(/((?:\[(?:rood|blauw|groen|oranje|paars)\])?△(?:[A-Z]'?){3}(?:\[\/\])?)\s*[~∼]\s*((?:\[(?:rood|blauw|groen|oranje|paars)\])?△(?:[A-Z]'?){3}(?:\[\/\])?)/g, '\u001a$1\u00a0∼\u00a0$2\u001b');
