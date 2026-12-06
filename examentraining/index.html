@@ -7348,6 +7348,9 @@ function vulLijst() {
   const pijl = open => `<span class="pijl">${open ? '▾' : '▸'}</span>`;
   const item = (o, metExamen) => {
     const th = o.soort === 'theorie', n = stappenVan(o).length, ex = o.punten != null;
+    if (o.leerlijn && /^(Uitleg|Voorbeeld|Opgave) /.test(String(o.nr))) {
+      const kort = String(o.nr).replace(/^Uitleg.*/, 'Uitleg').replace(/^Voorbeeld /, 'Vb ').replace(/^Opgave /, '');
+      return `<div class="opg ${th ? 'th' : ''} ${gekozen.has(sleutel(o)) ? 'kies' : ''}" data-k="${esc(sleutel(o))}"><span class="nr">${esc(kort)}</span><span class="t">${fmt(o.titel || '')}<small>${n} ${n === 1 ? 'stap' : 'stappen'}</small></span><button class="bew" data-bew title="Bewerken">✎</button></div>`; }
     return `<div class="opg ${th ? 'th' : ''} ${gekozen.has(sleutel(o)) ? 'kies' : ''}" data-k="${esc(sleutel(o))}">
       ${th ? (() => { const m = String(o.nr).match(/^(?:\d+\.\d+\s+)?(.*?)\s*[–-]\s*(uitleg|voorbeeld\s*(\d+))$/i);
         return `<span class="nr">${m ? (m[3] ? 'Vb ' + m[3] : 'Uitleg') : 'Uitleg'}</span><span class="t">${fmt(o.titel || '')}<small>${esc(m ? m[1] : o.nr)} · ${n} stappen</small></span>`; })()
@@ -7363,7 +7366,7 @@ function vulLijst() {
       const tags = o.onderwerpen && o.onderwerpen.length ? o.onderwerpen : ['Overige'];
       for (const t of tags) { const ouder = ONDERDEEL.get(t);
         const g = groep('O|' + (ouder || t), ouder || t, '', ondVolg(t));
-        voeg(g, (ouder ? t + ' · ' : '') + (o.soort === 'theorie' ? 'Uitleg en voorbeelden' : o.htitel || o.hoofdstuk), o); }
+        voeg(g, (ouder ? t + ' · ' : '') + (o.leerlijn && o.paragraaf ? 'Leerlijn ' + o.paragraaf : o.soort === 'theorie' ? 'Uitleg en voorbeelden' : o.htitel || o.hoofdstuk), o); }
     }
   } else for (const o of lijst) voeg(groep('E|' + o.boek + '|' + o.hoofdstuk, o.htitel || 'H' + o.hoofdstuk, boek ? '' : o.boek, 0), o.paragraaf || 'Overige opgaven', o);
   const kop = [...groepen.values()].sort((a, b) => weergave === 'onderwerp' ? a.volg - b.volg || a.kop.localeCompare(b.kop, 'nl') : examenSort(a.k, b.k));
@@ -7373,8 +7376,11 @@ function vulLijst() {
     const hOpen = zoekt || menuOpen.has('H|' + g.k) || kop.length === 1 && !menuOpen.has('h|' + g.k);
     let h = `<button class="hst-k" data-open="${esc('H|' + g.k)}">${pijl(hOpen)}<span>${esc(g.kop)}${g.klein ? `<small>${esc(g.klein)}</small>` : ''}</span><span class="aantal">${n}</span></button>`;
     if (!hOpen) return h;
-    const delen = [...g.delen].map(([p, l]) => [p, l.sort((a, b) => metEx ? (a.soort === 'theorie') !== (b.soort === 'theorie') ? (a.soort === 'theorie' ? -1 : 1) : examenSort(a.hoofdstuk, b.hoofdstuk) || nrSort(a.nr, b.nr) : opgSort(a, b))]);
-    if (metEx) delen.sort((a, b) => (a[0].includes('Uitleg') ? -1 : 0) - (b[0].includes('Uitleg') ? -1 : 0) || examenSort(a[0], b[0]));
+    const delen = [...g.delen].map(([p, l]) => [p, l.sort((a, b) => metEx && !(a.leerlijn && b.leerlijn) ? (a.soort === 'theorie') !== (b.soort === 'theorie') ? (a.soort === 'theorie' ? -1 : 1) : examenSort(a.hoofdstuk, b.hoofdstuk) || nrSort(a.nr, b.nr) : opgSort(a, b))]);
+    const llNr = p => /^Leerlijn /.test(p) ? parseFloat(p.slice(9)) || 0 : null;
+    if (metEx) delen.sort((a, b) => { const la = llNr(a[0]), lb = llNr(b[0]);
+      if (la != null || lb != null) return la == null ? 1 : lb == null ? -1 : la - lb;   // eerst de leerlijn, stap voor stap
+      return (a[0].includes('Uitleg') ? -1 : 0) - (b[0].includes('Uitleg') ? -1 : 0) || examenSort(a[0], b[0]); });
     else delen.sort((a, b) => opgSort(a[1][0], b[1][0]));
     for (const [p, l] of delen) {
       const pk = 'P|' + g.k + '|' + p, pOpen = zoekt || menuOpen.has(pk), nTh = l.filter(o => o.soort === 'theorie').length;
