@@ -4258,9 +4258,11 @@ function figTekstRuimte(g) {
   const ts = [...g.querySelectorAll('text[data-fs]')].filter(t => t._kt > 1.01 && t.textContent.trim() && !t.closest('[data-kolom]') && ![...t.attributes].some(a => a.name.startsWith('data-s-')));
   if (!ts.length) return;
   const alle = [...g.querySelectorAll('text')].filter(t => t.textContent.trim() && !t.closest('defs'));
+  const stippen = [...g.querySelectorAll('circle')].filter(c => c.ownerSVGElement === g && !c.closest('defs,clipPath,marker,mask') && +c.getAttribute('r') > 2.5 && +c.getAttribute('r') < 13 && ![...c.attributes].some(a => a.name.startsWith('data-s-'))).map(c => [+c.getAttribute('cx'), +c.getAttribute('cy'), +c.getAttribute('r')]);
   const doos = t => { try { const b = t.getBBox(); const iy = b.height * 0.2, ix = Math.min(2, b.width * 0.06); return { l: b.x + ix, r: b.x + b.width - ix, t: b.y + iy, b: b.y + b.height - iy }; } catch (e) { return null; } };
   const botst = t => { const a = doos(t); if (!a) return false;
     if (a.l < vb.x - 1 || a.r > vb.x + vb.width + 1 || a.t < vb.y - 1 || a.b > vb.y + vb.height + 1) return true;
+    if (stippen.some(c => Math.hypot(Math.max(a.l - c[0], 0, c[0] - a.r), Math.max(a.t - c[1], 0, c[1] - a.b)) < c[2])) return true;   // geen punt onder de tekst
     return alle.some(u => { if (u === t) return false; const b = doos(u); return b && Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 1; }); };
   for (let ronde = 0; ronde < 6; ronde++) { let iets = false;
     for (const t of ts) { if (t._kt <= 1.01 || !botst(t)) continue;
