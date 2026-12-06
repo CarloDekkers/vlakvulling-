@@ -524,7 +524,7 @@ dialog.grdlg.telgr{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh
 #grEmuBalk button svg{display:none}.telgr:not(.staand) #grEmuBalk button svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* afbeelding, PDF of plakken */
 #plakTip{position:fixed;z-index:60;transform:translate(-50%,-100%);background:rgba(34,31,27,.9);color:#fff;border:0;border-radius:10px;padding:9px 16px;font:600 15px/1 system-ui,-apple-system,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.22);opacity:0;transition:opacity .12s;-webkit-tap-highlight-color:transparent;cursor:pointer}
-#plakTip.zie{opacity:1}#plakTip::after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:rgba(34,31,27,.9)}
+#plakTip.zie{opacity:1}#plakTip.vak{-webkit-touch-callout:default;min-width:170px;min-height:22px;text-align:center;outline:none;caret-color:#fff;-webkit-user-select:text;user-select:text;cursor:text;white-space:nowrap}#plakTip.vak:empty::before{content:'Tik hier: Plakken';pointer-events:none}#plakTip::after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:rgba(34,31,27,.9)}
 #beeldKeuze .menu-lijst button svg{width:28px;height:28px;flex:none;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 dialog.pdfdlg{max-width:min(1100px,96vw);display:none;flex-direction:column;height:min(860px,92vh);height:min(860px,92dvh)}dialog.pdfdlg[open]{display:flex}
 .pdfbalk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:4px 20px 10px}.pdfbalk span{flex:1;min-width:180px;color:var(--soft);font-size:15px}
@@ -5505,14 +5505,37 @@ function plekBezet(p) {
 function toonPlakKnop(e, p) {
   sluitPlakKnop();
   if (plekBezet(p)) return;
-  // iPad en iPhone: meteen het eigen knopje Plakken van iOS op de plek van de tik (één knop, en zo mag de app het klembord lezen)
-  if (IOS && navigator.clipboard && navigator.clipboard.read) { plakUitKlembord(p, 'ios'); return; }
+  if (IOS) { toonPlakVak(e, p); return; }
   const k = document.createElement('button'); k.id = 'plakTip'; k.type = 'button'; k.textContent = 'Plakken';
   const r = bord.getBoundingClientRect();
   k.style.left = Math.max(r.left + 50, Math.min(r.right - 50, e.clientX)) + 'px'; k.style.top = Math.max(r.top + 48, e.clientY - 14) + 'px';
   k.addEventListener('click', () => { sluitPlakKnop(); plakUitKlembord(p); });   // meteen lezen: dat wil de iPad
   document.body.appendChild(k); requestAnimationFrame(() => k.classList.add('zie'));
   plakTimer = setTimeout(sluitPlakKnop, 4000);
+}
+/* iPad en iPhone: een foto uit de fotorol komt niet door het klembord-lezen van Safari, wel door echt plakken.
+   Daarom een klein vakje waarin je plakt: tik erop, iOS laat zijn eigen knopje Plakken zien, en het plaatje komt waar je tikte. */
+function toonPlakVak(e, p) {
+  const k = document.createElement('div'); k.id = 'plakTip'; k.className = 'vak';
+  k.contentEditable = 'true'; k.setAttribute('inputmode', 'none'); k.setAttribute('autocorrect', 'off'); k.setAttribute('autocapitalize', 'off'); k.spellcheck = false;
+  const r = bord.getBoundingClientRect();
+  k.style.left = Math.max(r.left + 90, Math.min(r.right - 90, e.clientX)) + 'px'; k.style.top = Math.max(r.top + 56, e.clientY - 10) + 'px';
+  k.addEventListener('paste', ev => {
+    ev.preventDefault(); ev.stopPropagation();
+    const cd = ev.clipboardData; let f = cd ? [...cd.files][0] : null;
+    if (!f && cd) for (const it of cd.items || []) if (it.kind === 'file') { f = it.getAsFile(); if (f) break; }
+    sluitPlakKnop(); if (document.activeElement) document.activeElement.blur();
+    if (f) { if (!f.type || f.type === 'application/octet-stream') plakSoort(f).then(t => nieuwBestand(t ? new File([f], 'geplakt', { type: t }) : f, p)); else nieuwBestand(f, p); return; }
+    const html = cd && cd.getData('text/html'), m = html && html.match(/<img[^>]+src\s*=\s*["']([^"']+)["']/i);
+    if (m) { fetch(m[1].replace(/&amp;/g, '&')).then(x => x.blob()).then(b => { if (/^image\//.test(b.type)) nieuwBestand(new File([b], 'geplakt', { type: b.type }), p); else throw 0; })
+      .catch(() => melding('Dit plaatje kon niet geplakt worden. Bewaar het en kies Afbeelding.')); return; }
+    const wat = cd ? [...cd.types].join(', ') : '';
+    melding(wat ? `Op het klembord staat geen plaatje (wel: ${wat}).` : 'Het klembord is leeg. Kopieer eerst een afbeelding.', 6000);
+  });
+  k.addEventListener('beforeinput', ev => { if (ev.inputType !== 'insertFromPaste') ev.preventDefault(); });   // typen doet niets
+  k.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== k) sluitPlakKnop(); }, 300));
+  document.body.appendChild(k); k.focus({ preventScroll: true }); requestAnimationFrame(() => k.classList.add('zie'));
+  plakTimer = setTimeout(sluitPlakKnop, 12000);
 }
 document.addEventListener('pointerdown', e => { plakWasOpen = false; if (!e.target.closest('#plakTip')) plakWasOpen = sluitPlakKnop(); }, true);   // een tik die het knopje wegtikt, zet het niet meteen weer neer
 document.addEventListener('keydown', e => { if (e.key === 'Escape') sluitPlakKnop(); });
