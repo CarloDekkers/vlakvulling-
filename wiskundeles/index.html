@@ -373,6 +373,34 @@ label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:va
 #terugBalk[hidden]{display:none}
 #terugBalk button{height:40px;border:0;border-radius:10px;background:var(--acc);color:#fff;font:inherit;font-weight:800;padding:0 16px}
 dialog.klein{max-width:min(460px,94vw)}
+/* lessenbibliotheek: opgeslagen lessen als tegels, in mappen */
+dialog.lessen{max-width:min(1040px,96vw);height:min(800px,92vh);height:min(800px,92dvh);display:none;flex-direction:column}dialog.lessen[open]{display:flex}
+dialog.lessen .dkop{flex-wrap:wrap;row-gap:8px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+dialog.lessen .dkop h2{flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lsTerug{border:0;background:none;font:inherit;font-weight:800;font-size:16px;color:var(--acc);padding:6px 4px;display:flex;align-items:center;gap:4px}#lsTerug[hidden]{display:none}
+#lsTerug svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.lsknoppen{display:flex;gap:8px;margin-left:auto;align-items:center}
+.lsknop{height:40px;border-radius:11px;border:1px solid var(--line);background:#fff;padding:0 12px;font:inherit;font-weight:800;font-size:15px;color:var(--ink);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.lsknop svg{width:19px;height:19px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lsknop.hoofd{background:var(--acc);border-color:var(--acc);color:#fff}.lsknop.hoofd svg{stroke:#fff}
+.lsinh{flex:1;overflow:auto;padding:18px 20px 24px;-webkit-overflow-scrolling:touch}
+.tegels{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:22px 18px}
+.tegel{position:relative;display:block;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer;-webkit-user-select:none;user-select:none;min-width:0}
+.tegel .duim{display:block;aspect-ratio:3/4;border-radius:12px;border:1px solid #e3d9c6;background:#fff center top/cover no-repeat;box-shadow:0 2px 8px #3b31201a;transition:transform .12s}
+.tegel:active .duim{transform:scale(.97)}
+.tegel.map .duim{background:#efe6d4;display:grid;place-items:center;box-shadow:none;border-color:#e0d3ba}
+.tegel.map .duim svg{width:46%;height:46%;fill:#dccfb4;stroke:var(--acc);stroke-width:1.4;stroke-linejoin:round}
+.tegel .tnaam{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:800;font-size:15px;line-height:1.25;margin-top:8px;overflow-wrap:anywhere}
+.tegel .tdatum{display:block;font-size:13px;color:var(--soft);margin-top:2px}
+.tegel .tmeer{position:absolute;top:6px;right:6px;width:34px;height:34px;border-radius:50%;border:1px solid #e3d9c6;background:#fffdf7ee;display:grid;place-items:center;padding:0;color:var(--ink)}
+.tegel .tmeer svg{width:18px;height:18px;fill:currentColor}
+.tegel.nu .duim{outline:3px solid var(--acc);outline-offset:2px}
+.lsleeg{color:var(--soft);font-size:16px;line-height:1.6;text-align:center;padding:50px 20px}
+.lsvoet{font-size:13px;color:var(--soft);padding:8px 20px 14px;border-top:1px solid var(--line)}
+#bewaarVenster .veld select{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink);font-weight:500}
+#bewaarVenster .dvoet .knop{min-width:110px}
+#tegelVenster .menu-lijst button svg{width:22px;height:22px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media (max-width:600px){.tegels{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:16px 12px}.lsknop span{display:none}.lsknop{padding:0 10px}.lsinh{padding:14px 12px 20px}}
 #assenBalk,#beeldBalk{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;max-width:96vw;width:max-content;row-gap:8px;align-items:center;gap:6px;background:#fffdf8f2;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid #e6dcc8;border-radius:20px;padding:10px 12px;box-shadow:0 12px 40px #2e2a2322,0 2px 8px #2e2a2314;z-index:40;font-weight:700}
 #assenBalk{flex-direction:column;align-items:stretch;gap:0;padding:6px 14px}
 #assenBalk[hidden],#beeldBalk[hidden],#assenBalk [hidden]{display:none!important}#beeldBalk .ab-t{font-size:14px;color:var(--soft);padding:0 6px}
@@ -570,8 +598,8 @@ dialog.grdlg.telgr{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh
     <button data-actie="volscherm">Volledig scherm<small>Op de iPad: deel, "Zet op beginscherm" voor een app zonder balken</small></button>
     <hr>
     <button data-actie="inktWeg">Alle tekeningen wissen<small>De opgaven blijven staan</small></button>
-    <button data-actie="lesBewaar">Les opslaan<small>Het hele bord als bestand op dit apparaat, om later of op een ander apparaat weer te openen</small></button>
-    <button data-actie="lesOpen">Les openen<small>Een opgeslagen les terughalen</small></button>
+    <button data-actie="lesBewaar">Les opslaan<small>Het hele bord bij je lessen op dit apparaat, in een map naar keuze</small></button>
+    <button data-actie="lesOpen">Les openen<small>Een les kiezen uit je lessen</small></button>
     <button data-actie="delen">Delen als pdf<small>Het bord als pdf: mailen, appen, bewaren in Bestanden of downloaden</small></button>
     <button data-actie="afdrukken">Afdrukken<small>Het hele bord op A4, precies zoals het er staat: opgaven, stappen, tekeningen en wat je erbij schreef</small></button>
     <button data-actie="nieuwBord">Nieuw bord<small>Alles van het bord halen</small></button>
@@ -722,6 +750,32 @@ dialog.grdlg.telgr{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh
     <button data-sluit><span>Annuleren<small>Er gebeurt niets</small></span></button>
   </div>
 </dialog>
+
+<dialog id="lessenVenster" class="lessen">
+  <div class="dkop"><button id="lsTerug" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Lessen</button><h2 id="lsTitel">Lessen</h2>
+    <div class="lsknoppen">
+      <button class="lsknop" id="lsNieuweMap" title="Nieuwe map"><svg viewBox="0 0 24 24"><path d="M3.5 18.5V6a1.5 1.5 0 0 1 1.5-1.5h4l2 2h8a1.5 1.5 0 0 1 1.5 1.5v9.5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M12 10v6M9 13h6"/></svg><span>Nieuwe map</span></button>
+      <button class="lsknop" id="lsUitBestand" title="Een les of reservekopie uit een bestand halen"><svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4"/><path d="M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15"/></svg><span>Uit bestand</span></button>
+      <button class="lsknop" id="lsExport" title="Reservekopie: alle lessen in één bestand"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15"/></svg><span>Reservekopie</span></button>
+      <button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div></div>
+  <div class="lsinh"><div class="tegels" id="lsTegels"></div><div class="lsleeg" id="lsLeeg" hidden></div></div>
+  <div class="lsvoet" id="lsVoet">De lessen worden in de app op dit apparaat bewaard. Maak af en toe een reservekopie.</div>
+</dialog>
+<dialog id="bewaarVenster" class="klein">
+  <div class="dkop"><h2>Les opslaan</h2><button class="ik" data-sluit title="Annuleren"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dinh">
+    <label class="veld">Naam<input id="bwNaam" autocomplete="off" enterkeyhint="done"></label>
+    <label class="veld">Map<select id="bwMap"></select></label>
+    <div class="hulp" id="bwHulp" hidden></div>
+  </div>
+  <div class="dvoet"><button class="knop" id="bwBestand" title="Ook als bestand bewaren (bijvoorbeeld om door te sturen)">Als bestand</button><button class="knop" id="bwNieuw" hidden>Als nieuwe les</button><button class="knop hoofd" id="bwOk">Opslaan</button></div>
+</dialog>
+<dialog id="tegelVenster" class="klein">
+  <div class="dkop"><h2 id="tgTitel">Les</h2><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dinh menu-lijst" id="tgLijst"></div>
+</dialog>
+<input type="file" id="lsBestand" accept=".json,application/json" hidden>
 
 <script src="opgaven.js"></script>
 <script>
@@ -4797,39 +4851,198 @@ function lesNiveau() {
   const n = boek.match(/\b(havo|vwo|vmbo(?:[- ]?(?:gt|kb|bb|tl))?|mavo)\s*(\d)/i), v = boek.match(/wiskunde\s*([A-D])\b/i);
   return (n ? n[1].toLowerCase() + ' ' + n[2] + ' ' : '') + (v ? 'wi ' + v[1].toUpperCase() + ' ' : '');
 }
-async function lesOpslaan() {
-  sluitPenPaneel(); sluitAssenPaneel(); bewaarBordNu();
-  const d = new Date(), std = `Les ${lesNiveau()}${d.getDate()}-${d.getMonth() + 1}-${d.getFullYear()}`;
-  const auto = /^Les (?:[a-z]+ \d (?:wi [A-D] )?)?\d{1,2}-\d{1,2}-\d{4}$/.test(bordData.lesNaam || '');   // een eerder voorgestelde naam: opnieuw voorstellen, met niveau en de datum van nu
-  let naam = prompt('Naam van de les', (!auto && bordData.lesNaam) || std); if (naam == null) return;
-  naam = naam.trim().replace(/[\\/:*?"<>|]+/g, '-') || std;
-  const refs = [...new Set(bordData.blokken.map(b => b.ref).filter(Boolean))];
-  const bord = Object.assign({}, bordData, { lesNaam: naam, lesOpgaven: refs.map(zoekOpgave).filter(Boolean) });
-  bordData.lesNaam = naam; bewaarBord();
-  const blob = new Blob([JSON.stringify({ soort: 'wiskundeles-les', versie: 1, naam, gemaakt: d.toISOString(), bord })], { type: 'application/json' }), bestand = naam + '.les.json';
-  if (window.showSaveFilePicker) {   // computer: gewoon een plek kiezen
-    try { const h = await showSaveFilePicker({ suggestedName: bestand, types: [{ description: 'Les', accept: { 'application/json': ['.json'] } }] }); const w = await h.createWritable(); await w.write(blob); await w.close(); melding('Les opgeslagen'); return; }
-    catch (er) { if (er && er.name === 'AbortError') return; }
-  }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = bestand; document.body.appendChild(a); a.click();
-  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000);
-  melding('Les opgeslagen in Downloads (op de iPad en iPhone: in Bestanden)');
-}
-function lesOpenen(tekst) {
-  let les; try { les = JSON.parse(tekst); } catch (er) { les = null; }
+function lesOpenen(tekst, id) {
+  let les; if (typeof tekst === 'object') les = tekst; else try { les = JSON.parse(tekst); } catch (er) { les = null; }
   if (!les || les.soort !== 'wiskundeles-les' || !les.bord || !Array.isArray(les.bord.blokken) || !Array.isArray(les.bord.lijnen)) { melding('Dit is geen opgeslagen les'); return; }
   const leeg = bordData.lijnen.length === 0 && bordData.blokken.every(b => b.soort === 'leeg');
-  if (!leeg && !confirm(`"${les.naam || 'Les'}" openen? Wat nu op het bord staat, wordt vervangen (je kunt het daarna nog terugzetten).`)) return;
+  if (!leeg && !confirm(`"${les.naam || 'Les'}" openen? Wat nu op het bord staat, wordt vervangen (je kunt het daarna nog terugzetten).`)) return false;
   terugData = JSON.parse(JSON.stringify(bordData)); bewaarBordNu();
-  greep = null; bordData = les.bord; if (!bordData.blokken.length) bordData.blokken.push({ id: nieuwId(), soort: 'leeg' });
+  greep = null; bordData = JSON.parse(JSON.stringify(les.bord)); if (!bordData.blokken.length) bordData.blokken.push({ id: nieuwId(), soort: 'leeg' });
+  if (id) bordData.lesId = id; else delete bordData.lesId;   // geopend uit de bibliotheek: opslaan vervangt die les
   for (const l of bordData.lijnen) grenzen(l);
   geschiedenis.length = toekomst.length = 0; knoppenBij();
   tekenBlokken(); schaal(); bewaarBord(); bord.scrollTo(0, 0);
   $('terugTekst').textContent = `"${les.naam || 'Les'}" geopend`;
   $('terugBalk').hidden = false; clearTimeout(terugT); terugT = setTimeout(() => { $('terugBalk').hidden = true; terugData = null; }, 10000);
+  return true;
+}
+/* ---------- lessenbibliotheek: opgeslagen lessen staan in de app zelf (IndexedDB), als tegels in mappen ---------- */
+const LES_SOORT = 'wiskundeles-les', LS_DB = 'wiskundeles-lessen';
+const lsDb = (() => { let p = null; return () => p || (p = new Promise((ok, mis) => {
+  const r = indexedDB.open(LS_DB, 1);
+  r.onupgradeneeded = () => { const db = r.result; if (!db.objectStoreNames.contains('lessen')) db.createObjectStore('lessen', { keyPath: 'id' }); if (!db.objectStoreNames.contains('mappen')) db.createObjectStore('mappen', { keyPath: 'id' }); };
+  r.onsuccess = () => ok(r.result); r.onerror = () => { p = null; mis(r.error); };
+})); })();
+const lsDoe = async (winkel, wat, arg) => { const db = await lsDb(); return new Promise((ok, mis) => {
+  const t = db.transaction(winkel, wat === 'alle' || wat === 'een' ? 'readonly' : 'readwrite'), w = t.objectStore(winkel);
+  const r = wat === 'alle' ? w.getAll() : wat === 'een' ? w.get(arg) : wat === 'zet' ? w.put(arg) : w.delete(arg);
+  r.onsuccess = () => ok(r.result); r.onerror = () => mis(r.error); }); };
+const lsId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const lsDatum = ms => { const d = new Date(ms), nu = new Date(), dag = 864e5, z = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), v = Math.round((z(nu) - z(d)) / dag);
+  const tijd = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
+  return v === 0 ? 'vandaag ' + tijd : v === 1 ? 'gisteren ' + tijd : d.getDate() + ' ' + ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'][d.getMonth()] + (d.getFullYear() !== nu.getFullYear() ? ' ' + d.getFullYear() : ''); };
+const lsEsc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+let lsMap = '';   // de map die open staat in het venster ('' = alle lessen bovenaan)
+function lesBestandOpslaan(naam, obj) {   // een bestand bewaren: op de computer een plek kiezen, op de iPad in Bestanden
+  const blob = new Blob([JSON.stringify(obj)], { type: 'application/json' }), bestand = naam + '.json';
+  (async () => {
+    if (window.showSaveFilePicker) {
+      try { const h = await showSaveFilePicker({ suggestedName: bestand, types: [{ description: 'Les', accept: { 'application/json': ['.json'] } }] }); const w = await h.createWritable(); await w.write(blob); await w.close(); melding('Bestand bewaard'); return; }
+      catch (er) { if (er && er.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = bestand; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000);
+    melding('Bewaard in Downloads (op de iPad en iPhone: in Bestanden)');
+  })();
+}
+function lesObject(naam) {   // de les zoals hij in een bestand of in de bibliotheek komt: het hele bord, ook de opgaven zelf
+  const refs = [...new Set(bordData.blokken.map(b => b.ref).filter(Boolean))];
+  const bord = Object.assign({}, bordData, { lesNaam: naam, lesOpgaven: refs.map(zoekOpgave).filter(Boolean) }); delete bord.lesId;
+  return { soort: LES_SOORT, versie: 1, naam, gemaakt: new Date().toISOString(), bord };
+}
+async function maakDuim() {   // klein plaatje van de eerste bladzijde, zoals bij afdrukken (met de tekeningen)
+  let doos = null;
+  try {
+    if (!window.modernScreenshot) await laadScript('modern-screenshot.js');
+    doos = bouwAfdruk().doos; doos.style.cssText = 'display:block;position:fixed;left:-30000px;top:0;z-index:-1';
+    await Promise.all([...doos.querySelectorAll('img')].map(i => i.decode ? i.decode().catch(() => {}) : null));
+    const pag = doos.querySelector('.dpagina'); if (!pag) return '';
+    pag.style.cssText += ';position:relative;overflow:hidden;contain:strict;background:#fff';
+    return await modernScreenshot.domToJpeg(pag, { scale: 0.42, quality: 0.75, backgroundColor: '#ffffff' });
+  } catch (er) { return ''; }
+  finally { if (doos) doos.remove(); }
+}
+function standaardNaam() { const d = new Date(); return `Les ${lesNiveau()}${d.getDate()}-${d.getMonth() + 1}-${d.getFullYear()}`; }
+/* opslaan: een venster met naam en map; een les die uit de bibliotheek kwam, wordt vervangen */
+let bwHuidig = null;
+async function lesOpslaan() {
+  sluitPenPaneel(); sluitAssenPaneel(); bewaarBordNu();
+  const [mappen, huidig] = await Promise.all([lsDoe('mappen', 'alle').catch(() => []), bordData.lesId ? lsDoe('lessen', 'een', bordData.lesId).catch(() => null) : null]);
+  bwHuidig = huidig || null;
+  const auto = /^Les (?:[a-z]+ \d (?:wi [A-D] )?)?\d{1,2}-\d{1,2}-\d{4}$/.test(bordData.lesNaam || '');
+  $('bwNaam').value = bwHuidig ? bwHuidig.naam : (!auto && bordData.lesNaam) || standaardNaam();
+  const kies = bwHuidig ? bwHuidig.map : lsMap;
+  $('bwMap').innerHTML = '<option value="">Geen map</option>' + mappen.sort((a, b) => a.naam.localeCompare(b.naam, 'nl')).map(m => `<option value="${m.id}"${m.id === kies ? ' selected' : ''}>${lsEsc(m.naam)}</option>`).join('') + '<option value="+">Nieuwe map…</option>';
+  $('bwHulp').hidden = !bwHuidig; $('bwNieuw').hidden = !bwHuidig;
+  if (bwHuidig) $('bwHulp').textContent = `Deze les staat al in je lessen. Opslaan vervangt hem; met "Als nieuwe les" bewaar je een kopie.`;
+  $('bewaarVenster').showModal(); if (!TELEFOON) { $('bwNaam').focus(); $('bwNaam').select(); }
+}
+$('bwMap').addEventListener('change', async () => {
+  if ($('bwMap').value !== '+') return;
+  const m = await nieuweMap(); if (!m) { $('bwMap').value = ''; return; }
+  const o = document.createElement('option'); o.value = m.id; o.textContent = m.naam; $('bwMap').insertBefore(o, $('bwMap').lastElementChild); $('bwMap').value = m.id;
+});
+async function bwBewaar(nieuw) {
+  const naam = ($('bwNaam').value.trim().replace(/[\\/:*?"<>|]+/g, '-')) || standaardNaam(), map = $('bwMap').value === '+' ? '' : $('bwMap').value;
+  $('bwOk').disabled = $('bwNieuw').disabled = true; $('bwOk').textContent = 'Bezig…';
+  try {
+    bordData.lesNaam = naam; bewaarBordNu();
+    const les = lesObject(naam), duim = await maakDuim();
+    const id = (!nieuw && bwHuidig) ? bwHuidig.id : lsId();
+    await lsDoe('lessen', 'zet', { id, naam, map, gewijzigd: Date.now(), gemaakt: (!nieuw && bwHuidig && bwHuidig.gemaakt) || Date.now(), duim, les });
+    bordData.lesId = id; bewaarBord(); lsMap = map;
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});   // vraag de iPad de lessen niet zomaar op te ruimen
+    $('bewaarVenster').close(); melding(`"${naam}" opgeslagen`);
+  } catch (er) { melding('Opslaan lukte niet'); }
+  finally { $('bwOk').disabled = $('bwNieuw').disabled = false; $('bwOk').textContent = 'Opslaan'; }
+}
+$('bwOk').addEventListener('click', () => bwBewaar(false));
+$('bwNieuw').addEventListener('click', () => bwBewaar(true));
+$('bwNaam').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); bwBewaar(false); } });
+$('bwBestand').addEventListener('click', () => { const naam = $('bwNaam').value.trim().replace(/[\\/:*?"<>|]+/g, '-') || standaardNaam(); lesBestandOpslaan(naam + '.les', lesObject(naam)); });
+async function nieuweMap(naam) {
+  naam = (naam != null ? naam : prompt('Naam van de nieuwe map (bijvoorbeeld een klas)', '')); if (naam == null || !naam.trim()) return null;
+  const m = { id: lsId(), naam: naam.trim() }; await lsDoe('mappen', 'zet', m); return m;
+}
+/* het venster met tegels */
+const MAP_SVG = '<svg viewBox="0 0 24 24"><path d="M3 18.5V6a1.5 1.5 0 0 1 1.5-1.5h4.2l2 2h8.8A1.5 1.5 0 0 1 21 8v10.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg>';
+const MEER_SVG = '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+async function toonLessen(map) {
+  if (map != null) lsMap = map;
+  let [lessen, mappen] = await Promise.all([lsDoe('lessen', 'alle'), lsDoe('mappen', 'alle')]).catch(() => [[], []]);
+  if (lsMap && !mappen.some(m => m.id === lsMap)) lsMap = '';
+  const dezeMap = mappen.find(m => m.id === lsMap);
+  $('lsTitel').textContent = dezeMap ? dezeMap.naam : 'Lessen'; $('lsTerug').hidden = !dezeMap; $('lsNieuweMap').hidden = !!dezeMap;
+  const hier = lessen.filter(l => (l.map || '') === lsMap).sort((a, b) => b.gewijzigd - a.gewijzigd);
+  // een les in een map die niet meer bestaat, komt bovenaan bij de losse lessen
+  if (!lsMap) hier.push(...lessen.filter(l => l.map && !mappen.some(m => m.id === l.map)));
+  const mapTegels = lsMap ? '' : mappen.sort((a, b) => a.naam.localeCompare(b.naam, 'nl')).map(m => { const n = lessen.filter(l => l.map === m.id).length;
+    return `<div class="tegel map" role="button" tabindex="0" data-map="${m.id}"><span class="duim">${MAP_SVG}</span><span class="tnaam">${lsEsc(m.naam)}</span><span class="tdatum">${n === 1 ? '1 les' : n + ' lessen'}</span><button class="tmeer" data-mmeer="${m.id}" title="Map: naam wijzigen of verwijderen">${MEER_SVG}</button></div>`; }).join('');
+  const lesTegels = hier.map(l => `<div class="tegel${l.id === bordData.lesId ? ' nu' : ''}" role="button" tabindex="0" data-les="${l.id}"><span class="duim"${l.duim ? ` style="background-image:url(${l.duim})"` : ''}></span><span class="tnaam">${lsEsc(l.naam)}</span><span class="tdatum">${lsDatum(l.gewijzigd)}</span><button class="tmeer" data-lmeer="${l.id}" title="Les: naam wijzigen, verplaatsen, verwijderen">${MEER_SVG}</button></div>`).join('');
+  $('lsTegels').innerHTML = mapTegels + lesTegels;
+  const leeg = !mapTegels && !lesTegels; $('lsLeeg').hidden = !leeg;
+  if (leeg) $('lsLeeg').innerHTML = lsMap ? 'Deze map is nog leeg.<br>Kies bij <b>Les opslaan</b> deze map om hier een les te bewaren.' : 'Nog geen lessen opgeslagen.<br>Kies <b>Les opslaan</b> om het bord hier te bewaren. Met <b>Nieuwe map</b> maak je bijvoorbeeld een map per klas.';
+}
+async function lesUitBieb(id) {
+  const l = await lsDoe('lessen', 'een', id); if (!l) return;
+  $('lessenVenster').close(); lesOpenen(l.les, l.id);
+}
+$('lsTegels').addEventListener('click', async e => {
+  const lm = e.target.closest('[data-lmeer]'), mm = e.target.closest('[data-mmeer]');
+  if (lm) { e.stopPropagation(); return lesMenu(lm.dataset.lmeer); }
+  if (mm) { e.stopPropagation(); return mapMenu(mm.dataset.mmeer); }
+  const t = e.target.closest('.tegel'); if (!t) return;
+  if (t.dataset.map) toonLessen(t.dataset.map); else lesUitBieb(t.dataset.les);
+});
+$('lsTegels').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('tegel')) e.target.click(); });
+$('lsTerug').addEventListener('click', () => toonLessen(''));
+$('lsNieuweMap').addEventListener('click', async () => { if (await nieuweMap()) toonLessen(); });
+const TG = { open: '<svg viewBox="0 0 24 24"><path d="M3.5 18.5V6a1.5 1.5 0 0 1 1.5-1.5h4l2 2h6.5A1.5 1.5 0 0 1 19 8v2"/><path d="M3.5 18.5l2.6-7.2a1.5 1.5 0 0 1 1.4-1h12.3a1 1 0 0 1 .95 1.3l-2.3 6.4a1.5 1.5 0 0 1-1.4 1z"/></svg>',
+  naam: '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
+  map: '<svg viewBox="0 0 24 24"><path d="M3.5 18.5V6a1.5 1.5 0 0 1 1.5-1.5h4l2 2h8a1.5 1.5 0 0 1 1.5 1.5v9.5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M10 13h6M13 10l3 3-3 3"/></svg>',
+  bestand: '<svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
+  weg: '<svg viewBox="0 0 24 24" style="stroke:#b3261e"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6 7l1 13h10l1-13"/></svg>' };
+function tegelMenu(titel, items) {
+  $('tgTitel').textContent = titel;
+  $('tgLijst').innerHTML = items.map((it, i) => it === '-' ? '<hr>' : `<button data-i="${i}"${it.rood ? ' style="color:#b3261e"' : ''}>${TG[it.ik] || ''}<span>${lsEsc(it.t)}${it.k ? `<small>${lsEsc(it.k)}</small>` : ''}</span></button>`).join('');
+  $('tgLijst').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; $('tegelVenster').close(); items[+b.dataset.i].f(); };
+  $('tegelVenster').showModal();
+}
+async function lesMenu(id) {
+  const l = await lsDoe('lessen', 'een', id); if (!l) return;
+  const mappen = (await lsDoe('mappen', 'alle')).sort((a, b) => a.naam.localeCompare(b.naam, 'nl'));
+  const items = [{ ik: 'open', t: 'Openen', k: 'Op het bord zetten', f: () => lesUitBieb(id) },
+    { ik: 'naam', t: 'Naam wijzigen', f: async () => { const n = prompt('Nieuwe naam', l.naam); if (n == null || !n.trim()) return; l.naam = n.trim(); l.les.naam = l.naam; await lsDoe('lessen', 'zet', l); if (bordData.lesId === id) { bordData.lesNaam = l.naam; bewaarBord(); } toonLessen(); } }];
+  const naar = [{ id: '', naam: 'Lessen (buiten een map)' }, ...mappen].filter(m => m.id !== (l.map || ''));
+  if (naar.length) items.push({ ik: 'map', t: 'Verplaatsen naar een map', k: naar.map(m => m.naam).join(', '), f: () => tegelMenu('Verplaatsen naar', naar.map(m => ({ ik: 'map', t: m.naam, f: async () => { l.map = m.id; await lsDoe('lessen', 'zet', l); toonLessen(); melding(`Verplaatst naar ${m.id ? '"' + m.naam + '"' : 'Lessen'}`); } }))) });
+  items.push({ ik: 'map', t: 'Nieuwe map en daarheen verplaatsen', f: async () => { const m = await nieuweMap(); if (!m) return; l.map = m.id; await lsDoe('lessen', 'zet', l); toonLessen(); } });
+  items.push({ ik: 'bestand', t: 'Bewaren als bestand', k: 'Om door te sturen of op een andere iPad te openen', f: () => lesBestandOpslaan(l.naam + '.les', l.les) }, '-');
+  items.push({ ik: 'weg', t: 'Verwijderen', rood: true, f: async () => { if (!confirm(`"${l.naam}" verwijderen? Dit kun je niet ongedaan maken.`)) return; await lsDoe('lessen', 'weg', id); if (bordData.lesId === id) { delete bordData.lesId; bewaarBord(); } toonLessen(); } });
+  tegelMenu(l.naam, items);
+}
+async function mapMenu(id) {
+  const m = await lsDoe('mappen', 'een', id); if (!m) return;
+  tegelMenu(m.naam, [{ ik: 'open', t: 'Openen', f: () => toonLessen(id) },
+    { ik: 'naam', t: 'Naam wijzigen', f: async () => { const n = prompt('Nieuwe naam van de map', m.naam); if (n == null || !n.trim()) return; m.naam = n.trim(); await lsDoe('mappen', 'zet', m); toonLessen(); } }, '-',
+    { ik: 'weg', t: 'Map verwijderen', k: 'De lessen erin blijven bewaard en komen los bij Lessen te staan', rood: true, f: async () => { if (!confirm(`Map "${m.naam}" verwijderen? De lessen erin blijven bewaard.`)) return;
+      for (const l of (await lsDoe('lessen', 'alle')).filter(l => l.map === id)) { l.map = ''; await lsDoe('lessen', 'zet', l); }
+      await lsDoe('mappen', 'weg', id); toonLessen(); } }]);
+}
+/* reservekopie: alle lessen en mappen in één bestand; terugzetten met "Uit bestand" */
+$('lsExport').addEventListener('click', async () => {
+  const [lessen, mappen] = await Promise.all([lsDoe('lessen', 'alle'), lsDoe('mappen', 'alle')]);
+  if (!lessen.length) return melding('Er zijn nog geen lessen');
+  const d = new Date(); lesBestandOpslaan(`Lessen Examentraining ${d.getDate()}-${d.getMonth() + 1}-${d.getFullYear()}`, { soort: LES_SOORT + 'en', versie: 1, gemaakt: d.toISOString(), mappen, lessen });
+});
+$('lsUitBestand').addEventListener('click', () => $('lsBestand').click());
+$('lsBestand').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; const r = new FileReader(); r.onload = () => lesUitBestand(String(r.result)); r.readAsText(f); });
+async function lesUitBestand(tekst) {
+  let o; try { o = JSON.parse(tekst); } catch (er) { o = null; }
+  if (o && o.soort === LES_SOORT + 'en' && Array.isArray(o.lessen)) {   // reservekopie: alles terugzetten wat er nog niet is
+    const [hebL, hebM] = await Promise.all([lsDoe('lessen', 'alle'), lsDoe('mappen', 'alle')]); let n = 0;
+    for (const m of o.mappen || []) if (!hebM.some(x => x.id === m.id)) await lsDoe('mappen', 'zet', m);
+    for (const l of o.lessen) if (l && l.id && l.les && !hebL.some(x => x.id === l.id)) { await lsDoe('lessen', 'zet', l); n++; }
+    toonLessen(); return melding(n ? `${n} ${n === 1 ? 'les' : 'lessen'} teruggezet` : 'Alle lessen stonden er al');
+  }
+  if (!o || o.soort !== LES_SOORT || !o.bord) return melding('Dit is geen opgeslagen les');
+  // een losse les: in de bibliotheek zetten (in de map die open staat) en openen
+  const id = lsId(), naam = o.naam || 'Les';
+  await lsDoe('lessen', 'zet', { id, naam, map: lsMap, gewijzigd: Date.now(), gemaakt: Date.now(), duim: '', les: o });
+  $('lessenVenster').close();
+  if (lesOpenen(o, id)) setTimeout(async () => { const l = await lsDoe('lessen', 'een', id); if (l && !l.duim) { l.duim = await maakDuim(); lsDoe('lessen', 'zet', l); } }, 1200);
 }
 $('lesBewaar').addEventListener('click', e => { e.stopPropagation(); lesOpslaan(); });
-$('lesOpen').addEventListener('click', e => { e.stopPropagation(); sluitPenPaneel(); sluitAssenPaneel(); $('lesBestand').click(); });
+$('lesOpen').addEventListener('click', e => { e.stopPropagation(); sluitPenPaneel(); sluitAssenPaneel(); toonLessen().then(() => $('lessenVenster').showModal()); });
 $('lesBestand').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; const r = new FileReader(); r.onload = () => lesOpenen(String(r.result)); r.readAsText(f); });
 let deelBestand = null, deelBezig = false;
 async function deelPdf() {
@@ -6532,7 +6745,7 @@ $('meer').addEventListener('click', e => {
   else if (a === 'afdrukken') drukAf();
   else if (a === 'delen') deelPdf();
   else if (a === 'lesBewaar') lesOpslaan();
-  else if (a === 'lesOpen') $('lesBestand').click();
+  else if (a === 'lesOpen') $('lesOpen').click();
   else if (a === 'beeld') $('beeldBestand').click();
   else if (a === 'strook') openStrookPaneel();
   else if (a === 'volscherm') {
