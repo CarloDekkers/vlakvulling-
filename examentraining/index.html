@@ -5135,18 +5135,30 @@ let pdfLib = null, pdfDoc = null, pdfKeuze = new Set(), pdfObs = null, pdfRij = 
 const PDF_MAP = new URL('../pdfjs/', location.href).href;
 async function laadPdfLib() {
   if (pdfLib) return pdfLib;
-  pdfLib = await import(PDF_MAP + 'pdf.min.mjs');
-  pdfLib.GlobalWorkerOptions.workerSrc = PDF_MAP + 'pdf.worker.min.mjs';
+  // nieuwe iPads (iPadOS 16.4 en later): pdf.js 4; oudere: pdf.js 3, dat ook op iPadOS 14.5 en 15 werkt
+  let nieuw = true; try { new Function('class A{static{}}'); } catch (e) { nieuw = false; }
+  if (nieuw) {
+    try { pdfLib = await import(PDF_MAP + 'pdf.min.js'); pdfLib.GlobalWorkerOptions.workerSrc = PDF_MAP + 'pdf.worker.min.js'; return pdfLib; }
+    catch (e) { console.warn('pdf.js 4 laadt niet, nu pdf.js 3', e); pdfLib = null; }
+  }
+  try { if (!window.pdfjsLib) await laadScript(PDF_MAP + 'v3/pdf.min.js'); }
+  catch (e) { throw new Error('pdf.js kon niet geladen worden; is er internet?'); }
+  pdfLib = window.pdfjsLib; if (!pdfLib) throw new Error('pdf.js ontbreekt');
+  pdfLib.GlobalWorkerOptions.workerSrc = PDF_MAP + 'v3/pdf.worker.min.js';
   return pdfLib;
 }
 async function openPdf(bestand) {
   melding('De PDF wordt geopend…');
+  if (!bestand.arrayBuffer) bestand.arrayBuffer = function () { return new Response(this).arrayBuffer(); };
   try {
     const lib = await laadPdfLib(), data = new Uint8Array(await bestand.arrayBuffer());
     if (pdfDoc) { pdfDoc.destroy(); pdfDoc = null; }
     pdfDoc = await lib.getDocument({ data, standardFontDataUrl: PDF_MAP + 'standard_fonts/', isEvalSupported: false }).promise;
   } catch (e) {
-    melding(e && e.name === 'PasswordException' ? 'Deze PDF is met een wachtwoord beveiligd en kan niet geopend worden.' : 'Deze PDF kan ik niet openen.');
+    console.error(e);
+    if (e && e.name === 'PasswordException') melding('Deze PDF is met een wachtwoord beveiligd en kan niet geopend worden.');
+    else if (e && e.name === 'InvalidPDFException') melding('Dit bestand is geen geldige PDF.');
+    else pdfFout('De PDF kon niet geopend worden.', e);
     return;
   }
   const n = pdfDoc.numPages;
@@ -5164,6 +5176,10 @@ async function openPdf(bestand) {
   }
   pdfKeuzeBij();
   $('pdfVenster').showModal(); r.scrollTop = 0;
+}
+function pdfFout(t, e) {   // een melding die blijft staan, met de technische reden erbij (handig om door te geven)
+  const m = $('melding'); m.textContent = t + ' (' + String(e && (e.message || e.name) || e).slice(0, 160) + ')'; m.classList.add('zien');
+  clearTimeout(mt); mt = setTimeout(() => m.classList.remove('zien'), 9000);
 }
 function pdfMiniatuur(el) {   // één voor één, anders loopt het geheugen van de iPad vol
   pdfRij = pdfRij.then(async () => {
