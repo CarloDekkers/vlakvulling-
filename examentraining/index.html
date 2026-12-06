@@ -5296,7 +5296,7 @@ function grNaarBord() {
   im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(c));
 }
 $('beeldKnop').addEventListener('click', e => { e.stopPropagation(); openBeeldKeuze(); });
-$('beeldBestand').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; nieuwBestand(f); });
+$('beeldBestand').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; const w = fotoWaar; fotoWaar = null; nieuwBestand(f, w); });
 /* ================= PDF: pagina's als plaatjes op het bord (pdf.js van Mozilla, pas geladen als je een PDF kiest) ================= */
 let pdfLib = null, pdfDoc = null, pdfKeuze = new Set(), pdfObs = null, pdfRij = Promise.resolve(), pdfPlek = null, pdfWaar = 'blad';
 const PDF_MAP = new URL('../pdfjs/', location.href).href;
@@ -5439,7 +5439,7 @@ function nieuwBestand(f, waar = null) {
   melding('Dit soort bestand kan niet op het bord: kies een afbeelding of een PDF.');
 }
 function kiesBestand(accept) { const i = $('beeldBestand'); i.accept = accept; i.click(); }
-function openBeeldKeuze() { sluitPenPaneel(); sluitAssenPaneel(); $('beeldKeuze').showModal(); }
+function openBeeldKeuze() { fotoWaar = null; sluitPenPaneel(); sluitAssenPaneel(); $('beeldKeuze').showModal(); }
 $('bkFoto').addEventListener('click', () => { $('beeldKeuze').close(); kiesBestand('image/*'); });
 $('bkPdf').addEventListener('click', () => { $('beeldKeuze').close(); kiesBestand('application/pdf,.pdf'); });
 $('bkPlak').addEventListener('click', () => { $('beeldKeuze').close(); plakUitKlembord(); });
@@ -5482,12 +5482,22 @@ async function plakUitKlembord(waar = null, stil = false) {
     } catch (e) {}
   }
   const wat = [...new Set(soorten)].filter(Boolean);
-  if (stil === 'ios' && !wat.length) return;
+  if (stil === 'ios' && !wat.length) { toonFotoKies(waar); return; }
   melding(wat.length ? `Op het klembord staat geen plaatje dat ik kan gebruiken (wel: ${wat.join(', ')}). Kopieer de afbeelding zelf, of bewaar hem en kies Afbeelding.` : 'Het klembord is leeg. Kopieer eerst een afbeelding of maak een schermafbeelding.', 6000);
 }
 /* tik op een lege plek van het bord: een klein knopje 'Plakken' (niet op een plaatje, assenstelsel of iets dat je getekend hebt,
    en niet in een opgave die nog stappen heeft: daar gaat een tik naar de volgende stap) */
-let tikMag = true, plakTimer = 0, plakWasOpen = false;
+let tikMag = true, plakTimer = 0, plakWasOpen = false, plakXY = null, fotoWaar = null;
+/* de iPad geeft een foto uit de fotorol (jpg/heic) niet door aan een website: dan een knopje om de foto zelf te kiezen, op dezelfde plek */
+function toonFotoKies(waar) {
+  sluitPlakKnop(); if (!plakXY) return;
+  const k = document.createElement('button'); k.id = 'plakTip'; k.type = 'button'; k.textContent = 'Foto uit je fotorol kiezen';
+  const r = bord.getBoundingClientRect();
+  k.style.left = Math.max(r.left + 110, Math.min(r.right - 110, plakXY[0])) + 'px'; k.style.top = Math.max(r.top + 48, plakXY[1] - 14) + 'px';
+  k.addEventListener('click', () => { sluitPlakKnop(); fotoWaar = waar; kiesBestand('image/*'); });
+  document.body.appendChild(k); requestAnimationFrame(() => k.classList.add('zie'));
+  plakTimer = setTimeout(sluitPlakKnop, 6000);
+}
 function sluitPlakKnop() { const k = $('plakTip'); if (!k) return false; clearTimeout(plakTimer); k.remove(); return true; }
 function plekBezet(p) {
   const tops = blokTops(), m = 18 / s;
@@ -5505,6 +5515,8 @@ function plekBezet(p) {
 function toonPlakKnop(e, p) {
   sluitPlakKnop();
   if (plekBezet(p)) return;
+  // iPad: meteen het ene knopje Plakken van iOS (schermafbeeldingen en plaatjes van websites komen zo door)
+  if (IOS && navigator.clipboard && navigator.clipboard.read) { plakXY = [e.clientX, e.clientY]; plakUitKlembord(p, 'ios'); return; }
   if (IOS) { toonPlakVak(e, p); return; }
   const k = document.createElement('button'); k.id = 'plakTip'; k.type = 'button'; k.textContent = 'Plakken';
   const r = bord.getBoundingClientRect();
