@@ -5575,6 +5575,30 @@ function drukAf() {
   melding(`${n} pagina${n > 1 ? "'s" : ''} afdrukken`);
   Promise.all([...doos.querySelectorAll('img')].map(i => i.decode ? i.decode().catch(() => {}) : null)).then(() => setTimeout(() => window.print(), 150));
 }
+/* een pagina hoeft alleen zijn eigen stuk van het bord te bevatten: blokken die er helemaal buiten vallen worden leeg,
+   met dezelfde hoogte, zodat alles eronder op zijn plek blijft (anders tekent elke pagina het hele bord) */
+function snoei(org, kl, a, b) {
+  const vr = vel.getBoundingClientRect(), os = [...org.children], ks = [...kl.children];
+  for (let i = 0; i < os.length && i < ks.length; i++) {
+    const o = os[i], k = ks[i]; if (o.tagName === 'svg' || o.tagName === 'STYLE' || o.tagName === 'SCRIPT') continue;
+    const r = o.getBoundingClientRect(); if (!r.height && !r.width) continue;
+    const y0 = (r.top - vr.top) / s, y1 = (r.bottom - vr.top) / s;
+    if (y0 >= a && y1 <= b) continue;                          // helemaal binnen: zo laten
+    const d = getComputedStyle(o).display;
+    if (y1 < a || y0 > b) {
+      if (d === 'block' || d === 'flex' || d === 'grid' || d === 'list-item' || d === 'flow-root') {
+        const cs = getComputedStyle(o);
+        k.replaceChildren(); k.style.height = cs.height; k.style.minHeight = '0'; k.style.boxSizing = cs.boxSizing; k.style.visibility = 'hidden';
+        // marges van kinderen die door dit blok heen vielen (alleen als ze dat echt deden): het lege blok neemt ze over
+        const vt = o.firstElementChild, vb = o.lastElementChild;
+        if (vt) { const m = parseFloat(getComputedStyle(vt).marginTop) || 0, rt = vt.getBoundingClientRect(); if (m > 0 && (rt.top - r.top) / s < m - 0.5) k.style.marginTop = Math.max(parseFloat(cs.marginTop) || 0, m) + 'px'; }
+        if (vb) { const m = parseFloat(getComputedStyle(vb).marginBottom) || 0, rb = vb.getBoundingClientRect(); if (m > 0 && (r.bottom - rb.bottom) / s < m - 0.5) k.style.marginBottom = Math.max(parseFloat(cs.marginBottom) || 0, m) + 'px'; }
+      }
+      continue;
+    }
+    if (o.children.length) snoei(o, k, a, b);                  // deels erin: dieper kijken
+  }
+}
 function bouwAfdruk() {
   sluitPenPaneel(); sluitAssenPaneel(); greep = null; tekenLive();
   const oud = $('afdruk'); if (oud) oud.remove();
@@ -5614,6 +5638,7 @@ function bouwAfdruk() {
     const pag = document.createElement('div'); pag.className = 'dpagina'; pag.style.cssText = `width:${PB}px;height:${Math.ceil(hoog)}px`;
     const inh = document.createElement('div'); inh.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${b}px;transform-origin:0 0;transform:scale(${f}) translateY(${-a}px)`;
     const kl = vel.cloneNode(true); kl.removeAttribute('id');
+    snoei(vel, kl, a - 60, b + 60);   // alleen dit stuk van het bord: de rest wordt een lege ruimte van dezelfde maat
     kl.style.cssText = `position:absolute;left:${-x0}px;top:0;width:${VELB}px;min-height:0;transform:none;background-color:#fff;background-image:${achter.backgroundImage};background-size:${achter.backgroundSize}`;
     // eigen id's per pagina, anders verwijzen pijlpunten en verlopen naar het (verborgen) bord
     const z = '_d' + (++nr), ids = new Set();
@@ -5907,7 +5932,7 @@ async function deelPdf() {
       melding(`De pdf wordt gemaakt… (pagina ${++nr} van ${r.n})`, 60000);
       pag.style.cssText += ';position:relative;overflow:hidden;contain:strict;background:#fff';
       const inkt = pag._inkt, im = pag.querySelector('img.dinkt'); if (im) im.remove();
-      const cv = await metTijd(modernScreenshot.domToCanvas(pag, { scale: sc, backgroundColor: '#ffffff', timeout: 5000, ...(IOS ? { font: false, drawImageInterval: 250 } : {}) }), 25000, 'pagina ' + nr);
+      const cv = await metTijd(modernScreenshot.domToCanvas(pag, { scale: sc, backgroundColor: '#ffffff', timeout: 5000, ...(IOS ? { font: false } : {}) }), 25000, 'pagina ' + nr);
       const ctx = cv.getContext('2d'); if (inkt) ctx.drawImage(inkt, 0, 0, inkt.width / 2 * sc, inkt.height / 2 * sc);   // de inkt is op schaal 2 getekend
       const url = cv.toDataURL('image/jpeg', 0.88);
       const bin = atob(url.split(',')[1]), jpg = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) jpg[i] = bin.charCodeAt(i);
