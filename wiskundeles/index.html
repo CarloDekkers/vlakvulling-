@@ -7424,9 +7424,9 @@ function zetBalkPlek(b) {
 }
 function isTelefoon() { return Math.min(screen.width, screen.height) < 600; }
 const BALK_MIN = 0.62;   // kleiner dan dit wordt de balk niet: dan liever twee rijen
-/* voorlopig alleen op de iPad (ook iPadOS dat zich als Mac voordoet; ?eiland=1 of ?eiland=0 om te proberen) */
+/* het eiland en de indeling van de iPad op elk apparaat behalve de telefoon (?eiland=1 of ?eiland=0 om te proberen) */
 const IPAD = (() => { const q = new URLSearchParams(location.search).get('eiland'); if (q) return q === '1';
-  return /iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); })();
+  return !TELEFOON; })();   // overal behalve op de telefoon: iPad, Windows, Mac en Chromebook krijgen dezelfde indeling
 /* het gereedschapseiland: op de iPad staan pennen, kleuren, dikte en lijnsoort in een los, versleepbaar eiland */
 const eilandAnker = (() => { const a = document.createComment('gereedschap'), b = document.createComment('dikte'); $('gereedschap').before(a); $('dikteKnop').before(b); return [a, b]; })();
 function zetEiland(aan) {
