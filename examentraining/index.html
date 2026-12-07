@@ -261,7 +261,12 @@ sub{font-size:.62em;vertical-align:-.3em;line-height:0}
 .grh>.gi{display:block;align-self:center;padding:.06em .04em}
 .vecp{display:inline-block;position:relative;padding-top:.22em;line-height:1}.vecp>svg{position:absolute;left:-.02em;top:0;width:calc(100% + .1em);height:.3em;overflow:visible}
 .lim{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin-right:.18em}.lim>.ls{font-size:.6em;white-space:nowrap}
-.intg{display:inline-flex;align-items:center;vertical-align:middle;margin-right:.08em}.intg>.isym{font-size:1.75em;line-height:1;transform:scaleX(.82)}.intg>.ig{display:flex;flex-direction:column;justify-content:space-between;align-self:stretch;font-size:.6em;line-height:1;padding:.05em 0 .1em}
+.intg{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 .08em 0 .04em}
+.intg>.isym{font-size:1.9em;line-height:1;margin:-.12em 0 .11em;transform:scaleX(.8)}   /* de marges vallen precies op de inkt van het teken */
+.intg>.ib,.intg>.io{font-size:.6em;line-height:1;white-space:nowrap;position:relative}
+.intg>.ib{left:.24em;margin-bottom:.12em}.intg>.io{left:-.2em;margin-top:.1em}   /* het teken loopt schuin: boven iets naar rechts, onder iets naar links */
+.hgr{display:inline-flex;align-items:stretch;vertical-align:middle;margin:0 .1em 0 .06em}.hgr>.grh{margin:0}.hgr .hk{width:.32em}
+.hgr>.gr{display:flex;flex-direction:column;justify-content:space-between;font-size:.6em;line-height:1;padding-left:.1em;white-space:nowrap}
 .fig{display:block;margin:12px 0 14px}.fig>b{display:block;font-family:Nunito,system-ui,sans-serif;font-size:21px;font-weight:800;color:#5a5245;margin-bottom:6px}.fig svg{display:block;max-width:100%;height:auto}
 .fig.rechts{float:right;margin:0 0 12px 26px;max-width:46%}
 .vraag .stam{border-left:5px solid #c9b98f;padding:4px 0 6px 16px;margin:0 0 14px;color:#3f3a31}
@@ -1106,6 +1111,7 @@ vel.addEventListener('click', e => { const k = e.target.closest('.sspeel'); if (
 /* examentraining: kol(4 ; 3), vec(PA), groot(...), abs(...), lim_(x->1), int_(2)^(5) */
 const HK_L = '<span class="hk"><svg viewBox="0 0 10 100" preserveAspectRatio="none"><path d="M8 2Q1 50 8 98" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></span>';
 const HK_R = HK_L.replace('M8 2Q1 50 8 98', 'M2 2Q9 50 2 98');
+const HK_VL = '<span class="hk"><svg viewBox="0 0 10 100" preserveAspectRatio="none"><path d="M8 1H2V99H8" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg></span>', HK_VR = HK_VL.replace('M8 1H2V99H8', 'M2 1H8V99H2');
 const HK_A = '<span class="hk" style="width:.22em"><svg viewBox="0 0 10 100" preserveAspectRatio="none"><path d="M5 0V100" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></span>';
 function binnenHaken(s, naam, fn) {
   const re = new RegExp('(^|[^A-Za-zÀ-ÿ])' + naam + '\\(');
@@ -1128,7 +1134,12 @@ function extraNotatie(s, zet) {
   s = binnenHaken(s, 'abs', t => zet(`<span class="grh">${HK_A}<span class="gi">${fmt(t)}</span>${HK_A}</span>`));
   s = binnenHaken(s, 'vec', t => zet(`<span class="vecp"><svg viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M4 6H96M88 1.5L97 6L88 10.5" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg><span>${fmt(t)}</span></span>`));
   s = s.replace(/lim_\(([^()]*)\)/g, (m, t) => zet(`<span class="lim"><span>lim</span><span class="ls">${fmt(t)}</span></span>`));
-  s = s.replace(/int_\(([^()]*)\)\^\(([^()]*)\)/g, (m, a, b) => zet(`<span class="intg"><span class="isym">∫</span><span class="ig"><span>${fmt(b)}</span><span>${fmt(a)}</span></span></span>`));
+  // [F(x)]_(a)^(b): grote vierkante haken, de grenzen rechts erboven en eronder
+  for (let n = 0; n < 50; n++) { const m = /\]_\(([^()]*)\)\^\(([^()]*)\)/.exec(s); if (!m) break;
+    let d = 0, i = m.index; for (; i >= 0; i--) { if (s[i] === ']') d++; else if (s[i] === '[' && --d === 0) break; } if (i < 0) break;
+    s = s.slice(0, i) + zet(`<span class="hgr"><span class="grh">${HK_VL}<span class="gi">${fmt(s.slice(i + 1, m.index))}</span>${HK_VR}</span><span class="gr"><span>${fmt(m[2])}</span><span>${fmt(m[1])}</span></span></span>`) + s.slice(m.index + m[0].length); }
+  // integraal: de grenzen boven en onder het teken
+  s = s.replace(/int_\(([^()]*)\)\^\(([^()]*)\)/g, (m, a, b) => zet(`<span class="intg"><span class="ib">${fmt(b)}</span><span class="isym">∫</span><span class="io">${fmt(a)}</span></span>`));
   return s;
 }
 /* een formule niet midden in een term afbreken (geen losse "+ 1" op de volgende regel):
