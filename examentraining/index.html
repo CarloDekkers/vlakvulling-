@@ -262,6 +262,9 @@ sub{font-size:.62em;vertical-align:-.3em;line-height:0}
 .vecp{display:inline-block;position:relative;padding-top:.22em;line-height:1}.vecp>svg{position:absolute;left:-.02em;top:0;width:calc(100% + .1em);height:.3em;overflow:visible}
 .lim{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin-right:.18em}.lim>.ls{font-size:.6em;white-space:nowrap}
 .intg{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 .08em 0 .04em}
+.keten{display:inline-grid;grid-template-columns:auto auto;column-gap:.28em;row-gap:.35em;align-items:center;justify-items:start;vertical-align:middle}
+.keten>.kl{justify-self:end}.keten>.kl.spook{visibility:hidden;height:0;overflow:hidden;align-self:start}
+.keten>.kr{white-space:nowrap}
 .intg>.isym{display:block;width:.72em;height:1.7em;fill:currentColor;overflow:visible}   /* vast teken (de inkt vult precies het vak): op elk apparaat dezelfde vorm, dus de grenzen staan altijd goed */
 .intg>.ib,.intg>.io{font-size:.6em;line-height:.8;white-space:nowrap;position:relative}
 .intg>.ib{left:.42em;margin-bottom:.1em}.intg>.io{left:-.42em;margin-top:.15em}   /* recht boven het bovenste haakje en recht onder het onderste, even dichtbij */
@@ -4285,7 +4288,29 @@ function regelHTML(r) {
     if (/^eenheidscirkel\s*:?/i.test(t)) return eenheidscirkelSVG(t.replace(/^eenheidscirkel\s*:?/i, ''));
   } catch (e) { return `<span class="k-rood">Fout in de figuur: ${esc(e.message)}</span>`; }
   if (/^antwoord\s*:/i.test(t)) return `<span class="kader">${fmt(t.replace(/^antwoord\s*:\s*/i, ''))}</span>`;
+  const k = ketenHTML(t); if (k) return k;
   return fmt(r);
+}
+/* leerlijn integreren: een berekening als ketting. I (of de integraal) één keer links, elke volgende stap op een eigen regel,
+   het is-teken steeds recht onder het vorige; een stap wordt nooit midden in een uitdrukking afgebroken.
+   Een regel die met "= ..." begint (een volgende stap) komt onder dezelfde is-tekens: links staat dan onzichtbaar hetzelfde begin. */
+const keten = { lhs: null };
+function ketenDelen(t) {   // splitsen op " = " buiten haakjes
+  const uit = []; let diep = 0, st = 0;
+  for (let i = 0; i < t.length; i++) { const c = t[i];
+    if ('([{'.includes(c)) diep++; else if (')]}'.includes(c)) diep = Math.max(0, diep - 1);
+    else if (c === '=' && !diep && t[i - 1] === ' ' && t[i + 1] === ' ') { uit.push(t.slice(st, i - 1)); st = i + 2; } }
+  uit.push(t.slice(st)); return uit.map(x => x.trim());
+}
+function ketenHTML(t) {
+  if (!huidig || !huidig.leerlijn || huidig.hoofdstuk !== 'Integreren') return '';
+  if (/\b(geeft|dus|want|als|met|van|en|is|op|voor|de|het|een)\b/.test(t)) { if (!/^=\s/.test(t)) keten.lhs = null; return ''; }   // gewone zin
+  let lhs, delen;
+  if (/^=\s/.test(t)) { if (keten.lhs == null) return ''; lhs = keten.lhs; delen = ketenDelen(t.slice(1).trim()); }
+  else { const d = ketenDelen(t); if (d.length < 2 || !(/int_/.test(d[0]) || /^[A-Z](\([^()]*\))?$/.test(d[0])) || !/int_/.test(t) && d.length < 3) { keten.lhs = null; return ''; }
+    lhs = d[0]; delen = d.slice(1); keten.lhs = lhs; }
+  const eerst = !/^=\s/.test(t);
+  return `<span class="keten">${delen.map((p, i) => `<span class="kl${eerst && !i ? '' : ' spook'}">${fmt(lhs)}</span><span class="kr">${fmt('= ' + p)}</span>`).join('')}</span>`;
 }
 
 /* ================= het bord: blokken ================= */
@@ -4341,7 +4366,7 @@ function blokHTML(b) {
   if (b.soort === 'assen') return `<button class="wegknop" title="Weghalen">✕</button>${grafiekSVG('x=-8..8 ; y=-6..6', 1000, 750)}`;
   const o = zoekOpgave(b.ref);
   if (!o) return `<div class="kop"><span class="label">?</span><span class="titel">Deze opgave bestaat niet meer</span><div class="blokknoppen"><button data-k="weg" title="Weghalen">✕</button></div></div><div class="schrijfruimte"></div>`;
-  const st = stappenVan(o); huidig = o;
+  const st = stappenVan(o); huidig = o; keten.lhs = null;
   const ex = o.punten != null, regels = String(o.vraag || '').split('\n');
   // de laatste regel van een examenvraag is de vraag zelf: met punten en nummer ervoor, zoals in het examen
   const vraag = regels.map((r, i) => ex && i === regels.length - 1 ? `<div class="vrn"><span class="pt">${o.punten}p</span><span class="nrv">${esc(o.nr)}</span><span>${regelHTML(r)}</span></div>` : `<div>${regelHTML(r)}</div>`).join('');
