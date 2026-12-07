@@ -4307,6 +4307,7 @@ function stappenVan(o) {
 function regelHTML(r) {
   let t = r.trim();
   if (t.startsWith('|')) return '<span class="uitl-m"></span>' + regelHTML(t.slice(1).trim());
+  if (t.startsWith('<< ')) return '<span class="nalinks"></span>' + regelHTML(t.slice(3));   // vanaf hier onder de figuur, naar links (naFiguur)
   // "**a** ..." (deelvraag): vet "a." en een spatie; de regels erna springen in tot onder de tekst (deelInspring)
   { const dv = t.match(/^\*\*([a-p])\*\*\s+/); if (dv) return `<b class="dlt">${dv[1]}.</b>` + regelHTML(t.slice(dv[0].length)); }
   const dl = t.match(/^([a-p])\.\s+/);   // "a. ..." of "a. driehoek: ..."
@@ -4742,13 +4743,15 @@ function naFiguur(root = vel) {
     rij._naW = rij.clientWidth;
     const onder = figs.getBoundingClientRect().bottom, st = [...reken.children];
     let k = st.findIndex((d, i) => i > 0 && d.getBoundingClientRect().top >= onder - 2);
-    if (k < 0) return;
+    const nl = st.findIndex((d, i) => i > 0 && d.querySelector('.nalinks'));   // "<< ": vanaf die regel onder de figuur
+    if (nl > 0) k = nl;   // de markering gaat voor
+    else if (k < 0) return;
     // een berekening niet halverwege splitsen: vervolgregels (= …) blijven bij de rest naast de figuur
     const vervolg = d => { const r = d.querySelector(':scope > div'), e = r && r.firstElementChild;
       return !!e && (e.classList.contains('kvs') || e.classList.contains('keten') && e.firstElementChild && e.firstElementChild.classList.contains('spook') || e.classList.contains('vgl') && e.classList.contains('vv')); };
     // en ook de rest van een deelvraag (a., b., …) blijft bij elkaar naast de figuur
     const inDeel = d => { const r = d.querySelector(':scope > div'); return !!r && r.classList.contains('dlv'); };
-    while (k < st.length && (vervolg(st[k]) || inDeel(st[k]))) k++;
+    if (k !== nl) while (k < st.length && (vervolg(st[k]) || inDeel(st[k]))) k++;
     if (st.slice(k).every(d => d.querySelector('.kader'))) return;   // alleen het antwoord: dat blijft er ook naast
     const na = document.createElement('div'); na.className = 'rij rijna';
     const r = document.createElement('div'); r.className = 'reken'; na.appendChild(r);
