@@ -4362,6 +4362,19 @@ function vglHTML(t) {
   const weg = soort === 'vv' && /^dus$/i.test(voor);   // recht onder elkaar is "dus" overbodig
   return (voor && !weg ? fmt(voor) + ' ' : '') + `<span class="vgl ${soort}">${fmt(eq)}</span>`;
 }
+function kaderOnder(root = vel) {   // los eindantwoord: het kader onder het laatste is-teken van de berekening erboven
+  root.querySelectorAll('.uitwerking .kader').forEach(k => {
+    k.style.marginLeft = '';
+    if (k.querySelector('.dlk')) return;
+    const st = k.closest('.stap'), vorig = st && st.previousElementSibling;
+    if (!vorig || !vorig.classList.contains('stap')) return;
+    const ket = [...vorig.querySelectorAll('.keten')].pop(); if (!ket) return;
+    const is = [...ket.querySelectorAll('.is')].pop(), regel = k.parentElement; if (!is || !regel) return;
+    const sch = regel.getBoundingClientRect().width / (regel.offsetWidth || 1) || 1;
+    const dx = (is.getBoundingClientRect().left - k.getBoundingClientRect().left) / sch;
+    if (dx > 4) k.style.marginLeft = dx + 'px';
+  });
+}
 function vglPas(root = vel) {
   root.querySelectorAll('.vgl.va').forEach(va => {
     const bak = va.closest('.uitwerking, .reken'); if (!bak) return;
@@ -5155,7 +5168,7 @@ function schaal(teken = true) {   // teken = false: de inkt pas tekenen als het 
   vel.style.minHeight = (bord.clientHeight / s) + 'px';
   vel.style.setProperty('--schermH', (bord.clientHeight / s) + 'px');   // het lege vel onderaan is minstens een scherm hoog: zo kun je het helemaal in beeld schuiven
   schaalEl.style.width = breed * s + 'px';
-  naTerug(); rijIndeling(); naFiguur(); ketenPas(); lijnUit(); vglPas();
+  naTerug(); rijIndeling(); naFiguur(); ketenPas(); lijnUit(); vglPas(); kaderOnder();
   schaalEl.style.height = Math.max(vel.offsetHeight, bord.clientHeight / s) * s + 'px';
   strookMaat();
   maatCanvas(teken);
