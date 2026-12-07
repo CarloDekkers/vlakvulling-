@@ -264,7 +264,9 @@ sub{font-size:.62em;vertical-align:-.3em;line-height:0}
 .intg{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 .08em 0 .04em}
 .keten{display:inline-grid;grid-template-columns:auto auto;column-gap:.28em;row-gap:.35em;align-items:center;justify-items:start;vertical-align:middle}
 .keten>.kl{justify-self:end}.keten>.kl.spook{visibility:hidden;height:0;overflow:hidden;align-self:start}
-.keten>.kr{white-space:nowrap}
+.keten>.kr,.keten>.kl{white-space:nowrap}
+/* past de ketting niet naast de integraal (smalle kolom naast een figuur): integraal op een eigen regel, de is-regels eronder */
+.keten.smal{display:block}.keten.smal>.kl{display:block;justify-self:start}.keten.smal>.kl.spook{display:none}.keten.smal>.kr{display:block;padding-left:1.2em;margin-top:.3em}
 .intg>.isym{display:block;width:.72em;height:1.7em;fill:currentColor;overflow:visible}   /* vast teken (de inkt vult precies het vak): op elk apparaat dezelfde vorm, dus de grenzen staan altijd goed */
 .intg>.ib,.intg>.io{font-size:.6em;line-height:.8;white-space:nowrap;position:relative}
 .intg>.ib{left:.42em;margin-bottom:.1em}.intg>.io{left:-.42em;margin-top:.15em}   /* recht boven het bovenste haakje en recht onder het onderste, even dichtbij */
@@ -1184,6 +1186,15 @@ function eigenIs(d) {
     for (; p && p !== d; p = p.parentElement) if (p.matches('.acc, .vtab, .breuk, .wortel')) { ok = false; break; }
     if (ok) return e; }
   return null;
+}
+function ketenPas(root = vel) {   // per blok: past één ketting niet, dan alle kettingen van dat blok onder elkaar (zodat de is-tekens blijven kloppen)
+  const bakken = new Set([...root.querySelectorAll('.keten')].map(k => k.closest('.reken, .uitwerking')).filter(Boolean));
+  for (const b of bakken) {
+    const ks = [...b.querySelectorAll('.keten')]; ks.forEach(k => k.classList.remove('smal'));
+    const w = b.clientWidth, links = b.getBoundingClientRect().left;
+    const te = ks.some(k => { const r = k.getBoundingClientRect(); return (r.right - links) / (r.width ? r.width / k.offsetWidth : 1) > w + 1; });
+    if (te) ks.forEach(k => k.classList.add('smal'));
+  }
 }
 function lijnUit(root = vel) {
   root.querySelectorAll('.uitwerking, .vraag, .reken').forEach(u => {
@@ -5042,7 +5053,7 @@ function schaal(teken = true) {   // teken = false: de inkt pas tekenen als het 
   vel.style.minHeight = (bord.clientHeight / s) + 'px';
   vel.style.setProperty('--schermH', (bord.clientHeight / s) + 'px');   // het lege vel onderaan is minstens een scherm hoog: zo kun je het helemaal in beeld schuiven
   schaalEl.style.width = breed * s + 'px';
-  rijIndeling(); lijnUit();
+  rijIndeling(); ketenPas(); lijnUit();
   schaalEl.style.height = Math.max(vel.offsetHeight, bord.clientHeight / s) * s + 'px';
   strookMaat();
   maatCanvas(teken);
