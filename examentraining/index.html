@@ -4364,6 +4364,7 @@ function formuleDeel(d) {
    en elke tekst wordt minstens FIG_MIN (in bordmaat; de gewone tekst is 28) — maar nooit meer dan 1,9 keer zo groot als ontworpen */
 const FIG_MIN = 25;
 function figTekstMaat(g) {
+  if (g.classList.contains('gr')) return;   // een GR-scherm is een plaatje van het scherm: de letters passen precies, niet vergroten
   const gw = parseFloat(g.getAttribute('width')), bw = g.clientWidth; if (!gw || !bw) return;
   const r = bw / gw, sleutel = Math.round(r * 60); if (g._r === sleutel) return; g._r = sleutel;
   const k = Math.min(1.3, Math.max(1, 1 / r)); g._k = k;
@@ -4472,6 +4473,69 @@ function figLabels(g) {
       dozen.set(t, doos(t)); }
   }
 }
+/* figuren met data-ontwijk (de eigen leerlijnen): geen tekst door een lijn, kromme, rand, ruimtelijk lichaam of andere tekst.
+   Na het vergroten van de letters wordt elke tekst die iets raakt naar de dichtstbijzijnde vrije plek geschoven.
+   Een getal bij een maatstreep blijft bij zijn streep (x-as: op en neer, y-as: opzij); een O die in een lichaam valt, verdwijnt.
+   Bij een schuif tellen de lijnen in de begin- en eindstand mee. Wat nooit tegelijk in beeld is, telt niet. */
+function figOntwijk(g) {
+  const k = g._r || 1; if (g._ont === k) return; g._ont = k;
+  const vb = g.viewBox.baseVal; if (!vb || !vb.width) return;
+  const sAttr = e => [...e.attributes].some(a => a.name.startsWith('data-s-'));
+  const dyn = e => { for (let x = e; x && x !== g; x = x.parentElement) if (sAttr(x)) return true; return false; };
+  const grens = (e, a) => { const h = e.closest(`[${a}]`); return h && g.contains(h) ? +h.getAttribute(a) : null; };
+  const zichtGroep = e => { const h = e.closest('[data-s-zicht]'); return h && g.contains(h) ? h : null; };
+  const nooit = (u, t) => { if (u.closest('.vu') || t.closest('.vu')) return true;
+    const zu = zichtGroep(u), zt = zichtGroep(t); if (zu && zt && zu !== zt) return true;
+    for (const [p, q] of [[u, t], [t, u]]) { const tot = grens(p, 'data-tot'), van = grens(q, 'data-stap'); if (tot != null && van != null && van >= tot) return true; } return false; };
+  const VAST = /url\(#w3d|#cfdaf3|#e9effb|#5d74b0|^rgb\(/i;
+  const teksten = [...g.querySelectorAll('text')].filter(t => t.ownerSVGElement === g && !t.closest('defs') && t.textContent.trim());
+  teksten.forEach(t => { if (t.dataset.otr == null) t.dataset.otr = t.getAttribute('transform') || ''; const o = t.dataset.otr;
+    o ? t.setAttribute('transform', o) : t.removeAttribute('transform'); if (t.dataset.oweg) { t.style.display = ''; delete t.dataset.oweg; } });
+  const zicht = e => { for (let x = e; x && x !== g; x = x.parentElement) { if (x.style && x.style.display === 'none') return false; if (x.getAttribute('display') === 'none') return false; } return true; };
+  const vorm = () => [...g.querySelectorAll('path,line,polyline,polygon,circle,ellipse,rect')].filter(e => e.ownerSVGElement === g && !e.closest('clipPath,defs,marker,mask,text') && zicht(e));
+  const meet = e => { const cs = getComputedStyle(e), uit = [];
+    if (e.tagName === 'rect' && /fffaf0|#fff\b|white/i.test(e.getAttribute('fill') || '')) return uit;
+    if (cs.stroke !== 'none' && parseFloat(cs.strokeWidth) > 0 && +cs.strokeOpacity > 0.15) {
+      let L = 0; try { L = e.getTotalLength(); } catch (z) {}
+      if (L > 0) { const n = Math.min(1500, Math.max(2, Math.ceil(L / 2))), p = []; for (let i = 0; i <= n; i++) { const q = e.getPointAtLength(L * i / n); p.push(q.x, q.y); } uit.push({ e, p, m: parseFloat(cs.strokeWidth) / 2 + 2.5 }); } }
+    if (VAST.test(e.getAttribute('fill') || '')) uit.push({ e, vlak: true });
+    return uit; };
+  // vaste tekening (eenmalig per figuur) en de bewegende delen in begin- en eindstand van de schuif
+  const vast = g._ontVast || (g._ontVast = vorm().filter(e => !dyn(e)).flatMap(meet));
+  let bew = [];
+  if (g.dataset.schuif) { const sp = g.dataset.schuif.split('|'), inp = g.closest('.fig') && g.closest('.fig').querySelector('.schuif input');
+    const nu = inp ? +inp.value : +sp[4];
+    for (const s of [+sp[1], +sp[4], sp[6] !== '' && sp[6] != null ? +sp[6] : null, +sp[2]].filter(v => v != null && isFinite(v))) {
+      schuifZet(g, s);
+      bew = bew.concat(vorm().filter(dyn).flatMap(meet).map(o => o.vlak ? null : { ...o, p: o.p.slice() }).filter(Boolean)); }
+    schuifZet(g, nu); }
+  const obst = vast.concat(bew), pt = g.createSVGPoint();
+  const doos = t => { const b = t.getBBox(), m = t.transform.baseVal.consolidate(), ex = m ? m.matrix.e : 0, ey = m ? m.matrix.f : 0;
+    const onder = /[()gjpqy,\[\]|√]/.test(t.textContent) ? 0.95 : 0.86;   // haakjes en g, j, p, q, y steken onder de regel uit
+    return { l: b.x + ex + 1, r: b.x + ex + b.width - 1, t: b.y + ey + b.height * 0.16, b: b.y + ey + b.height * onder }; };
+  const raakt = (d, t, klaar) => {
+    if (d.l < vb.x + 1 || d.r > vb.x + vb.width - 1 || d.t < vb.y || d.b > vb.y + vb.height) return true;
+    for (const o of obst) { if (nooit(o.e, t)) continue;
+      if (o.vlak) { for (let i = 0; i <= 4; i++) for (let j = 0; j <= 3; j++) { pt.x = d.l + (d.r - d.l) * i / 4; pt.y = d.t + (d.b - d.t) * j / 3; if (o.e.isPointInFill(pt)) return true; } continue; }
+      const p = o.p, m = o.m; for (let i = 0; i < p.length; i += 2) if (p[i] > d.l - m && p[i] < d.r + m && p[i + 1] > d.t - m && p[i + 1] < d.b + m) return true; }
+    for (const [u, e] of klaar) { if (u === t || nooit(u, t)) continue; if (d.l < e.r + 2 && e.l < d.r + 2 && d.t < e.b + 2 && e.t < d.b + 2) return true; }
+    return false; };
+  const info = teksten.filter(t => zicht(t) || t.closest('[data-stap],[data-tot]')).map(t => ({ t, d: doos(t), dyn: dyn(t), draai: t.dataset.otr && !/^translate\([^)]*\)$/.test(t.dataset.otr) }));
+  const klaar = new Map(), los = [];
+  for (const x of info) { if (x.dyn || x.draai || !raakt(x.d, x.t, klaar)) klaar.set(x.t, x.d); else los.push(x); }
+  for (const x of los) {
+    const soort = x.t.dataset.as, kand = [], ring = (rmax) => { for (let r = 2; r <= rmax; r += 2) { const n = Math.max(8, Math.round(r * 1.2)); for (let i = 0; i < n; i++) { const a = 2 * Math.PI * i / n; kand.push([Math.round(r * Math.cos(a)), Math.round(r * Math.sin(a))]); } } };
+    if (soort === 'x') for (let r = 2; r <= 40; r += 2) for (const dy of [r, -r]) for (const dx of [0, -2, 2]) kand.push([dx, dy]);
+    if (soort === 'y') for (let r = 2; r <= 40; r += 2) for (const dx of [-r, r]) for (const dy of [0, -2, 2]) kand.push([dx, dy]);
+    ring(soort === 'o' ? 36 : soort ? 44 : 70);
+    let best = null;
+    for (const [dx, dy] of kand) { const d = { l: x.d.l + dx, r: x.d.r + dx, t: x.d.t + dy, b: x.d.b + dy }; if (!raakt(d, x.t, klaar)) { best = [dx, dy, d]; break; } }
+    if (best) { const m = x.t.transform.baseVal.consolidate(), ex = m ? m.matrix.e : 0, ey = m ? m.matrix.f : 0;
+      x.t.setAttribute('transform', `translate(${Math.round((ex + best[0]) * 10) / 10} ${Math.round((ey + best[1]) * 10) / 10})`); klaar.set(x.t, best[2]); }
+    else if (soort === 'o') { x.t.style.display = 'none'; x.t.dataset.oweg = 1; }
+    else klaar.set(x.t, x.d);
+  }
+}
 /* na het tekenen: te brede figuren krijgen de berekening eronder; een lange berekening zonder figuur
    loopt tot onderaan het scherm (bij passend vel) door en gaat dan rechts bovenaan verder */
 function rijIndeling(root = vel) {
@@ -4511,7 +4575,7 @@ function rijIndeling(root = vel) {
       figs.style.maxWidth = alleen ? (B - 4) + 'px' : breed ? 'none' : samen ? '' : (ruimte + 4) + 'px';
     }
   });
-  root.querySelectorAll('svg.grafiek').forEach(g => { figTekstMaat(g); figLabels(g); });
+  root.querySelectorAll('svg.grafiek').forEach(g => { figTekstMaat(g); if (g.hasAttribute('data-ontwijk')) figOntwijk(g); else figLabels(g); });
   // past een formule toch niet in de kolom, dan mag hij gewoon afbreken
   root.querySelectorAll('.reken').forEach(r => r.querySelectorAll('.stap > div').forEach((d, i, alle) => {
     const f = formuleDeel(d); if (!f) return;
