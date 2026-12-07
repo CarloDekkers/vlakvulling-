@@ -1032,6 +1032,8 @@ function fmt(s) {
   // −1⅚π, ¾√3 en 26,56...° niet midden in afbreken
   h = h.replace(/(−?\d*)\u2060?(<span class="breuk gemengd"><span>[^<]*<\/span><span>[^<]*<\/span><\/span>)\u2060?(π|√|<i class="v">[^<]*<\/i>)?/g, (m, v, br, n) => (v || n) ? `<span class="nw">${v}${br}${n || ''}</span>` : m)
     .replace(/(\d+(?:,\d+)?(?:\.\.\.|…)?°)/g, '<span class="nw">$1</span>');
+  // x-as, y-coördinaat: niet afbreken na het streepje
+  h = h.replace(/(<i class="v">[A-Za-z]<\/i>)-([a-zà-ÿ]+)/g, '<span class="nw">$1-$2</span>');
   h = plakHaak(h);
   h = formuleBijElkaar(h);
   return h.replace(/ {2,}/g, m => '&nbsp;'.repeat(m.length - 1) + ' ');
