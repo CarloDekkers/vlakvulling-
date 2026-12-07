@@ -4327,6 +4327,10 @@ async function controleerVersie() {
   } catch (e) { /* offline: niets doen */ }
   versieCheck.bezig = false;
 }
+// welke versie draait er? het tijdstip waarop index.html online kwam, klein onder de naam van de app
+(() => { const d = new Date(document.lastModified), n = document.querySelector('#balk .naam'); if (!n || isNaN(d)) return;
+  const t = d.toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  n.insertAdjacentHTML('beforeend', `<small style="display:block;font-size:10px;font-weight:500;opacity:.55;line-height:1.1;white-space:nowrap">versie ${t}</small>`); n.title = 'Versie van ' + t; })();
 controleerVersie();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') controleerVersie(); });
 setInterval(controleerVersie, 2 * 60 * 1000);   // elke twee minuten
