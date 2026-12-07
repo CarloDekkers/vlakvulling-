@@ -4355,7 +4355,8 @@ function vglHTML(t) {
   else soort = 'va';
   if (!soort) { vglSt.aan = false; return ''; }
   vglSt.aan = true;
-  return (voor ? fmt(voor) + ' ' : '') + `<span class="vgl ${soort}">${fmt(eq)}</span>`;
+  const weg = soort === 'vv' && /^dus$/i.test(voor);   // recht onder elkaar is "dus" overbodig
+  return (voor && !weg ? fmt(voor) + ' ' : '') + `<span class="vgl ${soort}">${fmt(eq)}</span>`;
 }
 function vglPas(root = vel) {
   root.querySelectorAll('.vgl.va').forEach(va => {
