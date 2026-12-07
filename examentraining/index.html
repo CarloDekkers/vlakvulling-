@@ -201,6 +201,7 @@ span.kader{font-weight:700}
 /* uitwerking naast de figuur: per figuur een rij, figuur links, berekening rechts */
 .rij{display:flex;align-items:flex-start;gap:24px}
 .rij+.rij{margin-top:14px;padding-top:14px;border-top:2px dotted #efe6d4}
+.rij+.rij.rijna{margin-top:0;padding-top:0;border-top:0}
 .rij>.figs{flex:none;display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 18px;max-width:64%}
 .rij>.reken{flex:1;min-width:0}
 .rij>.figs+.reken{align-self:center}   /* berekening naast de figuur: midden ernaast */
@@ -1033,6 +1034,7 @@ function fmt(s) {
   h = h.replace(/(−?\d*)\u2060?(<span class="breuk gemengd"><span>[^<]*<\/span><span>[^<]*<\/span><\/span>)\u2060?(π|√|<i class="v">[^<]*<\/i>)?/g, (m, v, br, n) => (v || n) ? `<span class="nw">${v}${br}${n || ''}</span>` : m)
     .replace(/(\d+(?:,\d+)?(?:\.\.\.|…)?°)/g, '<span class="nw">$1</span>');
   // x-as, y-coördinaat: niet afbreken na het streepje
+  h = h.replace(/\[([^\[\]<>,]{1,12}), ([^\[\]<>,]{1,12})\]/g, '<span class="nw">[$1, $2]</span>');   // [0, 2] bij elkaar
   h = h.replace(/(<i class="v">[A-Za-z]<\/i>)-([a-zà-ÿ]+)/g, '<span class="nw">$1-$2</span>');
   h = plakHaak(h);
   h = formuleBijElkaar(h);
@@ -4357,7 +4359,7 @@ function vglHTML(t) {
 }
 function vglPas(root = vel) {
   root.querySelectorAll('.vgl.va').forEach(va => {
-    const bak = va.closest('.reken, .uitwerking'); if (!bak) return;
+    const bak = va.closest('.uitwerking, .reken'); if (!bak) return;
     const regels = [...bak.querySelectorAll('.stap > div')], r0 = va.closest('.stap > div');
     for (let i = regels.indexOf(r0) + 1; i < regels.length; i++) {
       const d = regels[i], vv = d.querySelector('.vgl.vv'); if (!vv) break;
@@ -4500,7 +4502,7 @@ function formuleDeel(d) {
   if (is && is.parentElement === d) {
     let n = is.previousSibling, knip = null;
     for (; n; n = n.previousSibling) {
-      if (n.nodeType === 3) { const m = [...n.data.matchAll(/[a-zà-ÿ]{2,}[:,]?\s+/gi)].pop(); if (m) { knip = n.splitText(m.index + m[0].length); break; } }
+      if (n.nodeType === 3) { const m = [...n.data.matchAll(/[a-zà-ÿ]{2,}[:,]?\s+/gi)].filter(m => !/^d[a-zθ]$/i.test(m[0].trim())).pop(); if (m) { knip = n.splitText(m.index + m[0].length); break; } }
     }
     const start = knip || d.firstChild;
     if (start === d.firstChild) uit = d;
@@ -4697,6 +4699,26 @@ function figOntwijk(g) {
 }
 /* na het tekenen: te brede figuren krijgen de berekening eronder; een lange berekening zonder figuur
    loopt tot onderaan het scherm (bij passend vel) door en gaat dan rechts bovenaan verder */
+/* staat de berekening naast een figuur en is ze langer dan de figuur, dan lopen de stappen onder de figuur over de hele breedte */
+function naTerug(root = vel) {
+  root.querySelectorAll('.rij.rijna').forEach(na => { const rij = na.previousElementSibling;
+    if (rij && rij._naW === rij.clientWidth) return;
+    const reken = rij && rij.querySelector(':scope > .reken'); if (!reken) return;
+    reken.append(...na.querySelector('.reken').children); na.remove(); if (rij) rij._naW = null; });
+}
+function naFiguur(root = vel) {
+  root.querySelectorAll('.uitwerking .rij:not(.rijna):not(.breed):not(.alleen)').forEach(rij => {
+    const figs = rij.querySelector(':scope > .figs'), reken = rij.querySelector(':scope > .reken');
+    if (!figs || !reken || rij._naW === rij.clientWidth) return;
+    rij._naW = rij.clientWidth;
+    const onder = figs.getBoundingClientRect().bottom, st = [...reken.children];
+    const k = st.findIndex((d, i) => i > 0 && d.getBoundingClientRect().top >= onder - 2);
+    if (k < 0) return;
+    const na = document.createElement('div'); na.className = 'rij rijna';
+    const r = document.createElement('div'); r.className = 'reken'; na.appendChild(r);
+    r.append(...st.slice(k)); rij.after(na);
+  });
+}
 function rijIndeling(root = vel) {
   const sPas = Math.max(0.12, (bord.clientWidth - (bord.clientWidth > 900 ? 40 : 12)) / VELB);
   const hoog = bord.clientHeight / sPas - 120;
@@ -5110,7 +5132,7 @@ function schaal(teken = true) {   // teken = false: de inkt pas tekenen als het 
   vel.style.minHeight = (bord.clientHeight / s) + 'px';
   vel.style.setProperty('--schermH', (bord.clientHeight / s) + 'px');   // het lege vel onderaan is minstens een scherm hoog: zo kun je het helemaal in beeld schuiven
   schaalEl.style.width = breed * s + 'px';
-  rijIndeling(); ketenPas(); lijnUit(); vglPas();
+  naTerug(); rijIndeling(); naFiguur(); ketenPas(); lijnUit(); vglPas();
   schaalEl.style.height = Math.max(vel.offsetHeight, bord.clientHeight / s) * s + 'px';
   strookMaat();
   maatCanvas(teken);
