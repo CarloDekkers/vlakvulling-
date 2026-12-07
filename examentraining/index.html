@@ -189,7 +189,7 @@ canvas.inkt{position:fixed;left:0;top:calc(var(--balk) + env(safe-area-inset-top
 .vraag,.uitwerking{font-family:"Times New Roman",Times,"STIX Two Text","Liberation Serif","Noto Serif",serif;font-size:31px}
 i.v{font-style:italic;padding-right:.05em}
 .tk{display:inline-block;width:.72em;height:.72em;vertical-align:-.03em;margin:0 .04em 0 .02em;overflow:visible}
-b.dlt{display:inline-block;width:1.2em;margin-left:-1.2em;font-weight:700}.dlr,.dlv{padding-left:1.2em}
+b.dlk{font-style:normal}b.dlt{display:inline-block;width:1.2em;margin-left:-1.2em;font-weight:700}.dlr,.dlv{padding-left:1.2em}
 b.dl{font-family:Nunito,system-ui,sans-serif;font-weight:800;font-size:.9em;margin-right:.45em}
 span.kader{font-weight:700}
 .vraag img{display:block;max-width:100%;max-height:560px;margin:10px 0;border-radius:8px}
@@ -4319,7 +4319,10 @@ function regelHTML(r) {
     if (/^hoek\s*:\s*-?\d/i.test(t)) return hoekSVG(t.replace(/^hoek\s*:/i, ''));
     if (/^eenheidscirkel\s*:?/i.test(t)) return eenheidscirkelSVG(t.replace(/^eenheidscirkel\s*:?/i, ''));
   } catch (e) { return `<span class="k-rood">Fout in de figuur: ${esc(e.message)}</span>`; }
-  if (/^antwoord\s*:/i.test(t)) return `<span class="kader">${fmt(t.replace(/^antwoord\s*:\s*/i, ''))}</span>`;
+  if (/^antwoord\s*:/i.test(t)) {   // deelletters in het antwoord ook als "a." (niet een variabele: "a = 3")
+    const at = t.replace(/^antwoord\s*:\s*/i, '').split(/(?:^|;\s*)(?=[a-p]\s+(?![=<>≈≤≥+\-−·]))/);
+    return `<span class="kader">${at.map((d, i) => { const m = d.match(/^([a-p])\s+(?![=<>≈≤≥+\-−·])/);
+      return (i ? '; ' : '') + (m ? `<b class="dlk">${m[1]}.</b> ` + fmt(d.slice(m[0].length)) : fmt(d)); }).join('')}</span>`; }
   const k = ketenHTML(t); if (k) return k;
   return fmt(r);
 }
