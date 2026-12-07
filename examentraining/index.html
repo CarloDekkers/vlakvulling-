@@ -189,6 +189,7 @@ canvas.inkt{position:fixed;left:0;top:calc(var(--balk) + env(safe-area-inset-top
 .vraag,.uitwerking{font-family:"Times New Roman",Times,"STIX Two Text","Liberation Serif","Noto Serif",serif;font-size:31px}
 i.v{font-style:italic;padding-right:.05em}
 .tk{display:inline-block;width:.72em;height:.72em;vertical-align:-.03em;margin:0 .04em 0 .02em;overflow:visible}
+b.dlt{display:inline-block;width:1.2em;margin-left:-1.2em;font-weight:700}.dlr,.dlv{padding-left:1.2em}
 b.dl{font-family:Nunito,system-ui,sans-serif;font-weight:800;font-size:.9em;margin-right:.45em}
 span.kader{font-weight:700}
 .vraag img{display:block;max-width:100%;max-height:560px;margin:10px 0;border-radius:8px}
@@ -4296,6 +4297,8 @@ function stappenVan(o) {
 function regelHTML(r) {
   let t = r.trim();
   if (t.startsWith('|')) return '<span class="uitl-m"></span>' + regelHTML(t.slice(1).trim());
+  // "**a** ..." (deelvraag): vet "a." en een spatie; de regels erna springen in tot onder de tekst (deelInspring)
+  { const dv = t.match(/^\*\*([a-p])\*\*\s+/); if (dv) return `<b class="dlt">${dv[1]}.</b>` + regelHTML(t.slice(dv[0].length)); }
   const dl = t.match(/^([a-p])\.\s+/);   // "a. ..." of "a. driehoek: ..."
   if (dl) { const rest = t.slice(dl[0].length), fig = /^(gr|grafiek|getallenlijn|toenamediagram|driehoek|gelijkvormig|foto|hoek|eenheidscirkel)\s*:/i.test(rest);
     return `<b class="dl">${dl[1]}</b>` + (fig ? '<br>' : '') + regelHTML(rest); }
@@ -4333,7 +4336,7 @@ function ketenDelen(t) {   // splitsen op " = " buiten haakjes
 }
 function ketenHTML(t) {
   if (!huidig || !huidig.leerlijn || huidig.hoofdstuk !== 'Integreren') return '';
-  if (/\b(geeft|dus|want|als|met|van|en|is|op|voor|de|het|een)\b/.test(t)) { if (!/^=\s/.test(t)) keten.lhs = null; return ''; }   // gewone zin
+  if (/\b(geeft|dus|want|als|met|van|en|is|op|voor|de|het|een)\b/.test(t) || /\.\s+[A-Z][a-z]/.test(t)) { if (!/^=\s/.test(t)) keten.lhs = null; return ''; }   // gewone zin
   let lhs, delen;
   if (/^=\s/.test(t)) { if (keten.lhs == null) return ''; lhs = keten.lhs; delen = ketenDelen(t.slice(1).trim()); }
   else { const d = ketenDelen(t); if (d.length < 2 || !(/int_/.test(d[0]) || /^[A-Z][′']?(\([^()]*\))?$/.test(d[0])) || !/int_/.test(t) && d.length < 3) { keten.lhs = null; return ''; }
@@ -4390,6 +4393,19 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 setInterval(controleerVersie, 2 * 60 * 1000);   // elke twee minuten
 addEventListener('pageshow', controleerVersie); addEventListener('focus', controleerVersie);   // iPad: terugkomen in de app
 
+/* deelvragen: na "a." staat de tekst van de vraag en de uitwerking op één lijn, ook op de volgende regels */
+function deelInspring(el) {
+  const zet = lijst => { let aan = false;
+    for (const d of lijst) {
+      if (d.closest('.figs')) continue;
+      const eerst = d.firstChild;
+      if (eerst && eerst.nodeType === 1 && eerst.matches('b.dlt')) { d.classList.add('dlr'); aan = true; }
+      else if (d.querySelector('.kader')) aan = false;
+      else if (aan) d.classList.add('dlv');
+    } };
+  el.querySelectorAll('.vraag').forEach(v => zet(v.querySelectorAll(':scope > div')));
+  el.querySelectorAll('.uitwerking').forEach(u => zet(u.querySelectorAll('.stap > div')));
+}
 function blokHTML(b) {
   if (b.soort === 'leeg') return `<button class="wegknop" title="Vel weghalen">✕</button><div class="leegvlak${papierKlasse(b.papier)}"${b.h ? ` style="height:${b.h}px"` : ''}></div>`;
   if (b.soort === 'assen') return `<button class="wegknop" title="Weghalen">✕</button>${grafiekSVG('x=-8..8 ; y=-6..6', 1000, 750)}`;
@@ -4728,7 +4744,7 @@ function zorgLegeOnder() {
 }
 function maakBlokEl(b) {
   const el = document.createElement('section');
-  el.className = 'blok ' + b.soort; el.dataset.id = b.id; el.innerHTML = blokHTML(b); berekendNaStap(el);
+  el.className = 'blok ' + b.soort; el.dataset.id = b.id; el.innerHTML = blokHTML(b); deelInspring(el); berekendNaStap(el);
   return el;
 }
 /* berekende punten (snijpunten, nulpunten, toppen) staan meteen als stip in de figuur, maar hun coördinaten pas bij de stap
@@ -4832,7 +4848,7 @@ function tekenBlokken() {
   vel.innerHTML = '';
   for (const b of bordData.blokken) {
     const el = document.createElement('section');
-    el.className = 'blok ' + b.soort; el.dataset.id = b.id; el.innerHTML = blokHTML(b); berekendNaStap(el);
+    el.className = 'blok ' + b.soort; el.dataset.id = b.id; el.innerHTML = blokHTML(b); deelInspring(el); berekendNaStap(el);
     vel.appendChild(el); zetStap(b, b.stap || 0, false);
     const vr = el.querySelector('.vraag'); if (vr) startAnims(vr, true);
   }
