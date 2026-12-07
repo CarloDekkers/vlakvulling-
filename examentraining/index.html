@@ -4728,8 +4728,13 @@ function naFiguur(root = vel) {
     if (!figs || !reken || rij._naW === rij.clientWidth) return;
     rij._naW = rij.clientWidth;
     const onder = figs.getBoundingClientRect().bottom, st = [...reken.children];
-    const k = st.findIndex((d, i) => i > 0 && d.getBoundingClientRect().top >= onder - 2);
+    let k = st.findIndex((d, i) => i > 0 && d.getBoundingClientRect().top >= onder - 2);
     if (k < 0) return;
+    // een berekening niet halverwege splitsen: vervolgregels (= …) blijven bij de rest naast de figuur
+    const vervolg = d => { const r = d.querySelector(':scope > div'), e = r && r.firstElementChild;
+      return !!e && (e.classList.contains('kvs') || e.classList.contains('keten') && e.firstElementChild && e.firstElementChild.classList.contains('spook') || e.classList.contains('vgl') && e.classList.contains('vv')); };
+    while (k < st.length && vervolg(st[k])) k++;
+    if (st.slice(k).every(d => d.querySelector('.kader'))) return;   // alleen het antwoord: dat blijft er ook naast
     const na = document.createElement('div'); na.className = 'rij rijna';
     const r = document.createElement('div'); r.className = 'reken'; na.appendChild(r);
     r.append(...st.slice(k)); rij.after(na);
