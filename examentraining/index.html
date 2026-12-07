@@ -966,6 +966,7 @@ const TK_DRIEHOEK = '<svg class="tk" viewBox="0 0 12 12"><path d="M6 .9 11.4 11.
 const ACCOLADE = '<span class="acc-h"><svg viewBox="0 0 14 100" preserveAspectRatio="none"><path d="M2 2Q8 2 8 12L8 40Q8 50 13 50Q8 50 8 60L8 88Q8 98 2 98" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></span>';
 function fmt(s) {
   s = String(s);
+  s = s.replace(/(^|[\s(\[=+·,;:{|*])-(?=[A-Za-zÀ-ÿ]{2})/g, '$1−');   // -cos(x), (-sin(x)): een echt minteken, geen streepje
   const blok = [], zet = h => '\u0004' + (blok.push(h) - 1) + '\u0005';
   s = extraNotatie(s, zet);
   s = s.replace(/(^|[^A-Za-zÀ-ÿ])(\d*[a-z])(?=(?:sqrt|root|sin|cos|tan)[(\[])/g, '$1$2\u200b');   // x√x: de x blijft een (cursieve) variabele
