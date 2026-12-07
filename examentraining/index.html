@@ -263,6 +263,8 @@ sub{font-size:.62em;vertical-align:-.3em;line-height:0}
 .vecp{display:inline-block;position:relative;padding-top:.22em;line-height:1}.vecp>svg{position:absolute;left:-.02em;top:0;width:calc(100% + .1em);height:.3em;overflow:visible}
 .lim{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin-right:.18em}.lim>.ls{font-size:.6em;white-space:nowrap}
 .intg{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 .08em 0 .04em}
+.vgl{white-space:nowrap}
+.dlr>b.dlt+.keten{vertical-align:baseline}.dlr>b.dlt+.keten.smal{display:inline-flex;flex-direction:column;align-items:flex-start}
 .keten{display:inline-grid;grid-template-columns:auto auto;column-gap:.28em;row-gap:.35em;align-items:center;justify-items:start;vertical-align:middle}
 .keten>.kl{justify-self:end}.keten>.kl.spook{visibility:hidden;height:0;overflow:hidden;align-self:start}
 .keten>.kr,.keten>.kl{white-space:nowrap}
@@ -4323,13 +4325,47 @@ function regelHTML(r) {
     const at = t.replace(/^antwoord\s*:\s*/i, '').split(/(?:^|;\s*)(?=[a-p]\s+(?![=<>≈≤≥+\-−·]))/);
     return `<span class="kader">${at.map((d, i) => { const m = d.match(/^([a-p])\s+(?![=<>≈≤≥+\-−·])/);
       return (i ? '; ' : '') + (m ? `<b class="dlk">${m[1]}.</b> ` + fmt(d.slice(m[0].length)) : fmt(d)); }).join('')}</span>`; }
-  const k = ketenHTML(t); if (k) return k;
+  const k = ketenHTML(t); if (k) { vglSt.aan = false; return k; }
+  const v = vglHTML(t); if (v) return v;
   return fmt(r);
 }
 /* leerlijn integreren: een berekening als ketting. I (of de integraal) één keer links, elke volgende stap op een eigen regel,
    het is-teken steeds recht onder het vorige; een stap wordt nooit midden in een uitdrukking afgebroken.
    Een regel die met "= ..." begint (een volgende stap) komt onder dezelfde is-tekens: links staat dan onzichtbaar hetzelfde begin. */
 const keten = { lhs: null };
+/* een vergelijking oplossen: "… geeft 6x − 3x^2 = 0", met daaronder "3x(2 − x) = 0" en "x = 0 ∨ x = 2":
+   die regels beginnen recht onder de vergelijking (vglPas); "dus" of "of" ervoor hangt links ervan */
+const vglSt = { aan: false };
+const VGL_REKEN = /^(sin|cos|tan|ln|log|sqrt|exp|dx|dt|int|arcsin|arccos|arctan|abs)\b/i;
+const vglWoord = w => /[:,;]$/.test(w) || /^[A-Za-zà-ÿ]{2,}\.?$/.test(w) && !VGL_REKEN.test(w) && !/^[a-z]{1,2}\(/.test(w);
+function vglHTML(t) {
+  if (!huidig || !huidig.leerlijn || huidig.hoofdstuk !== 'Integreren' || /int_|^=/.test(t)) { vglSt.aan = false; return ''; }
+  const w = t.split(/\s+/);
+  let i = w.length; while (i > 0 && !vglWoord(w[i - 1])) i--;
+  const eq = w.slice(i).join(' '), ok = i < w.length && /=|∨/.test(eq) && !/\.$/.test(eq);
+  if (!ok) { vglSt.aan = false; return ''; }
+  const voor = w.slice(0, i).join(' ');
+  let soort;
+  if (!voor) soort = vglSt.aan ? 'vv' : 'va';
+  else if (/^(dus|of|ofwel|geeft|dan)$/i.test(voor)) soort = vglSt.aan ? 'vv' : '';
+  else soort = 'va';
+  if (!soort) { vglSt.aan = false; return ''; }
+  vglSt.aan = true;
+  return (voor ? fmt(voor) + ' ' : '') + `<span class="vgl ${soort}">${fmt(eq)}</span>`;
+}
+function vglPas(root = vel) {
+  root.querySelectorAll('.vgl.va').forEach(va => {
+    const bak = va.closest('.reken, .uitwerking'); if (!bak) return;
+    const regels = [...bak.querySelectorAll('.stap > div')], r0 = va.closest('.stap > div');
+    for (let i = regels.indexOf(r0) + 1; i < regels.length; i++) {
+      const d = regels[i], vv = d.querySelector('.vgl.vv'); if (!vv) break;
+      d.style.paddingLeft = '';
+      const basis = parseFloat(getComputedStyle(d).paddingLeft) || 0;
+      const dx = basis + (va.getBoundingClientRect().left - vv.getBoundingClientRect().left) / s;
+      if (dx > 0) { d.style.paddingLeft = Math.round(dx) + 'px'; if (d.scrollWidth > d.clientWidth + 1) d.style.paddingLeft = ''; }
+    }
+  });
+}
 function ketenDelen(t) {   // splitsen op " = " buiten haakjes
   const uit = []; let diep = 0, st = 0;
   for (let i = 0; i < t.length; i++) { const c = t[i];
@@ -4414,7 +4450,7 @@ function blokHTML(b) {
   if (b.soort === 'assen') return `<button class="wegknop" title="Weghalen">✕</button>${grafiekSVG('x=-8..8 ; y=-6..6', 1000, 750)}`;
   const o = zoekOpgave(b.ref);
   if (!o) return `<div class="kop"><span class="label">?</span><span class="titel">Deze opgave bestaat niet meer</span><div class="blokknoppen"><button data-k="weg" title="Weghalen">✕</button></div></div><div class="schrijfruimte"></div>`;
-  const st = stappenVan(o); huidig = o; keten.lhs = null;
+  const st = stappenVan(o); huidig = o; keten.lhs = null; vglSt.aan = false;
   const ex = o.punten != null, regels = String(o.vraag || '').split('\n');
   // de laatste regel van een examenvraag is de vraag zelf: met punten en nummer ervoor, zoals in het examen
   const vraag = regels.map((r, i) => ex && i === regels.length - 1 ? `<div class="vrn"><span class="pt">${o.punten}p</span><span class="nrv">${esc(o.nr)}</span><span>${regelHTML(r)}</span></div>` : `<div>${regelHTML(r)}</div>`).join('');
@@ -5072,7 +5108,7 @@ function schaal(teken = true) {   // teken = false: de inkt pas tekenen als het 
   vel.style.minHeight = (bord.clientHeight / s) + 'px';
   vel.style.setProperty('--schermH', (bord.clientHeight / s) + 'px');   // het lege vel onderaan is minstens een scherm hoog: zo kun je het helemaal in beeld schuiven
   schaalEl.style.width = breed * s + 'px';
-  rijIndeling(); ketenPas(); lijnUit();
+  rijIndeling(); ketenPas(); lijnUit(); vglPas();
   schaalEl.style.height = Math.max(vel.offsetHeight, bord.clientHeight / s) * s + 'px';
   strookMaat();
   maatCanvas(teken);
