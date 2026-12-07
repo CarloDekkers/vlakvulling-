@@ -4390,7 +4390,7 @@ function ketenHTML(t) {
     return /^=/.test(t) && keten.voor ? `<span class="kvs" aria-hidden="true">${fmt(keten.voor)} </span>` + k : k; }
   keten.voor = null;
   // "Bij de kegel: I = π ∫ … = …": de tekst ervoor, dan de ketting
-  const m = !/^=/.test(t) && t.match(/^([^=]*?:)\s+(\S.*)$/);
+  const m = !/^=/.test(t) && (t.match(/^([^=]*?:)\s+(\S.*)$/) || t.match(/^(Dus|Zo|Dan|Dus is)\s+(\S.*)$/));
   if (m) { const k2 = ketenKern(m[2]); if (k2) { keten.voor = m[1]; return fmt(m[1]) + ' ' + k2.replace('class="keten"', 'class="keten kvoor"'); } }
   return '';
 }
