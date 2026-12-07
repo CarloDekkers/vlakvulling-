@@ -1036,6 +1036,8 @@ function fmt(s) {
   // x-as, y-coördinaat: niet afbreken na het streepje
   h = h.replace(/\[([^\[\]<>,]{1,12}), ([^\[\]<>,]{1,12})\]/g, '<span class="nw">[$1, $2]</span>');   // [0, 2] bij elkaar
   h = h.replace(/(<i class="v">[A-Za-z]<\/i>)-([a-zà-ÿ]+)/g, '<span class="nw">$1-$2</span>');
+  h = h.replace(/<sup>(\u2060?−?\u2060?)<span class="breuk">/g, '<sup>$1<span class="breuk gemengd">');   // een breuk in een exponent klein, zoals x^½
+  h = h.replace(/(<i class="v">[A-Za-z]<\/i>(?:<\/span>)?|\d) (<span class="wortel">)/g, '$1$2');   // x√x, 2√3: geen spatie
   h = plakHaak(h);
   h = formuleBijElkaar(h);
   return h.replace(/ {2,}/g, m => '&nbsp;'.repeat(m.length - 1) + ' ');
@@ -1154,6 +1156,7 @@ function extraNotatie(s, zet) {
     let d = 0, i = m.index; for (; i >= 0; i--) { if (s[i] === ']') d++; else if (s[i] === '[' && --d === 0) break; } if (i < 0) break;
     s = s.slice(0, i) + zet(`<span class="hgr"><span class="grh">${HK_VL}<span class="gi">${fmt(s.slice(i + 1, m.index))}</span>${HK_VR}</span><span class="gr"><span>${fmt(m[2])}</span><span>${fmt(m[1])}</span></span></span>`) + s.slice(m.index + m[0].length); }
   // integraal: de grenzen boven en onder het teken
+  s = s.replace(/(^|[\s(=])int\s+(?=[(A-Za-z0-9π])/g, '$1∫');   // integraal zonder grenzen: "π int (3 - 1)^2 dx"
   s = s.replace(/int_\(([^()]*)\)\^\(([^()]*)\)/g, (m, a, b) => zet(`<span class="intg"><span class="ib">${fmt(b)}</span><svg class="isym" viewBox="32 -824 607 1144" preserveAspectRatio="none" role="img" aria-label="∫"><path transform="scale(1,-1)" d="${INT_D}"/></svg><span class="io">${fmt(a)}</span></span>`));
   return s;
 }
