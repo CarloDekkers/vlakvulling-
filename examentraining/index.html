@@ -1027,6 +1027,7 @@ function fmt(s) {
   // −1⅚π, ¾√3 en 26,56...° niet midden in afbreken
   h = h.replace(/(−?\d*)\u2060?(<span class="breuk gemengd"><span>[^<]*<\/span><span>[^<]*<\/span><\/span>)\u2060?(π|√|<i class="v">[^<]*<\/i>)?/g, (m, v, br, n) => (v || n) ? `<span class="nw">${v}${br}${n || ''}</span>` : m)
     .replace(/(\d+(?:,\d+)?(?:\.\.\.|…)?°)/g, '<span class="nw">$1</span>');
+  h = plakHaak(h);
   h = formuleBijElkaar(h);
   return h.replace(/ {2,}/g, m => '&nbsp;'.repeat(m.length - 1) + ' ');
 }
@@ -1149,6 +1150,23 @@ function extraNotatie(s, zet) {
 }
 /* een formule niet midden in een term afbreken (geen losse "+ 1" op de volgende regel):
    rond + − · × en na = < > blijft alles bij elkaar; alleen een lange formule mag nog vóór een = afbreken */
+/* niet afbreken tussen een haakje en een breuk ("( ⅔ )′"), en niet vóór een accent: "(ln(x))′" */
+function plakHaak(h) {
+  h = h.replace(/([)\]>])′/g, '$1\u2060′');
+  let uit = '', i = 0;
+  for (;;) {
+    const j = h.indexOf('<span class="breuk', i); if (j < 0) break;
+    let k = j, diep = 0;   // het einde van de breuk: tel de spans
+    do { const a = h.indexOf('<span', k + 1), b = h.indexOf('</span>', k + 1); if (b < 0) { k = -1; break; }
+      if (a >= 0 && a < b) { diep++; k = a; } else { diep--; k = b; } } while (diep >= 0 && k >= 0 && (k === j || diep > -1));
+    if (k < 0) break;
+    let e = k + 7; const na = h.slice(e).match(/^(?:[)\]]+(?:\u2060?′)?|\u2060?′)/); if (na) e += na[0].length;
+    let v = j; while (v > i && /[(\[]/.test(h[v - 1])) v--;
+    if (v < j || na) uit += h.slice(i, v) + '<span class="nw">' + h.slice(v, e) + '</span>'; else uit += h.slice(i, e);
+    i = e;
+  }
+  return uit + h.slice(i);
+}
 function formuleBijElkaar(h) {
   const B = '\u001c';
   h = h.replace(/(\S) ([+−·×]) (?=\S)/g, `$1${B}$2${B}`)
@@ -4307,7 +4325,7 @@ function ketenHTML(t) {
   if (/\b(geeft|dus|want|als|met|van|en|is|op|voor|de|het|een)\b/.test(t)) { if (!/^=\s/.test(t)) keten.lhs = null; return ''; }   // gewone zin
   let lhs, delen;
   if (/^=\s/.test(t)) { if (keten.lhs == null) return ''; lhs = keten.lhs; delen = ketenDelen(t.slice(1).trim()); }
-  else { const d = ketenDelen(t); if (d.length < 2 || !(/int_/.test(d[0]) || /^[A-Z](\([^()]*\))?$/.test(d[0])) || !/int_/.test(t) && d.length < 3) { keten.lhs = null; return ''; }
+  else { const d = ketenDelen(t); if (d.length < 2 || !(/int_/.test(d[0]) || /^[A-Z][′']?(\([^()]*\))?$/.test(d[0])) || !/int_/.test(t) && d.length < 3) { keten.lhs = null; return ''; }
     lhs = d[0]; delen = d.slice(1); keten.lhs = lhs; }
   const eerst = !/^=\s/.test(t);
   return `<span class="keten">${delen.map((p, i) => `<span class="kl${eerst && !i ? '' : ' spook'}">${fmt(lhs)}</span><span class="kr">${fmt('= ' + p)}</span>`).join('')}</span>`;
@@ -4418,7 +4436,16 @@ function formuleDeel(d) {
     }
     const start = knip || d.firstChild;
     if (start === d.firstChild) uit = d;
-    else { const sp = document.createElement('span'); sp.className = 'nw'; d.insertBefore(sp, start); while (sp.nextSibling) sp.appendChild(sp.nextSibling); uit = sp; }
+    else { const sp = document.createElement('span'); sp.className = 'nw'; d.insertBefore(sp, start); while (sp.nextSibling) sp.appendChild(sp.nextSibling); uit = sp;
+      // de formule houdt op waar de gewone tekst weer begint ("... bij f(x) = ln(x). Met de productregel:"): die tekst mag wel afbreken
+      for (let n = is.nextSibling; n; n = n.nextSibling) {
+        if (n.nodeType !== 3) continue;
+        const m = n.data.match(/[\s\u00a0](?=(?:[a-zà-ÿ]{3,}|en|is|de|op|of)(?![a-zà-ÿ(]))/i); if (!m) continue;
+        const rest = n.splitText(m.index); let q = rest; const na = sp.nextSibling;
+        while (q) { const v = q.nextSibling; d.insertBefore(q, na); q = v; }
+        break;
+      }
+    }
   } else if (d.querySelector('.kader, .vtab, .breuk, .acc')) uit = d;
   return d._fd = uit;
 }
