@@ -4329,7 +4329,8 @@ async function controleerVersie() {
 }
 controleerVersie();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') controleerVersie(); });
-setInterval(controleerVersie, 10 * 60 * 1000);
+setInterval(controleerVersie, 2 * 60 * 1000);   // elke twee minuten
+addEventListener('pageshow', controleerVersie); addEventListener('focus', controleerVersie);   // iPad: terugkomen in de app
 
 function blokHTML(b) {
   if (b.soort === 'leeg') return `<button class="wegknop" title="Vel weghalen">✕</button><div class="leegvlak${papierKlasse(b.papier)}"${b.h ? ` style="height:${b.h}px"` : ''}></div>`;
