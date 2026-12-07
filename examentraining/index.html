@@ -4521,7 +4521,7 @@ function figOntwijk(g) {
       const p = o.p, m = o.m; for (let i = 0; i < p.length; i += 2) if (p[i] > d.l - m && p[i] < d.r + m && p[i + 1] > d.t - m && p[i + 1] < d.b + m) return true; }
     for (const [u, e] of klaar) { if (u === t || nooit(u, t)) continue; if (d.l < e.r + 2 && e.l < d.r + 2 && d.t < e.b + 2 && e.t < d.b + 2) return true; }
     return false; };
-  const info = teksten.filter(t => zicht(t) || t.closest('[data-stap],[data-tot]')).map(t => ({ t, d: doos(t), dyn: dyn(t), draai: t.dataset.otr && !/^translate\([^)]*\)$/.test(t.dataset.otr) }));
+  const info = teksten.filter(t => zicht(t) || t.closest('[data-stap],[data-tot]')).map(t => ({ t, d: doos(t), dyn: dyn(t) || t.hasAttribute('data-vast'), draai: t.dataset.otr && !/^translate\([^)]*\)$/.test(t.dataset.otr) }));
   const klaar = new Map(), los = [];
   for (const x of info) { if (x.dyn || x.draai || !raakt(x.d, x.t, klaar)) klaar.set(x.t, x.d); else los.push(x); }
   for (const x of los) {
