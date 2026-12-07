@@ -4733,7 +4733,9 @@ function naFiguur(root = vel) {
     // een berekening niet halverwege splitsen: vervolgregels (= …) blijven bij de rest naast de figuur
     const vervolg = d => { const r = d.querySelector(':scope > div'), e = r && r.firstElementChild;
       return !!e && (e.classList.contains('kvs') || e.classList.contains('keten') && e.firstElementChild && e.firstElementChild.classList.contains('spook') || e.classList.contains('vgl') && e.classList.contains('vv')); };
-    while (k < st.length && vervolg(st[k])) k++;
+    // en ook de rest van een deelvraag (a., b., …) blijft bij elkaar naast de figuur
+    const inDeel = d => { const r = d.querySelector(':scope > div'); return !!r && r.classList.contains('dlv'); };
+    while (k < st.length && (vervolg(st[k]) || inDeel(st[k]))) k++;
     if (st.slice(k).every(d => d.querySelector('.kader'))) return;   // alleen het antwoord: dat blijft er ook naast
     const na = document.createElement('div'); na.className = 'rij rijna';
     const r = document.createElement('div'); r.className = 'reken'; na.appendChild(r);
