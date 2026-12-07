@@ -5350,11 +5350,19 @@ function stijl(ctx, l) {
 }
 function zetTransform(ctx) { const o = oorsprong(); ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * o.x, dpr * o.y); }
 function zetInktTransform() { const o = oorsprong(); ictx.setTransform(dpr * s, 0, 0, dpr * s, dpr * o.x, dpr * (o.y + inktM)); }
+// Snel schuiven: een leeg inktcanvas wissen we niet steeds opnieuw en het staat dan uit (verborgen). Zo hoeft de grafische kaart
+// bij elke stap niet een scherm vol lege pixels opnieuw te laden; dat liet het schuiven op de iPad haperen.
+var inktLeeg = false;
+function zichtbaar(c, aan) { const v = aan ? '' : 'hidden'; if (c.style.visibility !== v) c.style.visibility = v; }
 function tekenAlles() {
-  ictx.setTransform(1, 0, 0, 1, 0, 0); ictx.clearRect(0, 0, inkt.width, inkt.height);
   inktB = { x: bord.scrollLeft, y: bord.scrollTop }; if (!inktKnijpt) inkt.style.transform = '';
-  zetInktTransform();
   const tops = blokTops(), hoog = inkt.height / dpr / s, boven = (-oorsprong().y - inktM) / s;
+  const inBeeld = l => { const dy = tops[l.blok]; return dy != null && !(l.y1 + dy < boven - 40 || l.y0 + dy > boven + hoog + 40); };
+  const iets = bordData.lijnen.some(inBeeld);
+  if (!iets && inktLeeg) { zichtbaar(inkt, false); tekenLive(); return; }
+  ictx.setTransform(1, 0, 0, 1, 0, 0); ictx.clearRect(0, 0, inkt.width, inkt.height);
+  inktLeeg = !iets; zichtbaar(inkt, iets);
+  zetInktTransform();
   // assenstelsels eerst: het raster ligt onder wat je schrijft
   const volg = bordData.lijnen.filter(l => l.vorm === 'beeld').concat(bordData.lijnen.filter(l => l.vorm === 'assen'), bordData.lijnen.filter(l => l.vorm !== 'assen' && l.vorm !== 'beeld'));   // afbeeldingen helemaal onderop
   for (const l of volg) {
@@ -5367,7 +5375,7 @@ function tekenAlles() {
 }
 function tekenErbij(lijnen) {   // alleen de nieuwe lijnen erbij, niet alles opnieuw
   if (Math.abs(bord.scrollLeft - inktB.x) > 0.5 || Math.abs(bord.scrollTop - inktB.y) > 0.5 || inktKnijpt) { tekenAlles(); return; }
-  zetInktTransform(); const tops = blokTops();
+  zetInktTransform(); const tops = blokTops(); if (lijnen.length) { inktLeeg = false; zichtbaar(inkt, true); }
   for (const l of lijnen) { const dy = tops[l.blok]; if (dy == null) continue; stijl(ictx, l); pad(ictx, l, dy); }
   ictx.globalAlpha = 1; tekenLive();
 }
@@ -5428,7 +5436,7 @@ function liveStuk() {
   if (b.k == null) b.k = 0;
   if (b.k >= L - 2) return;
   const m = j => j === 0 ? p[0] : [(p[j][0] + p[j + 1][0]) / 2, (p[j][1] + p[j + 1][1]) / 2];
-  liveLeeg = false; lctx.setTransform(...b.tf); lctx.globalAlpha = 1; lctx.setLineDash([]); lctx.lineCap = 'round'; lctx.lineJoin = 'round'; lctx.strokeStyle = b.kleur; lctx.lineWidth = b.dikte;
+  liveLeeg = false; zichtbaar(live, true); lctx.setTransform(...b.tf); lctx.globalAlpha = 1; lctx.setLineDash([]); lctx.lineCap = 'round'; lctx.lineJoin = 'round'; lctx.strokeStyle = b.kleur; lctx.lineWidth = b.dikte;
   lctx.beginPath(); const s0 = m(b.k); lctx.moveTo(s0[0], s0[1]);
   for (let j = b.k + 1; j <= L - 2; j++) { const e = m(j); lctx.quadraticCurveTo(p[j][0], p[j][1], e[0], e[1]); }
   lctx.stroke(); b.k = L - 2;
@@ -6275,8 +6283,8 @@ function sluitAssenPaneel() { $('assenPaneel').hidden = true; }
 function tekenLive() {
   assenBalkBij(); beeldBalkBij();
   if (bezig && bezig.soort === 'laser') return;
-  if (!bezig && !greep) { if (!liveLeeg) { lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, live.width, live.height); liveLeeg = true; } return; }
-  lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, live.width, live.height); liveLeeg = false;
+  if (!bezig && !greep) { if (!liveLeeg) { lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, live.width, live.height); liveLeeg = true; } zichtbaar(live, false); return; }
+  lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, live.width, live.height); liveLeeg = false; zichtbaar(live, true);
   if (!bezig) { if (greep) tekenHandvatten(); return; }
   zetTransform(lctx);
   if (bezig.soort === 'gum') {
@@ -7499,10 +7507,11 @@ function laserTeken() {
 function laserFrame() {
   const c = $('laser'), x = laser.ctx || (laser.ctx = c.getContext('2d'));
   x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height);
+  zichtbaar(c, laser.strepen.length > 0);
   if (!laser.strepen.length) return;
   const bezigMet = bezig && bezig.soort === 'laser', t = laser.los ? performance.now() - laser.los : 0;
   const a = bezigMet || !laser.los ? 1 : t < LASER_BLIJF ? 1 : 1 - (t - LASER_BLIJF) / LASER_VERVAAG;
-  if (a <= 0) { laser.strepen = []; return; }
+  if (a <= 0) { laser.strepen = []; zichtbaar(c, false); return; }
   zetTransform(x); x.lineCap = 'round'; x.lineJoin = 'round'; x.setLineDash([]);
   const pad = st => { x.beginPath(); x.moveTo(st.pts[0][0], st.pts[0][1]); if (st.pts.length === 1) x.lineTo(st.pts[0][0] + 0.01, st.pts[0][1]);
     for (let i = 1; i < st.pts.length - 1; i++) { const p = st.pts[i], q = st.pts[i + 1]; x.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2); }
