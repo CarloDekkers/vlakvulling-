@@ -265,7 +265,7 @@ sub{font-size:.62em;vertical-align:-.3em;line-height:0}
 .lim{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin-right:.18em}.lim>.ls{font-size:.6em;white-space:nowrap}
 .intg{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 .08em 0 .04em}
 .vgl{white-space:nowrap}
-.dlr>b.dlt+.keten{vertical-align:baseline}.dlr>b.dlt+.keten.smal{display:inline-flex;flex-direction:column;align-items:flex-start}
+.dlr>b.dlt+.keten,.keten.kvoor{vertical-align:baseline}.kvs{visibility:hidden}.kvs:has(+.keten.smal){display:none}.dlr>b.dlt+.keten.smal{display:inline-flex;flex-direction:column;align-items:flex-start}
 .keten{display:inline-grid;grid-template-columns:auto auto;column-gap:.28em;row-gap:.35em;align-items:center;justify-items:start;vertical-align:middle}
 .keten>.kl{justify-self:end}.keten>.kl.spook{visibility:hidden;height:0;overflow:hidden;align-self:start}
 .keten>.kr,.keten>.kl{white-space:nowrap}
@@ -4339,7 +4339,7 @@ function regelHTML(r) {
 /* leerlijn integreren: een berekening als ketting. I (of de integraal) één keer links, elke volgende stap op een eigen regel,
    het is-teken steeds recht onder het vorige; een stap wordt nooit midden in een uitdrukking afgebroken.
    Een regel die met "= ..." begint (een volgende stap) komt onder dezelfde is-tekens: links staat dan onzichtbaar hetzelfde begin. */
-const keten = { lhs: null };
+const keten = { lhs: null, voor: null };
 /* een vergelijking oplossen: "… geeft 6x − 3x^2 = 0", met daaronder "3x(2 − x) = 0" en "x = 0 ∨ x = 2":
    die regels beginnen recht onder de vergelijking (vglPas); "dus" of "of" ervoor hangt links ervan */
 const vglSt = { aan: false };
@@ -4383,6 +4383,17 @@ function ketenDelen(t) {   // splitsen op " = " buiten haakjes
 }
 function ketenHTML(t) {
   if (!huidig || !huidig.leerlijn || huidig.hoofdstuk !== 'Integreren') return '';
+  const k = ketenKern(t);
+  if (k) { if (!/^=/.test(t)) keten.voor = null;
+    // vervolg van "Bij de kegel: I = …": dezelfde tekst onzichtbaar ervoor, zodat de is-tekens onder elkaar blijven
+    return /^=/.test(t) && keten.voor ? `<span class="kvs" aria-hidden="true">${fmt(keten.voor)} </span>` + k : k; }
+  keten.voor = null;
+  // "Bij de kegel: I = π ∫ … = …": de tekst ervoor, dan de ketting
+  const m = !/^=/.test(t) && t.match(/^([^=]*?:)\s+(\S.*)$/);
+  if (m) { const k2 = ketenKern(m[2]); if (k2) { keten.voor = m[1]; return fmt(m[1]) + ' ' + k2.replace('class="keten"', 'class="keten kvoor"'); } }
+  return '';
+}
+function ketenKern(t) {
   if (/\b(geeft|dus|want|als|met|van|en|is|op|voor|de|het|een)\b/.test(t) || /\.\s+[A-Z][a-z]/.test(t)) { if (!/^=\s/.test(t)) keten.lhs = null; return ''; }   // gewone zin
   let lhs, delen;
   if (/^=\s/.test(t)) { if (keten.lhs == null) return ''; lhs = keten.lhs; delen = ketenDelen(t.slice(1).trim()); }
@@ -4458,7 +4469,7 @@ function blokHTML(b) {
   if (b.soort === 'assen') return `<button class="wegknop" title="Weghalen">✕</button>${grafiekSVG('x=-8..8 ; y=-6..6', 1000, 750)}`;
   const o = zoekOpgave(b.ref);
   if (!o) return `<div class="kop"><span class="label">?</span><span class="titel">Deze opgave bestaat niet meer</span><div class="blokknoppen"><button data-k="weg" title="Weghalen">✕</button></div></div><div class="schrijfruimte"></div>`;
-  const st = stappenVan(o); huidig = o; keten.lhs = null; vglSt.aan = false;
+  const st = stappenVan(o); huidig = o; keten.lhs = null; keten.voor = null; vglSt.aan = false;
   const ex = o.punten != null, regels = String(o.vraag || '').split('\n');
   // de laatste regel van een examenvraag is de vraag zelf: met punten en nummer ervoor, zoals in het examen
   const vraag = regels.map((r, i) => ex && i === regels.length - 1 ? `<div class="vrn"><span class="pt">${o.punten}p</span><span class="nrv">${esc(o.nr)}</span><span>${regelHTML(r)}</span></div>` : `<div>${regelHTML(r)}</div>`).join('');
