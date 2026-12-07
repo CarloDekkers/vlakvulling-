@@ -4411,7 +4411,7 @@ function ketenKern(t) {
   if (/\b(geeft|dus|want|als|met|van|en|is|op|voor|de|het|een)\b/.test(t) || /\.\s+[A-Z][a-z]/.test(t)) { if (!/^=\s/.test(t)) keten.lhs = null; return ''; }   // gewone zin
   let lhs, delen;
   if (/^=\s/.test(t)) { if (keten.lhs == null) return ''; lhs = keten.lhs; delen = ketenDelen(t.slice(1).trim()); }
-  else { const d = ketenDelen(t); if (d.length < 2 || !(/int_/.test(d[0]) || /^[A-Z][′']?(\([^()]*\))?$/.test(d[0])) || !/int_/.test(t) && d.length < 3) { keten.lhs = null; return ''; }
+  else { const d = ketenDelen(t); if (d.length < 2 || !(/int_/.test(d[0]) || /^[A-Z][′']?(\([^()]*\))?$/.test(d[0])) ) { keten.lhs = null; return ''; }
     lhs = d[0]; delen = d.slice(1); keten.lhs = lhs; }
   const eerst = !/^=\s/.test(t);
   return `<span class="keten">${delen.map((p, i) => `<span class="kl${eerst && !i ? '' : ' spook'}">${fmt(lhs)}</span><span class="kr">${fmt('= ' + p)}</span>`).join('')}</span>`;
