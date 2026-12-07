@@ -262,9 +262,9 @@ sub{font-size:.62em;vertical-align:-.3em;line-height:0}
 .vecp{display:inline-block;position:relative;padding-top:.22em;line-height:1}.vecp>svg{position:absolute;left:-.02em;top:0;width:calc(100% + .1em);height:.3em;overflow:visible}
 .lim{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin-right:.18em}.lim>.ls{font-size:.6em;white-space:nowrap}
 .intg{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 .08em 0 .04em}
-.intg>.isym{display:block;width:.567em;height:1.7em;fill:currentColor;overflow:visible}   /* eigen teken (viewBox 0 0 10 30): op elk apparaat dezelfde vorm, dus de grenzen staan altijd goed */
+.intg>.isym{display:block;width:.72em;height:1.7em;fill:currentColor;overflow:visible}   /* vast teken (de inkt vult precies het vak): op elk apparaat dezelfde vorm, dus de grenzen staan altijd goed */
 .intg>.ib,.intg>.io{font-size:.6em;line-height:.8;white-space:nowrap;position:relative}
-.intg>.ib{left:.19em;margin-bottom:-.03em}.intg>.io{left:-.21em;margin-top:.17em}   /* recht boven het bovenste haakje en recht onder het onderste, even dichtbij */
+.intg>.ib{left:.42em;margin-bottom:.1em}.intg>.io{left:-.42em;margin-top:.15em}   /* recht boven het bovenste haakje en recht onder het onderste, even dichtbij */
 .hgr{display:inline-flex;align-items:stretch;vertical-align:middle;margin:0 .1em 0 .06em}.hgr>.grh{margin:0}.hgr .hk{width:.32em}
 .hgr>.gr{display:flex;flex-direction:column;justify-content:space-between;font-size:.6em;line-height:1;padding-left:.1em;white-space:nowrap}
 .fig{display:block;margin:12px 0 14px}.fig>b{display:block;font-family:Nunito,system-ui,sans-serif;font-size:21px;font-weight:800;color:#5a5245;margin-bottom:6px}.fig svg{display:block;max-width:100%;height:auto}
@@ -919,7 +919,8 @@ const sleutel = o => `${o.boek}|${o.hoofdstuk}|${o.nr}`;
 function alleOpgaven() {
   const m = new Map();
   for (const o of (window.OPGAVEN || [])) m.set(sleutel(o), Object.assign({}, o, { eigen: false }));
-  for (const o of eigen) m.set(sleutel(o), Object.assign({}, o, { eigen: true }));
+  for (const o of eigen) { const k = sleutel(o); if (o.leerlijn && m.has(k) && m.get(k).leerlijn) continue;   // een eigen leerlijn staat al in de app, nieuwer: die wint
+    m.set(k, Object.assign({}, o, { eigen: true })); }
   return [...m.values()];
 }
 const zoekOpgave = k => alleOpgaven().find(o => sleutel(o) === k) || (typeof bordData !== 'undefined' && bordData.lesOpgaven || []).find(o => sleutel(o) === k);   // ook opgaven uit een geopende les
@@ -1128,7 +1129,7 @@ function delenOp(t, teken) {   // splitsen op ; buiten haakjes
   for (let i = 0; i < t.length; i++) { const c = t[i]; if ('([{'.includes(c)) d++; else if (')]}'.includes(c)) d--; else if (c === teken && !d) { r.push(t.slice(b, i)); b = i + 1; } }
   return r.concat(t.slice(b)).map(x => x.trim());
 }
-const INT_D = 'M9.44 2.25L9.38 2.02L9.28 1.8L9.16 1.59L9.01 1.39L8.84 1.21L8.66 1.03L8.45 0.88L8.24 0.75L8.01 0.63L7.77 0.53L7.52 0.46L7.26 0.41L7 0.38L6.74 0.37L6.47 0.39L6.21 0.44L5.94 0.5L5.69 0.59L5.44 0.7L5.21 0.84L4.98 0.99L4.77 1.17L4.57 1.36L4.39 1.57L4.23 1.8L4.09 2.04L3.97 2.3L3.88 2.56L3.8 2.84L3.75 3.12L3.84 3.8L4.2 4.2L4.11 4.5L4.08 5.1L4.05 5.7L4.03 6.3L4 6.9L3.98 7.5L3.96 8.1L3.94 8.7L3.92 9.3L3.9 9.9L3.89 10.5L3.87 11.1L3.86 11.7L3.85 12.3L3.84 12.9L3.84 13.5L3.83 14.1L3.83 14.7L3.82 15.3L3.82 15.9L3.82 16.5L3.83 17.1L3.83 17.7L3.84 18.3L3.84 18.9L3.85 19.5L3.86 20.1L3.87 20.7L3.89 21.3L3.9 21.9L3.92 22.5L3.94 23.1L3.96 23.7L3.98 24.3L4 24.9L4.08 25.79L4.81 26.93L4.73 26.75L4.73 26.9L4.71 27.06L4.67 27.21L4.62 27.36L4.56 27.5L4.49 27.64L4.4 27.78L4.3 27.9L4.19 28.02L4.07 28.13L3.94 28.23L3.8 28.32L3.66 28.4L3.5 28.47L3.34 28.52L3.17 28.56L3 28.58L2.83 28.59L2.65 28.58L2.47 28.56L2.3 28.53L2.12 28.48L1.95 28.41L1.79 28.33L1.63 28.24L1.47 28.13L1.33 28L1.19 27.87L1.05 27.72L0.91 27.56L0.56 27.75L0.62 27.98L0.72 28.2L0.84 28.41L0.99 28.61L1.16 28.79L1.34 28.97L1.55 29.12L1.76 29.25L1.99 29.37L2.23 29.47L2.48 29.54L2.74 29.59L3 29.62L3.26 29.63L3.53 29.61L3.79 29.56L4.06 29.5L4.31 29.41L4.56 29.3L4.79 29.16L5.02 29.01L5.23 28.83L5.43 28.64L5.61 28.43L5.77 28.2L5.91 27.96L6.03 27.7L6.12 27.44L6.2 27.16L6.25 26.88L6.19 26.27L5.64 25.21L5.72 24.9L5.75 24.3L5.77 23.7L5.8 23.1L5.82 22.5L5.84 21.9L5.86 21.3L5.88 20.7L5.9 20.1L5.91 19.5L5.93 18.9L5.94 18.3L5.95 17.7L5.96 17.1L5.96 16.5L5.97 15.9L5.97 15.3L5.98 14.7L5.98 14.1L5.98 13.5L5.97 12.9L5.97 12.3L5.96 11.7L5.96 11.1L5.95 10.5L5.94 9.9L5.93 9.3L5.91 8.7L5.9 8.1L5.88 7.5L5.86 6.9L5.84 6.3L5.82 5.7L5.8 5.1L5.77 4.5L5.69 3.6L5.16 3L5.27 3.25L5.27 3.1L5.29 2.94L5.33 2.79L5.38 2.64L5.44 2.5L5.51 2.36L5.6 2.22L5.7 2.1L5.81 1.98L5.93 1.87L6.06 1.77L6.2 1.68L6.34 1.6L6.5 1.53L6.66 1.48L6.83 1.44L7 1.42L7.17 1.41L7.35 1.42L7.53 1.44L7.7 1.47L7.88 1.52L8.05 1.59L8.21 1.67L8.37 1.76L8.53 1.87L8.67 2L8.81 2.13L8.95 2.28L9.09 2.44ZM8.27 2.34a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM-0.27 27.66a1 1 0 1 0 2 0a1 1 0 1 0 -2 0Z';   // integraalteken: stam met twee haakjes en druppels
+const INT_D = 'M204 -124 386 606Q440 824 574 824Q603 824 621.0 811.0Q639 798 639 779Q639 754 623.5 737.0Q608 720 587 720Q556 720 556 744Q556 759 565.0 771.0Q574 783 574 785Q574 793 563 793Q528 793 506.0 749.5Q484 706 462 616L279 -118Q270 -153 257.0 -184.5Q244 -216 223.0 -248.5Q202 -281 169.5 -300.5Q137 -320 97 -320Q68 -320 50.0 -307.0Q32 -294 32 -275Q32 -250 47.5 -233.0Q63 -216 84 -216Q96 -216 105.5 -223.0Q115 -230 115 -242Q115 -259 106.0 -268.5Q97 -278 97 -281Q97 -289 108 -289Q141 -289 162.0 -248.5Q183 -208 204 -124Z';   // integraalteken uit STIX (OFL-licentie): de echte vorm, schuin met druppels
 function extraNotatie(s, zet) {
   s = binnenHaken(s, 'kol', t => zet(`<span class="kolv">${HK_L}<span class="kr">${delenOp(t, ';').map(x => `<span>${fmt(x)}</span>`).join('')}</span>${HK_R}</span>`));
   s = binnenHaken(s, 'groot', t => zet(`<span class="grh">${HK_L}<span class="gi">${fmt(t)}</span>${HK_R}</span>`));
@@ -1140,7 +1141,7 @@ function extraNotatie(s, zet) {
     let d = 0, i = m.index; for (; i >= 0; i--) { if (s[i] === ']') d++; else if (s[i] === '[' && --d === 0) break; } if (i < 0) break;
     s = s.slice(0, i) + zet(`<span class="hgr"><span class="grh">${HK_VL}<span class="gi">${fmt(s.slice(i + 1, m.index))}</span>${HK_VR}</span><span class="gr"><span>${fmt(m[2])}</span><span>${fmt(m[1])}</span></span></span>`) + s.slice(m.index + m[0].length); }
   // integraal: de grenzen boven en onder het teken
-  s = s.replace(/int_\(([^()]*)\)\^\(([^()]*)\)/g, (m, a, b) => zet(`<span class="intg"><span class="ib">${fmt(b)}</span><svg class="isym" viewBox="0 0 10 30" role="img" aria-label="∫"><path d="${INT_D}"/></svg><span class="io">${fmt(a)}</span></span>`));
+  s = s.replace(/int_\(([^()]*)\)\^\(([^()]*)\)/g, (m, a, b) => zet(`<span class="intg"><span class="ib">${fmt(b)}</span><svg class="isym" viewBox="32 -824 607 1144" preserveAspectRatio="none" role="img" aria-label="∫"><path transform="scale(1,-1)" d="${INT_D}"/></svg><span class="io">${fmt(a)}</span></span>`));
   return s;
 }
 /* een formule niet midden in een term afbreken (geen losse "+ 1" op de volgende regel):
