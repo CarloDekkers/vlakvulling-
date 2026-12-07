@@ -189,7 +189,7 @@ canvas.inkt{position:fixed;left:0;top:calc(var(--balk) + env(safe-area-inset-top
 .vraag,.uitwerking{font-family:"Times New Roman",Times,"STIX Two Text","Liberation Serif","Noto Serif",serif;font-size:31px}
 i.v{font-style:italic;padding-right:.05em}
 .tk{display:inline-block;width:.72em;height:.72em;vertical-align:-.03em;margin:0 .04em 0 .02em;overflow:visible}
-b.dlk{font-style:normal}b.dlt{display:inline-block;width:1.2em;margin-left:-1.2em;font-weight:700}.dlr,.dlv{padding-left:1.2em}
+b.dlk{font-style:normal}b.dlt{display:inline-block;width:1.2em;margin-left:-1.2em;font-weight:700}.dlr,.dlv{padding-left:1.2em}.dlr.dlwit{margin-top:.7em}
 b.dl{font-family:Nunito,system-ui,sans-serif;font-weight:800;font-size:.9em;margin-right:.45em}
 span.kader{font-weight:700}
 .vraag img{display:block;max-width:100%;max-height:560px;margin:10px 0;border-radius:8px}
@@ -4454,16 +4454,16 @@ addEventListener('pageshow', controleerVersie); addEventListener('focus', contro
 
 /* deelvragen: na "a." staat de tekst van de vraag en de uitwerking op één lijn, ook op de volgende regels */
 function deelInspring(el) {
-  const zet = lijst => { let aan = false;
+  const zet = (lijst, wit) => { let aan = false, n = 0;
     for (const d of lijst) {
       if (d.closest('.figs')) continue;
       const eerst = d.firstChild;
-      if (eerst && eerst.nodeType === 1 && eerst.matches('b.dlt')) { d.classList.add('dlr'); aan = true; }
+      if (eerst && eerst.nodeType === 1 && eerst.matches('b.dlt')) { d.classList.add('dlr'); if (wit && n++) d.classList.add('dlwit'); aan = true; }
       else if (d.querySelector('.kader')) aan = false;
       else if (aan) d.classList.add('dlv');
     } };
   el.querySelectorAll('.vraag').forEach(v => zet(v.querySelectorAll(':scope > div')));
-  el.querySelectorAll('.uitwerking').forEach(u => zet(u.querySelectorAll('.stap > div')));
+  el.querySelectorAll('.uitwerking').forEach(u => zet(u.querySelectorAll('.stap > div'), true));
 }
 function blokHTML(b) {
   if (b.soort === 'leeg') return `<button class="wegknop" title="Vel weghalen">✕</button><div class="leegvlak${papierKlasse(b.papier)}"${b.h ? ` style="height:${b.h}px"` : ''}></div>`;
