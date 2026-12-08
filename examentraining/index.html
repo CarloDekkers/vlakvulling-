@@ -225,6 +225,7 @@ span.kader{display:inline-block;border:3px solid var(--klei);border-radius:12px;
 
 /* wiskunde-opmaak */
 sup{font-size:.62em;vertical-align:.75em;line-height:0}
+sup.naf{margin-left:.14em}
 sub{font-size:.62em;vertical-align:-.3em;line-height:0}
 .breuk{display:inline-flex;flex-direction:column;align-items:stretch;vertical-align:middle;margin:0 .12em;font-size:.92em;line-height:1.15}
 .breuk>span{padding:0 .2em;text-align:center}
@@ -1039,6 +1040,7 @@ function fmt(s) {
   // x-as, y-coördinaat: niet afbreken na het streepje
   h = h.replace(/\[([^\[\]<>,]{1,12}), ([^\[\]<>,]{1,12})\]/g, '<span class="nw">[$1, $2]</span>');   // [0, 2] bij elkaar
   h = h.replace(/(<i class="v">[A-Za-z]<\/i>)-([a-zà-ÿ]+)/g, '<span class="nw">$1-$2</span>');
+  h = h.replace(/(<i class="v">f<\/i>)<sup>/g, '$1<sup class="naf">');   // f^(-1): de schuine f steekt rechtsboven uit, de exponent iets opzij
   h = h.replace(/<sup>(\u2060?−?\u2060?)<span class="breuk">/g, '<sup>$1<span class="breuk gemengd">');   // een breuk in een exponent klein, zoals x^½
   h = h.replace(/(<i class="v">[A-Za-z]<\/i>(?:<\/span>)?|\d) (<span class="wortel">)/g, '$1$2');   // x√x, 2√3: geen spatie
   h = plakHaak(h);
