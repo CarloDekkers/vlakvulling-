@@ -1022,7 +1022,7 @@ function fmt(s) {
   h = wortels(h);
   h = h.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
   h = h.replace(/ \* /g, ' · ').replace(/(\S)\*(\S)/g, '$1·$2');
-  h = h.replace(/\^\(([^()]*)\)/g, '<sup>$1</sup>').replace(/\^(−?\d+(?:[.,]\d+)?|\u000e[^\u000f]*\u000f|[a-zA-Z])/g, '<sup>$1</sup>');
+  h = h.replace(/\^\(((?:[^()]|\([^()]*\))*)\)/g, '<sup>$1</sup>').replace(/\^(−?\d+(?:[.,]\d+)?|\u000e[^\u000f]*\u000f|[a-zA-Z])/g, '<sup>$1</sup>');
   for (let v = ''; v !== h;) { v = h; h = h.replace(/([a-zA-Zα-ωΑ-Ω\]]\u000f?\u0011?)_\(([^()]*)\)/g, '$1<sub>$2</sub>'); }   // ook x_(M_(3))
   h = h.replace(/([a-zA-Zα-ω]\u000f?)_(\d+|\u000e[^\u000f]*\u000f|[a-zA-Z])/g, '$1<sub>$2</sub>');
   h = h.replace(/\u000e/g, '<i class="v">').replace(/\u000f/g, '</i>');
@@ -1205,6 +1205,16 @@ function ketenPas(root = vel) {   // per blok: past één ketting niet, dan alle
     const w = b.clientWidth, links = b.getBoundingClientRect().left;
     const te = ks.some(k => { const r = k.getBoundingClientRect(); return (r.right - links) / (r.width ? r.width / k.offsetWidth : 1) > w + 1; });
     if (te) ks.forEach(k => k.classList.add('smal'));
+    // "Productregel en kettingregel: V′(x) = …" in een smalle kolom: staat de ketting op een eigen regel onder de tekst,
+    // dan ook bij de vervolgregels geen onzichtbare tekst ervoor (anders komt er een lege regel)
+    for (const k of ks) { if (!k.classList.contains('kvoor')) continue;
+      const r = k.closest('.stap > div'); if (!r) continue;
+      const los = k.getBoundingClientRect().top > r.getBoundingClientRect().top + 4;
+      let d = r.closest('.stap'), regel = r;
+      for (;;) { let v = regel.nextElementSibling;
+        if (!v) { d = d.nextElementSibling; if (!d || !d.classList.contains('stap')) break; v = d.querySelector(':scope > div'); if (!v) break; }
+        regel = v; const kv = v.querySelector('.kvs'); if (!kv) break; kv.style.display = los ? 'none' : ''; }
+    }
   }
 }
 function lijnUit(root = vel) {
@@ -4342,13 +4352,17 @@ function regelHTML(r) {
    het is-teken steeds recht onder het vorige; een stap wordt nooit midden in een uitdrukking afgebroken.
    Een regel die met "= ..." begint (een volgende stap) komt onder dezelfde is-tekens: links staat dan onzichtbaar hetzelfde begin. */
 const keten = { lhs: null, voor: null };
+// alleen in deze leerlijnen (zie ook opsplitsen.js bij het bouwen)
+const ketenLL = () => huidig && huidig.leerlijn && (huidig.hoofdstuk === 'Integreren' || huidig.hoofdstuk === 'Differentiëren');
+// links van de is-tekens: I, F(x), ∫…; bij differentiëren ook f′(x), h(x), f′(2)
+const ketenLinks = l => /^[A-Z][′']?(\([^()]*\))?$/.test(l) || huidig.hoofdstuk === 'Differentiëren' && !keten.vraag && /^[a-z][′']*\([^()]*\)$/.test(l);   // in de vraag is f(x) = x³ gewoon een regel
 /* een vergelijking oplossen: "… geeft 6x − 3x^2 = 0", met daaronder "3x(2 − x) = 0" en "x = 0 ∨ x = 2":
    die regels beginnen recht onder de vergelijking (vglPas); "dus" of "of" ervoor hangt links ervan */
 const vglSt = { aan: false };
 const VGL_REKEN = /^(sin|cos|tan|ln|log|sqrt|exp|dx|dt|int|arcsin|arccos|arctan|abs)\b/i;
 const vglWoord = w => /[:,;]$/.test(w) || /^[A-Za-zà-ÿ]{2,}\.?$/.test(w) && !VGL_REKEN.test(w) && !/^[a-z]{1,2}\(/.test(w);
 function vglHTML(t) {
-  if (!huidig || !huidig.leerlijn || huidig.hoofdstuk !== 'Integreren' || /int_|^=/.test(t)) { vglSt.aan = false; return ''; }
+  if (!ketenLL() || /int_|^=/.test(t)) { vglSt.aan = false; return ''; }
   const w = t.split(/\s+/);
   let i = w.length; while (i > 0 && !vglWoord(w[i - 1])) i--;
   const eq = w.slice(i).join(' '), ok = i < w.length && /=|∨/.test(eq) && !/\.$/.test(eq);
@@ -4357,9 +4371,13 @@ function vglHTML(t) {
   let soort;
   if (!voor) soort = vglSt.aan ? 'vv' : 'va';
   else if (/^(dus|of|ofwel|geeft|dan)$/i.test(voor)) soort = vglSt.aan ? 'vv' : '';
+  else if (huidig.hoofdstuk === 'Differentiëren' && /\s(en|is)$/.test(voor)) soort = '';   // "f(0) = 0 en f(2) = 8": een opsomming, geen vergelijking om op te lossen
   else soort = 'va';
+  // "b = 9" en daaronder "y = −3x + 9": een conclusie met een andere letter, die komt niet onder de vergelijking
+  const lt = eq.match(/^([a-zA-Z])\s*=/);
+  if (soort === 'vv' && lt && huidig.hoofdstuk === 'Differentiëren' && vglSt.eq && !new RegExp('(^|[^a-zA-Z])' + lt[1] + '(?![a-zA-Z])').test(vglSt.eq)) soort = '';
   if (!soort) { vglSt.aan = false; return ''; }
-  vglSt.aan = true;
+  vglSt.aan = true; vglSt.eq = eq;
   const weg = soort === 'vv' && /^dus$/i.test(voor);   // recht onder elkaar is "dus" overbodig
   return (voor && !weg ? fmt(voor) + ' ' : '') + `<span class="vgl ${soort}">${fmt(eq)}</span>`;
 }
@@ -4397,7 +4415,7 @@ function ketenDelen(t) {   // splitsen op " = " buiten haakjes
   uit.push(t.slice(st)); return uit.map(x => x.trim());
 }
 function ketenHTML(t) {
-  if (!huidig || !huidig.leerlijn || huidig.hoofdstuk !== 'Integreren') return '';
+  if (!ketenLL()) return '';
   const k = ketenKern(t);
   if (k) { if (!/^=/.test(t)) keten.voor = null;
     // vervolg van "Bij de kegel: I = …": dezelfde tekst onzichtbaar ervoor, zodat de is-tekens onder elkaar blijven
@@ -4412,7 +4430,7 @@ function ketenKern(t) {
   if (/\b(geeft|dus|want|als|met|van|en|is|op|voor|de|het|een)\b/.test(t) || /\.\s+[A-Z][a-z]/.test(t)) { if (!/^=\s/.test(t)) keten.lhs = null; return ''; }   // gewone zin
   let lhs, delen;
   if (/^=\s/.test(t)) { if (keten.lhs == null) return ''; lhs = keten.lhs; delen = ketenDelen(t.slice(1).trim()); }
-  else { const d = ketenDelen(t); if (d.length < 2 || !(/int_/.test(d[0]) || /^[A-Z][′']?(\([^()]*\))?$/.test(d[0])) ) { keten.lhs = null; return ''; }
+  else { const d = ketenDelen(t); if (d.length < 2 || !(/int_/.test(d[0]) || ketenLinks(d[0])) ) { keten.lhs = null; return ''; }
     lhs = d[0]; delen = d.slice(1); keten.lhs = lhs; }
   const eerst = !/^=\s/.test(t);
   return `<span class="keten">${delen.map((p, i) => `<span class="kl${eerst && !i ? '' : ' spook'}">${fmt(lhs)}</span><span class="kr">${fmt('= ' + p)}</span>`).join('')}</span>`;
@@ -4484,7 +4502,7 @@ function blokHTML(b) {
   if (b.soort === 'assen') return `<button class="wegknop" title="Weghalen">✕</button>${grafiekSVG('x=-8..8 ; y=-6..6', 1000, 750)}`;
   const o = zoekOpgave(b.ref);
   if (!o) return `<div class="kop"><span class="label">?</span><span class="titel">Deze opgave bestaat niet meer</span><div class="blokknoppen"><button data-k="weg" title="Weghalen">✕</button></div></div><div class="schrijfruimte"></div>`;
-  const st = stappenVan(o); huidig = o; keten.lhs = null; keten.voor = null; vglSt.aan = false;
+  const st = stappenVan(o); huidig = o; keten.lhs = null; keten.voor = null; vglSt.aan = false; keten.vraag = true;
   const ex = o.punten != null, regels = String(o.vraag || '').split('\n');
   // de laatste regel van een examenvraag is de vraag zelf: met punten en nummer ervoor, zoals in het examen
   const vraag = regels.map((r, i) => ex && i === regels.length - 1 ? `<div class="vrn"><span class="pt">${o.punten}p</span><span class="nrv">${esc(o.nr)}</span><span>${regelHTML(r)}</span></div>` : `<div>${regelHTML(r)}</div>`).join('');
@@ -4494,6 +4512,7 @@ function blokHTML(b) {
     for (let j = i - 1; j >= 0; j--) if (bl[j].soort === 'opgave') { v = zoekOpgave(bl[j].ref); break; } else if (!(bl[j].soort === 'leeg' && bl[j].auto)) break;
     const vlak = v && v.boek === o.boek && v.hoofdstuk === o.hoofdstuk && v.paragraaf === o.paragraaf && nrSort(v.nr, o.nr) < 0;
     if (!vlak) stam = `<div class="stam"><div class="stamkop">Uit het begin van de opgave</div>${String(o.stam).split('\n').map(r => `<div>${regelHTML(r)}</div>`).join('')}</div>`; }
+  keten.vraag = false;
   return `<div class="kop"><span class="label">${esc(opgLabel(o))}</span><span class="titel">${fmt(ex ? o.paragraaf || '' : o.titel || '')}</span>${ex ? `<span class="punten">${o.punten}p</span>` : ''}
       <div class="blokknoppen">${st.length ? `<span class="teller"></span>` : ''}<button data-k="weg" title="Weghalen">✕</button></div></div>
     <div class="vraag zien">${o.afbeelding ? `<img class="rechts" src="${esc(o.afbeelding)}" alt="" onload="if(this.naturalWidth>1.7*this.naturalHeight)this.classList.remove('rechts')">` : ''}${stam}${vraag}</div>
