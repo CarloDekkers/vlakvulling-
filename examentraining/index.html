@@ -168,6 +168,7 @@ body.zijbalk #balk button::after{left:-1px;right:-1px;top:-1px;bottom:-1px}
 #bord,#bord *{touch-action:none}
 #bord img{-webkit-user-drag:none}
 .nw{white-space:nowrap}
+
 canvas.inkt{position:fixed;left:0;top:calc(var(--balk) + env(safe-area-inset-top));pointer-events:none;z-index:5}
 #inktRaam{position:fixed;overflow:hidden;pointer-events:none;z-index:5;contain:strict}#inktRaam>canvas.inkt{position:absolute;left:0;top:0;will-change:transform}
 #bord.hand{cursor:grab}#bord.pen{cursor:crosshair}#bord.gum{cursor:cell}
@@ -1175,12 +1176,25 @@ function plakHaak(h) {
     do { const a = h.indexOf('<span', k + 1), b = h.indexOf('</span>', k + 1); if (b < 0) { k = -1; break; }
       if (a >= 0 && a < b) { diep++; k = a; } else { diep--; k = b; } } while (diep >= 0 && k >= 0 && (k === j || diep > -1));
     if (k < 0) break;
-    let e = k + 7; const na = h.slice(e).match(/^(?:[)\]]+(?:\u2060?′)?|\u2060?′)/); if (na) e += na[0].length;
+    let e = k + 7; let na = h.slice(e).match(/^(?:[)\]]+(?:\u2060?′)?|\u2060?′)/); if (na) e += na[0].length;
+    // ½cos(2x), ½x: niet afbreken tussen de breuk en wat er direct achter staat
+    const na2 = h.slice(e).match(/^(?:<(i|sup|sub)\b[^>]*>[^<]*<\/\1>|[^\s<&\u00a0])+/); if (na2) { e += na2[0].length; na = na || na2; }
     let v = j; while (v > i && /[(\[]/.test(h[v - 1])) v--;
     if (v < j || na) uit += h.slice(i, v) + '<span class="nw">' + h.slice(v, e) + '</span>'; else uit += h.slice(i, e);
     i = e;
   }
   return uit + h.slice(i);
+}
+function tagsHeel(d) {   // elke tag in dit stuk gaat er ook weer dicht
+  const st = [];
+  for (const m of d.matchAll(/<(\/?)([a-z]+)\b[^>]*?(\/?)>/g)) { if (m[3]) continue; if (!m[1]) st.push(m[2]); else if (st.pop() !== m[2]) return false; }
+  return !st.length;
+}
+/* een lange formule (.lv) mag afbreken, maar past hij op een hele regel, dan blijft hij heel en gaat hij in zijn geheel naar de volgende regel */
+function lvPas(root) {
+  root.querySelectorAll('.lv').forEach(v => { if (!v.offsetParent) return; v.style.whiteSpace = 'nowrap'; const d = v.parentElement && v.parentElement.closest('div, li, td'); if (!d) return;
+    const cs = getComputedStyle(d), ruimte = d.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+    if (v.offsetWidth > ruimte - 2) v.style.whiteSpace = ''; });
 }
 function formuleBijElkaar(h) {
   const B = '\u001c';
@@ -1190,8 +1204,10 @@ function formuleBijElkaar(h) {
   const delen = h.split(/ (?![^<]*>)/);
   return delen.map(d => { if (!d.includes(B)) return d; const lang = d.replace(/<[^>]*>/g, '').length;
     if (lang > 30) d = d.replace(new RegExp(B + '(=|≈|⇒|⇔|&lt;|&gt;|≤|≥|<span class="is">)', 'g'), (m, t, i) => i ? ' ' + t : m);   // de eerste = houdt de letter ervoor vast
+    const lv = tagsHeel(d);   // ook kort: voor een breuk mag de browser anders toch afbreken
     if (lang > 48) d = d.replace(new RegExp(B + '([+−])' + B, 'g'), ' $1' + B);
-    return d.replace(new RegExp(B + '(?=<)', 'g'), '\u00a0\u2060').replace(new RegExp(B, 'g'), '\u00a0'); }).join(' ');
+    d = d.replace(new RegExp(B + '(?=<)', 'g'), '\u00a0\u2060').replace(new RegExp(B, 'g'), '\u00a0');
+    return lv ? '<span class="lv">' + d + '</span>' : d; }).join(' ');
 }
 /* regels die met | beginnen: het =-teken recht onder dat van de regel erboven */
 function eigenIs(d) {
@@ -4355,9 +4371,10 @@ function regelHTML(r) {
    Een regel die met "= ..." begint (een volgende stap) komt onder dezelfde is-tekens: links staat dan onzichtbaar hetzelfde begin. */
 const keten = { lhs: null, voor: null };
 // alleen in deze leerlijnen (zie ook opsplitsen.js bij het bouwen)
-const ketenLL = () => huidig && huidig.leerlijn && (huidig.hoofdstuk === 'Integreren' || huidig.hoofdstuk === 'Differentiëren');
+const ketenLL = () => huidig && huidig.leerlijn;
+const kleinLL = () => huidig && huidig.leerlijn && huidig.hoofdstuk !== 'Integreren';   // f′(x) = … = … ook als ketting
 // links van de is-tekens: I, F(x), ∫…; bij differentiëren ook f′(x), h(x), f′(2)
-const ketenLinks = l => /^[A-Z][′']?(\([^()]*\))?$/.test(l) || huidig.hoofdstuk === 'Differentiëren' && !keten.vraag && /^[a-z][′″']*\([^()]*\)$/.test(l);   // in de vraag is f(x) = x³ gewoon een regel
+const ketenLinks = l => /^[A-Z][′']?(\([^()]*\))?$/.test(l) || kleinLL() && !keten.vraag && /^[a-z][′″']*\([^()]*\)$/.test(l);   // in de vraag is f(x) = x³ gewoon een regel
 /* een vergelijking oplossen: "… geeft 6x − 3x^2 = 0", met daaronder "3x(2 − x) = 0" en "x = 0 ∨ x = 2":
    die regels beginnen recht onder de vergelijking (vglPas); "dus" of "of" ervoor hangt links ervan */
 const vglSt = { aan: false };
@@ -4373,11 +4390,12 @@ function vglHTML(t) {
   let soort;
   if (!voor) soort = vglSt.aan ? 'vv' : 'va';
   else if (/^(dus|of|ofwel|geeft|dan)$/i.test(voor)) soort = vglSt.aan ? 'vv' : '';
-  else if (huidig.hoofdstuk === 'Differentiëren' && /\s(en|is)$/.test(voor)) soort = '';   // "f(0) = 0 en f(2) = 8": een opsomming, geen vergelijking om op te lossen
+  else if (kleinLL() && /\s(en|is)$/.test(voor)) soort = '';   // "f(0) = 0 en f(2) = 8": een opsomming, geen vergelijking om op te lossen
   else soort = 'va';
   // "b = 9" en daaronder "y = −3x + 9": een conclusie met een andere letter, die komt niet onder de vergelijking
   const lt = eq.match(/^([a-zA-Z])\s*=/);
-  if (soort === 'vv' && lt && huidig.hoofdstuk === 'Differentiëren' && vglSt.eq && !new RegExp('(^|[^a-zA-Z])' + lt[1] + '(?![a-zA-Z])').test(vglSt.eq)) soort = '';
+  if (soort === 'vv' && lt && kleinLL() && vglSt.eq && !new RegExp('(^|[^a-zA-Z])' + lt[1] + '(?![a-zA-Z])').test(vglSt.eq)) soort = '';
+  if (soort === 'vv' && /^lim_/.test(eq)) soort = '';   // "dus lim … = 3": een conclusie, geen stap van de vergelijking
   if (!soort) { vglSt.aan = false; return ''; }
   vglSt.aan = true; vglSt.eq = eq;
   const weg = soort === 'vv' && /^dus$/i.test(voor);   // recht onder elkaar is "dus" overbodig
@@ -4397,6 +4415,10 @@ function kaderOnder(root = vel) {   // los eindantwoord: het kader onder het laa
   });
 }
 function vglPas(root = vel) {
+  // past een vergelijking niet eens op een hele regel, dan mag hij toch afbreken (op de plekken van formuleBijElkaar)
+  root.querySelectorAll('.uitwerking .vgl').forEach(v => { v.style.whiteSpace = ''; const d = v.closest('.stap > div'); if (!d) return;
+    const cs = getComputedStyle(d), ruimte = d.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+    if (v.offsetWidth > ruimte + 1) v.style.whiteSpace = 'normal'; });
   root.querySelectorAll('.vgl.va').forEach(va => {
     const bak = va.closest('.uitwerking, .reken'); if (!bak) return;
     const regels = [...bak.querySelectorAll('.stap > div')], r0 = va.closest('.stap > div');
@@ -4434,6 +4456,8 @@ function ketenKern(t) {
   if (/^=\s/.test(t)) { if (keten.lhs == null) return ''; lhs = keten.lhs; delen = ketenDelen(t.slice(1).trim()); }
   else { const d = ketenDelen(t); if (d.length < 2 || !(/int_/.test(d[0]) || ketenLinks(d[0])) ) { keten.lhs = null; return ''; }
     lhs = d[0]; delen = d.slice(1); keten.lhs = lhs; }
+  // net als opsplitsen.js: geen ketting bij een dubbelepunt of pijl, of een kleur die midden in een stuk begint of eindigt
+  if (delen.some(p => /:|->|→/.test(p) || (p.match(/\[(rood|blauw|groen|oranje|paars)\]/g) || []).length !== (p.match(/\[\/\]/g) || []).length)) { keten.lhs = null; return ''; }
   const eerst = !/^=\s/.test(t);
   return `<span class="keten">${delen.map((p, i) => `<span class="kl${eerst && !i ? '' : ' spook'}">${fmt(lhs)}</span><span class="kr">${fmt('= ' + p)}</span>`).join('')}</span>`;
 }
@@ -5199,7 +5223,7 @@ function schaal(teken = true) {   // teken = false: de inkt pas tekenen als het 
   vel.style.minHeight = (bord.clientHeight / s) + 'px';
   vel.style.setProperty('--schermH', (bord.clientHeight / s) + 'px');   // het lege vel onderaan is minstens een scherm hoog: zo kun je het helemaal in beeld schuiven
   schaalEl.style.width = breed * s + 'px';
-  naTerug(); rijIndeling(); naFiguur(); ketenPas(); lijnUit(); vglPas(); kaderOnder();
+  naTerug(); rijIndeling(); naFiguur(); lvPas(vel); ketenPas(); lijnUit(); vglPas(); kaderOnder();
   schaalEl.style.height = Math.max(vel.offsetHeight, bord.clientHeight / s) * s + 'px';
   strookMaat();
   maatCanvas(teken);

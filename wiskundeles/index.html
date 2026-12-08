@@ -168,6 +168,7 @@ body.zijbalk #balk button::after{left:-1px;right:-1px;top:-1px;bottom:-1px}
 #bord,#bord *{touch-action:none}
 #bord img{-webkit-user-drag:none}
 .nw{white-space:nowrap}
+
 canvas.inkt{position:fixed;left:0;top:calc(var(--balk) + env(safe-area-inset-top));pointer-events:none;z-index:5}
 #inktRaam{position:fixed;overflow:hidden;pointer-events:none;z-index:5;contain:strict}#inktRaam>canvas.inkt{position:absolute;left:0;top:0;will-change:transform}
 #bord.hand{cursor:grab}#bord.pen{cursor:crosshair}#bord.gum{cursor:cell}
@@ -1072,12 +1073,25 @@ function plakHaak(h) {
     do { const a = h.indexOf('<span', k + 1), b = h.indexOf('</span>', k + 1); if (b < 0) { k = -1; break; }
       if (a >= 0 && a < b) { diep++; k = a; } else { diep--; k = b; } } while (diep >= 0 && k >= 0 && (k === j || diep > -1));
     if (k < 0) break;
-    let e = k + 7; const na = h.slice(e).match(/^(?:[)\]]+(?:\u2060?′)?|\u2060?′)/); if (na) e += na[0].length;
+    let e = k + 7; let na = h.slice(e).match(/^(?:[)\]]+(?:\u2060?′)?|\u2060?′)/); if (na) e += na[0].length;
+    // ½cos(2x), ½x: niet afbreken tussen de breuk en wat er direct achter staat
+    const na2 = h.slice(e).match(/^(?:<(i|sup|sub)\b[^>]*>[^<]*<\/\1>|[^\s<&\u00a0])+/); if (na2) { e += na2[0].length; na = na || na2; }
     let v = j; while (v > i && /[(\[]/.test(h[v - 1])) v--;
     if (v < j || na) uit += h.slice(i, v) + '<span class="nw">' + h.slice(v, e) + '</span>'; else uit += h.slice(i, e);
     i = e;
   }
   return uit + h.slice(i);
+}
+function tagsHeel(d) {   // elke tag in dit stuk gaat er ook weer dicht
+  const st = [];
+  for (const m of d.matchAll(/<(\/?)([a-z]+)\b[^>]*?(\/?)>/g)) { if (m[3]) continue; if (!m[1]) st.push(m[2]); else if (st.pop() !== m[2]) return false; }
+  return !st.length;
+}
+/* een lange formule (.lv) mag afbreken, maar past hij op een hele regel, dan blijft hij heel en gaat hij in zijn geheel naar de volgende regel */
+function lvPas(root) {
+  root.querySelectorAll('.lv').forEach(v => { if (!v.offsetParent) return; v.style.whiteSpace = 'nowrap'; const d = v.parentElement && v.parentElement.closest('div, li, td'); if (!d) return;
+    const cs = getComputedStyle(d), ruimte = d.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+    if (v.offsetWidth > ruimte - 2) v.style.whiteSpace = ''; });
 }
 function formuleBijElkaar(h) {
   const B = '\u001c';
@@ -1087,8 +1101,10 @@ function formuleBijElkaar(h) {
   const delen = h.split(/ (?![^<]*>)/);
   return delen.map(d => { if (!d.includes(B)) return d; const lang = d.replace(/<[^>]*>/g, '').length;
     if (lang > 30) d = d.replace(new RegExp(B + '(=|≈|⇒|⇔|&lt;|&gt;|≤|≥|<span class="is">)', 'g'), (m, t, i) => i ? ' ' + t : m);   // de eerste = houdt de letter ervoor vast
+    const lv = tagsHeel(d);   // ook kort: voor een breuk mag de browser anders toch afbreken
     if (lang > 48) d = d.replace(new RegExp(B + '([+−])' + B, 'g'), ' $1' + B);
-    return d.replace(new RegExp(B + '(?=<)', 'g'), '\u00a0\u2060').replace(new RegExp(B, 'g'), '\u00a0'); }).join(' ');
+    d = d.replace(new RegExp(B + '(?=<)', 'g'), '\u00a0\u2060').replace(new RegExp(B, 'g'), '\u00a0');
+    return lv ? '<span class="lv">' + d + '</span>' : d; }).join(' ');
 }
 /* regels die met | beginnen: het =-teken recht onder dat van de regel erboven */
 function eigenIs(d) {
@@ -4839,7 +4855,7 @@ function schaal(teken = true) {   // teken = false: de inkt pas tekenen als het 
   vel.style.minHeight = (bord.clientHeight / s) + 'px';
   vel.style.setProperty('--schermH', (bord.clientHeight / s) + 'px');   // het lege vel onderaan is minstens een scherm hoog: zo kun je het helemaal in beeld schuiven
   schaalEl.style.width = breed * s + 'px';
-  rijIndeling(); lijnUit();
+  rijIndeling(); lvPas(vel); lijnUit();
   schaalEl.style.height = Math.max(vel.offsetHeight, bord.clientHeight / s) * s + 'px';
   strookMaat();
   maatCanvas(teken);
