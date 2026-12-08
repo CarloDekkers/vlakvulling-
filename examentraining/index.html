@@ -252,7 +252,7 @@ sub{font-size:.62em;vertical-align:-.3em;line-height:0}
   background:linear-gradient(currentColor,currentColor) left top/.22em 2px no-repeat,linear-gradient(currentColor,currentColor) left bottom/.22em 2px no-repeat,linear-gradient(currentColor,currentColor) right top/.22em 2px no-repeat,linear-gradient(currentColor,currentColor) right bottom/.22em 2px no-repeat}
 .haak+sub{vertical-align:-.9em}
 .lpijl{display:inline-flex;flex-direction:column;align-items:stretch;vertical-align:middle;margin:0 .25em;line-height:1}.lpijl>.lpt{font-size:.68em;text-align:center;padding:0 .3em .15em;white-space:nowrap}.lpijl>svg{height:.55em;width:100%;min-width:2em;display:block}
-.wortel{white-space:nowrap;position:relative}.wortel>.wt{display:inline-block;width:.62em;height:.96em;vertical-align:-.04em;overflow:visible;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round}.wortel>.wt>.wd{stroke-width:.06em}.wortel>.wt>.wu{stroke-width:2px}.wortel>.onder{border-top:2px solid currentColor;padding:0 .1em}.wortel>.onder sup{vertical-align:.5em}.wortel:not(.hoog)>.onder:has(.breuk){display:inline-block;padding-top:.12em;line-height:1.1}.wortel:not(.hoog):has(>.onder .breuk)>.wt{height:1.08em}.wortel.ix>.wt{width:.66em}.wortel.ix2>.wt{width:.9em}.wortel>.wi{position:absolute;left:.5em;top:.45em;font-size:.4em;line-height:1}.wortel.hoog{display:inline-flex;align-items:baseline}.wortel.hoog>.wt{align-self:stretch;height:auto;flex:none}.wortel.hoog>.onder{display:inline-block;padding:.14em .1em 0}
+.wortel{white-space:nowrap;position:relative}.wortel>.wt{display:inline-block;width:.62em;height:.96em;vertical-align:-.04em;overflow:visible;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round}.wortel>.wt>.wd{stroke-width:.06em}.wortel>.wt>.wu{stroke-width:2px}.wortel>.onder{border-top:2px solid currentColor;padding:0 .1em}.wortel>.onder sup{vertical-align:.5em}.wortel:not(.hoog)>.onder:has(.breuk){display:inline-block;padding-top:.12em;line-height:1.1}.wortel:not(.hoog):has(>.onder .breuk)>.wt{height:1.08em}.wortel.ix>.wt{width:.66em}.wortel.ix2>.wt{width:.9em}.wortel>.wi{position:absolute;left:.5em;top:.45em;font-size:.4em;line-height:1}.wortel.ix2>.wi{left:.25em;top:.2em}.wortel.hoog{display:inline-flex;align-items:baseline}.wortel.hoog>.wt{align-self:stretch;height:auto;flex:none}.wortel.hoog>.onder{display:inline-block;padding:.14em .1em 0}
 /* examentraining: schuifregelaar onder een figuur */
 .schuif{display:flex;align-items:center;gap:12px;margin:8px 0 2px;font-family:Nunito,system-ui,sans-serif;font-size:20px;max-width:640px}
 .schuif input{flex:1;min-width:120px;accent-color:#1f5fd1;height:34px}
@@ -1206,7 +1206,8 @@ function wortelPas(root) {   // het getekende wortelteken sluit precies op de st
     const k = o.height / on.offsetHeight || 1;   // schaal van het bord
     wt.style.height = ((r.bottom - o.top) / k - 0.6) + 'px';
     if (wi) { const r2 = wt.getBoundingClientRect(), q = w.getBoundingClientRect(), fs = parseFloat(getComputedStyle(w).fontSize);
-      wi.style.left = ((r2.left - q.left) / k + 0.20 * fs) + 'px'; wi.style.top = ((r2.top - q.top) / k + 0.18 * fs) + 'px'; } });
+      const twee = w.classList.contains('ix2');   // 10, 12, ...: iets hoger en verder naar links, boven het haakje
+      wi.style.left = ((r2.left - q.left) / k + (twee ? 0.1 : 0.20) * fs) + 'px'; wi.style.top = ((r2.top - q.top) / k + (twee ? 0.08 : 0.18) * fs) + 'px'; } });
 }
 function lvPas(root) {
   root.querySelectorAll('.lv').forEach(v => { if (!v.offsetParent) return; v.style.whiteSpace = 'nowrap'; const d = v.parentElement && v.parentElement.closest('div, li, td'); if (!d) return;
