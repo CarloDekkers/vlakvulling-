@@ -4811,6 +4811,7 @@ function rijIndeling(root = vel) {
     r.replaceChildren(...delen);
     const hs = delen.map(d => d.offsetHeight), tot = hs.reduce((x, y) => x + y, 0);
     if (tot <= hoog) return;
+    if (r.querySelector('.keten, .vgl')) return;   // berekeningen met de is-tekens onder elkaar: niet in smalle kolommen (leerlijn integreren)
     // links tot onderaan het scherm, dan rechts bovenaan verder; is dat ook vol, dan een nieuw paar kolommen eronder
     const groepen = []; let g = null, gh = 0;
     delen.forEach((d, i) => { if (!g || gh + hs[i] > 1.9 * hoog) { groepen.push(g = { el: document.createElement('div'), h: 0 }); g.el.className = 'kol'; gh = 0; } g.el.appendChild(d); gh += hs[i]; g.h = gh; });
@@ -4819,6 +4820,8 @@ function rijIndeling(root = vel) {
       let k = Math.min(hoog, x.h / 2 + 40); x.el.style.height = k + 'px';
       for (let t = 0; t < 40 && x.el.scrollWidth > x.el.clientWidth + 2; t++) { k *= 1.05; x.el.style.height = k + 'px'; }
     }
+    // past een regel niet in de smalle kolom, dan toch gewoon onder elkaar
+    if ([...r.querySelectorAll('.stap > div')].some(d => d.scrollWidth > d.clientWidth + 2)) r.replaceChildren(...delen);
   });
 }
 /* onderaan het bord staat altijd precies één leeg vel: komt er iets op het laatste vel, dan komt er een nieuw leeg vel onder;
