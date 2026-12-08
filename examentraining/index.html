@@ -971,7 +971,8 @@ function fmt(s) {
   s = String(s);
   s = s.replace(/(^|[\s(\[=+·,;:{|*])-(?=[A-Za-zÀ-ÿ]{2})/g, '$1−');   // -cos(x), (-sin(x)): een echt minteken, geen streepje
   // d/dp en dx: de d rechtop, de letter erachter schuin (de d wordt even \ue000)
-  s = s.replace(/\{d\/(?=d[xtpysuvθqrh])/g, '{\ue000/').replace(/(^|[^A-Za-zÀ-ÿ])d([xtpysuvθqrh])(?![A-Za-zÀ-ÿ(])/g, '$1\ue000$2');
+  s = s.replace(/\{d([A-Za-zθ]?)\/d([A-Za-zθ])\}/g, (m, a, b) => '{\ue000' + a + '/\ue000' + b + '}')   // {d/dx}, {dy/dx}, {dA/dr}
+    .replace(/(^|[^A-Za-zÀ-ÿ])d([xtpysuvθqrhabckwz])(?![A-Za-zÀ-ÿ(])/g, '$1\ue000$2');   // dx, dt in een integraal
   const blok = [], zet = h => '\u0004' + (blok.push(h) - 1) + '\u0005';
   s = extraNotatie(s, zet);
   s = s.replace(/(^|[^A-Za-zÀ-ÿ])(\d*[a-z])(?=(?:sqrt|root|sin|cos|tan)[(\[])/g, '$1$2\u200b');   // x√x: de x blijft een (cursieve) variabele

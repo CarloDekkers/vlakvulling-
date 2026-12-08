@@ -990,7 +990,8 @@ function fmt(s) {
   s = s.replace(/(^|[^A-Za-zÀ-ÿ])(\d*[a-z])(?=(?:sqrt|root|sin|cos|tan)[(\[])/g, '$1$2\u200b');   // x√x: de x blijft een (cursieve) variabele
   const blok = [], zet = h => '\u0004' + (blok.push(h) - 1) + '\u0005';
   // d/dp en dx: de d rechtop, de letter erachter schuin (de d wordt even \ue000)
-  s = s.replace(/\{d\/(?=d[xtpysuvθqrh])/g, '{\ue000/').replace(/(^|[^A-Za-zÀ-ÿ])d([xtpysuvθqrh])(?![A-Za-zÀ-ÿ(])/g, '$1\ue000$2');
+  s = s.replace(/\{d([A-Za-zθ]?)\/d([A-Za-zθ])\}/g, (m, a, b) => '{\ue000' + a + '/\ue000' + b + '}')   // {d/dx}, {dy/dx}, {dA/dr}
+    .replace(/(^|[^A-Za-zÀ-ÿ])d([xtpysuvθqrhabckwz])(?![A-Za-zÀ-ÿ(])/g, '$1\ue000$2');   // dx, dt in een integraal
   s = s.replace(/\[toets:([^\]|]+)(?:\|([^\]]+))?\]/g, (m, t, t2) => { t = t.trim(); const k = /^2nd$/i.test(t) ? ' k2nd' : /^alpha$/i.test(t) ? ' kalpha' : /^([0-9.,]|\(-\)|\(−\))$/.test(t) ? ' kwit' : '';
     return zet(`<span class="toets${k}">${t2 ? `<span class="t2">${esc(t2.trim())}</span>` : ''}${esc(t).replace(/\^2/, '²')}</span>`); });   // [toets:trace] of [toets:trace|calc]
   s = s.replace(/-\[((?:\[[a-z\/]*\]|[^\[\]])+)\]->/g, (m, t) => zet(`<span class="lpijl"><span class="lpt">${fmt(t)}</span><svg viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 5H96" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/><path d="M88 0L100 5L88 10" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg></span>`));   // pijl met tekst erboven: -[3 naar rechts]->
