@@ -1166,6 +1166,7 @@ function extraNotatie(s, zet) {
 /* niet afbreken tussen een haakje en een breuk ("( ⅔ )′"), en niet vóór een accent: "(ln(x))′" */
 function plakHaak(h) {
   h = h.replace(/([)\]>])′/g, '$1\u2060′');
+  h = h.replace(/([′″])(?=\(|<)/g, '$1\u2060');   // f′(x): niet afbreken tussen het accent en de haakjes
   let uit = '', i = 0;
   for (;;) {
     const j = h.indexOf('<span class="breuk', i); if (j < 0) break;
