@@ -1183,11 +1183,11 @@ function plakHaak(h) {
 function formuleBijElkaar(h) {
   const B = '\u001c';
   h = h.replace(/(\S) ([+−·×]) (?=\S)/g, `$1${B}$2${B}`)
-   .replace(/(\S) (=|≈|≠|&lt;|&gt;|≤|≥|⇒|⇔) (?=[^\sA-Za-zÀ-ÿ]|<i class="v">|<span|[a-zA-Z](?:[\s.,;)]|$))/g, `$1${B}$2${B}`)
+   .replace(/(\S) (=|≈|≠|&lt;|&gt;|≤|≥|⇒|⇔|<span class="is">[^<]*<\/span>) (?=[^\sA-Za-zÀ-ÿ]|<i class="v">|<span|[a-zA-Z](?:[\s.,;)]|$))/g, `$1${B}$2${B}`)
    .replace(/([(⟨][^()<>\s]{1,12}[,;]) (?=[^()<>\s]{1,12}[)⟩])/g, `$1${B}`);   // (18, −10)
   const delen = h.split(/ (?![^<]*>)/);
   return delen.map(d => { if (!d.includes(B)) return d; const lang = d.replace(/<[^>]*>/g, '').length;
-    if (lang > 30) d = d.replace(new RegExp(B + '(=|≈|⇒|⇔|&lt;|&gt;|≤|≥)', 'g'), (m, t, i) => i ? ' ' + t : m);   // de eerste = houdt de letter ervoor vast
+    if (lang > 30) d = d.replace(new RegExp(B + '(=|≈|⇒|⇔|&lt;|&gt;|≤|≥|<span class="is">)', 'g'), (m, t, i) => i ? ' ' + t : m);   // de eerste = houdt de letter ervoor vast
     if (lang > 48) d = d.replace(new RegExp(B + '([+−])' + B, 'g'), ' $1' + B);
     return d.replace(new RegExp(B + '(?=<)', 'g'), '\u00a0\u2060').replace(new RegExp(B, 'g'), '\u00a0'); }).join(' ');
 }
@@ -4355,7 +4355,7 @@ const keten = { lhs: null, voor: null };
 // alleen in deze leerlijnen (zie ook opsplitsen.js bij het bouwen)
 const ketenLL = () => huidig && huidig.leerlijn && (huidig.hoofdstuk === 'Integreren' || huidig.hoofdstuk === 'Differentiëren');
 // links van de is-tekens: I, F(x), ∫…; bij differentiëren ook f′(x), h(x), f′(2)
-const ketenLinks = l => /^[A-Z][′']?(\([^()]*\))?$/.test(l) || huidig.hoofdstuk === 'Differentiëren' && !keten.vraag && /^[a-z][′']*\([^()]*\)$/.test(l);   // in de vraag is f(x) = x³ gewoon een regel
+const ketenLinks = l => /^[A-Z][′']?(\([^()]*\))?$/.test(l) || huidig.hoofdstuk === 'Differentiëren' && !keten.vraag && /^[a-z][′″']*\([^()]*\)$/.test(l);   // in de vraag is f(x) = x³ gewoon een regel
 /* een vergelijking oplossen: "… geeft 6x − 3x^2 = 0", met daaronder "3x(2 − x) = 0" en "x = 0 ∨ x = 2":
    die regels beginnen recht onder de vergelijking (vglPas); "dus" of "of" ervoor hangt links ervan */
 const vglSt = { aan: false };
@@ -4821,7 +4821,7 @@ function rijIndeling(root = vel) {
     // "De sinusregel geeft PQ = ..." met daaronder | -regels: de tekst op een eigen regel,
     // zodat de formules links beginnen in plaats van ver naar rechts
     if (f !== d) f.classList.toggle('los', !!(alle[i + 1] && alle[i + 1].firstElementChild && alle[i + 1].firstElementChild.classList.contains('uitl-m')));
-    f.style.whiteSpace = ''; if (f.offsetWidth + (parseFloat(d.style.paddingLeft) || 0) > r.clientWidth - 24) f.style.whiteSpace = 'normal';
+    f.style.whiteSpace = ''; if (f.offsetWidth + (parseFloat(getComputedStyle(d).paddingLeft) || 0) > r.clientWidth - 24) f.style.whiteSpace = 'normal';   // ook de inspringing na "a." telt mee
   }));
   root.querySelectorAll('.uitwerking.zonderfig').forEach(u => {
     if (u._hoog === hoog) return;   // niet opnieuw schikken: verplaatsen start de animaties opnieuw
