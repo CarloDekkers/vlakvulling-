@@ -243,6 +243,7 @@ sub{font-size:.62em;vertical-align:-.3em;line-height:0}
 .acc-h{position:relative;width:.75em;margin-left:.15em}
 .acc-h svg{position:absolute;left:0;top:0;width:100%;height:100%}
 .breuk>span:first-child{border-bottom:2px solid currentColor}.breuk>span:last-child:has(>.wortel:first-child){padding-top:.18em}.breuk>span:first-child:has(>.wortel){padding-bottom:.08em}
+.breuk>span:last-child:has(sup){padding-top:.22em}
 .haak{display:inline-block;vertical-align:middle;padding:0 .14em;margin:0 .06em;border-left:2px solid currentColor;border-right:2px solid currentColor;
   background:linear-gradient(currentColor,currentColor) left top/.22em 2px no-repeat,linear-gradient(currentColor,currentColor) left bottom/.22em 2px no-repeat,linear-gradient(currentColor,currentColor) right top/.22em 2px no-repeat,linear-gradient(currentColor,currentColor) right bottom/.22em 2px no-repeat}
 .haak+sub{vertical-align:-.9em}
@@ -1038,7 +1039,7 @@ function fmt(s) {
   h = wortels(h);
   h = h.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
   h = h.replace(/ \* /g, ' · ').replace(/(\S)\*(\S)/g, '$1·$2');
-  h = h.replace(/\^\(([^()]*)\)/g, '<sup>$1</sup>').replace(/\^(−?\d+(?:[.,]\d+)?|\u000e[^\u000f]*\u000f|[a-zA-Z])/g, '<sup>$1</sup>');
+  h = h.replace(/\^\(((?:[^()]|\([^()]*\))*)\)/g, '<sup>$1</sup>').replace(/\^(−?\d+(?:[.,]\d+)?|\u000e[^\u000f]*\u000f|[a-zA-Z])/g, '<sup>$1</sup>');
   for (let v = ''; v !== h;) { v = h; h = h.replace(/([a-zA-Zα-ωΑ-Ω\]]\u000f?\u0011?)_\(([^()]*)\)/g, '$1<sub>$2</sub>'); }   // ook x_(M_(3))
   h = h.replace(/([a-zA-Zα-ω]\u000f?)_(\d+|\u000e[^\u000f]*\u000f|[a-zA-Z])/g, '$1<sub>$2</sub>');
   h = h.replace(/\u000e/g, '<i class="v">').replace(/\u000f/g, '</i>');
@@ -1050,19 +1051,42 @@ function fmt(s) {
   // −1⅚π, ¾√3 en 26,56...° niet midden in afbreken
   h = h.replace(/(−?\d*)\u2060?(<span class="breuk gemengd"><span>[^<]*<\/span><span>[^<]*<\/span><\/span>)\u2060?(π|√|<i class="v">[^<]*<\/i>)?/g, (m, v, br, n) => (v || n) ? `<span class="nw">${v}${br}${n || ''}</span>` : m)
     .replace(/(\d+(?:,\d+)?(?:\.\.\.|…)?°)/g, '<span class="nw">$1</span>');
+  // x-as, y-coördinaat: niet afbreken na het streepje
+  h = h.replace(/\[([^\[\]<>,]{1,12}), ([^\[\]<>,]{1,12})\]/g, '<span class="nw">[$1, $2]</span>');   // [0, 2] bij elkaar
+  h = h.replace(/(<i class="v">[A-Za-z]<\/i>)-([a-zà-ÿ]+)/g, '<span class="nw">$1-$2</span>');
+  h = h.replace(/<sup>(\u2060?−?\u2060?)<span class="breuk">/g, '<sup>$1<span class="breuk gemengd">');   // een breuk in een exponent klein, zoals x^½
+  h = h.replace(/(<i class="v">[A-Za-z]<\/i>(?:<\/span>)?|\d) (<span class="wortel">)/g, '$1$2');   // x√x, 2√3: geen spatie
+  h = plakHaak(h);
   h = formuleBijElkaar(h);
   return h.replace(/ {2,}/g, m => '&nbsp;'.repeat(m.length - 1) + ' ');
 }
 /* een formule niet midden in een term afbreken (geen losse "+ 1" op de volgende regel):
    rond + − · × en na = < > blijft alles bij elkaar; alleen een lange formule mag nog vóór een = afbreken */
+function plakHaak(h) {
+  h = h.replace(/([)\]>])′/g, '$1\u2060′');
+  h = h.replace(/([′″])(?=\(|<)/g, '$1\u2060');   // f′(x): niet afbreken tussen het accent en de haakjes
+  let uit = '', i = 0;
+  for (;;) {
+    const j = h.indexOf('<span class="breuk', i); if (j < 0) break;
+    let k = j, diep = 0;   // het einde van de breuk: tel de spans
+    do { const a = h.indexOf('<span', k + 1), b = h.indexOf('</span>', k + 1); if (b < 0) { k = -1; break; }
+      if (a >= 0 && a < b) { diep++; k = a; } else { diep--; k = b; } } while (diep >= 0 && k >= 0 && (k === j || diep > -1));
+    if (k < 0) break;
+    let e = k + 7; const na = h.slice(e).match(/^(?:[)\]]+(?:\u2060?′)?|\u2060?′)/); if (na) e += na[0].length;
+    let v = j; while (v > i && /[(\[]/.test(h[v - 1])) v--;
+    if (v < j || na) uit += h.slice(i, v) + '<span class="nw">' + h.slice(v, e) + '</span>'; else uit += h.slice(i, e);
+    i = e;
+  }
+  return uit + h.slice(i);
+}
 function formuleBijElkaar(h) {
   const B = '\u001c';
   h = h.replace(/(\S) ([+−·×]) (?=\S)/g, `$1${B}$2${B}`)
-   .replace(/(\S) (=|≈|≠|&lt;|&gt;|≤|≥|⇒|⇔) (?=[^\sA-Za-zÀ-ÿ]|<i class="v">|<span|[a-zA-Z](?:[\s.,;)]|$))/g, `$1${B}$2${B}`)
+   .replace(/(\S) (=|≈|≠|&lt;|&gt;|≤|≥|⇒|⇔|<span class="is">[^<]*<\/span>) (?=[^\sA-Za-zÀ-ÿ]|<i class="v">|<span|[a-zA-Z](?:[\s.,;)]|$))/g, `$1${B}$2${B}`)
    .replace(/([(⟨][^()<>\s]{1,12}[,;]) (?=[^()<>\s]{1,12}[)⟩])/g, `$1${B}`);   // (18, −10)
   const delen = h.split(/ (?![^<]*>)/);
   return delen.map(d => { if (!d.includes(B)) return d; const lang = d.replace(/<[^>]*>/g, '').length;
-    if (lang > 30) d = d.replace(new RegExp(B + '(=|≈|⇒|⇔|&lt;|&gt;|≤|≥)', 'g'), (m, t, i) => i ? ' ' + t : m);   // de eerste = houdt de letter ervoor vast
+    if (lang > 30) d = d.replace(new RegExp(B + '(=|≈|⇒|⇔|&lt;|&gt;|≤|≥|<span class="is">)', 'g'), (m, t, i) => i ? ' ' + t : m);   // de eerste = houdt de letter ervoor vast
     if (lang > 48) d = d.replace(new RegExp(B + '([+−])' + B, 'g'), ' $1' + B);
     return d.replace(new RegExp(B + '(?=<)', 'g'), '\u00a0\u2060').replace(new RegExp(B, 'g'), '\u00a0'); }).join(' ');
 }
@@ -4454,7 +4478,7 @@ function rijIndeling(root = vel) {
     // "De sinusregel geeft PQ = ..." met daaronder | -regels: de tekst op een eigen regel,
     // zodat de formules links beginnen in plaats van ver naar rechts
     if (f !== d) f.classList.toggle('los', !!(alle[i + 1] && alle[i + 1].firstElementChild && alle[i + 1].firstElementChild.classList.contains('uitl-m')));
-    f.style.whiteSpace = ''; if (f.offsetWidth + (parseFloat(d.style.paddingLeft) || 0) > r.clientWidth - 24) f.style.whiteSpace = 'normal';
+    f.style.whiteSpace = ''; if (f.offsetWidth + (parseFloat(getComputedStyle(d).paddingLeft) || 0) > r.clientWidth - 24) f.style.whiteSpace = 'normal';   // ook de inspringing na "a." telt mee
   }));
   root.querySelectorAll('.uitwerking.zonderfig').forEach(u => {
     if (u._hoog === hoog) return;   // niet opnieuw schikken: verplaatsen start de animaties opnieuw
