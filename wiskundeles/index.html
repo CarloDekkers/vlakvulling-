@@ -989,6 +989,8 @@ function fmt(s) {
   s = s.replace(/(^|[\s(\[=+·,;:{|*])-(?=[A-Za-zÀ-ÿ]{2})/g, '$1−');   // -cos(x), (-sin(x)): een echt minteken, geen streepje
   s = s.replace(/(^|[^A-Za-zÀ-ÿ])(\d*[a-z])(?=(?:sqrt|root|sin|cos|tan)[(\[])/g, '$1$2\u200b');   // x√x: de x blijft een (cursieve) variabele
   const blok = [], zet = h => '\u0004' + (blok.push(h) - 1) + '\u0005';
+  // d/dp en dx: de d rechtop, de letter erachter schuin (de d wordt even \ue000)
+  s = s.replace(/\{d\/(?=d[xtpysuvθqrh])/g, '{\ue000/').replace(/(^|[^A-Za-zÀ-ÿ])d([xtpysuvθqrh])(?![A-Za-zÀ-ÿ(])/g, '$1\ue000$2');
   s = s.replace(/\[toets:([^\]|]+)(?:\|([^\]]+))?\]/g, (m, t, t2) => { t = t.trim(); const k = /^2nd$/i.test(t) ? ' k2nd' : /^alpha$/i.test(t) ? ' kalpha' : /^([0-9.,]|\(-\)|\(−\))$/.test(t) ? ' kwit' : '';
     return zet(`<span class="toets${k}">${t2 ? `<span class="t2">${esc(t2.trim())}</span>` : ''}${esc(t).replace(/\^2/, '²')}</span>`); });   // [toets:trace] of [toets:trace|calc]
   s = s.replace(/-\[((?:\[[a-z\/]*\]|[^\[\]])+)\]->/g, (m, t) => zet(`<span class="lpijl"><span class="lpt">${fmt(t)}</span><svg viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 5H96" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/><path d="M88 0L100 5L88 10" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg></span>`));   // pijl met tekst erboven: -[3 naar rechts]->
@@ -1061,7 +1063,7 @@ function fmt(s) {
   h = h.replace(/(<i class="v">[A-Za-z]<\/i>(?:<\/span>)?|\d) (<span class="wortel">)/g, '$1$2');   // x√x, 2√3: geen spatie
   h = plakHaak(h);
   h = formuleBijElkaar(h);
-  return h.replace(/ {2,}/g, m => '&nbsp;'.repeat(m.length - 1) + ' ');
+  return h.replace(/\ue000/g, 'd').replace(/ {2,}/g, m => '&nbsp;'.repeat(m.length - 1) + ' ');
 }
 /* een formule niet midden in een term afbreken (geen losse "+ 1" op de volgende regel):
    rond + − · × en na = < > blijft alles bij elkaar; alleen een lange formule mag nog vóór een = afbreken */

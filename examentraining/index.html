@@ -970,6 +970,8 @@ const ACCOLADE = '<span class="acc-h"><svg viewBox="0 0 14 100" preserveAspectRa
 function fmt(s) {
   s = String(s);
   s = s.replace(/(^|[\s(\[=+·,;:{|*])-(?=[A-Za-zÀ-ÿ]{2})/g, '$1−');   // -cos(x), (-sin(x)): een echt minteken, geen streepje
+  // d/dp en dx: de d rechtop, de letter erachter schuin (de d wordt even \ue000)
+  s = s.replace(/\{d\/(?=d[xtpysuvθqrh])/g, '{\ue000/').replace(/(^|[^A-Za-zÀ-ÿ])d([xtpysuvθqrh])(?![A-Za-zÀ-ÿ(])/g, '$1\ue000$2');
   const blok = [], zet = h => '\u0004' + (blok.push(h) - 1) + '\u0005';
   s = extraNotatie(s, zet);
   s = s.replace(/(^|[^A-Za-zÀ-ÿ])(\d*[a-z])(?=(?:sqrt|root|sin|cos|tan)[(\[])/g, '$1$2\u200b');   // x√x: de x blijft een (cursieve) variabele
@@ -1045,7 +1047,7 @@ function fmt(s) {
   h = h.replace(/(<i class="v">[A-Za-z]<\/i>(?:<\/span>)?|\d) (<span class="wortel">)/g, '$1$2');   // x√x, 2√3: geen spatie
   h = plakHaak(h);
   h = formuleBijElkaar(h);
-  return h.replace(/ {2,}/g, m => '&nbsp;'.repeat(m.length - 1) + ' ');
+  return h.replace(/\ue000/g, 'd').replace(/ {2,}/g, m => '&nbsp;'.repeat(m.length - 1) + ' ');
 }
 /* examentraining: figuren met een schuifregelaar.
    In de SVG: data-schuif="t|0|2|0.01|1.5|2" op de svg; op elementen data-s-<attribuut>="tekst met {formule}",
@@ -4395,7 +4397,7 @@ function vglHTML(t) {
   else if (kleinLL() && /\s(en|is)$/.test(voor)) soort = '';   // "f(0) = 0 en f(2) = 8": een opsomming, geen vergelijking om op te lossen
   else soort = 'va';
   // "b = 9" en daaronder "y = −3x + 9": een conclusie met een andere letter, die komt niet onder de vergelijking
-  const lt = eq.match(/^([a-zA-Z])\s*=/);
+  const lt = eq.match(/^([a-zA-Z](?:[A-Z]|′|')*)\s*=/);   // ook PP′, AB
   if (soort === 'vv' && lt && kleinLL() && vglSt.eq && !new RegExp('(^|[^a-zA-Z])' + lt[1] + '(?![a-zA-Z])').test(vglSt.eq)) soort = '';
   if (soort === 'vv' && /^lim_/.test(eq)) soort = '';   // "dus lim … = 3": een conclusie, geen stap van de vergelijking
   if (!soort) { vglSt.aan = false; return ''; }
