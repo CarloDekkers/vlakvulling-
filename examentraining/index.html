@@ -210,7 +210,7 @@ span.kader{font-weight:700}
 .reken.meet .stap>div{width:max-content;white-space:nowrap}
 .reken>.kol{column-count:2;column-gap:48px;column-fill:auto;column-rule:2px dotted #efe6d4}
 .reken>.kol+.kol{margin-top:18px;padding-top:18px;border-top:2px dotted #efe6d4}
-.reken>.kol .stap{break-inside:avoid}
+.reken>.kol .stap,.reken>.kol .kolblok{break-inside:avoid}
 .stap.zien{opacity:1}
 .stap.zien.schrijf{animation:schrijf var(--duur,.9s) linear both}
 @keyframes schrijf{from{clip-path:inset(-10px 100% -10px -10px)}to{clip-path:inset(-10px -10px -10px -10px)}}
@@ -4331,8 +4331,8 @@ function regelHTML(r) {
     if (/^eenheidscirkel\s*:?/i.test(t)) return eenheidscirkelSVG(t.replace(/^eenheidscirkel\s*:?/i, ''));
   } catch (e) { return `<span class="k-rood">Fout in de figuur: ${esc(e.message)}</span>`; }
   if (/^antwoord\s*:/i.test(t)) {   // deelletters in het antwoord ook als "a." (niet een variabele: "a = 3")
-    const at = t.replace(/^antwoord\s*:\s*/i, '').split(/(?:^|;\s*)(?=[a-p]\s+(?![=<>≈≤≥+\-−·]))/);
-    return `<span class="kader">${at.map((d, i) => { const m = d.match(/^([a-p])\s+(?![=<>≈≤≥+\-−·])/);
+    const at = t.replace(/^antwoord\s*:\s*/i, '').split(/(?:^|;\s*)(?=[a-p]\s+(?![=<>≈≤≥+·]|[\-−]\s))/);
+    return `<span class="kader">${at.map((d, i) => { const m = d.match(/^([a-p])\s+(?![=<>≈≤≥+·]|[\-−]\s)/);
       return (i ? '; ' : '') + (m ? `<b class="dlk">${m[1]}.</b> ` + fmt(d.slice(m[0].length)) : fmt(d)); }).join('')}</span>`; }
   const k = ketenHTML(t); if (k) { vglSt.aan = false; return k; }
   const v = vglHTML(t); if (v) return v;
@@ -4813,8 +4813,12 @@ function rijIndeling(root = vel) {
     if (tot <= hoog) return;
     if (r.querySelector('.keten, .vgl')) return;   // berekeningen met de is-tekens onder elkaar: niet in smalle kolommen (leerlijn integreren)
     // links tot onderaan het scherm, dan rechts bovenaan verder; is dat ook vol, dan een nieuw paar kolommen eronder
+    // een onderdeel (a, b, c, ...) blijft bij elkaar in één kolom: de stappen ervan in één blokje
+    let st = []; delen.forEach((d, i) => { if (!st.length || d.querySelector(':scope > .dlr')) st.push({ el: [], h: 0 }); st[st.length - 1].el.push(d); st[st.length - 1].h += hs[i]; });
+    if (st.length < 2) st = delen.map((d, i) => ({ el: [d], h: hs[i] }));
+    const stukken = st.map(x => { if (x.el.length === 1) return x.el[0]; const e = document.createElement('div'); e.className = 'kolblok'; e.append(...x.el); return e; });
     const groepen = []; let g = null, gh = 0;
-    delen.forEach((d, i) => { if (!g || gh + hs[i] > 1.9 * hoog) { groepen.push(g = { el: document.createElement('div'), h: 0 }); g.el.className = 'kol'; gh = 0; } g.el.appendChild(d); gh += hs[i]; g.h = gh; });
+    stukken.forEach((d, i) => { if (!g || gh + st[i].h > 1.9 * hoog) { groepen.push(g = { el: document.createElement('div'), h: 0 }); g.el.className = 'kol'; gh = 0; } g.el.appendChild(d); gh += st[i].h; g.h = gh; });
     r.replaceChildren(...groepen.map(x => x.el));
     for (const x of groepen) {
       let k = Math.min(hoog, x.h / 2 + 40); x.el.style.height = k + 'px';
