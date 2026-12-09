@@ -374,6 +374,7 @@ svg.grafiek .balk{transform:scaleX(0);transition:transform 1s ease-in-out}
 #paneel.k2{width:min(800px,100vw)}#paneel.k3{width:min(1240px,100vw)}
 #paneel.k2 #lijst2,#paneel.k3 #lijst3{display:block}
 #paneel{transition:transform .25s,width .2s}
+.par-in{padding:2px 0 8px 12px}#paneel:not(.k2) .hst-k.aan .pijl,.par-in .par-k.aan .pijl{transform:rotate(90deg)}.par-in .par-l{padding:2px 0 8px 8px}
 .kolkop{font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft);padding:16px 4px 6px}
 .hst-k .pijl,.par-k .pijl{order:3;font-size:22px;color:var(--soft)}
 .hst-k.aan,.par-k.aan{background:#efe6d4;border-radius:10px}
@@ -406,7 +407,7 @@ svg.grafiek .balk{transform:scaleX(0);transition:transform 1s ease-in-out}
 .knop:disabled{opacity:.45}
 .knop{white-space:nowrap}.pik{display:inline-flex;align-items:center;justify-content:center;gap:7px}.pik svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .pvoet .knop.hoofd{flex-basis:100%}.pvoet .pik{flex:1}
-@media (max-width:600px){.pvoet{flex-wrap:nowrap}.pvoet .knop.hoofd{flex-basis:auto}.pvoet .pik{flex:none}.pvoet .knop.hoofd{min-width:0;padding:0 10px}.pvoet .pik{width:46px;padding:0}.pvoet .pik span{display:none}.dvoet{flex-wrap:nowrap;padding:10px 14px 16px}.dvoet .knop{padding:0 12px}#eBewaar{padding:0 16px!important}#eWeg{width:46px;padding:0}#eWeg span{display:none}}
+@media (max-width:600px),(max-height:500px){.pvoet{flex-wrap:nowrap}.pvoet .knop.hoofd{flex-basis:auto}.pvoet .pik{flex:none}.pvoet .knop.hoofd{min-width:0;padding:0 10px}.pvoet .pik{width:46px;padding:0}.pvoet .pik span{display:none}.dvoet{flex-wrap:nowrap;padding:10px 14px 16px}.dvoet .knop{padding:0 12px}#eBewaar{padding:0 16px!important}#eWeg{width:46px;padding:0}#eWeg span{display:none}}
 @media (max-width:380px){.pvoet .knop.hoofd{font-size:16px}.pvoet .zet{display:none}.pvoet .knop.hoofd::first-letter{text-transform:uppercase}}
 .leeg-melding{color:var(--soft);padding:20px 4px}
 
@@ -7923,6 +7924,8 @@ document.addEventListener('keydown', e => {
 const gekozen = new Set();
 function openPaneel() { $('paneel').classList.add('open'); $('scherm').classList.add('open'); vulBoeken(); vulLijst(); }
 function sluitPaneel() { $('paneel').classList.remove('open'); $('scherm').classList.remove('open'); }
+let wasSmal = window.innerWidth < 760;   // telefoon gedraaid: het menu wisselt tussen onder elkaar en stroken rechts
+window.addEventListener('resize', () => { const nu = window.innerWidth < 760; if (nu !== wasSmal) { wasSmal = nu; if ($('paneel').classList.contains('open')) vulLijst(); } });
 $('menuKnop').addEventListener('click', openPaneel);
 $('paneelDicht').addEventListener('click', sluitPaneel);
 $('scherm').addEventListener('click', sluitPaneel);
@@ -7961,7 +7964,8 @@ function vulLijst() {
   const boek = $('boekKeuze').value, z = [], zoekt = false;
   const lijst = alleOpgaven().filter(o => (!boek || o.boek === boek) && past(o, z));
   const pijl = open => '<span class="pijl">›</span>', telGek = l => { const n = l.filter(o => gekozen.has(sleutel(o))).length; return n ? `<span class="gek">${n}</span>` : ''; };
-  let k2 = '', k3 = '', kop2 = '', kop3 = '';
+  let k2 = '', k3 = '', kop2 = '', kop3 = '', kIn = '';
+  const smal = window.innerWidth < 760;   // smal scherm (telefoon staand): paragrafen en opgaven openen onder elkaar in plaats van in stroken rechts
   const item = (o, metExamen) => {
     const th = o.soort === 'theorie', n = stappenVan(o).length, ex = o.punten != null;
     if (o.leerlijn && /^(Uitleg|Voorbeeld|Opgave) /.test(String(o.nr))) {
@@ -8001,11 +8005,14 @@ function vulLijst() {
     else delen.sort((a, b) => opgSort(a[1][0], b[1][0]));
     for (const [p, l] of delen) {
       const pk = 'P|' + g.k + '|' + p, pOpen = menuSel.p === pk, nTh = l.filter(o => o.soort === 'theorie').length;
-      k2 += `<button class="par-k${pOpen ? ' aan' : ''}" data-open="${esc(pk)}">${pijl(pOpen)}<span>${esc(p)}${telGek(l)}</span><span class="aantal">${l.length - nTh}${nTh ? ` · <i>${nTh} uitleg</i>` : ''}</span></button>`;
+      const knop = `<button class="par-k${pOpen ? ' aan' : ''}" data-open="${esc(pk)}">${pijl(pOpen)}<span>${esc(p)}${telGek(l)}</span><span class="aantal">${l.length - nTh}${nTh ? ` · <i>${nTh} uitleg</i>` : ''}</span></button>`;
       if (pOpen) kop3 = p; if (pOpen) k3 = `<div class="par-l">${l.map(o => item(o, metEx)).join('')}</div>`;
+      k2 += knop; kIn += knop + (pOpen ? k3 : '');
     }
+    if (smal) h += `<div class="par-in">${kIn}</div>`;
     return h;
   }).join('') : `<div class="leeg-melding">Nog geen opgaven. Lees een examen in met <b>Importeren</b>.</div>`;
+  if (smal) k2 = k3 = '';
   $('lijst2').innerHTML = k2 ? `<div class="kolkop">${esc(kop2)}</div>` + k2 : '';
   $('lijst3').innerHTML = k3 ? `<div class="kolkop">${esc(kop3)}</div>` + k3 : '';
   $('paneel').classList.toggle('k2', !!k2); $('paneel').classList.toggle('k3', !!k3);
