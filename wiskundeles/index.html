@@ -207,7 +207,7 @@ span.kader{font-weight:700}
 .reken .nw.los{display:block}
 .rij.breed{display:block}.rij.breed>.figs{max-width:none}
 .reken.meet .stap>div{width:max-content;white-space:nowrap}
-.reken>.kol{column-count:2;column-gap:48px;column-fill:auto;column-rule:2px dotted #efe6d4}
+.reken>.kol{column-count:2;column-gap:48px;column-fill:balance;column-rule:2px dotted #efe6d4}
 .reken>.kol+.kol{margin-top:18px;padding-top:18px;border-top:2px dotted #efe6d4}
 .reken>.kol .stap{break-inside:avoid}
 .stap.zien{opacity:1}
@@ -351,6 +351,10 @@ svg.grafiek .balk{transform:scaleX(0);transition:transform 1s ease-in-out}
 .knop{height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-weight:700;font-size:15px}
 .knop.hoofd{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:800;flex:1;font-size:17px}
 .knop:disabled{opacity:.45}
+.knop{white-space:nowrap}.pik{display:inline-flex;align-items:center;justify-content:center;gap:7px}.pik svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.pvoet .knop.hoofd{flex-basis:100%}.pvoet .pik{flex:1}
+@media (max-width:600px){.pvoet{flex-wrap:nowrap}.pvoet .knop.hoofd{flex-basis:auto;min-width:0;padding:0 10px}.pvoet .pik{flex:none;width:46px;padding:0}.pvoet .pik span{display:none}}
+@media (max-width:380px){.pvoet .knop.hoofd{font-size:16px}.pvoet .zet{display:none}.pvoet .knop.hoofd::first-letter{text-transform:uppercase}}
 .leeg-melding{color:var(--soft);padding:20px 4px}
 
 /* ---------- dialogen ---------- */
@@ -712,9 +716,9 @@ b.dlt{display:inline-block;width:1.2em;margin-left:-1.2em;font-weight:700}
   <input id="zoek" type="search" placeholder="Zoek: bijvoorbeeld 44 45 of 2.44" autocomplete="off">
   <div id="lijst"></div>
   <div class="pvoet">
-    <button class="knop hoofd" id="opBord" disabled>Zet op het bord</button>
-    <button class="knop" id="exporteer">Exporteren</button>
-    <button class="knop" id="importeer">Importeren</button>
+    <button class="knop hoofd" id="opBord" disabled><span class="zet">Zet </span>op het bord</button>
+    <button class="knop pik" id="exporteer" title="Exporteren" aria-label="Exporteren"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Exporteren</span></button>
+    <button class="knop pik" id="importeer" title="Importeren" aria-label="Importeren"><svg viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg><span>Importeren</span></button>
     <input type="file" id="importBestand" accept=".json,application/json" hidden>
   </div>
 </aside>
@@ -1329,23 +1333,25 @@ function lijnUit(root = vel) {
   // maar schuift nooit zo ver naar rechts dat een regel niet meer past (een formule of "x = −8 ∨ x = 6" niet afbreken):
   // dan komen de is-tekens van de groep iets meer naar links te staan.
   const zet = (anker, groep) => {
-    const m = groep.map(({ l, is }) => { l.style.paddingLeft = '0px'; l.style.whiteSpace = 'nowrap';
-      const r = l.getBoundingClientRect(), links = (is.getBoundingClientRect().left - r.left) / s;
-      return { l, links, rechts: l.scrollWidth - links, ruimte: l.clientWidth, wens: (anker.getBoundingClientRect().left - r.left) / s }; });
+    // gemeten met de eigen inspringing van de regel (deelvraag a., b., ...): die blijft, de |-regel schuift alleen verder naar rechts
+    const m = groep.map(({ l, is }) => { l.style.paddingLeft = ''; l.style.whiteSpace = 'nowrap';
+      const r = l.getBoundingClientRect(), basis = parseFloat(getComputedStyle(l).paddingLeft) || 0, links = (is.getBoundingClientRect().left - r.left) / s;
+      const rg = document.createRange(); rg.selectNodeContents(l); const eind = (rg.getBoundingClientRect().right - r.left) / s;   // waar de tekst echt ophoudt
+      return { l, basis, links, rechts: eind - links, ruimte: l.clientWidth, wens: (anker.getBoundingClientRect().left - r.left) / s }; });
     const minX = Math.max(...m.map(x => x.links)), maxX = Math.min(...m.map(x => x.ruimte - x.rechts - 2));
-    const X = Math.max(minX, Math.min(m[0].wens, maxX));
-    for (const x of m) { x.l.style.whiteSpace = ''; x.l.style.paddingLeft = Math.max(0, Math.round(X - x.links)) + 'px'; }
+    const X = minX > maxX ? null : Math.max(minX, Math.min(m[0].wens, maxX));   // past het onder elkaar niet in de kolom, dan niet uitlijnen
+    for (const x of m) { x.l.style.whiteSpace = ''; x.l.style.paddingLeft = X === null ? '' : Math.round(x.basis + Math.max(0, X - x.links)) + 'px'; }
   };
   root.querySelectorAll('.uitwerking, .vraag, .reken').forEach(u => {
-    if (u.classList.contains('uitwerking') && u.querySelector('.rij')) return;   // rijen: per kolom
     let vorige = null, anker = null, groep = [];
     const klaar = () => { if (groep.length) zet(anker, groep); groep = []; };
     for (const l of u.querySelectorAll('.stap > div, :scope > div')) {
       if (l.classList.contains('stap')) continue;
+      if (u.classList.contains('uitwerking') && l.closest('.reken')) { klaar(); vorige = null; continue; }   // naast een figuur: per kolom (.reken)
       const is = eigenIs(l), pijp = l.firstElementChild && l.firstElementChild.classList.contains('uitl-m');
       if (pijp && is && (vorige || groep.length)) { if (!groep.length) anker = vorige; groep.push({ l, is }); continue; }
-      if (pijp && !is) continue;
-      klaar(); if (is) vorige = is;
+      if (pijp && !is || !is && !l.querySelector('.acc') && l.querySelector('svg, canvas, img')) continue;   // een figuur of GR-scherm ertussen breekt de rij niet
+      klaar(); vorige = is || l.querySelector('.acc .is');   // stelsel: onder het eerste is-teken; een regel zonder is-teken breekt de rij
     }
     klaar();
   });
@@ -4994,6 +5000,16 @@ function rijIndeling(root = vel) {
     if (f !== d) f.classList.toggle('los', !!(alle[i + 1] && alle[i + 1].firstElementChild && alle[i + 1].firstElementChild.classList.contains('uitl-m')));
     f.style.whiteSpace = ''; if (f.offsetWidth + (parseFloat(getComputedStyle(d).paddingLeft) || 0) > r.clientWidth - 24) f.style.whiteSpace = 'normal';   // ook de inspringing na "a." telt mee
   }));
+  // steekt naast de figuur toch nog iets buiten de kolom (een formule of antwoord dat niet kan afbreken),
+  // dan komt de figuur erboven en de berekening eronder over de hele breedte: een vergelijking wordt nooit afgekapt
+  root.querySelectorAll('.uitwerking .rij:not(.breed)').forEach(rij => {
+    const figs = rij.querySelector(':scope > .figs'), reken = rij.querySelector(':scope > .reken'); if (!figs || !reken) return;
+    const R = reken.getBoundingClientRect().right + 3, rg = document.createRange();
+    const uit = [...reken.querySelectorAll('.stap > div')].some(d => { rg.selectNodeContents(d); return rg.getBoundingClientRect().right > R; });
+    if (!uit) return;
+    rij.classList.add('breed'); figs.style.maxWidth = 'none';
+    figs.querySelectorAll('svg.grafiek').forEach(g => { g.style.width = ''; g.style.height = ''; });
+  });
   root.querySelectorAll('.uitwerking.zonderfig').forEach(u => {
     if (u._hoog === hoog) return;   // niet opnieuw schikken: verplaatsen start de animaties opnieuw
     u._hoog = hoog;
@@ -5010,10 +5026,9 @@ function rijIndeling(root = vel) {
     const groepen = []; let g = null, gh = 0;
     stukken.forEach((d, i) => { if (!g || gh + st[i].h > 1.9 * hoog) { groepen.push(g = { el: document.createElement('div'), h: 0 }); g.el.className = 'kol'; gh = 0; } g.el.appendChild(d); gh += st[i].h; g.h = gh; });
     r.replaceChildren(...groepen.map(x => x.el));
-    for (const x of groepen) {
-      let k = Math.min(hoog, x.h / 2 + 40); x.el.style.height = k + 'px';
-      for (let t = 0; t < 40 && x.el.scrollWidth > x.el.clientWidth + 2; t++) { k *= 1.05; x.el.style.height = k + 'px'; }
-    }
+    // twee kolommen die de browser zelf in evenwicht houdt: zonder vaste hoogte komt er nooit een derde kolom buiten beeld,
+    // ook niet als een stap later nog hoger wordt (breuken, wortels)
+    for (const x of groepen) x.el.style.height = '';
     // past een regel niet in de smalle kolom, dan toch gewoon onder elkaar
     if ([...r.querySelectorAll('.stap > div')].some(d => d.scrollWidth > d.clientWidth + 2)) r.replaceChildren(...delen);
   });
@@ -7873,7 +7888,7 @@ function vulLijst() {
     return h;
   }).join('') : `<div class="leeg-melding">Geen opgaven gevonden. Maak er een met <b>+ Nieuwe opgave</b>.</div>`;
   $('opBord').disabled = !gekozen.size;
-  $('opBord').textContent = gekozen.size ? `Zet op het bord (${gekozen.size})` : 'Zet op het bord';
+  $('opBord').innerHTML = '<span class="zet">Zet </span>op het bord' + (gekozen.size ? ` (${gekozen.size})` : '');
 }
 $('lijst').addEventListener('click', e => {
   const kn = e.target.closest('[data-open]');
