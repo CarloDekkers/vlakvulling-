@@ -5019,12 +5019,21 @@ function figTekstPas(t, g) {
 /* staan twee teksten nooit tegelijk in beeld? (de ene verdwijnt bij een stap, de andere verschijnt pas daarna) */
 function figNooitSamen(u, t) { const grens = (e, a) => { const h = e.closest(`[${a}]`); return h ? +h.getAttribute(a) : null; };
   for (const [p, q] of [[u, t], [t, u]]) { const tot = grens(p, 'data-tot'), van = grens(q, 'data-stap'); if (tot != null && van != null && van >= tot) return true; } return false; }
+function figHalo(t) {   // een rand in de kleur van de achtergrond: de lijn eronder wordt onderbroken, het getal blijft leesbaar
+  let kl = 'rgb(255, 255, 255)'; for (let e = t.ownerSVGElement; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (c && c !== 'transparent' && !/rgba\([^)]*,\s*0\)/.test(c)) { kl = c; break; } }
+  t.dataset.halo = 1; const b = t.getBBox(), r = document.createElementNS('http://www.w3.org/2000/svg', 'rect'), m = 2;
+  r.setAttribute('class', 'halo-vlak' + (t.classList.contains('vs') ? ' vs' : '')); if (t.getAttribute('style')) r.setAttribute('style', t.getAttribute('style')); r.setAttribute('x', b.x - m); r.setAttribute('y', b.y + b.height * 0.1); r.setAttribute('width', b.width + 2 * m); r.setAttribute('height', b.height * 0.85); r.setAttribute('rx', 3); r.setAttribute('fill', kl);
+  if (t.getAttribute('transform')) r.setAttribute('transform', t.getAttribute('transform')); t.before(r);
+  const svg = t.ownerSVGElement; if (!svg || t.closest('[data-s-zicht],[data-stap],[data-tot]')) return;   // bovenop de lijnen leggen
+  let x = t; while (x.parentNode !== svg && x.parentNode.tagName === 'g' && !x.parentNode.getAttribute('transform') && x.parentNode.querySelectorAll('text').length === 1) x = x.parentNode;
+  if (x === t) x = null; if (x && x.parentNode === svg) { if (svg.lastElementChild !== x) svg.appendChild(x); } else { const p = t.parentNode; p.appendChild(r); p.appendChild(t); }
+}
 function figSchik(g) {   // eerst de gewone schikking van de labels, daarna streng: geen tekst door een lijn, kromme of andere tekst
   if (g.hasAttribute('data-ontwijk')) return figOntwijk(g);
   const voor = g._lab; figLabels(g);
   if (g.classList.contains('gr') || window.GEEN_LABELS || g._lab === undefined) return;
   if (g._lab === voor && g._ont === g._lab) return;
-  g.querySelectorAll('text').forEach(t => { delete t.dataset.otr; }); g._ont = null; figOntwijk(g); g._ont = g._lab;
+  g.querySelectorAll('.halo-vlak').forEach(r => r.remove()); g.querySelectorAll('text').forEach(t => { delete t.dataset.otr; delete t.dataset.halo; }); g._ont = null; g._streng = 1; figOntwijk(g); g._ont = g._lab;
 }
 function figLabels(g) {
   if (window.GEEN_LABELS) return;
@@ -5169,7 +5178,7 @@ function figOntwijk(g) {
   teksten.forEach(t => { if (t.dataset.otr == null) t.dataset.otr = t.getAttribute('transform') || ''; const o = t.dataset.otr;
     o ? t.setAttribute('transform', o) : t.removeAttribute('transform'); if (t.dataset.oweg) { t.style.display = ''; delete t.dataset.oweg; } });
   const zicht = e => { for (let x = e; x && x !== g; x = x.parentElement) { if (x.style && x.style.display === 'none') return false; if (x.getAttribute('display') === 'none') return false; } return true; };
-  const vorm = () => [...g.querySelectorAll('path,line,polyline,polygon,circle,ellipse,rect')].filter(e => e.ownerSVGElement === g && !e.closest('clipPath,defs,marker,mask,text') && zicht(e));
+  const vorm = () => [...g.querySelectorAll('path,line,polyline,polygon,circle,ellipse,rect')].filter(e => e.ownerSVGElement === g && !e.closest('clipPath,defs,marker,mask,text') && !e.classList.contains('halo-vlak') && zicht(e));
   const meet = e => { const cs = getComputedStyle(e), uit = [];
     if (e.tagName === 'rect' && /fffaf0|#fff\b|white/i.test(e.getAttribute('fill') || '')) return uit;
     if (cs.stroke !== 'none' && parseFloat(cs.strokeWidth) > 0 && +cs.strokeOpacity > 0.15) {
@@ -5199,14 +5208,16 @@ function figOntwijk(g) {
     return false; };
   const info = teksten.filter(t => zicht(t) || t.closest('[data-stap],[data-tot]')).map(t => ({ t, d: doos(t), dyn: dyn(t) || t.hasAttribute('data-vast'), draai: t.dataset.otr && !/^translate\([^)]*\)$/.test(t.dataset.otr) }));
   const klaar = new Map(), los = [];
-  for (const x of info) { if (x.dyn || x.draai || !raakt(x.d, x.t, klaar)) klaar.set(x.t, x.d); else los.push(x); }
+  if (g._streng) for (const x of info) if (x.t.dataset.as) { if (raakt(x.d, x.t, new Map())) figHalo(x.t); klaar.set(x.t, x.d); }   // getallen langs de assen blijven op hun plek; gaat er een lijn door, dan wijkt die lijn
+  for (const x of info) { if (klaar.has(x.t)) continue; if (x.dyn || x.draai || !raakt(x.d, x.t, klaar)) klaar.set(x.t, x.d); else los.push(x); }
   for (const x of los) {
     const soort = x.t.dataset.as, kand = [], ring = (rmax) => { for (let r = 2; r <= rmax; r += 2) { const n = Math.max(8, Math.round(r * 1.2)); for (let i = 0; i < n; i++) { const a = 2 * Math.PI * i / n; kand.push([Math.round(r * Math.cos(a)), Math.round(r * Math.sin(a))]); } } };
     if (soort === 'x') for (let r = 2; r <= 40; r += 2) for (const dy of [r, -r]) for (const dx of [0, -2, 2]) kand.push([dx, dy]);
     if (soort === 'y') for (let r = 2; r <= 40; r += 2) for (const dx of [-r, r]) for (const dy of [0, -2, 2]) kand.push([dx, dy]);
-    ring(soort === 'o' ? 36 : soort ? 44 : 70);
+    if (g._streng && soort) { kand.length = 0; ring(6); } else ring(soort === 'o' ? 36 : soort ? 44 : g._streng ? 110 : 70);
     let best = null;
     for (const [dx, dy] of kand) { const d = { l: x.d.l + dx, r: x.d.r + dx, t: x.d.t + dy, b: x.d.b + dy }; if (!raakt(d, x.t, klaar)) { best = [dx, dy, d]; break; } }
+    if (!best && g._streng) { figHalo(x.t); klaar.set(x.t, x.d); continue; }   // geen vrije plek (een getal op de as waar een kromme doorheen gaat): de lijn wijkt onder het getal
     if (best) { const m = x.t.transform.baseVal.consolidate(), ex = m ? m.matrix.e : 0, ey = m ? m.matrix.f : 0;
       x.t.setAttribute('transform', `translate(${Math.round((ex + best[0]) * 10) / 10} ${Math.round((ey + best[1]) * 10) / 10})`); klaar.set(x.t, best[2]); }
     else if (soort === 'o') { x.t.style.display = 'none'; x.t.dataset.oweg = 1; }
