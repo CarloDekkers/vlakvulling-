@@ -1502,9 +1502,9 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
       <line clip-path="url(#c${id})" x1="${vert ? X(v) : X(x0)}" y1="${vert ? Y(y1) : Y(v)}" x2="${vert ? X(v) : X(x1)}" y2="${vert ? Y(y0) : Y(v)}" stroke="${kl}" stroke-width="2.5" stroke-dasharray="9 7"/>
       <text x="${vert ? X(v) + 7 : X(x1) - 6}" y="${vert ? Y(y1) + 20 : Y(v) - 8}" text-anchor="${vert ? 'start' : 'end'}" font-size="18" font-weight="700" font-style="italic" fill="${kl}" paint-order="stroke" stroke="#fff" stroke-width="4">${lab}</text></g>`; });
   let ivRand = '';   // randpunten van de intervallen: open of dicht bolletje op de x-as, boven de punten
-  (o.intervallen || []).forEach((iv, n) => { const [p0, q0] = iv, p = X(Math.max(x0, p0)), q = X(Math.min(x1, q0)), ya = Y(Math.min(Math.max(0, y0), y1));
+  (o.intervallen || []).forEach((iv, n) => { const [p0, q0] = iv, p = isFinite(p0) ? X(Math.max(x0, p0)) : X(x0) - 10, q = isFinite(q0) ? X(Math.min(x1, q0)) : X(x1) + 16, ya = Y(Math.min(Math.max(0, y0), y1));
     if (q > p) s += `<rect class="vs" style="--d:${0.3 + n * 0.3}s" x="${p}" y="${ya - 6}" width="${q - p}" height="12" rx="6" fill="#1f5fd1" fill-opacity=".35"/>`;
-    [p0, q0].forEach((v, k) => { const t = (iv.rand || [])[k]; if (isFinite(v) && v >= x0 && v <= x1 && (t === 'o' || t === '•')) ivRand += `<circle class="vs" style="--d:${0.5 + n * 0.3}s" cx="${X(v)}" cy="${ya}" r="6" fill="${t === 'o' ? '#fff' : '#d62f2f'}" stroke="#d62f2f" stroke-width="2.5"/>`; }); });
+    [p0, q0].forEach((v, k) => { const t = (iv.rand || [])[k]; if (isFinite(v) && v >= x0 && v <= x1 && (t === 'o' || t === '•')) ivRand += `<circle class="vs" style="--d:${0.5 + n * 0.3}s" cx="${X(v)}" cy="${ya}" r="6" fill="${t === 'o' ? '#fff' : '#1f5fd1'}" stroke="#1f5fd1" stroke-width="2.5"/>`; }); });
   // verticale lijnen uit ax + by = c, cirkels en lijnstukken (tekenen zich na de krommen)
   let dExtra = 0.3 + o.functies.length * 1.2;
   (o.vlijnen || []).forEach((v, i) => { const kl = KL[(o.functies.length) % 4], nm = (o.vnamen || {})[i];
