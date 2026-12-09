@@ -194,6 +194,7 @@ b.dl{font-weight:700;margin-right:.45em}
 span.kader{font-weight:700}
 .vraag img{display:block;max-width:100%;max-height:560px;margin:10px 0;border-radius:8px}
 .vraag img.rechts{float:right;max-width:46%;max-height:520px;margin:0 0 10px 22px}
+.vraag img.onder{margin:16px 0 4px}   /* een brede figuur staat onder de vraag */
 .vraag::after{content:"";display:block;clear:both}
 .par{font-size:14px;font-weight:800;color:#8a6d3b;margin:10px 4px 4px;text-transform:none}
 .uitwerking{padding-left:8px;border-left:6px solid #efe6d4;margin-left:4px}
@@ -4904,7 +4905,7 @@ function blokHTML(b) {
   keten.vraag = false;
   return `<div class="kop"><span class="label">${esc(opgLabel(o))}</span><span class="titel">${fmt(o.titel || '')}</span>
       <div class="blokknoppen">${st.length ? `<span class="teller"></span>` : ''}<button data-k="weg" title="Weghalen">✕</button></div></div>
-    <div class="vraag zien">${o.afbeelding ? `<img class="rechts" src="${esc(o.afbeelding)}" alt="" onload="if(this.naturalWidth>1.7*this.naturalHeight)this.classList.remove('rechts')">` : ''}${vraag}</div>
+    <div class="vraag zien">${o.afbeelding ? `<img class="rechts" src="${esc(o.afbeelding)}" alt="" onload="if(this.naturalWidth>1.7*this.naturalHeight){this.classList.remove('rechts');this.classList.add('onder');this.parentNode.appendChild(this)}">` : ''}${vraag}</div>
     ${st.length ? uitwerkingHTML(st) : ''}
     <div class="schrijfruimte"></div>`;
 }
