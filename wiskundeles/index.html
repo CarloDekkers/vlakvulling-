@@ -1439,7 +1439,8 @@ function opties(regel) {
     else if ((m = deel.match(/^labels?\s*:?\s*(uit|geen)$/i))) o.geenLabels = true;
     else if ((m = deel.match(/^schaal\s*:?\s*(gelijk|los)$/i))) o.schaal = m[1].toLowerCase();
     else if (/^(raster|ruitjes)$/i.test(deel)) o.raster = true;
-    else if (/^(getallen|asgetallen)$/i.test(deel)) o.getallen = true;   // getallen langs beide assen, zonder ruitjes (als het boek ze toont)
+    else if ((m = deel.match(/^(?:as)?getallen\s*:?\s*([xy]?)$/i))) o.getallen = m[1] ? m[1].toLowerCase() : 'xy';   // getallen langs beide assen (of één), zonder ruitjes (als het boek ze toont)
+    else if (/^(kaal|geen getallen)$/i.test(deel)) o.kaal = true;   // geen getallen en geen streepjes langs de assen (het boek laat ze weg: niet aflezen)
     else if (/^nulpunten$/i.test(deel)) o.nulpunten = true;
     else if (/^snijpunten$/i.test(deel)) o.snijpunten = true;
     else if (/^(top|toppen|extremen)$/i.test(deel)) o.top = true;
@@ -1458,7 +1459,7 @@ function opties(regel) {
 }
 /* assen met raster: één paneel (x0..x1 bij y0..y1, ex en ey pixels per eenheid, linksboven op (m, top)) */
 function paneelSVG(p) {
-  const { x0, x1, y0, y1, ex, ey, m, top, lx = 'x', ly = 'y', id, pi, piStap, raster, getallen, yKaal } = p;
+  const { x0, x1, y0, y1, ex, ey, m, top, lx = 'x', ly = 'y', id, pi, piStap, raster, getallen = '', kaal, yKaal } = p;
   const B = (x1 - x0) * ex, H = (y1 - y0) * ey, X = x => m + (x - x0) * ex, Y = y => top + (y1 - y) * ey;
   // stap tussen de getallen langs een as: genoeg ruimte voor de breedte van de getallen
   const breedte = (a, b) => 9.5 * Math.max(getal(a).length, getal(b).length) + 10;
@@ -1469,14 +1470,14 @@ function paneelSVG(p) {
   if (raster) for (let x = Math.ceil(x0 / fx) * fx; x <= x1 + 1e-9; x += fx) s += `<line x1="${X(x)}" y1="${top}" x2="${X(x)}" y2="${top + H}" stroke="${Math.round(x / fx) % (sx / fx) ? '#eef2f8' : '#d7e3f3'}"/>`;
   if (raster) for (let y = Math.ceil(y0 / fy) * fy; y <= y1 + 1e-9; y += fy) s += `<line x1="${m}" y1="${Y(y)}" x2="${m + B}" y2="${Y(y)}" stroke="${Math.round(y / fy) % (sy / fy) ? '#eef2f8' : '#d7e3f3'}"/>`;
   const ax = Math.min(Math.max(0, y0), y1), ay = Math.min(Math.max(0, x0), x1);
-  if (!raster) { for (let k = Math.ceil(x0 / sx - 1e-9); k * sx <= x1 + 1e-9; k++) if (Math.abs(k * sx) > 1e-9) s += `<line x1="${X(k * sx)}" y1="${Y(ax) - 4}" x2="${X(k * sx)}" y2="${Y(ax) + 4}" stroke="#2e2a23" stroke-width="1.5"/>`;
+  if (!raster && !kaal) { for (let k = Math.ceil(x0 / sx - 1e-9); k * sx <= x1 + 1e-9; k++) if (Math.abs(k * sx) > 1e-9) s += `<line x1="${X(k * sx)}" y1="${Y(ax) - 4}" x2="${X(k * sx)}" y2="${Y(ax) + 4}" stroke="#2e2a23" stroke-width="1.5"/>`;
     for (let y = Math.ceil(y0 / sy) * sy; y <= y1 + 1e-9; y += sy) if (Math.abs(y) > 1e-9) s += `<line x1="${X(ay) - 4}" y1="${Y(y)}" x2="${X(ay) + 4}" y2="${Y(y)}" stroke="#2e2a23" stroke-width="1.5"/>`; }
   s += `<line x1="${m - 10}" y1="${Y(ax)}" x2="${m + B + 16}" y2="${Y(ax)}" stroke="#2e2a23" stroke-width="2"/>`;   // geen pijlpunten aan de assen, zoals in de methode
   s += `<line x1="${X(ay)}" y1="${top + H + 10}" x2="${X(ay)}" y2="${top - 16}" stroke="#2e2a23" stroke-width="2"/>`;
   s += `<text x="${m + B + 14}" y="${Y(ax) + 24}" font-size="20" font-style="italic" fill="#2e2a23" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round" data-as="1">${svgTekst(lx)}</text><text x="${X(ay) + 10}" y="${top - 8}" font-size="20" font-style="italic" fill="#2e2a23" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round" data-as="1">${svgTekst(ly)}</text>`;
-  for (let k = Math.ceil(x0 / sx - 1e-9); k * sx <= x1 + 1e-9; k++) { const x = k * sx; if (Math.abs(x) > 1e-9) s += `<text x="${X(x)}" y="${Y(ax) + 20}" font-size="15" text-anchor="middle" fill="#6f675a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" data-as="1">${pi ? piLabel(x) : getal(x)}</text>`; }
+  if (!kaal && getallen !== 'y') for (let k = Math.ceil(x0 / sx - 1e-9); k * sx <= x1 + 1e-9; k++) { const x = k * sx; if (Math.abs(x) > 1e-9) s += `<text x="${X(x)}" y="${Y(ax) + 20}" font-size="15" text-anchor="middle" fill="#6f675a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" data-as="1">${pi ? piLabel(x) : getal(x)}</text>`; }
   const yEen = Math.ceil(Math.max(y0, 1e-9) / sy) * sy;
-  for (let y = Math.ceil(y0 / sy) * sy; y <= y1 + 1e-9; y += sy) if (Math.abs(y) > 1e-9 && (raster || getallen || !yKaal && Math.abs(y - yEen) < 1e-9)) s += `<text x="${X(ay) - 7}" y="${Y(y) + 5}" font-size="15" text-anchor="end" fill="#6f675a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" data-as="1">${getal(y)}</text>`;
+  for (let y = Math.ceil(y0 / sy) * sy; y <= y1 + 1e-9; y += sy) if (Math.abs(y) > 1e-9 && !kaal && (raster || getallen.includes('y') || getallen !== 'x' && !yKaal && Math.abs(y - yEen) < 1e-9)) s += `<text x="${X(ay) - 7}" y="${Y(y) + 5}" font-size="15" text-anchor="end" fill="#6f675a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" data-as="1">${getal(y)}</text>`;
   if (ax === 0 && ay === 0) s += `<text x="${X(0) - 7}" y="${Y(0) + 20}" font-size="15" text-anchor="end" fill="#6f675a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" data-as="1" font-style="italic">O</text>`;
   return { s, X, Y, B, H };
 }
@@ -1524,7 +1525,7 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
   const [ex, ey] = schalen(x1 - x0, y1 - y0, maxB, maxH, o.schaal);
   // links genoeg ruimte voor lange getallen langs de y-as (als die as aan de linkerkant staat)
   const m = x0 >= 0 ? Math.max(34, 9.5 * Math.max(getal(y0).length, getal(y1).length) + 18) : 34, id = ++svgNr;
-  const P = paneelSVG({ x0, x1, y0, y1, ex, ey, m, top: m, lx: o.as ? o.as[0] : 'x', ly: o.as ? o.as[1] : 'y', id, pi: o.pi, piStap: o.piStap, raster: o.raster, getallen: o.getallen, yKaal: !!(o.puntTekst || o.nulpunten || o.snijpunten || o.top) });
+  const P = paneelSVG({ x0, x1, y0, y1, ex, ey, m, top: m, lx: o.as ? o.as[0] : 'x', ly: o.as ? o.as[1] : 'y', id, pi: o.pi, piStap: o.piStap, raster: o.raster, getallen: o.getallen, kaal: o.kaal, yKaal: !!(o.puntTekst || o.nulpunten || o.snijpunten || o.top) });
   const { X, Y, B, H } = P;
   // tweede paneel onder de grafiek: de hellinggrafiek
   let P2 = null, top2 = 0, e2 = 0;
