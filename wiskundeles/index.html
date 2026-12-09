@@ -1188,7 +1188,7 @@ const schuifGetal = (v, d) => d == null ? String(Math.round(v * 100) / 100) : v.
 function schuifVul(t, s) { return t.replace(/\{([^{}|]+)(?:\|(\d))?\}/g, (m, e, d) => { try { const v = schuifFormule(e)(0, s); return isFinite(v) ? schuifGetal(v, d == null ? null : +d) : '0'; } catch (z) { return '?'; } }); }
 /* labels die met de schuif meebewegen: bij elke stand een stukje opzij als ze een lijn of kromme raken */
 function schuifLabels(svg) {
-  const ts = [...svg.querySelectorAll('text')].filter(t => t.hasAttribute('data-s-x') || t.hasAttribute('data-s-y') || !t.dataset.as && !t.dataset.halo && !t.closest('.pt-info,.kinfo,[data-s-tekst]') && !t.hasAttribute('data-s-tekst') && t.textContent.trim().length <= 12 && /^(translate\([^)]*\))?$/.test(t.getAttribute('transform') || '')); if (!ts.length || !svg.getBoundingClientRect().width) return;
+  const ts = [...svg.querySelectorAll('text')].filter(t => t.hasAttribute('data-s-x') || t.hasAttribute('data-s-y') || !t.dataset.as && !t.dataset.halo && !t.closest('.pt-info,.kinfo,[data-s-tekst],[data-kolom]') && !t.hasAttribute('data-s-tekst') && t.textContent.trim().length <= 12 && /^(translate\([^)]*\))?$/.test(t.getAttribute('transform') || '')); if (!ts.length || !svg.getBoundingClientRect().width) return;
   const weg = e => { for (let x = e; x && x !== svg; x = x.parentElement) if (x.style && x.style.display === 'none' || x.getAttribute && x.getAttribute('display') === 'none') return true; return false; };
   const p = [];
   for (const e of svg.querySelectorAll('path,line,polyline,polygon,circle,ellipse')) { if (e.closest('defs,clipPath,marker,mask,text') || weg(e)) continue;
@@ -1201,7 +1201,8 @@ function schuifLabels(svg) {
     t.dataset.sbasis ? t.setAttribute('transform', t.dataset.sbasis) : t.removeAttribute('transform');
     const b = t.getBBox(), m0 = t.transform.baseVal.consolidate(), ex = m0 ? m0.matrix.e : 0, ey = m0 ? m0.matrix.f : 0;
     const l = b.x + ex + 1, r = b.x + ex + b.width - 1, o = b.y + ey + b.height * 0.18, d = b.y + ey + b.height * 0.86;
-    const raak = (dx, dy) => { for (let i = 0; i < p.length; i += 3) { const m = p[i + 2]; if (p[i] > l + dx - m && p[i] < r + dx + m && p[i + 1] > o + dy - m && p[i + 1] < d + dy + m) return true; } return false; };
+    const andere = !(t.hasAttribute('data-s-x') || t.hasAttribute('data-s-y')) ? [] : [...svg.querySelectorAll('text')].filter(u => u !== t && !weg(u) && u.textContent.trim() && getComputedStyle(u).opacity !== '0').map(u => { const bb = u.getBBox(), mm = u.transform.baseVal.consolidate(); if (mm && (mm.matrix.b || mm.matrix.c)) return null; return [bb.x + (mm ? mm.matrix.e : 0), bb.y + (mm ? mm.matrix.f : 0), bb.width, bb.height]; }).filter(Boolean);
+    const raak = (dx, dy) => { if (andere.some(([x, y, w, h]) => l + dx < x + w && r + dx > x && o + dy < y + h * 0.86 && d + dy > y + h * 0.18)) return true; for (let i = 0; i < p.length; i += 3) { const m = p[i + 2]; if (p[i] > l + dx - m && p[i] < r + dx + m && p[i + 1] > o + dy - m && p[i + 1] < d + dy + m) return true; } return false; };
     if (!raak(0, 0)) continue;
     let best = null;
     for (let rr = 4; rr <= 32 && !best; rr += 4) for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6, dx = Math.round(rr * Math.cos(a)), dy = Math.round(rr * Math.sin(a));
@@ -5234,7 +5235,7 @@ function figOntwijk(g) {
   const info = teksten.filter(t => zicht(t) || t.closest('[data-stap],[data-tot]')).map(t => ({ t, d: doos(t), dyn: dyn(t) || t.hasAttribute('data-vast'), draai: t.dataset.otr && !/^translate\([^)]*\)$/.test(t.dataset.otr) }));
   const klaar = new Map(), los = [];
   if (g._streng) for (const x of info) if (x.t.dataset.as) { if (raakt(x.d, x.t, new Map())) figHalo(x.t); klaar.set(x.t, x.d); }   // getallen langs de assen blijven op hun plek; gaat er een lijn door, dan wijkt die lijn
-  for (const x of info) { if (klaar.has(x.t)) continue; if (x.dyn || x.draai || !raakt(x.d, x.t, klaar)) klaar.set(x.t, x.d); else los.push(x); }
+  for (const x of info) { if (klaar.has(x.t)) continue; if (x.dyn || x.draai || x.t.closest('[data-kolom]') || !raakt(x.d, x.t, klaar)) klaar.set(x.t, x.d); else los.push(x); }
   for (const x of los) {
     const soort = x.t.dataset.as, kand = [], ring = (rmax) => { for (let r = 2; r <= rmax; r += 2) { const n = Math.max(8, Math.round(r * 1.2)); for (let i = 0; i < n; i++) { const a = 2 * Math.PI * i / n; kand.push([Math.round(r * Math.cos(a)), Math.round(r * Math.sin(a))]); } } };
     if (soort === 'x') for (let r = 2; r <= 40; r += 2) for (const dy of [r, -r]) for (const dx of [0, -2, 2]) kand.push([dx, dy]);
