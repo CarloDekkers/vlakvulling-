@@ -4410,7 +4410,7 @@ function regelHTML(r) {
   let t = r.trim().replace(/\broot\((\w{1,3}),\s+/g, 'root($1,');
   if (t.startsWith('|')) { regelHTML.pijp = true; vglSt.aan = false; keten.lhs = null; try { return '<span class="uitl-m"></span>' + regelHTML(t.slice(1).trim()); } finally { regelHTML.pijp = false; } }
   // "a ..." in de uitwerking: een deelletter als de vraag die deelvraag heeft en het de volgende is
-  if (!gl && !keten.vraag && dlUit.letters.length) { const m = t.match(/^\*\*([a-p])\*\*\s+|^([a-p])(?:[.)]\s*|\s+(?![=<>≈≤≥+·:;,]|[\-−]\s))/); const l = m && (m[1] || m[2]), j = l ? dlUit.letters.indexOf(l) : -1;
+  if (!gl && !keten.vraag && dlUit.letters.length) { const m = t.match(/^\*\*([a-p])\*\*\s+|^([a-p])(?:[.)]\s*|\s+(?![=<>≈≤≥≠∈+·:;,]|[\-−]\s|(?:even|oneven|negatief|positief|groter|kleiner|is|ligt)\b))/); const l = m && (m[1] || m[2]), j = l ? dlUit.letters.indexOf(l) : -1;
     if (l && j >= dlUit.i && !/^(gr|grafiek|getallenlijn|toenamediagram|driehoek|gelijkvormig|foto|hoek|eenheidscirkel|figuur)\b/i.test(t.slice(m[0].length))) { dlUit.i = j + 1; return `<b class="dlt">${l}.</b>` + naLabel(t.slice(m[0].length)); } }
   if (t.startsWith('<< ')) return '<span class="nalinks"></span>' + regelHTML(t.slice(3));
   if (t.startsWith('< ')) return '<span class="dlstop"></span>' + regelHTML(t.slice(2));   // een tekstregel tussen de deelvragen: weer helemaal links (niet ingesprongen onder a)   // vanaf hier onder de figuur, naar links (naFiguur)
@@ -4643,7 +4643,8 @@ function uitwerkingHTML(st) {
       if (!rij || rij.reken.length) rijen.push(rij = { figs: [], reken: [] });
       rij.figs.push([i, [r]]);
     } else {
-      if (!rij) rijen.push(rij = { figs: [], reken: [] });
+      // een nieuwe deelvraag (b., **b**) terwijl naast de figuur al tekst van de vorige staat: onder de figuur verder, over de hele breedte
+      if (!rij || rij.figs.length && rij.reken.length && /^\s*(?:\*\*[a-p]\*\*|[a-p]\.)\s/.test(r)) rijen.push(rij = { figs: [], reken: [] });
       const l = rij.reken[rij.reken.length - 1];
       if (l && l[0] === i) l[1].push(r); else rij.reken.push([i, [r]]);
     }
