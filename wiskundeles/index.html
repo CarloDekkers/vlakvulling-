@@ -4436,7 +4436,10 @@ function regelHTML(r) {
   { const dv = t.match(/^\*\*([a-p])\*\*\s+/); if (dv) return `<b class="dlt">${dv[1]}.</b>` + regelHTML(t.slice(dv[0].length)); }
   const dl = t.match(/^([a-p])\.\s+/);   // "a. ..." of "a. driehoek: ..."
   if (dl) { const rest = t.slice(dl[0].length), fig = /^(gr|grafiek|getallenlijn|toenamediagram|driehoek|gelijkvormig|foto|hoek|eenheidscirkel)\s*:/i.test(rest);
+    if (!fig) return `<b class="dlt">${dl[1]}.</b>` + regelHTML(rest);   // net als **a**: vet "a." en de regels erna springen in
     return `<b class="dl">${dl[1]}</b>` + (fig ? '<br>' : '') + regelHTML(rest); }
+  // "a) Bereken ..." of "a Bereken ..." (zoals in het boek): ook vet "a."; niet bij "a = 3", "a f(3)" of "f stijgt ..." (een hoofdletter erna)
+  { const dv = t.match(/^([a-p])(?:\)\s*|\s+(?=[A-ZÀ-Ý][a-zà-ÿ]))/); if (dv) return `<b class="dlt">${dv[1]}.</b>` + regelHTML(t.slice(dv[0].length)); }
   try {
     { const f = t.match(/^figuur(\s+rechts)?\s*:\s*(.+)$/i);
       if (f) { const k = f[2].trim(), svg = huidig && huidig.figuren && huidig.figuren[k];
