@@ -4429,9 +4429,13 @@ function stappenVan(o) {
   }
   return st;
 }
+const dlUit = { letters: [], i: 0 };
 function regelHTML(r) {
   let t = r.trim().replace(/\broot\((\w{1,3}),\s+/g, 'root($1,');
   if (t.startsWith('|')) { regelHTML.pijp = true; vglSt.aan = false; keten.lhs = null; try { return '<span class="uitl-m"></span>' + regelHTML(t.slice(1).trim()); } finally { regelHTML.pijp = false; } }
+  // "a ..." in de uitwerking: een deelletter als de vraag die deelvraag heeft en het de volgende is
+  if (!keten.vraag && dlUit.letters.length) { const m = t.match(/^\*\*([a-p])\*\*\s+|^([a-p])(?:[.)]\s*|\s+(?![=<>≈≤≥+·:;,]|[\-−]\s))/); const l = m && (m[1] || m[2]), j = l ? dlUit.letters.indexOf(l) : -1;
+    if (l && j >= dlUit.i && !/^(gr|grafiek|getallenlijn|toenamediagram|driehoek|gelijkvormig|foto|hoek|eenheidscirkel|figuur)\b/i.test(t.slice(m[0].length))) { dlUit.i = j + 1; return `<b class="dlt">${l}.</b>` + regelHTML(t.slice(m[0].length)); } }
   if (t.startsWith('<< ')) return '<span class="nalinks"></span>' + regelHTML(t.slice(3));   // vanaf hier onder de figuur, naar links (naFiguur)
   // "**a** ..." (deelvraag): vet "a." en een spatie; de regels erna springen in tot onder de tekst (deelInspring)
   { const dv = t.match(/^\*\*([a-p])\*\*\s+/); if (dv) return `<b class="dlt">${dv[1]}.</b>` + regelHTML(t.slice(dv[0].length)); }
@@ -4592,6 +4596,8 @@ function blokHTML(b) {
   const o = zoekOpgave(b.ref);
   if (!o) return `<div class="kop"><span class="label">?</span><span class="titel">Deze opgave bestaat niet meer</span><div class="blokknoppen"><button data-k="weg" title="Weghalen">✕</button></div></div><div class="schrijfruimte"></div>`;
   const st = stappenVan(o); huidig = o; keten.lhs = null; keten.voor = null; vglSt.aan = false; keten.vraag = true;
+  // de deelvragen (a, b, c, ...) in de vraag: in de uitwerking wordt "a f(3) = 9" dan ook een vet "a." (alleen de eerstvolgende letter)
+  dlUit.letters = String(o.vraag || '').split('\n').map(r => (r.trim().match(/^(?:\*\*([a-p])\*\*|([a-p])[.)]\s|([a-p])\s+(?=[A-ZÀ-Ý][a-zà-ÿ]))/) || []).slice(1).find(Boolean)).filter(Boolean); dlUit.i = 0;
   const vraag = String(o.vraag || '').split('\n').map(r => `<div>${regelHTML(r)}</div>`).join('');
   keten.vraag = false;
   return `<div class="kop"><span class="label">${esc(opgLabel(o))}</span><span class="titel">${fmt(o.titel || '')}</span>
