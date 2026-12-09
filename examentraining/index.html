@@ -364,9 +364,22 @@ svg.grafiek .balk{transform:scaleX(0);transition:transform 1s ease-in-out}
 #paneel.open{transform:none}
 .pkop{display:flex;align-items:center;gap:10px;padding:14px 16px 10px}
 .pkop h2{margin:0;font-size:22px;flex:1}
-#zoek{margin:0 16px 8px;height:46px;border-radius:12px;border:1px solid var(--line);background:#fff;padding:0 14px;font:inherit;font-size:17px}
 #boekKeuze{margin:0 16px 8px;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;padding:0 10px;font:inherit;font-size:16px}
-#lijst{flex:1;overflow:auto;padding:0 16px 10px}
+#kolommen{flex:1;display:flex;min-height:0}
+#kolommen>div{overflow:auto;padding:0 14px 10px}
+#lijst{flex:0 1 420px;min-width:230px}
+#lijst2,#lijst3{display:none;border-left:1px solid var(--line);background:#fbf8f1}
+#lijst2{flex:0 1 360px;min-width:210px}
+#lijst3{flex:1 1 430px;min-width:260px}
+#paneel.k2{width:min(800px,100vw)}#paneel.k3{width:min(1240px,100vw)}
+#paneel.k2 #lijst2,#paneel.k3 #lijst3{display:block}
+#paneel{transition:transform .25s,width .2s}
+.kolkop{font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft);padding:16px 4px 6px}
+.hst-k .pijl,.par-k .pijl{order:3;font-size:22px;color:var(--soft)}
+.hst-k.aan,.par-k.aan{background:#efe6d4;border-radius:10px}
+.par-k{padding-left:4px}
+#lijst3 .par-l{padding:4px 0 8px}
+.gek{background:var(--acc);color:#fff;border-radius:10px;font-size:12px;font-weight:800;padding:1px 7px;margin-left:4px}
 .hst{margin:12px 0 6px;font-weight:800;color:var(--acc)}
 .hst-k,.par-k{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;font:inherit;color:inherit;cursor:pointer}
 .hst-k{font-weight:800;font-size:19px;color:var(--acc);padding:12px 4px 8px;border-bottom:2px solid var(--line)}
@@ -643,8 +656,7 @@ dialog.pdfdlg{max-width:min(1100px,96vw);display:none;flex-direction:column;heig
   <div class="pkop"><h2>Opgaven</h2><button class="knop" id="nieuweOpgave">+ Nieuwe opgave</button><button class="ik" id="paneelDicht" title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <select id="boekKeuze"></select>
   <div id="weergave"><button data-w="examen">Per examen</button><button data-w="onderwerp">Per onderwerp</button></div>
-  <input id="zoek" type="search" placeholder="Zoek: bijvoorbeeld 2026 of limiet" autocomplete="off">
-  <div id="lijst"></div>
+  <div id="kolommen"><div id="lijst"></div><div id="lijst2"></div><div id="lijst3"></div></div>
   <div class="pvoet">
     <button class="knop hoofd" id="opBord" disabled><span class="zet">Zet </span>op het bord</button>
     <button class="knop pik" id="exporteer" title="Exporteren" aria-label="Exporteren"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Exporteren</span></button>
@@ -722,7 +734,7 @@ dialog.pdfdlg{max-width:min(1100px,96vw);display:none;flex-direction:column;heig
 <dialog id="uitleg">
   <div class="dkop"><h2>Hoe werkt Examentraining?</h2><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="dinh" style="font-size:16.5px;line-height:1.55">
-    <p><b>Opgaven op het bord.</b> Tik op <b>Opgaven</b>, kies een of meer opgaven (of zoek op nummer, bijvoorbeeld <i>44 45</i>) en tik op <b>Zet op het bord</b>. Ze komen onder elkaar te staan.</p>
+    <p><b>Opgaven op het bord.</b> Tik op <b>Opgaven</b>, kies een hoofdstuk en een paragraaf (ze openen rechts), tik de opgaven aan die je wilt en tik op <b>Zet op het bord</b>. Ze komen onder elkaar te staan.</p>
     <p><b>Stap voor stap.</b> Tik op de groene knop <b>▶</b> rechts in de balk voor de volgende stap, of op <b>◀</b> om terug te gaan. Met een presenter of het toetsenbord werkt ook: spatie, pijl rechts of Page Down. Terug: pijl links. De stappen gelden voor de opgave waar je het laatst op tikte of schreef. Met het handje kun je ook gewoon op de opgave tikken.</p>
     <p><b>Schrijven.</b> Met de pen schrijf je overal, ook in de opgave en in plaatjes. Wat je schrijft blijft bij de opgave, ook als je opgaven weghaalt of stappen toont.</p>
     <p><b>Nette vormen.</b> De <b>pen</b> is om gewoon te schrijven: daar verandert niets aan. Met het gereedschap <b>Vormen</b> (de knop met de lijn en het rondje) wordt alles wat je tekent vanzelf netjes. Wil je dat de pen ook vormen netjes maakt als je hem aan het eind even stilhoudt, zet dat dan aan bij Meer. Een lijn die bijna recht staat, komt precies horizontaal of verticaal.</p>
@@ -7876,7 +7888,6 @@ function vulBoeken() {
   $('boekenLijst').innerHTML = boeken.map(b => `<option value="${esc(b)}">`).join('');
 }
 $('boekKeuze').addEventListener('change', () => { opslag.schrijf('boek', $('boekKeuze').value); vulLijst(); });
-$('zoek').addEventListener('input', vulLijst);
 function past(o, z) {
   if (!z.length) return true;
   return z.some(w => {
@@ -7888,7 +7899,7 @@ function past(o, z) {
     return (o.titel + ' ' + o.htitel + ' ' + o.hoofdstuk + ' ' + o.vraag + ' ' + o.nr + ' ' + (o.paragraaf || '') + ' ' + (o.onderwerpen || []).join(' ')).toLowerCase().includes(w);
   });
 }
-const menuOpen = new Set(opslag.lees('menuOpen', []));
+let menuSel = { h: null, p: null };   // gekozen hoofdstuk en paragraaf; na 'Zet op het bord' weer leeg
 /* onderwerpen in vaste volgorde; Meetkunde heeft deelonderwerpen */
 const ONDERWERPEN = [
   ['Differentiëren'], ['Integreren'], ['Limieten en asymptoten'], ['Perforaties'], ['Logaritme en functies'], ['Machtsfuncties'], ['Inverse functies'], ['Goniometrie'],
@@ -7901,9 +7912,10 @@ zetWeergave(weergave);
 $('weergave').addEventListener('click', e => { const k = e.target.closest('[data-w]'); if (k) { zetWeergave(k.dataset.w); vulLijst(); } });
 const examenSort = (a, b) => String(b).localeCompare(String(a), 'nl', { numeric: true });   // nieuwste examen eerst
 function vulLijst() {
-  const boek = $('boekKeuze').value, z = $('zoek').value.toLowerCase().split(/[\s,]+/).filter(Boolean), zoekt = z.length > 0;
+  const boek = $('boekKeuze').value, z = [], zoekt = false;
   const lijst = alleOpgaven().filter(o => (!boek || o.boek === boek) && past(o, z));
-  const pijl = open => `<span class="pijl">${open ? '▾' : '▸'}</span>`;
+  const pijl = open => '<span class="pijl">›</span>', telGek = l => { const n = l.filter(o => gekozen.has(sleutel(o))).length; return n ? `<span class="gek">${n}</span>` : ''; };
+  let k2 = '', k3 = '', kop2 = '', kop3 = '';
   const item = (o, metExamen) => {
     const th = o.soort === 'theorie', n = stappenVan(o).length, ex = o.punten != null;
     if (o.leerlijn && /^(Uitleg|Voorbeeld|Opgave) /.test(String(o.nr))) {
@@ -7931,9 +7943,10 @@ function vulLijst() {
   const metEx = weergave === 'onderwerp';
   $('lijst').innerHTML = kop.length ? kop.map(g => {
     const n = new Set([...g.delen.values()].flat().map(sleutel)).size;
-    const hOpen = zoekt || menuOpen.has('H|' + g.k) || kop.length === 1 && !menuOpen.has('h|' + g.k);
-    let h = `<button class="hst-k" data-open="${esc('H|' + g.k)}">${pijl(hOpen)}<span>${esc(g.kop)}${g.klein ? `<small>${esc(g.klein)}</small>` : ''}</span><span class="aantal">${n}</span></button>`;
+    const hOpen = menuSel.h === 'H|' + g.k;
+    let h = `<button class="hst-k${hOpen ? ' aan' : ''}" data-open="${esc('H|' + g.k)}">${pijl(hOpen)}<span>${esc(g.kop)}${g.klein ? `<small>${esc(g.klein)}</small>` : ''}</span><span class="aantal">${n}</span></button>`;
     if (!hOpen) return h;
+    kop2 = g.kop;
     const delen = [...g.delen].map(([p, l]) => [p, l.sort((a, b) => metEx && !(a.leerlijn && b.leerlijn) ? (a.soort === 'theorie') !== (b.soort === 'theorie') ? (a.soort === 'theorie' ? -1 : 1) : examenSort(a.hoofdstuk, b.hoofdstuk) || nrSort(a.nr, b.nr) : opgSort(a, b))]);
     const llNr = p => /^Leerlijn /.test(p) ? parseFloat(p.slice(9)) || 0 : null;
     if (metEx) delen.sort((a, b) => { const la = llNr(a[0]), lb = llNr(b[0]);
@@ -7941,21 +7954,24 @@ function vulLijst() {
       return (a[0].includes('Uitleg') ? -1 : 0) - (b[0].includes('Uitleg') ? -1 : 0) || examenSort(a[0], b[0]); });
     else delen.sort((a, b) => opgSort(a[1][0], b[1][0]));
     for (const [p, l] of delen) {
-      const pk = 'P|' + g.k + '|' + p, pOpen = zoekt || menuOpen.has(pk), nTh = l.filter(o => o.soort === 'theorie').length;
-      h += `<button class="par-k" data-open="${esc(pk)}">${pijl(pOpen)}<span>${esc(p)}</span><span class="aantal">${l.length - nTh}${nTh ? ` · <i>${nTh} uitleg</i>` : ''}</span></button>`;
-      if (pOpen) h += `<div class="par-l">${l.map(o => item(o, metEx)).join('')}</div>`;
+      const pk = 'P|' + g.k + '|' + p, pOpen = menuSel.p === pk, nTh = l.filter(o => o.soort === 'theorie').length;
+      k2 += `<button class="par-k${pOpen ? ' aan' : ''}" data-open="${esc(pk)}">${pijl(pOpen)}<span>${esc(p)}${telGek(l)}</span><span class="aantal">${l.length - nTh}${nTh ? ` · <i>${nTh} uitleg</i>` : ''}</span></button>`;
+      if (pOpen) kop3 = p; if (pOpen) k3 = `<div class="par-l">${l.map(o => item(o, metEx)).join('')}</div>`;
     }
     return h;
   }).join('') : `<div class="leeg-melding">Nog geen opgaven. Lees een examen in met <b>Importeren</b>.</div>`;
+  $('lijst2').innerHTML = k2 ? `<div class="kolkop">${esc(kop2)}</div>` + k2 : '';
+  $('lijst3').innerHTML = k3 ? `<div class="kolkop">${esc(kop3)}</div>` + k3 : '';
+  $('paneel').classList.toggle('k2', !!k2); $('paneel').classList.toggle('k3', !!k3);
   $('opBord').disabled = !gekozen.size;
   $('opBord').innerHTML = '<span class="zet">Zet </span>op het bord' + (gekozen.size ? ` (${gekozen.size})` : '');
 }
-$('lijst').addEventListener('click', e => {
+$('kolommen').addEventListener('click', e => {
   const kn = e.target.closest('[data-open]');
-  if (kn) { const k = kn.dataset.open, isOpen = kn.querySelector('.pijl').textContent === '▾', rest = k.slice(2);
-    if (k.startsWith('H|')) { if (isOpen) { menuOpen.delete(k); menuOpen.add('h|' + rest); } else { menuOpen.add(k); menuOpen.delete('h|' + rest); } }
-    else isOpen ? menuOpen.delete(k) : menuOpen.add(k);
-    opslag.schrijf('menuOpen', [...menuOpen]); vulLijst(); return; }
+  if (kn) { const k = kn.dataset.open;   // hoofdstuk: paragrafen in een strook rechts; paragraaf: opgaven in de volgende strook
+    if (k.startsWith('H|')) menuSel = menuSel.h === k ? { h: null, p: null } : { h: k, p: null };
+    else menuSel.p = menuSel.p === k ? null : k;
+    vulLijst(); return; }
   const r = e.target.closest('.opg'); if (!r) return;
   if (e.target.closest('[data-bew]')) { openEditor(zoekOpgave(r.dataset.k)); return; }
   const k = r.dataset.k; gekozen.has(k) ? gekozen.delete(k) : gekozen.add(k); vulLijst();
@@ -7965,7 +7981,7 @@ $('opBord').addEventListener('click', () => {
   const lijst = [...gekozen].map(zoekOpgave).filter(Boolean).sort((a, b) => String(a.hoofdstuk).localeCompare(String(b.hoofdstuk), 'nl', { numeric: true }) || opgSort(a, b));
   let eerste = null;
   for (const o of lijst) { const b = { id: nieuwId(), soort: 'opgave', ref: sleutel(o), stap: 0 }; eerste = eerste || b; voegBlokToe(b, false); }
-  gekozen.clear(); sluitPaneel();
+  gekozen.clear(); menuSel = { h: null, p: null }; sluitPaneel();
   if (eerste) { actief = eerste.id; requestAnimationFrame(() => { const el = blokEl(eerste.id); if (el) bord.scrollTo({ top: el.offsetTop * s + schaalEl.offsetTop - 10, behavior: 'smooth' }); }); }
 });
 
