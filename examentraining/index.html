@@ -4090,7 +4090,13 @@ function driehoekSVG(regel, foto = null) {
       mp = best.m0; if (best.kant < 0) nn = [-nn[0], -nn[1]];
       tekstVakken.push([mp[0] + af * nn[0], mp[1] + af * nn[1], tw, th]);
     }
-    svg += `<text class="vs" style="--d:1.9s" data-zv="${Math.round(nn[0] * 1000) / 1000} ${Math.round(nn[1] * 1000) / 1000}" x="${r1(mp[0] + af * nn[0])}" y="${r1(mp[1] + af * nn[1] + 8)}" font-size="22" font-weight="700" text-anchor="middle" fill="${zijKleur[sk(a, b)] || (paren.length ? '#2e2a23' : '#d62f2f')}" paint-order="stroke" stroke="#fff" stroke-width="5">${svgTekst(t)}</text>`; }
+    // een woord bij een (bijna) verticale zijde (overstaand): vanaf de lijn naar buiten, zodat het bij het vergroten niet de driehoek in schuift;
+    // valt het buiten de rand, dan wordt het plaatje breder (ruim: op het bord worden de letters tot bijna 2 keer zo groot)
+    let anker = 'middle', tx = mp[0] + af * nn[0];
+    if (!metPijl && Math.abs(nn[0]) > 0.8 && tl > 3) { anker = nn[0] > 0 ? 'start' : 'end'; tx = mp[0] + nn[0] * 12; }
+    if (!foto) { const cy = mp[1] + af * nn[1], hh = 0.9 * th + 4, l = anker === 'start' ? tx : anker === 'end' ? tx - 1.3 * tw : tx - 0.65 * tw, r = anker === 'start' ? tx + 1.3 * tw : anker === 'end' ? tx : tx + 0.65 * tw;
+      if (anker !== 'middle' && (l < 0 || r > W)) uit.push([l - 6, cy - hh], [r + 6, cy + hh]); }
+    svg += `<text class="vs" style="--d:1.9s" data-zv="${Math.round(nn[0] * 1000) / 1000} ${Math.round(nn[1] * 1000) / 1000}" x="${r1(tx)}" y="${r1(mp[1] + af * nn[1] + 8)}" font-size="22" font-weight="700" text-anchor="${anker}" fill="${zijKleur[sk(a, b)] || (paren.length ? '#2e2a23' : '#d62f2f')}" paint-order="stroke" stroke="#fff" stroke-width="5">${svgTekst(t)}</text>`; }
   if (uit.length && !foto) {   // past de maatpijl niet binnen de rand, dan wordt het plaatje groter
     const x0 = Math.min(0, ...uit.map(p => p[0] - 8)), y0 = Math.min(0, ...uit.map(p => p[1] - 8)), x1 = Math.max(W, ...uit.map(p => p[0] + 8)), y1 = Math.max(H, ...uit.map(p => p[1] + 8));
     svg = svg.replace(`width="${r1(W)}" height="${r1(H)}" viewBox="0 0 ${r1(W)} ${r1(H)}"`, `width="${r1(x1 - x0)}" height="${r1(y1 - y0)}" viewBox="${r1(x0)} ${r1(y0)} ${r1(x1 - x0)} ${r1(y1 - y0)}"`);
