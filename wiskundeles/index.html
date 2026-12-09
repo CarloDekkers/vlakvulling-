@@ -207,7 +207,7 @@ span.kader{font-weight:700}
 .reken .nw.los{display:block}
 .rij.breed{display:block}.rij.breed>.figs{max-width:none}
 .reken.meet .stap>div{width:max-content;white-space:nowrap}
-.reken>.kol{column-count:2;column-gap:48px;column-fill:auto;column-rule:2px dotted #efe6d4}
+.reken>.kol{column-count:2;column-gap:48px;column-fill:balance;column-rule:2px dotted #efe6d4}
 .reken>.kol+.kol{margin-top:18px;padding-top:18px;border-top:2px dotted #efe6d4}
 .reken>.kol .stap{break-inside:avoid}
 .stap.zien{opacity:1}
@@ -1335,8 +1335,8 @@ function lijnUit(root = vel) {
       const rg = document.createRange(); rg.selectNodeContents(l); const eind = (rg.getBoundingClientRect().right - r.left) / s;   // waar de tekst echt ophoudt
       return { l, basis, links, rechts: eind - links, ruimte: l.clientWidth, wens: (anker.getBoundingClientRect().left - r.left) / s }; });
     const minX = Math.max(...m.map(x => x.links)), maxX = Math.min(...m.map(x => x.ruimte - x.rechts - 2));
-    const X = Math.max(minX, Math.min(m[0].wens, maxX));
-    for (const x of m) { x.l.style.whiteSpace = ''; x.l.style.paddingLeft = Math.round(x.basis + Math.max(0, X - x.links)) + 'px'; }
+    const X = minX > maxX ? null : Math.max(minX, Math.min(m[0].wens, maxX));   // past het onder elkaar niet in de kolom, dan niet uitlijnen
+    for (const x of m) { x.l.style.whiteSpace = ''; x.l.style.paddingLeft = X === null ? '' : Math.round(x.basis + Math.max(0, X - x.links)) + 'px'; }
   };
   root.querySelectorAll('.uitwerking, .vraag, .reken').forEach(u => {
     let vorige = null, anker = null, groep = [];
@@ -4999,6 +4999,16 @@ function rijIndeling(root = vel) {
     if (f !== d) f.classList.toggle('los', !!(alle[i + 1] && alle[i + 1].firstElementChild && alle[i + 1].firstElementChild.classList.contains('uitl-m')));
     f.style.whiteSpace = ''; if (f.offsetWidth + (parseFloat(getComputedStyle(d).paddingLeft) || 0) > r.clientWidth - 24) f.style.whiteSpace = 'normal';   // ook de inspringing na "a." telt mee
   }));
+  // steekt naast de figuur toch nog iets buiten de kolom (een formule of antwoord dat niet kan afbreken),
+  // dan komt de figuur erboven en de berekening eronder over de hele breedte: een vergelijking wordt nooit afgekapt
+  root.querySelectorAll('.uitwerking .rij:not(.breed)').forEach(rij => {
+    const figs = rij.querySelector(':scope > .figs'), reken = rij.querySelector(':scope > .reken'); if (!figs || !reken) return;
+    const R = reken.getBoundingClientRect().right + 3, rg = document.createRange();
+    const uit = [...reken.querySelectorAll('.stap > div')].some(d => { rg.selectNodeContents(d); return rg.getBoundingClientRect().right > R; });
+    if (!uit) return;
+    rij.classList.add('breed'); figs.style.maxWidth = 'none';
+    figs.querySelectorAll('svg.grafiek').forEach(g => { g.style.width = ''; g.style.height = ''; });
+  });
   root.querySelectorAll('.uitwerking.zonderfig').forEach(u => {
     if (u._hoog === hoog) return;   // niet opnieuw schikken: verplaatsen start de animaties opnieuw
     u._hoog = hoog;
@@ -5015,10 +5025,9 @@ function rijIndeling(root = vel) {
     const groepen = []; let g = null, gh = 0;
     stukken.forEach((d, i) => { if (!g || gh + st[i].h > 1.9 * hoog) { groepen.push(g = { el: document.createElement('div'), h: 0 }); g.el.className = 'kol'; gh = 0; } g.el.appendChild(d); gh += st[i].h; g.h = gh; });
     r.replaceChildren(...groepen.map(x => x.el));
-    for (const x of groepen) {
-      let k = Math.min(hoog, x.h / 2 + 40); x.el.style.height = k + 'px';
-      for (let t = 0; t < 40 && x.el.scrollWidth > x.el.clientWidth + 2; t++) { k *= 1.05; x.el.style.height = k + 'px'; }
-    }
+    // twee kolommen die de browser zelf in evenwicht houdt: zonder vaste hoogte komt er nooit een derde kolom buiten beeld,
+    // ook niet als een stap later nog hoger wordt (breuken, wortels)
+    for (const x of groepen) x.el.style.height = '';
     // past een regel niet in de smalle kolom, dan toch gewoon onder elkaar
     if ([...r.querySelectorAll('.stap > div')].some(d => d.scrollWidth > d.clientWidth + 2)) r.replaceChildren(...delen);
   });
