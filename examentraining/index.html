@@ -4017,7 +4017,7 @@ function driehoekSVG(regel, foto = null) {
     // gekleurde hoek (paar): geen tweede boogje, wel de waarde in dezelfde kleur
     const pk = hoekKleur(h); if (pk) kleurHoek(h, pk, 1.9);
     const kl2 = pk || (paren.length ? '#2e2a23' : '#1f5fd1');   // naast gekleurde paren is een los blauw boogje verwarrend
-    svg += `<g class="vs" style="--d:1.9s">${pk ? '' : `<path d="${b.d}" fill="none" stroke="${kl2}" stroke-width="2.5"/>`}${tekst ? `<text x="${r1(V[0] + R * bis[0])}" y="${r1(V[1] + R * bis[1] + 7)}" font-size="21" font-weight="700" text-anchor="middle" fill="${kl2}" paint-order="stroke" stroke="#fff" stroke-width="5">${svgTekst(tekst)}</text>` : ''}</g>`; }
+    svg += `<g class="vs" style="--d:1.9s">${pk ? '' : `<path d="${b.d}" fill="none" stroke="${kl2}" stroke-width="2.5"/>`}${tekst ? `<text data-hv="${r1(V[0])} ${r1(V[1])} ${Math.round(bis[0] * 1000) / 1000} ${Math.round(bis[1] * 1000) / 1000} ${r1(R)} ${r1(.85 * been)} ${Math.round(half * 1000) / 1000}" x="${r1(V[0] + R * bis[0])}" y="${r1(V[1] + R * bis[1] + 7)}" font-size="21" font-weight="700" text-anchor="middle" fill="${kl2}" paint-order="stroke" stroke="#fff" stroke-width="5">${svgTekst(tekst)}</text>` : ''}</g>`; }
   // letters bij de punten: alle lijnen en cirkels als hindernis, en de hoeken met een boogje of vlakje
   const FS = 26, getekendeLijnen = [...zijden, ...extraLijn, ...stippel].filter(([a, b]) => pt[a] && pt[b]).map(([a, b]) => [pt[a], pt[b]]);
   for (const l of licht) { const a = l.match(/[A-Z](?:'|_\d)?/g); if (a && a.length === 2 && pt[a[0]] && pt[a[1]]) getekendeLijnen.push([pt[a[0]], pt[a[1]]]); }
@@ -4083,7 +4083,7 @@ function driehoekSVG(regel, foto = null) {
       mp = best.m0; if (best.kant < 0) nn = [-nn[0], -nn[1]];
       tekstVakken.push([mp[0] + af * nn[0], mp[1] + af * nn[1], tw, th]);
     }
-    svg += `<text class="vs" style="--d:1.9s" x="${r1(mp[0] + af * nn[0])}" y="${r1(mp[1] + af * nn[1] + 8)}" font-size="22" font-weight="700" text-anchor="middle" fill="${zijKleur[sk(a, b)] || (paren.length ? '#2e2a23' : '#d62f2f')}" paint-order="stroke" stroke="#fff" stroke-width="5">${svgTekst(t)}</text>`; }
+    svg += `<text class="vs" style="--d:1.9s" data-zv="${Math.round(nn[0] * 1000) / 1000} ${Math.round(nn[1] * 1000) / 1000}" x="${r1(mp[0] + af * nn[0])}" y="${r1(mp[1] + af * nn[1] + 8)}" font-size="22" font-weight="700" text-anchor="middle" fill="${zijKleur[sk(a, b)] || (paren.length ? '#2e2a23' : '#d62f2f')}" paint-order="stroke" stroke="#fff" stroke-width="5">${svgTekst(t)}</text>`; }
   if (uit.length && !foto) {   // past de maatpijl niet binnen de rand, dan wordt het plaatje groter
     const x0 = Math.min(0, ...uit.map(p => p[0] - 8)), y0 = Math.min(0, ...uit.map(p => p[1] - 8)), x1 = Math.max(W, ...uit.map(p => p[0] + 8)), y1 = Math.max(H, ...uit.map(p => p[1] + 8));
     svg = svg.replace(`width="${r1(W)}" height="${r1(H)}" viewBox="0 0 ${r1(W)} ${r1(H)}"`, `width="${r1(x1 - x0)}" height="${r1(y1 - y0)}" viewBox="${r1(x0)} ${r1(y0)} ${r1(x1 - x0)} ${r1(y1 - y0)}"`);
@@ -4721,7 +4721,7 @@ function figLabels(g) {
   const vorm = [...g.querySelectorAll('path,line,polyline,polygon,circle,ellipse')].filter(e => e.ownerSVGElement === g && !e.closest('clipPath,defs,marker,mask') && !dyn(e));
   const punten = vorm.filter(e => e.tagName === 'circle' && +e.getAttribute('r') > 2.5 && +e.getAttribute('r') < 13);
   const teksten = [...g.querySelectorAll('text')].filter(t => t.ownerSVGElement === g && !t.closest('defs') && !dyn(t) && t.textContent.trim());
-  if (!punten.length || !teksten.length) return;
+  if (!teksten.length) return;
   // elke lijn of kromme als reeks punten (eenmalig per figuur), met de halve lijndikte
   const lijnen = g._lijnen || (g._lijnen = vorm.filter(e => !punten.includes(e)).map(e => {
     const cs = getComputedStyle(e); if (cs.stroke === 'none' || cs.display === 'none') return null;
@@ -4747,6 +4747,34 @@ function figLabels(g) {
     pc.forEach((c, i) => { const dx = Math.max(x0 - c[0], 0, c[0] - x1), dy = Math.max(y0 - c[1], 0, c[1] - y1); if (Math.hypot(dx, dy) < c[2] + (punten[i] === eigen ? 5 : 1)) n += 12; });   // ook het eigen punt mag niet onder het label vallen
     for (const [t, b] of dozen) { if (t === zelf || figNooitSamen(t, zelf)) continue; const ox = Math.min(x1, b.x + b.width) - Math.max(x0, b.x), oy = Math.min(y1, b.y + b.height) - Math.max(y0, b.y); if (ox > 0 && oy > 0) n += 30 * ox * oy / (w * h) + 3; }
     return n; };
+  // een hoekwaarde (na het vergroten van de letters) die een been raakt: langs de deellijn verder de hoek in of eruit, tot hij vrij staat
+  for (const t of teksten) { const hv = t.dataset.hv; if (!hv) continue;
+    const [vx, vy, bx, by, R0, Rmax, half] = hv.split(' ').map(Number), b = dozen.get(t);
+    const ix = Math.min(2, b.width * 0.08), iy = b.height * 0.2, W = b.width - 2 * ix, H = b.height - 2 * iy;
+    const s0 = raak(b.x + ix, b.y + iy, W, H, null, t); if (s0 < 2) continue;
+    let keus = null, kScore = s0;
+    // langs de deellijn (d) en een stukje opzij (e), maar het midden blijft binnen de hoek: een lijn door de hoek (hoogtelijn) ontwijken
+    const mx = b.x + b.width / 2, my = b.y + b.height / 2;
+    for (let d = -24; d <= Math.max(0, Rmax - R0); d += 4) for (let e = -48; e <= 48; e += 6) { if (!d && !e) continue;
+      const dx = bx * d - by * e, dy = by * d + bx * e, px = mx + dx - vx, py = my + dy - vy, lp = Math.hypot(px, py) || 1;
+      if (half && Math.acos(Math.max(-1, Math.min(1, (px * bx + py * by) / lp))) > half * 0.92) continue;
+      const r0 = raak(b.x + ix + dx, b.y + iy + dy, W, H, null, t), sc = r0 + Math.hypot(d, 1.5 * e) / 60;
+      if (r0 < s0 && sc < kScore) { kScore = sc; keus = [dx, dy]; } }
+    if (keus) { t.setAttribute('transform', `translate(${Math.round(keus[0] * 10) / 10} ${Math.round(keus[1] * 10) / 10})`); dozen.set(t, doos(t)); }
+  }
+  // de lengte bij een zijde (na het vergroten) die zijn zijde of een andere lijn raakt: verder van de zijde af, of een stukje erlangs
+  for (const t of teksten) { const zv = t.dataset.zv; if (!zv || t.getAttribute('transform')) continue;
+    const [nx, ny] = zv.split(' ').map(Number), b = dozen.get(t);
+    const ix = Math.min(2, b.width * 0.08), iy = b.height * 0.2, W = b.width - 2 * ix, H = b.height - 2 * iy;
+    const s0 = raak(b.x + ix, b.y + iy, W, H, null, t); if (s0 < 2) continue;
+    let keus = null, kScore = s0;
+    for (let d = 0; d <= 36; d += 3) for (let e = -30; e <= 30; e += 6) { if (!d && !e) continue;
+      const dx = nx * d - ny * e, dy = ny * d + nx * e;
+      if (b.x + dx < vb.x + 1 || b.y + iy + dy < vb.y + 1 || b.x + b.width + dx > vb.x + vb.width - 1 || b.y + b.height - iy + dy > vb.y + vb.height - 1) continue;
+      const r0 = raak(b.x + ix + dx, b.y + iy + dy, W, H, null, t), sc = r0 + Math.hypot(d, e) / 50;
+      if (r0 < s0 && sc < kScore) { kScore = sc; keus = [dx, dy]; } }
+    if (keus) { t.setAttribute('transform', `translate(${Math.round(keus[0] * 10) / 10} ${Math.round(keus[1] * 10) / 10})`); dozen.set(t, doos(t)); }
+  }
   for (const t of teksten) {
     if (t.dataset.tr && !/^translate\([^)]*\)$/.test(t.dataset.tr)) continue;   // gedraaide teksten niet verplaatsen
     if (t.closest('[data-kolom]')) continue;
