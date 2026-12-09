@@ -1334,7 +1334,8 @@ function lijnUit(root = vel) {
       if (is && vorige && l.firstElementChild && l.firstElementChild.classList.contains('uitl-m')) {
         l.style.paddingLeft = '0px';
         const dx = (vorige.getBoundingClientRect().left - is.getBoundingClientRect().left) / s;
-        l.style.paddingLeft = Math.max(0, Math.round(dx)) + 'px';
+        const h0 = l.offsetHeight; l.style.paddingLeft = Math.max(0, Math.round(dx)) + 'px';
+        if (l.offsetHeight > h0 + 2 || l.scrollWidth > l.clientWidth + 1) l.style.paddingLeft = '0px';   // past de regel ingesprongen niet, dan niet inspringen: een formule niet afbreken
       }
       if (is) vorige = is;
     }
@@ -4430,7 +4431,7 @@ function stappenVan(o) {
 }
 function regelHTML(r) {
   let t = r.trim().replace(/\broot\((\w{1,3}),\s+/g, 'root($1,');
-  if (t.startsWith('|')) return '<span class="uitl-m"></span>' + regelHTML(t.slice(1).trim());
+  if (t.startsWith('|')) { regelHTML.pijp = true; vglSt.aan = false; keten.lhs = null; try { return '<span class="uitl-m"></span>' + regelHTML(t.slice(1).trim()); } finally { regelHTML.pijp = false; } }
   if (t.startsWith('<< ')) return '<span class="nalinks"></span>' + regelHTML(t.slice(3));   // vanaf hier onder de figuur, naar links (naFiguur)
   // "**a** ..." (deelvraag): vet "a." en een spatie; de regels erna springen in tot onder de tekst (deelInspring)
   { const dv = t.match(/^\*\*([a-p])\*\*\s+/); if (dv) return `<b class="dlt">${dv[1]}.</b>` + regelHTML(t.slice(dv[0].length)); }
@@ -4468,8 +4469,8 @@ function regelHTML(r) {
    Een regel die met "= ..." begint (een volgende stap) komt onder dezelfde is-tekens: links staat dan onzichtbaar hetzelfde begin. */
 const keten = { lhs: null, voor: null };
 // alleen in deze leerlijnen (zie ook opsplitsen.js bij het bouwen)
-const ketenLL = () => huidig && huidig.leerlijn;
-const kleinLL = () => huidig && huidig.leerlijn && huidig.hoofdstuk !== 'Integreren';   // f′(x) = … = … ook als ketting
+const ketenLL = () => huidig && (huidig.leerlijn || huidig.punten != null) && !regelHTML.pijp;   // ook de examens; niet in een |-regel (die lijnt zijn is-teken uit onder de regel erboven)
+const kleinLL = () => huidig && (huidig.leerlijn || huidig.punten != null) && huidig.hoofdstuk !== 'Integreren';   // f′(x) = … = … ook als ketting
 // links van de is-tekens: I, F(x), ∫…; bij differentiëren ook f′(x), h(x), f′(2)
 const ketenLinks = l => /^[A-Z][′']?(\([^()]*\))?$/.test(l) || kleinLL() && !keten.vraag && /^[a-z][′″']*\([^()]*\)$/.test(l);   // in de vraag is f(x) = x³ gewoon een regel
 /* een vergelijking oplossen: "… geeft 6x − 3x^2 = 0", met daaronder "3x(2 − x) = 0" en "x = 0 ∨ x = 2":
@@ -4879,7 +4880,10 @@ function naFiguur(root = vel) {
     else if (k < 0) return;
     // een berekening niet halverwege splitsen: vervolgregels (= …) blijven bij de rest naast de figuur
     const vervolg = d => { const r = d.querySelector(':scope > div'), e = r && r.firstElementChild;
-      return !!e && (e.classList.contains('kvs') || e.classList.contains('keten') && e.firstElementChild && e.firstElementChild.classList.contains('spook') || e.classList.contains('vgl') && e.classList.contains('vv')); };
+      return !!e && (e.classList.contains('kvs') || e.classList.contains('keten') && e.firstElementChild && e.firstElementChild.classList.contains('spook') || e.classList.contains('vgl') && e.classList.contains('vv') || e.classList.contains('uitl-m') && past(r)); };   // ook een |-regel: die hoort onder de regel erboven (als hij naast de figuur past)
+    const past = r => { if (r.scrollWidth > r.clientWidth + 1) return false;   // niet breder dan de kolom en op één regel
+      const rg = document.createRange(); rg.selectNodeContents(r); const rs = [...rg.getClientRects()].filter(q => q.width); if (rs.length < 2) return true;
+      return rs[rs.length - 1].bottom - rs[0].bottom < 1.3 * parseFloat(getComputedStyle(r).fontSize) * (r.getBoundingClientRect().height / (r.offsetHeight || 1)); };
     // en ook de rest van een deelvraag (a., b., …) blijft bij elkaar naast de figuur
     const inDeel = d => { const r = d.querySelector(':scope > div'); return !!r && r.classList.contains('dlv'); };
     if (k !== nl) while (k < st.length && (vervolg(st[k]) || inDeel(st[k]))) k++;
@@ -5301,7 +5305,7 @@ function schaal(teken = true) {   // teken = false: de inkt pas tekenen als het 
   vel.style.minHeight = (bord.clientHeight / s) + 'px';
   vel.style.setProperty('--schermH', (bord.clientHeight / s) + 'px');   // het lege vel onderaan is minstens een scherm hoog: zo kun je het helemaal in beeld schuiven
   schaalEl.style.width = breed * s + 'px';
-  naTerug(); rijIndeling(); naFiguur(); lvPas(vel); wortelPas(vel); ketenPas(); lijnUit(); vglPas(); kaderOnder();
+  naTerug(); rijIndeling(); naFiguur(); lvPas(vel); wortelPas(vel); ketenPas(); vglPas(); lijnUit(); kaderOnder();
   schaalEl.style.height = Math.max(vel.offsetHeight, bord.clientHeight / s) * s + 'px';
   strookMaat();
   maatCanvas(teken);
