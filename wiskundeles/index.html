@@ -1464,8 +1464,11 @@ function paneelSVG(p) {
   // stap tussen de getallen langs een as: genoeg ruimte voor de breedte van de getallen
   const breedte = (a, b) => 9.5 * Math.max(getal(a).length, getal(b).length) + 10;
   const stapVan = (e, nodig) => { for (const st of [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000]) if (st * e >= Math.max(st < 1 ? 50 : 26, nodig)) return st; return 1e5; };
-  const sx = piStap || pi && [1 / 6, 1 / 4, 1 / 2, 1, 2, 4].map(k => k * Math.PI).find(st => st * ex >= 62) || pi && 8 * Math.PI || stapVan(ex, raster ? breedte(x0, x1) : Math.max(70, 1.8 * breedte(x0, x1))), sy = stapVan(ey, raster ? 24 : 64);
-  const fx = pi ? sx : sx > 5 ? sx / 5 : sx < 1 ? sx : 1, fy = sy > 5 ? sy / 5 : sy < 1 ? sy : 1;
+  let sx = piStap || pi && [1 / 6, 1 / 4, 1 / 2, 1, 2, 4].map(k => k * Math.PI).find(st => st * ex >= 62) || pi && 8 * Math.PI || stapVan(ex, raster ? breedte(x0, x1) : Math.max(70, 1.8 * breedte(x0, x1))), sy = stapVan(ey, raster ? 24 : 64);
+  if (raster && !pi && sx < 1 && x1 - x0 >= 4) sx = 1;   // ruitjes zoals het boek: getallen per hele eenheid
+  if (raster && sy < 1 && y1 - y0 >= 4) sy = 1;
+  const piF = piStap ? piStap : 0; if (piF) { let k = 1; while (piF * k * ex < 62 && k < 48) k = [1, 2, 3, 6, 12, 24, 48].find(q => q > k) || 48; sx = piF * k; }
+  const fx = pi ? (piF || sx) : sx > 5 ? sx / 5 : sx < 1 ? sx : 1, fy = sy > 5 ? sy / 5 : sy < 1 ? sy : 1;
   let s = '';
   if (raster) for (let x = Math.ceil(x0 / fx) * fx; x <= x1 + 1e-9; x += fx) s += `<line x1="${X(x)}" y1="${top}" x2="${X(x)}" y2="${top + H}" stroke="${Math.round(x / fx) % (sx / fx) ? '#eef2f8' : '#d7e3f3'}"/>`;
   if (raster) for (let y = Math.ceil(y0 / fy) * fy; y <= y1 + 1e-9; y += fy) s += `<line x1="${m}" y1="${Y(y)}" x2="${m + B}" y2="${Y(y)}" stroke="${Math.round(y / fy) % (sy / fy) ? '#eef2f8' : '#d7e3f3'}"/>`;
@@ -1529,7 +1532,7 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
   const { X, Y, B, H } = P;
   // tweede paneel onder de grafiek: de hellinggrafiek
   let P2 = null, top2 = 0, e2 = 0;
-  if (hb) { top2 = m + H + 2 * m + 6; e2 = Math.min(Math.max(ey, 160 / (hb[1] - hb[0])), 260 / (hb[1] - hb[0])); P2 = paneelSVG({ x0, x1, y0: hb[0], y1: hb[1], ex, ey: e2, m, top: top2, lx: o.as ? o.as[0] : 'x', ly: 'helling', id, raster: o.raster }); }
+  if (hb) { top2 = m + H + 2 * m + 6; e2 = Math.min(Math.max(ey, 160 / (hb[1] - hb[0])), 260 / (hb[1] - hb[0])); P2 = paneelSVG({ x0, x1, y0: hb[0], y1: hb[1], ex, ey: e2, m, top: top2, lx: o.as ? o.as[0] : 'x', ly: 'helling', id, raster: o.raster, getallen: o.getallen, kaal: o.kaal }); }
   const zijB = (o.koorde && o.koorde.anim) || (o.glijden && !hb) ? 300 : 0;   // ruimte rechts voor de getallen
   const W = B + 2 * m + zijB, Ht = (hb ? top2 + P2.H + m : H + 2 * m) + (o.zoom != null && f0 ? 40 : 0);
   const anim = o.params.length && f0 ? 'param' : o.koorde && o.koorde.anim ? 'koorde' : o.glijden && f0 ? 'glijden' : o.zoom != null && f0 ? 'zoom' : '';
