@@ -4560,7 +4560,7 @@ function ti30Sup(tx, e, fs) { const op = 0.42 * fs; return { w: e.w + 0.04 * fs,
 function ti30SVG(regel) {
   const delen = regel.replace(/^\s*ti30\s*:/i, '').split(';;'), ops = new Set();
   const regels = delen.map(x => x.replace(/^[\s;]+|[\s;]+$/g, '')).map(r => r.replace(/^((?:graden|deg|radialen|rad)\s*;\s*)+/i, m => { m.split(';').forEach(o => o.trim() && ops.add(o.trim().toLowerCase())); return ''; })).filter(Boolean);
-  const rad = ops.has('radialen') || ops.has('rad'), FS = 15, W = 320, L = 16, R = W - 16;
+  const rad = ops.has('radialen') || ops.has('rad'), FS = 17, W = 320, L = 16, R = W - 16;
   let y = 40, s = '';
   regels.forEach((r, i) => { const [inv, uit] = r.split(/\s*=>\s*/);
     const a = ti30Doos(ti30Boom(inv), FS); y += a.a;
@@ -4573,7 +4573,7 @@ function ti30SVG(regel) {
   const H = Math.max(y + 10, 130);
   return `<svg class="grafiek gr ti30" width="${W * 1.5}" height="${r1t(H * 1.5)}" viewBox="0 0 ${W} ${r1t(H)}" style="font-family:'DejaVu Sans',Verdana,sans-serif">` +
     `<rect x="0" y="0" width="${W}" height="${r1t(H)}" rx="14" fill="#25292f"/><rect x="7" y="7" width="${W - 14}" height="${r1t(H - 14)}" rx="6" fill="#c3ccb0"/>` +
-    `<g fill="#1d2616" color="#1d2616"><text x="${L}" y="22" font-size="9.5" font-weight="700" letter-spacing=".6" opacity=".85">${rad ? 'RAD' : 'DEG'}</text>${s}</g></svg>`;
+    `<g fill="#1d2616" color="#1d2616"><text x="${L}" y="23" font-size="11" font-weight="700" letter-spacing=".8" opacity=".85">${rad ? 'RAD' : 'DEG'}</text>${regels.length > 1 ? `<text x="${R}" y="23" font-size="9" text-anchor="end" opacity=".85">▲</text>` : ''}${s}</g></svg>`;
 }
 const dlUit = { letters: [], i: 0 };
 function regelHTML(r) {
