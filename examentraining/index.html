@@ -4183,7 +4183,7 @@ function gelijkvormigSVG(regel) {
       if ((mid[0] - C[0]) * nn[0] + (mid[1] - C[1]) * nn[1] < 0) nn = [-nn[0], -nn[1]];
       // afstand tot de zijde: genoeg voor de breedte van de tekst, zodat 'x + 2' naast een schuine zijde niet over de lijn valt (net als bij driehoek:)
       const tl = String(t).replace(/\{([^{}/]*)\/([^{}]*)\}/g, '$1').replace(/[_^{}()]/g, '').length, tw = 21 * 0.58 * Math.max(1, tl), th = 21 * 0.74;
-      const af = Math.max(22, 8 + Math.abs(nn[0]) * tw / 2 + Math.abs(nn[1]) * th / 2);
+      const nf = j ? nrm(mul(M1, nn)) : nn, af = Math.max(22, 8 + Math.abs(nf[0]) * tw / 2 + Math.abs(nf[1]) * th / 2);   // de tekst blijft rechtop terwijl de driehoek draait: meet in de eindstand
       tekst.push([mid[0] + af * nn[0], mid[1] + af * nn[1], t, '#d62f2f', 21]); }
     for (const [x, y, t, kleur, fs] of tekst) svg += `<text class="gt" data-j="${j}" data-x="${r1(x)}" data-y="${r1(y)}" data-dy="${r1(fs * .35)}" x="${r1(x)}" y="${r1(y + fs * .35)}" font-size="${fs}" font-weight="${/^[A-Z](?:'|_\d)?$/.test(t) ? 400 : 800}"${/^[A-Z](?:'|_\d)?$/.test(t) ? ` font-style="italic" font-family='${LETTER_FONT}'` : ''} text-anchor="middle" fill="${kleur}" paint-order="stroke" stroke="#fff" stroke-width="5" opacity="0">${svgTekst(t)}</text>`;
   });
