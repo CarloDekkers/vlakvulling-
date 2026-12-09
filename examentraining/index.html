@@ -374,6 +374,7 @@ svg.grafiek .balk{transform:scaleX(0);transition:transform 1s ease-in-out}
 #paneel.k2{width:min(800px,100vw)}#paneel.k3{width:min(1240px,100vw)}
 #paneel.k2 #lijst2,#paneel.k3 #lijst3{display:block}
 #paneel{transition:transform .25s,width .2s}
+.par-in{padding:2px 0 8px 12px}#paneel:not(.k2) .hst-k.aan .pijl,.par-in .par-k.aan .pijl{transform:rotate(90deg)}.par-in .par-l{padding:2px 0 8px 8px}
 .kolkop{font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft);padding:16px 4px 6px}
 .hst-k .pijl,.par-k .pijl{order:3;font-size:22px;color:var(--soft)}
 .hst-k.aan,.par-k.aan{background:#efe6d4;border-radius:10px}
@@ -406,7 +407,7 @@ svg.grafiek .balk{transform:scaleX(0);transition:transform 1s ease-in-out}
 .knop:disabled{opacity:.45}
 .knop{white-space:nowrap}.pik{display:inline-flex;align-items:center;justify-content:center;gap:7px}.pik svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .pvoet .knop.hoofd{flex-basis:100%}.pvoet .pik{flex:1}
-@media (max-width:600px){.pvoet{flex-wrap:nowrap}.pvoet .knop.hoofd{flex-basis:auto}.pvoet .pik{flex:none}.pvoet .knop.hoofd{min-width:0;padding:0 10px}.pvoet .pik{width:46px;padding:0}.pvoet .pik span{display:none}.dvoet{flex-wrap:nowrap;padding:10px 14px 16px}.dvoet .knop{padding:0 12px}#eBewaar{padding:0 16px!important}#eWeg{width:46px;padding:0}#eWeg span{display:none}}
+@media (max-width:600px),(max-height:500px){.pvoet{flex-wrap:nowrap}.pvoet .knop.hoofd{flex-basis:auto}.pvoet .pik{flex:none}.pvoet .knop.hoofd{min-width:0;padding:0 10px}.pvoet .pik{width:46px;padding:0}.pvoet .pik span{display:none}.dvoet{flex-wrap:nowrap;padding:10px 14px 16px}.dvoet .knop{padding:0 12px}#eBewaar{padding:0 16px!important}#eWeg{width:46px;padding:0}#eWeg span{display:none}}
 @media (max-width:380px){.pvoet .knop.hoofd{font-size:16px}.pvoet .zet{display:none}.pvoet .knop.hoofd::first-letter{text-transform:uppercase}}
 .leeg-melding{color:var(--soft);padding:20px 4px}
 
@@ -1110,6 +1111,30 @@ const wiskSvg = t => { let vorige = '', vEenh = false; return t.replace(/vec\(([
   return (woord ? w : `<tspan font-style="italic">${w}</tspan>`) + (sub ? `<tspan font-size="0.66em" dy="6">${sub}</tspan><tspan dy="-6"> </tspan>` : ''); }).replace(/\u0001(<tspan font-style="italic">[A-Za-z]<\/tspan>)/g, '$1' + WPIJL).replace(/\u0001/g, ''); };
 const schuifGetal = (v, d) => d == null ? String(Math.round(v * 100) / 100) : v.toFixed(d).replace('.', ',').replace(/^-/, '−');
 function schuifVul(t, s) { return t.replace(/\{([^{}|]+)(?:\|(\d))?\}/g, (m, e, d) => { try { const v = schuifFormule(e)(0, s); return isFinite(v) ? schuifGetal(v, d == null ? null : +d) : '0'; } catch (z) { return '?'; } }); }
+/* labels die met de schuif meebewegen: bij elke stand een stukje opzij als ze een lijn of kromme raken */
+function schuifLabels(svg) {
+  const ts = [...svg.querySelectorAll('text')].filter(t => t.hasAttribute('data-s-x') || t.hasAttribute('data-s-y') || !t.dataset.as && !t.dataset.halo && !t.closest('.pt-info,.kinfo,[data-s-tekst],[data-kolom]') && !t.hasAttribute('data-s-tekst') && t.textContent.trim().length <= 12 && /^(translate\([^)]*\))?$/.test(t.getAttribute('transform') || '')); if (!ts.length || !svg.getBoundingClientRect().width) return;
+  const weg = e => { for (let x = e; x && x !== svg; x = x.parentElement) if (x.style && x.style.display === 'none' || x.getAttribute && x.getAttribute('display') === 'none') return true; return false; };
+  const p = [];
+  for (const e of svg.querySelectorAll('path,line,polyline,polygon,circle,ellipse')) { if (e.closest('defs,clipPath,marker,mask,text') || weg(e)) continue;
+    const cs = getComputedStyle(e); if (cs.stroke === 'none' || !(parseFloat(cs.strokeWidth) > 0) || +cs.strokeOpacity < 0.15) continue;
+    let L = 0; try { L = e.getTotalLength(); } catch (z) {} if (!L) continue;
+    const n = Math.min(400, Math.max(2, Math.ceil(L / 3))), m = parseFloat(cs.strokeWidth) / 2 + 1.5; for (let i = 0; i <= n; i++) { const q = e.getPointAtLength(L * i / n); p.push(q.x, q.y, m); } }
+  const vb = svg.viewBox.baseVal;
+  for (const t of ts) { if (weg(t)) continue;
+    if (t.dataset.sbasis == null) t.dataset.sbasis = t.getAttribute('transform') || '';
+    t.dataset.sbasis ? t.setAttribute('transform', t.dataset.sbasis) : t.removeAttribute('transform');
+    const b = t.getBBox(), m0 = t.transform.baseVal.consolidate(), ex = m0 ? m0.matrix.e : 0, ey = m0 ? m0.matrix.f : 0;
+    const l = b.x + ex + 1, r = b.x + ex + b.width - 1, o = b.y + ey + b.height * 0.18, d = b.y + ey + b.height * 0.86;
+    const andere = !(t.hasAttribute('data-s-x') || t.hasAttribute('data-s-y')) ? [] : [...svg.querySelectorAll('text')].filter(u => u !== t && !weg(u) && u.textContent.trim() && getComputedStyle(u).opacity !== '0').map(u => { const bb = u.getBBox(), mm = u.transform.baseVal.consolidate(); if (mm && (mm.matrix.b || mm.matrix.c)) return null; return [bb.x + (mm ? mm.matrix.e : 0), bb.y + (mm ? mm.matrix.f : 0), bb.width, bb.height]; }).filter(Boolean);
+    const raak = (dx, dy) => { if (andere.some(([x, y, w, h]) => l + dx < x + w && r + dx > x && o + dy < y + h * 0.86 && d + dy > y + h * 0.18)) return true; for (let i = 0; i < p.length; i += 3) { const m = p[i + 2]; if (p[i] > l + dx - m && p[i] < r + dx + m && p[i + 1] > o + dy - m && p[i + 1] < d + dy + m) return true; } return false; };
+    if (!raak(0, 0)) continue;
+    let best = null;
+    for (let rr = 4; rr <= 32 && !best; rr += 4) for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6, dx = Math.round(rr * Math.cos(a)), dy = Math.round(rr * Math.sin(a));
+      if (vb && vb.width && (l + dx < vb.x || r + dx > vb.x + vb.width || o + dy < vb.y || d + dy > vb.y + vb.height)) continue;
+      if (!raak(dx, dy)) { best = [dx, dy]; break; } }
+    if (best) t.setAttribute('transform', `translate(${ex + best[0]} ${ey + best[1]})`); }
+}
 function schuifZet(svg, s) {
   for (const el of svg.querySelectorAll('*')) for (const a of [...el.attributes]) {
     if (!a.name.startsWith('data-s-')) continue; const n = a.name.slice(7);
@@ -1122,6 +1147,7 @@ function schuifZet(svg, s) {
       else el.setAttribute(n, schuifVul(a.value, s));
     } catch (z) {}
   }
+  schuifLabels(svg);
   const r = svg.parentElement && svg.parentElement.querySelector('.schuif'); if (r) { const sp = svg.dataset.schuif.split('|'), d = +sp[5] || 2;
     r.querySelector('.sw b').textContent = sp[8] && schuifFormule(sp[8])(0, s) > 0 ? '?' : schuifGetal(s, d); if (+r.querySelector('input').value !== s) r.querySelector('input').value = s; }
 }
@@ -4183,7 +4209,7 @@ function gelijkvormigSVG(regel) {
       const tl = String(t).replace(/\{([^{}/]*)\/([^{}]*)\}/g, '$1').replace(/[_^{}()]/g, '').length, tw = 21 * 0.58 * Math.max(1, tl), th = 21 * 0.74;
       const af = Math.max(22, 8 + Math.abs(nn[0]) * tw / 2 + Math.abs(nn[1]) * th / 2);
       tekst.push([mid[0] + af * nn[0], mid[1] + af * nn[1], t, '#d62f2f', 21]); }
-    for (const [x, y, t, kleur, fs] of tekst) svg += `<text class="gt" data-j="${j}" data-x="${r1(x)}" data-y="${r1(y + fs * .35)}" x="${r1(x)}" y="${r1(y + fs * .35)}" font-size="${fs}" font-weight="${/^[A-Z](?:'|_\d)?$/.test(t) ? 400 : 800}"${/^[A-Z](?:'|_\d)?$/.test(t) ? ` font-style="italic" font-family='${LETTER_FONT}'` : ''} text-anchor="middle" fill="${kleur}" paint-order="stroke" stroke="#fff" stroke-width="5" opacity="0">${svgTekst(t)}</text>`;
+    for (const [x, y, t, kleur, fs] of tekst) svg += `<text class="gt" data-j="${j}" data-x="${r1(x)}" data-y="${r1(y)}" data-dy="${r1(fs * .35)}" x="${r1(x)}" y="${r1(y + fs * .35)}" font-size="${fs}" font-weight="${/^[A-Z](?:'|_\d)?$/.test(t) ? 400 : 800}"${/^[A-Z](?:'|_\d)?$/.test(t) ? ` font-style="italic" font-family='${LETTER_FONT}'` : ''} text-anchor="middle" fill="${kleur}" paint-order="stroke" stroke="#fff" stroke-width="5" opacity="0">${svgTekst(t)}</text>`;
   });
   return svg + '</svg>';
 }
@@ -4322,7 +4348,7 @@ const ANIM = {
     svg.querySelectorAll('.gk').forEach(g => g.setAttribute('transform', `matrix(${Ms[+g.dataset.j].map(v => Math.round(v * 1000) / 1000).join(' ')})`));
     const z = Math.max(0, (t - 0.65) / 0.35);
     svg.querySelectorAll('.gt').forEach(e => { const m = Ms[+e.dataset.j], x = +e.dataset.x, y = +e.dataset.y;
-      e.setAttribute('x', Math.round((m[0] * x + m[2] * y + m[4]) * 10) / 10); e.setAttribute('y', Math.round((m[1] * x + m[3] * y + m[5]) * 10) / 10); e.setAttribute('opacity', z); });
+      e.setAttribute('x', Math.round((m[0] * x + m[2] * y + m[4]) * 10) / 10); e.setAttribute('y', Math.round((m[1] * x + m[3] * y + m[5] + (+e.dataset.dy || 0)) * 10) / 10); e.setAttribute('opacity', z); });
   },
   hoek(svg, t) {
     const g = +svg.dataset.hoek * t, vx = +svg.dataset.vx, vy = +svg.dataset.vy, R = +svg.dataset.r, h = -g * Math.PI / 180;
@@ -4368,13 +4394,14 @@ function startAnims(stap, direct) {
   stap.querySelectorAll('[data-anim]').forEach(svg => {
     const f = ANIM[svg.dataset.anim]; if (!f) return;
     const run = svg._run = (svg._run || 0) + 1, rond = svg.dataset.rond === '1';
-    if (direct && !rond) { f(svg, 1, 0); return; }
+    const opnieuw = () => { delete svg._lab; delete svg._lijnen; figSchik(svg); };
+    if (direct && !rond) { f(svg, 1, 0); opnieuw(); return; }
     const begin = performance.now() + (direct ? 0 : 250 + (+svg.dataset.wacht || 0)), duur = +svg.dataset.duur || 1700;
     const stap2 = nu => {
       if (svg._run !== run || !svg.isConnected) return;
       const x = Math.max(0, Math.min(1, (nu - begin) / duur)), e = x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
       f(svg, rond ? 1 : e, nu - begin);
-      if (x < 1 || rond) requestAnimationFrame(stap2);
+      if (x < 1 || rond) requestAnimationFrame(stap2); else opnieuw();
     };
     requestAnimationFrame(stap2);
   });
@@ -4754,6 +4781,23 @@ function figTekstPas(t, g) {
 /* staan twee teksten nooit tegelijk in beeld? (de ene verdwijnt bij een stap, de andere verschijnt pas daarna) */
 function figNooitSamen(u, t) { const grens = (e, a) => { const h = e.closest(`[${a}]`); return h ? +h.getAttribute(a) : null; };
   for (const [p, q] of [[u, t], [t, u]]) { const tot = grens(p, 'data-tot'), van = grens(q, 'data-stap'); if (tot != null && van != null && van >= tot) return true; } return false; }
+function figHalo(t) {
+  if (t.hasAttribute('data-xb')) { (t.ownerSVGElement || t).querySelectorAll('text[data-xb]').forEach(e => { const p = e.parentNode; (p && p.tagName === 'g' && p.querySelector('circle') ? p : e).remove(); }); return; }   // een berekend punt zonder vrije plek: alle berekende punten van de figuur weglaten   // een rand in de kleur van de achtergrond: de lijn eronder wordt onderbroken, het getal blijft leesbaar
+  let kl = 'rgb(255, 255, 255)'; for (let e = t.ownerSVGElement; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (c && c !== 'transparent' && !/rgba\([^)]*,\s*0\)/.test(c)) { kl = c; break; } }
+  t.dataset.halo = 1; const b = t.getBBox(), r = document.createElementNS('http://www.w3.org/2000/svg', 'rect'), m = 2;
+  r.setAttribute('class', 'halo-vlak' + (t.classList.contains('vs') ? ' vs' : '')); if (t.getAttribute('style')) r.setAttribute('style', t.getAttribute('style')); r.setAttribute('x', b.x - m); r.setAttribute('y', b.y + b.height * 0.1); r.setAttribute('width', b.width + 2 * m); r.setAttribute('height', b.height * 0.85); r.setAttribute('rx', 3); r.setAttribute('fill', kl);
+  if (t.getAttribute('transform')) r.setAttribute('transform', t.getAttribute('transform')); t.before(r);
+  const svg = t.ownerSVGElement; if (!svg || t.closest('[data-s-zicht],[data-stap],[data-tot]')) return;   // bovenop de lijnen leggen
+  let x = t; while (x.parentNode !== svg && x.parentNode.tagName === 'g' && !x.parentNode.getAttribute('transform') && x.parentNode.querySelectorAll('text').length === 1) x = x.parentNode;
+  if (x === t) x = null; if (x && x.parentNode === svg) { if (svg.lastElementChild !== x) svg.appendChild(x); } else { const p = t.parentNode; p.appendChild(r); p.appendChild(t); }
+}
+function figSchik(g) {   // eerst de gewone schikking van de labels, daarna streng: geen tekst door een lijn, kromme of andere tekst
+  if (g.hasAttribute('data-ontwijk')) { const k = g._r || 1; if (g._ont !== k) { g.querySelectorAll('.halo-vlak').forEach(r => r.remove()); g.querySelectorAll('text').forEach(t => delete t.dataset.halo); } return figOntwijk(g); }
+  const voor = g._lab; figLabels(g);
+  if (g.classList.contains('gr') || window.GEEN_LABELS || g._lab === undefined) return;
+  if (g._lab === voor && g._ont === g._lab) return;
+  g.querySelectorAll('.halo-vlak').forEach(r => r.remove()); g.querySelectorAll('text').forEach(t => { delete t.dataset.otr; delete t.dataset.halo; }); g._ont = null; g._streng = 1; figOntwijk(g); g._ont = g._lab;
+}
 function figLabels(g) {
   if (window.GEEN_LABELS) return;
   const k = g._r || 1; if (g._lab === k) return; g._lab = k;
@@ -4860,7 +4904,7 @@ function figOntwijk(g) {
   teksten.forEach(t => { if (t.dataset.otr == null) t.dataset.otr = t.getAttribute('transform') || ''; const o = t.dataset.otr;
     o ? t.setAttribute('transform', o) : t.removeAttribute('transform'); if (t.dataset.oweg) { t.style.display = ''; delete t.dataset.oweg; } });
   const zicht = e => { for (let x = e; x && x !== g; x = x.parentElement) { if (x.style && x.style.display === 'none') return false; if (x.getAttribute('display') === 'none') return false; } return true; };
-  const vorm = () => [...g.querySelectorAll('path,line,polyline,polygon,circle,ellipse,rect')].filter(e => e.ownerSVGElement === g && !e.closest('clipPath,defs,marker,mask,text') && zicht(e));
+  const vorm = () => [...g.querySelectorAll('path,line,polyline,polygon,circle,ellipse,rect')].filter(e => e.ownerSVGElement === g && !e.closest('clipPath,defs,marker,mask,text') && !e.classList.contains('halo-vlak') && zicht(e));
   const meet = e => { const cs = getComputedStyle(e), uit = [];
     if (e.tagName === 'rect' && /fffaf0|#fff\b|white/i.test(e.getAttribute('fill') || '')) return uit;
     if (cs.stroke !== 'none' && parseFloat(cs.strokeWidth) > 0 && +cs.strokeOpacity > 0.15) {
@@ -4890,19 +4934,22 @@ function figOntwijk(g) {
     return false; };
   const info = teksten.filter(t => zicht(t) || t.closest('[data-stap],[data-tot]')).map(t => ({ t, d: doos(t), dyn: dyn(t) || t.hasAttribute('data-vast'), draai: t.dataset.otr && !/^translate\([^)]*\)$/.test(t.dataset.otr) }));
   const klaar = new Map(), los = [];
-  for (const x of info) { if (x.dyn || x.draai || !raakt(x.d, x.t, klaar)) klaar.set(x.t, x.d); else los.push(x); }
+  if (g._streng) for (const x of info) if (x.t.dataset.as) { if (raakt(x.d, x.t, new Map())) figHalo(x.t); klaar.set(x.t, x.d); }   // getallen langs de assen blijven op hun plek; gaat er een lijn door, dan wijkt die lijn
+  for (const x of info) { if (klaar.has(x.t)) continue; if (x.dyn || x.draai || x.t.closest('[data-kolom]') || !raakt(x.d, x.t, klaar)) klaar.set(x.t, x.d); else los.push(x); }
   for (const x of los) {
     const soort = x.t.dataset.as, kand = [], ring = (rmax) => { for (let r = 2; r <= rmax; r += 2) { const n = Math.max(8, Math.round(r * 1.2)); for (let i = 0; i < n; i++) { const a = 2 * Math.PI * i / n; kand.push([Math.round(r * Math.cos(a)), Math.round(r * Math.sin(a))]); } } };
     if (soort === 'x') for (let r = 2; r <= 40; r += 2) for (const dy of [r, -r]) for (const dx of [0, -2, 2]) kand.push([dx, dy]);
     if (soort === 'y') for (let r = 2; r <= 40; r += 2) for (const dx of [-r, r]) for (const dy of [0, -2, 2]) kand.push([dx, dy]);
-    ring(soort === 'o' ? 36 : soort ? 44 : 70);
+    if (g._streng && soort) { kand.length = 0; ring(6); } else ring(soort === 'o' ? 36 : soort ? 44 : g._streng ? 110 : 70);
     let best = null;
     for (const [dx, dy] of kand) { const d = { l: x.d.l + dx, r: x.d.r + dx, t: x.d.t + dy, b: x.d.b + dy }; if (!raakt(d, x.t, klaar)) { best = [dx, dy, d]; break; } }
+    if (!best && soort !== 'o' && (g._streng || g.hasAttribute('data-ontwijk'))) { figHalo(x.t); klaar.set(x.t, x.d); continue; }   // geen vrije plek (een getal op de as waar een kromme doorheen gaat): de lijn wijkt onder het getal
     if (best) { const m = x.t.transform.baseVal.consolidate(), ex = m ? m.matrix.e : 0, ey = m ? m.matrix.f : 0;
       x.t.setAttribute('transform', `translate(${Math.round((ex + best[0]) * 10) / 10} ${Math.round((ey + best[1]) * 10) / 10})`); klaar.set(x.t, best[2]); }
     else if (soort === 'o') { x.t.style.display = 'none'; x.t.dataset.oweg = 1; }
     else klaar.set(x.t, x.d);
   }
+  teksten.forEach(t => delete t.dataset.sbasis);   // de schuif neemt deze plek als uitgangspunt
 }
 /* na het tekenen: te brede figuren krijgen de berekening eronder; een lange berekening zonder figuur
    loopt tot onderaan het scherm (bij passend vel) door en gaat dan rechts bovenaan verder */
@@ -4974,7 +5021,7 @@ function rijIndeling(root = vel) {
       figs.style.maxWidth = alleen ? (B - 4) + 'px' : breed ? 'none' : samen ? '' : (ruimte + 4) + 'px';
     }
   });
-  root.querySelectorAll('svg.grafiek').forEach(g => { figTekstMaat(g); if (g.hasAttribute('data-ontwijk')) figOntwijk(g); else figLabels(g); });
+  root.querySelectorAll('svg.grafiek').forEach(g => { figTekstMaat(g); figSchik(g); });
   // past een formule toch niet in de kolom, dan mag hij gewoon afbreken
   root.querySelectorAll('.reken').forEach(r => r.querySelectorAll('.stap > div').forEach((d, i, alle) => {
     const f = formuleDeel(d); if (!f) return;
@@ -7874,6 +7921,8 @@ document.addEventListener('keydown', e => {
 const gekozen = new Set();
 function openPaneel() { $('paneel').classList.add('open'); $('scherm').classList.add('open'); vulBoeken(); vulLijst(); }
 function sluitPaneel() { $('paneel').classList.remove('open'); $('scherm').classList.remove('open'); }
+let wasSmal = window.innerWidth < 760;   // telefoon gedraaid: het menu wisselt tussen onder elkaar en stroken rechts
+window.addEventListener('resize', () => { const nu = window.innerWidth < 760; if (nu !== wasSmal) { wasSmal = nu; if ($('paneel').classList.contains('open')) vulLijst(); } });
 $('menuKnop').addEventListener('click', openPaneel);
 $('paneelDicht').addEventListener('click', sluitPaneel);
 $('scherm').addEventListener('click', sluitPaneel);
@@ -7912,7 +7961,8 @@ function vulLijst() {
   const boek = $('boekKeuze').value, z = [], zoekt = false;
   const lijst = alleOpgaven().filter(o => (!boek || o.boek === boek) && past(o, z));
   const pijl = open => '<span class="pijl">›</span>', telGek = l => { const n = l.filter(o => gekozen.has(sleutel(o))).length; return n ? `<span class="gek">${n}</span>` : ''; };
-  let k2 = '', k3 = '', kop2 = '', kop3 = '';
+  let k2 = '', k3 = '', kop2 = '', kop3 = '', kIn = '';
+  const smal = window.innerWidth < 760;   // smal scherm (telefoon staand): paragrafen en opgaven openen onder elkaar in plaats van in stroken rechts
   const item = (o, metExamen) => {
     const th = o.soort === 'theorie', n = stappenVan(o).length, ex = o.punten != null;
     if (o.leerlijn && /^(Uitleg|Voorbeeld|Opgave) /.test(String(o.nr))) {
@@ -7952,11 +8002,14 @@ function vulLijst() {
     else delen.sort((a, b) => opgSort(a[1][0], b[1][0]));
     for (const [p, l] of delen) {
       const pk = 'P|' + g.k + '|' + p, pOpen = menuSel.p === pk, nTh = l.filter(o => o.soort === 'theorie').length;
-      k2 += `<button class="par-k${pOpen ? ' aan' : ''}" data-open="${esc(pk)}">${pijl(pOpen)}<span>${esc(p)}${telGek(l)}</span><span class="aantal">${l.length - nTh}${nTh ? ` · <i>${nTh} uitleg</i>` : ''}</span></button>`;
+      const knop = `<button class="par-k${pOpen ? ' aan' : ''}" data-open="${esc(pk)}">${pijl(pOpen)}<span>${esc(p)}${telGek(l)}</span><span class="aantal">${l.length - nTh}${nTh ? ` · <i>${nTh} uitleg</i>` : ''}</span></button>`;
       if (pOpen) kop3 = p; if (pOpen) k3 = `<div class="par-l">${l.map(o => item(o, metEx)).join('')}</div>`;
+      k2 += knop; kIn += knop + (pOpen ? k3 : '');
     }
+    if (smal) h += `<div class="par-in">${kIn}</div>`;
     return h;
   }).join('') : `<div class="leeg-melding">Nog geen opgaven. Lees een examen in met <b>Importeren</b>.</div>`;
+  if (smal) k2 = k3 = '';
   $('lijst2').innerHTML = k2 ? `<div class="kolkop">${esc(kop2)}</div>` + k2 : '';
   $('lijst3').innerHTML = k3 ? `<div class="kolkop">${esc(kop3)}</div>` + k3 : '';
   $('paneel').classList.toggle('k2', !!k2); $('paneel').classList.toggle('k3', !!k3);
