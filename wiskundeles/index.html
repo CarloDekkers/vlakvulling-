@@ -804,7 +804,7 @@ b.dlt{display:inline-block;width:1.2em;margin-left:-1.2em;font-weight:700}
       <li><b>assenstelsel</b>: teken met <b>Vormen</b> een kruis (een lange horizontale en een lange verticale lijn). Kies onderin het raster (geen, licht, ruitjes, donker, puntjes), sleep de bolletjes om de assen langer te maken, het vierkantje om alles groter of kleiner te maken, het oranje bolletje om te verschuiven. Met <b>✓ Vast</b> staat het vast.</li>
       <li><b>hyperbool met asymptoten</b>: teken in een assenstelsel eerst de twee asymptoten (een horizontale en een verticale lijn), dan met <b>Vormen</b> een tak. De asymptoten worden gestippeld; teken daarna de tweede tak.</li>
       <li><b>figuren verplaatsen en groter of kleiner maken</b>: kies de <b>hand</b> (of Vormen) en tik op een lijn, cirkel, ellips, veelhoek, boog of grafiek. Sleep het blauwe rondje met de vier pijltjes om te verplaatsen en het vierkantje om groter of kleiner te maken. Ook parabool, derde- en vierdegraads en sinus hebben dat rondje: daarmee schuif je de hele grafiek omhoog, omlaag, naar links of rechts; de oranje en open bolletjes blijven werken zoals altijd. Bij een lijn sleep je ook de uiteinden. Met de pen tik je er gewoon doorheen.</li>
-      <li><b>strook naast het blad</b>: met de knop met het blaadje zet je links, rechts of aan allebei de kanten een strook van driekwart blad breed. Daar kun je tekenen, schrijven of een assenstelsel neerzetten. Het hele bord wordt dan iets kleiner, zodat alles in beeld past; bij Meer, Grootte maak je het weer groter.</li>
+      <li><b>strook naast het blad</b>: met de knop met het blaadje zet je links, rechts of aan allebei de kanten een strook van driekwart blad breed, zo hoog als het blad waar je bent (weghalen met het kruisje). Daar kun je tekenen, schrijven of een assenstelsel neerzetten. Het hele bord wordt dan iets kleiner, zodat alles in beeld past; bij Meer, Grootte maak je het weer groter.</li>
       <li><b>knoppenbalk verplaatsen</b>: pak de balk met je vinger vast bij het greepje (de puntjes helemaal aan het begin) of een lege plek, en sleep hem naar boven, onder, links of rechts. Hij gaat naar de rand die het dichtstbij is. Het kan ook bij Meer.</li>
       <li><b>soort lijn</b>: de knop met de streepjes wisselt tussen doorgetrokken, streepjes, puntjes en streep-punt (of druk op S)</li>
       <li><b>meer kleuren en diktes</b>: tik op het rondje naast de kleuren, of tik nog eens op de pen, markeerstift of gum. Daar kies je ook de breedte en kleur van de markeerstift, een rechte markeerstreep en de grootte van de gum</li>
@@ -820,7 +820,7 @@ b.dlt{display:inline-block;width:1.2em;margin-left:-1.2em;font-weight:700}
   <div class="pp-kop">Lijnen</div><div class="pp-rij" id="spLijn"></div>
   <div class="pp-kop">Kleur</div><div class="pp-rij" id="spKleur"></div>
   <div class="pp-kop sp-leeg">Blad onderaan</div><div class="pp-rij sp-leeg"><button class="pp-keuze" id="spLeeg" style="width:auto;padding:6px 14px"><svg viewBox="0 0 44 28" style="width:44px;height:28px"><rect x="14" y="2" width="16" height="24" rx="1.5" fill="#fff" stroke="currentColor" stroke-width="1.6"/><path d="M22 9v10M17 14h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><small style="display:block;font-size:12px">blad erbij</small></button></div>
-  <div class="pp-kop">Strook naast het blad</div><div class="pp-rij" id="spBereik"></div><div class="pp-rij" id="spKeuze"></div>
+  <div class="pp-kop">Strook naast dit blad</div><div class="pp-rij" id="spKeuze"></div>
   <div class="pp-kop">Inzoomen en uitzoomen</div>
   <div class="pp-rij" id="spZoom"><button class="pp-keuze" data-zm="0.8" title="Kleiner">−</button><button class="pp-keuze" data-zm="0" title="Alles past precies"><span>passend <small id="spZoomNu"></small></span></button><button class="pp-keuze" data-zm="1.25" title="Groter">+</button></div>
   <div class="hulp" style="max-width:320px">Kies het papier, de lijnen en de kleur, en dan een blad erbij of een strook. Een strook die er al staat krijgt het gekozen papier als je zijn knop nog eens aantikt. Inzoomen kan ook met twee vingers.</div>
@@ -5130,7 +5130,8 @@ function papierRegel(naam, soort, lijn, K) {
   const st = document.createElement('style');
   st.textContent = '.pv{display:block;width:48px;height:34px;overflow:hidden;border:1px solid #c9c2b4;border-radius:3px;background:#fff;margin:0 auto}.pv>span{display:block;width:88px;height:62px;transform:scale(.55);transform-origin:0 0;background-color:#fff}' +
     '#spPapier{display:grid;grid-template-columns:repeat(5,auto);gap:4px}#spPapier .pp-keuze,#spKleur .pp-keuze{min-width:0;height:auto;padding:4px 3px}#spPapier small,#spKleur small{display:block;font-size:11px;line-height:1.1;margin-top:2px;max-width:58px;white-space:normal}' +
-    '.strookstuk{position:absolute;left:0;right:0}#spBereik{display:flex;gap:4px;margin-bottom:4px}#spBereik .pp-keuze{height:auto;padding:6px 9px;font-size:13px;min-width:0}' +
+    '.strookstuk{position:absolute;left:0;right:0}.strook.stukken{background:none!important;box-shadow:none}.strook.stukken>.strookstuk{background-color:#fff;box-shadow:0 2px 18px #5c54462a}' +
+    '.strookweg{position:absolute;right:14px;top:14px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fffaf0;color:var(--soft);font-size:20px;z-index:1}#afdruk .strookweg{visibility:hidden!important}#spBereik{display:flex;gap:4px;margin-bottom:4px}#spBereik .pp-keuze{height:auto;padding:6px 9px;font-size:13px;min-width:0}' +
     '#spLijn{display:flex;flex-wrap:wrap;gap:4px}#spLijn .pp-keuze{min-width:0;height:auto;padding:6px 9px;font-size:13px}#spLijn .pp-keuze:disabled{opacity:.35;cursor:not-allowed}' +
     '#strookPaneel{max-height:calc(100dvh - 70px);overflow-y:auto}#strookPaneel .pp-kop{margin-top:6px}#strookPaneel .hulp{display:none}#spKeuze .pp-keuze,#spZoom .pp-keuze,#spLeeg{height:auto;padding-top:4px;padding-bottom:4px}' +
     '#spKleur{display:grid;grid-template-columns:repeat(7,auto);gap:4px}.pk-bol{display:block;width:30px;height:30px;border-radius:50%;margin:0 auto;border:1px solid #c9c2b4}';
@@ -5217,8 +5218,11 @@ function voegBlokToe(b, scroll = true) {
 function haalBlokWeg(id) {
   const n = bordData.lijnen.filter(l => l.blok === id).length;
   if (n && !confirm('Er staan tekeningen op dit deel van het bord. Toch weghalen?')) return;
+  const zs = (bordData.blokken.find(b => b.id === id) || {}).zijStrook || {};
   bordData.blokken = bordData.blokken.filter(b => b.id !== id);
   bordData.lijnen = bordData.lijnen.filter(l => l.blok !== id);
+  const kant = ['l', 'r'].filter(k => (bordData.stroken || '').includes(k) && (!zs[k] || strookStuk(k))).join('');
+  if (kant !== (bordData.stroken || '')) zetStroken(kant, []);
   if (!bordData.blokken.length) bordData.blokken.push({ id: nieuwId(), soort: 'leeg' });
   geschiedenis.length = 0; toekomst.length = 0; knoppenBij();
   tekenBlokken(); bewaarBord();
@@ -5387,27 +5391,49 @@ function maatCanvas(teken = true) {
 }
 new ResizeObserver(schaal).observe(bord);
 new ResizeObserver(() => { schaalEl.style.height = Math.max(vel.offsetHeight, bord.clientHeight / s) * s + 'px'; strookMaat(); vraagTekenen(); }).observe(vel);
+/* een strook staat alleen naast de bladen waar je hem toevoegt (zijStrook); zonder zulke bladen loopt hij (zoals vroeger) langs het hele bord */
+const strookStuk = k => bordData.blokken.some(b => b.zijStrook && b.zijStrook[k]);
 function strookMaat() {
   const L = strookL(), R = strookR(), h = Math.max(vel.offsetHeight, bord.clientHeight / s) + 'px';
   for (const [el, aan, x] of [[$('strookL'), L, 0], [$('strookR'), R, (L * STROOK + VELB + STROOKGAT) * s]]) {
-    el.className = 'strook' + (aan ? ' aan' : '') + papierKlasse(strookPapier(el.id === 'strookL' ? 'l' : 'r'));
+    const k = el.id === 'strookL' ? 'l' : 'r', stuk = aan && strookStuk(k), v0 = vel.getBoundingClientRect().top;
+    el.className = 'strook' + (aan ? ' aan' : '') + (stuk ? ' stukken' : papierKlasse(strookPapier(k)));
     el.style.transform = `scale(${s})`; el.style.left = x + 'px'; el.style.height = h; el.style.width = (STROOK - STROOKGAT) + 'px';
+    const X = '<button class="strookweg" title="Strook weghalen">✕</button>';
+    const stukHTML = (b, pap, knop) => { const be = blokEl(b.id); if (!be) return '';
+      const r = be.getBoundingClientRect(); return `<div class="strookstuk${papierKlasse(pap)}" data-id="${b.id}" style="top:${Math.round((r.top - v0) / s)}px;height:${Math.round(r.height / s)}px">${knop ? X : ''}</div>`; };
     // naast een blad met eigen papier voor deze kant: alleen dat stuk van de strook
-    const k = el.id === 'strookL' ? 'l' : 'r', v0 = vel.getBoundingClientRect().top;
-    el.innerHTML = aan ? bordData.blokken.filter(b => b.zijPapier && b.zijPapier[k]).map(b => { const be = blokEl(b.id); if (!be) return '';
-      const r = be.getBoundingClientRect(); return `<div class="strookstuk${papierKlasse(b.zijPapier[k])}" style="top:${Math.round((r.top - v0) / s)}px;height:${Math.round(r.height / s)}px"></div>`; }).join('') : '';
+    el.innerHTML = !aan ? '' : stuk ? bordData.blokken.filter(b => b.zijStrook && b.zijStrook[k]).map(b => stukHTML(b, b.zijPapier && b.zijPapier[k] != null ? b.zijPapier[k] : strookPapier(k), true)).join('')
+      : X + bordData.blokken.filter(b => b.zijPapier && b.zijPapier[k]).map(b => stukHTML(b, b.zijPapier[k], false)).join('');
   }
+}
+/* het kruisje op een strook: dat stuk weg (het laatste stuk: de hele strook aan die kant) */
+for (const id of ['strookL', 'strookR']) $(id).addEventListener('click', e => { const x = e.target.closest('.strookweg'); if (!x) return; e.stopPropagation();
+  const st = x.closest('.strookstuk'); haalStrookWeg([id === 'strookL' ? 'l' : 'r'], st ? bordData.blokken.find(b => b.id === st.dataset.id) : null); });
+const opKant = (l, k) => { const b = l.soort === 'tekst' ? [l.x, l.x] : (() => { let a = Infinity, z = -Infinity; for (const p of l.pts || []) if (p) { a = Math.min(a, p[0]); z = Math.max(z, p[0]); } return [a, z]; })();
+  return k === 'l' ? b[1] < 0 : b[0] > VELB; };
+function haalStrookWeg(ks, bl) {
+  const oud = bordData.stroken || '', plan = ks.filter(k => oud.includes(k)).map(k => ({ k, alles: !(bl && strookStuk(k) && bordData.blokken.some(b => b !== bl && b.zijStrook && b.zijStrook[k])) }));
+  if (!plan.length) return;
+  const weg = bordData.lijnen.filter(l => plan.some(p => opKant(l, p.k) && (p.alles || l.blok === bl.id)));
+  if (weg.length && !confirm('Op de strook die weggaat staat iets getekend. Dat gaat dan ook weg. Doorgaan?')) return;
+  for (const p of plan) if (!p.alles) { delete bl.zijStrook[p.k]; if (bl.zijPapier) delete bl.zijPapier[p.k]; }
+  const nw = ['l', 'r'].filter(k => oud.includes(k) && !plan.some(p => p.alles && p.k === k)).join('');
+  if (nw !== oud) { zetStroken(nw, weg); return; }
+  if (weg.length) doe({ t: 'weg', lijnen: weg }); else bewaarBord();
+  strookMaat(); tekenAlles();
 }
 /* het blad (opgave of pagina) midden in beeld */
 function bladInBeeld() { const m = bord.getBoundingClientRect().top + bord.clientHeight / 2; let best = null, d = Infinity;
   for (const b of bordData.blokken) { const be = blokEl(b.id); if (!be) continue; const r = be.getBoundingClientRect(), a = m < r.top ? r.top - m : m > r.bottom ? m - r.bottom : 0; if (a < d) { d = a; best = b; } }
   return best; }
-function zetStroken(w) {
-  const oud = bordData.stroken || '';
+function zetStroken(w, gevraagd) {   // gevraagd: de lijnen die al bevestigd weg mogen (dan niet nog eens vragen)
+  const oud = bordData.stroken || '', af = ['l', 'r'].filter(k => oud.includes(k) && !w.includes(k));
   // wat op een strook staat die weggaat, gaat ook weg (eerst vragen)
-  const weg = bordData.lijnen.filter(l => { const b = l.soort === 'tekst' ? [l.x, l.x] : (() => { let a = Infinity, z = -Infinity; for (const p of l.pts || []) if (p) { a = Math.min(a, p[0]); z = Math.max(z, p[0]); } return [a, z]; })();
-    return (/l/.test(oud) && !/l/.test(w) && b[1] < 0) || (/r/.test(oud) && !/r/.test(w) && b[0] > VELB); });
-  if (weg.length && !confirm('Op de strook die weggaat staat iets getekend. Dat gaat dan ook weg. Doorgaan?')) return;
+  let weg = bordData.lijnen.filter(l => af.some(k => opKant(l, k)));
+  if (gevraagd) weg = [...new Set([...weg, ...gevraagd])];
+  else if (weg.length && !confirm('Op de strook die weggaat staat iets getekend. Dat gaat dan ook weg. Doorgaan?')) return;
+  for (const b of bordData.blokken) for (const k of af) { if (b.zijStrook) delete b.zijStrook[k]; if (b.zijPapier) delete b.zijPapier[k]; }
   // het stuk van het blad dat je nu ziet, moet in beeld blijven (het blad wordt kleiner of groter)
   const my = bord.clientHeight / 2, vy = (my - oorsprong().y) / s;
   bordData.stroken = w; if (weg.length) doe({ t: 'weg', lijnen: weg }); else bewaarBord();
@@ -5430,10 +5456,8 @@ function zoomStap(f) {
 }
 function toonZoomStand() { const el = $('spZoomNu'); if (el) el.textContent = Math.round(inst.zoom * 100) + '%'; }
 function openStrookPaneel() {
-  const pp = $('strookPaneel'), nu = bordData.stroken || '', ps = inst.papierSoort || '', pl = inst.papierLijn || 'licht', pkl = inst.papierKleur || 'wit';
+  const pp = $('strookPaneel'), bl0 = bladInBeeld(), nu = ['l', 'r'].filter(k => (bordData.stroken || '').includes(k) && (!strookStuk(k) || (bl0 && bl0.zijStrook && bl0.zijStrook[k]))).join(''), ps = inst.papierSoort || '', pl = inst.papierLijn || 'licht', pkl = inst.papierKleur || 'wit';
   $('spPapier').innerHTML = PAPIER_SOORT.map(([k, t]) => `<button class="pp-keuze${ps === k ? ' aan' : ''}" data-pap="${k}" title="${t.replace(/­/g, '')}"><span class="pv"><span class="${(papierKlasse(k === '' ? (pkl === 'wit' ? '' : `|licht|${pkl}`) : `${k}|${pl === 'stip' && !stipKan(k) ? 'licht' : pl}|${pkl}`) || ' ').trim()}"></span></span><small>${t}</small></button>`).join('');
-  const ber = inst.strookBereik || 'heel';
-  $('spBereik').innerHTML = [['heel', 'papier op de hele strook'], ['blad', 'alleen naast dit blad']].map(([k, t]) => `<button class="pp-keuze${ber === k ? ' aan' : ''}" data-ber="${k}">${t}</button>`).join('');
   $('spLijn').innerHTML = PAPIER_LIJN.map(([k, t]) => { const uit = ps === '' || (k === 'stip' && !stipKan(ps));
     return `<button class="pp-keuze${!uit && pl === k ? ' aan' : ''}" data-pst="${k}"${uit ? ' disabled title="Kan niet bij dit papier"' : ''}>${t}</button>`; }).join('');
   $('spKleur').innerHTML = PAPIER_KLEUR.map(([k, t, bg]) => `<button class="pp-keuze${pkl === k ? ' aan' : ''}" data-pkl="${k}" title="${t}"><span class="pk-bol" style="background:${bg}"></span></button>`).join('');
@@ -5449,17 +5473,15 @@ $('strookPaneel').addEventListener('click', e => { e.stopPropagation(); const z 
   const pa = e.target.closest('[data-pap],[data-pst],[data-pkl]');
   if (pa) { if (pa.disabled) return; const d = pa.dataset; if (d.pap != null) inst.papierSoort = d.pap; if (d.pst) inst.papierLijn = d.pst; if (d.pkl) inst.papierKleur = d.pkl; bewaarInst(); openStrookPaneel(); return; }
   const b = e.target.closest('[data-sw]'); if (!b) return; sluitStrookPaneel();
-  // een nieuwe strook krijgt het gekozen papier; de knop van wat er al staat nog eens aantikken: dan krijgen de stroken het gekozen papier
-  const oud = bordData.stroken || '', w = b.dataset.sw, pk = papierNu();
+  // een strook komt naast het blad dat je ziet, zo hoog als dat blad. Nog eens aantikken: het gekozen papier. "weghalen": de stroken naast dit blad weg
+  const oud = bordData.stroken || '', w = b.dataset.sw, pk = papierNu(), bl = bladInBeeld(); if (!bl) return;
+  if (!w) { haalStrookWeg(['l', 'r'], bl); return; }
   bordData.strookPapier = Object.assign({ l: strookPapier('l'), r: strookPapier('r') }, bordData.strookPapier);
-  if ((inst.strookBereik || 'heel') === 'blad' && w) {   // alleen naast het blad in beeld; een nieuwe strook is verder wit
-    const bl = bladInBeeld(); if (!bl) return;
-    for (const k of ['l', 'r']) if (w.includes(k)) { if (!oud.includes(k)) bordData.strookPapier[k] = ''; bl.zijPapier = Object.assign({}, bl.zijPapier, { [k]: pk }); if (!pk) delete bl.zijPapier[k]; }
-    const nw = ['l', 'r'].filter(k => oud.includes(k) || w.includes(k)).join('');
-    if (nw === oud) { bewaarBord(); strookMaat(); } else zetStroken(nw);
-    melding('Papier naast dit blad: ' + papierNaam(pk)); return; }
-  for (const k of ['l', 'r']) if (w.includes(k) && (!oud.includes(k) || oud === w)) bordData.strookPapier[k] = pk;
-  if (w === oud) { bewaarBord(); strookMaat(); } else zetStroken(w); });
+  for (const k of ['l', 'r']) if (w.includes(k)) {
+    if (oud.includes(k) && !strookStuk(k)) { bordData.strookPapier[k] = pk; continue; }   // een strook van vroeger langs het hele bord: ander papier
+    bl.zijStrook = Object.assign({}, bl.zijStrook, { [k]: true }); bl.zijPapier = Object.assign({}, bl.zijPapier, { [k]: pk }); }
+  const nw = ['l', 'r'].filter(k => oud.includes(k) || w.includes(k)).join('');
+  if (nw === oud) { bewaarBord(); strookMaat(); } else zetStroken(nw); });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#strookPaneel, #leegKnop')) sluitStrookPaneel(); });
 bord.addEventListener('scroll', () => {
   if (plakTimer && $('plakTip')) sluitPlakKnop();
@@ -5858,7 +5880,9 @@ async function pdfPagina(nr, px = 1500) {
 async function pdfOpStrook(nrs, k) {
   const r = bord.getBoundingClientRect(), m = pdfPlek ? [...pdfPlek] : naarVel({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 });
   const blok = blokBijY(m[1]); if (!blok) return;
-  const oud = bordData.stroken || ''; if (!oud.includes(k)) zetStroken(['l', 'r'].filter(x => oud.includes(x) || x === k).join(''));
+  const oud = bordData.stroken || '', bo = bordData.blokken.find(b => b.id === blok);
+  if (bo && (!oud.includes(k) || strookStuk(k))) { bo.zijStrook = Object.assign({}, bo.zijStrook, { [k]: true }); strookMaat(); }
+  if (!oud.includes(k)) zetStroken(['l', 'r'].filter(x => oud.includes(x) || x === k).join(''));
   const RAND = 20, W = STROOK - STROOKGAT - 2 * RAND, X = k === 'l' ? -STROOK + RAND : VELB + STROOKGAT + RAND;
   let y = RAND;
   for (const l of bordData.lijnen) if (l.blok === blok && l.vorm === 'beeld' && (k === 'l' ? l.param.x < 0 : l.param.x > VELB)) y = Math.max(y, l.param.y + l.param.h + RAND);
