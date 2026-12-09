@@ -290,7 +290,7 @@ sub{font-size:.62em;vertical-align:-.3em;line-height:0}
 #weergave button{flex:1;height:40px;border:0;border-radius:9px;background:none;font:inherit;font-weight:800;font-size:15px;color:#6f675a}
 #weergave button.aan{background:#fff;color:var(--acc);box-shadow:0 1px 3px #0002}
 .opg .t .tags{display:block;font-size:12px;color:#8d8371;font-weight:700}
-.k-rood{color:#d62f2f}.k-blauw{color:#1f5fd1}.k-groen{color:#1f8a4c}.k-oranje{color:#e07b12}.k-paars{color:#8a3fc4}
+.k-rood{color:#d62f2f}.k-blauw{color:#1f5fd1}.k-groen{color:#1f8a4c}.k-oranje{color:#e07b12}.k-paars{color:#8a3fc4}.weg{text-decoration:line-through;text-decoration-color:#e07b12;text-decoration-thickness:2px}em.c{font-style:italic}
 
 /* grafieken */
 svg.grafiek{display:block;margin:8px 0;font-family:Nunito,system-ui,sans-serif}
@@ -992,7 +992,7 @@ function fmt(s) {
   let h = esc(s);
   h = h.replace(/∠/g, () => zet(TK_HOEK)).replace(/△/g, () => zet(TK_DRIEHOEK));
   h = h.replace(/&lt;=&gt;/g, '⇔').replace(/=&gt;/g, '⇒').replace(/-&gt;/g, '→').replace(/&lt;=/g, '≤').replace(/&gt;=/g, '≥').replace(/!=/g, '≠');
-  h = h.replace(/\[(rood|blauw|groen|oranje|paars)\]/g, (m, k) => String.fromCharCode(0x12 + 'rood blauw groen oranje paars'.split(' ').indexOf(k))).replace(/\[\/\]/g, '\u0011');   // kleur: eerst apart zetten (de / is geen breukstreep)
+  h = h.replace(/\[(rood|blauw|groen|oranje|paars)\]/g, (m, k) => String.fromCharCode(0x12 + 'rood blauw groen oranje paars'.split(' ').indexOf(k))).replace(/\[weg\]/g, '\u001c').replace(/\[\/\]/g, '\u0011');   // [weg]...[/]: doorgestreept   // kleur: eerst apart zetten (de / is geen breukstreep)
   h = h.replace(/(^|[^\w])pi(?![a-z])/g, '$1π');
   h = h.replace(/_\(([^()]*)\)/g, (m, t) => '_(' + t.replace(/=/g, '\u0019') + ')');   // = in een onderschrift telt niet mee
   { const g = h.search(/\bgeeft\s/); const i = h.slice(g < 0 ? 0 : g).search(/[=≈]/);   // na "geeft" lijnen we uit op de vergelijking
@@ -1009,15 +1009,19 @@ function fmt(s) {
    .replace(/([=+\-−·*(]\s*|^\s*-)([a-z]{2,3})(?=\s*\u0006?(?:[=+\-−·*)]|$))/g, (m, p, w, off, str) => GEEN.test(w) || !/[=+\-−·*(]/.test(p) && !/^\s*-$/.test(p) || /_$/.test(str.slice(0, off))
       || p === '-' && /[A-Za-zÀ-ÿ]$/.test(str.slice(0, off)) || /^-[A-Za-zÀ-ÿ]{2}/.test(str.slice(off + m.length)) ? m : p + '\u000e' + w + '\u000f')
    .replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])([a-z]{2,3})(?=\s*\u0006?=|\s*\u0006?[+−\-]\s+[\da-z(\u000e]|\u0006?[+−\-][\da-z(\u000e])/g, (m, p, w, off, str) => GEEN.test(w) || p === '-' && /[A-Za-zÀ-ÿ]$/.test(str.slice(0, off)) || /^-[A-Za-zÀ-ÿ]{2}/.test(str.slice(off + m.length)) ? m : p + '\u000e' + w + '\u000f');
+  h = h.replace(/(^|[^A-Za-zÀ-ÿ&#\u000e\ue000_'’])([a-dpqrxyz])([a-dpqrxyz])(?![A-Za-zÀ-ÿ(])/g, (m, p, a, b) => /^(rc|ca)$/.test(a + b) ? m : p + '\u000e' + a + '\u000f\u000e' + b + '\u000f');   // xy, ab, pq: twee variabelen
   // variabelen en namen van punten schuin: x, a, AB, △ABC (niet: sin, cos, woorden, de m van meter)
-  h = h.replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])((?:[A-Z]'?){1,5}|[a-z])(?![A-Za-zÀ-ÿ])/g, (m, p, w, off, str) => (/^(GR|SOS|CAS|TOA|TI|HP|MAX|MIN|ROOT|ISCT|INTSCT|ZERO|TABLE|CALC|TRACE|FUNC|MATH|MENU|MODE|GRAPH|SHIFT|ALPHA|ENTER|SOLVE|VARS|STAT|EXE|ANS|DEL|OK|OF|BMI|BTW|CO|NS|KNMI|CBS|VS|EU|LED|TV|PC|ICT)$/.test(w) && !/^(<sub>|_)/.test(str.slice(off + m.length)) || /^\d/.test(str.slice(off + m.length))) || w === 'm' && /\d\s$/.test(str.slice(0, off + p.length))
+  h = h.replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])((?:[A-Z]'?){1,5}|[a-z])(?![A-Za-zÀ-ÿ])/g, (m, p, w, off, str) => (/^(GR|SOS|CAS|TOA|TI|HP|MAX|MIN|ROOT|ISCT|INTSCT|ZERO|TABLE|CALC|TRACE|FUNC|MATH|MENU|MODE|GRAPH|SHIFT|ALPHA|ENTER|SOLVE|VARS|STAT|EXE|ANS|DEL|OK|OF|BMI|BTW|CO|NS|KNMI|CBS|VS|EU|LED|TV|PC|ICT|IAAF|KNVB|PVV|VVD|AUTO|ONAFH|AFH|RIVM|ANWB|NOS|WK|EK)$/.test(w) && !/^(<sub>|_)/.test(str.slice(off + m.length)) || /^\d/.test(str.slice(off + m.length))) || w === 'm' && /\d\s$/.test(str.slice(0, off + p.length))
     || /^[a-z]$/.test(w) && (/(^|[^A-Za-z])(km|m|cm|mm|dm|kg|g|l|ml|mg|kWh|W|N|€)\/$/.test(str.slice(0, off + p.length)) && /^[suhlgm]$/.test(w) || /^[mgl]$/.test(w) && /^\/(s|u|h|min|uur|sec|l|kg|m|dag|jaar|km|cm)(?![A-Za-z])/.test(str.slice(off + m.length)))
     || /(<b>|\*\*)$/.test(str.slice(0, off + p.length)) && /^(<\/b>|\*\*)/.test(str.slice(off + m.length)) && /^[A-Za-p]$/.test(w)
-    || /^[a-z]$/.test(w) && (/^\.[a-z]\./.test(str.slice(off + m.length)) || /[a-z]\.$/.test(str.slice(0, off + p.length)) && /^\./.test(str.slice(off + m.length))) || /[°'’]$/.test(str.slice(0, off + p.length)) || /^-[a-z]{2}/.test(str.slice(off + m.length)) && !/^-(as|assen|co|waarde|richting|stelsel)/.test(str.slice(off + m.length)) || /^(I|II|III|IV)$/.test(w)
+    || /^[a-z]$/.test(w) && (/^\.[a-z]\./.test(str.slice(off + m.length)) || /[a-z]\.$/.test(str.slice(0, off + p.length)) && /^\./.test(str.slice(off + m.length))) || /[°'’]$/.test(str.slice(0, off + p.length)) || /^-[a-z]{2}/.test(str.slice(off + m.length)) && !/^-(as|assen|co|waarde|richting|stelsel)/.test(str.slice(off + m.length)) || /^(I|II|III|IV|VI|VII|VIII)$/.test(w) && !(w === 'I' && /^\s*\u0006?=/.test(str.slice(off + m.length)) && !/opp\.\s$/.test(str.slice(0, off + p.length)))
+    || /^(MW|GW|TW|AE|KB|MB|GB|TB)$/.test(w) && /(\d|\.\.\.|…|\bin|\(in)\s$|\($/.test(str.slice(0, off + p.length))
+    || w === 'm' && /^\^[23]/.test(str.slice(off + m.length)) && /(\b(in|per|Hoeveel|hoeveel|aantal)|\.\.\.|…)\s$/.test(str.slice(0, off + p.length))
     || /^[a-p]$/.test(w) && /^\s*$/.test(str.slice(0, off + p.length).replace(/<[^>]*>/g, '')) && /^\.\s/.test(str.slice(off + m.length)) ? m : p + '\u000e' + w + '\u000f');   // eenheden als m/s en km/u rechtop
-  h = h.replace(/-(?!(?!sqrt|root)[a-zA-ZÀ-ÿ]{2})/g, '−');   // min-teken, maar een streepje in woorden (x-as) blijft
+  h = h.replace(/-(?!(?!sqrt|root)[a-zA-ZÀ-ÿ]{2})/g, (m, off, str) => /[a-zà-ÿ]{2}$/.test(str.slice(0, off)) && /^ (en|of) /.test(str.slice(off + 1)) ? m : '−');   // onder- en bovengrens: een streepje   // min-teken, maar een streepje in woorden (x-as) blijft
   {  // breuken, ook een breuk in een breuk: eerst de binnenste
     const br = []; let v;
+    h = h.replace(/\{([\u0012-\u0016\u001c])([^{}\u0011\u0012-\u0016\u001c]*)\u0011\}/g, '$1{$2}\u0011');   // een kleur om de hele breuk: de kleur buiten de breuk
     do { v = h; h = h.replace(/\{([^{}]+?)\/([^{}]+?)\}/g, (m, a, b) => '\u0001' + (br.push([a, b]) - 1) + '\u0002'); } while (h !== v);
     // klein, zoals in het boek: een gemengd getal (3½) en een getal voor een letter of wortel (½BD, ⅓√52)
     const klein = t => t.replace(/(\d)\u0001(\d+)\u0002/g, (m, c, i) => /^\d+$/.test(br[i][0]) && /^\d+$/.test(br[i][1]) ? `${c}\u2060<span class="breuk gemengd"><span>${br[i][0]}</span><span>${br[i][1]}</span></span>\u2060` : m)
@@ -1030,13 +1034,14 @@ function fmt(s) {
   h = h.replace(/\u0017/g, '<span class="haak">').replace(/\u0018/g, '</span>');
   h = wortels(h);
   h = h.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  h = h.replace(/(^|[\s(>])\*(?=[A-Za-zÀ-ÿ\u000e])([^*<>]*?[A-Za-zÀ-ÿ.!?\u000f])\*(?=$|[\s.,;:!?)<])/g, '$1<em class="c">$2</em>');   // *cursief*
   h = h.replace(/ \* /g, ' · ').replace(/(\S)\*(\S)/g, '$1·$2');
   for (let v = ''; v !== h;) { v = h; h = h.replace(/\^\(((?:[^()^]|\([^()^]*\))*)\)/g, '<sup>$1</sup>'); }   // de binnenste macht eerst: g^(^(g)log(a))
   h = h.replace(/\^\(((?:[^()]|\([^()]*\))*)\)/g, '<sup>$1</sup>').replace(/\^(−?\d+(?:[.,]\d+)?|\u000e[^\u000f]*\u000f|[a-zA-Z])/g, '<sup>$1</sup>');
   for (let v = ''; v !== h;) { v = h; h = h.replace(/([a-zA-Zα-ωΑ-Ω\]]\u000f?\u0011?)_\(([^()]*)\)/g, '$1<sub>$2</sub>'); }   // ook x_(M_(3))
   h = h.replace(/([a-zA-Zα-ω]\u000f?)_(\d+|\u000e[^\u000f]*\u000f|[a-zA-Z])/g, '$1<sub>$2</sub>');
   h = h.replace(/\u000e/g, '<i class="v">').replace(/\u000f/g, '</i>');
-  h = h.replace(/[\u0012-\u0016]/g, c => `<span class="k-${'rood blauw groen oranje paars'.split(' ')[c.charCodeAt(0) - 0x12]}">`).replace(/\u0011/g, '</span>');
+  h = h.replace(/[\u0012-\u0016]/g, c => `<span class="k-${'rood blauw groen oranje paars'.split(' ')[c.charCodeAt(0) - 0x12]}">`).replace(/\u001c/g, '<span class="weg">').replace(/\u0011/g, '</span>');
   h = h.replace(/\u0006(.)/, '<span class="is">$1</span>');
   while (/\u0004/.test(h)) h = h.replace(/\u0004(\d+)\u0005/g, (m, i) => blok[i]);
   h = h.replace(/(<svg class="tk"[\s\S]*?<\/svg>)(<i class="v">[^<]*<\/i>)/g, '<span class="nw">$1$2</span>');   // △ABC en ∠A niet afbreken
@@ -1052,6 +1057,7 @@ function fmt(s) {
   h = h.replace(/(<i class="v">[A-Za-z]<\/i>(?:<\/span>)?|\d) (<span class="wortel[^"]*">)/g, '$1$2');   // x√x, 2√3: geen spatie
   h = plakHaak(h);
   h = formuleBijElkaar(h);
+  h = h.replace(/(\d|<\/i>)(<span class="wortel)/g, '$1\u2060$2');   // niet afbreken tussen 2 en √3
   return h.replace(/\ue000/g, 'd').replace(/ {2,}/g, m => '&nbsp;'.repeat(m.length - 1) + ' ');
 }
 /* examentraining: figuren met een schuifregelaar.
@@ -4373,7 +4379,8 @@ function regelHTML(r) {
   // "a ..." in de uitwerking: een deelletter als de vraag die deelvraag heeft en het de volgende is
   if (!keten.vraag && dlUit.letters.length) { const m = t.match(/^\*\*([a-p])\*\*\s+|^([a-p])(?:[.)]\s*|\s+(?![=<>≈≤≥+·:;,]|[\-−]\s))/); const l = m && (m[1] || m[2]), j = l ? dlUit.letters.indexOf(l) : -1;
     if (l && j >= dlUit.i && !/^(gr|grafiek|getallenlijn|toenamediagram|driehoek|gelijkvormig|foto|hoek|eenheidscirkel|figuur)\b/i.test(t.slice(m[0].length))) { dlUit.i = j + 1; return `<b class="dlt">${l}.</b>` + regelHTML(t.slice(m[0].length)); } }
-  if (t.startsWith('<< ')) return '<span class="nalinks"></span>' + regelHTML(t.slice(3));   // vanaf hier onder de figuur, naar links (naFiguur)
+  if (t.startsWith('<< ')) return '<span class="nalinks"></span>' + regelHTML(t.slice(3));
+  if (t.startsWith('< ')) return '<span class="dlstop"></span>' + regelHTML(t.slice(2));   // een tekstregel tussen de deelvragen: weer helemaal links (niet ingesprongen onder a)   // vanaf hier onder de figuur, naar links (naFiguur)
   // "**a** ..." (deelvraag): vet "a." en een spatie; de regels erna springen in tot onder de tekst (deelInspring)
   { const dv = t.match(/^\*\*([a-p])\*\*\s+/); if (dv) return `<b class="dlt">${dv[1]}.</b>` + regelHTML(t.slice(dv[0].length)); }
   const dl = t.match(/^([a-p])\.\s+/);   // "a. ..." of "a. driehoek: ..."
@@ -4558,6 +4565,7 @@ function deelInspring(el) {
       if (d.closest('.figs')) continue;
       const eerst = d.firstChild;
       if (eerst && eerst.nodeType === 1 && eerst.matches('b.dlt')) { d.classList.add('dlr'); if (wit && n++) d.classList.add('dlwit'); aan = true; }
+      else if (d.querySelector(':scope > .dlstop')) aan = false;
       else if (d.querySelector('.kader')) aan = false;
       else if (aan) d.classList.add('dlv');
     } };
@@ -4676,6 +4684,9 @@ function figTekstRuimte(g) {
     for (const t of ts) { if (t._kt <= 1.01 || !botst(t)) continue;
       t._kt = Math.max(1, t._kt - 0.12); t.setAttribute('font-size', Math.round(t.dataset.fs * t._kt * 10) / 10); iets = true; }
     if (!iets) break; }
+  // de getallen langs de assen allemaal even groot: de kleinste maat van de groep
+  const groep = {}; for (const t of g.querySelectorAll('text[data-as][data-fs]')) if (t._kt && !/[A-Za-zΔ]/.test(t.textContent)) { const s = t.dataset.fs + (t.getAttribute('text-anchor') || ''); (groep[s] = groep[s] || []).push(t); }   // per as (x: midden, y: rechts uitgelijnd)
+  for (const l of Object.values(groep)) { const k = Math.min(...l.map(t => t._kt)); for (const t of l) if (t._kt > k) { t._kt = k; t.setAttribute('font-size', Math.round(t.dataset.fs * k * 10) / 10); } }
 }
 /* een vergrote tekst die buiten de figuur zou vallen, wordt zo groot als er past (niet kleiner dan getekend) */
 function figTekstPas(t, g) {
@@ -4686,7 +4697,7 @@ function figTekstPas(t, g) {
   let b; try { b = t.getBBox(); } catch (e) { return; } if (!b.width) return;
   const W = g.viewBox.baseVal.width || parseFloat(g.getAttribute('width')), x = +t.getAttribute('x') || b.x;
   const a = t.getAttribute('text-anchor') || 'start', ruim = a === 'end' ? x - 2 : a === 'middle' ? 2 * Math.min(x - 2, W - 2 - x) : W - 2 - x;
-  if (b.width > ruim && ruim > 0) t.setAttribute('font-size', Math.round(Math.max(o, o * k * ruim / b.width) * 10) / 10);
+  if (b.width > ruim && ruim > 0) { const f = Math.max(o, o * k * ruim / b.width); t.setAttribute('font-size', Math.round(f * 10) / 10); t._kt = f / o; }
 }
 /* het label bij een punt mag niet door de tekening lopen: valt het over een lijn, kromme, ander punt of andere tekst,
    dan zoekt het rondom het punt (8 richtingen) de vrije plek die het dichtst bij de oorspronkelijke ligt */
