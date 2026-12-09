@@ -65,7 +65,7 @@ body.balk-links .ik.stapk,body.balk-rechts .ik.stapk{margin:2px 0}
 #bord{position:fixed;left:0;right:0;bottom:0;top:calc(var(--balk) + env(safe-area-inset-top));overflow:auto;touch-action:none;background:#e9e3d6;overscroll-behavior:none}
 #schaal{position:relative;margin:0 auto}
 #vel{position:absolute;left:0;top:0;width:1200px;transform-origin:0 0;background:#fff;box-shadow:0 2px 18px #5c54462a;min-height:100%}
-.strook{position:absolute;top:0;width:584px;transform-origin:0 0;background:#fff;box-shadow:0 2px 18px #5c54462a;display:none}
+.strook{position:absolute;top:0;width:876px;transform-origin:0 0;background:#fff;box-shadow:0 2px 18px #5c54462a;display:none}
 .strook.aan{display:block}
 .strook.ruitjes{background-image:linear-gradient(#d7e3f3 1px,transparent 1px),linear-gradient(90deg,#d7e3f3 1px,transparent 1px);background-size:30px 30px}
 .strook.lijnen{background-image:linear-gradient(transparent 39px,#d7e3f3 39px);background-size:100% 40px}
@@ -739,7 +739,7 @@ dialog.pdfdlg{max-width:min(1100px,96vw);display:none;flex-direction:column;heig
       <li><b>assenstelsel</b>: teken met <b>Vormen</b> een kruis (een lange horizontale en een lange verticale lijn). Kies onderin het raster (geen, licht, ruitjes, donker, puntjes), sleep de bolletjes om de assen langer te maken, het vierkantje om alles groter of kleiner te maken, het oranje bolletje om te verschuiven. Met <b>✓ Vast</b> staat het vast.</li>
       <li><b>hyperbool met asymptoten</b>: teken in een assenstelsel eerst de twee asymptoten (een horizontale en een verticale lijn), dan met <b>Vormen</b> een tak. De asymptoten worden gestippeld; teken daarna de tweede tak.</li>
       <li><b>figuren verplaatsen en groter of kleiner maken</b>: kies de <b>hand</b> (of Vormen) en tik op een lijn, cirkel, ellips, veelhoek, boog of grafiek. Sleep het blauwe rondje met de vier pijltjes om te verplaatsen en het vierkantje om groter of kleiner te maken. Ook parabool, derde- en vierdegraads en sinus hebben dat rondje: daarmee schuif je de hele grafiek omhoog, omlaag, naar links of rechts; de oranje en open bolletjes blijven werken zoals altijd. Bij een lijn sleep je ook de uiteinden. Met de pen tik je er gewoon doorheen.</li>
-      <li><b>strook naast het blad</b>: met de knop met het blaadje zet je links, rechts of aan allebei de kanten een strook van een half blad breed. Daar kun je tekenen, schrijven of een assenstelsel neerzetten. Het hele bord wordt dan iets kleiner, zodat alles in beeld past; bij Meer, Grootte maak je het weer groter.</li>
+      <li><b>strook naast het blad</b>: met de knop met het blaadje zet je links, rechts of aan allebei de kanten een strook van driekwart blad breed. Daar kun je tekenen, schrijven of een assenstelsel neerzetten. Het hele bord wordt dan iets kleiner, zodat alles in beeld past; bij Meer, Grootte maak je het weer groter.</li>
       <li><b>knoppenbalk verplaatsen</b>: pak de balk met je vinger vast bij het greepje (de puntjes helemaal aan het begin) of een lege plek, en sleep hem naar boven, onder, links of rechts. Hij gaat naar de rand die het dichtstbij is. Het kan ook bij Meer.</li>
       <li><b>soort lijn</b>: de knop met de streepjes wisselt tussen doorgetrokken, streepjes, puntjes en streep-punt (of druk op S)</li>
       <li><b>meer kleuren en diktes</b>: tik op het rondje naast de kleuren, of tik nog eens op de pen, markeerstift of gum. Daar kies je ook de breedte en kleur van de markeerstift, een rechte markeerstreep en de grootte van de gum</li>
@@ -5344,7 +5344,7 @@ function openStrookPaneel() {
   $('spLijn').innerHTML = PAPIER_LIJN.map(([k, t]) => { const uit = ps === '' || (k === 'stip' && !stipKan(ps));
     return `<button class="pp-keuze${!uit && pl === k ? ' aan' : ''}" data-pst="${k}"${uit ? ' disabled title="Kan niet bij dit papier"' : ''}>${t}</button>`; }).join('');
   $('spKleur').innerHTML = PAPIER_KLEUR.map(([k, t, bg]) => `<button class="pp-keuze${pkl === k ? ' aan' : ''}" data-pkl="${k}" title="${t}"><span class="pk-bol" style="background:${bg}"></span></button>`).join('');
-  $('spKeuze').innerHTML = [['', 'geen'], ['l', 'links'], ['r', 'rechts'], ['lr', 'allebei']].map(([w, t]) => `<button class="pp-keuze${nu === w ? ' aan' : ''}" data-sw="${w}"><svg viewBox="0 0 44 28" style="width:44px;height:28px"><rect x="14" y="3" width="16" height="22" rx="1.5" fill="#fff" stroke="currentColor" stroke-width="1.6"/>${/l/.test(w) ? '<rect x="3" y="3" width="8" height="22" rx="1" fill="#1f5fd133" stroke="currentColor" stroke-width="1.4"/>' : ''}${/r/.test(w) ? '<rect x="33" y="3" width="8" height="22" rx="1" fill="#1f5fd133" stroke="currentColor" stroke-width="1.4"/>' : ''}</svg><small style="display:block;font-size:12px">${t}</small></button>`).join('');
+  $('spKeuze').innerHTML = [['', nu ? 'weghalen' : 'geen'], ['l', 'links'], ['r', 'rechts'], ['lr', 'allebei']].map(([w, t]) => `<button class="pp-keuze${nu === w ? ' aan' : ''}" data-sw="${w}"><svg viewBox="0 0 44 28" style="width:44px;height:28px"><rect x="14" y="3" width="16" height="22" rx="1.5" fill="#fff" stroke="currentColor" stroke-width="1.6"/>${/l/.test(w) ? '<rect x="3" y="3" width="8" height="22" rx="1" fill="#1f5fd133" stroke="currentColor" stroke-width="1.4"/>' : ''}${/r/.test(w) ? '<rect x="33" y="3" width="8" height="22" rx="1" fill="#1f5fd133" stroke="currentColor" stroke-width="1.4"/>' : ''}</svg><small style="display:block;font-size:12px">${t}</small></button>`).join('');
   toonZoomStand(); pp.hidden = false; plaatsPopup(pp, $('leegKnop').offsetWidth ? $('leegKnop') : $('meerKnop'));
 }
 function sluitStrookPaneel() { $('strookPaneel').hidden = true; }
@@ -5380,7 +5380,7 @@ function vraagTekenen() { if (!tekenVraag) tekenVraag = requestAnimationFrame(()
 
 /* van scherm naar vel en terug */
 // stroken naast het blad: links op x van -STROOK tot -STROOKGAT, rechts van VELB + STROOKGAT tot VELB + STROOK
-const STROOK = 600, STROOKGAT = 16;
+const STROOK = 892, STROOKGAT = 16;   // strook 876 breed: anderhalf keer de eerdere 584
 const strookL = () => /l/.test(bordData.stroken || '') ? 1 : 0, strookR = () => /r/.test(bordData.stroken || '') ? 1 : 0;
 const oorsprong = () => ({ x: schaalEl.offsetLeft + strookL() * STROOK * s - bord.scrollLeft, y: schaalEl.offsetTop - bord.scrollTop });
 function naarVel(e) {
