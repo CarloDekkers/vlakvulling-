@@ -190,7 +190,7 @@ canvas.inkt{position:fixed;left:0;top:calc(var(--balk) + env(safe-area-inset-top
 .vraag,.uitwerking{font-family:"Times New Roman",Times,"STIX Two Text","Liberation Serif","Noto Serif",serif;font-size:31px}
 i.v{font-style:italic;padding-right:.05em}
 .tk{display:inline-block;width:.72em;height:.72em;vertical-align:-.03em;margin:0 .04em 0 .02em;overflow:visible}
-b.dl{font-family:Nunito,system-ui,sans-serif;font-weight:800;font-size:.9em;margin-right:.45em}
+b.dl{font-weight:700;margin-right:.45em}
 span.kader{font-weight:700}
 .vraag img{display:block;max-width:100%;max-height:560px;margin:10px 0;border-radius:8px}
 .vraag img.rechts{float:right;max-width:46%;max-height:520px;margin:0 0 10px 22px}
@@ -271,7 +271,7 @@ svg.grafiek g[data-stap]:not(.nu) .teken{stroke-dashoffset:1!important;transitio
 svg.grafiek g[data-stap]:not(.nu) .pt,svg.grafiek g[data-stap]:not(.nu) .vs{opacity:0!important;transition:none!important}
 svg.grafiek g[data-tot]{transition:opacity .4s}svg.grafiek g[data-tot].weg{opacity:0}
 .grfig{position:relative;display:inline-block;line-height:0}
-.grspeel{position:absolute;top:1.2%;right:9%;height:auto;min-width:0;padding:3px 10px;border-radius:999px;border:0;background:#e3262b;color:#fff;font:800 13px/1.2 Nunito,sans-serif;cursor:pointer;box-shadow:0 1px 3px #0005}
+.grspeel{position:absolute;top:-13px;right:14px;height:auto;min-width:0;padding:3px 10px;border-radius:999px;border:0;background:#e3262b;color:#fff;font:800 13px/1.2 Nunito,sans-serif;cursor:pointer;box-shadow:0 1px 3px #0005}
 .grcur{animation:grknip 1s steps(1) infinite}@keyframes grknip{50%{opacity:0}}
 dialog.grdlg{max-width:min(1240px,98vw);overflow:auto;max-height:94vh;max-height:94dvh}
 #grKeuze{display:flex;gap:6px;padding:4px 20px 8px;overflow-x:auto;scrollbar-width:thin}#grKeuze button{flex:none}#grKeuze[hidden]{display:none}
@@ -1052,6 +1052,7 @@ function fmt(s) {
   s = s.replace(/\{d([A-Za-zθ]?)\/d([A-Za-zθ])\}/g, (m, a, b) => '{\ue000' + a + '/\ue000' + b + '}')   // {d/dx}, {dy/dx}, {dA/dr}
     .replace(/(^|[^A-Za-zÀ-ÿ])d([xtpysuvθqrhabckwz])(?![A-Za-zÀ-ÿ(])/g, '$1\ue000$2');   // dx, dt in een integraal
   const blok = [], zet = h => '\u0004' + (blok.push(h) - 1) + '\u0005';
+  s = s.replace(/(?<![A-Za-z\^_])\((\{(?:[^{}]|\{[^{}]*\})*\/(?:[^{}]|\{[^{}]*\})*\})\)/g, 'groot($1)');   // haakjes om een breuk groeien mee: tan^(-1)({3/4})
   s = extraNotatie(s, zet);
   s = s.replace(/(^|[^A-Za-zÀ-ÿ])(\d*[a-z])(?=(?:sqrt|root|sin|cos|tan)[(\[])/g, '$1$2\u200b');   // x√x: de x blijft een (cursieve) variabele
   s = s.replace(/\[toets:([^\]|]+)(?:\|([^\]]+))?\]/g, (m, t, t2) => { t = t.trim(); const k = /^2nd$/i.test(t) ? ' k2nd' : /^alpha$/i.test(t) ? ' kalpha' : /^([0-9.,]|\(-\)|\(−\))$/.test(t) ? ' kwit' : '';
@@ -1081,12 +1082,12 @@ function fmt(s) {
    // een kleine letter met een hoofdletter erachter (aR, aV) is een product van variabelen
    .replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])([a-z])([A-Z])(?![A-Za-zÀ-ÿ'(])/g, (m, p, a, b, off, str) => /^(pH|mA|kW|kJ|mV|kV|dB|kN|mL|cL|dL)$/.test(a + b) && !(a === 'd' && /^\//.test(str.slice(off + m.length))) ? m : p + '\u000e' + a + '\u000f\u000e' + b + '\u000f')
    // in een formule: "L = at + b", "y = bx", "-ab": letters naast = + − · zijn variabelen
-   .replace(/([=+\-−·*(]\s*|^\s*-)([a-z]{2,3})(?=\s*\u0006?(?:[=+\-−·*)]|$))/g, (m, p, w, off, str) => GEEN.test(w) || !/[=+\-−·*(]/.test(p) && !/^\s*-$/.test(p) || /_$/.test(str.slice(0, off))
+   .replace(/([=+\-−·*(]\s*|^\s*-)([a-z]{2,3})(?=\s*\u0006?(?:[=+\-−·*)]|$))/g, (m, p, w, off, str) => GEEN.test(w) || !/[=+\-−·*(]/.test(p) && !/^\s*-$/.test(p) || /_$/.test(str.slice(0, off)) || /\*\*$/.test(str.slice(0, off + p.length))
       || p === '-' && /[A-Za-zÀ-ÿ]$/.test(str.slice(0, off)) || /^-[A-Za-zÀ-ÿ]{2}/.test(str.slice(off + m.length)) ? m : p + '\u000e' + w + '\u000f')
    .replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])([a-z]{2,3})(?=\s*\u0006?=|\s*\u0006?[+−\-]\s+[\da-z(\u000e]|\u0006?[+−\-][\da-z(\u000e])/g, (m, p, w, off, str) => GEEN.test(w) || p === '-' && /[A-Za-zÀ-ÿ]$/.test(str.slice(0, off)) || /^-[A-Za-zÀ-ÿ]{2}/.test(str.slice(off + m.length)) ? m : p + '\u000e' + w + '\u000f');
   h = h.replace(/(^|[^A-Za-zÀ-ÿ&#\u000e\ue000_'’])([a-dpqrxyz])([a-dpqrxyz])(?![A-Za-zÀ-ÿ(])/g, (m, p, a, b) => /^(rc|ca)$/.test(a + b) ? m : p + '\u000e' + a + '\u000f\u000e' + b + '\u000f');   // xy, ab, pq: twee variabelen
   // variabelen en namen van punten schuin: x, a, AB, △ABC (niet: sin, cos, woorden, de m van meter)
-  h = h.replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])((?:[A-Z]'?){1,5}|[a-z])(?![A-Za-zÀ-ÿ])/g, (m, p, w, off, str) => (/^(GR|SOS|CAS|TOA|TI|HP|MAX|MIN|ROOT|ISCT|INTSCT|ZERO|TABLE|CALC|TRACE|FUNC|MATH|MENU|MODE|GRAPH|SHIFT|ALPHA|ENTER|SOLVE|VARS|STAT|EXE|ANS|DEL|OK|OF|BMI|BTW|CO|NS|KNMI|CBS|VS|EU|LED|TV|PC|ICT|IAAF|KNVB|PVV|VVD|AUTO|ONAFH|AFH|RIVM|ANWB|NOS|WK|EK)$/.test(w) && !/^(<sub>|_)/.test(str.slice(off + m.length)) || /^\d/.test(str.slice(off + m.length))) || w === 'm' && /\d\s$/.test(str.slice(0, off + p.length))
+  h = h.replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])((?:[A-Z]'?){1,5}|[a-z])(?![A-Za-zÀ-ÿ])/g, (m, p, w, off, str) => (/^(GR|SOS|CAS|TOA|TI|HP|MAX|MIN|ROOT|ISCT|INTSCT|ZERO|TABLE|CALC|TRACE|FUNC|MATH|MENU|MODE|GRAPH|SHIFT|ALPHA|ENTER|SOLVE|VARS|STAT|EXE|ANS|DEL|OK|OF|BMI|BTW|CO|NS|KNMI|CBS|VS|EU|LED|TV|PC|ICT|IAAF|KNVB|PVV|VVD|AUTO|ONAFH|AFH|RIVM|ANWB|NOS|WK|EK|DEG|RAD|DEGREE|RADIAN|CN)$/.test(w) && !/^(<sub>|_)/.test(str.slice(off + m.length)) || /^\d/.test(str.slice(off + m.length))) || w === 'm' && /\d\s$/.test(str.slice(0, off + p.length))
     || /^[a-z]$/.test(w) && (/(^|[^A-Za-z])(km|m|cm|mm|dm|kg|g|l|ml|mg|kWh|W|N|€)\/$/.test(str.slice(0, off + p.length)) && /^[suhlgm]$/.test(w) || /^[mgl]$/.test(w) && /^\/(s|u|h|min|uur|sec|l|kg|m|dag|jaar|km|cm)(?![A-Za-z])/.test(str.slice(off + m.length)))
     || /(<b>|\*\*)$/.test(str.slice(0, off + p.length)) && /^(<\/b>|\*\*)/.test(str.slice(off + m.length)) && /^[A-Za-p]$/.test(w)
     || /^[a-z]$/.test(w) && (/^\.[a-z]\./.test(str.slice(off + m.length)) || /[a-z]\.$/.test(str.slice(0, off + p.length)) && /^\./.test(str.slice(off + m.length))) || /[°'’]$/.test(str.slice(0, off + p.length)) || /^-[a-z]{2}/.test(str.slice(off + m.length)) && !/^-(as|assen|co|waarde|richting|stelsel)/.test(str.slice(off + m.length)) || /^(I|II|III|IV|VI|VII|VIII)$/.test(w) && !(w === 'I' && /^\s*\u0006?=/.test(str.slice(off + m.length)) && !/opp\.\s$/.test(str.slice(0, off + p.length)))
@@ -3972,6 +3973,7 @@ function driehoekSVG(regel, foto = null) {
     let m;
     if (/^letters\s*:\s*(uit|nee|geen)$/i.test(d)) geenLetters = true;
     else if ((m = d.match(/^(?:paar|paren)\s*:\s*(.+)$/i))) for (const it of m[1].split(',')) { const w = it.trim().split(/\s+/); if (w.length >= 2) paren.push({ h: w[0], z: w[1], k: PAARKLEUR[(w[2] || '').toLowerCase()] || PAARKLEUREN[paren.length % 3] }); }
+    else if ((m = d.match(/^(?:zijde|zijden|kleur)\s*:\s*(.+)$/i))) for (const it of m[1].split(',')) { const w = it.trim().split(/\s+/); if (w.length >= 1 && w[0]) paren.push({ h: '-', z: w[0], k: PAARKLEUR[(w[1] || '').toLowerCase()] || PAARKLEUREN[paren.length % 3], los: true }); }   // zijde: AB blauw, BC rood (alleen de zijde, geen hoek)
     else if ((m = d.match(/^recht(?:e hoek(?:en)?)?\s*:\s*(.+)$/i))) rechten.push(...(m[1].match(/(?:[A-Z](?:'|_\d)?){1,3}/g) || []));
     else if ((m = d.match(/^cirkels?\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(/([A-Z](?:'|_\d)?)\s*(?:r\s*=\s*)?(\d+(?:[.,]\d+)?)/g)) cirkels.push([q[1], parseFloat(q[2].replace(',', '.'))]);
     else if ((m = d.match(/^(boog|sector)\s*:\s*(.+)$/i))) { const l = lettersVan(m[2]); if (l.length >= 3) bogen.push({ soort: m[1].toLowerCase(), M: l[0], A: l[1], B: l[2], groot: /groot/i.test(m[2]) }); }
@@ -4056,7 +4058,7 @@ function driehoekSVG(regel, foto = null) {
   const hoekSleutel = h => { if (!h || !h.every(n => pt[n])) return null; const V = pt[h[0]], r = n => Math.round(((Math.atan2(pt[n][1] - V[1], pt[n][0] - V[0]) * 180 / Math.PI) + 360) % 360 / 2) % 180;
     return h[0] + '|' + [r(h[1]), r(h[2])].sort((a, b) => a - b).join(','); };
   const paarHoek = {}, paarZijde = {};
-  paren.forEach(pr => { const z = pr.z.match(/[A-Z](?:'|_\d)?/g); if (z && z.length === 2) paarZijde[sk(z[0], z[1])] = pr.k; const h = paarHoekVan(pr); if (h) paarHoek[hoekSleutel(h)] = pr.k; });
+  paren.forEach(pr => { const z = pr.z.match(/[A-Z](?:'|_\d)?/g); if (z && z.length === 2 && !pr.los) paarZijde[sk(z[0], z[1])] = pr.k; const h = paarHoekVan(pr); if (h) paarHoek[hoekSleutel(h)] = pr.k; });
   const hoekKleur = h => { if (!h) return null; const k = paarHoek[hoekSleutel(h)]; if (k) return k;
     if (pt[h[1]] && pt[h[2]] && h.every(n => namen.includes(n))) return paarZijde[sk(h[1], h[2])] || null;   // hoek van de driehoek: kleur van de zijde ertegenover
     return null; };
@@ -4091,11 +4093,16 @@ function driehoekSVG(regel, foto = null) {
     svg += `<path class="vs" style="--d:1.8s" d="M${r1(V[0] + z * b.u1[0])} ${r1(V[1] + z * b.u1[1])}l${r1(z * b.u2[0])} ${r1(z * b.u2[1])}l${r1(-z * b.u1[0])} ${r1(-z * b.u1[1])}" fill="none" stroke="#2e2a23" stroke-width="2.5"/>`; }
   for (const [naam, w] of Object.entries(hoeken)) { const h = hoekVan(naam); if (!h || (naam === recht)) continue;
     const b = boog(...h, 38), bis = nrm([b.u1[0] + b.u2[0], b.u1[1] + b.u2[1]]), V = pt[h[0]];
-    const tekst = /^-?[\d.,]+$/.test(w) ? w + '°' : w;
+    const tekst = /^#/.test(w) ? w.slice(1) : /^-?[\d.,]+$/.test(w) ? w + '°' : w;   // hoek: C=#1 is een nummer (∠C₁), zonder °
+    // bij een kleine hoek schuift de waarde verder de hoek in, zodat hij niet over de benen valt
+    const half = Math.acos(Math.max(-1, Math.min(1, b.u1[0] * b.u2[0] + b.u1[1] * b.u2[1]))) / 2, ha = 5.8 * String(tekst).length, hb = 10;
+    const langs = ha * Math.abs(bis[0]) + hb * Math.abs(bis[1]), dwars = ha * Math.abs(bis[1]) + hb * Math.abs(bis[0]);
+    const been = Math.min(...[h[1], h[2]].map(n => Math.hypot(pt[n][0] - V[0], pt[n][1] - V[1])));
+    const R = Math.max(66, Math.min(langs + (dwars * Math.cos(half) + 3) / Math.max(Math.sin(half), .02), .8 * been));
     // gekleurde hoek (paar): geen tweede boogje, wel de waarde in dezelfde kleur
     const pk = hoekKleur(h); if (pk) kleurHoek(h, pk, 1.9);
     const kl2 = pk || (paren.length ? '#2e2a23' : '#1f5fd1');   // naast gekleurde paren is een los blauw boogje verwarrend
-    svg += `<g class="vs" style="--d:1.9s">${pk ? '' : `<path d="${b.d}" fill="none" stroke="${kl2}" stroke-width="2.5"/>`}${tekst ? `<text x="${r1(V[0] + 66 * bis[0])}" y="${r1(V[1] + 66 * bis[1] + 7)}" font-size="21" font-weight="700" text-anchor="middle" fill="${kl2}" paint-order="stroke" stroke="#fff" stroke-width="5">${svgTekst(tekst)}</text>` : ''}</g>`; }
+    svg += `<g class="vs" style="--d:1.9s">${pk ? '' : `<path d="${b.d}" fill="none" stroke="${kl2}" stroke-width="2.5"/>`}${tekst ? `<text x="${r1(V[0] + R * bis[0])}" y="${r1(V[1] + R * bis[1] + 7)}" font-size="21" font-weight="700" text-anchor="middle" fill="${kl2}" paint-order="stroke" stroke="#fff" stroke-width="5">${svgTekst(tekst)}</text>` : ''}</g>`; }
   // letters bij de punten: alle lijnen en cirkels als hindernis, en de hoeken met een boogje of vlakje
   const FS = 26, getekendeLijnen = [...zijden, ...extraLijn, ...stippel].filter(([a, b]) => pt[a] && pt[b]).map(([a, b]) => [pt[a], pt[b]]);
   for (const l of licht) { const a = l.match(/[A-Z](?:'|_\d)?/g); if (a && a.length === 2 && pt[a[0]] && pt[a[1]]) getekendeLijnen.push([pt[a[0]], pt[a[1]]]); }
@@ -4467,21 +4474,122 @@ function stappenVan(o) {
   }
   return st;
 }
+/* ===== TI-30XS MultiView in een uitwerking: stap "ti30: graden ; 1000/tan(9.5) => 5975.764364 ;; √(32) => 4√2" =====
+   De invoer staat links in MathPrint (breuken op elkaar, wortels met een streep), de uitkomst rechts, zoals op het scherm van de TI-30XS. */
+const r1t = v => Math.round(v * 10) / 10;
+function ti30Boom(tekst) {
+  const T = [], re = /\s*(\d+(?:[.,]\d+)?|[.,]\d+|(?:sin|cos|tan)⁻¹\(|(?:sin|cos|tan|log|ln)\(|sqrt\(|√\(?|[Aa]ns|π|→|⁻¹|²|³|[A-Za-z]|[-+*\/×÷−‑^()·])/gy;
+  let m, s = String(tekst).trim();
+  while (re.lastIndex < s.length && (m = re.exec(s))) T.push(m[1]);
+  let i = 0; const kijk = () => T[i], neem = () => T[i++];
+  const kaal = n => n && n.k === 'par' ? n.a : n;   // haakjes om teller of noemer vallen weg: de breukstreep groepeert al
+  const start = k => k !== undefined && (/^[\d.,]/.test(k) || /\($/.test(k) || k === '√' || /^[A-Za-z]$/.test(k) || /^[Aa]ns$/.test(k) || k === 'π');
+  function som() { let l = term(); while (['+', '-', '−'].includes(kijk())) { const op = neem(); l = { k: 'bin', op: op === '+' ? '+' : '−', l, r: term() }; } return l; }
+  function term() {
+    let l = min();
+    for (;;) { const k = kijk();
+      if (k === '*' || k === '×' || k === '·') { neem(); l = { k: 'mul', l, r: min(), x: true }; }
+      else if (k === '/' || k === '÷') { neem(); l = { k: 'frac', n: kaal(l), d: kaal(min()) }; }
+      else if (start(k)) l = { k: 'mul', l, r: min() };
+      else return l; }
+  }
+  function min() { if (['-', '‑', '−'].includes(kijk())) { neem(); return { k: 'neg', a: min() }; } return post(); }
+  function post() {
+    let a = atoom();
+    for (;;) { const k = kijk();
+      if (k === '²' || k === '³') { neem(); a = { k: 'sup', a, e: { k: 'num', v: k === '²' ? '2' : '3' } }; }
+      else if (k === '⁻¹') { neem(); a = { k: 'sup', a, e: { k: 'neg', a: { k: 'num', v: '1' } } }; }
+      else if (k === '^') { neem(); a = { k: 'sup', a, e: kaal(min()) }; }
+      else return a; }
+  }
+  function haak() { const a = som(); if (kijk() === ')') neem(); return a; }
+  function atoom() {
+    const k = neem();
+    if (k === undefined) return { k: 'num', v: '' };
+    if (/^[\d.,]/.test(k)) return { k: 'num', v: k.replace(',', '.') };
+    if (/^[Aa]ns$/.test(k)) return { k: 'ans' };
+    if (k === 'π') return { k: 'pi' };
+    if (k === '√(' || k === 'sqrt(') return { k: 'sqrt', a: haak() };
+    if (k === '√') return { k: 'sqrt', a: post() };
+    if (k === '(') return { k: 'par', a: haak() };
+    if (/\($/.test(k)) return { k: 'fn', f: k.slice(0, -1), a: haak() };
+    if (/^[A-Za-z]$/.test(k)) return { k: 'var', v: k.toLowerCase() };
+    return { k: 'num', v: k };
+  }
+  const sto = s.lastIndexOf('→');
+  if (sto > 0) { const b = ti30Boom(s.slice(0, sto)); return { k: 'sto', a: b, v: s.slice(sto + 1).trim().toLowerCase() }; }
+  return som();
+}
+/* opmaak: elk deel wordt een doosje { w, a (boven de basislijn), d (eronder), t: (x, y) => svg } */
+function ti30Doos(n, fs) {
+  const c = ti30Doos.ctx || (ti30Doos.ctx = document.createElement('canvas').getContext('2d'));
+  const tx = (s, it) => { c.font = `${it ? 'italic ' : ''}${fs}px "DejaVu Sans", Verdana, sans-serif`; const w = c.measureText(s).width;
+    return { w, a: 0.74 * fs, d: 0.2 * fs, t: (x, y) => `<text x="${r1t(x)}" y="${r1t(y)}" font-size="${r1t(fs)}"${it ? ' font-style="italic"' : ''}>${esc(s)}</text>` }; };
+  const rij = (...ds) => { ds = ds.filter(Boolean); return { w: ds.reduce((s, d) => s + d.w, 0), a: Math.max(...ds.map(d => d.a)), d: Math.max(...ds.map(d => d.d)),
+    t: (x, y) => { let h = ''; for (const d of ds) { h += d.t(x, y); x += d.w; } return h; } }; };
+  const ruim = (d, l, r) => ({ w: d.w + l + r, a: d.a, d: d.d, t: (x, y) => d.t(x + l, y) });
+  const klein = Math.max(fs * 0.7, 9);
+  const haakjes = b => { const hoog = b.a + b.d > 1.15 * fs, a = Math.max(b.a, 0.74 * fs), d = Math.max(b.d, 0.2 * fs), bw = hoog ? 0.32 * fs : 0;
+    if (!hoog) return rij(tx('('), b, tx(')'));
+    const boog = (x, links) => { const k = links ? 1 : -1, x0 = x + (links ? bw * 0.8 : bw * 0.2);
+      return (y) => `<path d="M${r1t(x0)} ${r1t(y - a)}Q${r1t(x0 - k * bw * 0.75)} ${r1t(y + (d - a) / 2)} ${r1t(x0)} ${r1t(y + d)}" fill="none" stroke="currentColor" stroke-width="${r1t(fs * 0.07)}"/>`; };
+    return { w: b.w + 2 * bw, a: a + 1, d: d + 1, t: (x, y) => boog(x, true)(y) + b.t(x + bw, y) + boog(x + bw + b.w, false)(y) }; };
+  switch (n.k) {
+    case 'num': return tx(n.v);
+    case 'ans': return tx('ans');
+    case 'pi': return tx('π');
+    case 'var': return tx(n.v, true);
+    case 'par': return haakjes(ti30Doos(n.a, fs));
+    case 'neg': { const m = { w: 0.42 * fs, a: 0.74 * fs, d: 0.2 * fs, t: (x, y) => `<path d="M${r1t(x + 0.06 * fs)} ${r1t(y - 0.42 * fs)}h${r1t(0.3 * fs)}" stroke="currentColor" stroke-width="${r1t(fs * 0.075)}"/>` };
+      return rij(m, ti30Doos(n.a, fs)); }
+    case 'bin': return rij(ti30Doos(n.l, fs), ruim(tx(n.op), 1, 1), ti30Doos(n.r, fs));
+    case 'mul': return rij(ti30Doos(n.l, fs), n.x ? ruim(tx('×'), 1, 1) : null, ti30Doos(n.r, fs));
+    case 'sto': return rij(ti30Doos(n.a, fs), tx('→'), tx(n.v, true));
+    case 'fn': { const inv = /⁻¹$/.test(n.f), naam = n.f.replace('⁻¹', '');
+      return rij(tx(naam), inv ? ti30Sup(tx, ti30Doos({ k: 'neg', a: { k: 'num', v: '1' } }, klein), fs) : null, haakjes(ti30Doos(n.a, fs))); }
+    case 'sup': return rij(ti30Doos(n.a, fs), ti30Sup(tx, ti30Doos(n.e, klein), fs));
+    case 'sqrt': { const b = ti30Doos(n.a, fs), vw = 0.62 * fs, a = b.a + 0.16 * fs;
+      return { w: vw + b.w + 0.12 * fs, a: a + 1, d: b.d, t: (x, y) => `<path d="M${r1t(x + 0.05 * fs)} ${r1t(y - 0.3 * fs)}l${r1t(0.14 * fs)} -${r1t(0.07 * fs)} ${r1t(0.2 * fs)} ${r1t(0.3 * fs + b.d)}L${r1t(x + vw - 0.04 * fs)} ${r1t(y - a)}H${r1t(x + vw + b.w + 0.1 * fs)}" fill="none" stroke="currentColor" stroke-width="${r1t(fs * 0.07)}" stroke-linejoin="round"/>` + b.t(x + vw, y) }; }
+    case 'frac': { const f2 = Math.max(fs * 0.82, 9), t = ti30Doos(n.n, f2), o = ti30Doos(n.d, f2), w = Math.max(t.w, o.w) + 0.3 * fs, as = 0.3 * fs, g = 0.12 * fs;
+      return { w: w + 0.16 * fs, a: as + g + t.d + t.a, d: o.a + g + o.d - as,
+        t: (x, y) => `<path d="M${r1t(x + 0.08 * fs)} ${r1t(y - as)}h${r1t(w)}" stroke="currentColor" stroke-width="${r1t(fs * 0.07)}"/>` + t.t(x + 0.08 * fs + (w - t.w) / 2, y - as - g - t.d) + o.t(x + 0.08 * fs + (w - o.w) / 2, y - as + g + o.a) }; }
+  }
+  return tx('');
+}
+function ti30Sup(tx, e, fs) { const op = 0.42 * fs; return { w: e.w + 0.04 * fs, a: Math.max(0.74 * fs, op + e.a), d: 0.2 * fs, t: (x, y) => e.t(x + 0.04 * fs, y - op) }; }
+function ti30SVG(regel) {
+  const delen = regel.replace(/^\s*ti30\s*:/i, '').split(';;'), ops = new Set();
+  const regels = delen.map(x => x.replace(/^[\s;]+|[\s;]+$/g, '')).map(r => r.replace(/^((?:graden|deg|radialen|rad)\s*;\s*)+/i, m => { m.split(';').forEach(o => o.trim() && ops.add(o.trim().toLowerCase())); return ''; })).filter(Boolean);
+  const rad = ops.has('radialen') || ops.has('rad'), FS = 17, W = 320, L = 16, R = W - 16;
+  let y = 40, s = '';
+  regels.forEach((r, i) => { const [inv, uit] = r.split(/\s*=>\s*/);
+    const a = ti30Doos(ti30Boom(inv), FS); y += a.a;
+    s += `<g class="vs" style="--d:${0.25 + i * 0.9}s">${a.t(L, y)}</g>`; y += a.d + 4;
+    if (uit != null) uit.split(/\s*◂▸\s*/).forEach((u, j) => { const b = ti30Doos(ti30Boom(u), FS); y += b.a;
+      // "√3/3 ◂▸ 0.5773502692": de exacte uitkomst, en na de toets ◂▸ het decimale getal
+      const toets = j ? `<rect x="${L}" y="${r1t(y - 13)}" width="30" height="17" rx="4" fill="#3a3f47"/><text x="${L + 15}" y="${r1t(y - 0.5)}" font-size="14" text-anchor="middle" fill="#fff" font-weight="700">◂▸</text>` : '';
+      s += `<g class="vs" style="--d:${0.75 + i * 0.9 + j * 0.6}s">${toets}${b.t(R - b.w, y)}</g>`; y += b.d + 4; });
+    y += 6; });
+  const H = Math.max(y + 10, 130);
+  return `<svg class="grafiek gr ti30" width="${W * 1.5}" height="${r1t(H * 1.5)}" viewBox="0 0 ${W} ${r1t(H)}" style="font-family:'DejaVu Sans',Verdana,sans-serif">` +
+    `<rect x="0" y="0" width="${W}" height="${r1t(H)}" rx="14" fill="#25292f"/><rect x="7" y="7" width="${W - 14}" height="${r1t(H - 14)}" rx="6" fill="#c3ccb0"/>` +
+    `<g fill="#1d2616" color="#1d2616"><text x="${L}" y="23" font-size="11" font-weight="700" letter-spacing=".8" opacity=".85">${rad ? 'RAD' : 'DEG'}</text>${regels.length > 1 ? `<text x="${R}" y="23" font-size="9" text-anchor="end" opacity=".85">▲</text>` : ''}${s}</g></svg>`;
+}
 const dlUit = { letters: [], i: 0 };
 function regelHTML(r) {
   let t = r.trim().replace(/\broot\((\w{1,3}),\s+/g, 'root($1,');
   if (t.startsWith('|')) return '<span class="uitl-m"></span>' + regelHTML(t.slice(1).trim());
   // "a ..." in de uitwerking: een deelletter als de vraag die deelvraag heeft en het de volgende is
   if (!keten.vraag && dlUit.letters.length) { const m = t.match(/^\*\*([a-p])\*\*\s+|^([a-p])(?:[.)]\s*|\s+(?![=<>≈≤≥+·:;,]|[\-−]\s))/); const l = m && (m[1] || m[2]), j = l ? dlUit.letters.indexOf(l) : -1;
-    if (l && j >= dlUit.i && !/^(gr|grafiek|getallenlijn|toenamediagram|driehoek|gelijkvormig|foto|hoek|eenheidscirkel|figuur)\b/i.test(t.slice(m[0].length))) { dlUit.i = j + 1; return `<b class="dlt">${l}.</b>` + regelHTML(t.slice(m[0].length)); } }
+    if (l && j >= dlUit.i && !/^(gr|ti30|grafiek|getallenlijn|toenamediagram|driehoek|gelijkvormig|foto|hoek|eenheidscirkel|figuur)\b/i.test(t.slice(m[0].length))) { dlUit.i = j + 1; return `<b class="dlt">${l}.</b>` + regelHTML(t.slice(m[0].length)); } }
   if (t.startsWith('<< ')) return '<span class="nalinks"></span>' + regelHTML(t.slice(3));
   if (t.startsWith('< ')) return '<span class="dlstop"></span>' + regelHTML(t.slice(2));   // een tekstregel tussen de deelvragen: weer helemaal links (niet ingesprongen onder a)   // vanaf hier onder de figuur, naar links (naFiguur)
   // "**a** ..." (deelvraag): vet "a." en een spatie; de regels erna springen in tot onder de tekst (deelInspring)
   { const dv = t.match(/^\*\*([a-p])\*\*\s+/); if (dv) return `<b class="dlt">${dv[1]}.</b>` + regelHTML(t.slice(dv[0].length)); }
   const dl = t.match(/^([a-p])\.\s+/);   // "a. ..." of "a. driehoek: ..."
-  if (dl) { const rest = t.slice(dl[0].length), fig = /^(gr|grafiek|getallenlijn|toenamediagram|driehoek|gelijkvormig|foto|hoek|eenheidscirkel)\s*:/i.test(rest);
+  if (dl) { const rest = t.slice(dl[0].length), fig = /^(gr|ti30|grafiek|getallenlijn|toenamediagram|driehoek|gelijkvormig|foto|hoek|eenheidscirkel)\s*:/i.test(rest);
     if (!fig) return `<b class="dlt">${dl[1]}.</b>` + regelHTML(rest);   // net als **a**: vet "a." en de regels erna springen in
-    return `<b class="dl">${dl[1]}</b>` + (fig ? '<br>' : '') + regelHTML(rest); }
+    return `<b class="dl">${dl[1]}.</b>` + (fig ? '<br>' : '') + regelHTML(rest); }
   // "a) Bereken ..." of "a Bereken ..." (zoals in het boek): ook vet "a."; niet bij "a = 3", "a f(3)" of "f stijgt ..." (een hoofdletter erna)
   { const dv = t.match(/^([a-p])(?:\)\s*|\s+(?=[A-ZÀ-Ý][a-zà-ÿ]))/); if (dv) return `<b class="dlt">${dv[1]}.</b>` + regelHTML(t.slice(dv[0].length)); }
   try {
@@ -4491,6 +4599,7 @@ function regelHTML(r) {
         const sch = svg.match(/data-schuif="([^"]*)"/), sp = sch && sch[1].split('|');   // naam|van|tot|stap|begin|decimalen
         const regel = sp ? `<span class="schuif"><button class="sspeel" title="Laat bewegen">▶</button><input type="range" min="${sp[1]}" max="${sp[2]}" step="${sp[3]}" value="${sp[4]}"><span class="sw">${fmt(sp[0])} = <b>${String((+sp[4]).toFixed(+sp[5] || 2)).replace('.', ',')}</b></span></span>` : '';
         return `<span class="fig${f[1] ? ' rechts' : ''}">${k.startsWith('_') ? '' : `<b>${esc(k)}</b>`}${svg}${regel}</span>`; } }
+    if (/^ti30\s*:/i.test(t)) return `<span class="grfig">${ti30SVG(t)}</span>`;
     if (/^gr\s*:/i.test(t)) return `<span class="grfig">${grSVG(t)}<button class="grspeel" data-gr="${esc(t.trim())}" title="Laat zien welke toetsen je indrukt">▶ toetsen</button></span>`;
     if (/^grafiek\s*:/i.test(t)) return grafiekSVG(t.replace(/^grafiek\s*:/i, ''));
     if (/^getallenlijn\s*:/i.test(t)) return getallenlijnSVG(t);
@@ -4684,7 +4793,7 @@ function blokHTML(b) {
     <div class="schrijfruimte"></div>`;
 }
 /* een regel met een figuur (ook "a. driehoek: ...") */
-const FIGREGEL = /^\s*(?:[a-p]\.\s+)?(?:figuur(?:\s+rechts)?\s*:|(?:gr|grafiek|getallenlijn|toenamediagram|driehoek|gelijkvormig|foto)\s*:|hoek\s*:\s*-?\d|eenheidscirkel\b)/i;
+const FIGREGEL = /^\s*(?:[a-p]\.\s+)?(?:figuur(?:\s+rechts)?\s*:|(?:gr|ti30|grafiek|getallenlijn|toenamediagram|driehoek|gelijkvormig|foto)\s*:|hoek\s*:\s*-?\d|eenheidscirkel\b)/i;
 function uitwerkingHTML(st) {
   const deel = (i, regels) => `<div class="stap" data-i="${i}">${regels.map(r => `<div>${regelHTML(r)}</div>`).join('')}</div>`;
   if (inst.naast === false) return `<div class="uitwerking">${st.map((r, i) => deel(i, r)).join('')}</div>`;
@@ -4737,6 +4846,7 @@ function formuleDeel(d) {
    en elke tekst wordt minstens FIG_MIN (in bordmaat; de gewone tekst is 28) — maar nooit meer dan 1,9 keer zo groot als ontworpen */
 const FIG_MIN = 25;
 function figTekstMaat(g) {
+  if (g.classList.contains('gr')) return;   // het scherm van de rekenmachine: de letters passen precies, niet vergroten (anders lopen invoer en uitkomst door elkaar)
   const gw = parseFloat(g.getAttribute('width')), bw = g.clientWidth; if (!gw || !bw) return;
   const r = bw / gw, sleutel = Math.round(r * 60); if (g._r === sleutel) return; g._r = sleutel;
   const k = Math.min(1.3, Math.max(1, 1 / r)); g._k = k;
@@ -4990,7 +5100,7 @@ function rijIndeling(root = vel) {
       const gs = [...figs.querySelectorAll('svg.grafiek')];
       let w = 0, h = 0, breed = false;
       gs.forEach(g => { const gw = parseFloat(g.getAttribute('width')) || 0, gh = parseFloat(g.getAttribute('height')) || 1;
-        w += gw; h = Math.max(h, gh); if (g.dataset.anim === 'gelijk' || gw / gh > 1.9) breed = true; });
+        w += gw; h = Math.max(h, gh); if (g.dataset.anim === 'gelijk' || gw / gh > 1.9 && !g.classList.contains('gr')) breed = true; });
       w += 18 * Math.max(0, gs.length - 1);
       // hoe breed moeten de formules rechts zijn om niet af te breken? de figuur maakt plaats, tot een minimum
       const reken = rij.querySelector(':scope > .reken'), B = rij.clientWidth;
@@ -5005,6 +5115,8 @@ function rijIndeling(root = vel) {
       let ruimte = alleen ? B - 50 : Math.max(0.33 * B, Math.min(0.5 * B, 0.7 * w), Math.min(0.55 * B, B - 24 - nodig - 30));
       // een figuur met een schuifregelaar (animatie) houdt zijn eigen grootte, anders worden de letters te klein
       if (!alleen && gs.length === 1 && gs[0].dataset.schuif) ruimte = Math.max(ruimte, Math.min(w, 0.56 * B));
+      // een rekenmachinescherm houdt ook zijn eigen grootte (tot 45% van de breedte), anders worden de letters onleesbaar klein
+      if (!alleen && gs.every(g => g.classList.contains('gr'))) ruimte = Math.max(ruimte, Math.min(w, 0.45 * B));
       // passen ze naast elkaar, dan samen verkleinen; anders elk apart (ze lopen dan onder elkaar door)
       const wmax = Math.max(0, ...gs.map(g => parseFloat(g.getAttribute('width')) || 0));
       // hoeveel figuren naast elkaar? zoveel dat elk nog minstens 60% van zijn eigen grootte heeft
