@@ -4579,6 +4579,43 @@ function bewaarBordNu() { if (bewaarBord.t) { clearTimeout(bewaarBord.t); bewaar
 addEventListener('pagehide', bewaarBordNu);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') bewaarBordNu(); });
 
+// Nieuwe versie online? Een app op het beginscherm (iPad) blijft vaak dagen open en laadt dan niet opnieuw.
+// Bij het terugkomen in de app vergelijken we index.html en opgaven.js met wat er geladen is; zo nee: melding.
+const versieCheck = { basis: null, bezig: false };
+async function versieVingerafdruk() {
+  let h = 0;
+  for (const u of ['./', 'opgaven.js']) {
+    const t = await (await fetch(u, { cache: 'no-store' })).text();
+    for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
+    h = (h * 31 + t.length) | 0;
+  }
+  return h;
+}
+async function controleerVersie() {
+  if (versieCheck.bezig || location.protocol !== 'https:' || document.getElementById('nieuweVersie')) return;
+  versieCheck.bezig = true;
+  try {
+    const h = await versieVingerafdruk();
+    if (versieCheck.basis === null) versieCheck.basis = h;
+    else if (h !== versieCheck.basis) {
+      const m = document.createElement('button'); m.id = 'nieuweVersie';
+      m.textContent = 'Er is een nieuwe versie van de app. Tik hier om te verversen.';
+      m.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;padding:12px 20px;border:0;border-radius:12px;background:#1f5fd1;color:#fff;font:600 16px system-ui,sans-serif;box-shadow:0 4px 16px #0004;cursor:pointer';
+      m.onclick = () => { bewaarBordNu(); location.reload(); };
+      document.body.appendChild(m);
+    }
+  } catch (e) { /* offline: niets doen */ }
+  versieCheck.bezig = false;
+}
+// welke versie draait er? het tijdstip waarop index.html online kwam, klein onder de naam van de app
+(() => { const d = new Date(document.lastModified), n = document.querySelector('#balk .naam'); if (!n || isNaN(d)) return;
+  const t = d.toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  n.insertAdjacentHTML('beforeend', `<small style="display:block;font-size:10px;font-weight:500;opacity:.55;line-height:1.1;white-space:nowrap">versie ${t}</small>`); n.title = 'Versie van ' + t; })();
+controleerVersie();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') controleerVersie(); });
+setInterval(controleerVersie, 2 * 60 * 1000);   // elke twee minuten
+addEventListener('pageshow', controleerVersie); addEventListener('focus', controleerVersie);   // iPad: terugkomen in de app
+
 /* deelvragen: na "a." staat de tekst van de vraag en de uitwerking op één lijn, ook op de volgende regels */
 function deelInspring(el) {
   const zet = (lijst, wit) => { let aan = false, n = 0;
