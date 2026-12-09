@@ -4967,8 +4967,8 @@ function figLabels(g) {
   // de lengte bij een zijde (na het vergroten) die zijn zijde of een andere lijn raakt: verder van de zijde af, of een stukje erlangs
   for (const t of teksten) { const zv = t.dataset.zv; if (!zv || t.getAttribute('transform')) continue;
     const [nx, ny] = zv.split(' ').map(Number), b = dozen.get(t);
-    const ix = Math.min(2, b.width * 0.08), iy = b.height * 0.2, W = b.width - 2 * ix, H = b.height - 2 * iy;
-    const s0 = raak(b.x + ix, b.y + iy, W, H, null, t); if (s0 < 2) continue;
+    const ix = -1, iy = b.height * 0.18, W = b.width - 2 * ix, H = b.height - 2 * iy;   // de witte rand om het getal telt mee: echt los van de zijde
+    const s0 = raak(b.x + ix, b.y + iy, W, H, null, t); if (s0 < 1) continue;
     let keus = null, kScore = s0;
     for (let d = 0; d <= 36; d += 3) for (let e = -30; e <= 30; e += 6) { if (!d && !e) continue;
       const dx = nx * d - ny * e, dy = ny * d + nx * e;
