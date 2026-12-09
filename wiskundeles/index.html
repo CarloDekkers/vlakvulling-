@@ -1345,9 +1345,16 @@ function lijnUit(root = vel) {
       const r = l.getBoundingClientRect(), basis = parseFloat(getComputedStyle(l).paddingLeft) || 0, links = (is.getBoundingClientRect().left - r.left) / s;
       const rg = document.createRange(); rg.selectNodeContents(l); const eind = (rg.getBoundingClientRect().right - r.left) / s;   // waar de tekst echt ophoudt
       return { l, basis, links, rechts: eind - links, ruimte: l.clientWidth, wens: (anker.getBoundingClientRect().left - r.left) / s }; });
-    const minX = Math.max(...m.map(x => x.links)), maxX = Math.min(...m.map(x => x.ruimte - x.rechts - 2));
-    const X = minX > maxX ? null : Math.max(minX, Math.min(m[0].wens, maxX));   // past het onder elkaar niet in de kolom, dan niet uitlijnen
-    for (const x of m) { x.l.style.whiteSpace = ''; x.l.style.paddingLeft = X === null ? '' : Math.round(x.basis + Math.max(0, X - x.links)) + 'px'; }
+    // een regel met oplossingen (x = 20 ∨ x = −24) lijnt zijn eerste is-teken niet uit: hij begint netjes onder het begin van de regel erboven
+    const opl = x => /∨/.test(x.l.textContent), mu = m.filter(x => !opl(x)), mm = mu.length ? mu : m;
+    const minX = Math.max(...mm.map(x => x.links)), maxX = Math.min(...mm.map(x => x.ruimte - x.rechts - 2));
+    const X = minX > maxX ? null : Math.max(minX, Math.min(mm[0].wens, maxX));   // past het onder elkaar niet in de kolom, dan niet uitlijnen
+    for (const x of m) { x.l.style.whiteSpace = ''; x.l.style.paddingLeft = X === null || opl(x) ? '' : Math.round(x.basis + Math.max(0, X - x.links)) + 'px'; }
+    const begin = l => { const rg = document.createRange(); rg.selectNodeContents(l); const rs = [...rg.getClientRects()].filter(q => q.width); return rs.length ? Math.min(...rs.map(q => q.left)) : l.getBoundingClientRect().left; };
+    m.forEach((x, i) => { if (!opl(x) || X === null && mu.length) return;
+      const boven = i ? m[i - 1].l : anker.closest('.stap > div') || anker.parentElement, r = x.l.getBoundingClientRect();
+      const dx = (begin(boven) - r.left) / s;
+      if (dx > x.basis && dx + x.rechts + x.links < x.ruimte) x.l.style.paddingLeft = Math.round(dx) + 'px'; });
   };
   root.querySelectorAll('.uitwerking, .vraag, .reken').forEach(u => {
     let vorige = null, anker = null, groep = [];
