@@ -4706,7 +4706,7 @@ function figTekstMaat(g) {
   if (g.classList.contains('gr')) return;   // het scherm van de rekenmachine: de letters passen precies, niet vergroten (anders lopen invoer en uitkomst door elkaar)
   if (g.classList.contains('gr')) return;   // een GR-scherm is een plaatje van het scherm: de letters passen precies, niet vergroten
   const gw = parseFloat(g.getAttribute('width')), bw = g.clientWidth; if (!gw || !bw) return;
-  const r = bw / gw, sleutel = Math.round(r * 60); if (g._r === sleutel) return; g._r = sleutel;
+  const r = bw / gw, sleutel = Math.round(r * 60); if (g._r === sleutel) return; g._r = sleutel; g._ont = null;   // andere maat: de labels daarna opnieuw schikken
   const k = Math.min(1.3, Math.max(1, 1 / r)); g._k = k;
   g.querySelectorAll('[font-size]').forEach(t => { if (t.closest('[data-kolom]')) return;
     const o = t.dataset.fs ?? (t.dataset.fs = t.getAttribute('font-size')); if (!/^[\d.]+$/.test(o)) return;
@@ -4717,6 +4717,7 @@ function figTekstMaat(g) {
   g.querySelectorAll('circle[stroke="#fff"]').forEach(c => { const o = c.dataset.r ?? (c.dataset.r = c.getAttribute('r')); if (o > 3 && o < 9) c.setAttribute('r', Math.round(o * k * 10) / 10); });
   g.querySelectorAll('text[data-fs]').forEach(t => figTekstPas(t, g));
   figTekstRuimte(g);
+  figAsNaam(g);
 }
 /* vergrote teksten mogen elkaar niet overlappen en niet buiten de figuur vallen: dan worden ze stapje voor stapje kleiner (nooit kleiner dan ontworpen) */
 function figTekstRuimte(g) {
@@ -4742,12 +4743,24 @@ function figTekstRuimte(g) {
   for (const l of Object.values(groep)) { const k = Math.min(...l.map(t => t._kt)); for (const t of l) if (t._kt > k) { t._kt = k; t.setAttribute('font-size', Math.round(t.dataset.fs * k * 10) / 10); } }
 }
 /* een vergrote tekst die buiten de figuur zou vallen, wordt zo groot als er past (niet kleiner dan getekend) */
+/* valt een vergrote tekst onder of boven de figuur uit: de figuur wordt zoveel hoger */
+function figGroei(g, b) { const vb = g.viewBox.baseVal; if (!vb || !vb.height) return;
+  const onder = b.y + b.height * 0.97 - (vb.y + vb.height), boven = vb.y - (b.y + b.height * 0.1);   // 0,97: ook g, p en haakjes onder de regel if (onder <= 0 && boven <= 0) return;
+  const ex = Math.max(0, onder) + 2 * (onder > 0), et = Math.max(0, boven) + 2 * (boven > 0), h0 = parseFloat(g.getAttribute('height')), nh = vb.height + ex + et;
+  if (h0) g.setAttribute('height', Math.round(h0 * nh / vb.height * 10) / 10); g.setAttribute('viewBox', `${vb.x} ${vb.y - et} ${vb.width} ${nh}`); }
+/* de naam van de x-as onder de getallen: zijn de getallen gegroeid, dan schuift de naam mee omlaag */
+function figAsNaam(g) {
+  const onder = [...g.querySelectorAll('text[data-onder]')], namen = onder.filter(t => /[A-Za-z]{2}/.test(t.textContent) && t.getAttribute('text-anchor') === 'end'), getallen = onder.filter(t => !namen.includes(t));
+  for (const n of namen) { let b; try { b = n.getBBox(); } catch (e) { continue; } let dy = 0;
+    for (const t of getallen) { let c; try { c = t.getBBox(); } catch (e) { continue; } if (c.x < b.x + b.width && b.x < c.x + c.width) dy = Math.max(dy, c.y + c.height * 0.86 + 3 - (b.y + b.height * 0.16)); }
+    if (dy > 0) { n.setAttribute('y', Math.round((+n.getAttribute('y') + dy) * 10) / 10); try { figGroei(g, n.getBBox()); } catch (e) {} } } }
 function figTekstPas(t, g) {
   const o = +t.dataset.fs, k = t._kt || g._k || 1; if (!(o > 0) || k <= 1) return;
   t.setAttribute('font-size', Math.round(o * k * 10) / 10);
   // een getal onder een maatstreepje (data-onder) groeit naar beneden, zodat het niet tegen het streepje komt
-  if (t.dataset.onder) { if (t.dataset.y0 == null) t.dataset.y0 = t.getAttribute('y'); t.setAttribute('y', Math.round((+t.dataset.y0 + o * (k - 1) * 0.72) * 10) / 10); }
+  if (t.dataset.onder) { if (t.dataset.y0 == null) t.dataset.y0 = t.getAttribute('y'); t.setAttribute('y', Math.round((+t.dataset.y0 + o * (k - 1) * 0.95) * 10) / 10); }
   let b; try { b = t.getBBox(); } catch (e) { return; } if (!b.width) return;
+  figGroei(g, b);
   const W = g.viewBox.baseVal.width || parseFloat(g.getAttribute('width')), x = +t.getAttribute('x') || b.x;
   const a = t.getAttribute('text-anchor') || 'start', ruim = a === 'end' ? x - 2 : a === 'middle' ? 2 * Math.min(x - 2, W - 2 - x) : W - 2 - x;
   if (b.width > ruim && ruim > 0) { const f = Math.max(o, o * k * ruim / b.width); t.setAttribute('font-size', Math.round(f * 10) / 10); t._kt = f / o; }
