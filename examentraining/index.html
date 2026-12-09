@@ -4397,22 +4397,25 @@ function stappenVan(o) {
   return st;
 }
 const dlUit = { letters: [], i: 0 };
+let geenLabel = false;   // net een deelvraaglabel weggehaald: "a. f heeft ..." is dan niet nog een label f
+const naLabel = t => { geenLabel = true; try { return regelHTML(t); } finally { geenLabel = false; } };
 function regelHTML(r) {
+  const gl = geenLabel; geenLabel = false;
   let t = r.trim().replace(/\broot\((\w{1,3}),\s+/g, 'root($1,');
   if (t.startsWith('|')) { regelHTML.pijp = true; vglSt.aan = false; keten.lhs = null; try { return '<span class="uitl-m"></span>' + regelHTML(t.slice(1).trim()); } finally { regelHTML.pijp = false; } }
   // "a ..." in de uitwerking: een deelletter als de vraag die deelvraag heeft en het de volgende is
-  if (!keten.vraag && dlUit.letters.length) { const m = t.match(/^\*\*([a-p])\*\*\s+|^([a-p])(?:[.)]\s*|\s+(?![=<>≈≤≥+·:;,]|[\-−]\s))/); const l = m && (m[1] || m[2]), j = l ? dlUit.letters.indexOf(l) : -1;
-    if (l && j >= dlUit.i && !/^(gr|grafiek|getallenlijn|toenamediagram|driehoek|gelijkvormig|foto|hoek|eenheidscirkel|figuur)\b/i.test(t.slice(m[0].length))) { dlUit.i = j + 1; return `<b class="dlt">${l}.</b>` + regelHTML(t.slice(m[0].length)); } }
+  if (!gl && !keten.vraag && dlUit.letters.length) { const m = t.match(/^\*\*([a-p])\*\*\s+|^([a-p])(?:[.)]\s*|\s+(?![=<>≈≤≥+·:;,]|[\-−]\s))/); const l = m && (m[1] || m[2]), j = l ? dlUit.letters.indexOf(l) : -1;
+    if (l && j >= dlUit.i && !/^(gr|grafiek|getallenlijn|toenamediagram|driehoek|gelijkvormig|foto|hoek|eenheidscirkel|figuur)\b/i.test(t.slice(m[0].length))) { dlUit.i = j + 1; return `<b class="dlt">${l}.</b>` + naLabel(t.slice(m[0].length)); } }
   if (t.startsWith('<< ')) return '<span class="nalinks"></span>' + regelHTML(t.slice(3));
   if (t.startsWith('< ')) return '<span class="dlstop"></span>' + regelHTML(t.slice(2));   // een tekstregel tussen de deelvragen: weer helemaal links (niet ingesprongen onder a)   // vanaf hier onder de figuur, naar links (naFiguur)
   // "**a** ..." (deelvraag): vet "a." en een spatie; de regels erna springen in tot onder de tekst (deelInspring)
-  { const dv = t.match(/^\*\*([a-p])\*\*\s+/); if (dv) return `<b class="dlt">${dv[1]}.</b>` + regelHTML(t.slice(dv[0].length)); }
-  const dl = t.match(/^([a-p])\.\s+/);   // "a. ..." of "a. driehoek: ..."
+  { const dv = t.match(/^\*\*([a-p])\*\*\s+/); if (dv && !gl) return `<b class="dlt">${dv[1]}.</b>` + naLabel(t.slice(dv[0].length)); }
+  const dl = !gl && t.match(/^([a-p])\.\s+/);   // "a. ..." of "a. driehoek: ..."
   if (dl) { const rest = t.slice(dl[0].length), fig = /^(gr|grafiek|getallenlijn|toenamediagram|driehoek|gelijkvormig|foto|hoek|eenheidscirkel)\s*:/i.test(rest);
-    if (!fig) return `<b class="dlt">${dl[1]}.</b>` + regelHTML(rest);   // net als **a**: vet "a." en de regels erna springen in
+    if (!fig) return `<b class="dlt">${dl[1]}.</b>` + naLabel(rest);   // net als **a**: vet "a." en de regels erna springen in
     return `<b class="dl">${dl[1]}.</b>` + (fig ? '<br>' : '') + regelHTML(rest); }
   // "a) Bereken ..." of "a Bereken ..." (zoals in het boek): ook vet "a."; niet bij "a = 3", "a f(3)" of "f stijgt ..." (een hoofdletter erna)
-  { const dv = t.match(/^([a-p])(?:\)\s*|\s+(?=[A-ZÀ-Ý][a-zà-ÿ]))/); if (dv) return `<b class="dlt">${dv[1]}.</b>` + regelHTML(t.slice(dv[0].length)); }
+  { const dv = t.match(/^([a-p])(?:\)\s*|\s+(?=[A-ZÀ-Ý][a-zà-ÿ]))/); if (dv && !gl) return `<b class="dlt">${dv[1]}.</b>` + naLabel(t.slice(dv[0].length)); }
   try {
     { const f = t.match(/^figuur(\s+rechts)?\s*:\s*(.+)$/i);
       if (f) { const k = f[2].trim(), svg = huidig && huidig.figuren && huidig.figuren[k];
