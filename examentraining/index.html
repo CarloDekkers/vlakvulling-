@@ -1255,19 +1255,29 @@ function ketenPas(root = vel) {   // per blok: past één ketting niet, dan alle
   }
 }
 function lijnUit(root = vel) {
+  // "| ..."-regels: het is-teken recht onder dat van de regel erboven. Een groep |-regels houdt de is-tekens onder elkaar,
+  // maar schuift nooit zo ver naar rechts dat een regel niet meer past (een formule of "x = −8 ∨ x = 6" niet afbreken):
+  // dan komen de is-tekens van de groep iets meer naar links te staan.
+  const zet = (anker, groep) => {
+    const m = groep.map(({ l, is }) => { l.style.paddingLeft = '0px'; l.style.whiteSpace = 'nowrap';
+      const r = l.getBoundingClientRect(), links = (is.getBoundingClientRect().left - r.left) / s;
+      return { l, links, rechts: l.scrollWidth - links, ruimte: l.clientWidth, wens: (anker.getBoundingClientRect().left - r.left) / s }; });
+    const minX = Math.max(...m.map(x => x.links)), maxX = Math.min(...m.map(x => x.ruimte - x.rechts - 2));
+    const X = Math.max(minX, Math.min(m[0].wens, maxX));
+    for (const x of m) { x.l.style.whiteSpace = ''; x.l.style.paddingLeft = Math.max(0, Math.round(X - x.links)) + 'px'; }
+  };
   root.querySelectorAll('.uitwerking, .vraag, .reken').forEach(u => {
     if (u.classList.contains('uitwerking') && u.querySelector('.rij')) return;   // rijen: per kolom
-    let vorige = null;
+    let vorige = null, anker = null, groep = [];
+    const klaar = () => { if (groep.length) zet(anker, groep); groep = []; };
     for (const l of u.querySelectorAll('.stap > div, :scope > div')) {
       if (l.classList.contains('stap')) continue;
-      const is = eigenIs(l);
-      if (is && vorige && l.firstElementChild && l.firstElementChild.classList.contains('uitl-m')) {
-        l.style.paddingLeft = '0px';
-        const dx = (vorige.getBoundingClientRect().left - is.getBoundingClientRect().left) / s;
-        l.style.paddingLeft = Math.max(0, Math.round(dx)) + 'px';
-      }
-      if (is) vorige = is;
+      const is = eigenIs(l), pijp = l.firstElementChild && l.firstElementChild.classList.contains('uitl-m');
+      if (pijp && is && (vorige || groep.length)) { if (!groep.length) anker = vorige; groep.push({ l, is }); continue; }
+      if (pijp && !is) continue;
+      klaar(); if (is) vorige = is;
     }
+    klaar();
   });
 }
 
