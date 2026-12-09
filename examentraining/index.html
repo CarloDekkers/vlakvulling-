@@ -4372,7 +4372,7 @@ function getallenlijnSVG(regel) {
   const pts = (o.puntTekst || '').split(/\s*;\s*|\s*,\s+|\s+(?=o?-?\d)/).filter(Boolean).map(p => { const [w, lab] = p.split('='), open = /^o/.test(w.trim()), v = parseFloat(w.trim().replace(/^o/, '').replace(',', '.'));
     return { v, open, lab: lab !== undefined ? lab.trim() : null }; }).filter(p => isFinite(p.v));
   const alleen = /;\s*(?:alleen punten|labels\s*:\s*punten)\s*(?:;|$)/i.test(regel), getal = v => String(+v.toFixed(3)).replace('.', ',').replace('-', '−');
-  const tik = (x, t) => `<line x1="${X(x)}" y1="${y - 7}" x2="${X(x)}" y2="${y + 7}" stroke="#2e2a23" stroke-width="2"/>` + (t === '' ? '' : `<text x="${X(x)}" y="${y + 32}" font-size="17" text-anchor="middle" fill="#6f675a">${esc(t)}</text>`);
+  const tik = (x, t) => `<line x1="${X(x)}" y1="${y - 7}" x2="${X(x)}" y2="${y + 7}" stroke="#2e2a23" stroke-width="2"/>` + (t === '' ? '' : `<text x="${X(x)}" y="${y + 32}" font-size="17" text-anchor="middle" fill="#6f675a">${svgTekst(t)}</text>`);
   if (alleen) pts.forEach(p => s += tik(p.v, p.lab ?? getal(p.v)));
   else {
     /* stapgrootte: zelf gegeven (stap: 5) of zo dat er hooguit 16 getallen onder staan */
