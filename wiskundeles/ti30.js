@@ -874,11 +874,9 @@ function maat() {
   const overig = d.querySelector('.dkop').offsetHeight + d.querySelector('.tibalk').offsetHeight + (tel ? 22 : 46);   // kop, balk en marges
   const H = Math.max(200, Math.min(vh - (tel ? 0 : vh * 0.06), 900) - overig - 6);
   const W = Math.max(240, Math.min(vw - (tel ? 8 : vw * 0.04), 1400) - 40);
-  const staand = W < H * 0.95;
-  rij.classList.toggle('staand', staand);
-  let sc, LW, LH;
-  if (staand) { LW = W; LH = Math.min(W * 0.46, H * 0.3); sc = Math.min((H - LH - 12) / h0, W / w0); }
-  else { sc = Math.min(H / h0, (W * 0.45) / w0); LW = Math.min(W - w0 * sc - 22, 900); LH = Math.min(LW * 0.46, H); }
+  // altijd zoals de echte rekenmachine: het scherm boven het toetsenbord, even breed, ook als het apparaat liggend wordt gebruikt
+  rij.classList.add('staand');
+  const sc = Math.min(W / w0, (H - 12) / (h0 + 0.46 * w0)), LW = w0 * sc, LH = LW * 0.46;
   pad.style.transform = `scale(${sc.toFixed(4)})`; huls.style.width = w0 * sc + 'px'; huls.style.height = h0 * sc + 'px';
   lh.style.width = LW + 'px'; lh.style.height = LH + 'px';
   $('tiLcd').style.fontSize = (LH / 7.4) + 'px';
