@@ -4550,7 +4550,7 @@ function stappenVan(o) {
    De invoer staat links in MathPrint (breuken op elkaar, wortels met een streep), de uitkomst rechts, zoals op het scherm van de TI-30XS. */
 const r1t = v => Math.round(v * 10) / 10;
 function ti30Boom(tekst) {
-  const T = [], re = /\s*(\d+(?:[.,]\d+)?|[.,]\d+|(?:sin|cos|tan)⁻¹\(|(?:sin|cos|tan|log|ln)\(|sqrt\(|√\(?|[Aa]ns|π|→|⁻¹|²|³|[A-Za-z]|[-+*\/×÷−‑^()·])/gy;
+  const T = [], re = /\s*(\d+ˣ√\(|\d+(?:[.,]\d+)?|[.,]\d+|(?:sin|cos|tan)⁻¹\(|(?:sin|cos|tan|log|ln)\(|sqrt\(|√\(?|[Aa]ns|π|→|⁻¹|²|³|[A-Za-z]|[-+*\/×÷−‑^()·])/gy;
   let m, s = String(tekst).trim();
   while (re.lastIndex < s.length && (m = re.exec(s))) T.push(m[1]);
   let i = 0; const kijk = () => T[i], neem = () => T[i++];
@@ -4578,6 +4578,7 @@ function ti30Boom(tekst) {
   function atoom() {
     const k = neem();
     if (k === undefined) return { k: 'num', v: '' };
+    if (/ˣ√\($/.test(k)) return { k: 'sqrt', a: haak(), n: k.replace('ˣ√(', '') };   // 6ˣ√(50): de zesdemachtswortel
     if (/^[\d.,]/.test(k)) return { k: 'num', v: k.replace(',', '.') };
     if (/^[Aa]ns$/.test(k)) return { k: 'ans' };
     if (k === 'π') return { k: 'pi' };
@@ -4620,8 +4621,9 @@ function ti30Doos(n, fs) {
     case 'fn': { const inv = /⁻¹$/.test(n.f), naam = n.f.replace('⁻¹', '');
       return rij(tx(naam), inv ? ti30Sup(tx, ti30Doos({ k: 'neg', a: { k: 'num', v: '1' } }, klein), fs) : null, haakjes(ti30Doos(n.a, fs))); }
     case 'sup': return rij(ti30Doos(n.a, fs), ti30Sup(tx, ti30Doos(n.e, klein), fs));
-    case 'sqrt': { const b = ti30Doos(n.a, fs), vw = 0.62 * fs, a = b.a + 0.16 * fs;
-      return { w: vw + b.w + 0.12 * fs, a: a + 1, d: b.d, t: (x, y) => `<path d="M${r1t(x + 0.05 * fs)} ${r1t(y - 0.3 * fs)}l${r1t(0.14 * fs)} -${r1t(0.07 * fs)} ${r1t(0.2 * fs)} ${r1t(0.3 * fs + b.d)}L${r1t(x + vw - 0.04 * fs)} ${r1t(y - a)}H${r1t(x + vw + b.w + 0.1 * fs)}" fill="none" stroke="currentColor" stroke-width="${r1t(fs * 0.07)}" stroke-linejoin="round"/>` + b.t(x + vw, y) }; }
+    case 'sqrt': { const b = ti30Doos(n.a, fs), ix = n.n ? tx(n.n) : null, iw = ix ? 0.62 * ix.w * 0.62 + 0.05 * fs : 0, vw = 0.62 * fs + iw, a = b.a + 0.16 * fs;
+      const idx = ix ? (x, y) => `<text x="${r1t(x + 0.02 * fs)}" y="${r1t(y - 0.42 * fs)}" font-size="${r1t(fs * 0.62)}">${esc(n.n)}</text>` : () => '';
+      return { w: vw + b.w + 0.12 * fs, a: a + 1, d: b.d, t: (x, y) => idx(x, y) + `<path d="M${r1t(x + iw + 0.05 * fs)} ${r1t(y - 0.3 * fs)}l${r1t(0.14 * fs)} -${r1t(0.07 * fs)} ${r1t(0.2 * fs)} ${r1t(0.3 * fs + b.d)}L${r1t(x + vw - 0.04 * fs)} ${r1t(y - a)}H${r1t(x + vw + b.w + 0.1 * fs)}" fill="none" stroke="currentColor" stroke-width="${r1t(fs * 0.07)}" stroke-linejoin="round"/>` + b.t(x + vw, y) }; }
     case 'frac': { const f2 = Math.max(fs * 0.82, 9), t = ti30Doos(n.n, f2), o = ti30Doos(n.d, f2), w = Math.max(t.w, o.w) + 0.3 * fs, as = 0.3 * fs, g = 0.12 * fs;
       return { w: w + 0.16 * fs, a: as + g + t.d + t.a, d: o.a + g + o.d - as,
         t: (x, y) => `<path d="M${r1t(x + 0.08 * fs)} ${r1t(y - as)}h${r1t(w)}" stroke="currentColor" stroke-width="${r1t(fs * 0.07)}"/>` + t.t(x + 0.08 * fs + (w - t.w) / 2, y - as - g - t.d) + o.t(x + 0.08 * fs + (w - o.w) / 2, y - as + g + o.a) }; }
