@@ -4363,15 +4363,25 @@ function getallenlijnSVG(regel) {
   const o = opties(regel.replace(/^getallenlijn\s*:/i, ''));
   const [a, b] = o.x || [-5, 5];
   const B = 760, m = 40, e = B / (b - a), X = x => m + (x - a) * e, y = 46;
-  let s = `<svg class="grafiek" width="${B + 2 * m}" height="100" viewBox="0 0 ${B + 2 * m} 100"><defs><marker id="pijl${++svgNr}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2e2a23"/></marker></defs>`;
+  let s = `<svg class="grafiek" width="${B + 2 * m}" height="100" viewBox="0 0 ${B + 2 * m} 100"><defs><marker id="pijl${++svgNr}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2e2a23"/></marker><marker id="pijlL${svgNr}" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10 0L0 5L10 10z" fill="#2e2a23"/></marker></defs>`;
   for (const [p0, q0] of o.intervallen || []) { const p = isFinite(p0) ? X(p0) : m - 14, q = isFinite(q0) ? X(q0) : m + B + 12;
     s += `<rect class="balk" x="${p}" y="${y - 7}" width="${q - p}" height="14" rx="7" fill="#1f5fd1" opacity=".35" style="transform-origin:${p}px ${y}px"/>`; }
-  s += `<line x1="${m - 14}" y1="${y}" x2="${m + B + 20}" y2="${y}" stroke="#2e2a23" stroke-width="2" marker-end="url(#pijl${svgNr})"/>`;
-  for (let x = Math.ceil(a); x <= b; x++) s += `<line x1="${X(x)}" y1="${y - 7}" x2="${X(x)}" y2="${y + 7}" stroke="#2e2a23" stroke-width="2"/><text x="${X(x)}" y="${y + 32}" font-size="17" text-anchor="middle" fill="#6f675a">${String(x).replace('-', '−')}</text>`;
-  if (o.puntTekst) o.puntTekst.split(/[\s,;]+/).filter(Boolean).forEach((p, n) => {
-    const open = p.startsWith('o'), v = parseFloat(p.replace(/^o/, ''));
-    if (isFinite(v)) s += `<g class="pt" style="--d:${0.3 + n * 0.35}s"><circle cx="${X(v)}" cy="${y}" r="8" fill="${open ? '#fff' : '#d62f2f'}" stroke="#d62f2f" stroke-width="3"/></g>`;
-  });
+  const links = (o.intervallen || []).some(([p0]) => !isFinite(p0));
+  s += `<line x1="${m - (links ? 20 : 14)}" y1="${y}" x2="${m + B + 20}" y2="${y}" stroke="#2e2a23" stroke-width="2" marker-end="url(#pijl${svgNr})"${links ? ` marker-start="url(#pijlL${svgNr})"` : ''}/>`;
+  /* punten: "o-2, 4" of met een eigen getal eronder: "o-4.236=−2 − √5" (komma's binnen een getal mogen, "1,5") */
+  const pts = (o.puntTekst || '').split(/\s*;\s*|\s*,\s+|\s+(?=o?-?\d)/).filter(Boolean).map(p => { const [w, lab] = p.split('='), open = /^o/.test(w.trim()), v = parseFloat(w.trim().replace(/^o/, '').replace(',', '.'));
+    return { v, open, lab: lab !== undefined ? lab.trim() : null }; }).filter(p => isFinite(p.v));
+  const alleen = /;\s*(?:alleen punten|labels\s*:\s*punten)\s*(?:;|$)/i.test(regel), getal = v => String(+v.toFixed(3)).replace('.', ',').replace('-', '−');
+  const tik = (x, t) => `<line x1="${X(x)}" y1="${y - 7}" x2="${X(x)}" y2="${y + 7}" stroke="#2e2a23" stroke-width="2"/>` + (t === '' ? '' : `<text x="${X(x)}" y="${y + 32}" font-size="17" text-anchor="middle" fill="#6f675a">${esc(t)}</text>`);
+  if (alleen) pts.forEach(p => s += tik(p.v, p.lab ?? getal(p.v)));
+  else {
+    /* stapgrootte: zelf gegeven (stap: 5) of zo dat er hooguit 16 getallen onder staan */
+    let st = o.stap; if (!st) { st = 1; for (const k of [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000]) { st = k; if ((b - a) / k <= 16) break; } }
+    const eigen = pts.filter(p => p.lab !== null || Math.abs(p.v / st - Math.round(p.v / st)) > 1e-9);
+    for (let x = Math.ceil(a / st - 1e-9) * st; x <= b + 1e-9; x += st) { const bots = eigen.some(p => Math.abs(X(p.v) - X(x)) < 34); s += tik(x, bots ? '' : getal(x)); }
+    eigen.forEach(p => s += tik(p.v, p.lab ?? getal(p.v)));
+  }
+  pts.forEach((p, n) => { s += `<g class="pt" style="--d:${0.3 + n * 0.35}s"><circle cx="${X(p.v)}" cy="${y}" r="8" fill="${p.open ? '#fff' : '#d62f2f'}" stroke="#d62f2f" stroke-width="3"/></g>`; });
   return s + '</svg>';
 }
 let svgNr = 0, huidig = null;
