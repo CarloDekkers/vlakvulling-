@@ -351,6 +351,10 @@ svg.grafiek .balk{transform:scaleX(0);transition:transform 1s ease-in-out}
 .knop{height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-weight:700;font-size:15px}
 .knop.hoofd{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:800;flex:1;font-size:17px}
 .knop:disabled{opacity:.45}
+.knop{white-space:nowrap}.pik{display:inline-flex;align-items:center;justify-content:center;gap:7px}.pik svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.pvoet .knop.hoofd{flex-basis:100%}.pvoet .pik{flex:1}
+@media (max-width:600px){.pvoet{flex-wrap:nowrap}.pvoet .knop.hoofd{flex-basis:auto;min-width:0;padding:0 10px}.pvoet .pik{flex:none;width:46px;padding:0}.pvoet .pik span{display:none}}
+@media (max-width:380px){.pvoet .knop.hoofd{font-size:16px}.pvoet .zet{display:none}.pvoet .knop.hoofd::first-letter{text-transform:uppercase}}
 .leeg-melding{color:var(--soft);padding:20px 4px}
 
 /* ---------- dialogen ---------- */
@@ -712,9 +716,9 @@ b.dlt{display:inline-block;width:1.2em;margin-left:-1.2em;font-weight:700}
   <input id="zoek" type="search" placeholder="Zoek: bijvoorbeeld 44 45 of 2.44" autocomplete="off">
   <div id="lijst"></div>
   <div class="pvoet">
-    <button class="knop hoofd" id="opBord" disabled>Zet op het bord</button>
-    <button class="knop" id="exporteer">Exporteren</button>
-    <button class="knop" id="importeer">Importeren</button>
+    <button class="knop hoofd" id="opBord" disabled><span class="zet">Zet </span>op het bord</button>
+    <button class="knop pik" id="exporteer" title="Exporteren" aria-label="Exporteren"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Exporteren</span></button>
+    <button class="knop pik" id="importeer" title="Importeren" aria-label="Importeren"><svg viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg><span>Importeren</span></button>
     <input type="file" id="importBestand" accept=".json,application/json" hidden>
   </div>
 </aside>
@@ -7887,7 +7891,7 @@ function vulLijst() {
     return h;
   }).join('') : `<div class="leeg-melding">Geen opgaven gevonden. Maak er een met <b>+ Nieuwe opgave</b>.</div>`;
   $('opBord').disabled = !gekozen.size;
-  $('opBord').textContent = gekozen.size ? `Zet op het bord (${gekozen.size})` : 'Zet op het bord';
+  $('opBord').innerHTML = '<span class="zet">Zet </span>op het bord' + (gekozen.size ? ` (${gekozen.size})` : '');
 }
 $('lijst').addEventListener('click', e => {
   const kn = e.target.closest('[data-open]');
