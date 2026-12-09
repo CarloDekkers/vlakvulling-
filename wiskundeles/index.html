@@ -1413,6 +1413,7 @@ function opties(regel) {
   for (let deel of regel.split(/;(?![^()]*\))/)) {
     deel = deel.trim(); if (!deel) continue;
     let m; geefNaam();
+    if ((m = deel.match(/^(?:gebied|vlak|halfvlak)\s*:\s*(.+)$/i))) { (o.gebieden = o.gebieden || []).push(m[1]); continue; }   // gebied: x + 2y <= 3 en x >= 0 (roze ingekleurd)
     { const q = deel.match(/^([a-wz](?:_\(\w+\)|_\w|\d)?)\s*:\s*(?=[^:]*=)/); if (q && !/->|→/.test(deel)) { wacht = { n: q[1], f: o.functies.length, v: (o.vlijnen || []).length }; deel = deel.slice(q[0].length); }
       const k = /=/.test(deel) && !/^(lijn|asympt|symmetrieas|stippellijn|cirkel|punt)/i.test(deel) && deel.match(/\s+(rood|blauw|groen|oranje|paars|grijs|zwart)$/);
       if (k) { deel = deel.slice(0, k.index); wacht = wacht || { n: '', f: o.functies.length, v: (o.vlijnen || []).length }; wacht.kl = k[1]; } }
@@ -1449,7 +1450,7 @@ function opties(regel) {
     else if ((m = deel.match(/^kleuren?\s*:\s*(.+)$/i))) o.kleuren = m[1].split(/[\s,]+/).filter(Boolean);
     else if ((m = deel.match(/^duur\s*:?\s*([\d.,]+)\s*s?$/i))) o.duur = num(m[1]);
     else if ((m = deel.match(/^pi-?stap\s*:\s*(\S+)$/i))) { o.piStap = piGetal(m[1]) * Math.PI; o.pi = true; }
-    else if ((m = deel.match(/^namen?\s*:\s*(.+)$/i))) o.namen = (m[1].includes(',') ? m[1].split(/\s*,\s*/) : m[1].includes('=') ? [m[1].trim()] : m[1].split(/\s+/)).filter(Boolean);   // namen: f, g of namen: y = 480/x
+    else if ((m = deel.match(/^namen?\s*:\s*(.+)$/i))) o.namen = (/,(?!\d)/.test(m[1]) ? m[1].split(/\s*,(?!\d)\s*/) : m[1].includes('=') ? [m[1].trim()] : m[1].split(/\s+/)).filter(Boolean);   // namen: f, g of namen: y = 480/x (een komma tussen cijfers is een decimale komma: 0,2x)
     else if ((m = deel.match(/^labels?\s*:?\s*(uit|geen)$/i))) o.geenLabels = true;
     else if ((m = deel.match(/^schaal\s*:?\s*(gelijk|los)$/i))) o.schaal = m[1].toLowerCase();
     else if (/^(raster|ruitjes)$/i.test(deel)) o.raster = true;
@@ -1532,6 +1533,33 @@ function piLabel(x) { const q = x / Math.PI; if (Math.abs(q) < 1e-6) return '0';
   return (q < 0 ? '−' : '') + (h ? (h === 1 && !r ? '' : h) : '') + g + 'π'; }
 function ptGetal(t) { if (/pi|π/.test(t)) return piGetal(t); const [a, b] = t.replace(',', '.').split('/'); return b ? parseFloat(a) / parseFloat(b) : parseFloat(a); }
 function getalD(v, d = 3) { let r = Math.round(v * 10 ** d) / 10 ** d; if (Object.is(r, -0)) r = 0; return String(r).replace('.', ',').replace('-', '−'); }
+/* gebied (ingekleurd vlak) uit ongelijkheden: "x + 2y <= 3 en 2x - y <= 2 en x >= 0" (ook gescheiden door & of komma-spatie).
+   Lineair: een veelhoek (de rechthoek van het beeld afgeknipt per halfvlak); anders: smalle kolommen waar alles klopt. */
+function gebiedPad(tekst, as, x0, x1, y0, y1, X, Y) {
+  const [vx, vy] = as && as[0].length === 1 && as[1].length === 1 ? as : ['x', 'y'];
+  const conds = tekst.replace(/\s+(rood|blauw|groen|oranje|paars|grijs)\s*$/, '').split(/\s*(?:&|\ben\b|,\s)\s*/).map(c => {
+    const m = c.replace(/≤/g, '<=').replace(/≥/g, '>=').match(/^(.+?)(<=|>=|<|>)(.+)$/); if (!m) return null;
+    const ex = `(${m[1]})-(${m[3]})`.replace(new RegExp(`(?<![a-z])${vx}(?![a-z])`, 'g'), 'x');
+    let f; try { const F = {}; f = (x, y) => { const k = String(y); return (F[k] = F[k] || maakFunctie(ex.replace(new RegExp(`(?<![a-z])${vy}(?![a-z])`, 'g'), `(${y})`)))(x); }; f(0, 0); } catch (e) { return null; }
+    return { f, kl: m[2][0] === '<' };
+  }).filter(Boolean);
+  if (!conds.length) return '';
+  const lin = conds.every(({ f }) => { const c = f(0, 0), a = f(1, 0) - c, b = f(0, 1) - c; return [[3, -2], [-5, 7], [0.5, 4]].every(([x, y]) => Math.abs(f(x, y) - (a * x + b * y + c)) < 1e-6 * (1 + Math.abs(c) + Math.abs(a) + Math.abs(b))); });
+  if (lin) {
+    let P = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    for (const { f, kl } of conds) { const c = f(0, 0), a = f(1, 0) - c, b = f(0, 1) - c, g = ([x, y]) => (kl ? 1 : -1) * (a * x + b * y + c), Q = [];
+      P.forEach((p, i) => { const q = P[(i + 1) % P.length], gp = g(p), gq = g(q);
+        if (gp <= 0) Q.push(p); if (gp * gq < 0) { const t = gp / (gp - gq); Q.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]); } });
+      P = Q; if (P.length < 3) return ''; }
+    return P.map((p, i) => (i ? 'L' : 'M') + r1t(X(p[0])) + ' ' + r1t(Y(p[1]))).join('') + 'Z';
+  }
+  const ok = (x, y) => conds.every(({ f, kl }) => { const v = f(x, y); return isFinite(v) && (kl ? v <= 0 : v >= 0); });
+  let d = ''; const nx = Math.ceil((X(x1) - X(x0)) / 3), ny = Math.ceil((Y(y0) - Y(y1)) / 2);
+  for (let i = 0; i < nx; i++) { const xa = x0 + (x1 - x0) * i / nx, xb = x0 + (x1 - x0) * (i + 1) / nx, xm = (xa + xb) / 2; let st = null;
+    for (let j = 0; j <= ny; j++) { const y = y0 + (y1 - y0) * j / ny, in_ = j < ny && ok(xm, y + (y1 - y0) / ny / 2);
+      if (in_ && st === null) st = y; if (!in_ && st !== null) { d += `M${r1t(X(xa))} ${r1t(Y(st))}H${r1t(X(xb) + 0.4)}V${r1t(Y(y))}H${r1t(X(xa))}Z`; st = null; } } }
+  return d;
+}
 function grafiekSVG(regel, maxB = 640, maxH = 440) {
   const o = opties(regel); PI_AS = !!o.pi;
   if (!o.x && o.cirkels) { const xs = o.cirkels.flatMap(c => [c.cx - c.r, c.cx + c.r]).concat([...(o.puntTekst || '').matchAll(/\(\s*(-?[\d.]+)\s*[;,]/g)].map(q => +q[1]));
@@ -1559,7 +1587,7 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
   const heeftP = ex => o.params.some(p => new RegExp('(?<![a-zA-Z])' + p.n + '(?![a-wzA-Z])').test(ex));
   const AX = o.as ? o.as.map(v => v.replace(/^Δ/, '')) : ['x', 'y'];
   const data = { as: AX, f: expr0, M: [m, x0, y1, ex, ey], xr: [x0, x1], yr: [y0, y1] };
-  let s = `<svg class="grafiek"${anim ? ` data-anim="${anim}" data-wacht="${600 + fs.length * 1200}" data-k="${esc(JSON.stringify(Object.assign(data, anim === 'koorde' ? { a: o.koorde.a, b: o.koorde.b, na: o.koorde.na, px: B + 2 * m + 10 } : anim === 'glijden' ? { M2: hb ? [top2, hb[1], e2] : null, px: B + 2 * m + 10 } : anim === 'param' ? { ps: o.params, ex: o.functies[0].ex, exs: o.functies.map(q => q.ex), doms: o.functies.map(q => q.dom), yr: [y0, y1], seg: SEG, nul: !!o.nulpunten, snij: !!o.snijpunten, top: !!o.top, gl: !!o.geenLabels } : { a: o.zoom })))}" data-duur="${anim === 'koorde' ? 9800 : anim === 'glijden' ? 9000 : anim === 'param' ? SEG * o.params.length : 6000}"` : ''} width="${W}" height="${Ht}" viewBox="0 0 ${W} ${Ht}"><defs><clipPath id="c${id}"><rect x="${m}" y="${m}" width="${B}" height="${H}"/></clipPath>
+  let s = `<svg class="grafiek"${o.raster ? ' data-raster="1"' : ''}${anim ? ` data-anim="${anim}" data-wacht="${600 + fs.length * 1200}" data-k="${esc(JSON.stringify(Object.assign(data, anim === 'koorde' ? { a: o.koorde.a, b: o.koorde.b, na: o.koorde.na, px: B + 2 * m + 10 } : anim === 'glijden' ? { M2: hb ? [top2, hb[1], e2] : null, px: B + 2 * m + 10 } : anim === 'param' ? { ps: o.params, ex: o.functies[0].ex, exs: o.functies.map(q => q.ex), doms: o.functies.map(q => q.dom), yr: [y0, y1], seg: SEG, nul: !!o.nulpunten, snij: !!o.snijpunten, top: !!o.top, gl: !!o.geenLabels } : { a: o.zoom })))}" data-duur="${anim === 'koorde' ? 9800 : anim === 'glijden' ? 9000 : anim === 'param' ? SEG * o.params.length : 6000}"` : ''} width="${W}" height="${Ht}" viewBox="0 0 ${W} ${Ht}"><defs><clipPath id="c${id}"><rect x="${m}" y="${m}" width="${B}" height="${H}"/></clipPath>
     ${hb ? `<clipPath id="c2${id}"><rect x="${m}" y="${top2}" width="${B}" height="${P2.H}"/></clipPath><clipPath id="cg${id}"><rect class="gclip" x="${m - 6}" y="${top2 - 6}" width="${B + 12}" height="${P2.H + 12}"/></clipPath>` : ''}
     <marker id="pijl${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e2a23"/></marker>
     <marker id="rpijl${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d62f2f"/></marker></defs>`;
@@ -1579,6 +1607,18 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
         const x = sx < 0 ? ox - 7 : ox + 7, y = sy > 0 ? oy + 20 : oy - 7, l = sx < 0 ? x - 13 : x, r = sx < 0 ? x : x + 13;
         if (vrij(l, r, y - 14, y + 1)) { asTeksten[i] = t.replace(/ x="[^"]*" y="[^"]*"/, ` x="${x}" y="${y}"`).replace('text-anchor="end"', `text-anchor="${sx < 0 ? 'end' : 'start'}"`); break; }
       } }
+    // een getal langs een as waar een kromme of lijn doorheen loopt: een stukje opzij (zoals het boek), anders laten staan
+    const vrijV = (l, r) => !(o.vlijnen || []).some(v => X(v) >= l - 3 && X(v) <= r + 3);
+    for (let i = 0; i < asTeksten.length; i++) { const t = asTeksten[i], q = t.match(/^<text x="([-\d.]+)" y="([-\d.]+)"[^>]*font-size="15" text-anchor="(middle|end)"[^>]*>([^<]+)<\/text>$/);
+      if (!q || q[4] === 'O') continue;
+      const x = +q[1], y = +q[2], w = 8.6 * q[4].length + 2, box = (dx, dy) => q[3] === 'middle' ? [x + dx - w / 2, x + dx + w / 2, y + dy - 12, y + dy + 2] : [x + dx - w, x + dx, y + dy - 12, y + dy + 2];
+      const ok = (dx, dy) => { const [l, r, tp, b] = box(dx, dy); return vrij(l - 1, r + 1, tp - 1, b) && vrijV(l, r); };
+      if (ok(0, 0)) continue;
+      const kand = q[3] === 'middle' ? [[-7, 0], [7, 0], [-11, 0], [11, 0], [-15, 0], [15, 0]] : [[0, -7], [0, 7], [0, -11], [0, 11], [-6, 0], [-6, -8], [-6, 8], [0, -15], [0, 15]];
+      const anderen = asTeksten.map((u, k) => { if (k === i) return null; const v = u.match(/^<text x="([-\d.]+)" y="([-\d.]+)"[^>]*text-anchor="(middle|end)"[^>]*>([^<]+)<\/text>$/); if (!v) return null;
+        const vw = 8.6 * v[4].length + 2, vx = +v[1]; return v[3] === 'middle' ? [vx - vw / 2, vx + vw / 2, +v[2] - 12, +v[2] + 2] : [vx - vw, vx, +v[2] - 12, +v[2] + 2]; }).filter(Boolean);
+      const los = (dx, dy) => { const [l, r, tp, b] = box(dx, dy); return !anderen.some(a => l < a[1] + 9 && a[0] < r + 9 && tp < a[3] && a[2] < b); };
+      const z = kand.find(([dx, dy]) => ok(dx, dy) && los(dx, dy)); if (z) asTeksten[i] = t.replace(/^<text x="[^"]*" y="[^"]*"/, `<text x="${x + z[0]}" y="${y + z[1]}"`); }
   }
   s += Ps;
   const KLN = { blauw: '#1f5fd1', rood: '#d62f2f', groen: '#1f8a4c', oranje: '#e07b12', paars: '#7b3fb8', grijs: '#8a8174', zwart: '#2e2a23' };
@@ -1591,6 +1631,8 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
       <text x="${vert ? X(v) + 7 : X(x1) - 6}" y="${vert ? Y(y1) + 20 : Y(v) - 8}" text-anchor="${vert ? 'start' : 'end'}" font-size="18" font-weight="700" font-style="italic" fill="${kl}" paint-order="stroke" stroke="#fff" stroke-width="4">${lab}</text></g>`; });
   (o.intervallen || []).forEach(([p0, q0], n) => { const p = X(Math.max(x0, p0)), q = X(Math.min(x1, q0)), ya = Y(Math.min(Math.max(0, y0), y1));
     if (q > p) s += `<rect class="vs" style="--d:${0.3 + n * 0.3}s" x="${p}" y="${ya - 7}" width="${q - p}" height="14" rx="7" fill="#e07b12" opacity=".45"/>`; });
+  (o.gebieden || []).forEach((t, n) => { const d = gebiedPad(t, o.as, x0, x1, y0, y1, X, Y), kl = KLN[(t.match(/\b(rood|blauw|groen|oranje|paars|grijs)\s*$/) || [])[1]] || '#e8557a';
+    if (d) s += `<path class="vs" style="--d:${0.2 + n * 0.4}s" clip-path="url(#c${id})" d="${d}" fill="${kl}" fill-opacity=".22" stroke="none"/>`; });
   // verticale lijnen uit ax + by = c, cirkels en lijnstukken (tekenen zich na de krommen)
   let dExtra = 0.3 + o.functies.length * 1.2;
   (o.vlijnen || []).forEach((v, i) => { const kl = KL[(o.functies.length) % 4], nm = (o.vnamen || {})[i];
@@ -1621,12 +1663,18 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
   });
   if (anim === 'zoom') s += `</g></g>`;
   // namen bij de krommen (l, m, f, g, ...): bij het rechter uiteinde dat nog in beeld is
+  // (staan twee namen op dezelfde plek, dan schuift de volgende verder langs zijn kromme)
+  const naamVakken = [];
   (o.namen || []).forEach((naam, n) => {
     const f = fs[n]; if (!f || naam === '-') return;
-    const mg = (y1 - y0) * 0.06;
-    for (let k = 0; k <= 200; k++) { const x = x1 - (x1 - x0) * (0.03 + k / 230), y = f(x);
-      if (isFinite(y) && y > y0 + mg && y < y1 - mg) {
-        s += `<text class="vs" style="--d:${0.9 + n * 1.2}s" x="${X(x) - 6}" y="${Y(y) - 12}" text-anchor="end" font-size="22" font-weight="700" font-style="italic" fill="${KL[n % 4]}" paint-order="stroke" stroke="#fff" stroke-width="5">${/_/.test(naam) ? puntNaam(naam) : svgTekst(naam)}</text>`; break; } }
+    const mg = (y1 - y0) * 0.06, bw = 11.5 * naam.replace(/_\(|\)|\s/g, '').length + 6;
+    const raakt = (x, y) => naamVakken.some(r => X(x) - 6 - bw < r[0] + r[2] && r[0] < X(x) - 6 && Y(y) - 30 < r[1] + 24 && r[1] < Y(y) - 6);
+    let eerste = null, kies = null;
+    for (let k = 0; k <= 200 && !kies; k++) { const x = x1 - (x1 - x0) * (0.03 + k / 230), y = f(x);
+      if (isFinite(y) && y > y0 + mg && y < y1 - mg) { if (!eerste) eerste = [x, y]; if (!raakt(x, y)) kies = [x, y]; } }
+    kies = kies || eerste; if (!kies) return;
+    const [x, y] = kies; naamVakken.push([X(x) - 6 - bw, Y(y) - 30, bw, 24]);
+    s += `<text class="vs" style="--d:${0.9 + n * 1.2}s" x="${X(x) - 6}" y="${Y(y) - 12}" text-anchor="end" font-size="22" font-weight="700" font-style="italic" fill="${KL[n % 4]}" paint-order="stroke" stroke="#fff" stroke-width="5">${/_/.test(naam) ? puntNaam(naam) : svgTekst(naam)}</text>`;
   });
   // labels die elkaar niet raken: per punt de eerste vrije plek (rechtsboven, linksboven, rechtsonder, linksonder)
   const bezet = [];
@@ -4176,7 +4224,13 @@ function driehoekSVG(regel, foto = null) {
       mp = best.m0; if (best.kant < 0) nn = [-nn[0], -nn[1]];
       tekstVakken.push([mp[0] + af * nn[0], mp[1] + af * nn[1], tw, th]);
     }
-    svg += `<text class="vs" style="--d:1.9s" data-zv="${Math.round(nn[0] * 1000) / 1000} ${Math.round(nn[1] * 1000) / 1000}" x="${r1(mp[0] + af * nn[0])}" y="${r1(mp[1] + af * nn[1] + 8)}" font-size="22" font-weight="700" text-anchor="middle" fill="${zijKleur[sk(a, b)] || (paren.length ? '#2e2a23' : '#d62f2f')}" paint-order="stroke" stroke="#fff" stroke-width="5">${svgTekst(t)}</text>`; }
+    // een woord bij een (bijna) verticale zijde (overstaand): vanaf de lijn naar buiten, zodat het bij het vergroten niet de driehoek in schuift;
+    // valt het buiten de rand, dan wordt het plaatje breder (ruim: op het bord worden de letters tot bijna 2 keer zo groot)
+    let anker = 'middle', tx = mp[0] + af * nn[0];
+    if (!metPijl && Math.abs(nn[0]) > 0.8 && tl > 3) { anker = nn[0] > 0 ? 'start' : 'end'; tx = mp[0] + nn[0] * 12; }
+    if (!foto) { const cy = mp[1] + af * nn[1], hh = 0.9 * th + 4, l = anker === 'start' ? tx : anker === 'end' ? tx - 1.3 * tw : tx - 0.65 * tw, r = anker === 'start' ? tx + 1.3 * tw : anker === 'end' ? tx : tx + 0.65 * tw;
+      if (anker !== 'middle' && (l < 0 || r > W)) uit.push([l - 6, cy - hh], [r + 6, cy + hh]); }
+    svg += `<text class="vs" style="--d:1.9s" data-zv="${Math.round(nn[0] * 1000) / 1000} ${Math.round(nn[1] * 1000) / 1000}" x="${r1(tx)}" y="${r1(mp[1] + af * nn[1] + 8)}" font-size="22" font-weight="700" text-anchor="${anker}" fill="${zijKleur[sk(a, b)] || (paren.length ? '#2e2a23' : '#d62f2f')}" paint-order="stroke" stroke="#fff" stroke-width="5">${svgTekst(t)}</text>`; }
   if (uit.length && !foto) {   // past de maatpijl niet binnen de rand, dan wordt het plaatje groter
     const x0 = Math.min(0, ...uit.map(p => p[0] - 8)), y0 = Math.min(0, ...uit.map(p => p[1] - 8)), x1 = Math.max(W, ...uit.map(p => p[0] + 8)), y1 = Math.max(H, ...uit.map(p => p[1] + 8));
     svg = svg.replace(`width="${r1(W)}" height="${r1(H)}" viewBox="0 0 ${r1(W)} ${r1(H)}"`, `width="${r1(x1 - x0)}" height="${r1(y1 - y0)}" viewBox="${r1(x0)} ${r1(y0)} ${r1(x1 - x0)} ${r1(y1 - y0)}"`);
@@ -4459,15 +4513,25 @@ function getallenlijnSVG(regel) {
   const o = opties(regel.replace(/^getallenlijn\s*:/i, ''));
   const [a, b] = o.x || [-5, 5];
   const B = 760, m = 40, e = B / (b - a), X = x => m + (x - a) * e, y = 46;
-  let s = `<svg class="grafiek" width="${B + 2 * m}" height="100" viewBox="0 0 ${B + 2 * m} 100"><defs><marker id="pijl${++svgNr}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2e2a23"/></marker></defs>`;
+  let s = `<svg class="grafiek" width="${B + 2 * m}" height="100" viewBox="0 0 ${B + 2 * m} 100"><defs><marker id="pijl${++svgNr}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2e2a23"/></marker><marker id="pijlL${svgNr}" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10 0L0 5L10 10z" fill="#2e2a23"/></marker></defs>`;
   for (const [p0, q0] of o.intervallen || []) { const p = isFinite(p0) ? X(p0) : m - 14, q = isFinite(q0) ? X(q0) : m + B + 12;
     s += `<rect class="balk" x="${p}" y="${y - 7}" width="${q - p}" height="14" rx="7" fill="#1f5fd1" opacity=".35" style="transform-origin:${p}px ${y}px"/>`; }
-  s += `<line x1="${m - 14}" y1="${y}" x2="${m + B + 20}" y2="${y}" stroke="#2e2a23" stroke-width="2" marker-end="url(#pijl${svgNr})"/>`;
-  for (let x = Math.ceil(a); x <= b; x++) s += `<line x1="${X(x)}" y1="${y - 7}" x2="${X(x)}" y2="${y + 7}" stroke="#2e2a23" stroke-width="2"/><text x="${X(x)}" y="${y + 32}" font-size="17" text-anchor="middle" fill="#6f675a">${String(x).replace('-', '−')}</text>`;
-  if (o.puntTekst) o.puntTekst.split(/[\s,;]+/).filter(Boolean).forEach((p, n) => {
-    const open = p.startsWith('o'), v = parseFloat(p.replace(/^o/, ''));
-    if (isFinite(v)) s += `<g class="pt" style="--d:${0.3 + n * 0.35}s"><circle cx="${X(v)}" cy="${y}" r="8" fill="${open ? '#fff' : '#d62f2f'}" stroke="#d62f2f" stroke-width="3"/></g>`;
-  });
+  const links = (o.intervallen || []).some(([p0]) => !isFinite(p0));
+  s += `<line x1="${m - (links ? 20 : 14)}" y1="${y}" x2="${m + B + 20}" y2="${y}" stroke="#2e2a23" stroke-width="2" marker-end="url(#pijl${svgNr})"${links ? ` marker-start="url(#pijlL${svgNr})"` : ''}/>`;
+  /* punten: "o-2, 4" of met een eigen getal eronder: "o-4.236=−2 − √5" (komma's binnen een getal mogen, "1,5") */
+  const pts = (o.puntTekst || '').split(/\s*;\s*|\s*,\s+|\s+(?=o?-?\d)/).filter(Boolean).map(p => { const [w, lab] = p.split('='), open = /^o/.test(w.trim()), v = parseFloat(w.trim().replace(/^o/, '').replace(',', '.'));
+    return { v, open, lab: lab !== undefined ? lab.trim() : null }; }).filter(p => isFinite(p.v));
+  const alleen = /;\s*(?:alleen punten|labels\s*:\s*punten)\s*(?:;|$)/i.test(regel), getal = v => String(+v.toFixed(3)).replace('.', ',').replace('-', '−');
+  const tik = (x, t) => `<line x1="${X(x)}" y1="${y - 7}" x2="${X(x)}" y2="${y + 7}" stroke="#2e2a23" stroke-width="2"/>` + (t === '' ? '' : `<text x="${X(x)}" y="${y + 32}" font-size="17" text-anchor="middle" fill="#6f675a">${svgTekst(t)}</text>`);
+  if (alleen) pts.forEach(p => s += tik(p.v, p.lab ?? getal(p.v)));
+  else {
+    /* stapgrootte: zelf gegeven (stap: 5) of zo dat er hooguit 16 getallen onder staan */
+    let st = o.stap; if (!st) { st = 1; for (const k of [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000]) { st = k; if ((b - a) / k <= 16) break; } }
+    const eigen = pts.filter(p => p.lab !== null || Math.abs(p.v / st - Math.round(p.v / st)) > 1e-9);
+    for (let x = Math.ceil(a / st - 1e-9) * st; x <= b + 1e-9; x += st) { const bots = eigen.some(p => Math.abs(X(p.v) - X(x)) < 34); s += tik(x, bots ? '' : getal(x)); }
+    eigen.forEach(p => s += tik(p.v, p.lab ?? getal(p.v)));
+  }
+  pts.forEach((p, n) => { s += `<g class="pt" style="--d:${0.3 + n * 0.35}s"><circle cx="${X(p.v)}" cy="${y}" r="8" fill="${p.open ? '#fff' : '#d62f2f'}" stroke="#d62f2f" stroke-width="3"/></g>`; });
   return s + '</svg>';
 }
 let svgNr = 0, huidig = null;
@@ -4584,22 +4648,25 @@ function ti30SVG(regel) {
     `<g fill="#1d2616" color="#1d2616"><text x="${L}" y="23" font-size="11" font-weight="700" letter-spacing=".8" opacity=".85">${rad ? 'RAD' : 'DEG'}</text>${regels.length > 1 ? `<text x="${R}" y="23" font-size="9" text-anchor="end" opacity=".85">▲</text>` : ''}${s}</g></svg>`;
 }
 const dlUit = { letters: [], i: 0 };
+let geenLabel = false;   // net een deelvraaglabel weggehaald: "a. f heeft ..." is dan niet nog een label f
+const naLabel = t => { geenLabel = true; try { return regelHTML(t); } finally { geenLabel = false; } };
 function regelHTML(r) {
+  const gl = geenLabel; geenLabel = false;
   let t = r.trim().replace(/\broot\((\w{1,3}),\s+/g, 'root($1,');
   if (t.startsWith('|')) return '<span class="uitl-m"></span>' + regelHTML(t.slice(1).trim());
   // "a ..." in de uitwerking: een deelletter als de vraag die deelvraag heeft en het de volgende is
-  if (!keten.vraag && dlUit.letters.length) { const m = t.match(/^\*\*([a-p])\*\*\s+|^([a-p])(?:[.)]\s*|\s+(?![=<>≈≤≥+·:;,]|[\-−]\s))/); const l = m && (m[1] || m[2]), j = l ? dlUit.letters.indexOf(l) : -1;
-    if (l && j >= dlUit.i && !/^(gr|ti30|grafiek|getallenlijn|toenamediagram|driehoek|gelijkvormig|foto|hoek|eenheidscirkel|figuur)\b/i.test(t.slice(m[0].length))) { dlUit.i = j + 1; return `<b class="dlt">${l}.</b>` + regelHTML(t.slice(m[0].length)); } }
+  if (!gl && !keten.vraag && dlUit.letters.length) { const m = t.match(/^\*\*([a-p])\*\*\s+|^([a-p])(?:[.)]\s*|\s+(?![=<>≈≤≥+·:;,]|[\-−]\s))/); const l = m && (m[1] || m[2]), j = l ? dlUit.letters.indexOf(l) : -1;
+    if (l && j >= dlUit.i && !/^(gr|ti30|grafiek|getallenlijn|toenamediagram|driehoek|gelijkvormig|foto|hoek|eenheidscirkel|figuur)\b/i.test(t.slice(m[0].length))) { dlUit.i = j + 1; return `<b class="dlt">${l}.</b>` + naLabel(t.slice(m[0].length)); } }
   if (t.startsWith('<< ')) return '<span class="nalinks"></span>' + regelHTML(t.slice(3));
   if (t.startsWith('< ')) return '<span class="dlstop"></span>' + regelHTML(t.slice(2));   // een tekstregel tussen de deelvragen: weer helemaal links (niet ingesprongen onder a)   // vanaf hier onder de figuur, naar links (naFiguur)
   // "**a** ..." (deelvraag): vet "a." en een spatie; de regels erna springen in tot onder de tekst (deelInspring)
-  { const dv = t.match(/^\*\*([a-p])\*\*\s+/); if (dv) return `<b class="dlt">${dv[1]}.</b>` + regelHTML(t.slice(dv[0].length)); }
-  const dl = t.match(/^([a-p])\.\s+/);   // "a. ..." of "a. driehoek: ..."
+  { const dv = t.match(/^\*\*([a-p])\*\*\s+/); if (dv && !gl) return `<b class="dlt">${dv[1]}.</b>` + naLabel(t.slice(dv[0].length)); }
+  const dl = !gl && t.match(/^([a-p])\.\s+/);   // "a. ..." of "a. driehoek: ..."
   if (dl) { const rest = t.slice(dl[0].length), fig = /^(gr|ti30|grafiek|getallenlijn|toenamediagram|driehoek|gelijkvormig|foto|hoek|eenheidscirkel)\s*:/i.test(rest);
-    if (!fig) return `<b class="dlt">${dl[1]}.</b>` + regelHTML(rest);   // net als **a**: vet "a." en de regels erna springen in
+    if (!fig) return `<b class="dlt">${dl[1]}.</b>` + naLabel(rest);   // net als **a**: vet "a." en de regels erna springen in
     return `<b class="dl">${dl[1]}.</b>` + (fig ? '<br>' : '') + regelHTML(rest); }
   // "a) Bereken ..." of "a Bereken ..." (zoals in het boek): ook vet "a."; niet bij "a = 3", "a f(3)" of "f stijgt ..." (een hoofdletter erna)
-  { const dv = t.match(/^([a-p])(?:\)\s*|\s+(?=[A-ZÀ-Ý][a-zà-ÿ]))/); if (dv) return `<b class="dlt">${dv[1]}.</b>` + regelHTML(t.slice(dv[0].length)); }
+  { const dv = t.match(/^([a-p])(?:\)\s*|\s+(?=[A-ZÀ-Ý][a-zà-ÿ]))/); if (dv && !gl) return `<b class="dlt">${dv[1]}.</b>` + naLabel(t.slice(dv[0].length)); }
   try {
     { const f = t.match(/^figuur(\s+rechts)?\s*:\s*(.+)$/i);
       if (f) { const k = f[2].trim(), svg = huidig && huidig.figuren && huidig.figuren[k];
@@ -5155,6 +5222,8 @@ function rijIndeling(root = vel) {
       if (!alleen && gs.length === 1 && gs[0].dataset.schuif) ruimte = Math.max(ruimte, Math.min(w, 0.56 * B));
       // een rekenmachinescherm houdt ook zijn eigen grootte (tot 45% van de breedte), anders worden de letters onleesbaar klein
       if (!alleen && gs.every(g => g.classList.contains('gr'))) ruimte = Math.max(ruimte, Math.min(w, 0.45 * B));
+      // een roosterfiguur (raster) die naast de tekst te klein zou worden (getallen onleesbaar): op eigen grootte, de tekst eronder
+      if (!alleen && gs.length === 1 && gs[0].dataset.raster && ruimte < 0.8 * w) breed = true;
       // passen ze naast elkaar, dan samen verkleinen; anders elk apart (ze lopen dan onder elkaar door)
       const wmax = Math.max(0, ...gs.map(g => parseFloat(g.getAttribute('width')) || 0));
       // hoeveel figuren naast elkaar? zoveel dat elk nog minstens 60% van zijn eigen grootte heeft
