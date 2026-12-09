@@ -4527,7 +4527,7 @@ function startAnims(stap, direct) {
   stap.querySelectorAll('[data-anim]').forEach(svg => {
     const f = ANIM[svg.dataset.anim]; if (!f) return;
     const run = svg._run = (svg._run || 0) + 1, rond = svg.dataset.rond === '1';
-    const opnieuw = () => { delete svg._lab; delete svg._lijnen; figLabels(svg); };   // na de animatie staat de tekening op zijn eindplek: labels opnieuw schikken
+    const opnieuw = () => { delete svg._lab; delete svg._lijnen; figSchik(svg); };   // na de animatie staat de tekening op zijn eindplek: labels opnieuw schikken
     if (direct && !rond) { f(svg, 1, 0); opnieuw(); return; }
     const begin = performance.now() + (direct ? 0 : 250 + (+svg.dataset.wacht || 0)), duur = +svg.dataset.duur || 1700;
     const stap2 = nu => {
@@ -5019,6 +5019,13 @@ function figTekstPas(t, g) {
 /* staan twee teksten nooit tegelijk in beeld? (de ene verdwijnt bij een stap, de andere verschijnt pas daarna) */
 function figNooitSamen(u, t) { const grens = (e, a) => { const h = e.closest(`[${a}]`); return h ? +h.getAttribute(a) : null; };
   for (const [p, q] of [[u, t], [t, u]]) { const tot = grens(p, 'data-tot'), van = grens(q, 'data-stap'); if (tot != null && van != null && van >= tot) return true; } return false; }
+function figSchik(g) {   // eerst de gewone schikking van de labels, daarna streng: geen tekst door een lijn, kromme of andere tekst
+  if (g.hasAttribute('data-ontwijk')) return figOntwijk(g);
+  const voor = g._lab; figLabels(g);
+  if (g.classList.contains('gr') || window.GEEN_LABELS || g._lab === undefined) return;
+  if (g._lab === voor && g._ont === g._lab) return;
+  g.querySelectorAll('text').forEach(t => { delete t.dataset.otr; }); g._ont = null; figOntwijk(g); g._ont = g._lab;
+}
 function figLabels(g) {
   if (window.GEEN_LABELS) return;
   if (!g.getBoundingClientRect().width) return;   // nog niet zichtbaar (stap dicht): later opnieuw
@@ -5281,7 +5288,7 @@ function rijIndeling(root = vel) {
       figs.style.maxWidth = alleen ? (B - 4) + 'px' : breed ? 'none' : samen ? '' : (ruimte + 4) + 'px';
     }
   });
-  root.querySelectorAll('svg.grafiek').forEach(g => { figTekstMaat(g); if (g.hasAttribute('data-ontwijk')) figOntwijk(g); else figLabels(g); });
+  root.querySelectorAll('svg.grafiek').forEach(g => { figTekstMaat(g); figSchik(g); });
   // past een formule toch niet in de kolom, dan mag hij gewoon afbreken
   root.querySelectorAll('.reken').forEach(r => r.querySelectorAll('.stap > div').forEach((d, i, alle) => {
     const f = formuleDeel(d); if (!f) return;
