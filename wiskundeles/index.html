@@ -4193,7 +4193,10 @@ function gelijkvormigSVG(regel) {
     for (const [a, b, t] of zl) { const i = T.indexOf(a), i2 = T.indexOf(b); if (i < 0 || i2 < 0) continue;
       const mid = [(P[i][0] + P[i2][0]) / 2, (P[i][1] + P[i2][1]) / 2]; let nn = nrm([-(P[i2][1] - P[i][1]), P[i2][0] - P[i][0]]);
       if ((mid[0] - C[0]) * nn[0] + (mid[1] - C[1]) * nn[1] < 0) nn = [-nn[0], -nn[1]];
-      tekst.push([mid[0] + 22 * nn[0], mid[1] + 22 * nn[1], t, '#d62f2f', 21]); }
+      // afstand tot de zijde: genoeg voor de breedte van de tekst, zodat 'x + 2' naast een schuine zijde niet over de lijn valt (net als bij driehoek:)
+      const tl = String(t).replace(/\{([^{}/]*)\/([^{}]*)\}/g, '$1').replace(/[_^{}()]/g, '').length, tw = 21 * 0.58 * Math.max(1, tl), th = 21 * 0.74;
+      const af = Math.max(22, 8 + Math.abs(nn[0]) * tw / 2 + Math.abs(nn[1]) * th / 2);
+      tekst.push([mid[0] + af * nn[0], mid[1] + af * nn[1], t, '#d62f2f', 21]); }
     for (const [x, y, t, kleur, fs] of tekst) svg += `<text class="gt" data-j="${j}" data-x="${r1(x)}" data-y="${r1(y + fs * .35)}" x="${r1(x)}" y="${r1(y + fs * .35)}" font-size="${fs}" font-weight="${/^[A-Z](?:'|_\d)?$/.test(t) ? 400 : 800}"${/^[A-Z](?:'|_\d)?$/.test(t) ? ` font-style="italic" font-family='${LETTER_FONT}'` : ''} text-anchor="middle" fill="${kleur}" paint-order="stroke" stroke="#fff" stroke-width="5" opacity="0">${svgTekst(t)}</text>`;
   });
   return svg + '</svg>';
