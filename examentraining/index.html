@@ -1110,6 +1110,29 @@ const wiskSvg = t => { let vorige = '', vEenh = false; return t.replace(/vec\(([
   return (woord ? w : `<tspan font-style="italic">${w}</tspan>`) + (sub ? `<tspan font-size="0.66em" dy="6">${sub}</tspan><tspan dy="-6"> </tspan>` : ''); }).replace(/\u0001(<tspan font-style="italic">[A-Za-z]<\/tspan>)/g, '$1' + WPIJL).replace(/\u0001/g, ''); };
 const schuifGetal = (v, d) => d == null ? String(Math.round(v * 100) / 100) : v.toFixed(d).replace('.', ',').replace(/^-/, '−');
 function schuifVul(t, s) { return t.replace(/\{([^{}|]+)(?:\|(\d))?\}/g, (m, e, d) => { try { const v = schuifFormule(e)(0, s); return isFinite(v) ? schuifGetal(v, d == null ? null : +d) : '0'; } catch (z) { return '?'; } }); }
+/* labels die met de schuif meebewegen: bij elke stand een stukje opzij als ze een lijn of kromme raken */
+function schuifLabels(svg) {
+  const ts = [...svg.querySelectorAll('text')].filter(t => t.hasAttribute('data-s-x') || t.hasAttribute('data-s-y') || !t.dataset.as && !t.dataset.halo && !t.closest('.pt-info,.kinfo,[data-s-tekst]') && !t.hasAttribute('data-s-tekst') && t.textContent.trim().length <= 12 && /^(translate\([^)]*\))?$/.test(t.getAttribute('transform') || '')); if (!ts.length || !svg.getBoundingClientRect().width) return;
+  const weg = e => { for (let x = e; x && x !== svg; x = x.parentElement) if (x.style && x.style.display === 'none' || x.getAttribute && x.getAttribute('display') === 'none') return true; return false; };
+  const p = [];
+  for (const e of svg.querySelectorAll('path,line,polyline,polygon,circle,ellipse')) { if (e.closest('defs,clipPath,marker,mask,text') || weg(e)) continue;
+    const cs = getComputedStyle(e); if (cs.stroke === 'none' || !(parseFloat(cs.strokeWidth) > 0) || +cs.strokeOpacity < 0.15) continue;
+    let L = 0; try { L = e.getTotalLength(); } catch (z) {} if (!L) continue;
+    const n = Math.min(400, Math.max(2, Math.ceil(L / 3))), m = parseFloat(cs.strokeWidth) / 2 + 1.5; for (let i = 0; i <= n; i++) { const q = e.getPointAtLength(L * i / n); p.push(q.x, q.y, m); } }
+  const vb = svg.viewBox.baseVal;
+  for (const t of ts) { if (weg(t)) continue;
+    if (t.dataset.sbasis == null) t.dataset.sbasis = t.getAttribute('transform') || '';
+    t.dataset.sbasis ? t.setAttribute('transform', t.dataset.sbasis) : t.removeAttribute('transform');
+    const b = t.getBBox(), m0 = t.transform.baseVal.consolidate(), ex = m0 ? m0.matrix.e : 0, ey = m0 ? m0.matrix.f : 0;
+    const l = b.x + ex + 1, r = b.x + ex + b.width - 1, o = b.y + ey + b.height * 0.18, d = b.y + ey + b.height * 0.86;
+    const raak = (dx, dy) => { for (let i = 0; i < p.length; i += 3) { const m = p[i + 2]; if (p[i] > l + dx - m && p[i] < r + dx + m && p[i + 1] > o + dy - m && p[i + 1] < d + dy + m) return true; } return false; };
+    if (!raak(0, 0)) continue;
+    let best = null;
+    for (let rr = 4; rr <= 32 && !best; rr += 4) for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6, dx = Math.round(rr * Math.cos(a)), dy = Math.round(rr * Math.sin(a));
+      if (vb && vb.width && (l + dx < vb.x || r + dx > vb.x + vb.width || o + dy < vb.y || d + dy > vb.y + vb.height)) continue;
+      if (!raak(dx, dy)) { best = [dx, dy]; break; } }
+    if (best) t.setAttribute('transform', `translate(${ex + best[0]} ${ey + best[1]})`); }
+}
 function schuifZet(svg, s) {
   for (const el of svg.querySelectorAll('*')) for (const a of [...el.attributes]) {
     if (!a.name.startsWith('data-s-')) continue; const n = a.name.slice(7);
@@ -1122,6 +1145,7 @@ function schuifZet(svg, s) {
       else el.setAttribute(n, schuifVul(a.value, s));
     } catch (z) {}
   }
+  schuifLabels(svg);
   const r = svg.parentElement && svg.parentElement.querySelector('.schuif'); if (r) { const sp = svg.dataset.schuif.split('|'), d = +sp[5] || 2;
     r.querySelector('.sw b').textContent = sp[8] && schuifFormule(sp[8])(0, s) > 0 ? '?' : schuifGetal(s, d); if (+r.querySelector('input').value !== s) r.querySelector('input').value = s; }
 }
@@ -4765,7 +4789,7 @@ function figHalo(t) {   // een rand in de kleur van de achtergrond: de lijn eron
   if (x === t) x = null; if (x && x.parentNode === svg) { if (svg.lastElementChild !== x) svg.appendChild(x); } else { const p = t.parentNode; p.appendChild(r); p.appendChild(t); }
 }
 function figSchik(g) {   // eerst de gewone schikking van de labels, daarna streng: geen tekst door een lijn, kromme of andere tekst
-  if (g.hasAttribute('data-ontwijk')) return figOntwijk(g);
+  if (g.hasAttribute('data-ontwijk')) { const k = g._r || 1; if (g._ont !== k) { g.querySelectorAll('.halo-vlak').forEach(r => r.remove()); g.querySelectorAll('text').forEach(t => delete t.dataset.halo); } return figOntwijk(g); }
   const voor = g._lab; figLabels(g);
   if (g.classList.contains('gr') || window.GEEN_LABELS || g._lab === undefined) return;
   if (g._lab === voor && g._ont === g._lab) return;
@@ -4916,12 +4940,13 @@ function figOntwijk(g) {
     if (g._streng && soort) { kand.length = 0; ring(6); } else ring(soort === 'o' ? 36 : soort ? 44 : g._streng ? 110 : 70);
     let best = null;
     for (const [dx, dy] of kand) { const d = { l: x.d.l + dx, r: x.d.r + dx, t: x.d.t + dy, b: x.d.b + dy }; if (!raakt(d, x.t, klaar)) { best = [dx, dy, d]; break; } }
-    if (!best && g._streng) { figHalo(x.t); klaar.set(x.t, x.d); continue; }   // geen vrije plek (een getal op de as waar een kromme doorheen gaat): de lijn wijkt onder het getal
+    if (!best && soort !== 'o' && (g._streng || g.hasAttribute('data-ontwijk'))) { figHalo(x.t); klaar.set(x.t, x.d); continue; }   // geen vrije plek (een getal op de as waar een kromme doorheen gaat): de lijn wijkt onder het getal
     if (best) { const m = x.t.transform.baseVal.consolidate(), ex = m ? m.matrix.e : 0, ey = m ? m.matrix.f : 0;
       x.t.setAttribute('transform', `translate(${Math.round((ex + best[0]) * 10) / 10} ${Math.round((ey + best[1]) * 10) / 10})`); klaar.set(x.t, best[2]); }
     else if (soort === 'o') { x.t.style.display = 'none'; x.t.dataset.oweg = 1; }
     else klaar.set(x.t, x.d);
   }
+  teksten.forEach(t => delete t.dataset.sbasis);   // de schuif neemt deze plek als uitgangspunt
 }
 /* na het tekenen: te brede figuren krijgen de berekening eronder; een lange berekening zonder figuur
    loopt tot onderaan het scherm (bij passend vel) door en gaat dan rechts bovenaan verder */
