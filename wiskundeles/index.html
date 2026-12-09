@@ -1607,6 +1607,15 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
         const x = sx < 0 ? ox - 7 : ox + 7, y = sy > 0 ? oy + 20 : oy - 7, l = sx < 0 ? x - 13 : x, r = sx < 0 ? x : x + 13;
         if (vrij(l, r, y - 14, y + 1)) { asTeksten[i] = t.replace(/ x="[^"]*" y="[^"]*"/, ` x="${x}" y="${y}"`).replace('text-anchor="end"', `text-anchor="${sx < 0 ? 'end' : 'start'}"`); break; }
       } }
+    // een getal langs een as waar een kromme of lijn doorheen loopt: een stukje opzij (zoals het boek), anders laten staan
+    const vrijV = (l, r) => !(o.vlijnen || []).some(v => X(v) >= l - 3 && X(v) <= r + 3);
+    for (let i = 0; i < asTeksten.length; i++) { const t = asTeksten[i], q = t.match(/^<text x="([-\d.]+)" y="([-\d.]+)"[^>]*font-size="15" text-anchor="(middle|end)"[^>]*>([^<]+)<\/text>$/);
+      if (!q || q[4] === 'O') continue;
+      const x = +q[1], y = +q[2], w = 8.6 * q[4].length + 2, box = (dx, dy) => q[3] === 'middle' ? [x + dx - w / 2, x + dx + w / 2, y + dy - 12, y + dy + 2] : [x + dx - w, x + dx, y + dy - 12, y + dy + 2];
+      const ok = (dx, dy) => { const [l, r, tp, b] = box(dx, dy); return vrij(l - 1, r + 1, tp - 1, b) && vrijV(l, r); };
+      if (ok(0, 0)) continue;
+      const kand = q[3] === 'middle' ? [[-7, 0], [7, 0], [-11, 0], [11, 0], [-15, 0], [15, 0]] : [[0, -7], [0, 7], [0, -11], [0, 11], [-6, 0], [-6, -8], [-6, 8], [0, -15], [0, 15]];
+      const z = kand.find(([dx, dy]) => ok(dx, dy)); if (z) asTeksten[i] = t.replace(/^<text x="[^"]*" y="[^"]*"/, `<text x="${x + z[0]}" y="${y + z[1]}"`); }
   }
   s += Ps;
   const KLN = { blauw: '#1f5fd1', rood: '#d62f2f', groen: '#1f8a4c', oranje: '#e07b12', paars: '#7b3fb8', grijs: '#8a8174', zwart: '#2e2a23' };
