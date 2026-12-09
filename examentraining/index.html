@@ -311,7 +311,7 @@ svg.grafiek g[data-stap]:not(.nu) .pt,svg.grafiek g[data-stap]:not(.nu) .vs{opac
 svg.grafiek g[data-tot]{transition:opacity .4s}svg.grafiek g[data-tot].weg{opacity:0}
 .grfig{position:relative;display:inline-block;line-height:0}
 .grfig:has(.grzelfk){margin-bottom:40px}.grzelfk{position:absolute;top:100%;margin-top:7px;left:0;font-size:15px!important;padding:5px 14px!important;padding:3px 10px;border-radius:999px;border:0;background:#1f5fd1;color:#fff;font:800 13px/1.2 Nunito,sans-serif;cursor:pointer;box-shadow:0 1px 3px #0005}
-.grspeel{position:absolute;top:1.2%;right:9%;height:auto;min-width:0;padding:3px 10px;border-radius:999px;border:0;background:#e3262b;color:#fff;font:800 13px/1.2 Nunito,sans-serif;cursor:pointer;box-shadow:0 1px 3px #0005}
+.grspeel{position:absolute;top:-13px;right:14px;height:auto;min-width:0;padding:3px 10px;border-radius:999px;border:0;background:#e3262b;color:#fff;font:800 13px/1.2 Nunito,sans-serif;cursor:pointer;box-shadow:0 1px 3px #0005}
 .grcur{animation:grknip 1s steps(1) infinite}@keyframes grknip{50%{opacity:0}}
 dialog.grdlg{max-width:min(1240px,98vw);overflow:auto;max-height:94vh;max-height:94dvh}
 #grKeuze{display:flex;gap:6px;padding:4px 20px 8px;overflow-x:auto;scrollbar-width:thin}#grKeuze button{flex:none}#grKeuze[hidden]{display:none}
@@ -977,6 +977,7 @@ function fmt(s) {
   s = s.replace(/\{d([A-Za-zθ]?)\/d([A-Za-zθ])\}/g, (m, a, b) => '{\ue000' + a + '/\ue000' + b + '}')   // {d/dx}, {dy/dx}, {dA/dr}
     .replace(/(^|[^A-Za-zÀ-ÿ])d([xtpysuvθqrhabckwz])(?![A-Za-zÀ-ÿ(])/g, '$1\ue000$2');   // dx, dt in een integraal
   const blok = [], zet = h => '\u0004' + (blok.push(h) - 1) + '\u0005';
+  s = s.replace(/(?<![A-Za-z\^_])\((\{[^{}]+\/[^{}]+\})\)/g, 'groot($1)');   // haakjes om een breuk groeien mee: tan^(-1)({3/4})
   s = extraNotatie(s, zet);
   s = s.replace(/(^|[^A-Za-zÀ-ÿ])(\d*[a-z])(?=(?:sqrt|root|sin|cos|tan)[(\[])/g, '$1$2\u200b');   // x√x: de x blijft een (cursieve) variabele
   s = s.replace(/\[toets:([^\]|]+)(?:\|([^\]]+))?\]/g, (m, t, t2) => { t = t.trim(); const k = /^2nd$/i.test(t) ? ' k2nd' : /^alpha$/i.test(t) ? ' kalpha' : /^([0-9.,]|\(-\)|\(−\))$/.test(t) ? ' kwit' : '';
@@ -1006,12 +1007,12 @@ function fmt(s) {
    // een kleine letter met een hoofdletter erachter (aR, aV) is een product van variabelen
    .replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])([a-z])([A-Z])(?![A-Za-zÀ-ÿ'(])/g, (m, p, a, b, off, str) => /^(pH|mA|kW|kJ|mV|kV|dB|kN|mL|cL|dL)$/.test(a + b) && !(a === 'd' && /^\//.test(str.slice(off + m.length))) ? m : p + '\u000e' + a + '\u000f\u000e' + b + '\u000f')
    // in een formule: "L = at + b", "y = bx", "-ab": letters naast = + − · zijn variabelen
-   .replace(/([=+\-−·*(]\s*|^\s*-)([a-z]{2,3})(?=\s*\u0006?(?:[=+\-−·*)]|$))/g, (m, p, w, off, str) => GEEN.test(w) || !/[=+\-−·*(]/.test(p) && !/^\s*-$/.test(p) || /_$/.test(str.slice(0, off))
+   .replace(/([=+\-−·*(]\s*|^\s*-)([a-z]{2,3})(?=\s*\u0006?(?:[=+\-−·*)]|$))/g, (m, p, w, off, str) => GEEN.test(w) || !/[=+\-−·*(]/.test(p) && !/^\s*-$/.test(p) || /_$/.test(str.slice(0, off)) || /\*\*$/.test(str.slice(0, off + p.length))
       || p === '-' && /[A-Za-zÀ-ÿ]$/.test(str.slice(0, off)) || /^-[A-Za-zÀ-ÿ]{2}/.test(str.slice(off + m.length)) ? m : p + '\u000e' + w + '\u000f')
    .replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])([a-z]{2,3})(?=\s*\u0006?=|\s*\u0006?[+−\-]\s+[\da-z(\u000e]|\u0006?[+−\-][\da-z(\u000e])/g, (m, p, w, off, str) => GEEN.test(w) || p === '-' && /[A-Za-zÀ-ÿ]$/.test(str.slice(0, off)) || /^-[A-Za-zÀ-ÿ]{2}/.test(str.slice(off + m.length)) ? m : p + '\u000e' + w + '\u000f');
   h = h.replace(/(^|[^A-Za-zÀ-ÿ&#\u000e\ue000_'’])([a-dpqrxyz])([a-dpqrxyz])(?![A-Za-zÀ-ÿ(])/g, (m, p, a, b) => /^(rc|ca)$/.test(a + b) ? m : p + '\u000e' + a + '\u000f\u000e' + b + '\u000f');   // xy, ab, pq: twee variabelen
   // variabelen en namen van punten schuin: x, a, AB, △ABC (niet: sin, cos, woorden, de m van meter)
-  h = h.replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])((?:[A-Z]'?){1,5}|[a-z])(?![A-Za-zÀ-ÿ])/g, (m, p, w, off, str) => (/^(GR|SOS|CAS|TOA|TI|HP|MAX|MIN|ROOT|ISCT|INTSCT|ZERO|TABLE|CALC|TRACE|FUNC|MATH|MENU|MODE|GRAPH|SHIFT|ALPHA|ENTER|SOLVE|VARS|STAT|EXE|ANS|DEL|OK|OF|BMI|BTW|CO|NS|KNMI|CBS|VS|EU|LED|TV|PC|ICT|IAAF|KNVB|PVV|VVD|AUTO|ONAFH|AFH|RIVM|ANWB|NOS|WK|EK)$/.test(w) && !/^(<sub>|_)/.test(str.slice(off + m.length)) || /^\d/.test(str.slice(off + m.length))) || w === 'm' && /\d\s$/.test(str.slice(0, off + p.length))
+  h = h.replace(/(^|[^A-Za-zÀ-ÿ&#\u000e])((?:[A-Z]'?){1,5}|[a-z])(?![A-Za-zÀ-ÿ])/g, (m, p, w, off, str) => (/^(GR|SOS|CAS|TOA|TI|HP|MAX|MIN|ROOT|ISCT|INTSCT|ZERO|TABLE|CALC|TRACE|FUNC|MATH|MENU|MODE|GRAPH|SHIFT|ALPHA|ENTER|SOLVE|VARS|STAT|EXE|ANS|DEL|OK|OF|BMI|BTW|CO|NS|KNMI|CBS|VS|EU|LED|TV|PC|ICT|IAAF|KNVB|PVV|VVD|AUTO|ONAFH|AFH|RIVM|ANWB|NOS|WK|EK|DEG|RAD|DEGREE|RADIAN|CN)$/.test(w) && !/^(<sub>|_)/.test(str.slice(off + m.length)) || /^\d/.test(str.slice(off + m.length))) || w === 'm' && /\d\s$/.test(str.slice(0, off + p.length))
     || /^[a-z]$/.test(w) && (/(^|[^A-Za-z])(km|m|cm|mm|dm|kg|g|l|ml|mg|kWh|W|N|€)\/$/.test(str.slice(0, off + p.length)) && /^[suhlgm]$/.test(w) || /^[mgl]$/.test(w) && /^\/(s|u|h|min|uur|sec|l|kg|m|dag|jaar|km|cm)(?![A-Za-z])/.test(str.slice(off + m.length)))
     || /(<b>|\*\*)$/.test(str.slice(0, off + p.length)) && /^(<\/b>|\*\*)/.test(str.slice(off + m.length)) && /^[A-Za-p]$/.test(w)
     || /^[a-z]$/.test(w) && (/^\.[a-z]\./.test(str.slice(off + m.length)) || /[a-z]\.$/.test(str.slice(0, off + p.length)) && /^\./.test(str.slice(off + m.length))) || /[°'’]$/.test(str.slice(0, off + p.length)) || /^-[a-z]{2}/.test(str.slice(off + m.length)) && !/^-(as|assen|co|waarde|richting|stelsel)/.test(str.slice(off + m.length)) || /^(I|II|III|IV|VI|VII|VIII)$/.test(w) && !(w === 'I' && /^\s*\u0006?=/.test(str.slice(off + m.length)) && !/opp\.\s$/.test(str.slice(0, off + p.length)))
@@ -3887,6 +3888,7 @@ function driehoekSVG(regel, foto = null) {
     let m;
     if (/^letters\s*:\s*(uit|nee|geen)$/i.test(d)) geenLetters = true;
     else if ((m = d.match(/^(?:paar|paren)\s*:\s*(.+)$/i))) for (const it of m[1].split(',')) { const w = it.trim().split(/\s+/); if (w.length >= 2) paren.push({ h: w[0], z: w[1], k: PAARKLEUR[(w[2] || '').toLowerCase()] || PAARKLEUREN[paren.length % 3] }); }
+    else if ((m = d.match(/^(?:zijde|zijden|kleur)\s*:\s*(.+)$/i))) for (const it of m[1].split(',')) { const w = it.trim().split(/\s+/); if (w.length >= 1 && w[0]) paren.push({ h: '-', z: w[0], k: PAARKLEUR[(w[1] || '').toLowerCase()] || PAARKLEUREN[paren.length % 3], los: true }); }   // zijde: AB blauw, BC rood (alleen de zijde, geen hoek)
     else if ((m = d.match(/^recht(?:e hoek(?:en)?)?\s*:\s*(.+)$/i))) rechten.push(...(m[1].match(/(?:[A-Z](?:'|_\d)?){1,3}/g) || []));
     else if ((m = d.match(/^cirkels?\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(/([A-Z](?:'|_\d)?)\s*(?:r\s*=\s*)?(\d+(?:[.,]\d+)?)/g)) cirkels.push([q[1], parseFloat(q[2].replace(',', '.'))]);
     else if ((m = d.match(/^(boog|sector)\s*:\s*(.+)$/i))) { const l = lettersVan(m[2]); if (l.length >= 3) bogen.push({ soort: m[1].toLowerCase(), M: l[0], A: l[1], B: l[2], groot: /groot/i.test(m[2]) }); }
@@ -3971,7 +3973,7 @@ function driehoekSVG(regel, foto = null) {
   const hoekSleutel = h => { if (!h || !h.every(n => pt[n])) return null; const V = pt[h[0]], r = n => Math.round(((Math.atan2(pt[n][1] - V[1], pt[n][0] - V[0]) * 180 / Math.PI) + 360) % 360 / 2) % 180;
     return h[0] + '|' + [r(h[1]), r(h[2])].sort((a, b) => a - b).join(','); };
   const paarHoek = {}, paarZijde = {};
-  paren.forEach(pr => { const z = pr.z.match(/[A-Z](?:'|_\d)?/g); if (z && z.length === 2) paarZijde[sk(z[0], z[1])] = pr.k; const h = paarHoekVan(pr); if (h) paarHoek[hoekSleutel(h)] = pr.k; });
+  paren.forEach(pr => { const z = pr.z.match(/[A-Z](?:'|_\d)?/g); if (z && z.length === 2 && !pr.los) paarZijde[sk(z[0], z[1])] = pr.k; const h = paarHoekVan(pr); if (h) paarHoek[hoekSleutel(h)] = pr.k; });
   const hoekKleur = h => { if (!h) return null; const k = paarHoek[hoekSleutel(h)]; if (k) return k;
     if (pt[h[1]] && pt[h[2]] && h.every(n => namen.includes(n))) return paarZijde[sk(h[1], h[2])] || null;   // hoek van de driehoek: kleur van de zijde ertegenover
     return null; };
@@ -4006,7 +4008,7 @@ function driehoekSVG(regel, foto = null) {
     svg += `<path class="vs" style="--d:1.8s" d="M${r1(V[0] + z * b.u1[0])} ${r1(V[1] + z * b.u1[1])}l${r1(z * b.u2[0])} ${r1(z * b.u2[1])}l${r1(-z * b.u1[0])} ${r1(-z * b.u1[1])}" fill="none" stroke="#2e2a23" stroke-width="2.5"/>`; }
   for (const [naam, w] of Object.entries(hoeken)) { const h = hoekVan(naam); if (!h || (naam === recht)) continue;
     const b = boog(...h, 38), bis = nrm([b.u1[0] + b.u2[0], b.u1[1] + b.u2[1]]), V = pt[h[0]];
-    const tekst = /^-?[\d.,]+$/.test(w) ? w + '°' : w;
+    const tekst = /^#/.test(w) ? w.slice(1) : /^-?[\d.,]+$/.test(w) ? w + '°' : w;   // hoek: C=#1 is een nummer (∠C₁), zonder °
     // gekleurde hoek (paar): geen tweede boogje, wel de waarde in dezelfde kleur
     const pk = hoekKleur(h); if (pk) kleurHoek(h, pk, 1.9);
     const kl2 = pk || (paren.length ? '#2e2a23' : '#1f5fd1');   // naast gekleurde paren is een los blauw boogje verwarrend
@@ -4651,6 +4653,7 @@ function formuleDeel(d) {
    en elke tekst wordt minstens FIG_MIN (in bordmaat; de gewone tekst is 28) — maar nooit meer dan 1,9 keer zo groot als ontworpen */
 const FIG_MIN = 25;
 function figTekstMaat(g) {
+  if (g.classList.contains('gr')) return;   // het scherm van de rekenmachine: de letters passen precies, niet vergroten (anders lopen invoer en uitkomst door elkaar)
   if (g.classList.contains('gr')) return;   // een GR-scherm is een plaatje van het scherm: de letters passen precies, niet vergroten
   const gw = parseFloat(g.getAttribute('width')), bw = g.clientWidth; if (!gw || !bw) return;
   const r = bw / gw, sleutel = Math.round(r * 60); if (g._r === sleutel) return; g._r = sleutel;
