@@ -101,9 +101,16 @@ body.smal #greep::after{width:44px;height:5px}
   <button class="kn" id="opnieuw" title="Opnieuw (Ctrl+Y)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
   <div class="scheid"></div>
   <button class="kn aan" id="rasterKnop" title="Ruitjes aan of uit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18"/></svg></button>
-  <button class="kn aan" id="assenKnop" title="Assen aan of uit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M2 12h20"/></svg></button>
+  <button class="kn aan" id="assenKnop" title="Assen aan of uit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V3M3 18h18M3 6l3-3 3 3M18 15l3 3-3 3"/></svg></button>
+  <div class="scheid"></div>
+  <button class="kn" id="zoomIn" title="Inzoomen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg></button>
+  <button class="kn" id="zoomUit" title="Uitzoomen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/></svg></button>
   <button class="kn" id="thuis" title="Standaardbeeld"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg></button>
   <button class="kn" id="vulKnop" title="Schermvullend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <div class="scheid"></div>
+  <button class="kn" id="openKnop" title="Bestand openen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5h6l2 2h10v12H3z"/><path d="M12 11v6M9 14l3-3 3 3"/></svg></button>
+  <button class="kn" id="bewaarKnop" title="Opslaan als bestand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M4 19h16"/></svg></button>
+  <input type="file" id="bestandIn" accept=".json,.passer,application/json" hidden>
   <button class="kn" id="hulpKnop" title="Uitleg">?</button>
   <button class="kn" id="wisAlles" title="Alles wissen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
 </header>
@@ -916,7 +923,7 @@ function thuisBeeld() { view.s = Math.max(30, Math.min(70, Math.min(W, H) / 14))
 function stapVoor(px) { const ruw = px / view.s; const e = Math.pow(10, Math.floor(Math.log10(ruw))); for (const m of [1, 2, 5, 10]) if (m * e >= ruw) return m * e; return 10 * e; }
 let muis = null;
 function teken() {
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H); geplaatst = [];
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
   const st = stapVoor(70);
   if (opties.raster) {
@@ -935,6 +942,8 @@ function teken() {
   for (const o of objs) if (o.zicht && o.w && o.w.ok && !['punt', 'veelhoek', 'integraal'].includes(o.soort)) tekenObject(o);
   tekenVoorbeeld();
   for (const o of objs) if (o.zicht && o.w && o.w.ok && o.soort === 'punt') tekenPunt(o);
+  for (const o of objs) if (o.zicht && o.w && o.w.ok && o.soort === 'punt') labelPunt(o);
+  for (const f of laterLabels) f(); laterLabels = [];
 }
 const fmtAs = v => { let s = String(+v.toPrecision(10)); if (/e/.test(s)) s = v.toExponential(0); return s.replace('.', ',').replace('-', '−'); };
 function tekenAssen(st) {
@@ -1033,7 +1042,58 @@ function tekenPunt(o) {
   if (gemarkeerd(o)) { ctx.fillStyle = '#f2c94caa'; ctx.beginPath(); ctx.arc(x, y, 11, 0, 7); ctx.fill(); }
   const kl = puntKleur(o); ctx.fillStyle = kl; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.arc(x, y, vrij ? 5.5 : 4.5, 0, 7); ctx.fill(); ctx.stroke();
-  if (o.label !== false) naamTekst(o.naam, x + 8, y - 15, kl);
+}
+/* de letter bij een punt: rondom het punt de plek zoeken waar hij niet door een lijn, grafiek, figuur of andere letter gaat */
+let geplaatst = [];
+function labelPunt(o) {
+  if (o.label === false) return;
+  const x = X(o.w.x), y = Y(o.w.y); if (x < -20 || x > W + 20 || y < -20 || y > H + 20) return;
+  const m = o.naam.match(/^([^_]+)(?:_(.+))?$/);
+  ctx.font = `italic 21px ${SERIF}`; let bw = ctx.measureText(m[1]).width; if (m[2]) { ctx.font = `14px ${SERIF}`; bw += ctx.measureText(m[2]).width + 1; }
+  const bh = 17, hind = hindernissen(o);
+  let best = null;
+  for (const ring of [1, 1.9])
+    for (const hk of [45, 90, 0, 135, -45, 180, -90, -135]) {
+      const a = hk * Math.PI / 180, cx = x + Math.cos(a) * (bw / 2 + 8) * ring, cy = y - Math.sin(a) * (bh / 2 + 7) * ring;
+      const box = { l: cx - bw / 2, t: cy - bh / 2, r: cx + bw / 2, b: cy + bh / 2 };
+      const straf = boxStraf(box, hind) + (ring > 1 ? 3 : 0);
+      if (!best || straf < best.straf) best = { box, straf };
+      if (straf === 0) break;
+    }
+  geplaatst.push(best.box);
+  naamTekst(o.naam, best.box.l, (best.box.t + best.box.b) / 2 + 1, puntKleur(o));
+}
+let laterLabels = [];   // hoekwaarden komen na de puntletters
+function hindernissen(zelf) {
+  return objs.filter(o => o !== zelf && o.zicht && o.w && o.w.ok && ['lijn', 'lijnstuk', 'cirkel', 'boog', 'functie', 'kromme', 'veelhoek', 'hoek', 'punt', 'impliciet'].includes(o.soort) && !(o.soort === 'lijnstuk' && false));
+}
+function boxStraf(b, hind) {
+  const marge = 4, L = b.l - marge, R = b.r + marge, T = b.t - marge, B = b.b + marge;
+  let straf = 0;
+  if (b.l < 2 || b.r > W - 2 || b.t < 2 || b.b > H - 2) straf += 20;
+  for (const q of geplaatst) if (L < q.r && R > q.l && T < q.b && B > q.t) straf += 12;
+  if (opties.assen) { const ax = Y(0), ay = X(0); if (ax > T && ax < B && R > 0) straf += 6; if (ay > L && ay < R) straf += 6; }
+  const xs = [L, (L + R) / 2, R, L + (R - L) / 4, L + 3 * (R - L) / 4], ys = [T, (T + B) / 2, B];
+  for (const o of hind) {
+    if (o.soort === 'punt') { const px = X(o.w.x), py = Y(o.w.y); if (px > L - 6 && px < R + 6 && py > T - 6 && py < B + 6) straf += 12; continue; }
+    if (o.soort === 'veelhoek') { if (xs.some(sx => ys.some(sy => binnen(o.w.pts, WX(sx), WY(sy))))) straf += 2; continue; }
+    if (o.soort === 'hoek') { const w = o.w, bx = X(w.B.x), by = Y(w.B.y); if (xs.some(sx => ys.some(sy => { const d = Math.hypot(sx - bx, sy - by); if (d > 34) return false; let a = Math.atan2(by - sy, sx - bx) - w.start; while (a < 0) a += 2 * Math.PI; return a <= w.ang + 0.05; }))) straf += 6; continue; }
+    if (o.soort === 'impliciet') continue;
+    let raak = false;
+    for (const sx of xs) { for (const sy of ys) if (afstandPx(o, sx, sy) < 2) { raak = true; break; } if (raak) break; }
+    if (!raak && o.soort !== 'functie' && o.soort !== 'kromme') raak = kruistBox(o, L, T, R, B);
+    if (raak) straf += 10;
+  }
+  return straf;
+}
+function kruistBox(o, L, T, R, B) {   // gaat een lijn(stuk) of cirkel door het vak?
+  const w = o.w;
+  const segKruist = (ax, ay, bx, by) => { if (Math.max(ax, bx) < L || Math.min(ax, bx) > R || Math.max(ay, by) < T || Math.min(ay, by) > B) return false;
+    const z = (px, py) => Math.sign((bx - ax) * (py - ay) - (by - ay) * (px - ax)); const s = [z(L, T), z(R, T), z(L, B), z(R, B)]; return !(s.every(v => v > 0) || s.every(v => v < 0)); };
+  if (o.soort === 'lijnstuk') return segKruist(X(w.a.x), Y(w.a.y), X(w.b.x), Y(w.b.y));
+  if (o.soort === 'lijn') { const R2 = 1e4; return segKruist(X(w.p.x) - R2 * w.d.x, Y(w.p.y) + R2 * w.d.y, X(w.p.x) + R2 * w.d.x, Y(w.p.y) - R2 * w.d.y); }
+  if (o.soort === 'cirkel' || o.soort === 'boog') { const cx = X(w.c.x), cy = Y(w.c.y), r = w.r * view.s; const dmin = Math.hypot(Math.max(L - cx, 0, cx - R), Math.max(T - cy, 0, cy - B)), dmax = Math.max(...[[L, T], [R, T], [L, B], [R, B]].map(([px, py]) => Math.hypot(px - cx, py - cy))); return dmin <= r && dmax >= r && (o.soort === 'cirkel' || [[L, T], [R, T], [L, B], [R, B], [(L + R) / 2, (T + B) / 2]].some(([px, py]) => opBoog(rondRep(o), WX(px), WY(py)))); }
+  return false;
 }
 function tekenVeelhoek(o) {
   const P = o.w.pts; ctx.beginPath(); P.forEach((p, i) => i ? ctx.lineTo(X(p.x), Y(p.y)) : ctx.moveTo(X(p.x), Y(p.y))); ctx.closePath();
@@ -1062,8 +1122,17 @@ function tekenHoek(o) {
   }
   const m = w.start + w.ang / 2, t = `${getal(w.waarde, 1)}°`;
   ctx.font = `20px ${SERIF}`; const bw = ctx.measureText(t).width;
-  const afst = r + 8 + Math.abs(Math.cos(m)) * bw / 2 + Math.abs(Math.sin(m)) * 9;
-  tekst(t, B.x + afst * Math.cos(m), B.y - afst * Math.sin(m), { mid: true, kleur: '#1b6b3b' });
+  laterLabels.push(() => {
+  const hind = hindernissen(o).filter(h => h.soort !== 'hoek' || h !== o); let best = null;   // langs de bissectrice de eerste vrije plek
+  for (const k of [0, 6, 14, 24, 36, 50, 66, 84]) for (const dm of [0, -0.3, 0.3, -0.55, 0.55, -0.75, 0.75]) {
+    const mm = m + dm * w.ang / 2, afst = r + 8 + k + Math.abs(Math.cos(mm)) * bw / 2 + Math.abs(Math.sin(mm)) * 9, cx = B.x + afst * Math.cos(mm), cy = B.y - afst * Math.sin(mm);
+    const box = { l: cx - bw / 2, t: cy - 9, r: cx + bw / 2, b: cy + 9 }, straf = boxStraf(box, hind) + k / 12 + Math.abs(dm) * 2;
+    if (!best || straf < best.straf) best = { box, cx, cy, straf };
+    if (straf < 0.5) break;
+  }
+  geplaatst.push(best.box);
+  tekst(t, best.cx, best.cy, { mid: true, kleur: o.eigenKleur ? o.kleur : '#1b6b3b' });
+  });
 }
 function tekenAfstand(o) {
   const w = o.w, a = { x: X(w.a.x), y: Y(w.a.y) }, b = { x: X(w.b.x), y: Y(w.b.y) };
@@ -1654,6 +1723,30 @@ $('terug').onclick = () => { if (hpos > 0) { hpos--; laad(hist[hpos]); try { loc
 $('opnieuw').onclick = () => { if (hpos < hist.length - 1) { hpos++; laad(hist[hpos]); try { localStorage.setItem('passer', hist[hpos]); } catch (e) {} knoppen(); } };
 $('rasterKnop').onclick = () => { opties.raster = !opties.raster; $('rasterKnop').classList.toggle('aan', opties.raster); teken(); };
 $('assenKnop').onclick = () => { opties.assen = !opties.assen; $('assenKnop').classList.toggle('aan', opties.assen); teken(); };
+function zoom(k) { const wx = WX(W / 2), wy = WY(H / 2); view.s = Math.max(2, Math.min(5000, view.s * k)); view.ox = W / 2 - wx * view.s; view.oy = H / 2 + wy * view.s; herbereken(); teken(); toonLijstWaarden(); }
+$('zoomIn').onclick = () => zoom(1.25);
+$('zoomUit').onclick = () => zoom(0.8);
+/* opslaan als bestand en weer openen */
+$('bewaarKnop').onclick = () => vraag('Naam van het bestand', bewaarKnop.naam || 'tekening', naam => {
+  naam = (naam || 'tekening').trim().replace(/[\\/:*?"<>|]+/g, '-').replace(/\.json$|\.passer$/i, '') || 'tekening'; bewaarKnop.naam = naam;
+  const data = { app: 'Passer', versie: 1, objs: objs.map(bewaarVorm), volg, beeld: { s: view.s, x: WX(W / 2), y: WY(H / 2) }, opties };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
+  const a = document.createElement('a'); a.href = url; a.download = naam + '.passer.json'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000); melding('Opgeslagen als ' + naam + '.passer.json');
+});
+const bewaarKnop = {};
+$('openKnop').onclick = () => { $('bestandIn').value = ''; $('bestandIn').click(); };
+$('bestandIn').addEventListener('change', async () => {
+  const f = $('bestandIn').files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text()); if (d.app !== 'Passer' || !Array.isArray(d.objs)) throw 0;
+    objs = d.objs; volg = d.volg || objs.length + 1; kiesId = null; sel = [];
+    if (d.opties) { Object.assign(opties, d.opties); $('rasterKnop').classList.toggle('aan', opties.raster); $('assenKnop').classList.toggle('aan', opties.assen); }
+    if (d.beeld) { view.s = d.beeld.s; view.ox = W / 2 - d.beeld.x * view.s; view.oy = H / 2 + d.beeld.y * view.s; }
+    bewaarKnop.naam = f.name.replace(/\.passer\.json$|\.json$|\.passer$/i, '');
+    herbereken(); bewaar(); toonLijst(); teken(); melding(f.name + ' is geopend');
+  } catch (e) { melding('Dit bestand kan ik niet openen.'); }
+});
 $('thuis').onclick = () => { thuisBeeld(); herbereken(); teken(); toonLijstWaarden(); };
 $('hulpKnop').onclick = () => { $('hulp').hidden = !$('hulp').hidden; };
 $('hulpDicht').onclick = () => { $('hulp').hidden = true; };
