@@ -381,6 +381,9 @@ dialog::backdrop{background:#2e2a2366}
 .ai-rm button.aan{background:var(--ink);border-color:var(--ink);color:#fff}
 .ai-stap{display:flex;align-items:center;gap:10px;margin-top:10px}
 .ai-stap>i{flex:none;font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font:800 13px Nunito,system-ui,sans-serif}
+/* terug uit de AI-app: de plakknop licht op (Safari laat de app het klembord niet zelf lezen) */
+@keyframes aiWenk{0%,100%{box-shadow:0 0 0 0 rgba(94,114,72,.55)}50%{box-shadow:0 0 0 9px rgba(94,114,72,0)}}
+#aiPlak.wenk{animation:aiWenk 1.1s ease-in-out infinite}
 .ai-knop{position:relative;flex:none;height:42px;padding:0 16px;border:0;border-radius:11px;background:var(--acc);color:#fff;font:800 15px Nunito,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;overflow:hidden}
 .ai-knop:disabled{opacity:.4;cursor:default}
 #aiKiesKnop input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:16px}
@@ -8658,7 +8661,7 @@ function openEditor(o) {
   beeldData = o ? o.afbeelding || null : null; toonBeeld(); $('eBeeld').value = '';
   $('eWeg').style.display = bewerkt ? '' : 'none';
   eFiguren = o && o.figuren ? Object.assign({}, o.figuren) : null; toonFiguren();
-  $('aiHand').hidden = true; $('aiTekst').value = ''; aiFile = aiPng = aiPdf = null; $('aiBestand').value = ''; aiKeuzeBij();
+  aiWacht = false; $('aiPlak').classList.remove('wenk'); $('aiHand').hidden = true; $('aiTekst').value = ''; aiFile = aiPng = aiPdf = null; $('aiBestand').value = ''; aiKeuzeBij();
   $('aiEerst').open = !opslag.lees('aiVastGekopieerd', false);
   $('editor').showModal();
 }
@@ -8784,6 +8787,7 @@ $('aiGekozen').addEventListener('change', e => { if (e.target.id !== 'aiBladKeuz
 /* het plaatje naar het klembord en meteen (nog in dezelfde tik) de AI openen */
 function aiKopieerPlaatje(adres) {
   if (!aiFile || !aiPng) return;
+  aiWacht = true;   // straks terug uit de AI-app: het antwoord ophalen
   let gelukt;
   try {
     if (!navigator.clipboard || !navigator.clipboard.write || !window.ClipboardItem) throw new Error('klembord');
@@ -8847,7 +8851,23 @@ function aiVul(tekst) {
   const nf = Object.keys(o.figuren).length;
   melding('Ingevuld' + (nf ? ` met ${nf} ${nf === 1 ? 'tekening' : 'tekeningen'}` : '') + ': kijk het na en tik op Bewaren', 3500); return true;
 }
+/* terug uit de AI-app (ChatGPT, Claude, ...): staat het antwoord al op het klembord en mag de browser dat lezen (Chrome, Edge),
+   dan wordt het meteen ingevuld; anders (Safari, iPad) springt de knop Plak het antwoord in beeld en licht op: één tik */
+let aiWacht = false, aiBezig = false;
+async function aiTerug() {
+  if (!aiWacht || aiBezig || document.visibilityState !== 'visible' || !$('editor').open) return;
+  aiBezig = true;
+  try {
+    let t = '';
+    if (navigator.clipboard && navigator.clipboard.readText && !/^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent)) try { t = await navigator.clipboard.readText(); } catch (_) {}
+    if (t && aiLees(t)) { aiWacht = false; $('aiPlak').classList.remove('wenk'); aiVul(t); return; }
+    $('aiPlak').classList.add('wenk'); $('aiPlak').scrollIntoView({ block: 'center', behavior: 'smooth' });
+  } finally { aiBezig = false; }
+}
+document.addEventListener('visibilitychange', aiTerug);
+window.addEventListener('focus', () => setTimeout(aiTerug, 150));
 $('aiPlak').addEventListener('click', async () => {
+  aiWacht = false; $('aiPlak').classList.remove('wenk');
   let t = '';
   try { if (navigator.clipboard && navigator.clipboard.readText) t = await navigator.clipboard.readText(); } catch (_) {}
   if (t && aiVul(t)) return;
