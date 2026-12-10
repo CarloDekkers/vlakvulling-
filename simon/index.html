@@ -637,6 +637,10 @@ body.ipadKlein .faces{display:grid;grid-template-columns:repeat(auto-fill,minmax
 }
 </style>
 <script>
+/* oudere Safari (vóór 16) kent ctx.roundRect niet */
+if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+  r = Math.max(0, Math.min(Array.isArray(r) ? r[0] || 0 : r || 0, Math.abs(w) / 2, Math.abs(h) / 2));
+  this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); };
 // Simon programmeert laadt deze pagina met ?alleen=1 om alleen Kleuren of Help te tonen
 if (/[?&]alleen=/.test(location.search)) document.documentElement.classList.add('alleen');
 </script>
@@ -4893,7 +4897,7 @@ function tpTekst(ctx, html, x, y, br, { maat = 10.5, kleur = '#2e2a23', kop = nu
   const font = (b, c) => c ? `500 ${maat - 1}px Menlo, Consolas, 'Courier New', monospace` : `${b ? 800 : 500} ${maat}px Nunito, system-ui, sans-serif`;
   const woorden = [];
   if (kop) woorden.push({ t: kop + ' ', b: true, c: false, k: kopKleur });
-  for (const s of tpStukjes(html)) for (const w of (s.c ? [s.t] : s.t.split(/(?<=\s)/))) if (w) woorden.push({ t: w, b: s.b, c: s.c });
+  for (const s of tpStukjes(html)) for (const w of (s.c ? [s.t] : s.t.match(/\S*\s|\S+$/g) || [])) if (w) woorden.push({ t: w, b: s.b, c: s.c });
   const lh = maat * regel; let cx = 0, cy = 0;
   for (const w of woorden) {
     ctx.font = font(w.b, w.c); const kaal = w.t.replace(/\s+$/, ''), bw = ctx.measureText(kaal).width + (w.c ? 6 : 0), sw = ctx.measureText(w.t).width - ctx.measureText(kaal).width;

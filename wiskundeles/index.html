@@ -937,6 +937,22 @@ b.dlt{display:inline-block;width:1.2em;margin-left:-1.2em;font-weight:700}
 
 <script src="opgaven.js"></script>
 <script>
+/* oudere Safari (vóór 15.4) kent <dialog> niet: dan zelf openen, sluiten en een donkere achtergrond */
+(() => { if (typeof HTMLDialogElement === 'function' && HTMLDialogElement.prototype.showModal) return;
+  const st = document.createElement('style');
+  st.textContent = 'dialog{position:absolute;left:0;right:0;width:-webkit-fit-content;width:fit-content;height:-webkit-fit-content;height:fit-content;margin:auto;border:solid;padding:1em;background:#fff;color:#000}dialog:not([open]){display:none}dialog.dlg-modaal{position:fixed;top:0;bottom:0;max-width:calc(100% - 38px);max-height:calc(100% - 38px);overflow:auto;z-index:2147483647}.dlg-achter{position:fixed;top:0;left:0;right:0;bottom:0;background:#2e2a2366;z-index:2147483646}';
+  document.head.insertBefore(st, document.head.firstChild);
+  const P = HTMLElement.prototype, open = [];
+  const def = (k, f) => { if (!(k in P)) Object.defineProperty(P, k, { configurable: true, writable: true, value: f }); };
+  if (!('open' in P)) Object.defineProperty(P, 'open', { configurable: true, get() { return this.hasAttribute('open'); }, set(v) { v ? this.setAttribute('open', '') : this.removeAttribute('open'); } });
+  def('show', function () { this.setAttribute('open', ''); });
+  def('showModal', function () { if (this.hasAttribute('open')) return; const a = document.createElement('div'); a.className = 'dlg-achter';
+    a.addEventListener('click', e => this.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY })));
+    this.parentNode.insertBefore(a, this); this._achter = a; this.classList.add('dlg-modaal'); this.setAttribute('open', ''); open.push(this); });
+  def('close', function (v) { if (!this.hasAttribute('open')) return; if (v !== undefined) this.returnValue = v; this.removeAttribute('open'); this.classList.remove('dlg-modaal');
+    if (this._achter) { this._achter.remove(); this._achter = null; } const i = open.indexOf(this); if (i >= 0) open.splice(i, 1); this.dispatchEvent(new Event('close')); });
+  document.addEventListener('keydown', e => { const d = open[open.length - 1]; if (e.key !== 'Escape' || !d) return; e.preventDefault(); if (d.dispatchEvent(new Event('cancel', { cancelable: true }))) d.close(); }, true);
+})();
 /* zoek-en-vervang met 'geen letter ervoor' zonder lookbehind (oudere Safari kent (?<! en (?<= niet; dan start de hele app niet) */
 const nietNa = (s, re, voor, v) => s.replace(re, (...a) => { const i = a[a.length - 2], t = a[a.length - 1]; return voor.test(t[i - 1] || '') ? a[0] : typeof v === 'function' ? v(...a) : v.replace(/\$(\d)/g, (m, k) => a[+k] ?? ''); });
 
