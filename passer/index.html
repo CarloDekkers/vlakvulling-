@@ -1488,6 +1488,7 @@ function controleerNamen(ast, eigen, gebonden = ['x']) {   // nieuwe letters wor
   return nieuw;
 }
 function maakSchuiven(namen) { for (const n of namen) maak('schuif', { waarde: 1, min: -5, max: 5, stap: 0.1 }, { naam: n }); }
+function isFunctieNaam(arg) { return arg && arg.t === 'var' && naamMap.has(arg.n) && naamMap.get(arg.n).soort === 'functie'; }
 function zoekObj(arg, soorten, wat) {
   if (!arg || arg.t !== 'var') throw new Fout('Geef de naam van ' + wat);
   const o = naamMap.get(arg.n); if (!o || (soorten && !soorten.includes(o.soort))) throw new Fout(arg.n + ' is geen ' + wat);
@@ -1566,14 +1567,30 @@ function afgeleide(f, orde = 1) {
 function commando(c, naam) {
   const A = c.a, tekstVan = n => druk(n, false);
   switch (c.n) {
-    case 'Afgeleide': { const f = zoekObj(A[0], ['functie'], 'een functie'); const orde = A[1] ? Math.round(comp(A[1], [])()) : 1; if (!(orde >= 1 && orde <= 5)) throw new Fout('Orde 1 tot en met 5'); return afgeleide(f, orde); }
+    case 'Afgeleide': {
+      if (!A[0]) throw new Fout('Zo: Afgeleide(f) of Afgeleide(x^2)');
+      const orde = A[1] ? Math.round(comp(A[1], [])()) : 1; if (!(orde >= 1 && orde <= 5)) throw new Fout('Orde 1 tot en met 5');
+      if (!isFunctieNaam(A[0])) {   // Afgeleide(x^2): meteen de afgeleide als nieuwe functie
+        maakSchuiven(controleerNamen(A[0], naam, ['x'])); let ast = inline(A[0]); for (let k = 0; k < orde; k++) ast = S(D(ast));
+        return herdefinieer(naam || nieuweNaam('functie'), 'functie', { ex: tekstVan(ast) });
+      }
+      const f = zoekObj(A[0], ['functie'], 'een functie');
+      if (naam && naam !== f.naam + "'".repeat(orde)) return herdefinieer(naam, 'functie', { van: f.id, orde });
+      return afgeleide(f, orde);
+    }
     case 'Primitieve': {
+      if (A[0] && !isFunctieNaam(A[0])) {   // Primitieve(x^2)
+        maakSchuiven(controleerNamen(A[0], naam, ['x'])); const ast = inline(A[0]), F = I(ast), Fs = F && S(F);
+        if (!Fs || !klopt(Fs, ast)) throw new Fout('De primitieve hiervan kan ik niet bepalen.');
+        return herdefinieer(naam || nieuweNaam('functie'), 'functie', { ex: tekstVan(Fs) });
+      }
       const f = zoekObj(A[0], ['functie'], 'een functie'); const nm = naam || (naamMap.has(f.naam.toUpperCase()) ? nieuweNaam('functie') : f.naam.toUpperCase());
       const o = maak('functie', { van: f.id, prim: true }, { naam: nm }); if (!o.w.ok) { verwijder(o.id, true); throw new Fout(o.w.fout || 'De primitieve kan ik niet bepalen.'); } return;
     }
     case 'Integraal': {
       if (A.length === 1) return commando({ t: 'cmd', n: 'Primitieve', a: A }, naam);
       if (A.length !== 3) throw new Fout('Zo: Integraal(f, 0, 2)');
+      if (A[0] && !isFunctieNaam(A[0])) { maakSchuiven(controleerNamen(A[0], null, ['x'])); A[0] = { t: 'var', n: maak('functie', { ex: tekstVan(A[0]) }).naam }; }   // Integraal(x^2, 0, 2)
       const f = zoekObj(A[0], ['functie'], 'een functie'); maakSchuiven([...controleerNamen(A[1], null, []), ...controleerNamen(A[2], null, [])]);
       return maak('integraal', { f: f.id, a: tekstVan(A[1]), b: tekstVan(A[2]) }, naam ? { naam, kleur: f.kleur } : { kleur: f.kleur });
     }
@@ -1632,11 +1649,22 @@ function lijnVgl(w) {
   const bS = Math.abs(b) < 1e-12 ? '' : (mS ? (b < 0 ? ' − ' + getal(-b) : ' + ' + getal(b)) : getal(b));
   return `<i>y</i> = ${mS || bS ? mS + bS : '0'}`;
 }
+function waaromNiet(o) {   // uitleg in gewone taal als iets er nu niet is
+  const d = o.def, nm = id => { const q = idMap.get(id); return q ? naamHTML(q.naam) : '?'; }, kapot = id => { const q = idMap.get(id); return !q || !q.w || !q.w.ok; };
+  if (o.soort === 'punt') {
+    if (d.t === 'snij') return kapot(d.a) || kapot(d.b) ? `snijpunt van ${nm(d.a)} en ${nm(d.b)}: ${kapot(d.a) ? nm(d.a) : nm(d.b)} bestaat nu niet` : `snijpunt van ${nm(d.a)} en ${nm(d.b)}: die snijden elkaar hier nu niet`;
+    if (d.t === 'nul') return `nulpunt van ${nm(d.f)}: dat is er nu niet`;
+    if (d.t === 'extr') return `top van ${nm(d.f)}: die is er nu niet`;
+    if (d.t === 'op') return `punt op ${nm(d.obj)}: ${nm(d.obj)} bestaat nu niet`;
+    if (d.t === 'expr') return 'de coördinaten zijn nu geen getal';
+  }
+  return 'bestaat nu niet';
+}
 function beschrijf(o) {
   const w = o.w, nm = naamHTML(o.naam);
   if (!w || !w.ok) {
     const def = o.soort === 'functie' && o.def.ex ? `${nm}(<i>x</i>) = ${veilig(() => druk(lees(o.def.ex)))}` : nm;
-    return `${def}<div class="fout">${w && w.fout ? w.fout : 'ongedefinieerd'}</div>`;
+    return `${def}<div class="fout">${w && w.fout ? w.fout : waaromNiet(o)}</div>`;
   }
   switch (o.soort) {
     case 'punt': return `${nm} = ${coordTekst(w.x, w.y)}`;
