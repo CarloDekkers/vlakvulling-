@@ -1547,7 +1547,7 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
   (o.cirkels || []).forEach((c, n) => {
     const kl = KLN[c.kl] || KL[(o.functies.length + n) % 4], rx = c.r * ex, ry = c.r * ey, cx = X(c.cx), cy = Y(c.cy);
     s += `<path class="teken" pathLength="1" clip-path="url(#c${id})" d="M${cx + rx} ${cy}A${rx} ${ry} 0 1 0 ${cx - rx} ${cy}A${rx} ${ry} 0 1 0 ${cx + rx} ${cy}" stroke="${kl}" stroke-width="3.5" style="--d:${dExtra}s;--t:1.4s"/>`;
-    if (c.naam) s += `<g class="pt" style="--d:${dExtra + 0.2}s"><circle cx="${cx}" cy="${cy}" r="5" fill="${kl}"/><text x="${cx + 8}" y="${cy - 9}" font-size="20" font-weight="700" font-style="italic" fill="${kl}" paint-order="stroke" stroke="#fff" stroke-width="4">${puntNaam(c.naam)}</text></g>`;
+    if (c.naam) s += `<g class="pt" style="--d:${dExtra + 0.2}s"><circle cx="${cx}" cy="${cy}" r="4.5" fill="${kl}"/><text x="${cx + 8}" y="${cy - 9}" font-size="20" font-weight="700" font-style="italic" fill="${kl}" paint-order="stroke" stroke="#fff" stroke-width="4">${puntNaam(c.naam)}</text></g>`;
     if (c.cnaam) s += `<text class="vs" style="--d:${dExtra + 1}s" x="${cx + rx * 0.72 + 6}" y="${cy - ry * 0.72 - 6}" font-size="21" font-weight="700" font-style="italic" fill="${kl}" paint-order="stroke" stroke="#fff" stroke-width="4">${puntNaam(c.cnaam)}</text>`;
     dExtra += 1.4;
   });
@@ -1589,7 +1589,7 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
     const pts = [...o.puntTekst.matchAll(/([A-Z][A-Za-z']*_?\(?[a-z0-9]?\)?)?\s*\(\s*(-?[\d.]*(?:\/\d+)?\s*(?:pi|π)(?:\/\d+)?|-?[\d.]+(?:\/[\d.]+)?|-?[\d,]+)\s*[;,]\s*(-?[\d.]*(?:\/\d+)?\s*(?:pi|π)(?:\/\d+)?|-?[\d.]+(?:\/[\d.]+)?|-?[\d,]+)\s*\)/g)].map(m => [ptGetal(m[2]), ptGetal(m[3]), m[1]]);
     pts.forEach(([px, py, naam], n) => {
       const d = 0.4 + o.functies.length * 1.3 + n * 0.35;
-      s += `<g class="pt" style="--d:${d}s"><circle cx="${X(px)}" cy="${Y(py)}" r="6" fill="#d62f2f" stroke="#fff" stroke-width="2"/>
+      s += `<g class="pt" style="--d:${d}s"><circle cx="${X(px)}" cy="${Y(py)}" r="4.5" fill="#d62f2f"/>
         ${naam ? `<text ${plek(px, py, naam.replace(/_\(|\)/g, ''))} font-size="20" font-weight="700" font-style="italic" fill="#d62f2f" paint-order="stroke" stroke="#fff" stroke-width="5">${puntNaam(naam)}</text>` : o.geenLabels ? '' : `<text ${plek(px, py, coord(px, py))} font-size="16" font-weight="700" fill="#d62f2f" paint-order="stroke" stroke="#fff" stroke-width="4">${coord(px, py)}</text>`}</g>`;
     });
   }
@@ -4950,13 +4950,14 @@ function figOntwijk(g) {
     return false; };
   const info = teksten.filter(t => zicht(t) || t.closest('[data-stap],[data-tot]')).map(t => ({ t, d: doos(t), dyn: dyn(t) || t.hasAttribute('data-vast'), draai: t.dataset.otr && !/^translate\([^)]*\)$/.test(t.dataset.otr) }));
   const klaar = new Map(), los = [];
-  if (g._streng) for (const x of info) if (x.t.dataset.as) { if (raakt(x.d, x.t, new Map())) figHalo(x.t); klaar.set(x.t, x.d); }   // getallen langs de assen blijven op hun plek; gaat er een lijn door, dan wijkt die lijn
+  const isO = t => t.dataset.as && t.textContent.trim() === 'O';   // de oorsprong: geen getal op een as, die mag opzij
+  if (g._streng) for (const x of info) if (x.t.dataset.as && !isO(x.t)) { if (raakt(x.d, x.t, new Map())) figHalo(x.t); klaar.set(x.t, x.d); }   // getallen langs de assen blijven op hun plek; gaat er een lijn door, dan wijkt die lijn
   for (const x of info) { if (klaar.has(x.t)) continue; if (x.dyn || x.draai || x.t.closest('[data-kolom]') || !raakt(x.d, x.t, klaar)) klaar.set(x.t, x.d); else los.push(x); }
   for (const x of los) {
-    const soort = x.t.dataset.as, kand = [], ring = (rmax) => { for (let r = 2; r <= rmax; r += 2) { const n = Math.max(8, Math.round(r * 1.2)); for (let i = 0; i < n; i++) { const a = 2 * Math.PI * i / n; kand.push([Math.round(r * Math.cos(a)), Math.round(r * Math.sin(a))]); } } };
+    const soort = isO(x.t) ? 'o' : x.t.dataset.as, kand = [], ring = (rmax) => { for (let r = 2; r <= rmax; r += 2) { const n = Math.max(8, Math.round(r * 1.2)); for (let i = 0; i < n; i++) { const a = 2 * Math.PI * i / n; kand.push([Math.round(r * Math.cos(a)), Math.round(r * Math.sin(a))]); } } };
     if (soort === 'x') for (let r = 2; r <= 40; r += 2) for (const dy of [r, -r]) for (const dx of [0, -2, 2]) kand.push([dx, dy]);
     if (soort === 'y') for (let r = 2; r <= 40; r += 2) for (const dx of [-r, r]) for (const dy of [0, -2, 2]) kand.push([dx, dy]);
-    if (g._streng && soort) { kand.length = 0; ring(6); } else ring(soort === 'o' ? 36 : soort ? 44 : g._streng ? 110 : 70);
+    if (g._streng && soort) { kand.length = 0; ring(soort === 'o' ? 40 : 6); }   // de O mag iets verder van de oorsprong af als er een lijn door loopt else ring(soort === 'o' ? 36 : soort ? 44 : g._streng ? 110 : 70);
     let best = null;
     for (const [dx, dy] of kand) { const d = { l: x.d.l + dx, r: x.d.r + dx, t: x.d.t + dy, b: x.d.b + dy }; if (!raakt(d, x.t, klaar)) { best = [dx, dy, d]; break; } }
     if (!best && soort !== 'o' && (g._streng || g.hasAttribute('data-ontwijk'))) { figHalo(x.t); klaar.set(x.t, x.d); continue; }   // geen vrije plek (een getal op de as waar een kromme doorheen gaat): de lijn wijkt onder het getal
