@@ -43,6 +43,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .item .meer{flex:none;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--soft);margin-top:2px;padding:0;display:grid;place-items:center}
 .item .meer:hover,.item .meer.aan{background:#0000000d;color:var(--ink)}
 .instel{margin:8px 0 4px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.instel .instelKlaar{display:none}
+/* smal (ook in het Passer-venster van Wiskundeles): de lijst is laag, dus het vak zweeft bovenin over de tekening */
+body.smal .instel{position:fixed;z-index:40;top:calc(var(--balk) + 8px);left:50%;transform:translateX(-50%);width:min(330px,calc(100vw - 16px));max-height:calc(100dvh - var(--balk) - 16px);overflow-y:auto;box-sizing:border-box;margin:0;box-shadow:0 12px 34px #0004}
+body.smal .instel .instelKlaar{display:block;margin:10px 0 0 auto;font:inherit;font-size:14px;font-weight:700;padding:7px 16px;border:0;border-radius:9px;background:var(--acc);color:#fff}
 .instel label{display:block;font-size:13px;color:var(--soft);margin:0 0 4px}
 .instel .naamrij{display:flex;gap:6px;margin-bottom:8px}
 .instel .naamrij input{flex:1;min-width:0;font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
@@ -986,8 +990,8 @@ function tekenAssen(st) {
   ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
   for (let y = Math.ceil(WY(H) / st) * st; y <= WY(0); y += st) { if (Math.abs(y) < st / 2) continue; const sy = Y(y); if (sy < 22) continue; ctx.fillText(fmtAs(y), xLab, sy); ctx.fillRect(ay - 4, Math.round(sy) - 0.5, 8, 1); }
   ctx.font = `italic 20px ${SERIF}`; ctx.fillStyle = '#2e2a23';
-  ctx.textAlign = 'right'; ctx.textBaseline = 'top'; if (ax > -10 && ax < H) ctx.fillText('x', W - 6, ax + 8);
-  ctx.textAlign = 'left'; ctx.textBaseline = 'top'; if (ay > -10 && ay < W) ctx.fillText('y', ay + 9, 4);
+  ctx.textAlign = 'right'; ctx.textBaseline = 'top'; if (ax > -10 && ax < H) { ctx.fillText('x', W - 6, ax + 8); geplaatst.push({ l: W - 16, r: W - 6, t: ax + 10, b: ax + 26 }); }
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top'; if (ay > -10 && ay < W) { ctx.fillText('y', ay + 9, 4); geplaatst.push({ l: ay + 9, r: ay + 19, t: 6, b: 24 }); }
   if (ax > 0 && ax < H && ay > 0 && ay < W) { ctx.textAlign = 'right'; ctx.font = `italic 18px ${SERIF}`; ctx.fillStyle = '#6f675a'; ctx.fillText('O', ay - 6, ax + 4); geplaatst.push({ l: ay - 19, r: ay - 6, t: ax - 9, b: ax + 8 }); }
 }
 const gemarkeerd = o => o.id === kiesId || sel.includes(o.id) || o.id === zweefId;
@@ -1736,7 +1740,7 @@ function toonLijst() {
   $('lijst').innerHTML = L.map(o => {
     let extra = '', extraKleur = '';
     const kl = o.soort === 'punt' ? puntKleur(o) : o.kleur;
-    if (o.id === menuId) extraKleur = `<div class="instel"><label for="naamIn">Naam</label><div class="naamrij"><input id="naamIn" data-naam="${o.id}" value="${o.naam.replace(/_(\w+)$/, '$1')}" autocomplete="off" autocapitalize="off" spellcheck="false"><button data-hernoem="${o.id}">Wijzig</button></div>${naamFout ? `<div class="naamfout">${naamFout}</div>` : ''}${o.soort !== 'schuif' && o.soort !== 'getal' ? `<label>Kleur</label><div class="palet">${PALET.map(k => `<button data-kleur="${k}" style="background:${k}" class="${k === kl ? 'aan' : ''}" title="Kleur"></button>`).join('')}</div>` : ''}${MAATSOORT.has(o.soort) ? `<label style="margin-top:10px">${o.soort === 'punt' ? 'Grootte' : 'Dikte'}</label><div class="maten">${[0, 1, 2].map(m => `<button data-maat="${m}" class="${(o.maat == null ? 1 : o.maat) === m ? 'aan' : ''}" title="${['Klein', 'Normaal', 'Groot'][m]}"><svg viewBox="0 0 30 20">${o.soort === 'punt' ? `<circle cx="15" cy="10" r="${(5 * Math.sqrt(MAAT[m])).toFixed(1)}" fill="${kl}"/>` : `<line x1="4" y1="10" x2="26" y2="10" stroke="${kl}" stroke-linecap="round" stroke-width="${(2.4 * MAAT[m]).toFixed(1)}"/>`}</svg></button>`).join('')}</div>` : ''}</div>`;
+    if (o.id === menuId) extraKleur = `<div class="instel"><label for="naamIn">Naam</label><div class="naamrij"><input id="naamIn" data-naam="${o.id}" value="${o.naam.replace(/_(\w+)$/, '$1')}" autocomplete="off" autocapitalize="off" spellcheck="false"><button data-hernoem="${o.id}">Wijzig</button></div>${naamFout ? `<div class="naamfout">${naamFout}</div>` : ''}${o.soort !== 'schuif' && o.soort !== 'getal' ? `<label>Kleur</label><div class="palet">${PALET.map(k => `<button data-kleur="${k}" style="background:${k}" class="${k === kl ? 'aan' : ''}" title="Kleur"></button>`).join('')}</div>` : ''}${MAATSOORT.has(o.soort) ? `<label style="margin-top:10px">${o.soort === 'punt' ? 'Grootte' : 'Dikte'}</label><div class="maten">${[0, 1, 2].map(m => `<button data-maat="${m}" class="${(o.maat == null ? 1 : o.maat) === m ? 'aan' : ''}" title="${['Klein', 'Normaal', 'Groot'][m]}"><svg viewBox="0 0 30 20">${o.soort === 'punt' ? `<circle cx="15" cy="10" r="${(5 * Math.sqrt(MAAT[m])).toFixed(1)}" fill="${kl}"/>` : `<line x1="4" y1="10" x2="26" y2="10" stroke="${kl}" stroke-linecap="round" stroke-width="${(2.4 * MAAT[m]).toFixed(1)}"/>`}</svg></button>`).join('')}</div>` : ''}<button class="instelKlaar" data-menu="${o.id}">Klaar</button></div>`;
 
     if (o.soort === 'schuif') { const d = o.def; extra = `<div class="schuifrij"><input type="number" data-min="${o.id}" value="${d.min}" step="any"><input type="range" data-schuif="${o.id}" min="${d.min}" max="${d.max}" step="${d.stap}" value="${d.waarde}"><input type="number" data-max="${o.id}" value="${d.max}" step="any"><button class="speel" data-speel="${o.id}" title="Laten bewegen">${o.speelt ? '<svg viewBox="0 0 10 10"><path d="M2 1h2v8H2zM6 1h2v8H6z" fill="currentColor"/></svg>' : '<svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg>'}</button></div>`; }
     const stip = o.soort === 'schuif' || o.soort === 'getal' ? `<span class="stip" style="border-color:transparent"></span>` : `<button class="stip" data-zicht="${o.id}" style="border-color:${kl};background:${o.zicht ? kl : 'transparent'}" title="Tonen of verbergen"></button>`;
