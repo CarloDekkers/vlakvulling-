@@ -57,6 +57,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .wsk sup{font-size:.72em;line-height:0}
 .palet{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 4px}
 .instel .palet{display:grid;grid-template-columns:repeat(6,26px);gap:6px}.instel .palet button{width:26px;height:26px}
+.instel .maten{display:flex;gap:6px;margin-top:8px}.instel .maten button{width:44px;height:34px;border:1px solid var(--line);border-radius:8px;background:#fff;display:grid;place-items:center;padding:0;color:var(--ink)}
+.instel .maten button.aan{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink);background:#f4efe4}.instel .maten svg{width:30px;height:20px}
 .palet button{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);padding:0}
 .palet button.aan{box-shadow:0 0 0 3px var(--ink)}
 .fout{color:#b3261e;font:600 14px Nunito,sans-serif}
@@ -993,7 +995,8 @@ function lijnStijl(o, dik = 2.4) {
   ctx.strokeStyle = o.kleur; ctx.lineWidth = dik; ctx.setLineDash([]); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
 }
 function halo(teken) { ctx.save(); ctx.strokeStyle = '#f2c94c99'; ctx.lineWidth = 9; teken(); ctx.stroke(); ctx.restore(); }
-function pad(teken, o, dik) { ctx.beginPath(); teken(); if (gemarkeerd(o)) { ctx.save(); ctx.strokeStyle = '#f2c94caa'; ctx.lineWidth = dik + 7; ctx.stroke(); ctx.restore(); } lijnStijl(o, dik); ctx.stroke(); }
+const MAAT = [0.6, 1, 1.7], maatF = o => MAAT[o.maat == null ? 1 : o.maat] || 1;
+function pad(teken, o, dik) { dik *= maatF(o); ctx.beginPath(); teken(); if (gemarkeerd(o)) { ctx.save(); ctx.strokeStyle = '#f2c94caa'; ctx.lineWidth = dik + 7; ctx.stroke(); ctx.restore(); } lijnStijl(o, dik); ctx.stroke(); }
 function tekenObject(o) {
   const w = o.w;
   switch (o.soort) {
@@ -1082,7 +1085,7 @@ function tekenPunt(o) {
   const vrij = o.def.t === 'vrij' || o.def.t === 'op';
   if (gemarkeerd(o)) { ctx.fillStyle = '#f2c94caa'; ctx.beginPath(); ctx.arc(x, y, 11, 0, 7); ctx.fill(); }
   const kl = puntKleur(o); ctx.fillStyle = kl; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.arc(x, y, vrij ? 5.5 : 4.5, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x, y, (vrij ? 5.5 : 4.5) * Math.sqrt(maatF(o)), 0, 7); ctx.fill(); ctx.stroke();
 }
 /* de letter bij een punt: rondom het punt de plek zoeken waar hij niet door een lijn, grafiek, figuur of andere letter gaat */
 let geplaatst = [];
@@ -1733,7 +1736,7 @@ function toonLijst() {
   $('lijst').innerHTML = L.map(o => {
     let extra = '', extraKleur = '';
     const kl = o.soort === 'punt' ? puntKleur(o) : o.kleur;
-    if (o.id === menuId) extraKleur = `<div class="instel"><label for="naamIn">Naam</label><div class="naamrij"><input id="naamIn" data-naam="${o.id}" value="${o.naam.replace(/_(\w+)$/, '$1')}" autocomplete="off" autocapitalize="off" spellcheck="false"><button data-hernoem="${o.id}">Wijzig</button></div>${naamFout ? `<div class="naamfout">${naamFout}</div>` : ''}${o.soort !== 'schuif' && o.soort !== 'getal' ? `<label>Kleur</label><div class="palet">${PALET.map(k => `<button data-kleur="${k}" style="background:${k}" class="${k === kl ? 'aan' : ''}" title="Kleur"></button>`).join('')}</div>` : ''}</div>`;
+    if (o.id === menuId) extraKleur = `<div class="instel"><label for="naamIn">Naam</label><div class="naamrij"><input id="naamIn" data-naam="${o.id}" value="${o.naam.replace(/_(\w+)$/, '$1')}" autocomplete="off" autocapitalize="off" spellcheck="false"><button data-hernoem="${o.id}">Wijzig</button></div>${naamFout ? `<div class="naamfout">${naamFout}</div>` : ''}${o.soort !== 'schuif' && o.soort !== 'getal' ? `<label>Kleur</label><div class="palet">${PALET.map(k => `<button data-kleur="${k}" style="background:${k}" class="${k === kl ? 'aan' : ''}" title="Kleur"></button>`).join('')}</div>` : ''}${MAATSOORT.has(o.soort) ? `<label style="margin-top:10px">${o.soort === 'punt' ? 'Grootte' : 'Dikte'}</label><div class="maten">${[0, 1, 2].map(m => `<button data-maat="${m}" class="${(o.maat == null ? 1 : o.maat) === m ? 'aan' : ''}" title="${['Klein', 'Normaal', 'Groot'][m]}"><svg viewBox="0 0 30 20">${o.soort === 'punt' ? `<circle cx="15" cy="10" r="${(5 * Math.sqrt(MAAT[m])).toFixed(1)}" fill="${kl}"/>` : `<line x1="4" y1="10" x2="26" y2="10" stroke="${kl}" stroke-linecap="round" stroke-width="${(2.4 * MAAT[m]).toFixed(1)}"/>`}</svg></button>`).join('')}</div>` : ''}</div>`;
 
     if (o.soort === 'schuif') { const d = o.def; extra = `<div class="schuifrij"><input type="number" data-min="${o.id}" value="${d.min}" step="any"><input type="range" data-schuif="${o.id}" min="${d.min}" max="${d.max}" step="${d.stap}" value="${d.waarde}"><input type="number" data-max="${o.id}" value="${d.max}" step="any"><button class="speel" data-speel="${o.id}" title="Laten bewegen">${o.speelt ? '<svg viewBox="0 0 10 10"><path d="M2 1h2v8H2zM6 1h2v8H6z" fill="currentColor"/></svg>' : '<svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg>'}</button></div>`; }
     const stip = o.soort === 'schuif' || o.soort === 'getal' ? `<span class="stip" style="border-color:transparent"></span>` : `<button class="stip" data-zicht="${o.id}" style="border-color:${kl};background:${o.zicht ? kl : 'transparent'}" title="Tonen of verbergen"></button>`;
@@ -1791,6 +1794,12 @@ function hernoemVanuitVeld() {
 }
 const PALET = ['#2e2a23', '#6f675a', '#d62f2f', '#e07b12', '#c9a400', '#1f8a4c', '#0f8a8a', '#1f5fd1', '#8a3fc4', '#b5398a', '#b8642f'];
 function puntKleur(o) { return o.eigenKleur ? o.kleur : (o.def.t === 'vrij' || o.def.t === 'op') ? KL.punt : KL.puntAfh; }
+const MAATSOORT = new Set(['punt', 'functie', 'kromme', 'impliciet', 'lijn', 'lijnstuk', 'cirkel', 'boog', 'veelhoek']);
+function zetMaat(o, m) {
+  o.maat = m === 1 ? undefined : m;
+  if (o.soort === 'veelhoek') for (const z of objs) if (z.soort === 'lijnstuk' && z.def.vh && o.def.pts.includes(z.def.a) && o.def.pts.includes(z.def.b)) z.maat = o.maat;   // de zijden mee
+  bewaar(); toonLijst(); teken();
+}
 function zetKleur(o, k) {
   o.kleur = k; o.eigenKleur = true;
   if (o.soort === 'veelhoek') for (const z of objs) if (z.soort === 'lijnstuk' && z.def.vh && o.def.pts.includes(z.def.a) && o.def.pts.includes(z.def.b)) z.kleur = k;   // de zijden mee
@@ -1799,6 +1808,7 @@ function zetKleur(o, k) {
 function toonLijstWaarden() { for (const el of document.querySelectorAll('[data-w]')) { const o = idMap.get(el.dataset.w); if (o) el.innerHTML = beschrijf(o); } }
 $('lijst').addEventListener('click', e => {
   const kb = e.target.closest('[data-kleur]'); if (kb) { const o = idMap.get(menuId); if (o) zetKleur(o, kb.dataset.kleur); return; }
+  const mb = e.target.closest('[data-maat]'); if (mb) { const o = idMap.get(menuId); if (o) zetMaat(o, +mb.dataset.maat); return; }
   const mn = e.target.closest('[data-menu]'); if (mn) { menuId = menuId === mn.dataset.menu ? null : mn.dataset.menu; naamFout = ''; kiesId = menuId || kiesId; toonLijst(); teken(); return; }
   const hn = e.target.closest('[data-hernoem]'); if (hn) { hernoemVanuitVeld(); return; }
   if (e.target.closest('.instel')) return;
@@ -1839,7 +1849,7 @@ function afhankelijk(id) {   // alles wat (via def) van id afhangt
 function verwijder(id, stil) { const weg = afhankelijk(id); objs = objs.filter(o => !weg.has(o.id)); if (weg.has(kiesId)) kiesId = null; sel = sel.filter(s => !weg.has(s)); herbereken(); if (!stil) { bewaar(); toonLijst(); teken(); } }
 
 /* ======================= bewaren en ongedaan maken ======================= */
-const bewaarVorm = ({ id, naam, soort, def, kleur, zicht, label, eigenKleur }) => ({ id, naam, soort, def, kleur, zicht, label, eigenKleur });
+const bewaarVorm = ({ id, naam, soort, def, kleur, zicht, label, eigenKleur, maat }) => ({ id, naam, soort, def, kleur, zicht, label, eigenKleur, maat });
 let hist = [], hpos = -1;
 function bewaar() {
   const s = JSON.stringify({ objs: objs.map(bewaarVorm), volg });
