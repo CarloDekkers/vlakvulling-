@@ -463,6 +463,7 @@ dialog.klein{max-width:min(460px,94vw)}
 #hwKlassen button{height:38px;padding:0 11px;border:1px solid var(--line);border-radius:10px;background:#fff;font:700 15px Nunito,system-ui,sans-serif;cursor:pointer;color:var(--ink);display:flex;align-items:center;gap:8px}
 #hwKlassen button.aan{background:var(--ink);color:#fff;border-color:var(--ink)}
 #hwKlassen [data-weg]{font-size:19px;line-height:1;opacity:.7;padding:0 0 0 1px;margin-right:-3px}#hwKlassen [data-weg]:hover{opacity:1}
+#hwKlassen .hw-max{align-self:center;font:600 13px Nunito,system-ui,sans-serif;color:var(--soft);padding:0 4px}
 #hwKlasPlus{border-style:dashed!important;color:var(--soft)!important}
 #hwKlasNieuw{display:flex;gap:8px;margin-top:8px}#hwKlasNieuw[hidden]{display:none}
 #hwKlasNaam{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:500 16px Nunito,system-ui,sans-serif;background:#fff;color:var(--ink)}
@@ -8866,7 +8867,7 @@ if (HW.tekst != null) {   // oude vorm: één briefje zonder klas en datum
   if (HW.tekst.trim()) { const id = 'h' + Date.now(); HW.lijst.push({ id, klas: '', tekst: HW.tekst, datum: '', op: hwISO(0) }); HW.toon = id; }
   delete HW.tekst; delete HW.voor;
 }
-const HW_BREED = 330, HW_BEWAAR = 3, HW_DAG = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'];
+const HW_BREED = 330, HW_BEWAAR = 3, HW_MAX_KLAS = 10, HW_DAG = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'];
 const HW_MAAND = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
 let hwBewerkId = null;
 const hwBewaar = () => opslag.schrijf('huiswerk', HW);
@@ -8923,7 +8924,7 @@ function hwDagBij() {
 function hwKlassenBij() {
   const ks = HW.klassen;
   $('hwKlassen').innerHTML = ks.map(k => `<button data-k="${hwEsc(k)}" class="${k === HW.klas ? 'aan' : ''}">${hwEsc(k)}${k === HW.klas ? '<span data-weg title="Deze klas verwijderen">×</span>' : ''}</button>`).join('')
-    + '<button id="hwKlasPlus" title="Een klas toevoegen">+ Klas</button>';
+    + (ks.length < HW_MAX_KLAS ? '<button id="hwKlasPlus" title="Een klas toevoegen">+ Klas</button>' : '<span class="hw-max">maximaal ' + HW_MAX_KLAS + ' klassen</span>');
   $('hwKlasNieuw').hidden = true;
   const eerder = hwVan(HW.klas).filter(h => h.id !== hwBewerkId);
   $('hwEerderKop').hidden = !eerder.length;
@@ -8942,7 +8943,7 @@ function huiswerkKeuze(id) {
 }
 function hwKlasErbij() {
   const v = $('hwKlasNaam').value.trim().replace(/\s+/g, ' '); if (!v) return;
-  if (!HW.klassen.includes(v)) HW.klassen.push(v); HW.klas = v; $('hwKlasNaam').value = ''; hwBewaar(); hwKlassenBij();
+  if (!HW.klassen.includes(v)) { if (HW.klassen.length >= HW_MAX_KLAS) { hwKlassenBij(); return; } HW.klassen.push(v); } HW.klas = v; $('hwKlasNaam').value = ''; hwBewaar(); hwKlassenBij();
 }
 $('huiswerkKnop').addEventListener('click', e => { e.stopPropagation(); huiswerkKeuze(); });
 $('hwKlassen').addEventListener('click', e => {
