@@ -68,6 +68,7 @@ body.smal .instel .instelKlaar{display:block;margin:10px 0 0 auto;font:inherit;f
 .br>span:first-child{border-bottom:1px solid currentColor;padding:0 2px}
 .wt{white-space:nowrap}.wt>span{border-top:1px solid currentColor;padding:0 1px}
 .wsk sup{font-size:.72em;line-height:0}
+.acc{font-style:normal;margin-left:2.5px;letter-spacing:.5px}
 .palet{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 4px}
 .instel .palet{display:grid;grid-template-columns:repeat(6,26px);gap:6px}.instel .palet button{width:26px;height:26px}
 .instel .maten{display:flex;gap:6px;margin-top:8px}.instel .maten button{width:44px;height:34px;border:1px solid var(--line);border-radius:8px;background:#fff;display:grid;place-items:center;padding:0;color:var(--ink)}
@@ -613,7 +614,9 @@ function negeer(n) {
   return NEG(n);
 }
 const NAAMFN = { arcsin: 'arcsin', arccos: 'arccos', arctan: 'arctan', sin: 'sin', cos: 'cos', tan: 'tan', ln: 'ln', log: 'log', abs: 'abs', exp: 'exp' };
-function naamHTML(n) { const m = n.match(/^([^_]+)(?:_(.+))?$/); const g = m[1] === 'pi' ? 'π' : m[1]; return (g === 'π' ? g : `<i>${g}</i>`) + (m[2] ? `<sub>${m[2]}</sub>` : ''); }
+function naamHTML(n) { const m = n.match(/^([^_]+)(?:_(.+))?$/); const g = m[1] === 'pi' ? 'π' : m[1], q = g.match(/^(.*?)('+)$/);   // f'' → f″: echte accenten, rechtop, iets los van de letter
+  return (g === 'π' ? g : q ? `<i>${q[1]}</i><span class="acc">${ACC(q[2].length)}</span>` : `<i>${g}</i>`) + (m[2] ? `<sub>${m[2]}</sub>` : ''); }
+const ACC = k => k === 1 ? '′' : k === 2 ? '″' : k === 3 ? '‴' : '′'.repeat(k), accTekst = t => t.replace(/'+/g, a => ACC(a.length));
 function begintMetCijfer(s) { return /^\d/.test(s.replace(/^(<[^>]*>)+/, '')) || /^<span class="br">/.test(s); }
 function druk(n, html = true) {
   const p = (m, min) => { const s = druk(m, html); return prec(m) < min ? '(' + s + ')' : s; };
@@ -624,7 +627,7 @@ function druk(n, html = true) {
     case 'coord': return html ? `<i>${n.c}</i>(<i>${n.p}</i>)` : `${n.c}(${n.p})`;
     case 'neg': return min + p(n.a, 2);
     case 'tup': return '(' + n.a.map(a => druk(a, html)).join(', ') + ')';
-    case 'call': return (html ? naamHTML(n.n) : n.n) + "'".repeat(n.d) + '(' + druk(n.a, html) + ')';
+    case 'call': return (html ? naamHTML(n.n + "'".repeat(n.d)) : n.n + "'".repeat(n.d)) + '(' + druk(n.a, html) + ')';
     case 'cmd': return n.n + '(' + n.a.map(a => druk(a, html)).join(', ') + ')';
     case 'fn': {
       if (n.n === 'sqrt' && n.a.length === 1) return html ? `√<span class="wt"><span>${druk(n.a[0], html)}</span></span>` : `sqrt(${druk(n.a[0], html)})`;
@@ -1061,10 +1064,10 @@ function tekst(t, x, y, { kleur = '#2e2a23', cursief = false, grootte = 20, mid 
 function naamTekst(n, x, y, kleur, grootte = 21) {   // A_1 met een index
   const m = n.match(/^([^_]+)(?:_(.+))?$/);
   ctx.font = `italic ${grootte}px ${SERIF}`; ctx.fillStyle = kleur; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  ctx.fillText(m[1], x, y);
-  if (m[2]) { const b = ctx.measureText(m[1]).width; ctx.font = `${Math.round(grootte * 0.65)}px ${SERIF}`; ctx.fillText(m[2], x + b + 1, y + grootte * 0.3); }
+  ctx.fillText(accTekst(m[1]), x, y);
+  if (m[2]) { const b = ctx.measureText(accTekst(m[1])).width; ctx.font = `${Math.round(grootte * 0.65)}px ${SERIF}`; ctx.fillText(m[2], x + b + 1, y + grootte * 0.3); }
 }
-function naamBreedte(n, grootte) { const m = n.match(/^([^_]+)(?:_(.+))?$/); ctx.font = `italic ${grootte}px ${SERIF}`; let b = ctx.measureText(m[1]).width; if (m[2]) { ctx.font = `${Math.round(grootte * 0.65)}px ${SERIF}`; b += 1 + ctx.measureText(m[2]).width; } return b; }
+function naamBreedte(n, grootte) { const m = n.match(/^([^_]+)(?:_(.+))?$/); ctx.font = `italic ${grootte}px ${SERIF}`; let b = ctx.measureText(accTekst(m[1])).width; if (m[2]) { ctx.font = `${Math.round(grootte * 0.65)}px ${SERIF}`; b += 1 + ctx.measureText(m[2]).width; } return b; }
 function kiesNaamPlek(o, punten, grootte) {   // punten: [{x, y, nx, ny, voorkeur}] langs de grafiek; kies de vrijste plek
   const bw = naamBreedte(o.naam, grootte), h = grootte * 0.9, hind = hindernissen(null);
   let best = null;
@@ -1755,7 +1758,7 @@ function beschrijf(o) {
   }
   switch (o.soort) {
     case 'punt': return `${nm} = ${coordTekst(w.x, w.y)}`;
-    case 'functie': { const n = o.naam.replace(/'+$/, ''), pr = o.naam.slice(n.length); return `${naamHTML(n)}${pr}(<i>x</i>) = ${druk(w.toon)}`; }
+    case 'functie': return `${naamHTML(o.naam)}(<i>x</i>) = ${druk(w.toon)}`;
     case 'schuif': return `${nm} = ${getal(w.waarde)}`;
     case 'getal': return `${nm} = ${getal(w.waarde, 4)}`;
     case 'lijn': return `${nm}: ${lijnVgl(w)}`;
