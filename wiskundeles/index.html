@@ -406,8 +406,9 @@ dialog::backdrop{background:#2e2a2366}
 #aiHand{margin-top:8px}#aiHand[hidden]{display:none}
 #aiTekst{display:block;width:100%;box-sizing:border-box;min-height:90px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:500 14px ui-monospace,Menlo,Consolas,monospace;background:#fff;color:var(--ink)}
 #aiInvullen{margin-top:6px;height:38px;padding:0 16px;border:0;border-radius:10px;background:var(--ink);color:#fff;font:700 14px Nunito,system-ui,sans-serif;cursor:pointer}
+label.veld[hidden]{display:none}
 label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:var(--soft)}
-.veld input,.veld textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink);font-weight:500}
+.veld input,.veld textarea,.veld select{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink);font-weight:500}
 .veld textarea{min-height:110px;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px}
 .rij{display:flex;gap:10px}.rij>*{flex:1}
 .hulp{font-size:13.5px;color:var(--soft);background:#efe6d4;border-radius:10px;padding:10px 12px;margin-top:10px;line-height:1.55}
@@ -979,23 +980,22 @@ Controleer: kloppen alle berekeningen en figuren, staat alles (ook de svg) in é
         <div class="ai-rm"><span>Rekenmachine</span><button data-rm="ti30" class="aan">TI-30</button><button data-rm="gr">GR</button><button data-rm="geen">geen</button></div>
         <button class="ai-knop" id="aiVast">Kopieer de vaste opdracht</button>
         <p class="ai-uitleg">Maak in je AI-app één keer een vaste plek voor Wiskundeles en plak de opdracht bij de instructies. <b>ChatGPT</b>: Projecten, Nieuw project, Instructies. <b>Claude</b>: Projects, nieuw project, Project instructions. <b>Gemini</b>: Gems, Nieuwe Gem, Instructies. Daarna stuur je in dat project alleen nog het plaatje. Gebruik je een andere rekenmachine, maak dan een tweede project.</p>
-        <label class="ai-adres">Adres van je project (mag leeg)<input id="aiAdres" type="url" inputmode="url" placeholder="plak hier de link van je project, bijvoorbeeld https://chatgpt.com/g/…"></label>
+        <label class="ai-adres">Adres van je project (mag leeg; de knop van die app opent dan meteen je project)<input id="aiAdres" type="url" inputmode="url" placeholder="plak hier de link van je project, bijvoorbeeld https://chatgpt.com/g/…"></label>
       </details>
       <div class="ai-stap"><i>1</i><label class="ai-knop" id="aiKiesKnop"><input type="file" id="aiBestand" accept="image/*,application/pdf,.pdf,.heic,.heif"><span id="aiKiesTekst">Kies foto of bestand</span></label><span id="aiGekozen"></span></div>
-      <div class="ai-stap"><i>2</i><div class="ai-apps"><button class="ai-knop" id="aiMijn" disabled hidden>Kopieer plaatje en open mijn project</button><span class="ai-web"><span id="aiWebTekst">Kopieer plaatje en open:</span> <button data-web="https://chatgpt.com/">ChatGPT</button><button data-web="https://claude.ai/new">Claude</button><button data-web="https://gemini.google.com/app">Gemini</button><button data-web="https://copilot.microsoft.com/">Copilot</button><button data-web="">alleen kopiëren</button></span></div></div>
+      <div class="ai-stap"><i>2</i><div class="ai-apps"><span class="ai-web"><span id="aiWebTekst">Kopieer plaatje en open:</span> <button data-web="https://chatgpt.com/">ChatGPT</button><button data-web="https://claude.ai/new">Claude</button><button data-web="https://gemini.google.com/app">Gemini</button><button data-web="https://copilot.microsoft.com/">Copilot</button><button data-web="">alleen kopiëren</button></span></div></div>
       <div class="ai-stap"><i>3</i><button class="ai-knop" id="aiPlak">Plak het antwoord</button></div>
       <p class="ai-uitleg">Kies de foto, pdf of het plaatje van de opgave. Het plaatje gaat naar het klembord en je AI opent: plak het in je Wiskundeles-project en verstuur. Kopieer het antwoord van de AI en tik hier op <b>Plak het antwoord</b>. De opgave, de uitwerking en de nagetekende figuren worden ingevuld. Kijk het na en tik op <b>Bewaren</b>.</p>
       <div id="aiHand" hidden><textarea id="aiTekst" placeholder="Plak hier het antwoord van de AI"></textarea><button id="aiInvullen">Invullen</button></div>
     </div>
     <div class="rij">
-      <label class="veld">Boek<input id="eBoek" list="boekenLijst" placeholder="bijv. Havo 4 deel 1"></label>
-      <label class="veld" style="flex:.45">Hoofdstuk<input id="eHst" inputmode="numeric" placeholder="2"></label>
+      <label class="veld">Boek<select id="eBoek"></select></label>
+      <label class="veld" style="flex:.45">Opgave<input id="eNr" placeholder="E1"></label>
     </div>
     <datalist id="boekenLijst"></datalist>
-    <div class="rij">
-      <label class="veld">Titel van het hoofdstuk<input id="eHtitel" placeholder="bijv. Vergelijkingen"></label>
-      <label class="veld" style="flex:.45">Opgave<input id="eNr" placeholder="44"></label>
-    </div>
+    <label class="veld">Hoofdstuk<select id="eHstKeuze"></select></label>
+    <label class="veld" id="eOnderwerpVeld" hidden>Onderwerp<input id="eHst" placeholder="bijv. Gemiddelde functiewaarde"></label>
+    <label class="veld" id="eParVeld">Paragraaf<select id="ePar"></select></label>
     <label class="veld">Korte titel (mag leeg)<input id="eTitel"></label>
     <label class="veld">De opgave<textarea id="eVraag" placeholder="Los op: x^2 - 4x + 3 = 0"></textarea></label>
     <label class="veld">Plaatje bij de opgave (mag leeg), bijvoorbeeld een foto van een figuur
@@ -5691,6 +5691,8 @@ function rijIndeling(root = vel) {
     // een onderdeel (a, b, c, ...) blijft bij elkaar in één kolom: de stappen ervan in één blokje
     let st = []; delen.forEach((d, i) => { if (!st.length || d.querySelector(':scope > .dlr')) st.push({ el: [], h: 0 }); st[st.length - 1].el.push(d); st[st.length - 1].h += hs[i]; });
     if (st.length < 2) st = delen.map((d, i) => ({ el: [d], h: hs[i] }));
+    // een onderdeel dat langer is dan het scherm loopt wel door naar de rechterkolom (anders blijft rechts leeg tot b aan de beurt is)
+    st = st.flatMap(x => x.el.length > 1 && x.h > 0.9 * hoog ? x.el.map(d => ({ el: [d], h: d.offsetHeight })) : [x]);
     const stukken = st.map(x => { if (x.el.length === 1) return x.el[0]; const e = document.createElement('div'); e.className = 'kolblok'; e.append(...x.el); return e; });
     const groepen = []; let g = null, gh = 0;
     stukken.forEach((d, i) => { if (!g || gh + st[i].h > 1.9 * hoog) { groepen.push(g = { el: document.createElement('div'), h: 0 }); g.el.className = 'kol'; gh = 0; } g.el.appendChild(d); gh += st[i].h; g.h = gh; });
@@ -8558,11 +8560,14 @@ window.addEventListener('resize', () => { const nu = window.innerWidth < 760; if
 $('menuKnop').addEventListener('click', openPaneel);
 $('paneelDicht').addEventListener('click', sluitPaneel);
 $('scherm').addEventListener('click', sluitPaneel);
+const ALLE_EIGEN = '*eigen';
+const zelfGemaakt = o => !!o.zelf || o.boek === 'Eigen opgaven';   // zelf gemaakt (of met AI), geen opgave uit een boek
 function vulBoeken() {
   const boeken = [...new Set(alleOpgaven().map(o => o.boek))].sort((a, b) => a.localeCompare(b, 'nl', { numeric: true }));
   const huidig = $('boekKeuze').value || opslag.lees('boek', '');
-  $('boekKeuze').innerHTML = `<option value="">Alle boeken</option>` + boeken.map(b => `<option>${esc(b)}</option>`).join('');
-  if (boeken.includes(huidig)) $('boekKeuze').value = huidig;
+  const metEigen = alleOpgaven().some(o => o.zelf && o.boek !== 'Eigen opgaven');   // eigen opgaven bij een boek: ook allemaal samen te kiezen
+  $('boekKeuze').innerHTML = `<option value="">Alle boeken</option>` + (metEigen ? `<option value="${ALLE_EIGEN}">Alle eigen opgaven</option>` : '') + boeken.map(b => `<option>${esc(b)}</option>`).join('');
+  if (boeken.includes(huidig) || metEigen && huidig === ALLE_EIGEN) $('boekKeuze').value = huidig;
   $('boekenLijst').innerHTML = boeken.map(b => `<option value="${esc(b)}">`).join('');
 }
 $('boekKeuze').addEventListener('change', () => { opslag.schrijf('boek', $('boekKeuze').value); vulLijst(); });
@@ -8579,8 +8584,8 @@ function past(o, z) {
 }
 let menuSel = { h: null, p: null };   // gekozen hoofdstuk en paragraaf; na 'Zet op het bord' weer leeg
 function vulLijst() {
-  const boek = $('boekKeuze').value, z = [], zoekt = false;
-  const lijst = alleOpgaven().filter(o => (!boek || o.boek === boek) && past(o, z));
+  const keuze = $('boekKeuze').value, alleenEigen = keuze === ALLE_EIGEN, boek = alleenEigen ? '' : keuze, z = [], zoekt = false;
+  const lijst = alleOpgaven().filter(o => (!boek || o.boek === boek) && (!alleenEigen || zelfGemaakt(o)) && past(o, z));
   const groepen = new Map();
   for (const o of lijst) { const k = `${o.boek}|${o.hoofdstuk}`; if (!groepen.has(k)) groepen.set(k, { k, o, lijst: [] }); groepen.get(k).lijst.push(o); }
   const kop = [...groepen.values()].sort((a, b) => a.o.boek.localeCompare(b.o.boek, 'nl', { numeric: true }) || nrSort(a.o.hoofdstuk, b.o.hoofdstuk));
@@ -8601,8 +8606,11 @@ function vulLijst() {
     if (!hOpen) return h;
     kop2 = hLabel(g.o.hoofdstuk) + (g.o.htitel ? ' · ' + g.o.htitel : '');
     const par = new Map();
-    for (const o of g.lijst.sort(opgSort)) { const p = o.paragraaf || 'Overige opgaven'; if (!par.has(p)) par.set(p, []); par.get(p).push(o); }
-    for (const [p, l] of par) {
+    // eigen opgaven bij een boekhoofdstuk: zonder paragraaf bovenaan in een eigen groepje, in een paragraaf vooraan
+    const bijBoek = o => !!o.zelf && o.boek !== 'Eigen opgaven';
+    for (const o of g.lijst.sort((a, b) => (bijBoek(b) - bijBoek(a)) || opgSort(a, b))) { const p = o.paragraaf || (bijBoek(o) ? 'Eigen opgaven' : 'Overige opgaven'); if (!par.has(p)) par.set(p, []); par.get(p).push(o); }
+    const parL = [...par].sort((a, b) => (b[0] === 'Eigen opgaven') - (a[0] === 'Eigen opgaven') || (a[0] === 'Overige opgaven') - (b[0] === 'Overige opgaven') || a[0].localeCompare(b[0], 'nl', { numeric: true }));
+    for (const [p, l] of parL) {
       const pk = 'P|' + g.k + '|' + p, pOpen = menuSel.p === pk, nTh = l.filter(o => o.soort === 'theorie').length;
       const knop = `<button class="par-k${pOpen ? ' aan' : ''}" data-open="${esc(pk)}">${pijl(pOpen)}<span>${esc(p)}${telGek(l)}</span><span class="aantal">${l.length - nTh}${nTh ? ` · <i>${nTh} uitleg</i>` : ''}</span></button>`;
       if (pOpen) kop3 = p; if (pOpen) k3 = `<div class="par-l">${l.map(item).join('')}</div>`;
@@ -8641,10 +8649,11 @@ $('opBord').addEventListener('click', () => {
 let bewerkt = null, beeldData = null;
 function openEditor(o) {
   bewerkt = o && o.eigen ? o : null;
-  const bron = o || { boek: $('boekKeuze').value || opslag.lees('laatsteBoek', ''), hoofdstuk: opslag.lees('laatsteHst', ''), htitel: '' };
+  const kz = $('boekKeuze').value, bron = o || { boek: (kz !== ALLE_EIGEN && kz) || opslag.lees('laatsteBoek', ''), hoofdstuk: opslag.lees('laatsteHst', ''), htitel: '' };
   $('editorTitel').textContent = bewerkt ? 'Opgave bewerken' : o ? 'Kopie maken van deze opgave' : 'Nieuwe opgave';
-  $('eBoek').value = bron.boek || ''; $('eHst').value = bron.hoofdstuk ?? ''; $('eHtitel').value = bron.htitel || (alleOpgaven().find(x => x.boek === bron.boek && String(x.hoofdstuk) === String(bron.hoofdstuk))?.htitel || '');
-  $('eNr').value = o ? o.nr : ''; $('eTitel').value = o ? o.titel || '' : '';
+  eNrZelf = false; $('eNr').value = bewerkt ? o.nr : '';
+  eBoekenVul(bron.boek || 'Eigen opgaven'); eHstVul(bron.hoofdstuk); eParVul(o ? o.paragraaf : '');
+  $('eTitel').value = o ? o.titel || '' : '';
   $('eVraag').value = o ? o.vraag || '' : ''; $('eStappen').value = o ? (o.stappen || []).join('\n') : '';
   beeldData = o ? o.afbeelding || null : null; toonBeeld(); $('eBeeld').value = '';
   $('eWeg').style.display = bewerkt ? '' : 'none';
@@ -8653,6 +8662,49 @@ function openEditor(o) {
   $('aiEerst').open = !opslag.lees('aiVastGekopieerd', false);
   $('editor').showModal();
 }
+/* waar de opgave bij hoort: een boek (of Eigen opgaven), een hoofdstuk uit dat boek (of een eigen onderwerp) en eventueel een paragraaf.
+   Een nieuwe opgave krijgt het nummer E1, E2, ...: zo staat hij nooit op de plek van een opgave uit het boek. */
+const NIEUW_H = '*nieuw';
+let eNrZelf = false;   // het nummer is met de hand veranderd: geen voorstel meer
+function eBoekenVul(kies) {
+  const boeken = [...new Set(alleOpgaven().map(o => o.boek))].filter(b => b && b !== 'Eigen opgaven').sort((a, b) => a.localeCompare(b, 'nl', { numeric: true }));
+  if (kies && kies !== 'Eigen opgaven' && !boeken.includes(kies)) boeken.push(kies);
+  $('eBoek').innerHTML = `<option value="Eigen opgaven">Eigen opgaven (los onderwerp)</option>` + boeken.map(b => `<option>${esc(b)}</option>`).join('');
+  $('eBoek').value = kies && kies !== 'Mijn opgaven' ? kies : 'Eigen opgaven';
+}
+function eHstVul(kies) {
+  const boek = $('eBoek').value, m = new Map();
+  for (const o of alleOpgaven()) if (o.boek === boek && (!m.has(String(o.hoofdstuk)) || !m.get(String(o.hoofdstuk)))) m.set(String(o.hoofdstuk), o.htitel || '');
+  const k = kies == null ? '' : String(kies);
+  if (k && !m.has(k)) m.set(k, '');
+  const l = [...m].sort((a, b) => nrSort(a[0], b[0]));
+  $('eHstKeuze').innerHTML = l.map(([h, t]) => `<option value="${esc(h)}">${esc(hLabel(h) + (t ? ' · ' + t : ''))}</option>`).join('') + `<option value="${NIEUW_H}">${boek === 'Eigen opgaven' ? 'Nieuw onderwerp …' : 'Nieuw hoofdstuk …'}</option>`;
+  $('eHstKeuze').value = k && m.has(k) ? k : l.length ? l[0][0] : NIEUW_H;
+  eHstWissel();
+}
+function eHstWissel() {
+  const nieuw = $('eHstKeuze').value === NIEUW_H;
+  $('eOnderwerpVeld').hidden = !nieuw; $('eHst').value = nieuw ? '' : $('eHstKeuze').value;
+  eParVul();
+}
+function eParVul(kies) {
+  const boek = $('eBoek').value, h = $('eHst').value.trim();
+  const ps = [...new Set(alleOpgaven().filter(o => o.boek === boek && String(o.hoofdstuk) === h && o.paragraaf).map(o => o.paragraaf))].sort((a, b) => a.localeCompare(b, 'nl', { numeric: true }));
+  if (kies && !ps.includes(kies)) ps.push(kies);
+  $('ePar').innerHTML = `<option value="">Geen: bovenaan bij het hoofdstuk</option>` + ps.map(p => `<option>${esc(p)}</option>`).join('');
+  $('ePar').value = kies || ''; $('eParVeld').hidden = !ps.length;
+  eNrVoorstel();
+}
+function eNrVoorstel() {
+  if (bewerkt || eNrZelf) return;
+  const boek = $('eBoek').value, h = $('eHst').value.trim(); let i = 1;
+  while (alleOpgaven().some(o => o.boek === boek && String(o.hoofdstuk) === h && String(o.nr).toUpperCase() === 'E' + i)) i++;
+  $('eNr').value = 'E' + i;
+}
+$('eBoek').addEventListener('change', () => { eHstVul(); });
+$('eHstKeuze').addEventListener('change', () => { eHstWissel(); if (!$('eOnderwerpVeld').hidden) $('eHst').focus(); });
+$('eHst').addEventListener('input', () => eParVul());
+$('eNr').addEventListener('input', () => { eNrZelf = true; });
 function toonBeeld() { $('eBeeldVoorbeeld').innerHTML = beeldData ? `<div style="display:flex;align-items:center;gap:10px;margin-top:8px"><img src="${esc(beeldData)}" style="max-height:90px;border-radius:8px"><button class="knop" id="beeldWeg">Plaatje weghalen</button></div>` : ''; }
 $('eBeeldVoorbeeld').addEventListener('click', e => { if (e.target.id === 'beeldWeg') { beeldData = null; toonBeeld(); } });
 $('nieuweOpgave').addEventListener('click', () => openEditor(null));
@@ -8709,7 +8761,7 @@ function aiMaakPng() {
 function aiIsPdf(f) { return /pdf/i.test(f.type) || /\.pdf$/i.test(f.name || ''); }
 function aiKeuzeBij() {
   const f = aiFile, adres = opslag.lees('aiAdres', '');
-  $('aiMijn').hidden = !adres; $('aiMijn').disabled = !f; $('aiWebTekst').textContent = adres ? 'of open:' : 'Kopieer plaatje en open:';
+  $('aiWebTekst').textContent = 'Kopieer plaatje en open:';
   document.querySelectorAll('#aiBlok [data-web]').forEach(b => b.disabled = !f);
   $('aiKiesTekst').textContent = f ? 'Ander bestand' : 'Kies foto of bestand';
   if (!f) { $('aiGekozen').innerHTML = ''; return; }
@@ -8741,8 +8793,10 @@ function aiKopieerPlaatje(adres) {
   gelukt.then(() => melding(adres ? 'Het plaatje staat op het klembord: plak het in je Wiskundeles-project en verstuur' : 'Het plaatje staat op het klembord', 6000),
     () => melding('Het plaatje kon niet op het klembord. Voeg het bestand ' + (aiFile.name ? '"' + aiFile.name + '" ' : '') + 'daar zelf toe.', 6000));
 }
-$('aiMijn').addEventListener('click', () => aiKopieerPlaatje(opslag.lees('aiAdres', '')));
-$('aiBlok').addEventListener('click', e => { const b = e.target.closest('[data-web]'); if (b) aiKopieerPlaatje(b.dataset.web); });
+// staat er een projectadres, dan opent de knop van diezelfde app (ChatGPT, Claude, ...) meteen dat project
+const aiHost = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+$('aiBlok').addEventListener('click', e => { const b = e.target.closest('[data-web]'); if (!b) return; const adres = opslag.lees('aiAdres', ''), web = b.dataset.web;
+  aiKopieerPlaatje(web && adres && aiHost(adres) === aiHost(web) ? adres : web); });
 /* tekeningen van de AI: alleen tekenvormen, geen scripts of links naar buiten */
 function aiSchoneSvg(code) {
   const d = new DOMParser().parseFromString(code, 'image/svg+xml'), svg = d.documentElement;
@@ -8784,11 +8838,10 @@ function aiLees(tekst) {
 function aiVul(tekst) {
   const o = aiLees(tekst);
   if (!o) { $('aiHand').hidden = false; $('aiTekst').focus(); melding('Hierin vind ik geen opgave: plak het hele antwoord van de AI', 4000); return false; }
-  $('eBoek').value = 'Eigen opgaven'; $('eHst').value = o.onderwerp || 'Algemeen'; $('eHtitel').value = '';
-  let nr = o.nr.replace(/^opgave\s*/i, '') || '1';
-  const bezet = n => eigen.some(x => x.boek === 'Eigen opgaven' && String(x.hoofdstuk) === $('eHst').value && String(x.nr) === n && (!bewerkt || sleutel(x) !== sleutel(bewerkt)));
-  if (bezet(nr)) { let i = 2; while (bezet(nr + '-' + i)) i++; nr = nr + '-' + i; }
-  $('eNr').value = nr; $('eTitel').value = o.titel; $('eVraag').value = o.vraag; $('eStappen').value = o.stappen.join('\n');
+  // bij Eigen opgaven bepaalt het onderwerp van de AI het hoofdstuk; heb je een hoofdstuk uit een boek gekozen, dan blijft dat staan
+  if ($('eBoek').value === 'Eigen opgaven' && o.onderwerp) { eHstVul(o.onderwerp); }
+  else eNrVoorstel();
+  $('eTitel').value = o.titel; $('eVraag').value = o.vraag; $('eStappen').value = o.stappen.join('\n');
   eFiguren = Object.keys(o.figuren).length ? o.figuren : null; toonFiguren();
   $('aiHand').hidden = true; $('aiTekst').value = '';
   const nf = Object.keys(o.figuren).length;
@@ -8802,10 +8855,12 @@ $('aiPlak').addEventListener('click', async () => {
 });
 $('aiInvullen').addEventListener('click', () => aiVul($('aiTekst').value));
 $('eBewaar').addEventListener('click', async () => {
-  const o = Object.assign({}, bewerkt || {}, { boek: $('eBoek').value.trim() || 'Mijn opgaven', hoofdstuk: $('eHst').value.trim() || '1', htitel: $('eHtitel').value.trim(),
+  const eb = $('eBoek').value || 'Eigen opgaven', eh = $('eHst').value.trim() || (eb === 'Eigen opgaven' ? 'Algemeen' : '1');
+  const o = Object.assign({}, bewerkt || {}, { boek: eb, hoofdstuk: eh, htitel: (alleOpgaven().find(x => x.boek === eb && String(x.hoofdstuk) === eh && x.htitel) || {}).htitel || '', paragraaf: $('ePar').value,
     nr: $('eNr').value.trim(), titel: $('eTitel').value.trim(), vraag: $('eVraag').value.replace(/\s+$/, ''),
     stappen: $('eStappen').value.split('\n').map(r => r.replace(/\s+$/, '')).filter(r => r.trim()) });
-  delete o.eigen; delete o.afbeelding; delete o.figuren;
+  delete o.eigen; delete o.afbeelding; delete o.figuren; if (!o.paragraaf) delete o.paragraaf; if (!o.htitel) delete o.htitel;
+  if (!bewerkt || bewerkt.zelf) o.zelf = true;   // zelf gemaakt: zo blijft hij te vinden bij Alle eigen opgaven
   if (beeldData) o.afbeelding = beeldData;
   if (eFiguren && Object.keys(eFiguren).length) o.figuren = eFiguren;
   if (!o.nr) { alert('Vul het nummer van de opgave in.'); return; }

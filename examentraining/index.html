@@ -5075,6 +5075,8 @@ function rijIndeling(root = vel) {
     // een onderdeel (a, b, c, ...) blijft bij elkaar in één kolom: de stappen ervan in één blokje
     let st = []; delen.forEach((d, i) => { if (!st.length || d.querySelector(':scope > .dlr')) st.push({ el: [], h: 0 }); st[st.length - 1].el.push(d); st[st.length - 1].h += hs[i]; });
     if (st.length < 2) st = delen.map((d, i) => ({ el: [d], h: hs[i] }));
+    // een onderdeel dat langer is dan het scherm loopt wel door naar de rechterkolom (anders blijft rechts leeg tot b aan de beurt is)
+    st = st.flatMap(x => x.el.length > 1 && x.h > 0.9 * hoog ? x.el.map(d => ({ el: [d], h: d.offsetHeight })) : [x]);
     const stukken = st.map(x => { if (x.el.length === 1) return x.el[0]; const e = document.createElement('div'); e.className = 'kolblok'; e.append(...x.el); return e; });
     const groepen = []; let g = null, gh = 0;
     stukken.forEach((d, i) => { if (!g || gh + st[i].h > 1.9 * hoog) { groepen.push(g = { el: document.createElement('div'), h: 0 }); g.el.className = 'kol'; gh = 0; } g.el.appendChild(d); gh += st[i].h; g.h = gh; });
