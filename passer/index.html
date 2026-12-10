@@ -1122,6 +1122,12 @@ function boxStraf(b, hind, opt = {}) {
     if (o.soort === 'veelhoek') { if (xs.some(sx => ys.some(sy => binnen(o.w.pts, WX(sx), WY(sy))))) straf += opt.veelhoek || 2; continue; }
     if (o.soort === 'hoek') { const w = o.w, bx = X(w.B.x), by = Y(w.B.y); if (xs.some(sx => ys.some(sy => { const d = Math.hypot(sx - bx, sy - by); if (d > 34) return false; let a = Math.atan2(by - sy, sx - bx) - w.start; while (a < 0) a += 2 * Math.PI; return a <= w.ang + 0.05; }))) straf += 6; continue; }
     if (o.soort === 'impliciet') continue;
+    if (o.soort === 'functie' && o.w && o.w.ok) {   // gaat de grafiek ergens door het vak (ook steil tussen twee meetpunten door)?
+      let raak = false, vy = null;
+      for (let sx = L; sx <= R + 0.5 && !raak; sx += 1) { const y = Y(o.w.f(WX(sx))); if (!isFinite(y)) { vy = null; continue; }
+        if ((y >= T && y <= B) || (vy != null && ((vy < T && y > B) || (vy > B && y < T)))) raak = true; vy = y; }
+      if (raak) straf += 10; continue;
+    }
     let raak = false;
     for (const sx of xs) { for (const sy of ys) if (afstandPx(o, sx, sy) < 2) { raak = true; break; } if (raak) break; }
     if (!raak && o.soort !== 'functie' && o.soort !== 'kromme') raak = kruistBox(o, L, T, R, B);
