@@ -661,7 +661,7 @@ b.dlt{display:inline-block;width:1.2em;margin-left:-1.2em;font-weight:700}
 .keten.smal>.kr{display:block;padding-left:1.2em;margin-top:.3em}
 .intg>.isym{display:block;width:.72em;height:1.7em;fill:currentColor;overflow:visible}
 .intg>.ib,.intg>.io{font-size:.6em;line-height:.8;white-space:nowrap;position:relative}
-.intg>.ib{left:.42em;margin-bottom:.1em}
+.intg>.ib{left:.42em;margin-bottom:.3em}.intg>.ib.sub{margin-bottom:.45em}
 .intg>.io{left:-.42em;margin-top:.15em}
 .hgr{display:inline-flex;align-items:stretch;vertical-align:middle;margin:0 .1em 0 .06em}
 .hgr>.grh{margin:0}
@@ -1353,7 +1353,7 @@ function extraNotatie(s, zet) {
     s = s.slice(0, i) + zet(`<span class="hgr"><span class="grh">${HK_VL}<span class="gi">${fmt(s.slice(i + 1, m.index))}</span>${HK_VR}</span><span class="gr"><span>${fmt(m[2])}</span><span>${fmt(m[1])}</span></span></span>`) + s.slice(m.index + m[0].length); }
   // integraal: de grenzen boven en onder het teken
   s = s.replace(/(^|[\s(=])int\s+(?=[(A-Za-z0-9π])/g, '$1∫');   // integraal zonder grenzen: "π int (3 - 1)^2 dx"
-  s = s.replace(/int_\(((?:[^()]|\([^()]*\))*)\)\^\(((?:[^()]|\([^()]*\))*)\)/g, (m, a, b) => zet(`<span class="intg"><span class="ib">${fmt(b)}</span><svg class="isym" viewBox="32 -824 607 1144" preserveAspectRatio="none" role="img" aria-label="∫"><path transform="scale(1,-1)" d="${INT_D}"/></svg><span class="io">${fmt(a)}</span></span>`));
+  s = s.replace(/int_\(((?:[^()]|\([^()]*\))*)\)\^\(((?:[^()]|\([^()]*\))*)\)/g, (m, a, b, fb) => (fb = fmt(b), zet(`<span class="intg"><span class="ib${/<sub|[₀-₉]/.test(fb) ? ' sub' : ''}">${fb}</span><svg class="isym" viewBox="32 -824 607 1144" preserveAspectRatio="none" role="img" aria-label="∫"><path transform="scale(1,-1)" d="${INT_D}"/></svg><span class="io">${fmt(a)}</span></span>`)));
   return s;
 }
 /* een formule niet midden in een term afbreken (geen losse "+ 1" op de volgende regel):
