@@ -264,7 +264,7 @@ sub{font-size:.62em;vertical-align:-.3em;line-height:0}
 .keten.smal{display:block}.keten.smal>.kl{display:block;justify-self:start}.keten.smal>.kl.spook{display:none}.keten.smal>.kr{display:block;padding-left:1.2em;margin-top:.3em}
 .intg>.isym{display:block;width:.72em;height:1.7em;fill:currentColor;overflow:visible}   /* vast teken (de inkt vult precies het vak): op elk apparaat dezelfde vorm, dus de grenzen staan altijd goed */
 .intg>.ib,.intg>.io{font-size:.6em;line-height:.8;white-space:nowrap;position:relative}
-.intg>.ib{left:.42em;margin-bottom:.1em}.intg>.io{left:-.42em;margin-top:.15em}   /* recht boven het bovenste haakje en recht onder het onderste, even dichtbij */
+.intg>.ib{left:.42em;margin-bottom:.3em}.intg>.ib.sub{margin-bottom:.45em}.intg>.io{left:-.42em;margin-top:.15em}   /* recht boven het bovenste haakje en recht onder het onderste, even dichtbij */
 .hgr{display:inline-flex;align-items:stretch;vertical-align:middle;margin:0 .1em 0 .06em}.hgr>.grh{margin:0}.hgr .hk{width:.32em}
 .hgr>.gr{display:flex;flex-direction:column;justify-content:space-between;font-size:.6em;line-height:1;padding-left:.1em;white-space:nowrap}
 .figrij{display:flex;flex-wrap:wrap;align-items:flex-start}.figrij>div{margin-right:40px;max-width:100%}.figrij>div:last-child{margin-right:0}
@@ -1210,7 +1210,7 @@ function extraNotatie(s, zet) {
     s = s.slice(0, i) + zet(`<span class="hgr"><span class="grh">${HK_VL}<span class="gi">${fmt(s.slice(i + 1, m.index))}</span>${HK_VR}</span><span class="gr"><span>${fmt(m[2])}</span><span>${fmt(m[1])}</span></span></span>`) + s.slice(m.index + m[0].length); }
   // integraal: de grenzen boven en onder het teken
   s = s.replace(/(^|[\s(=])int\s+(?=[(A-Za-z0-9π])/g, '$1∫');   // integraal zonder grenzen: "π int (3 - 1)^2 dx"
-  s = s.replace(/int_\(((?:[^()]|\([^()]*\))*)\)\^\(((?:[^()]|\([^()]*\))*)\)/g, (m, a, b) => zet(`<span class="intg"><span class="ib">${fmt(b)}</span><svg class="isym" viewBox="32 -824 607 1144" preserveAspectRatio="none" role="img" aria-label="∫"><path transform="scale(1,-1)" d="${INT_D}"/></svg><span class="io">${fmt(a)}</span></span>`));
+  s = s.replace(/int_\(((?:[^()]|\([^()]*\))*)\)\^\(((?:[^()]|\([^()]*\))*)\)/g, (m, a, b, fb) => (fb = fmt(b), zet(`<span class="intg"><span class="ib${/<sub|[₀-₉]/.test(fb) ? ' sub' : ''}">${fb}</span><svg class="isym" viewBox="32 -824 607 1144" preserveAspectRatio="none" role="img" aria-label="∫"><path transform="scale(1,-1)" d="${INT_D}"/></svg><span class="io">${fmt(a)}</span></span>`)));
   return s;
 }
 /* een formule niet midden in een term afbreken (geen losse "+ 1" op de volgende regel):
