@@ -382,9 +382,20 @@ dialog::backdrop{background:#2e2a2366}
 #aiGekozen img{height:42px;max-width:70px;object-fit:cover;border-radius:7px;border:1px solid var(--line)}
 #aiGekozen span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ai-apps{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.ai-web{font:600 13px Nunito,system-ui,sans-serif;color:var(--soft);display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.ai-web{font:700 13.5px Nunito,system-ui,sans-serif;color:var(--soft);display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .ai-web button{height:30px;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:700 13px Nunito,system-ui,sans-serif;cursor:pointer}
 .ai-web button:disabled{opacity:.45;cursor:default}
+.ai-eerst{margin-top:10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0 10px}
+.ai-eerst summary{cursor:pointer;font:800 14.5px Nunito,system-ui,sans-serif;color:var(--acc)}
+.ai-eerst .ai-knop{margin-top:10px}
+.ai-adres{display:block;margin-top:10px;font:700 13.5px Nunito,system-ui,sans-serif;color:var(--soft)}
+.ai-adres input{display:block;width:100%;box-sizing:border-box;margin-top:4px;height:38px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:#fff;font:500 15px Nunito,system-ui,sans-serif;color:var(--ink)}
+#aiGekozen select{height:32px;border:1px solid var(--line);border-radius:8px;background:#fff;font:700 13px Nunito,system-ui,sans-serif}
+#eFiguren{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+#eFiguren:empty{display:none}
+#eFiguren .efig{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border:1px solid var(--line);border-radius:9px;background:#fff;font:700 13px Nunito,system-ui,sans-serif;color:var(--soft)}
+#eFiguren .efig svg{height:90px;width:auto;max-width:180px}
+#eFiguren button{height:26px;padding:0 8px;border:1px solid var(--line);border-radius:7px;background:#fff;font:700 12px Nunito,system-ui,sans-serif;color:var(--ink);cursor:pointer}
 .ai-uitleg{margin:8px 0 0;font:500 13.5px/1.45 Nunito,system-ui,sans-serif;color:var(--soft)}
 #aiHand{margin-top:8px}#aiHand[hidden]{display:none}
 #aiTekst{display:block;width:100%;box-sizing:border-box;min-height:90px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:500 14px ui-monospace,Menlo,Consolas,monospace;background:#fff;color:var(--ink)}
@@ -867,7 +878,7 @@ b.dlt{display:inline-block;width:1.2em;margin-left:-1.2em;font-weight:700}
 </dialog>
 
 <script type="text/plain" id="aiOpdracht">
-Je zet een wiskundeopgave om naar de schrijfwijze van de app Wiskundeles. Bij dit bericht zit een foto of plaatje van de opgave (gedrukt, uit een boek of met de hand geschreven). Lees de opgave zorgvuldig, maak er een complete, correcte uitwerking bij en geef alles terug in precies het formaat hieronder. De app tekent de figuren zelf en laat de uitwerking stap voor stap zien op het digibord.
+Je zet wiskundeopgaven om naar de schrijfwijze van de app Wiskundeles. Dit is een vaste opdracht: elke keer dat ik een foto, plaatje of pdf van een opgave stuur (gedrukt, uit een boek of met de hand geschreven), doe je het volgende, ook als ik er niets bij typ. Lees de opgave zorgvuldig, maak er een complete, correcte uitwerking bij en geef alles terug in precies het formaat hieronder. De app laat de uitwerking stap voor stap zien op het digibord en tekent elke figuur opnieuw in zijn eigen, strakke stijl.
 
 ANTWOORD
 Geef één codeblok (tussen ``` en ```) met precies deze kopjes, en verder niets:
@@ -879,12 +890,16 @@ VRAAG:
 (de tekst van de opgave, regel voor regel)
 UITWERKING:
 (de uitwerking: elke regel is één stap)
+FIGUUR: _1
+(alleen als je zelf een tekening maakt: de svg-code, zie TEKENINGEN; voor een volgende tekening weer FIGUUR: _2 enzovoort)
 
 VRAAG
 - Neem de tekst van de opgave letterlijk over, met de wiskunde in de schrijfwijze hieronder.
 - Deelvragen schrijf je als **a** tekst, **b** tekst (elk op een eigen regel).
-- Staat er een grafiek, getallenlijn, driehoek of hoek in de opgave, maak die dan na met een figuurregel (zie FIGUREN) op een eigen regel in de VRAAG.
-- Is er een tekening die je niet met een figuurregel kunt maken (een foto, een situatieschets), laat die dan weg en schrijf op de eerste regel van de UITWERKING: [oranje]Voeg het plaatje van de opgave zelf toe[/]
+- Elke figuur, tekening, foto of schets van de opgave maak je na, op de plek waar hij in de opgave staat, op een eigen regel in de VRAAG:
+  * een grafiek, getallenlijn, toenamediagram, driehoek, twee gelijkvormige driehoeken, hoek of eenheidscirkel met een figuurregel (zie FIGUREN);
+  * al het andere (een situatieschets, ruimtefiguur, vierhoek, cirkel met koorden, tabel met plaatje, kaart, foto van een gebouw of voorwerp) teken je zelf als svg (zie TEKENINGEN) en zet je in de VRAAG met de regel figuur: _1 (de tweede tekening figuur: _2 enzovoort). Wil je de tekening rechts naast de tekst, schrijf dan figuur rechts: _1
+- Een tekening of schets die bij de uitwerking hoort mag ook, met figuur: _3 als regel in de UITWERKING.
 
 UITWERKING
 - Elke regel is één stap: de leraar tikt en de volgende regel verschijnt. Houd stappen kort: één rekenstap of één gedachte per regel.
@@ -929,21 +944,44 @@ FIGUREN (elk op een eigen regel; de app tekent ze en zorgt dat tekst niet door l
 - Eenheidscirkel: eenheidscirkel: 30
 In figuurregels gebruik je een punt in getallen (2.5), in de tekst een komma (2,5).
 
+TEKENINGEN (svg, in de stijl van de app)
+Na de UITWERKING geef je elke zelfgemaakte tekening als
+FIGUUR: _1
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 B H" width="B" height="H"> ... </svg>
+Regels:
+- Maak de tekening opnieuw, strak en schoon; neem geen foto over. Bij een foto van een echt voorwerp (toren, ladder, schaduw, tent) teken je de wiskundige situatie: de lijnen, punten, maten en hoeken die in de opgave genoemd worden.
+- Teken op schaal als de maten bekend zijn; anders in goede verhoudingen. Gebruik alleen svg-vormen (line, polyline, polygon, path, circle, ellipse, rect, text), geen afbeeldingen, geen scripts, geen style-blokken.
+- Breedte B tussen 300 en 640, hoogte H tussen 200 en 480; laat 20 rondom vrij.
+- Geen achtergrond: geen gekleurd of wit vlak achter de tekening en geen wit vlak, kader of rand achter tekst.
+- Lijnen: stroke="#4a443a" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round". Hulplijnen en verborgen ribben gestippeld: stroke-dasharray="7 6". Rechte hoek: een klein vierkantje van 14 bij 14.
+- Vlakken: lichtblauw fill="#e9effb" met rand stroke="#2b4a8a"; een tweede vlak fill="#cfdaf3". Grond of muur mag fill="#f1ece0".
+- Kleuren om iets aan te wijzen, dezelfde als in de tekst: rood #d62f2f, blauw #1f5fd1, groen #1f8a4c, oranje #e07b12, paars #8a3fc4 (stroke-width 3).
+- Punten: circle r="4" fill="#2e2a23".
+- Tekst: font-family="Times New Roman,Times,STIX Two Text,Liberation Serif,serif" font-size="24" fill="#2e2a23". Puntnamen en variabelen (A, B, x, h, α) cursief met font-style="italic", getallen en eenheden recht (12 m, 35°). Kommagetallen met een komma. Gebruik echte tekens: − · √ ° π α β.
+- Tekst raakt nooit een lijn, rand, punt of andere tekst: houd overal minstens 6 vrij. Zet een maat naast de zijde (buiten de figuur), een puntnaam schuin buiten de hoek, een hoekmaat in de opening van de hoek.
+- Een assenstelsel teken je liever met de figuurregel grafiek:. Moet het toch in svg: assen stroke="#4a443a" stroke-width="2", x en y cursief bij het eind van de as, O linksonder de oorsprong, getallen langs de assen font-size="20".
+- Zet geen titel of uitleg in de tekening; die staat in de tekst.
+
 REKENMACHINE
 {{REKENMACHINE_UITLEG}}
 
-Controleer voor je antwoordt: klopt elke berekening, past elke figuur bij de opgave, staat alles in het codeblok, en begint de laatste regel met antwoord:?
+Controleer voor je antwoordt: klopt elke berekening, is elke figuur uit de opgave nagemaakt en klopt hij met de opgave, raakt geen tekst een lijn, staat alles (ook de svg-code) in het ene codeblok, en begint de laatste regel van de UITWERKING met antwoord:?
 </script>
 <dialog id="editor">
   <div class="dkop"><h2 id="editorTitel">Nieuwe opgave</h2><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="dinh">
     <div class="ai-blok" id="aiBlok">
       <div class="ai-kop"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M18.5 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><b>Met AI uit een foto</b><small>ChatGPT, Claude, Gemini of een andere AI</small></div>
-      <div class="ai-rm"><span>Rekenmachine</span><button data-rm="ti30" class="aan">TI-30</button><button data-rm="gr">GR</button><button data-rm="geen">geen</button></div>
+      <details class="ai-eerst" id="aiEerst"><summary>Eerste keer: zet de vaste opdracht in je AI-app</summary>
+        <div class="ai-rm"><span>Rekenmachine</span><button data-rm="ti30" class="aan">TI-30</button><button data-rm="gr">GR</button><button data-rm="geen">geen</button></div>
+        <button class="ai-knop" id="aiVast">Kopieer de vaste opdracht</button>
+        <p class="ai-uitleg">Maak in je AI-app één keer een vaste plek voor Wiskundeles en plak de opdracht bij de instructies. <b>ChatGPT</b>: Projecten, Nieuw project, Instructies. <b>Claude</b>: Projects, nieuw project, Project instructions. <b>Gemini</b>: Gems, Nieuwe Gem, Instructies. Daarna stuur je in dat project alleen nog het plaatje. Gebruik je een andere rekenmachine, maak dan een tweede project.</p>
+        <label class="ai-adres">Adres van je project (mag leeg)<input id="aiAdres" type="url" inputmode="url" placeholder="plak hier de link van je project, bijvoorbeeld https://chatgpt.com/g/…"></label>
+      </details>
       <div class="ai-stap"><i>1</i><label class="ai-knop" id="aiKiesKnop"><input type="file" id="aiBestand" accept="image/*,application/pdf,.pdf,.heic,.heif"><span id="aiKiesTekst">Kies foto of bestand</span></label><span id="aiGekozen"></span></div>
-      <div class="ai-stap"><i>2</i><div class="ai-apps"><button class="ai-knop" id="aiDeel" disabled>Kies je AI-app</button><span class="ai-web">of op internet: <button data-web="https://chatgpt.com/">ChatGPT</button><button data-web="https://claude.ai/new">Claude</button><button data-web="https://gemini.google.com/app">Gemini</button><button data-web="https://copilot.microsoft.com/">Copilot</button></span></div></div>
+      <div class="ai-stap"><i>2</i><div class="ai-apps"><button class="ai-knop" id="aiMijn" disabled hidden>Kopieer plaatje en open mijn project</button><span class="ai-web"><span id="aiWebTekst">Kopieer plaatje en open:</span> <button data-web="https://chatgpt.com/">ChatGPT</button><button data-web="https://claude.ai/new">Claude</button><button data-web="https://gemini.google.com/app">Gemini</button><button data-web="https://copilot.microsoft.com/">Copilot</button><button data-web="">alleen kopiëren</button></span></div></div>
       <div class="ai-stap"><i>3</i><button class="ai-knop" id="aiPlak">Plak het antwoord</button></div>
-      <p class="ai-uitleg" id="aiUitleg">Kies de foto, pdf of het plaatje van de opgave. Daarna kies je je AI-app: de opgave en de opdracht gaan er samen heen. Verstuur het daar, kopieer het antwoord van de AI en tik hier op <b>Plak het antwoord</b>. Kijk het na en tik op <b>Bewaren</b>.</p>
+      <p class="ai-uitleg">Kies de foto, pdf of het plaatje van de opgave. Het plaatje gaat naar het klembord en je AI opent: plak het in je Wiskundeles-project en verstuur. Kopieer het antwoord van de AI en tik hier op <b>Plak het antwoord</b>. De opgave, de uitwerking en de nagetekende figuren worden ingevuld. Kijk het na en tik op <b>Bewaren</b>.</p>
       <div id="aiHand" hidden><textarea id="aiTekst" placeholder="Plak hier het antwoord van de AI"></textarea><button id="aiInvullen">Invullen</button></div>
     </div>
     <div class="rij">
@@ -960,6 +998,7 @@ Controleer voor je antwoordt: klopt elke berekening, past elke figuur bij de opg
     <label class="veld">Plaatje bij de opgave (mag leeg), bijvoorbeeld een foto van een figuur
       <input type="file" id="eBeeld" accept="image/*"></label>
     <div id="eBeeldVoorbeeld"></div>
+    <div id="eFiguren"></div>
     <label class="veld">Uitwerking: elke regel is één stap<textarea id="eStappen" style="min-height:180px" placeholder="(x - 1)(x - 3) = 0&#10;x = 1  of  x = 3&#10;grafiek: y=x^2-4x+3 ; x=-1..5 ; y=-2..6 ; punten: (1,0) (3,0)"></textarea></label>
     <div class="hulp">
       <b>Schrijfwijze</b><br>
@@ -1011,7 +1050,7 @@ Controleer voor je antwoordt: klopt elke berekening, past elke figuur bij de opg
     <p><b>Schuiven.</b> Met twee vingers, met het handje, met het muiswiel of de schuifbalk.</p>
     <p><b>Inzoomen.</b> Knijp met twee vingers (uit elkaar is groter). Op de computer: Ctrl + muiswiel of knijpen op het touchpad. Terug naar normaal via ••• → Grootte.</p>
     <p><b>Eigen opgaven.</b> Bij <b>+ Nieuwe opgave</b> typ je de opgave en de uitwerking (elke regel is een stap), eventueel met een foto van een figuur. Ze worden op dit apparaat bewaard. Met <b>Exporteren</b> en <b>Importeren</b> zet je ze over van de iPad naar de computer bij het digibord.</p>
-    <p><b>Opgave uit een foto (met AI).</b> Bij <b>+ Nieuwe opgave</b> staat bovenaan <b>Met AI uit een foto</b>. Kies de rekenmachine (TI-30, GR of geen) en tik op <b>Kies foto of bestand</b> (uit je fotorol of een map: foto, plaatje of pdf). Tik dan op <b>Kies je AI-app</b> en kies ChatGPT, Claude, Gemini of een andere: de opgave en de opdracht gaan er samen heen. Staat de AI-app niet in de lijst, kies dan een AI op internet; de opdracht staat dan op het klembord en je voegt het bestand daar zelf toe. Verstuur het. Kopieer het antwoord van de AI en tik op <b>Plak het antwoord</b>: opgave en uitwerking worden ingevuld in de opmaak van Wiskundeles en komen bij <b>Eigen opgaven</b>. Kijk het na en tik op <b>Bewaren</b>.</p>
+    <p><b>Opgave uit een foto (met AI).</b> Bij <b>+ Nieuwe opgave</b> staat bovenaan <b>Met AI uit een foto</b>. De eerste keer kies je de rekenmachine (TI-30, GR of geen), tik je op <b>Kopieer de vaste opdracht</b> en plak je die bij de instructies van een project in je AI-app (ChatGPT: Projecten; Claude: Projects; Gemini: Gems). De link van dat project kun je eronder plakken. Daarna: tik op <b>Kies foto of bestand</b> (uit je fotorol of een map: foto, plaatje of pdf; van een pdf kies je de pagina) en op <b>Kopieer plaatje en open mijn project</b> (of op ChatGPT, Claude, Gemini of Copilot). Plak het plaatje daar en verstuur. Kopieer het antwoord van de AI en tik op <b>Plak het antwoord</b>: de opgave, de uitwerking en de nagetekende figuren worden ingevuld in de opmaak van Wiskundeles en komen bij <b>Eigen opgaven</b>. Kijk het na en tik op <b>Bewaren</b>.</p>
   </div>
 </dialog>
 
@@ -8574,7 +8613,9 @@ function openEditor(o) {
   $('eVraag').value = o ? o.vraag || '' : ''; $('eStappen').value = o ? (o.stappen || []).join('\n') : '';
   beeldData = o ? o.afbeelding || null : null; toonBeeld(); $('eBeeld').value = '';
   $('eWeg').style.display = bewerkt ? '' : 'none';
-  $('aiHand').hidden = true; $('aiTekst').value = ''; aiFile = null; $('aiBestand').value = ''; aiKeuzeBij();
+  eFiguren = o && o.figuren ? Object.assign({}, o.figuren) : null; toonFiguren();
+  $('aiHand').hidden = true; $('aiTekst').value = ''; aiFile = aiPng = aiPdf = null; $('aiBestand').value = ''; aiKeuzeBij();
+  $('aiEerst').open = !opslag.lees('aiVastGekopieerd', false);
   $('editor').showModal();
 }
 function toonBeeld() { $('eBeeldVoorbeeld').innerHTML = beeldData ? `<div style="display:flex;align-items:center;gap:10px;margin-top:8px"><img src="${esc(beeldData)}" style="max-height:90px;border-radius:8px"><button class="knop" id="beeldWeg">Plaatje weghalen</button></div>` : ''; }
@@ -8602,52 +8643,108 @@ const aiRmBij = () => document.querySelectorAll('#aiBlok [data-rm]').forEach(b =
 $('aiBlok').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { aiRm = b.dataset.rm; opslag.schrijf('aiRekenmachine', aiRm); aiRmBij(); } });
 aiRmBij();
 function aiOpdracht() { const r = AI_RM[aiRm] || AI_RM.ti30; return $('aiOpdracht').textContent.trim().replace('{{REKENMACHINE}}', r[0]).replace('{{REKENMACHINE_UITLEG}}', r[1]); }
-let aiFile = null;
-function aiNaarKlembord(t) {   // meteen (zonder wachten): delen of een tabblad openen mag daarna nog
+let aiFile = null, aiPng = null, aiPdf = null, aiBlad = 1;
+function aiNaarKlembord(t) {   // meteen (zonder wachten): een tabblad openen mag daarna nog
   let ok = false;
   const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0';
   $('editor').appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length); try { ok = document.execCommand('copy'); } catch (_) {} ta.remove();
   try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).catch(() => {}); ok = true; } } catch (_) {}
   return ok;
 }
+$('aiVast').addEventListener('click', () => {
+  const ok = aiNaarKlembord(aiOpdracht()); opslag.schrijf('aiVastGekopieerd', true);
+  melding(ok ? 'De vaste opdracht staat op het klembord: plak hem bij de instructies van je project' : 'Kopiëren lukte niet', 5000);
+});
+$('aiAdres').value = opslag.lees('aiAdres', '');
+$('aiAdres').addEventListener('change', () => { let a = $('aiAdres').value.trim(); if (a && !/^https?:\/\//i.test(a)) a = 'https://' + a; $('aiAdres').value = a; opslag.schrijf('aiAdres', a); aiKeuzeBij(); });
+/* het gekozen bestand als png (dat kan op het klembord): foto's verkleind, van een pdf één pagina */
+function aiCanvasPng(bron, w, h) {
+  const m = Math.min(1, 2000 / Math.max(w, h)), c = document.createElement('canvas');
+  c.width = Math.round(w * m); c.height = Math.round(h * m);
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bron, 0, 0, c.width, c.height);
+  return new Promise((ok, nee) => c.toBlob(b => b ? ok(b) : nee(new Error('png')), 'image/png'));
+}
+function aiMaakPng() {
+  const f = aiFile;
+  if (aiPdf) return (async () => { const p = await aiPdf.getPage(aiBlad), v0 = p.getViewport({ scale: 1 }), v = p.getViewport({ scale: 1800 / v0.width });
+    const c = document.createElement('canvas'); c.width = Math.round(v.width); c.height = Math.round(v.height);
+    await p.render({ canvasContext: c.getContext('2d'), viewport: v, background: '#fff' }).promise; p.cleanup(); return aiCanvasPng(c, c.width, c.height); })();
+  return new Promise((ok, nee) => { const img = new Image(); img.onload = () => { aiCanvasPng(img, img.naturalWidth, img.naturalHeight).then(ok, nee); }; img.onerror = () => nee(new Error('plaatje')); img.src = URL.createObjectURL(f); });
+}
+function aiIsPdf(f) { return /pdf/i.test(f.type) || /\.pdf$/i.test(f.name || ''); }
 function aiKeuzeBij() {
-  const f = aiFile; $('aiDeel').disabled = !f; document.querySelectorAll('#aiBlok [data-web]').forEach(b => b.disabled = !f);
+  const f = aiFile, adres = opslag.lees('aiAdres', '');
+  $('aiMijn').hidden = !adres; $('aiMijn').disabled = !f; $('aiWebTekst').textContent = adres ? 'of open:' : 'Kopieer plaatje en open:';
+  document.querySelectorAll('#aiBlok [data-web]').forEach(b => b.disabled = !f);
   $('aiKiesTekst').textContent = f ? 'Ander bestand' : 'Kies foto of bestand';
   if (!f) { $('aiGekozen').innerHTML = ''; return; }
-  const plaatje = /^image\//.test(f.type) && !/heic|heif/i.test(f.type);
-  $('aiGekozen').innerHTML = (plaatje ? `<img src="${URL.createObjectURL(f)}" alt="">` : '') + `<span>${esc(f.name || 'opgave')}</span>`;
+  const n = aiPdf ? aiPdf.numPages : 0;
+  $('aiGekozen').innerHTML = `<img id="aiDuim" alt="" hidden><span>${esc(f.name || 'opgave')}</span>` +
+    (n > 1 ? `<select id="aiBladKeuze" title="Welke pagina?">${Array.from({ length: n }, (_, i) => `<option value="${i + 1}"${i + 1 === aiBlad ? ' selected' : ''}>pagina ${i + 1}</option>`).join('')}</select>` : '');
+  if (aiPng) aiPng.then(b => { const d = $('aiDuim'); if (d) { d.src = URL.createObjectURL(b); d.hidden = false; } }, () => {});
 }
-$('aiBestand').addEventListener('change', () => { aiFile = $('aiBestand').files[0] || aiFile; aiKeuzeBij(); });
-$('aiDeel').addEventListener('click', async () => {
-  if (!aiFile) return;
-  const t = aiOpdracht(); aiNaarKlembord(t);
-  const met = { files: [aiFile], text: t, title: 'Opgave voor Wiskundeles' }, zonder = { files: [aiFile] };
-  if (navigator.share && navigator.canShare && (navigator.canShare(met) || navigator.canShare(zonder))) {
-    try { await navigator.share(navigator.canShare(met) ? met : zonder); melding('Verstuur het in je AI-app (staat de opdracht er niet bij: plakken, hij staat op het klembord). Kopieer daarna het antwoord.', 6000); }
-    catch (e) { if (e.name !== 'AbortError') melding('Delen lukte niet: kies hieronder een AI op internet', 4500); }
-    return;
+async function aiKies(f) {
+  aiFile = f; aiPdf = null; aiBlad = 1; aiPng = null;
+  if (f && aiIsPdf(f)) {
+    try { const lib = await laadPdfLib(); aiPdf = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise; }
+    catch (e) { aiFile = null; melding('Deze pdf kan ik niet openen' + (e && e.message ? ': ' + e.message : ''), 4500); aiKeuzeBij(); return; }
   }
-  melding('Delen kan hier niet: kies een AI op internet (naast deze knop)', 4500);
-});
-$('aiBlok').addEventListener('click', e => {
-  const b = e.target.closest('[data-web]'); if (!b || !aiFile) return;
-  const ok = aiNaarKlembord(aiOpdracht());
-  window.open(b.dataset.web, '_blank', 'noopener');
-  melding(ok ? 'De opdracht staat op het klembord: plak hem daar en voeg het bestand ' + (aiFile.name ? '"' + aiFile.name + '" ' : '') + 'toe' : 'Kopiëren lukte niet', 6000);
-});
+  if (f) { aiPng = aiMaakPng(); aiPng.catch(() => {}); }
+  aiKeuzeBij();
+}
+$('aiBestand').addEventListener('change', () => { const f = $('aiBestand').files[0]; if (f) aiKies(f); });
+$('aiGekozen').addEventListener('change', e => { if (e.target.id !== 'aiBladKeuze') return; aiBlad = +e.target.value; aiPng = aiMaakPng(); aiPng.catch(() => {}); aiKeuzeBij(); });
+/* het plaatje naar het klembord en meteen (nog in dezelfde tik) de AI openen */
+function aiKopieerPlaatje(adres) {
+  if (!aiFile || !aiPng) return;
+  let gelukt;
+  try {
+    if (!navigator.clipboard || !navigator.clipboard.write || !window.ClipboardItem) throw new Error('klembord');
+    gelukt = navigator.clipboard.write([new ClipboardItem({ 'image/png': aiPng })]);
+  } catch (e) { gelukt = Promise.reject(e); }
+  if (adres) window.open(adres, '_blank', 'noopener');
+  gelukt.then(() => melding(adres ? 'Het plaatje staat op het klembord: plak het in je Wiskundeles-project en verstuur' : 'Het plaatje staat op het klembord', 6000),
+    () => melding('Het plaatje kon niet op het klembord. Voeg het bestand ' + (aiFile.name ? '"' + aiFile.name + '" ' : '') + 'daar zelf toe.', 6000));
+}
+$('aiMijn').addEventListener('click', () => aiKopieerPlaatje(opslag.lees('aiAdres', '')));
+$('aiBlok').addEventListener('click', e => { const b = e.target.closest('[data-web]'); if (b) aiKopieerPlaatje(b.dataset.web); });
+/* tekeningen van de AI: alleen tekenvormen, geen scripts of links naar buiten */
+function aiSchoneSvg(code) {
+  const d = new DOMParser().parseFromString(code, 'image/svg+xml'), svg = d.documentElement;
+  if (!svg || svg.nodeName !== 'svg' || d.querySelector('parsererror')) return null;
+  const MAG = /^(svg|g|defs|line|polyline|polygon|path|circle|ellipse|rect|text|tspan|marker|title)$/;
+  [...svg.querySelectorAll('*')].forEach(e => { if (!MAG.test(e.nodeName)) e.remove(); });
+  [svg, ...svg.querySelectorAll('*')].forEach(e => [...e.attributes].forEach(a => { if (/^on/i.test(a.name) || /href$/i.test(a.name) || /^style$/i.test(a.name) && /url\(|expression|@import/i.test(a.value)) e.removeAttribute(a.name); }));
+  svg.querySelectorAll('rect').forEach(r => { const vb = svg.viewBox.baseVal, w = +r.getAttribute('width') || 0, h = +r.getAttribute('height') || 0;   // geen achtergrondvlak
+    if (vb && vb.width && w >= vb.width * 0.9 && h >= vb.height * 0.9) r.remove(); });
+  if (!svg.getAttribute('viewBox')) { const w = parseFloat(svg.getAttribute('width')) || 480, h = parseFloat(svg.getAttribute('height')) || 320; svg.setAttribute('viewBox', `0 0 ${w} ${h}`); }
+  const vb = svg.getAttribute('viewBox').trim().split(/[\s,]+/).map(Number);
+  svg.setAttribute('width', vb[2]); svg.setAttribute('height', vb[3]);
+  svg.setAttribute('data-ontwijk', '1'); svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  return new XMLSerializer().serializeToString(svg).replace(/ xmlns:\w+="[^"]*"/g, '');
+}
+let eFiguren = null;
+function toonFiguren() {
+  const k = eFiguren ? Object.keys(eFiguren) : [];
+  $('eFiguren').innerHTML = k.length ? k.map(n => `<div class="efig">${eFiguren[n]}<span>figuur: ${esc(n)}</span><button data-figweg="${esc(n)}">Weghalen</button></div>`).join('') : '';
+}
+$('eFiguren').addEventListener('click', e => { const b = e.target.closest('[data-figweg]'); if (!b) return; delete eFiguren[b.dataset.figweg]; toonFiguren(); });
 /* het antwoord lezen: TITEL / NUMMER / ONDERWERP / VRAAG / UITWERKING (codeblok en opmaak eromheen mogen) */
 function aiLees(tekst) {
   let t = String(tekst || '').replace(/\r/g, '');
   const cb = t.match(/```[^\n]*\n([\s\S]*?)```/); if (cb && /VRAAG\s*:/i.test(cb[1])) t = cb[1];
   t = t.replace(/^```.*$/gm, '');
-  const kop = /^\s*(?:\*\*)?(TITEL|NUMMER|ONDERWERP|VRAAG|UITWERKING)(?:\*\*)?\s*:(?:\*\*)?\s*(.*)$/i, uit = {}; let nu = null;
-  for (const r of t.split('\n')) { const m = r.match(kop);
-    if (m) { nu = m[1].toUpperCase(); uit[nu] = m[2].trim() ? [m[2].trim()] : []; continue; }
-    if (nu) uit[nu].push(r); }
+  const kop = /^\s*(?:\*\*)?(TITEL|NUMMER|ONDERWERP|VRAAG|UITWERKING)(?:\*\*)?\s*:(?:\*\*)?\s*(.*)$/i, uit = {}, fig = {}; let nu = null, fn = null;
+  for (const r of t.split('\n')) { const fm = r.match(/^\s*(?:\*\*)?FIGUUR(?:\*\*)?\s*:(?:\*\*)?\s*(\S+)\s*$/i);
+    if (fm) { nu = null; fn = fm[1]; fig[fn] = ''; continue; }
+    const m = r.match(kop);
+    if (m) { fn = null; nu = m[1].toUpperCase(); uit[nu] = m[2].trim() ? [m[2].trim()] : []; continue; }
+    if (fn) fig[fn] += r + '\n'; else if (nu) uit[nu].push(r); }
+  const figuren = {}; for (const n in fig) { const c = fig[n].match(/<svg[\s\S]*<\/svg>/i), z = c && aiSchoneSvg(c[0]); if (z) figuren[n] = z; }
   const reg = k => (uit[k] || []).map(r => r.replace(/\s+$/, '')), schoon = a => { while (a.length && !a[0].trim()) a.shift(); while (a.length && !a[a.length - 1].trim()) a.pop(); return a; };
   const vraag = schoon(reg('VRAAG')), stappen = reg('UITWERKING').map(r => r.replace(/^\s*(?:[-*•]\s+|\d+\.\s+(?=\D))/, '')).filter(r => r.trim());
   if (!vraag.length && !stappen.length) return null;
-  return { titel: (reg('TITEL')[0] || '').trim(), nr: (reg('NUMMER')[0] || '').trim(), onderwerp: (reg('ONDERWERP')[0] || '').trim(), vraag: vraag.join('\n'), stappen };
+  return { titel: (reg('TITEL')[0] || '').trim(), nr: (reg('NUMMER')[0] || '').trim(), onderwerp: (reg('ONDERWERP')[0] || '').trim(), vraag: vraag.join('\n'), stappen, figuren };
 }
 function aiVul(tekst) {
   const o = aiLees(tekst);
@@ -8657,8 +8754,10 @@ function aiVul(tekst) {
   const bezet = n => eigen.some(x => x.boek === 'Eigen opgaven' && String(x.hoofdstuk) === $('eHst').value && String(x.nr) === n && (!bewerkt || sleutel(x) !== sleutel(bewerkt)));
   if (bezet(nr)) { let i = 2; while (bezet(nr + '-' + i)) i++; nr = nr + '-' + i; }
   $('eNr').value = nr; $('eTitel').value = o.titel; $('eVraag').value = o.vraag; $('eStappen').value = o.stappen.join('\n');
+  eFiguren = Object.keys(o.figuren).length ? o.figuren : null; toonFiguren();
   $('aiHand').hidden = true; $('aiTekst').value = '';
-  melding('Ingevuld: kijk het na en tik op Bewaren', 3500); return true;
+  const nf = Object.keys(o.figuren).length;
+  melding('Ingevuld' + (nf ? ` met ${nf} ${nf === 1 ? 'tekening' : 'tekeningen'}` : '') + ': kijk het na en tik op Bewaren', 3500); return true;
 }
 $('aiPlak').addEventListener('click', async () => {
   let t = '';
@@ -8671,8 +8770,9 @@ $('eBewaar').addEventListener('click', async () => {
   const o = Object.assign({}, bewerkt || {}, { boek: $('eBoek').value.trim() || 'Mijn opgaven', hoofdstuk: $('eHst').value.trim() || '1', htitel: $('eHtitel').value.trim(),
     nr: $('eNr').value.trim(), titel: $('eTitel').value.trim(), vraag: $('eVraag').value.replace(/\s+$/, ''),
     stappen: $('eStappen').value.split('\n').map(r => r.replace(/\s+$/, '')).filter(r => r.trim()) });
-  delete o.eigen; delete o.afbeelding;
+  delete o.eigen; delete o.afbeelding; delete o.figuren;
   if (beeldData) o.afbeelding = beeldData;
+  if (eFiguren && Object.keys(eFiguren).length) o.figuren = eFiguren;
   if (!o.nr) { alert('Vul het nummer van de opgave in.'); return; }
   if (/^\d+$/.test(o.hoofdstuk)) o.hoofdstuk = +o.hoofdstuk;
   const oud = bewerkt ? sleutel(bewerkt) : null;
