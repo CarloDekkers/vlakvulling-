@@ -96,7 +96,8 @@ body.smal #melding{left:50%;bottom:calc(var(--paneelH) + 16px)}
 body.ingebed #balk .naam,body.ingebed #vulKnop{display:none}
 /* bordmodus (Wiskundeles): alleen het tekenvel, met schuifknoppen; punten kun je verslepen */
 body.bord #balk,body.bord #paneel,body.bord #greep,body.bord #hint{display:none!important}
-body.bord #veld{left:0!important;top:0!important;bottom:0!important}
+body.bord #veld{left:0!important;top:0!important;bottom:0!important;background:transparent}
+html:has(body.bord),body.bord{background:transparent}
 #schuivers{position:fixed;left:8px;top:8px;z-index:30;display:flex;flex-direction:column;gap:4px;padding:6px 10px;border-radius:12px;background:#fffaf0e8;box-shadow:0 2px 10px #0002;max-width:calc(100% - 16px);max-height:calc(100% - 16px);overflow:auto}
 #schuivers[hidden]{display:none}
 #schuivers label{display:flex;align-items:center;gap:8px;font:italic 18px var(--serif, 'Times New Roman', serif);white-space:nowrap}
@@ -937,15 +938,19 @@ const SERIF = '"Times New Roman",Times,"STIX Two Text","Liberation Serif",serif'
 function maatVeld() {
   const r = $('veld').getBoundingClientRect(); DPR = window.devicePixelRatio || 1;
   const oudW = W, oudH = H; W = r.width; H = r.height; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
-  if (!maatVeld.gedaan) { thuisBeeld(); maatVeld.gedaan = true; } else { view.ox += (W - oudW) / 2; view.oy += (H - oudH) / 2; }
+  if (!maatVeld.gedaan) { if (zetBeeld && W > 0) pasBeeld(zetBeeld); else thuisBeeld(); maatVeld.gedaan = W > 0; }
+  else if (BORD && oudW > 0) { const cx = (oudW / 2 - view.ox) / view.s, cy = (view.oy - oudH / 2) / view.s; view.s *= W / oudW; view.ox = W / 2 - cx * view.s; view.oy = H / 2 + cy * view.s; }   // groter op het bord: alles groeit mee
+  else { view.ox += (W - oudW) / 2; view.oy += (H - oudH) / 2; }
   herbereken(); teken();
 }
+let zetBeeld = null;
+function pasBeeld(b) { view.s = b.s * (b.w ? W / b.w : 1); view.ox = W / 2 - b.x * view.s; view.oy = H / 2 + b.y * view.s; }
 function thuisBeeld() { view.s = Math.max(30, Math.min(70, Math.min(W, H) / 14)); view.ox = Math.round(W / 2); view.oy = Math.round(H / 2); }
 function stapVoor(px) { const ruw = px / view.s; const e = Math.pow(10, Math.floor(Math.log10(ruw))); for (const m of [1, 2, 5, 10]) if (m * e >= ruw) return m * e; return 10 * e; }
 let muis = null;
 function teken() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H); geplaatst = [];
-  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  if (!BORD) { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); }   // op het bord doorzichtig: wat je erop schrijft blijft zichtbaar
   const st = stapVoor(70);
   if (opties.raster) {
     const kl = st / (st / Math.pow(10, Math.floor(Math.log10(st))) === 2 ? 4 : 5);
@@ -1087,32 +1092,34 @@ function labelPunt(o) {
   const m = o.naam.match(/^([^_]+)(?:_(.+))?$/);
   ctx.font = `italic 21px ${SERIF}`; let bw = ctx.measureText(m[1]).width; if (m[2]) { ctx.font = `14px ${SERIF}`; bw += ctx.measureText(m[2]).width + 1; }
   const bh = 17, hind = hindernissen(o);
-  let best = null;
-  for (const ring of [1, 1.9])
-    for (const hk of [45, 90, 0, 135, -45, 180, -90, -135]) {
-      const a = hk * Math.PI / 180, cx = x + Math.cos(a) * (bw / 2 + 8) * ring, cy = y - Math.sin(a) * (bh / 2 + 7) * ring;
-      const box = { l: cx - bw / 2, t: cy - bh / 2, r: cx + bw / 2, b: cy + bh / 2 };
-      const straf = boxStraf(box, hind) + (ring > 1 ? 3 : 0);
-      if (!best || straf < best.straf) best = { box, straf };
-      if (straf === 0) break;
-    }
-  geplaatst.push(best.box);
+  // bij voorkeur gewoon rechts ernaast op dezelfde hoogte; een as mag erdoor, een figuur niet (de letter staat buiten de driehoek);
+  // de plek blijft zoveel mogelijk dezelfde, zodat de letter bij het slepen niet heen en weer springt
+  let best = null; const vorig = vorigeLabel.get(o.id);
+  [0, 180, 90, -90, 45, 135, -45, -135].forEach((hk, i) => { for (const ring of [1, 1.9]) {
+    const a = hk * Math.PI / 180, cx = x + Math.cos(a) * (bw / 2 + 9) * ring, cy = y - Math.sin(a) * (bh / 2 + 7) * ring;
+    const box = { l: cx - bw / 2, t: cy - bh / 2, r: cx + bw / 2, b: cy + bh / 2 }, sl = hk + '/' + ring;
+    const straf = boxStraf(box, hind, { assen: false, veelhoek: 16 }) + i * 0.4 + (ring > 1 ? 3 : 0) + (vorig && vorig !== sl ? 2.5 : 0);
+    if (!best || straf < best.straf) best = { box, straf, sl };
+  } });
+  vorigeLabel.set(o.id, best.sl); geplaatst.push(best.box);
   naamTekst(o.naam, best.box.l, (best.box.t + best.box.b) / 2 + 1, puntKleur(o));
 }
+const vorigeLabel = new Map();
 let laterLabels = [];   // hoekwaarden komen na de puntletters
 function hindernissen(zelf) {
   return objs.filter(o => o !== zelf && o.zicht && o.w && o.w.ok && ['lijn', 'lijnstuk', 'cirkel', 'boog', 'functie', 'kromme', 'veelhoek', 'hoek', 'punt', 'impliciet'].includes(o.soort) && !(o.soort === 'lijnstuk' && false));
 }
-function boxStraf(b, hind) {
+function boxStraf(b, hind, opt = {}) {
   const marge = 4, L = b.l - marge, R = b.r + marge, T = b.t - marge, B = b.b + marge;
   let straf = 0;
   if (b.l < 2 || b.r > W - 2 || b.t < 2 || b.b > H - 2) straf += 20;
   for (const q of geplaatst) if (L < q.r && R > q.l && T < q.b && B > q.t) straf += 12;
-  if (opties.assen) { const ax = Y(0), ay = X(0); if (ax > T && ax < B && R > 0) straf += 6; if (ay > L && ay < R) straf += 6; }
+  if (opties.assen && opt.assen === false) { const ax = Y(0), ay = X(0); if (B > ax + 3 && T < ax + 28) straf += 5; if (R > ay - 30 && L < ay - 3) straf += 2; }   // niet op de getallen langs de assen
+  if (opties.assen && opt.assen !== false) { const ax = Y(0), ay = X(0); if (ax > T && ax < B && R > 0) straf += 6; if (ay > L && ay < R) straf += 6; }
   const xs = [L, (L + R) / 2, R, L + (R - L) / 4, L + 3 * (R - L) / 4], ys = [T, (T + B) / 2, B];
   for (const o of hind) {
     if (o.soort === 'punt') { const px = X(o.w.x), py = Y(o.w.y); if (px > L - 6 && px < R + 6 && py > T - 6 && py < B + 6) straf += 12; continue; }
-    if (o.soort === 'veelhoek') { if (xs.some(sx => ys.some(sy => binnen(o.w.pts, WX(sx), WY(sy))))) straf += 2; continue; }
+    if (o.soort === 'veelhoek') { if (xs.some(sx => ys.some(sy => binnen(o.w.pts, WX(sx), WY(sy))))) straf += opt.veelhoek || 2; continue; }
     if (o.soort === 'hoek') { const w = o.w, bx = X(w.B.x), by = Y(w.B.y); if (xs.some(sx => ys.some(sy => { const d = Math.hypot(sx - bx, sy - by); if (d > 34) return false; let a = Math.atan2(by - sy, sx - bx) - w.start; while (a < 0) a += 2 * Math.PI; return a <= w.ang + 0.05; }))) straf += 6; continue; }
     if (o.soort === 'impliciet') continue;
     let raak = false;
@@ -1446,6 +1453,7 @@ $('veld').addEventListener('pointerdown', e => {
   $('veld').setPointerCapture(e.pointerId); tol = e.pointerType === 'touch' || e.pointerType === 'pen' ? 20 : 12;
   const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
   vingers.set(e.pointerId, { sx, sy });
+  if (vingers.size === 2 && BORD) { sleep = null; return; }   // op het bord: niet zoomen, het bord zelf zoomt
   if (vingers.size === 2) { const [p, q] = [...vingers.values()]; knijp = { d: Math.hypot(p.sx - q.sx, p.sy - q.sy), mx: (p.sx + q.sx) / 2, my: (p.sy + q.sy) / 2, s: view.s, ox: view.ox, oy: view.oy }; sleep = null; return; }
   sleep = { sx, sy, x0: sx, y0: sy, bewogen: false, ox: view.ox, oy: view.oy, punt: null };
   if (gereedschap === 'aanwijzer') { const p = raak(sx, sy).find(h => h.o.soort === 'punt' && (h.o.def.t === 'vrij' || h.o.def.t === 'op')); if (p) { sleep.punt = p.o; kiesId = p.o.id; } }
@@ -1466,7 +1474,7 @@ $('veld').addEventListener('pointermove', e => {
     const o = sleep.punt;
     if (o.def.t === 'vrij') { const [x, y] = snapVrij(WX(sx), WY(sy)); o.def.x = x; o.def.y = y; }
     else { const g = idMap.get(o.def.obj); if (g && g.w.ok) o.def.par = projecteer(g, WX(sx), WY(sy)); }
-  } else { view.ox = sleep.ox + sx - sleep.x0; view.oy = sleep.oy + sy - sleep.y0; }
+  } else if (!BORD) { view.ox = sleep.ox + sx - sleep.x0; view.oy = sleep.oy + sy - sleep.y0; } else return;   // op het bord schuif je alleen punten
   herbereken(); teken(); if (sleep.punt) toonLijstWaarden();
 });
 function loslaten(e) {
@@ -1475,13 +1483,13 @@ function loslaten(e) {
   if (!sleep) return;
   const s = sleep; sleep = null;
   if (s.bewogen) { if (s.punt) { bewaar(); toonLijst(); } return; }
-  tik(s.x0, s.y0);
+  if (!BORD) tik(s.x0, s.y0);
 }
 $('veld').addEventListener('pointerup', loslaten);
 $('veld').addEventListener('pointercancel', e => { vingers.delete(e.pointerId); sleep = null; knijp = null; });
 $('veld').addEventListener('pointerleave', () => { muis = null; if (zweefId) { zweefId = null; teken(); } });
 $('veld').addEventListener('wheel', e => {
-  e.preventDefault(); const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+  if (BORD) return; e.preventDefault(); const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
   const k = Math.exp(-e.deltaY * 0.0015), wx = WX(sx), wy = WY(sy); view.s = Math.max(2, Math.min(5000, view.s * k)); view.ox = sx - wx * view.s; view.oy = sy + wy * view.s; herbereken(); teken();
 }, { passive: false });
 
@@ -1832,6 +1840,7 @@ function bewaar() {
   if (hist[hpos] === s) return;
   hist = hist.slice(0, hpos + 1); hist.push(s); hpos = hist.length - 1; if (hist.length > 200) { hist.shift(); hpos--; }
   if (!BORD) try { localStorage.setItem('passer', s); } catch (e) {}
+  if (BORD) try { window.parent.passerFiguurGewijzigd(window.frameElement); } catch (e) {}   // Wiskundeles bewaart de nieuwe stand
   knoppen();
 }
 function laad(s) { const d = JSON.parse(s); objs = d.objs; volg = d.volg; kiesId = null; sel = []; herbereken(); toonLijst(); teken(); }
@@ -1901,7 +1910,7 @@ window.passerData = () => ({ app: 'Passer', versie: 1, objs: objs.map(bewaarVorm
 window.passerZet = d => {   // een figuur van het bord laden; de schaal past zich aan de breedte aan
   objs = JSON.parse(JSON.stringify(d.objs || [])); volg = d.volg || objs.length + 1; kiesId = null; sel = [];
   if (d.opties) { Object.assign(opties, d.opties); $('rasterKnop').classList.toggle('aan', opties.raster); $('assenKnop').classList.toggle('aan', opties.assen); }
-  if (d.beeld) { view.s = d.beeld.s * (d.beeld.w ? W / d.beeld.w : 1); view.ox = W / 2 - d.beeld.x * view.s; view.oy = H / 2 + d.beeld.y * view.s; }
+  if (d.beeld) { zetBeeld = d.beeld; if (W > 0) { pasBeeld(d.beeld); maatVeld.gedaan = true; } }
   herbereken(); bewaar(); toonLijst(); toonSchuivers(); teken();
 };   // in Wiskundeles: het venster heeft al een naam en een knop voor schermvullend
 toonGroepen();

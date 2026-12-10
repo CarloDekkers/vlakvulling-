@@ -64,6 +64,16 @@ body.balk-links .ik.stapk,body.balk-rechts .ik.stapk{margin:2px 0}
 /* ---------- het bord ---------- */
 #bord{position:fixed;left:0;right:0;bottom:0;top:calc(var(--balk) + env(safe-area-inset-top));overflow:auto;touch-action:none;background:#e9e3d6;overscroll-behavior:none}
 #schaal{position:relative;margin:0 auto}
+#passerLaag{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;pointer-events:none}
+.pfig{position:absolute;pointer-events:none}
+.pfig iframe{position:absolute;left:0;top:0;border:0;background:transparent;pointer-events:none;color-scheme:light}
+body.hand-actief .pfig:not(.gekozen) iframe{pointer-events:auto}
+.pfig .pf-balk{position:absolute;left:0;display:flex;align-items:center;gap:6px 22px;flex-wrap:wrap;box-sizing:border-box;padding:5px 10px 5px 4px;border-top:1px solid #ddd2bd;background:#faf7f0;pointer-events:auto}
+.pfig .pf-greep{flex:none;width:34px;height:34px;border:0;border-radius:9px;background:transparent;color:var(--soft);display:grid;place-items:center;padding:0;cursor:grab}
+.pfig .pf-greep:hover{background:#0000000d}.pfig .pf-greep svg{width:20px;height:20px;fill:currentColor}
+.pfig label{display:flex;align-items:center;gap:8px;font:italic 19px 'Times New Roman',serif;white-space:nowrap}
+.pfig input{width:170px;accent-color:var(--acc)}.pfig .w{font-style:normal;min-width:3em}
+.pfig.gekozen .pf-balk{opacity:.5}
 #vel{position:absolute;left:0;top:0;width:1200px;transform-origin:0 0;background:#fff;box-shadow:0 2px 18px #5c54462a;min-height:100%}
 .strook{position:absolute;top:0;width:876px;transform-origin:0 0;background:#fff;box-shadow:0 2px 18px #5c54462a;display:none}
 .strook.aan{display:block}
@@ -382,17 +392,6 @@ dialog::backdrop{background:#2e2a2366}
 #passerVenster .pvhoek{position:absolute;right:0;bottom:0;width:30px;height:30px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 52%,#0000003a 52%,#0000003a 58%,transparent 58%,transparent 70%,#0000003a 70%,#0000003a 76%,transparent 76%)}
 #passerVenster.vol .pvhoek{display:none}
 #passerVenster.sleept iframe{pointer-events:none}
-#passerLeef{position:fixed;inset:0;z-index:880}
-#passerLeef[hidden]{display:none}
-#passerLeef .pl-vang{position:absolute;inset:0;background:#2e2a2314}
-#passerLeef iframe{position:absolute;border:0;border-radius:4px;box-shadow:0 0 0 3px var(--acc),0 10px 30px #0003;background:#fff}
-#passerLeef .pl-balk{position:absolute;box-sizing:border-box;display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding:6px 6px 6px 14px;border-radius:0 0 10px 10px;background:#f4efe4;box-shadow:0 0 0 3px var(--acc),0 10px 24px #0003}
-#passerLeef .pl-balk.boven{border-radius:10px 10px 0 0}
-#passerLeef #passerLeefSch{display:flex;flex-wrap:wrap;gap:6px 22px;flex:1;min-width:0}
-#passerLeef .pl-klaar{margin-left:auto}
-#passerLeef .pl-balk label{display:flex;align-items:center;gap:8px;font:italic 19px 'Times New Roman',serif;white-space:nowrap}
-#passerLeef .pl-balk input{width:min(180px,30vw);accent-color:var(--acc)}#passerLeef .pl-balk .w{font-style:normal;min-width:3em}
-#passerLeef .pl-klaar{height:40px;padding:0 16px;border:0;border-radius:11px;background:var(--acc);color:#fff;font:inherit;font-weight:800;font-size:15px;box-shadow:0 4px 14px #0003}
 .dkop{display:flex;align-items:center;gap:10px;padding:16px 20px 6px}
 .dkop h2{margin:0;flex:1;font-size:22px}
 .dinh{padding:6px 20px 10px;overflow:auto;max-height:calc(92vh - 150px)}
@@ -865,7 +864,7 @@ b.dlt{display:inline-block;width:1.2em;margin-left:-1.2em;font-weight:700}
   <div class="groep" id="eilandDikte"></div>
 </div>
 
-<div id="bord" class="pen"><div id="schaal"><div class="strook" id="strookL"></div><div class="strook" id="strookR"></div><div id="vel"></div></div></div>
+<div id="bord" class="pen"><div id="schaal"><div class="strook" id="strookL"></div><div class="strook" id="strookR"></div><div id="vel"></div><div id="passerLaag"></div></div></div>
 <div id="inktRaam"><canvas class="inkt" id="inkt"></canvas></div>
 <canvas class="inkt" id="live"></canvas>
 <canvas class="inkt" id="laser"></canvas>
@@ -1103,7 +1102,7 @@ Controleer: kloppen alle berekeningen en figuren, staat alles (ook de svg) in é
   <div class="pp-kop">Tik om neer te zetten</div><div class="pp-rij" id="apKwad"></div>
   <div class="hulp" style="max-width:330px">Het komt midden op de plek waar je nu kijkt. Verplaatsen: sleep het blauwe rondje met de pijltjes (of het oranje bolletje), ook naar een ander stuk bord of een strook. <b>ertussen</b> maakt eerst ruimte op een nieuw vel. Later aanpassen: kies de <b>hand</b> en tik op een as.</div>
 </div>
-<div id="beeldBalk" hidden><span class="ab-t" id="beeldBalkT">Afbeelding: sleep hem, of trek aan het vierkantje</span><button data-r="leef" title="Punten verslepen en schuifknoppen gebruiken, op het bord" hidden>Bewegen</button><button data-r="bewerk" title="Openen in Passer om iets toe te voegen of te veranderen" hidden>Bewerken</button><button data-r="weg" title="Deze afbeelding weghalen">Weghalen</button><button class="ab-ok" data-r="klaar">Klaar</button></div>
+<div id="beeldBalk" hidden><span class="ab-t" id="beeldBalkT">Afbeelding: sleep hem, of trek aan het vierkantje</span><button data-r="bewerk" title="Openen in Passer om iets toe te voegen of te veranderen" hidden>Bewerken</button><button data-r="weg" title="Deze afbeelding weghalen">Weghalen</button><button class="ab-ok" data-r="klaar">Klaar</button></div>
 <div id="assenBalk" hidden>
   <div class="ab-rij">
     <span class="ab-t">Raster</span>
@@ -1198,7 +1197,6 @@ Controleer: kloppen alle berekeningen en figuren, staat alles (ook de svg) in é
   <div id="pdfRaster"></div>
 </dialog>
 <dialog id="deelVenster" class="klein"><div class="dinh"><b id="deelTekst">De pdf is klaar</b><div class="rij"><button class="hoofd" id="deelNu">Delen</button><button id="deelDownload">Downloaden</button><button id="deelPrint" hidden>Afdrukken of als pdf bewaren</button><button id="deelDicht">Sluiten</button></div></div></dialog>
-<div id="passerLeef" hidden><div class="pl-vang" title="Tik hier om klaar te zijn"></div><iframe id="passerLeefFrame" title="Passer-figuur"></iframe><div class="pl-balk" id="passerLeefBalk"><span id="passerLeefSch"></span><button class="pl-klaar" id="passerLeefKlaar">Klaar</button></div></div>
 <div id="passerVenster" hidden>
   <div class="pvkop" id="passerKop" title="Sleep om het venster te verplaatsen"><b>Passer</b><span class="pvruimte"></span><button id="passerOpBord" title="De tekening als plaatje op het bord zetten"><svg viewBox="0 0 24 24"><path d="M12 3v11"/><path d="M7.5 9.5L12 14l4.5-4.5"/><path d="M4 14.5v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>Op het bord</span></button><button class="ik" id="passerVol" title="Schermvullend of weer als venster"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button class="ik" id="passerSluit" title="Sluiten (je tekening blijft bewaard)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <iframe id="passerFrame" title="Passer" allow="fullscreen"></iframe>
@@ -1279,7 +1277,7 @@ const nietNa = (s, re, voor, v) => s.replace(re, (...a) => { const i = a[a.lengt
 'use strict';
 const $ = id => document.getElementById(id);
 const VELB = 1200;                       // breedte van het vel in eigen eenheden
-const bord = $('bord'), schaalEl = $('schaal'), vel = $('vel');
+const bord = $('bord'), schaalEl = $('schaal'), vel = $('vel'), passerLaag = $('passerLaag');
 const inkt = $('inkt'), live = $('live'), ictx = inkt.getContext('2d'), lctx = live.getContext('2d');
 
 /* ================= instellingen en opslag ================= */
@@ -6088,35 +6086,57 @@ function pvBewaar() { const v = $('passerVenster'); if (v.classList.contains('vo
 $('passerKnop').addEventListener('click', e => { e.stopPropagation(); sluitPenPaneel(); sluitAssenPaneel(); const v = $('passerVenster'), f = $('passerFrame');
   if (!v.hidden) { v.hidden = true; return; }
   if (!f.src) f.src = '../passer/'; pvZet(pvMaat()); v.classList.toggle('vol', innerWidth < 700 || innerHeight < 500); v.hidden = false; });   // op een telefoon meteen schermvullend
-let pvBewerkt = null, plLijn = null;
+let pvBewerkt = null;
 function passerScherm(l) {   // waar de figuur nu op het scherm staat
   const r = bord.getBoundingClientRect(), o = oorsprong(), dy = blokTops()[l.blok] || 0, q = l.param;
   return { x: r.left + o.x + q.x * s, y: r.top + o.y + (q.y + dy) * s, w: q.w * s, h: q.h * s };
 }
-function passerLeef(l) {   // de figuur op het bord levend maken: punten verslepen, schuifknoppen
-  plLijn = l; const z = passerScherm(l), f = $('passerLeefFrame'), k = $('passerLeefKlaar');
-  Object.assign(f.style, { left: z.x + 'px', top: z.y + 'px', width: z.w + 'px', height: z.h + 'px' });
-  $('passerLeefSch').innerHTML = ''; $('passerLeef').hidden = false; $('beeldBalk').hidden = true;
-  $('passerLeefBalk').style.width = Math.max(260, z.w) + 'px';
-  const plaatsBalk = () => { const bk = $('passerLeefBalk'), bh = bk.offsetHeight, bw = bk.offsetWidth;   // boven de figuur, anders eronder
-    const onder = z.y + z.h + 3 + bh <= innerHeight - 4; bk.classList.toggle('boven', !onder);   // een strook direct onder de figuur (past dat niet: erboven)
-    bk.style.left = Math.max(4, Math.min(innerWidth - bw - 4, z.x)) + 'px'; bk.style.top = (onder ? z.y + z.h + 3 : Math.max(4, z.y - bh - 3)) + 'px'; };
-  plaatsBalk();
-  const zet = () => { try { const w = f.contentWindow; w.passerZet(l.param.passer);
-      $('passerLeefSch').innerHTML = w.passerSchuiven().map(q => `<label>${q.naam} <input type="range" data-id="${q.id}" min="${q.min}" max="${q.max}" step="${q.stap}" value="${q.waarde}"><span class="w">= ${q.tekst}</span></label>`).join(''); plaatsBalk();
-    } catch (e) { setTimeout(zet, 150); } };
-  if (f.dataset.geladen) setTimeout(zet, 120); else { f.onload = () => { f.dataset.geladen = '1'; setTimeout(zet, 60); }; f.src = '../passer/?bord'; }   // eerst de nieuwe maat, dan de figuur
+/* levende Passer-figuren op het bord: een venstertje in het vel (zoomt en schuift mee), met de schuifknoppen eronder */
+var passerFig = null;   // pid → het venstertje van een levende figuur (var: tekenAlles kan al eerder lopen)
+const greepSvg = () => '<svg viewBox="0 0 20 20"><circle cx="7" cy="5" r="1.6"/><circle cx="13" cy="5" r="1.6"/><circle cx="7" cy="10" r="1.6"/><circle cx="13" cy="10" r="1.6"/><circle cx="7" cy="15" r="1.6"/><circle cx="13" cy="15" r="1.6"/></svg>';
+function passerLaagBij() {
+  if (!passerFig) passerFig = new Map();
+  document.body.classList.toggle('hand-actief', inst.tool === 'hand');
+  const tops = blokTops(), gezien = new Set();
+  for (const l of bordData.lijnen) {
+    if (l.vorm !== 'beeld' || !l.param || !l.param.passer) continue;
+    const q = l.param; if (!q.pid) q.pid = 'p' + Math.random().toString(36).slice(2, 10);
+    const dy = tops[l.blok]; if (dy == null) continue; gezien.add(q.pid);
+    let F = passerFig.get(q.pid);
+    if (!F) {
+      const el = document.createElement('div'); el.className = 'pfig';
+      el.innerHTML = `<iframe title="Passer-figuur" tabindex="-1"></iframe><div class="pf-balk"><button class="pf-greep" title="Verplaatsen, groter maken, bewerken of weghalen">${greepSvg()}</button><span class="pf-sch"></span></div>`;
+      passerLaag.appendChild(el); F = { el, fr: el.firstChild, klaar: false, data: null, l }; passerFig.set(q.pid, F);
+      F.fr.dataset.pid = q.pid; F.fr.onload = () => { F.geladen = true; F.data = null; passerLaagBij(); }; F.fr.src = '../passer/?bord';
+      el.querySelector('.pf-greep').addEventListener('click', e => { e.stopPropagation(); greep = greep === F.l ? null : F.l; if (greep && inst.tool !== 'hand') zetTool('hand'); tekenAlles(); beeldBalkBij(); });
+      const sch = el.querySelector('.pf-sch');
+      for (const t of ['input', 'change']) sch.addEventListener(t, e => { const r = e.target; if (!r.dataset.id) return; try { r.nextElementSibling.textContent = '= ' + F.fr.contentWindow.passerZetSchuif(r.dataset.id, r.value, t === 'change'); } catch (x) {} });
+    }
+    F.l = l;
+    const st = F.el.style; st.left = q.x + 'px'; st.top = (q.y + dy) + 'px';
+    if (F.fr.style.width !== q.w + 'px' || F.fr.style.height !== q.h + 'px') { F.fr.style.width = q.w + 'px'; F.fr.style.height = q.h + 'px'; }
+    const balk = F.el.querySelector('.pf-balk'); balk.style.top = q.h + 'px'; balk.style.width = q.w + 'px';
+    F.el.classList.toggle('gekozen', greep === l);
+    if (F.geladen && F.data !== q.passer) {   // nieuw, of veranderd door Bewerken of ongedaan maken
+      F.data = q.passer;
+      try { const w = F.fr.contentWindow; F.stil = true; w.passerZet(q.passer); F.stil = false;
+        F.el.querySelector('.pf-sch').innerHTML = w.passerSchuiven().map(z => `<label>${z.naam} <input type="range" data-id="${z.id}" min="${z.min}" max="${z.max}" step="${z.stap}" value="${z.waarde}"><span class="w">= ${z.tekst}</span></label>`).join('');
+        if (!F.klaar) { F.klaar = true; setTimeout(tekenAlles, 0); }
+      } catch (e) { F.stil = false; }
+    }
+  }
+  for (const [pid, F] of passerFig) if (!gezien.has(pid)) { F.el.remove(); passerFig.delete(pid); }
 }
-function passerLeefKlaar() {
-  const l = plLijn; plLijn = null; $('passerLeef').hidden = true; if (!l || !bordData.lijnen.includes(l)) { beeldBalkBij(); return; }
-  let c, data; try { const w = $('passerLeefFrame').contentWindow; c = w.passerPlaatje(); data = JSON.parse(JSON.stringify(w.passerData())); } catch (e) { beeldBalkBij(); return; }
-  const g = document.createElement('canvas'); g.width = c.width; g.height = c.height; const x = g.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, g.width, g.height); x.drawImage(c, 0, 0);
-  const src = g.toDataURL('image/jpeg', 0.9), q = { ...l.param, src, passer: data }, n = { ...l, param: q, pts: beeldPts(q), tijd: Date.now() };
-  grenzen(n); beeldVan(src); doe({ t: 'vervang', weg: [l], erbij: [n] }); greep = n; tekenAlles(); beeldBalkBij();
-}
-$('passerLeefKlaar').addEventListener('click', passerLeefKlaar);
-for (const t of ['input', 'change']) $('passerLeefSch').addEventListener(t, e => { const r = e.target; if (!r.dataset.id) return; try { r.nextElementSibling.textContent = '= ' + $('passerLeefFrame').contentWindow.passerZetSchuif(r.dataset.id, r.value, t === 'change'); } catch (x) {} });
-$('passerLeef').querySelector('.pl-vang').addEventListener('pointerdown', e => { e.preventDefault(); passerLeefKlaar(); });
+window.passerFiguurGewijzigd = fr => { if (!passerFig) return;   // een punt versleept of een schuifknop losgelaten: de nieuwe stand bewaren (ook het plaatje, voor afdrukken en pdf)
+  const F = passerFig.get(fr && fr.dataset.pid); if (!F || F.stil || !F.geladen) return;
+  clearTimeout(F.t); F.t = setTimeout(() => {
+    const l = F.l; if (!bordData.lijnen.includes(l)) return;
+    try { const w = F.fr.contentWindow, data = JSON.parse(JSON.stringify(w.passerData())); if (JSON.stringify(data) === JSON.stringify(l.param.passer)) return;
+      const c = w.passerPlaatje(), g = document.createElement('canvas'); g.width = c.width; g.height = c.height; const x = g.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, g.width, g.height); x.drawImage(c, 0, 0);
+      l.param.passer = data; F.data = data; l.param.src = g.toDataURL('image/jpeg', 0.9); beeldVan(l.param.src); bewaarBord();
+    } catch (e) {}
+  }, 400);
+};
 function passerBewerk(l) {   // in het Passer-venster openen; Op het bord vervangt dan deze figuur
   const v = $('passerVenster'), f = $('passerFrame'); pvBewerkt = l;
   const zet = () => { try { f.contentWindow.passerZet(l.param.passer); } catch (e) { setTimeout(zet, 150); } };
@@ -6144,11 +6164,11 @@ $('passerOpBord').addEventListener('click', () => {
   $('passerVenster').hidden = true; const src = d.toDataURL('image/jpeg', 0.9);
   const oud = pvBewerkt && bordData.lijnen.includes(pvBewerkt) ? pvBewerkt : null; pvBewerkt = null;
   if (oud) {   // Bewerken: de figuur op dezelfde plek vervangen, even breed
-    const q0 = oud.param, q = { ...q0, src, h: +(q0.w * d.height / d.width).toFixed(1), passer: data }, l = { ...oud, param: q, pts: beeldPts(q), tijd: Date.now() };
-    grenzen(l); beeldVan(src); doe({ t: 'vervang', weg: [oud], erbij: [l] }); greep = l; tekenAlles(); beeldBalkBij(); melding('De figuur op het bord is bijgewerkt.'); return;
+    const q0 = oud.param, q = { ...q0, src, h: +(q0.w * d.height / d.width).toFixed(1), passer: data, pid: q0.pid || 'p' + Date.now().toString(36) }, l = { ...oud, param: q, pts: beeldPts(q), tijd: Date.now() };
+    grenzen(l); beeldVan(src); doe({ t: 'vervang', weg: [oud], erbij: [l] }); greep = null; tekenAlles(); beeldBalkBij(); melding('De figuur op het bord is bijgewerkt.'); return;
   }
-  plaatsBeeld(src, d.width, d.height, 0.45); if (greep && greep.vorm === 'beeld' && greep.param.src === src) { greep.param.passer = data; bewaarBord(); beeldBalkBij(); }
-  melding('De figuur staat op het bord. Kies Bewegen om punten en schuifknoppen te gebruiken.', 3600);
+  plaatsBeeld(src, d.width, d.height, 0.45); if (greep && greep.vorm === 'beeld' && greep.param.src === src) { greep.param.passer = data; greep.param.pid = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); greep = null; bewaarBord(); beeldBalkBij(); tekenAlles(); }
+  melding('De figuur staat op het bord: schuif met de schuifknoppen en versleep de punten. Verplaatsen of groter maken: tik op het greepje links onder.', 4200);
 });
 $('grKnop').addEventListener('click', e => { e.stopPropagation(); sluitPenPaneel(); sluitAssenPaneel(); $('rkKeuze').showModal(); });
 $('rkGR').addEventListener('click', () => { $('rkKeuze').close(); grKnop(); });
@@ -6197,6 +6217,7 @@ function schaal(teken = true) {   // teken = false: de inkt pas tekenen als het 
   const L = strookL(), R = strookR(), breed = VELB + (L + R) * STROOK;
   s = Math.max(0.12, beschikbaar / breed * inst.zoom);
   vel.style.transform = `scale(${s})`; vel.style.left = L * STROOK * s + 'px';
+  passerLaag.style.transform = vel.style.transform; passerLaag.style.left = vel.style.left;
   vel.style.minHeight = (bord.clientHeight / s) + 'px';
   vel.style.setProperty('--schermH', (bord.clientHeight / s) + 'px');   // het lege vel onderaan is minstens een scherm hoog: zo kun je het helemaal in beeld schuiven
   schaalEl.style.width = breed * s + 'px';
@@ -6405,6 +6426,7 @@ function zetInktTransform() { const o = oorsprong(); ictx.setTransform(dpr * s, 
 var inktLeeg = false;
 function zichtbaar(c, aan) { const v = aan ? '' : 'hidden'; if (c.style.visibility !== v) c.style.visibility = v; }
 function tekenAlles() {
+  passerLaagBij();
   inktB = { x: bord.scrollLeft, y: bord.scrollTop }; if (!inktKnijpt) inkt.style.transform = '';
   const tops = blokTops(), hoog = inkt.height / dpr / s, boven = (-oorsprong().y - inktM) / s;
   const inBeeld = l => { const dy = tops[l.blok]; return dy != null && !(l.y1 + dy < boven - 40 || l.y0 + dy > boven + hoog + 40); };
@@ -6592,7 +6614,8 @@ let beeldVast = null;   // waar je de afbeelding vastpakte
 function beeldVan(src) { let im = beeldCache.get(src); if (!im) { im = new Image(); im.onload = () => tekenAlles(); im.src = src; beeldCache.set(src, im); } return im; }
 function beeldPts(q) { return [[q.x, q.y], [q.x + q.w, q.y], [q.x + q.w, q.y + q.h], [q.x, q.y + q.h], [q.x, q.y]].map(p => [+p[0].toFixed(1), +p[1].toFixed(1)]); }
 function tekenBeeld(ctx, l, dy) {
-  const q = l.param, im = beeldVan(q.src); ctx.save(); ctx.globalAlpha = 1; ctx.setLineDash([]);
+  const q = l.param; if (ctx === ictx && q.passer && q.pid && passerFig && passerFig.get(q.pid) && passerFig.get(q.pid).klaar) return;   // de levende figuur staat er al
+  const im = beeldVan(q.src); ctx.save(); ctx.globalAlpha = 1; ctx.setLineDash([]);
   if (im.complete && im.naturalWidth) ctx.drawImage(im, q.x, q.y + dy, q.w, q.h); else { ctx.fillStyle = '#eee8dc'; ctx.fillRect(q.x, q.y + dy, q.w, q.h); }
   ctx.restore();
 }
@@ -6602,9 +6625,9 @@ function sleepBeeld(q, k, pl) {
   else if (k === 'z') { const r = q.h / q.w, w = Math.max(40, Math.min(4000, Math.max(pl[0] - q.x, (pl[1] - q.y) / r))); q.w = w; q.h = w * r; }   // de verhouding blijft gelijk
   for (const c of ['x', 'y', 'w', 'h']) q[c] = +q[c].toFixed(1);
 }
-function beeldBalkBij() { const b = $('beeldBalk'), aan = !!(greep && greep.vorm === 'beeld' && bordData.lijnen.includes(greep)) && $('passerLeef').hidden; if (b.hidden === aan) b.hidden = !aan;
-  if (!aan) return; const ps = !!greep.param.passer; b.querySelector('[data-r="leef"]').hidden = b.querySelector('[data-r="bewerk"]').hidden = !ps;
-  $('beeldBalkT').textContent = ps ? 'Passer-figuur: sleep hem, of trek aan het vierkantje' : 'Afbeelding: sleep hem, of trek aan het vierkantje'; }
+function beeldBalkBij() { const b = $('beeldBalk'), aan = !!(greep && greep.vorm === 'beeld' && bordData.lijnen.includes(greep)); if (b.hidden === aan) b.hidden = !aan;
+  if (!aan) return; const ps = !!greep.param.passer; b.querySelector('[data-r="bewerk"]').hidden = !ps;
+  $('beeldBalkT').textContent = ps ? 'Passer-figuur: sleep hem, of trek aan het vierkantje; met Klaar kun je er weer in schuiven' : 'Afbeelding: sleep hem, of trek aan het vierkantje'; }
 function nieuweAfbeelding(bestand, waar = null) {
   if (!bestand || !/^image\//.test(bestand.type || 'image/')) return;
   const url = URL.createObjectURL(bestand), im = new Image();
@@ -6918,7 +6941,6 @@ bord.addEventListener('drop', e => { bord.classList.remove('sleepdoel'); const f
 
 $('beeldBalk').addEventListener('click', e => {
   const k = e.target.closest('[data-r]'); if (!k || !greep || greep.vorm !== 'beeld') return;
-  if (k.dataset.r === 'leef') { passerLeef(greep); return; }
   if (k.dataset.r === 'bewerk') { passerBewerk(greep); return; }
   if (k.dataset.r === 'weg') { doe({ t: 'weg', lijnen: [greep] }); greep = null; tekenAlles(); melding('Afbeelding weggehaald. Ongedaan maken kan met de pijl terug.'); }
   else { greep = null; tekenLive(); }
@@ -8591,7 +8613,7 @@ function laserFrame() {
 /* ================= knoppenbalk ================= */
 function zetTool(t) {
   if (TELEFOON) t = 'hand';
-  const was = inst.tool; ruimOp();
+  const was = inst.tool; ruimOp(); setTimeout(() => document.body.classList.toggle('hand-actief', inst.tool === 'hand'), 0);
   inst.tool = t; bewaarInst(); vulKleuren(); toonPenKnop();
   if (!$('penPaneel').hidden) openPenPaneel();
   document.querySelectorAll('[data-tool]').forEach(k => k.classList.toggle('aan', k.dataset.tool === t));
