@@ -1410,7 +1410,7 @@ function fmt(s) {
   for (let v = ''; v !== h;) { v = h; h = h.replace(/\^\(((?:[^()^]|\([^()^]*\))*)\)/g, '<sup>$1</sup>'); }   // de binnenste macht eerst: g^(^(g)log(a))
   h = h.replace(/\^\(((?:[^()]|\([^()]*\))*)\)/g, '<sup>$1</sup>').replace(/\^(−?\d+(?:[.,]\d+)?|\u000e[^\u000f]*\u000f|[a-zA-Z])/g, '<sup>$1</sup>');
   for (let v = ''; v !== h;) { v = h; h = h.replace(/([a-zA-Zα-ωΑ-Ω\]]\u000f?\u0011?)_\(([^()]*)\)/g, '$1<sub>$2</sub>'); }   // ook x_(M_(3))
-  h = h.replace(/([a-zA-Zα-ω]\u000f?)_(\d+|\u000e[^\u000f]*\u000f|[a-zA-Z])/g, '$1<sub>$2</sub>');
+  h = h.replace(/([a-zA-Zα-ω]\u000f?)_(\d+|\u000e[^\u000f]*\u000f|[a-zA-Z]+)/g, '$1<sub>$2</sub>');   // A_driehoek: het hele woord eronder
   h = h.replace(/\u000e/g, '<i class="v">').replace(/\u000f/g, '</i>');
   h = h.replace(/[\u0012-\u0016]/g, c => `<span class="k-${'rood blauw groen oranje paars'.split(' ')[c.charCodeAt(0) - 0x12]}">`).replace(/\u001c/g, '<span class="weg">').replace(/\u0011/g, '</span>');
   h = h.replace(/\u0006(.)/, '<span class="is">$1</span>');
