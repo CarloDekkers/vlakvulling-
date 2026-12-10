@@ -4955,7 +4955,9 @@ function getallenlijnSVG(regel) {
   const [a, b] = o.x || [-5, 5];
   const B = 760, m = 40, e = B / (b - a), X = x => m + (x - a) * e, y = 46;
   let s = `<svg class="grafiek" width="${B + 2 * m}" height="100" viewBox="0 0 ${B + 2 * m} 100"><defs><marker id="pijl${++svgNr}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2e2a23"/></marker><marker id="pijlL${svgNr}" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10 0L0 5L10 10z" fill="#2e2a23"/></marker></defs>`;
-  for (const [p0, q0] of o.intervallen || []) { const p = isFinite(p0) ? X(p0) : m - 14, q = isFinite(q0) ? X(q0) : m + B + 12;
+  const openBij = v => (o.puntTekst || '').split(/\s*;\s*|\s*,\s+|\s+(?=o?-?\d)/).some(w => /^o/.test(w.trim()) && Math.abs(parseFloat(w.trim().slice(1).replace(',', '.')) - v) < 1e-9);
+  for (const iv of o.intervallen || []) { const [p0, q0] = iv; let p = isFinite(p0) ? X(p0) : m - 14, q = isFinite(q0) ? X(q0) : m + B + 12;
+    if (isFinite(p0) && ((iv.rand || [])[0] === 'o' || openBij(p0))) p += 8.5; if (isFinite(q0) && ((iv.rand || [])[1] === 'o' || openBij(q0))) q -= 8.5;   // open grens: band begint buiten het rondje
     s += `<rect class="balk" x="${p}" y="${y - 7}" width="${q - p}" height="14" rx="7" fill="#1f5fd1" opacity=".35" style="transform-origin:${p}px ${y}px"/>`; }
   const links = (o.intervallen || []).some(([p0]) => !isFinite(p0));
   s += `<line x1="${m - (links ? 20 : 14)}" y1="${y}" x2="${m + B + 20}" y2="${y}" stroke="#2e2a23" stroke-width="2" marker-end="url(#pijl${svgNr})"${links ? ` marker-start="url(#pijlL${svgNr})"` : ''}/>`;
@@ -4972,7 +4974,7 @@ function getallenlijnSVG(regel) {
     for (let x = Math.ceil(a / st - 1e-9) * st; x <= b + 1e-9; x += st) { const bots = eigen.some(p => Math.abs(X(p.v) - X(x)) < 34); s += tik(x, bots ? '' : getal(x)); }
     eigen.forEach(p => s += tik(p.v, p.lab ?? getal(p.v)));
   }
-  pts.forEach((p, n) => { s += `<g class="pt" style="--d:${0.3 + n * 0.35}s"><circle cx="${X(p.v)}" cy="${y}" r="8" fill="${p.open ? '#fff' : '#d62f2f'}" stroke="#d62f2f" stroke-width="3"/></g>`; });
+  pts.forEach((p, n) => { s += `<g class="pt" style="--d:${0.3 + n * 0.35}s"><circle cx="${X(p.v)}" cy="${y}" r="8" fill="${p.open ? 'none' : '#1f5fd1'}" fill-opacity=".6" stroke="#1f5fd1" stroke-opacity=".85" stroke-width="3"/></g>`; });
   return s + '</svg>';
 }
 let svgNr = 0, huidig = null;
