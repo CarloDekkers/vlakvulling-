@@ -729,6 +729,7 @@ b.dlt{display:inline-block;width:1.2em;margin-left:-1.2em;font-weight:700}
     <button data-actie="naast">Uitwerking naast de figuur<small>De figuur links en de berekening rechts ernaast. Uit: de berekening komt onder de figuur</small><span class="schakel" id="naastSchakel"></span></button>
     <button data-actie="graden">Graden bij hoekboogjes<small>Teken je een boogje in een hoek tussen twee lijnen, dan zet de app het aantal graden erbij</small><span class="schakel" id="gradenSchakel"></span></button>
     <button data-actie="penVorm">Pen herkent vormen bij stilhouden<small>Uit: de pen schrijft alleen en vormen maak je met het gereedschap Vormen. Aan: houd je de pen aan het eind even stil, dan wordt de vorm ook netjes</small><span class="schakel" id="penVormSchakel"></span></button>
+    <button data-actie="glad">Gladde inkt<small>Hoe sterk het trillen van je hand wordt gladgestreken als je schrijft</small><span class="keuzes" id="gladKeuze"><span data-g="0">minder</span><span data-g="1">normaal</span><span data-g="2">meer</span></span></button>
     <button data-actie="alleenPen">Alleen de pen schrijft<small>Met je vinger schuif je dan het bord. Gaat vanzelf aan als je een pen (Apple Pencil) gebruikt.</small><span class="schakel" id="alleenPenSchakel"></span></button>
     <button data-actie="volscherm">Volledig scherm<small>Op de iPad: deel, "Zet op beginscherm" voor een app zonder balken</small></button>
     <hr>
@@ -5955,10 +5956,57 @@ function tekenErbij(lijnen) {   // alleen de nieuwe lijnen erbij, niet alles opn
 let bezig = null;    // de lijn die nu getekend wordt
 let liveRaf = 0;
 function vraagLive() { if (!liveRaf) liveRaf = requestAnimationFrame(() => { liveRaf = 0; liveStuk(); }); }
+/* gladde inkt (zoals Notability): elke penpositie gaat door een "One Euro"-filter. Langzaam schrijven (waar het trillen van hand en pen
+   zichtbaar is) wordt sterk gladgestreken, snel schrijven bijna niet, zodat de inkt niet achter de pen aan blijft hangen. */
+const GLAD = { min: 1.2, beta: 0.012, d: 1.2, sigma: 5.5 };   // sigma: hoe sterk de streek bij het optillen wordt gladgestreken (schermpixels)
+function zetGlad() {   // menu Meer: minder / normaal / meer
+  const g = inst.glad == null ? 1 : inst.glad;
+  Object.assign(GLAD, [{ min: 1.8, beta: 0.016, sigma: 3.5 }, { min: 1.2, beta: 0.012, sigma: 5.5 }, { min: 0.8, beta: 0.008, sigma: 8 }][g]);
+  document.querySelectorAll('#gladKeuze span').forEach(x => x.classList.toggle('aan', +x.dataset.g === g));
+}
+zetGlad();   // afsnijfrequentie in Hz bij stilstand, toename per (schermpixel per seconde), voor de snelheid
+function glad(b, p, t) {
+  const f = b.gf || (b.gf = { x: b.gl[0][0] * s, y: b.gl[0][1] * s, vx: 0, vy: 0, t: t - 8 });
+  const dt = Math.max(1 / 480, Math.min(0.1, (t - f.t) / 1000 || 1 / 120)); f.t = t;
+  const a = c => 1 / (1 + 1 / (2 * Math.PI * c * dt));
+  const X = p[0] * s, Y = p[1] * s, ad = a(GLAD.d);
+  f.vx += ad * ((X - f.x) / dt - f.vx); f.vy += ad * ((Y - f.y) / dt - f.vy);
+  const k = a(GLAD.min + GLAD.beta * Math.hypot(f.vx, f.vy));
+  f.x += k * (X - f.x); f.y += k * (Y - f.y);
+  const q = [f.x / s, f.y / s];
+  if (afst(q, b.gl[b.gl.length - 1]) >= 0.8 / s) { b.gl.push(q); b.pts.push([q[0], q[1] - b.top]); }
+}
+function gladEinde(b) {   // bij het optillen: de hele streek nog eens rustig gladstrijken, op de echte penposities (dus zonder achterstand); begin en eind blijven precies waar ze waren
+  if (!b.gl || b.vorm || b.vast || b.mRecht || b.ruw.length < 4) return;
+  const S = 1.5 / s, sig = GLAD.sigma / s, r = b.ruw, P = [r[0]];
+  // eerst een vloeiende kromme door de penposities (centripetale Catmull-Rom): geen rechte stukjes met hoekjes ertussen
+  const fijn = [r[0]];
+  for (let i = 0; i < r.length - 1; i++) {
+    const p0 = r[Math.max(0, i - 1)], p1 = r[i], p2 = r[i + 1], p3 = r[Math.min(r.length - 1, i + 2)];
+    const d = afst(p1, p2), n = Math.max(1, Math.ceil(d / S));
+    const t01 = Math.sqrt(afst(p0, p1)) || 1e-4, t12 = Math.sqrt(d) || 1e-4, t23 = Math.sqrt(afst(p2, p3)) || 1e-4;
+    const m1 = [0, 1].map(k => t12 * ((p1[k] - p0[k]) / t01 - (p2[k] - p0[k]) / (t01 + t12) + (p2[k] - p1[k]) / t12)),
+          m2 = [0, 1].map(k => t12 * ((p2[k] - p1[k]) / t12 - (p3[k] - p1[k]) / (t12 + t23) + (p3[k] - p2[k]) / t23));
+    for (let j = 1; j <= n; j++) { const t = j / n, t2 = t * t, t3 = t2 * t, h1 = 2 * t3 - 3 * t2 + 1, h2 = t3 - 2 * t2 + t, h3 = -2 * t3 + 3 * t2, h4 = t3 - t2;
+      fijn.push([0, 1].map(k => h1 * p1[k] + h2 * m1[k] + h3 * p2[k] + h4 * m2[k])); }
+  }
+  // dan op gelijke afstanden (elke 1,5 schermpixel) langs die kromme
+  let over = 0;
+  for (let i = 1; i < fijn.length; i++) { const a = fijn[i - 1], c = fijn[i], d = afst(a, c); if (!d) continue; let t = S - over;
+    while (t <= d) { P.push([a[0] + (c[0] - a[0]) * t / d, a[1] + (c[1] - a[1]) * t / d]); t += S; }
+    over = d - (t - S); }
+  if (afst(P[P.length - 1], r[r.length - 1]) > 0.2 / s) P.push(r[r.length - 1]);
+  const n = P.length, K = Math.ceil(3 * sig / S), w = []; for (let j = 0; j <= K; j++) w.push(Math.exp(-(j * S) * (j * S) / (2 * sig * sig)));
+  const Q = P.map((q, i) => { const k = Math.min(K, i, n - 1 - i); let x = 0, y = 0, W = 0;
+    for (let j = -k; j <= k; j++) { const g = w[Math.abs(j)]; x += P[i + j][0] * g; y += P[i + j][1] * g; W += g; }
+    return [x / W, y / W]; });
+  const uit = [Q[0]]; for (let i = 1; i < n - 1; i++) if (afst(Q[i], uit[uit.length - 1]) >= 1 / s) uit.push(Q[i]); uit.push(Q[n - 1]);
+  b.gl = uit; b.pts = uit.map(q => [q[0], q[1] - b.top]);
+}
 function liveStuk() {
   const b = bezig;
   if (!b || b.soort !== 'pen' || b.stippel || b.pijl || b.vast || !b.tf) { tekenLive(); return; }
-  const p = b.ruw, L = p.length; if (L < 3) { if (b.k == null) { tekenLive(); b.k = 0; } return; }
+  const p = b.gl, L = p.length; if (L < 3) { if (b.k == null) { tekenLive(); b.k = 0; } return; }
   if (b.k == null) b.k = 0;
   if (b.k >= L - 2) return;
   const m = j => j === 0 ? p[0] : [(p[j][0] + p[j + 1][0]) / 2, (p[j][1] + p[j + 1][1]) / 2];
@@ -6822,7 +6870,7 @@ function tekenLive() {
   }
   if (bezig.mRecht && bezig.ruw.length > 1) { const a = bezig.ruw[0], z = bezig.ruw[bezig.ruw.length - 1]; stijl(lctx, bezig); lctx.beginPath(); lctx.moveTo(a[0], a[1]); lctx.lineTo(z[0], z[1]); lctx.stroke(); lctx.globalAlpha = 1; return; }
   stijl(lctx, bezig); pad(lctx, bezig, bezig.dyLive || 0); lctx.globalAlpha = 1;
-  if (bezig.k != null) bezig.k = Math.max(0, bezig.ruw.length - 2);
+  if (bezig.k != null) bezig.k = Math.max(0, bezig.gl.length - 2);
 }
 
 /* ================= vormherkenning ================= */
@@ -7335,7 +7383,7 @@ bord.addEventListener('pointerdown', e => {
   const blok = blokBijY(p[1]), top = blokTops()[blok], mk = inst.tool === 'marker';
   bezig = { pointer: e.pointerId, soort: mk ? 'marker' : 'pen', vormModus: inst.tool === 'vorm',
     kleur: mk ? MKLEUREN[inst.mKleur] : KLEUREN[inst.kleur], dikte: mk ? MDIKTES[inst.mDikte] : DIKTES[inst.dikte], mRecht: mk && inst.mRecht,
-    blok, top, ruw: [p], pts: [[p[0], p[1] - top]], dyLive: top, pen: e.pointerType === 'pen', stippel: mk ? '' : inst.stippel, pijl: mk ? '' : inst.pijl, stil: performance.now(), stilPos: p, kaart, tf };
+    blok, top, ruw: [p], gl: [p], pts: [[p[0], p[1] - top]], dyLive: top, pen: e.pointerType === 'pen', stippel: mk ? '' : inst.stippel, pijl: mk ? '' : inst.pijl, stil: performance.now(), stilPos: p, kaart, tf };
   actiefBijY(p[1]);
   tekenLive();
 });
@@ -7362,7 +7410,7 @@ bord.addEventListener('pointermove', e => {
     if (bezig.vast) { bezig.naPen = p; continue; }   // vorm staat al vast (pen even stilgehouden): blijf je drukken, dan beweegt hij mee
     const l = bezig.ruw[bezig.ruw.length - 1];
     if (afst(l, p) < 0.8 / s) continue;
-    bezig.ruw.push(p); bezig.pts.push([p[0], p[1] - bezig.top]);
+    bezig.ruw.push(p); glad(bezig, p, ev.timeStamp);
     if (afst(p, bezig.stilPos) > 5 / s) { bezig.stilPos = p; bezig.stil = performance.now(); }
   }
   if (bezig.vast && bezig.basis && bezig.naPen) vervormVast(bezig, [bezig.naPen[0], bezig.naPen[1] - bezig.top]);
@@ -7727,6 +7775,7 @@ function eindeWijzer(e) {
   if (e.type === 'pointercancel' && l.ruw.length < 3) { tekenLive(); return; }
   if ((l.vormModus || l.pen) && lengte(l.ruw) < 6 / s && e.type === 'pointerup') { const g = lijnMetHandvatBij(l.ruw[0], 24 / s, false, l.vormModus); if (g && (l.vormModus || performance.now() - (w ? w.t0 : 0) < 250)) { tekenLive(); kies(g); return; } }
   if (l.vormModus && !l.vast) { const v = herken(l.ruw); if (v) zetVorm(l, v); }
+  gladEinde(l);
   if (l.mRecht && l.pts.length > 1) { l.pts = [l.pts[0], l.pts[l.pts.length - 1]]; l.vorm = 'lijn'; }
   const lijn = { blok: l.blok, soort: l.soort, kleur: l.kleur, dikte: l.dikte, pts: l.pts.map(q => [+q[0].toFixed(1), +q[1].toFixed(1)]), vorm: l.vorm || null, dicht: l.dicht || false, tijd: Date.now() };
   if (l.param) lijn.param = l.param;
@@ -8501,6 +8550,7 @@ $('meer').addEventListener('click', e => {
   const a = b.dataset.actie;
   if (a === 'achtergrond') { const sp = e.target.closest('[data-a]'); zetAchtergrond(sp ? sp.dataset.a : ['', 'ruitjes', 'lijnen'][(['', 'ruitjes', 'lijnen'].indexOf(inst.achtergrond) + 1) % 3]); return; }
   if (a === 'balkPlek') { const sp = e.target.closest('[data-b]'); if (sp) zetBalkPlek(sp.dataset.b); return; }
+  if (a === 'glad') { const sp = e.target.closest('[data-g]'); if (sp) { inst.glad = +sp.dataset.g; bewaarInst(); zetGlad(); } return; }
   if (a === 'zoom') { const sp = e.target.closest('[data-z]'); if (sp) zetZoom(+sp.dataset.z); return; }
   if (a === 'naast') { inst.naast = inst.naast === false; bewaarInst(); toonPen(); tekenBlokken(); return; }
   if (a === 'graden') { inst.graden = !inst.graden; bewaarInst(); toonPen(); return; }
