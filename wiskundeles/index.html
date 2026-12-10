@@ -382,6 +382,17 @@ dialog::backdrop{background:#2e2a2366}
 #passerVenster .pvhoek{position:absolute;right:0;bottom:0;width:30px;height:30px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 52%,#0000003a 52%,#0000003a 58%,transparent 58%,transparent 70%,#0000003a 70%,#0000003a 76%,transparent 76%)}
 #passerVenster.vol .pvhoek{display:none}
 #passerVenster.sleept iframe{pointer-events:none}
+#passerLeef{position:fixed;inset:0;z-index:880}
+#passerLeef[hidden]{display:none}
+#passerLeef .pl-vang{position:absolute;inset:0;background:#2e2a2314}
+#passerLeef iframe{position:absolute;border:0;border-radius:4px;box-shadow:0 0 0 3px var(--acc),0 10px 30px #0003;background:#fff}
+#passerLeef .pl-balk{position:absolute;box-sizing:border-box;display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding:6px 6px 6px 14px;border-radius:0 0 10px 10px;background:#f4efe4;box-shadow:0 0 0 3px var(--acc),0 10px 24px #0003}
+#passerLeef .pl-balk.boven{border-radius:10px 10px 0 0}
+#passerLeef #passerLeefSch{display:flex;flex-wrap:wrap;gap:6px 22px;flex:1;min-width:0}
+#passerLeef .pl-klaar{margin-left:auto}
+#passerLeef .pl-balk label{display:flex;align-items:center;gap:8px;font:italic 19px 'Times New Roman',serif;white-space:nowrap}
+#passerLeef .pl-balk input{width:min(180px,30vw);accent-color:var(--acc)}#passerLeef .pl-balk .w{font-style:normal;min-width:3em}
+#passerLeef .pl-klaar{height:40px;padding:0 16px;border:0;border-radius:11px;background:var(--acc);color:#fff;font:inherit;font-weight:800;font-size:15px;box-shadow:0 4px 14px #0003}
 .dkop{display:flex;align-items:center;gap:10px;padding:16px 20px 6px}
 .dkop h2{margin:0;flex:1;font-size:22px}
 .dinh{padding:6px 20px 10px;overflow:auto;max-height:calc(92vh - 150px)}
@@ -1092,7 +1103,7 @@ Controleer: kloppen alle berekeningen en figuren, staat alles (ook de svg) in é
   <div class="pp-kop">Tik om neer te zetten</div><div class="pp-rij" id="apKwad"></div>
   <div class="hulp" style="max-width:330px">Het komt midden op de plek waar je nu kijkt. Verplaatsen: sleep het blauwe rondje met de pijltjes (of het oranje bolletje), ook naar een ander stuk bord of een strook. <b>ertussen</b> maakt eerst ruimte op een nieuw vel. Later aanpassen: kies de <b>hand</b> en tik op een as.</div>
 </div>
-<div id="beeldBalk" hidden><span class="ab-t">Afbeelding: sleep hem, of trek aan het vierkantje</span><button data-r="weg" title="Deze afbeelding weghalen">Weghalen</button><button class="ab-ok" data-r="klaar">Klaar</button></div>
+<div id="beeldBalk" hidden><span class="ab-t" id="beeldBalkT">Afbeelding: sleep hem, of trek aan het vierkantje</span><button data-r="leef" title="Punten verslepen en schuifknoppen gebruiken, op het bord" hidden>Bewegen</button><button data-r="bewerk" title="Openen in Passer om iets toe te voegen of te veranderen" hidden>Bewerken</button><button data-r="weg" title="Deze afbeelding weghalen">Weghalen</button><button class="ab-ok" data-r="klaar">Klaar</button></div>
 <div id="assenBalk" hidden>
   <div class="ab-rij">
     <span class="ab-t">Raster</span>
@@ -1187,6 +1198,7 @@ Controleer: kloppen alle berekeningen en figuren, staat alles (ook de svg) in é
   <div id="pdfRaster"></div>
 </dialog>
 <dialog id="deelVenster" class="klein"><div class="dinh"><b id="deelTekst">De pdf is klaar</b><div class="rij"><button class="hoofd" id="deelNu">Delen</button><button id="deelDownload">Downloaden</button><button id="deelPrint" hidden>Afdrukken of als pdf bewaren</button><button id="deelDicht">Sluiten</button></div></div></dialog>
+<div id="passerLeef" hidden><div class="pl-vang" title="Tik hier om klaar te zijn"></div><iframe id="passerLeefFrame" title="Passer-figuur"></iframe><div class="pl-balk" id="passerLeefBalk"><span id="passerLeefSch"></span><button class="pl-klaar" id="passerLeefKlaar">Klaar</button></div></div>
 <div id="passerVenster" hidden>
   <div class="pvkop" id="passerKop" title="Sleep om het venster te verplaatsen"><b>Passer</b><span class="pvruimte"></span><button id="passerOpBord" title="De tekening als plaatje op het bord zetten"><svg viewBox="0 0 24 24"><path d="M12 3v11"/><path d="M7.5 9.5L12 14l4.5-4.5"/><path d="M4 14.5v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>Op het bord</span></button><button class="ik" id="passerVol" title="Schermvullend of weer als venster"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button class="ik" id="passerSluit" title="Sluiten (je tekening blijft bewaard)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <iframe id="passerFrame" title="Passer" allow="fullscreen"></iframe>
@@ -1780,7 +1792,7 @@ function opties(regel) {
     else if ((m = deel.match(/^(?:dy|Δy|toenames?)\s*:\s*(.+)$/i))) o.dys = m[1].trim().split(/\s*,\s+|\s+/).map(v => num(v.replace(/[{}]/g, ''))).filter(isFinite);   // 7,5 is een decimaal getal; scheiden met spatie of komma-spatie
     else if ((m = deel.match(/^stap(?:grootte)?\s*:?\s*(?:Δx\s*=\s*)?([\d.,]+)$/i))) o.stap = num(m[1]);
     else if ((m = deel.match(/^ass?en\s*:\s*([^,]+),\s*(.+)$/i))) o.as = [m[1].trim(), m[2].trim()];
-    else if ((m = deel.match(/^punten?\s*:\s*(.*)$/i))) o.puntTekst = m[1];
+    else if ((m = deel.match(/^punten?\s*:\s*(.*)$/i))) o.puntTekst = puntenAlsGetal(m[1]);
     else if ((m = deel.match(/^interval\s*:\s*([o•]?-?[\d.,]*)\s*\.\.\s*([o•]?-?[\d.,]*)$/i))) { const iv = [m[1] ? num(m[1].replace(/^[o•]/, '')) : -Infinity, m[2] ? num(m[2].replace(/^[o•]/, '')) : Infinity]; iv.rand = [m[1][0], m[2][0]]; o.interval = o.interval || iv; (o.intervallen = o.intervallen || []).push(iv); }
     else if ((m = deel.match(/^(-?[\d.,]+)\s*\.\.\s*(-?[\d.,]+)$/))) o.x = [parseFloat(m[1]), parseFloat(m[2])];
     else if (/^[a-wzA-Z]\s*:\s*-?[\d.,]*(?:\/\d+)?(?:pi|π)?(?:\/\d+)?\s*(->|→)/.test(deel)) continue;
@@ -1888,6 +1900,16 @@ function piLabel(x) { const q = x / Math.PI; if (Math.abs(q) < 1e-6) return '0';
   const sup = n => [...String(n)].map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join(''), sub = n => [...String(n)].map(c => '₀₁₂₃₄₅₆₇₈₉'[c]).join('');
   const g = r ? F[r + '/' + d] || sup(r) + '⁄' + sub(d) : '';
   return (q < 0 ? '−' : '') + (h ? (h === 1 && !r ? '' : h) : '') + g + 'π'; }
+function puntenAlsGetal(t) {   // A(-√3, 0) of B(sqrt(3); 0) → B(1.7321, 0): de figuur werkt met getallen
+  return t.replace(/\(((?:[^()]|\([^()]*\))*)\)/g, (heel, bin) => {
+    if (!/√|sqrt|wortel|\be\b|ln|log|\^/.test(bin)) return heel;
+    const delen = bin.includes(';') ? bin.split(';') : bin.split(/,(?![^()]*\))/); if (delen.length !== 2) return heel;
+    const w = delen.map(d => { d = d.trim(); if (!/√|sqrt|wortel|\be\b|ln|log|\^/.test(d)) return d;
+      const ex = d.replace(/−/g, '-').replace(/wortel/g, 'sqrt').replace(/√\s*\(/g, 'sqrt(').replace(/√\s*([\d.,]+)/g, 'sqrt($1)').replace(/(\d),(\d)/g, '$1.$2');
+      try { const v = maakFunctie(ex)(0); return isFinite(v) ? String(Math.round(v * 1e4) / 1e4) : d; } catch (e) { return d; } });
+    return '(' + w.join(', ') + ')';
+  });
+}
 function ptGetal(t) { if (/pi|π/.test(t)) return piGetal(t); const [a, b] = t.replace(',', '.').split('/'); return b ? parseFloat(a) / parseFloat(b) : parseFloat(a); }
 function getalD(v, d = 3) { let r = Math.round(v * 10 ** d) / 10 ** d; if (Object.is(r, -0)) r = 0; return String(r).replace('.', ',').replace('-', '−'); }
 /* gebied (ingekleurd vlak) uit ongelijkheden: "x + 2y <= 3 en 2x - y <= 2 en x >= 0" (ook gescheiden door & of komma-spatie).
@@ -1999,7 +2021,7 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
     { const kaal = t.replace(/\s+(rood|blauw|groen|oranje|paars|grijs)\s*$/, '').replace(/\s+/g, '');   // vlak: ABC grijs = de veelhoek ABC ingekleurd
       if (/^([A-Z]'*(_\(\w+\)|_\w|\d)?){3,}$/.test(kaal)) { const ps = vhPunten(kaal); if (ps.length >= 3 && ps.every(Boolean)) {
         const kl = KLN[(t.match(/\b(rood|blauw|groen|oranje|paars|grijs)\s*$/) || [])[1]] || '#8a8478';
-        s += `<path class="vs" style="--d:${0.2 + n * 0.4}s" clip-path="url(#c${id})" d="${ps.map((q, i) => (i ? 'L' : 'M') + X(q[0]) + ' ' + Y(q[1])).join('')}Z" fill="${kl}" fill-opacity=".22" stroke="none"/>`; }
+        s += `<path class="vs" style="--d:${0.2 + n * 0.4}s" clip-path="url(#c${id})" d="${ps.map((q, i) => (i ? 'L' : 'M') + X(q[0]) + ' ' + Y(q[1])).join('')}Z" fill="${kl}" fill-opacity=".22" stroke="#2e2a23" stroke-width="2.5" stroke-linejoin="round"/>`; }
         return; } }
     const mid = {}, d = gebiedPad(t, o.as, x0, x1, y0, y1, X, Y, mid), kl = KLN[(t.match(/\b(rood|blauw|groen|oranje|paars|grijs)\s*$/) || [])[1]] || '#e8557a';
     if (d) s += `<path class="vs" style="--d:${0.2 + n * 0.4}s" clip-path="url(#c${id})" d="${d}" fill="${kl}" fill-opacity=".22" stroke="none"/>`;
@@ -6066,6 +6088,42 @@ function pvBewaar() { const v = $('passerVenster'); if (v.classList.contains('vo
 $('passerKnop').addEventListener('click', e => { e.stopPropagation(); sluitPenPaneel(); sluitAssenPaneel(); const v = $('passerVenster'), f = $('passerFrame');
   if (!v.hidden) { v.hidden = true; return; }
   if (!f.src) f.src = '../passer/'; pvZet(pvMaat()); v.classList.toggle('vol', innerWidth < 700 || innerHeight < 500); v.hidden = false; });   // op een telefoon meteen schermvullend
+let pvBewerkt = null, plLijn = null;
+function passerScherm(l) {   // waar de figuur nu op het scherm staat
+  const r = bord.getBoundingClientRect(), o = oorsprong(), dy = blokTops()[l.blok] || 0, q = l.param;
+  return { x: r.left + o.x + q.x * s, y: r.top + o.y + (q.y + dy) * s, w: q.w * s, h: q.h * s };
+}
+function passerLeef(l) {   // de figuur op het bord levend maken: punten verslepen, schuifknoppen
+  plLijn = l; const z = passerScherm(l), f = $('passerLeefFrame'), k = $('passerLeefKlaar');
+  Object.assign(f.style, { left: z.x + 'px', top: z.y + 'px', width: z.w + 'px', height: z.h + 'px' });
+  $('passerLeefSch').innerHTML = ''; $('passerLeef').hidden = false; $('beeldBalk').hidden = true;
+  $('passerLeefBalk').style.width = Math.max(260, z.w) + 'px';
+  const plaatsBalk = () => { const bk = $('passerLeefBalk'), bh = bk.offsetHeight, bw = bk.offsetWidth;   // boven de figuur, anders eronder
+    const onder = z.y + z.h + 3 + bh <= innerHeight - 4; bk.classList.toggle('boven', !onder);   // een strook direct onder de figuur (past dat niet: erboven)
+    bk.style.left = Math.max(4, Math.min(innerWidth - bw - 4, z.x)) + 'px'; bk.style.top = (onder ? z.y + z.h + 3 : Math.max(4, z.y - bh - 3)) + 'px'; };
+  plaatsBalk();
+  const zet = () => { try { const w = f.contentWindow; w.passerZet(l.param.passer);
+      $('passerLeefSch').innerHTML = w.passerSchuiven().map(q => `<label>${q.naam} <input type="range" data-id="${q.id}" min="${q.min}" max="${q.max}" step="${q.stap}" value="${q.waarde}"><span class="w">= ${q.tekst}</span></label>`).join(''); plaatsBalk();
+    } catch (e) { setTimeout(zet, 150); } };
+  if (f.dataset.geladen) setTimeout(zet, 120); else { f.onload = () => { f.dataset.geladen = '1'; setTimeout(zet, 60); }; f.src = '../passer/?bord'; }   // eerst de nieuwe maat, dan de figuur
+}
+function passerLeefKlaar() {
+  const l = plLijn; plLijn = null; $('passerLeef').hidden = true; if (!l || !bordData.lijnen.includes(l)) { beeldBalkBij(); return; }
+  let c, data; try { const w = $('passerLeefFrame').contentWindow; c = w.passerPlaatje(); data = JSON.parse(JSON.stringify(w.passerData())); } catch (e) { beeldBalkBij(); return; }
+  const g = document.createElement('canvas'); g.width = c.width; g.height = c.height; const x = g.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, g.width, g.height); x.drawImage(c, 0, 0);
+  const src = g.toDataURL('image/jpeg', 0.9), q = { ...l.param, src, passer: data }, n = { ...l, param: q, pts: beeldPts(q), tijd: Date.now() };
+  grenzen(n); beeldVan(src); doe({ t: 'vervang', weg: [l], erbij: [n] }); greep = n; tekenAlles(); beeldBalkBij();
+}
+$('passerLeefKlaar').addEventListener('click', passerLeefKlaar);
+for (const t of ['input', 'change']) $('passerLeefSch').addEventListener(t, e => { const r = e.target; if (!r.dataset.id) return; try { r.nextElementSibling.textContent = '= ' + $('passerLeefFrame').contentWindow.passerZetSchuif(r.dataset.id, r.value, t === 'change'); } catch (x) {} });
+$('passerLeef').querySelector('.pl-vang').addEventListener('pointerdown', e => { e.preventDefault(); passerLeefKlaar(); });
+function passerBewerk(l) {   // in het Passer-venster openen; Op het bord vervangt dan deze figuur
+  const v = $('passerVenster'), f = $('passerFrame'); pvBewerkt = l;
+  const zet = () => { try { f.contentWindow.passerZet(l.param.passer); } catch (e) { setTimeout(zet, 150); } };
+  pvZet(pvMaat()); v.classList.toggle('vol', innerWidth < 700 || innerHeight < 500); v.hidden = false;
+  if (!f.src) { f.onload = () => zet(); f.src = '../passer/'; } else zet();
+  melding('Pas de figuur aan en kies Op het bord: de figuur op het bord wordt dan vervangen.', 3600);
+}
 $('passerSluit').addEventListener('click', () => { $('passerVenster').hidden = true; });
 $('passerVol').addEventListener('click', () => { const v = $('passerVenster'); v.classList.toggle('vol'); if (!v.classList.contains('vol')) pvZet(pvMaat()); });
 (function () {   // verslepen aan de kop, groter maken aan de hoek
@@ -6082,7 +6140,15 @@ $('passerOpBord').addEventListener('click', () => {
   let c; try { c = $('passerFrame').contentWindow.passerPlaatje(); } catch (e) { melding('Passer is nog niet klaar.'); return; }
   const f = Math.min(1, 1600 / Math.max(c.width, c.height)), d = document.createElement('canvas'); d.width = Math.round(c.width * f); d.height = Math.round(c.height * f);
   const g = d.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, d.width, d.height); g.drawImage(c, 0, 0, d.width, d.height);
-  $('passerVenster').hidden = true; plaatsBeeld(d.toDataURL('image/jpeg', 0.9), d.width, d.height, 0.45); melding('De tekening staat op het bord. Met de passerknop ga je verder waar je was.', 3200);
+  let data = null; try { data = JSON.parse(JSON.stringify($('passerFrame').contentWindow.passerData())); } catch (e) {}
+  $('passerVenster').hidden = true; const src = d.toDataURL('image/jpeg', 0.9);
+  const oud = pvBewerkt && bordData.lijnen.includes(pvBewerkt) ? pvBewerkt : null; pvBewerkt = null;
+  if (oud) {   // Bewerken: de figuur op dezelfde plek vervangen, even breed
+    const q0 = oud.param, q = { ...q0, src, h: +(q0.w * d.height / d.width).toFixed(1), passer: data }, l = { ...oud, param: q, pts: beeldPts(q), tijd: Date.now() };
+    grenzen(l); beeldVan(src); doe({ t: 'vervang', weg: [oud], erbij: [l] }); greep = l; tekenAlles(); beeldBalkBij(); melding('De figuur op het bord is bijgewerkt.'); return;
+  }
+  plaatsBeeld(src, d.width, d.height, 0.45); if (greep && greep.vorm === 'beeld' && greep.param.src === src) { greep.param.passer = data; bewaarBord(); beeldBalkBij(); }
+  melding('De figuur staat op het bord. Kies Bewegen om punten en schuifknoppen te gebruiken.', 3600);
 });
 $('grKnop').addEventListener('click', e => { e.stopPropagation(); sluitPenPaneel(); sluitAssenPaneel(); $('rkKeuze').showModal(); });
 $('rkGR').addEventListener('click', () => { $('rkKeuze').close(); grKnop(); });
@@ -6536,7 +6602,9 @@ function sleepBeeld(q, k, pl) {
   else if (k === 'z') { const r = q.h / q.w, w = Math.max(40, Math.min(4000, Math.max(pl[0] - q.x, (pl[1] - q.y) / r))); q.w = w; q.h = w * r; }   // de verhouding blijft gelijk
   for (const c of ['x', 'y', 'w', 'h']) q[c] = +q[c].toFixed(1);
 }
-function beeldBalkBij() { const b = $('beeldBalk'), aan = !!(greep && greep.vorm === 'beeld' && bordData.lijnen.includes(greep)); if (b.hidden === aan) b.hidden = !aan; }
+function beeldBalkBij() { const b = $('beeldBalk'), aan = !!(greep && greep.vorm === 'beeld' && bordData.lijnen.includes(greep)) && $('passerLeef').hidden; if (b.hidden === aan) b.hidden = !aan;
+  if (!aan) return; const ps = !!greep.param.passer; b.querySelector('[data-r="leef"]').hidden = b.querySelector('[data-r="bewerk"]').hidden = !ps;
+  $('beeldBalkT').textContent = ps ? 'Passer-figuur: sleep hem, of trek aan het vierkantje' : 'Afbeelding: sleep hem, of trek aan het vierkantje'; }
 function nieuweAfbeelding(bestand, waar = null) {
   if (!bestand || !/^image\//.test(bestand.type || 'image/')) return;
   const url = URL.createObjectURL(bestand), im = new Image();
@@ -6850,6 +6918,8 @@ bord.addEventListener('drop', e => { bord.classList.remove('sleepdoel'); const f
 
 $('beeldBalk').addEventListener('click', e => {
   const k = e.target.closest('[data-r]'); if (!k || !greep || greep.vorm !== 'beeld') return;
+  if (k.dataset.r === 'leef') { passerLeef(greep); return; }
+  if (k.dataset.r === 'bewerk') { passerBewerk(greep); return; }
   if (k.dataset.r === 'weg') { doe({ t: 'weg', lijnen: [greep] }); greep = null; tekenAlles(); melding('Afbeelding weggehaald. Ongedaan maken kan met de pijl terug.'); }
   else { greep = null; tekenLive(); }
 });
