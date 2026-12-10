@@ -952,9 +952,9 @@ FIGUREN (elk op een eigen regel; de app tekent ze)
 - Grafiek: grafiek: y=x^2-4x+3 ; x=-1..5 ; y=-2..6 ; punten: (1,0) (3,0)
   Opties: nog een y=... ; nulpunten ; snijpunten ; toppen ; raaklijn: 3 ; lijn: x=2 ; raster ; schaal: gelijk ; namen: f g ; punten: A(-2,0) B(0,1)
 - Ingesloten gebied (oppervlakte, omwentelingslichaam): altijd inkleuren zoals het boek; elke grens een ongelijkheid, een grafiek met zijn formule: gebied: G: y <= 1+4/(x+2) en y >= 1 en x >= 0 en x <= 2 blauw (naam en kleur zoals het boek)
-- Meetkunde in een assenstelsel ook met grafiek: (de app rekent exact); reken zelf de coördinaten van elk punt uit, ook van snijpunten en raakpunten:
+- Meetkunde in een assenstelsel ook met grafiek: (de app rekent exact); reken elk punt zelf uit, ook snij- en raakpunten:
   grafiek: x=-6..12 ; y=-5..8 ; cirkel: c M(5,3) sqrt(13) paars ; l: 3x + 2y = 8 groen ; punten: P(-4,-3) A(2,1) Q(7,3) B(8.61,3) ; lijnstukken: PM, MB ; kaal
-  Ook: l: y = 2x - 1 rood ; lijnstukken: PA rood, PQ stippel. kaal = zonder getallen langs de assen. Laat x en y minstens 2 verder lopen dan het verste punt.
+  Ook: l: y = 2x - 1 rood ; lijnstukken: PA rood, PQ stippel ; vlak: PAQ grijs (ingekleurd). kaal = zonder getallen langs de assen. x en y lopen minstens 2 verder dan het verste punt.
 - Getallenlijn: getallenlijn: -3..6 ; punten: -2 4 ; interval: -2..4   (een open bolletje: o-2; open naar rechts: interval: 7..)
 - Toenamediagram: toenamediagram: y=x^2 ; x=0..6 ; stap: 1
 - Driehoek: driehoek: ABC ; AC=6, BC=8, AB=? ; recht: C ; hoek: A=? ; licht: AB
@@ -1994,7 +1994,13 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
   (o.intervallen || []).forEach((iv, n) => { const [p0, q0] = iv, p = isFinite(p0) ? X(Math.max(x0, p0)) : X(x0) - 10, q = isFinite(q0) ? X(Math.min(x1, q0)) : X(x1) + 16, ya = Y(Math.min(Math.max(0, y0), y1));
     if (q > p) s += `<rect class="vs" style="--d:${0.3 + n * 0.3}s" x="${p}" y="${ya - 6}" width="${q - p}" height="12" rx="6" fill="#1f5fd1" fill-opacity=".35"/>`;
     [p0, q0].forEach((v, k) => { const t = (iv.rand || [])[k]; if (isFinite(v) && v >= x0 && v <= x1 && (t === 'o' || t === '•')) ivRand += `<circle class="vs" style="--d:${0.5 + n * 0.3}s" cx="${X(v)}" cy="${ya}" r="6" fill="${t === 'o' ? '#fff' : '#1f5fd1'}" stroke="#1f5fd1" stroke-width="2.5"/>`; }); });
+  const vhPunten = (() => { const nk = n => n.replace(/[_()]/g, ''), genoemd = {}; for (const q of (o.puntTekst || '').matchAll(/([A-Z]'*(?:_\(\w+\)|_\w|\d)?)\s*\(\s*(-?[\d.]*(?:\/\d+)?\s*(?:pi|π)(?:\/\d+)?|-?[\d.]+(?:\/[\d.]+)?|-?[\d,]+)\s*[;,]\s*(-?[\d.]*(?:\/\d+)?\s*(?:pi|π)(?:\/\d+)?|-?[\d.]+(?:\/[\d.]+)?|-?[\d,]+)\s*\)/g)) genoemd[nk(q[1])] = [ptGetal(q[2]), ptGetal(q[3])]; for (const c of o.cirkels || []) if (c.naam) genoemd[nk(c.naam)] = [c.cx, c.cy]; return t => [...t.matchAll(/([A-Z]'*(?:_\(\w+\)|_\w|\d)?)/g)].map(q => genoemd[nk(q[1])]); })();
   (o.gebieden || []).forEach((t, n) => { const nm = (t.match(/^\s*([A-Z](?:_\w+)?)\s*:\s*/) || [])[1]; if (nm) t = t.replace(/^\s*[A-Z](?:_\w+)?\s*:\s*/, '');   // gebied: G: y <= ... (G komt in het gebied)
+    { const kaal = t.replace(/\s+(rood|blauw|groen|oranje|paars|grijs)\s*$/, '').replace(/\s+/g, '');   // vlak: ABC grijs = de veelhoek ABC ingekleurd
+      if (/^([A-Z]'*(_\(\w+\)|_\w|\d)?){3,}$/.test(kaal)) { const ps = vhPunten(kaal); if (ps.length >= 3 && ps.every(Boolean)) {
+        const kl = KLN[(t.match(/\b(rood|blauw|groen|oranje|paars|grijs)\s*$/) || [])[1]] || '#8a8478';
+        s += `<path class="vs" style="--d:${0.2 + n * 0.4}s" clip-path="url(#c${id})" d="${ps.map((q, i) => (i ? 'L' : 'M') + X(q[0]) + ' ' + Y(q[1])).join('')}Z" fill="${kl}" fill-opacity=".22" stroke="none"/>`; }
+        return; } }
     const mid = {}, d = gebiedPad(t, o.as, x0, x1, y0, y1, X, Y, mid), kl = KLN[(t.match(/\b(rood|blauw|groen|oranje|paars|grijs)\s*$/) || [])[1]] || '#e8557a';
     if (d) s += `<path class="vs" style="--d:${0.2 + n * 0.4}s" clip-path="url(#c${id})" d="${d}" fill="${kl}" fill-opacity=".22" stroke="none"/>`;
     if (d && nm && mid.x != null) s += `<text class="vs" style="--d:${0.6 + n * 0.4}s" x="${r1t(mid.x)}" y="${r1t(mid.y + 8)}" text-anchor="middle" font-size="24" font-style="italic" fill="#2e2a23">${puntNaam(nm)}</text>`; });
