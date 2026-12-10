@@ -1383,7 +1383,7 @@ function opties(regel) {
   const geefNaam = () => { if (!wacht) return; if (wacht.kl && o.functies.length > wacht.f) { o.kleuren = o.kleuren || []; for (let i = 0; i < wacht.f; i++) o.kleuren[i] = o.kleuren[i] || ['blauw', 'rood', 'groen', 'oranje'][i % 4]; o.kleuren[wacht.f] = wacht.kl; }
     if (!wacht.n) { wacht = null; return; } if (o.functies.length > wacht.f) o.functies[wacht.f].naam = wacht.n; else if ((o.vlijnen || []).length > wacht.v) (o.vnamen = o.vnamen || {})[wacht.v] = wacht.n; wacht = null; };
   for (let deel of regel.split(/;(?![^()]*\))/)) {
-    deel = deel.trim(); if (!deel) continue;
+    deel = deel.trim().replace(/[−–]/g, '-').replace(/…/g, '..'); if (!deel) continue;   // echt minteken of … uit een AI-antwoord
     let m; geefNaam();
     { const q = deel.match(/^([a-wz](?:_\(\w+\)|_\w|\d)?)\s*:\s*(?=[^:]*=)/); if (q && !/->|→/.test(deel)) { wacht = { n: q[1], f: o.functies.length, v: (o.vlijnen || []).length }; deel = deel.slice(q[0].length); }
       const k = /=/.test(deel) && !/^(lijn|asympt|symmetrieas|stippellijn|cirkel|punt)/i.test(deel) && deel.match(/\s+(rood|blauw|groen|oranje|paars|grijs|zwart)$/);
