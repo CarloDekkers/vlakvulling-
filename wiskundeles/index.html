@@ -434,6 +434,28 @@ dialog.klein{max-width:min(460px,94vw)}
 #tkSnel button,.tk-zelf button{min-width:50px;height:42px;border:1px solid var(--line);border-radius:10px;background:#fff;font:700 16px Nunito,system-ui,sans-serif;cursor:pointer;color:var(--ink)}
 #tkSnel button.aan{background:var(--ink);color:#fff;border-color:var(--ink)}
 .tk-zelf{display:flex;align-items:center;gap:10px;margin-top:10px}.tk-zelf button{font-size:22px}.tk-zelf b{min-width:90px;text-align:center;font-size:20px}
+#hwRaam{position:fixed;z-index:40;transform-origin:0 0;width:330px;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 14px 40px #0003,0 2px 6px #0002;padding:6px 14px 18px;box-sizing:border-box;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}
+#hwRaam[hidden]{display:none}#hwRaam.sleept{cursor:grabbing}
+#hwRaam .tm-kop{margin-bottom:2px}
+.hw-titel{display:flex;align-items:center;gap:10px;margin:0 2px 10px}
+.hw-titel svg{width:30px;height:30px;flex:none;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hw-titel b{font:800 24px/1.1 Nunito,system-ui,sans-serif;color:var(--ink)}
+.hw-titel small{display:block;font:700 15px/1.2 Nunito,system-ui,sans-serif;color:var(--klei);margin-top:2px}
+#hwLijst{list-style:none;margin:0;padding:0 2px;font:600 18px/1.35 Nunito,system-ui,sans-serif;color:var(--ink)}
+#hwLijst li{position:relative;padding:7px 0 7px 22px;border-top:1px dashed #e2d8c2;overflow-wrap:anywhere}
+#hwLijst li:first-child{border-top:0}
+#hwLijst li::before{content:"";position:absolute;left:3px;top:15px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
+#hwLijst li.leeg{color:var(--soft);font-weight:600;font-style:italic;padding-left:0}#hwLijst li.leeg::before{display:none}
+#hwGroot{position:absolute;right:3px;bottom:3px;width:20px;height:20px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 52%,#cfc3a9 52% 60%,transparent 60% 70%,#cfc3a9 70% 78%,transparent 78%)}
+#hwKeuze .veld textarea{font-family:inherit;font-size:17px;min-height:150px}
+.hw-kop{font-weight:800;margin:14px 0 8px;font-size:14px;color:var(--soft)}
+#hwDagen{display:flex;flex-wrap:wrap;gap:6px}
+#hwDagen button{height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font:700 15px Nunito,system-ui,sans-serif;cursor:pointer;color:var(--ink)}
+#hwDagen button.aan{background:var(--ink);color:#fff;border-color:var(--ink)}
+#hwVoor{display:block;width:100%;margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:500 16px Nunito,system-ui,sans-serif;background:#fff;color:var(--ink);box-sizing:border-box}
+.hw-knoppen{display:flex;gap:10px;margin-top:18px}
+#hwLeeg{height:50px;padding:0 18px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:700 16px Nunito,system-ui,sans-serif;cursor:pointer}
+#hwZet{flex:1;height:50px;border:0;border-radius:12px;background:var(--acc);color:#fff;font:800 18px Nunito,system-ui,sans-serif;cursor:pointer}
 #tkStart{margin-top:18px;width:100%;height:50px;border:0;border-radius:12px;background:var(--acc);color:#fff;font:800 18px Nunito,system-ui,sans-serif;cursor:pointer}
 
 /* lessenbibliotheek: opgeslagen lessen als tegels, in mappen */
@@ -730,6 +752,7 @@ b.dlt{display:inline-block;width:1.2em;margin-left:-1.2em;font-weight:700}
     <button class="ik" id="printKnop" title="Afdrukken: het hele bord precies zoals het er staat"><svg viewBox="0 0 24 24"><path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/></svg></button>
     <button class="ik" id="schoonKnop" title="Bord schoonmaken: tekeningen wissen of alles wissen"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v5.5M14 11v5.5"/></svg></button>
     <button class="ik" id="timerKnop" title="Timer: een klokje op het bord dat aftelt" style="display:none"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.6M9.5 2.5h5M12 2.5V6M18.3 6.8l1.6-1.6"/></svg></button>
+    <button class="ik" id="huiswerkKnop" title="Huiswerk: een briefje op het bord" style="display:none"><svg viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H18v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H18v-3"/><path d="M8.5 7.5h6M8.5 11h4"/></svg></button>
   </div>
   <div class="ruimte"></div>
   <div class="groep">
@@ -781,6 +804,7 @@ b.dlt{display:inline-block;width:1.2em;margin-left:-1.2em;font-weight:700}
     <button data-actie="glad">Gladde inkt<small>Hoe sterk het trillen van je hand wordt gladgestreken als je schrijft</small><span class="keuzes" id="gladKeuze"><span data-g="0">minder</span><span data-g="1">normaal</span><span data-g="2">meer</span></span></button>
     <button data-actie="alleenPen">Alleen de pen schrijft<small>Met je vinger schuif je dan het bord. Gaat vanzelf aan als je een pen (Apple Pencil) gebruikt.</small><span class="schakel" id="alleenPenSchakel"></span></button>
     <button data-actie="timer">Timer op de knoppenbalk<small>Een knop naast de prullenbak voor een klokje dat aftelt, bijvoorbeeld 10 minuten voor een opdracht</small><span class="schakel" id="timerSchakel"></span></button>
+    <button data-actie="huiswerk">Huiswerk op de knoppenbalk<small>Een knop naast de prullenbak voor een briefje met het huiswerk, dat op het bord blijft staan</small><span class="schakel" id="huiswerkSchakel"></span></button>
     <button data-actie="volscherm">Volledig scherm<small>Op de iPad: deel, "Zet op beginscherm" voor een app zonder balken</small></button>
     <hr>
     <button data-actie="inktWeg">Alle tekeningen wissen<small>De opgaven blijven staan</small></button>
@@ -857,6 +881,7 @@ b.dlt{display:inline-block;width:1.2em;margin-left:-1.2em;font-weight:700}
       <li><b>meer kleuren en diktes</b>: tik op het rondje naast de kleuren, of tik nog eens op de pen, markeerstift of gum. Daar kies je ook de breedte en kleur van de markeerstift, een rechte markeerstreep en de grootte van de gum</li>
     </ul>
     <p><b>Timer.</b> Zet bij <b>Meer</b> (de drie puntjes) "Timer op de knoppenbalk" aan; dan staat de knop met het klokje naast de prullenbak. Kies een klok (twee digitale en een analoge) en hoe lang, en tik op <b>Start</b>. Het klokje zweeft over het bord: sleep het waarheen je wilt en trek aan het hoekje rechtsonder om het groter of kleiner te maken. Met de knoppen erboven pauzeer je, begin je opnieuw of doe je er een minuut bij. Is de tijd om, dan hoor je drie zachte tonen.</p>
+    <p><b>Huiswerk.</b> Zet bij <b>Meer</b> (de drie puntjes) "Huiswerk op de knoppenbalk" aan; dan staat de knop met het schriftje naast de prullenbak. Typ het huiswerk (elke regel wordt een punt), kies voor wanneer en tik op <b>Op het bord</b>. Het briefje blijft over het bord staan, ook als je de app later weer opent: sleep het waarheen je wilt en trek aan het hoekje rechtsonder om het groter of kleiner te maken. Met het potloodje (of dubbeltikken) pas je het aan, met het kruisje haal je het weg.</p>
     <p><b>Schuiven.</b> Met twee vingers, met het handje, met het muiswiel of de schuifbalk.</p>
     <p><b>Inzoomen.</b> Knijp met twee vingers (uit elkaar is groter). Op de computer: Ctrl + muiswiel of knijpen op het touchpad. Terug naar normaal via ••• → Grootte.</p>
     <p><b>Eigen opgaven.</b> Bij <b>+ Nieuwe opgave</b> typ je de opgave en de uitwerking (elke regel is een stap), eventueel met een foto van een figuur. Ze worden op dit apparaat bewaard. Met <b>Exporteren</b> en <b>Importeren</b> zet je ze over van de iPad naar de computer bij het digibord.</p>
@@ -933,6 +958,22 @@ b.dlt{display:inline-block;width:1.2em;margin-left:-1.2em;font-weight:700}
   <div class="tm-kop"><button class="tm-k" id="tmSpeel" title="Pauze"></button><button class="tm-k" id="tmOpnieuw" title="Opnieuw beginnen"><svg viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 3.5v4h4"/></svg></button><button class="tm-k" id="tmErbij" title="Een minuut erbij">+1</button><span class="tm-greep" title="Sleep om de timer te verplaatsen"></span><button class="tm-k" id="tmKies" title="Andere klok of tijd"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></button><button class="tm-k" id="tmDicht" title="Timer sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="tmGezicht"></div>
   <div id="tmGroot" title="Sleep om de timer groter of kleiner te maken"></div>
+</div>
+<dialog id="hwKeuze" class="klein">
+  <div class="dkop"><h2>Huiswerk</h2><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dinh">
+    <label class="veld">Wat moeten ze doen? Elke regel wordt een punt<textarea id="hwTekst" placeholder="§ 4.2 opgave 12 t/m 18&#10;Leren: de afgeleide van sin en cos"></textarea></label>
+    <div class="hw-kop">Voor wanneer?</div>
+    <div id="hwDagen"></div>
+    <input id="hwVoor" type="text" placeholder="Of typ zelf, bijvoorbeeld: volgende les" autocomplete="off">
+    <div class="hw-knoppen"><button id="hwLeeg">Leegmaken</button><button id="hwZet">Op het bord</button></div>
+  </div>
+</dialog>
+<div id="hwRaam" hidden>
+  <div class="tm-kop"><span class="tm-greep" title="Sleep om het huiswerk te verplaatsen"></span><button class="tm-k" id="hwBewerk" title="Huiswerk aanpassen"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button><button class="tm-k" id="hwDicht" title="Huiswerk weghalen van het bord"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="hw-titel"><svg viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H18v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H18v-3"/><path d="M8.5 7.5h6M8.5 11h4"/></svg><div><b>Huiswerk</b><small id="hwVoorTekst"></small></div></div>
+  <ul id="hwLijst"></ul>
+  <div id="hwGroot" title="Sleep om het huiswerk groter of kleiner te maken"></div>
 </div>
 <div id="melding"></div>
 <div id="balkDoel" hidden></div>
@@ -8614,7 +8655,7 @@ function plaatsPopup(pp, knop) {
 }
 function zetAchtergrond(a) { inst.achtergrond = a; bewaarInst(); vel.className = ''; strookMaat(); }   // papier staat nu per leeg blad en per strook (knop Ruimte erbij)
 function zetZoom(z) { inst.zoom = z; bewaarInst(); document.querySelectorAll('#zoomKeuze span').forEach(x => x.classList.toggle('aan', +x.dataset.z === z)); schaal(); }
-function toonPen() { $('alleenPenSchakel').classList.toggle('aan', inst.alleenPen || penGezien); $('gradenSchakel').classList.toggle('aan', !!inst.graden); $('penVormSchakel').classList.toggle('aan', !!inst.penVorm); $('naastSchakel').classList.toggle('aan', inst.naast !== false); $('timerSchakel').classList.toggle('aan', !!inst.timer); }
+function toonPen() { $('alleenPenSchakel').classList.toggle('aan', inst.alleenPen || penGezien); $('gradenSchakel').classList.toggle('aan', !!inst.graden); $('penVormSchakel').classList.toggle('aan', !!inst.penVorm); $('naastSchakel').classList.toggle('aan', inst.naast !== false); $('timerSchakel').classList.toggle('aan', !!inst.timer); $('huiswerkSchakel').classList.toggle('aan', !!inst.huiswerk); }
 $('meerKnop').addEventListener('click', () => { toonPen(); $('meer').showModal(); });
 $('meer').addEventListener('click', e => {
   const b = e.target.closest('[data-actie]'); if (!b) return;
@@ -8626,6 +8667,7 @@ $('meer').addEventListener('click', e => {
   if (a === 'naast') { inst.naast = inst.naast === false; bewaarInst(); toonPen(); tekenBlokken(); return; }
   if (a === 'graden') { inst.graden = !inst.graden; bewaarInst(); toonPen(); return; }
   if (a === 'timer') { inst.timer = !inst.timer; bewaarInst(); toonPen(); timerKnopBij(); return; }
+  if (a === 'huiswerk') { inst.huiswerk = !inst.huiswerk; bewaarInst(); toonPen(); huiswerkKnopBij(); return; }
   if (a === 'penVorm') { inst.penVorm = !inst.penVorm; bewaarInst(); toonPen(); return; }
   if (a === 'alleenPen') { const aan = !(inst.alleenPen || penGezien); inst.alleenPen = aan; penGezien = aan && penGezien; opslag.schrijf('penGezien', penGezien); bewaarInst(); toonPen(); return; }
   $('meer').close();
@@ -8766,6 +8808,69 @@ $('timerRaam').addEventListener('click', e => { const b = e.target.closest('butt
 })();
 document.addEventListener('visibilitychange', () => { if (!$('timerRaam').hidden) { tmLaatst = ''; tmTeken(); } });
 timerKnopBij();
+
+/* ---------- huiswerk: een briefje dat over het bord zweeft. De knop staat standaard uit; aanzetten bij Meer ---------- */
+const HW = Object.assign({ tekst: '', voor: '', open: false, x: null, y: null, s: 1 }, opslag.lees('huiswerk', {}));
+const HW_BREED = 330, HW_DAG = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'];
+const HW_MAAND = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+const hwBewaar = () => opslag.schrijf('huiswerk', HW);
+const hwEsc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+function hwDatum(n) { const d = new Date(); d.setDate(d.getDate() + n); return HW_DAG[d.getDay()] + ' ' + d.getDate() + ' ' + HW_MAAND[d.getMonth()]; }
+function hwDagKnoppen() {   // morgen en de eerstvolgende vijf schooldagen
+  const k = [['morgen', 1]]; for (let n = 2; k.length < 6 && n < 10; n++) { const d = (new Date().getDay() + n) % 7; if (d > 0 && d < 6) k.push([HW_DAG[d], n]); }
+  $('hwDagen').innerHTML = k.map(([t, n]) => `<button data-n="${n}" title="Voor ${hwDatum(n)}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('');
+  hwDagBij();
+}
+function hwDagBij() { $('hwDagen').querySelectorAll('[data-n]').forEach(b => b.classList.toggle('aan', $('hwVoor').value.trim() === hwDatum(+b.dataset.n))); }
+function huiswerkKnopBij() { $('huiswerkKnop').style.display = inst.huiswerk ? '' : 'none'; if (!inst.huiswerk) $('hwRaam').hidden = true; else if (HW.open && HW.tekst.trim()) hwToon(); }
+function hwTeken() {
+  const r = HW.tekst.split('\n').map(t => t.replace(/^\s*(?:[-•*]|\d+[.)])\s+/, '').trim()).filter(Boolean);
+  $('hwVoorTekst').textContent = HW.voor.trim() ? 'voor ' + HW.voor.trim() : '';
+  $('hwLijst').innerHTML = r.length ? r.map(t => `<li>${hwEsc(t)}</li>`).join('') : '<li class="leeg">Nog geen huiswerk</li>';
+}
+function hwPlaats() {
+  const r = $('hwRaam'), w = HW_BREED * HW.s, b = $('balk').getBoundingClientRect();
+  if (HW.x == null) { HW.x = Math.max(24, bord.getBoundingClientRect().left + 24); HW.y = (document.body.classList.contains('balk-onder') ? 24 : b.bottom + 16); }
+  HW.x = Math.max(80 - w, Math.min(innerWidth - 80, HW.x)); HW.y = Math.max(4, Math.min(innerHeight - 60, HW.y));
+  r.style.left = HW.x + 'px'; r.style.top = HW.y + 'px'; r.style.transform = `scale(${HW.s})`;
+}
+function hwToon() { hwTeken(); $('hwRaam').hidden = false; hwPlaats(); }
+function huiswerkDicht() { $('hwRaam').hidden = true; HW.open = false; hwBewaar(); }
+function huiswerkKeuze() {
+  sluitPenPaneel(); sluitAssenPaneel();
+  $('hwTekst').value = HW.tekst; $('hwVoor').value = HW.voor; hwDagKnoppen();
+  $('hwKeuze').showModal(); setTimeout(() => { const t = $('hwTekst'); t.focus(); t.setSelectionRange(t.value.length, t.value.length); }, 30);
+}
+$('huiswerkKnop').addEventListener('click', e => { e.stopPropagation(); huiswerkKeuze(); });
+$('hwDagen').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (!b) return; const v = hwDatum(+b.dataset.n); $('hwVoor').value = $('hwVoor').value.trim() === v ? '' : v; hwDagBij(); });
+$('hwVoor').addEventListener('input', hwDagBij);
+$('hwLeeg').addEventListener('click', () => { $('hwTekst').value = ''; $('hwVoor').value = ''; hwDagBij(); $('hwTekst').focus(); });
+$('hwZet').addEventListener('click', () => {
+  HW.tekst = $('hwTekst').value; HW.voor = $('hwVoor').value; HW.open = !!HW.tekst.trim(); hwBewaar(); $('hwKeuze').close();
+  if (HW.open) hwToon(); else $('hwRaam').hidden = true;
+});
+$('hwBewerk').addEventListener('click', huiswerkKeuze);
+$('hwDicht').addEventListener('click', huiswerkDicht);
+$('hwRaam').addEventListener('click', e => { const b = e.target.closest('button'); if (b) b.blur(); });   // spatie en pijltjes blijven voor de stappen
+$('hwRaam').addEventListener('dblclick', e => { if (!e.target.closest('button, #hwGroot')) huiswerkKeuze(); });
+// verplaatsen (overal waar geen knop zit) en groter/kleiner (het hoekje rechtsonder)
+(() => {
+  const r = $('hwRaam'); let sl = null;
+  r.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return; e.preventDefault(); e.stopPropagation();
+    sl = { id: e.pointerId, groot: !!e.target.closest('#hwGroot'), x0: e.clientX, y0: e.clientY, X: HW.x, Y: HW.y, s: HW.s }; r.setPointerCapture(e.pointerId); r.classList.add('sleept');
+  });
+  r.addEventListener('pointermove', e => { if (!sl || e.pointerId !== sl.id) return;
+    const dx = e.clientX - sl.x0, dy = e.clientY - sl.y0;
+    if (sl.groot) HW.s = Math.max(0.6, Math.min(2.6, (HW_BREED * sl.s + Math.max(dx, dy * HW_BREED / Math.max(1, r.offsetHeight))) / HW_BREED));
+    else { HW.x = sl.X + dx; HW.y = sl.Y + dy; }
+    hwPlaats(); });
+  const los = e => { if (!sl || e.pointerId !== sl.id) return; sl = null; r.classList.remove('sleept'); hwBewaar(); };
+  r.addEventListener('pointerup', los); r.addEventListener('pointercancel', los);
+  addEventListener('resize', () => { if (!r.hidden) hwPlaats(); });
+})();
+huiswerkKnopBij();
+
 
 /* bord schoonmaken: eerst vragen, en daarna nog even de kans om het terug te zetten */
 function vraagSchoon() { sluitPenPaneel(); sluitAssenPaneel(); $('schoonVraag').showModal(); }
