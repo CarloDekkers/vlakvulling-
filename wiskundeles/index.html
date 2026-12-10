@@ -386,9 +386,12 @@ dialog::backdrop{background:#2e2a2366}
 #passerLeef[hidden]{display:none}
 #passerLeef .pl-vang{position:absolute;inset:0;background:#2e2a2314}
 #passerLeef iframe{position:absolute;border:0;border-radius:4px;box-shadow:0 0 0 3px var(--acc),0 10px 30px #0003;background:#fff}
-#passerLeef .pl-balk{position:absolute;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 6px 6px 12px;border-radius:14px;background:#fffdf8;box-shadow:0 4px 18px #0003}
+#passerLeef .pl-balk{position:absolute;box-sizing:border-box;display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding:6px 6px 6px 14px;border-radius:0 0 10px 10px;background:#f4efe4;box-shadow:0 0 0 3px var(--acc),0 10px 24px #0003}
+#passerLeef .pl-balk.boven{border-radius:10px 10px 0 0}
+#passerLeef #passerLeefSch{display:flex;flex-wrap:wrap;gap:6px 22px;flex:1;min-width:0}
+#passerLeef .pl-klaar{margin-left:auto}
 #passerLeef .pl-balk label{display:flex;align-items:center;gap:8px;font:italic 19px 'Times New Roman',serif;white-space:nowrap}
-#passerLeef .pl-balk input{width:150px;accent-color:var(--acc)}#passerLeef .pl-balk .w{font-style:normal;min-width:3em}
+#passerLeef .pl-balk input{width:min(180px,30vw);accent-color:var(--acc)}#passerLeef .pl-balk .w{font-style:normal;min-width:3em}
 #passerLeef .pl-klaar{height:40px;padding:0 16px;border:0;border-radius:11px;background:var(--acc);color:#fff;font:inherit;font-weight:800;font-size:15px;box-shadow:0 4px 14px #0003}
 .dkop{display:flex;align-items:center;gap:10px;padding:16px 20px 6px}
 .dkop h2{margin:0;flex:1;font-size:22px}
@@ -6094,8 +6097,10 @@ function passerLeef(l) {   // de figuur op het bord levend maken: punten verslep
   plLijn = l; const z = passerScherm(l), f = $('passerLeefFrame'), k = $('passerLeefKlaar');
   Object.assign(f.style, { left: z.x + 'px', top: z.y + 'px', width: z.w + 'px', height: z.h + 'px' });
   $('passerLeefSch').innerHTML = ''; $('passerLeef').hidden = false; $('beeldBalk').hidden = true;
+  $('passerLeefBalk').style.width = Math.max(260, z.w) + 'px';
   const plaatsBalk = () => { const bk = $('passerLeefBalk'), bh = bk.offsetHeight, bw = bk.offsetWidth;   // boven de figuur, anders eronder
-    bk.style.left = Math.max(8, Math.min(innerWidth - bw - 8, z.x + z.w - bw)) + 'px'; bk.style.top = (z.y - bh - 10 > 4 ? z.y - bh - 10 : Math.min(innerHeight - bh - 8, z.y + z.h + 10)) + 'px'; };
+    const onder = z.y + z.h + 3 + bh <= innerHeight - 4; bk.classList.toggle('boven', !onder);   // een strook direct onder de figuur (past dat niet: erboven)
+    bk.style.left = Math.max(4, Math.min(innerWidth - bw - 4, z.x)) + 'px'; bk.style.top = (onder ? z.y + z.h + 3 : Math.max(4, z.y - bh - 3)) + 'px'; };
   plaatsBalk();
   const zet = () => { try { const w = f.contentWindow; w.passerZet(l.param.passer);
       $('passerLeefSch').innerHTML = w.passerSchuiven().map(q => `<label>${q.naam} <input type="range" data-id="${q.id}" min="${q.min}" max="${q.max}" step="${q.stap}" value="${q.waarde}"><span class="w">= ${q.tekst}</span></label>`).join(''); plaatsBalk();
