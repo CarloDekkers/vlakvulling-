@@ -369,13 +369,19 @@ svg.grafiek .balk{transform:scaleX(0);transition:transform 1s ease-in-out}
 /* ---------- dialogen ---------- */
 dialog{border:0;border-radius:18px;padding:0;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0005;max-width:min(820px,96vw);width:100%;max-height:92vh;-webkit-user-select:text;user-select:text}
 dialog::backdrop{background:#2e2a2366}
-#passerVenster{max-width:none;max-height:none;width:100vw;height:100dvh;border-radius:0;margin:0;display:none;flex-direction:column;background:var(--bg)}
-#passerVenster[open]{display:flex}
-#passerVenster .pvkop{display:flex;align-items:center;gap:10px;padding:6px 10px 6px 16px;padding-left:calc(env(safe-area-inset-left) + 16px);padding-right:calc(env(safe-area-inset-right) + 10px);padding-top:calc(env(safe-area-inset-top) + 6px);border-bottom:1px solid #0000001a}
-#passerVenster .pvkop b{font-size:17px}#passerVenster .pvruimte{flex:1}
-#passerOpBord{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border:0;border-radius:11px;background:var(--acc);color:#fff;font:inherit;font-weight:700;font-size:15px}
-#passerOpBord svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-#passerVenster iframe{flex:1;width:100%;border:0;display:block}
+#passerVenster{position:fixed;z-index:900;display:flex;flex-direction:column;background:var(--bg);border-radius:16px;box-shadow:0 18px 50px #0005,0 0 0 1px #0000001f;overflow:hidden;min-width:320px;min-height:260px}
+#passerVenster[hidden]{display:none}
+#passerVenster.vol{left:0!important;top:0!important;width:100vw!important;height:100dvh!important;border-radius:0}
+#passerVenster .pvkop{display:flex;align-items:center;gap:6px;padding:5px 6px 5px 14px;border-bottom:1px solid #0000001a;background:#ebe4d4;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+#passerVenster.vol .pvkop{padding-top:calc(env(safe-area-inset-top) + 5px);cursor:default}
+#passerVenster .pvkop b{font-size:16px}#passerVenster .pvruimte{flex:1}
+#passerVenster .pvkop .ik{width:38px;height:38px}
+#passerOpBord{display:flex;align-items:center;gap:7px;height:36px;padding:0 12px;border:0;border-radius:10px;background:var(--acc);color:#fff;font:inherit;font-weight:700;font-size:14px}
+#passerOpBord svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#passerVenster iframe{flex:1;width:100%;border:0;display:block;min-height:0}
+#passerVenster .pvhoek{position:absolute;right:0;bottom:0;width:30px;height:30px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 52%,#0000003a 52%,#0000003a 58%,transparent 58%,transparent 70%,#0000003a 70%,#0000003a 76%,transparent 76%)}
+#passerVenster.vol .pvhoek{display:none}
+#passerVenster.sleept iframe{pointer-events:none}
 .dkop{display:flex;align-items:center;gap:10px;padding:16px 20px 6px}
 .dkop h2{margin:0;flex:1;font-size:22px}
 .dinh{padding:6px 20px 10px;overflow:auto;max-height:calc(92vh - 150px)}
@@ -822,10 +828,10 @@ b.dlt{display:inline-block;width:1.2em;margin-left:-1.2em;font-weight:700}
     <button class="ik" id="stippelKnop" title="Soort lijn: doorgetrokken, streepjes, puntjes, streep-punt (S). Pijlen kies je in het paneel bij de dikte"><svg viewBox="0 0 24 24"><path d="M3 12h3.2M10.4 12h3.2M17.8 12H21"/></svg></button>
     <button class="ik" id="leegKnop" title="Ruimte erbij: een leeg blad onderaan, of een strook links of rechts naast het blad"><svg viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 005 4.5v15A1.5 1.5 0 006.5 21h11a1.5 1.5 0 001.5-1.5V8z"/><path d="M14 3v5h5"/><path d="M12 11.5v6M9 14.5h6"/></svg></button>
     <button class="ik" id="assenKnop" title="Assenstelsel neerzetten (A)"><svg viewBox="0 0 24 24"><path d="M3 15H21M9 21V3M18.5 13L21 15L18.5 17M7 5.5L9 3L11 5.5"/></svg></button>
+    <button class="ik" id="passerKnop" title="Passer: construeren en grafieken tekenen, en het resultaat op het bord zetten"><svg viewBox="0 0 24 24"><path d="M12 1.8v2"/><circle cx="12" cy="5.6" r="1.8"/><path d="M11 7.2 5.8 19.2l-.5 3M13 7.2l4 9.3"/><path d="M15.9 16.9l2.3-1 1.5 3.6-1.2 2.4-1-1.4z" fill="currentColor" stroke-width="1"/></svg></button>
     <button class="ik" id="beeldKnop" title="Invoegen: foto, afbeelding, PDF of plakken"><svg viewBox="0 0 24 24"><path d="M12 3v11"/><path d="M7.5 9.5L12 14l4.5-4.5"/><path d="M4 14.5v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></button><input type="file" id="beeldBestand" accept="image/*,application/pdf,.pdf" hidden>
     <button class="ik" id="deelKnop" title="Delen als pdf: mailen, appen, bewaren of downloaden"><svg viewBox="0 0 24 24"><path d="M12 15V3.5M8 7.5l4-4 4 4"/><path d="M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5H16"/></svg></button>
     <button class="ik" id="grKnop" title="Rekenmachine: de grafische (TI-84) of de gewone (TI-30XS)"><svg viewBox="0 0 24 24"><rect x="5.5" y="2.5" width="13" height="19" rx="2"/><rect x="8" y="5" width="8" height="4" rx=".6"/><path d="M8.5 12.5h.01M12 12.5h.01M15.5 12.5h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01M8.5 18.5h.01M12 18.5h.01M15.5 18.5h.01" stroke-width="2.4"/></svg></button>
-    <button class="ik" id="passerKnop" title="Passer: construeren en grafieken tekenen, en het resultaat op het bord zetten"><svg viewBox="0 0 24 24"><path d="M12 1.8v2"/><circle cx="12" cy="5.6" r="1.8"/><path d="M11 7.2 5.8 19.2l-.5 3M13 7.2l4 9.3"/><path d="M15.9 16.9l2.3-1 1.5 3.6-1.2 2.4-1-1.4z" fill="currentColor" stroke-width="1"/></svg></button>
     <button class="ik" id="lesOpen" title="Les openen: een opgeslagen les terughalen"><svg viewBox="0 0 24 24"><path d="M3.5 18.5V6a1.5 1.5 0 0 1 1.5-1.5h4l2 2h6.5A1.5 1.5 0 0 1 19 8v2"/><path d="M3.5 18.5l2.6-7.2a1.5 1.5 0 0 1 1.4-1h12.3a1 1 0 0 1 .95 1.33L18.3 18.5z"/></svg></button><input type="file" id="lesBestand" accept=".json,application/json" hidden>
     <button class="ik" id="lesBewaar" title="Les opslaan op dit apparaat"><svg viewBox="0 0 24 24"><path d="M5 3.5h11.5l3 3V19a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V5A1.5 1.5 0 0 1 5 3.5z"/><path d="M7.5 3.5v5h8v-5M7.5 20.5v-6.5h9v6.5"/></svg></button>
     <button class="ik" id="printKnop" title="Afdrukken: het hele bord precies zoals het er staat"><svg viewBox="0 0 24 24"><path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/></svg></button>
@@ -946,9 +952,9 @@ FIGUREN (elk op een eigen regel; de app tekent ze)
 - Grafiek: grafiek: y=x^2-4x+3 ; x=-1..5 ; y=-2..6 ; punten: (1,0) (3,0)
   Opties: nog een y=... ; nulpunten ; snijpunten ; toppen ; raaklijn: 3 ; lijn: x=2 ; raster ; schaal: gelijk ; namen: f g ; punten: A(-2,0) B(0,1)
 - Ingesloten gebied (oppervlakte, omwentelingslichaam): altijd inkleuren zoals het boek; elke grens een ongelijkheid, een grafiek met zijn formule: gebied: G: y <= 1+4/(x+2) en y >= 1 en x >= 0 en x <= 2 blauw (naam en kleur zoals het boek)
-- Meetkunde in een assenstelsel ook met grafiek: (de app rekent exact); reken zelf de coördinaten van elk punt uit, ook van snijpunten en raakpunten:
+- Meetkunde in een assenstelsel ook met grafiek: (de app rekent exact); reken elk punt zelf uit, ook snij- en raakpunten:
   grafiek: x=-6..12 ; y=-5..8 ; cirkel: c M(5,3) sqrt(13) paars ; l: 3x + 2y = 8 groen ; punten: P(-4,-3) A(2,1) Q(7,3) B(8.61,3) ; lijnstukken: PM, MB ; kaal
-  Ook: l: y = 2x - 1 rood ; lijnstukken: PA rood, PQ stippel. kaal = zonder getallen langs de assen. Laat x en y minstens 2 verder lopen dan het verste punt.
+  Ook: l: y = 2x - 1 rood ; lijnstukken: PA rood, PQ stippel ; vlak: PAQ grijs (ingekleurd). kaal = zonder getallen langs de assen. x en y lopen minstens 2 verder dan het verste punt.
 - Getallenlijn: getallenlijn: -3..6 ; punten: -2 4 ; interval: -2..4   (een open bolletje: o-2; open naar rechts: interval: 7..)
 - Toenamediagram: toenamediagram: y=x^2 ; x=0..6 ; stap: 1
 - Driehoek: driehoek: ABC ; AC=6, BC=8, AB=? ; recht: C ; hoek: A=? ; licht: AB
@@ -1181,10 +1187,11 @@ Controleer: kloppen alle berekeningen en figuren, staat alles (ook de svg) in é
   <div id="pdfRaster"></div>
 </dialog>
 <dialog id="deelVenster" class="klein"><div class="dinh"><b id="deelTekst">De pdf is klaar</b><div class="rij"><button class="hoofd" id="deelNu">Delen</button><button id="deelDownload">Downloaden</button><button id="deelPrint" hidden>Afdrukken of als pdf bewaren</button><button id="deelDicht">Sluiten</button></div></div></dialog>
-<dialog id="passerVenster">
-  <div class="pvkop"><b>Passer</b><span class="pvruimte"></span><button id="passerOpBord" title="De tekening als plaatje op het bord zetten"><svg viewBox="0 0 24 24"><path d="M12 3v11"/><path d="M7.5 9.5L12 14l4.5-4.5"/><path d="M4 14.5v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>Op het bord</span></button><button class="ik" id="passerSluit" title="Terug naar het bord"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div id="passerVenster" hidden>
+  <div class="pvkop" id="passerKop" title="Sleep om het venster te verplaatsen"><b>Passer</b><span class="pvruimte"></span><button id="passerOpBord" title="De tekening als plaatje op het bord zetten"><svg viewBox="0 0 24 24"><path d="M12 3v11"/><path d="M7.5 9.5L12 14l4.5-4.5"/><path d="M4 14.5v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>Op het bord</span></button><button class="ik" id="passerVol" title="Schermvullend of weer als venster"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button class="ik" id="passerSluit" title="Sluiten (je tekening blijft bewaard)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <iframe id="passerFrame" title="Passer" allow="fullscreen"></iframe>
-</dialog>
+  <div class="pvhoek" id="passerHoek" title="Sleep om groter of kleiner te maken"></div>
+</div>
 <dialog id="rkKeuze" class="klein">
   <div class="dkop"><h2>Rekenmachine</h2><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="dinh menu-lijst">
@@ -1987,7 +1994,13 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
   (o.intervallen || []).forEach((iv, n) => { const [p0, q0] = iv, p = isFinite(p0) ? X(Math.max(x0, p0)) : X(x0) - 10, q = isFinite(q0) ? X(Math.min(x1, q0)) : X(x1) + 16, ya = Y(Math.min(Math.max(0, y0), y1));
     if (q > p) s += `<rect class="vs" style="--d:${0.3 + n * 0.3}s" x="${p}" y="${ya - 6}" width="${q - p}" height="12" rx="6" fill="#1f5fd1" fill-opacity=".35"/>`;
     [p0, q0].forEach((v, k) => { const t = (iv.rand || [])[k]; if (isFinite(v) && v >= x0 && v <= x1 && (t === 'o' || t === '•')) ivRand += `<circle class="vs" style="--d:${0.5 + n * 0.3}s" cx="${X(v)}" cy="${ya}" r="6" fill="${t === 'o' ? '#fff' : '#1f5fd1'}" stroke="#1f5fd1" stroke-width="2.5"/>`; }); });
+  const vhPunten = (() => { const nk = n => n.replace(/[_()]/g, ''), genoemd = {}; for (const q of (o.puntTekst || '').matchAll(/([A-Z]'*(?:_\(\w+\)|_\w|\d)?)\s*\(\s*(-?[\d.]*(?:\/\d+)?\s*(?:pi|π)(?:\/\d+)?|-?[\d.]+(?:\/[\d.]+)?|-?[\d,]+)\s*[;,]\s*(-?[\d.]*(?:\/\d+)?\s*(?:pi|π)(?:\/\d+)?|-?[\d.]+(?:\/[\d.]+)?|-?[\d,]+)\s*\)/g)) genoemd[nk(q[1])] = [ptGetal(q[2]), ptGetal(q[3])]; for (const c of o.cirkels || []) if (c.naam) genoemd[nk(c.naam)] = [c.cx, c.cy]; return t => [...t.matchAll(/([A-Z]'*(?:_\(\w+\)|_\w|\d)?)/g)].map(q => genoemd[nk(q[1])]); })();
   (o.gebieden || []).forEach((t, n) => { const nm = (t.match(/^\s*([A-Z](?:_\w+)?)\s*:\s*/) || [])[1]; if (nm) t = t.replace(/^\s*[A-Z](?:_\w+)?\s*:\s*/, '');   // gebied: G: y <= ... (G komt in het gebied)
+    { const kaal = t.replace(/\s+(rood|blauw|groen|oranje|paars|grijs)\s*$/, '').replace(/\s+/g, '');   // vlak: ABC grijs = de veelhoek ABC ingekleurd
+      if (/^([A-Z]'*(_\(\w+\)|_\w|\d)?){3,}$/.test(kaal)) { const ps = vhPunten(kaal); if (ps.length >= 3 && ps.every(Boolean)) {
+        const kl = KLN[(t.match(/\b(rood|blauw|groen|oranje|paars|grijs)\s*$/) || [])[1]] || '#8a8478';
+        s += `<path class="vs" style="--d:${0.2 + n * 0.4}s" clip-path="url(#c${id})" d="${ps.map((q, i) => (i ? 'L' : 'M') + X(q[0]) + ' ' + Y(q[1])).join('')}Z" fill="${kl}" fill-opacity=".22" stroke="none"/>`; }
+        return; } }
     const mid = {}, d = gebiedPad(t, o.as, x0, x1, y0, y1, X, Y, mid), kl = KLN[(t.match(/\b(rood|blauw|groen|oranje|paars|grijs)\s*$/) || [])[1]] || '#e8557a';
     if (d) s += `<path class="vs" style="--d:${0.2 + n * 0.4}s" clip-path="url(#c${id})" d="${d}" fill="${kl}" fill-opacity=".22" stroke="none"/>`;
     if (d && nm && mid.x != null) s += `<text class="vs" style="--d:${0.6 + n * 0.4}s" x="${r1t(mid.x)}" y="${r1t(mid.y + 8)}" text-anchor="middle" font-size="24" font-style="italic" fill="#2e2a23">${puntNaam(nm)}</text>`; });
@@ -6045,13 +6058,31 @@ function grKnop() {
 let grKiesData = null;
 function grZelfLeeg() { grZelf(null); grTelTitel(); }
 function grTelTitel() { if (TELEFOON) { $('grTitel').textContent = 'Rekenmachine'; $('grEmuReset').textContent = 'Wissen'; $('grEmuBord').textContent = 'Plakken'; } }
-$('passerKnop').addEventListener('click', e => { e.stopPropagation(); sluitPenPaneel(); sluitAssenPaneel(); const f = $('passerFrame'); if (!f.src) f.src = '../passer/'; $('passerVenster').showModal(); });
-$('passerSluit').addEventListener('click', () => $('passerVenster').close());
+const pvMaat = () => { const W = innerWidth, H = innerHeight; let m = null; try { m = JSON.parse(localStorage.getItem('passerVenster') || 'null'); } catch (e) {}
+  if (!m) m = { w: Math.min(980, Math.round(W * 0.62)), h: Math.min(720, Math.round(H * 0.74)) }, m.x = W - m.w - 24, m.y = Math.max(70, Math.round((H - m.h) / 2));
+  m.w = Math.max(320, Math.min(W, m.w)); m.h = Math.max(260, Math.min(H, m.h)); m.x = Math.max(0, Math.min(W - m.w, m.x)); m.y = Math.max(0, Math.min(H - 50, m.y)); return m; };
+function pvZet(m) { const v = $('passerVenster'); v.style.left = m.x + 'px'; v.style.top = m.y + 'px'; v.style.width = m.w + 'px'; v.style.height = m.h + 'px'; }
+function pvBewaar() { const v = $('passerVenster'); if (v.classList.contains('vol')) return; const r = v.getBoundingClientRect(); localStorage.setItem('passerVenster', JSON.stringify({ x: r.left, y: r.top, w: r.width, h: r.height })); }
+$('passerKnop').addEventListener('click', e => { e.stopPropagation(); sluitPenPaneel(); sluitAssenPaneel(); const v = $('passerVenster'), f = $('passerFrame');
+  if (!v.hidden) { v.hidden = true; return; }
+  if (!f.src) f.src = '../passer/'; pvZet(pvMaat()); v.classList.toggle('vol', innerWidth < 700 || innerHeight < 500); v.hidden = false; });   // op een telefoon meteen schermvullend
+$('passerSluit').addEventListener('click', () => { $('passerVenster').hidden = true; });
+$('passerVol').addEventListener('click', () => { const v = $('passerVenster'); v.classList.toggle('vol'); if (!v.classList.contains('vol')) pvZet(pvMaat()); });
+(function () {   // verslepen aan de kop, groter maken aan de hoek
+  const v = $('passerVenster'); let s = null;
+  const start = (e, soort) => { if (v.classList.contains('vol') || e.target.closest('button')) return; e.preventDefault(); const r = v.getBoundingClientRect(); s = { soort, x: e.clientX, y: e.clientY, r, id: e.pointerId }; v.classList.add('sleept'); e.target.setPointerCapture(e.pointerId); };
+  const beweeg = e => { if (!s || e.pointerId !== s.id) return; const dx = e.clientX - s.x, dy = e.clientY - s.y;
+    if (s.soort === 'kop') pvZet({ x: Math.max(-s.r.width + 120, Math.min(innerWidth - 120, s.r.left + dx)), y: Math.max(0, Math.min(innerHeight - 50, s.r.top + dy)), w: s.r.width, h: s.r.height });
+    else pvZet({ x: s.r.left, y: s.r.top, w: Math.max(320, Math.min(innerWidth - s.r.left, s.r.width + dx)), h: Math.max(260, Math.min(innerHeight - s.r.top, s.r.height + dy)) }); };
+  const stop = e => { if (!s || e.pointerId !== s.id) return; s = null; v.classList.remove('sleept'); pvBewaar(); };
+  for (const [el, soort] of [[$('passerKop'), 'kop'], [$('passerHoek'), 'hoek']]) { el.addEventListener('pointerdown', e => start(e, soort)); el.addEventListener('pointermove', beweeg); el.addEventListener('pointerup', stop); el.addEventListener('pointercancel', stop); }
+  $('passerKop').addEventListener('dblclick', e => { if (!e.target.closest('button')) $('passerVol').click(); });
+})();
 $('passerOpBord').addEventListener('click', () => {
   let c; try { c = $('passerFrame').contentWindow.passerPlaatje(); } catch (e) { melding('Passer is nog niet klaar.'); return; }
   const f = Math.min(1, 1600 / Math.max(c.width, c.height)), d = document.createElement('canvas'); d.width = Math.round(c.width * f); d.height = Math.round(c.height * f);
   const g = d.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, d.width, d.height); g.drawImage(c, 0, 0, d.width, d.height);
-  $('passerVenster').close(); plaatsBeeld(d.toDataURL('image/jpeg', 0.9), d.width, d.height, 0.55); melding('De tekening staat op het bord. Je kunt hem verschuiven en groter of kleiner maken.', 3200);
+  $('passerVenster').hidden = true; plaatsBeeld(d.toDataURL('image/jpeg', 0.9), d.width, d.height, 0.45); melding('De tekening staat op het bord. Met de passerknop ga je verder waar je was.', 3200);
 });
 $('grKnop').addEventListener('click', e => { e.stopPropagation(); sluitPenPaneel(); sluitAssenPaneel(); $('rkKeuze').showModal(); });
 $('rkGR').addEventListener('click', () => { $('rkKeuze').close(); grKnop(); });

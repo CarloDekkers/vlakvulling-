@@ -92,7 +92,8 @@ body.smal{--paneelH:38vh}
 body.smal #paneel{width:100%;top:auto;height:var(--paneelH);border-right:0;border-top:1px solid var(--line)}
 body.smal #veld{left:0;bottom:var(--paneelH)}
 body.smal #melding{left:50%;bottom:calc(var(--paneelH) + 16px)}
-body.smal #balk{overflow-x:auto;overflow-y:hidden}
+#balk{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}#balk::-webkit-scrollbar{display:none}#balk>*{flex-shrink:0}
+body.ingebed #balk .naam,body.ingebed #vulKnop{display:none}
 body.smal .naam span{display:none}
 /* de rand tussen invoervenster en tekenvel: verslepen maakt het groter of kleiner */
 #greep{position:fixed;z-index:15;touch-action:none;display:grid;place-items:center;left:calc(var(--paneel) - 7px);top:var(--balk);bottom:0;width:14px;cursor:col-resize}
@@ -1876,6 +1877,7 @@ window.passerPlaatje = () => {   // voor Wiskundeles: de tekening zonder selecti
   kiesId = k; sel = sl; zweefId = z; teken(); return c;
 };
 /* ======================= start ======================= */
+if (window.parent !== window) document.body.classList.add('ingebed');   // in Wiskundeles: het venster heeft al een naam en een knop voor schermvullend
 toonGroepen();
 try { const s = localStorage.getItem('passer'); if (s) { const d = JSON.parse(s); objs = d.objs || []; volg = d.volg || 1; } } catch (e) { objs = []; }
 herbereken(); bewaar(); toonLijst();
