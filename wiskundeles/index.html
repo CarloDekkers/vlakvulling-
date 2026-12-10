@@ -245,6 +245,7 @@ sub{font-size:.62em;vertical-align:-.3em;line-height:0}
 /* grafieken */
 svg.grafiek{display:block;margin:8px 0;font-family:Nunito,system-ui,sans-serif}
 /* letters en getallen in figuren in het lettertype van de uitwerkingen (zoals de x in de tekst) */
+svg.grafiek:not(.gr) text{stroke:none}   /* geen witte rand om getallen en letters: de tekst staat vrij van de lijnen */
 svg.grafiek:not(.gr) text:not(.pt-info):not(.kinfo):not(.gt):not(.zt){font-family:"Times New Roman",Times,"STIX Two Text","Liberation Serif","Noto Serif",serif;font-weight:400}
 svg.grafiek .zg *{vector-effect:non-scaling-stroke}
 svg.grafiek .kromme{fill:none;stroke-width:4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
@@ -1919,10 +1920,12 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
   const asTeksten = [];
   let Ps = P.s;
   if (anim !== 'zoom') Ps = Ps.replace(/<text [^>]*data-as="1"[^>]*>[\s\S]*?<\/text>/g, t => { asTeksten.push(t); return ''; });
+  // een punt O in de oorsprong (ook het middelpunt van een cirkel) heeft al zijn naam: geen tweede O bij de assen
+  if ([...(o.puntTekst || '').matchAll(/\bO\s*\(\s*0\s*[;,]\s*0\s*\)/g)].length || (o.cirkels || []).some(c => c.naam === 'O' && !c.cx && !c.cy)) { const i = asTeksten.findIndex(t => /font-style="italic">O<\/text>$/.test(t)); if (i >= 0) asTeksten.splice(i, 1); }
   if (anim !== 'zoom' && !o.params.length) {
     const vrij = (l, r, t, b) => !fs.some(f => { let lo = Infinity, hi = -Infinity;
       for (let k = 0; k <= 12; k++) { const v = Y(f(x0 + (l + (r - l) * k / 12 - m) / ex)); if (isFinite(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }
-      return hi >= t - 3 && lo <= b + 3; });
+      return hi >= t - 3 && lo <= b + 3; }) && !(o.cirkels || []).some(c => { for (let k = 0; k < 160; k++) { const u = 2 * Math.PI * k / 160, px = X(c.cx + c.r * Math.cos(u)), py = Y(c.cy + c.r * Math.sin(u)); if (px >= l - 4 && px <= r + 4 && py >= t - 4 && py <= b + 4) return true; } return false; });   // ook niet op een cirkel
     const ox = X(Math.min(Math.max(0, x0), x1)), oy = Y(Math.min(Math.max(0, y0), y1));
     for (let i = 0; i < asTeksten.length; i++) { const t = asTeksten[i]; if (!/font-style="italic">O<\/text>$/.test(t)) continue;
       for (const [sx, sy] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) {
