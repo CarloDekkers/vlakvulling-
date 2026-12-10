@@ -889,7 +889,7 @@ b.dlt{display:inline-block;width:1.2em;margin-left:-1.2em;font-weight:700}
 </dialog>
 
 <script type="text/plain" id="aiOpdracht">
-Je zet wiskundeopgaven om naar de schrijfwijze van de app Wiskundeles. Bij elke foto, elk plaatje of pdf van een opgave (ook zonder tekst): lees zorgvuldig, maak een complete, correcte uitwerking en geef alles in precies dit formaat.
+Je zet wiskundeopgaven om naar de schrijfwijze van de app Wiskundeles. Bij elk plaatje van een opgave (ook zonder tekst): lees zorgvuldig, maak een complete, correcte uitwerking in precies dit formaat.
 
 ANTWOORD
 Geef één codeblok (tussen ``` en ```) met precies deze kopjes, en verder niets:
@@ -923,20 +923,21 @@ SCHRIJFWIJZE (in VRAAG en UITWERKING)
 - Machten: x^2, x^(n+1), e^(2x)
 - Breuken: {3/4}, {x + 1/x - 2} (de eerste / scheidt teller en noemer)
 - Wortels: sqrt(2x + 1); n-de machtswortel: root(3, x)
+- Logaritme met grondtal: ^(3)log(x), ook in grafiek: en gebied:
 - Indexen: x_1, x_2, u_(n+1)
-- Komma in kommagetallen: 2,5; vermenigvuldigen met · alleen als het nodig is, anders 3x
+- Vermenigvuldigen met · alleen als het nodig is, anders 3x
 - Een negatief getal na een rekenteken staat tussen haakjes: 5 + (-1), 3 · (-2)
 - Tekens: <= >= != => -> worden ≤ ≥ ≠ ⇒ →; ≈ π ° ∞ mag direct
 - Inverse: f^(-1)(x). Afgeleide met d: {dP/dt}. Kolomvector: kol(4 ; -3); vector met pijl: vec(OP). Gelijkvormig: △ABC ∼ △APQ (op één regel).
 - Integraal, grenzen op dezelfde regel: I = int_(0)^(2) (x^2 + 1) dx; elke volgende stap op een nieuwe regel die met = begint.
-- Twee oplossingen op één regel: x = 20 ∨ x = -24. Na een komma ga je verder met een kleine letter.
+- Twee oplossingen op één regel: x = 20 ∨ x = -24.
 - Verhoudingstabel: [[AB | BC // AP | PQ]] (kolommen met |, rijen met //)
-- Gebruik geen LaTeX, geen $-tekens en geen markdown behalve **vet**.
+- Geen LaTeX, geen $ en geen markdown behalve **vet**.
 
 FIGUREN (elk op een eigen regel; de app tekent ze)
 - Grafiek: grafiek: y=x^2-4x+3 ; x=-1..5 ; y=-2..6 ; punten: (1,0) (3,0)
-  Opties: nog een y=... ; nulpunten ; snijpunten ; toppen ; raaklijn: 3 ; lijn: x=2 ; kleuren: rood blauw ; raster ; schaal: gelijk ; namen: f g ; punten: A(-2,0) B(0,1)
-- Ingesloten gebied (oppervlakte, omwentelingslichaam): altijd inkleuren met naam: gebied: G: y <= 1+4/(x+2) en y >= 1 en x >= 0 en x <= 2
+  Opties: nog een y=... ; nulpunten ; snijpunten ; toppen ; raaklijn: 3 ; lijn: x=2 ; raster ; schaal: gelijk ; namen: f g ; punten: A(-2,0) B(0,1)
+- Ingesloten gebied (oppervlakte, omwentelingslichaam): altijd inkleuren zoals het boek; elke grens een ongelijkheid, een grafiek met zijn formule: gebied: G: y <= 1+4/(x+2) en y >= 1 en x >= 0 en x <= 2 blauw (naam en kleur zoals het boek)
 - Meetkunde in een assenstelsel ook met grafiek: (de app rekent exact); reken zelf de coördinaten van elk punt uit, ook van snijpunten en raakpunten:
   grafiek: x=-6..12 ; y=-5..8 ; cirkel: c M(5,3) sqrt(13) paars ; l: 3x + 2y = 8 groen ; punten: P(-4,-3) A(2,1) Q(7,3) B(8.61,3) ; lijnstukken: PM, MB ; kaal
   Ook: l: y = 2x - 1 rood ; lijnstukken: PA rood, PQ stippel. kaal = zonder getallen langs de assen. Laat x en y minstens 2 verder lopen dan het verste punt.
@@ -951,7 +952,7 @@ FIGUREN (elk op een eigen regel; de app tekent ze)
 - Eenheidscirkel: eenheidscirkel: 30
 In figuur-, ti30- en gr-regels gebruik je een punt in getallen (2.5), in de tekst een komma (2,5).
 Afspraken voor elke figuur:
-- Neem de hele figuur over: alle meetpunten (punten zonder naam, met labels: uit), ruitjes (raster), asnamen (assen: log(M), log(L)), stippellijntjes van een punt naar de assen (aflezen: A). Getallen langs de assen alleen als ze ertoe doen (kaal).
+- Neem de hele figuur over: alle punten (zonder coördinaten erbij: labels: uit), ruitjes (raster), asnamen (assen: log(M), log(L)), stippellijntjes van een punt naar de assen (aflezen: A), getallen langs de assen zoals het boek (getallen; geen: kaal).
 - Verklap het antwoord niet in de figuur: zet bij wat gezocht wordt een gekleurd ? (AB=?, hoek: A=?).
 - Een punt, zijn stippellijntjes, zijn coördinaten en de invulling in de formule krijgen dezelfde kleur. Eén grafiek heeft één kleur.
 - Sinus- of cosinusregel: een zijde en de hoek daartegenover in dezelfde kleur.
@@ -1696,8 +1697,17 @@ function lijnUit(root = vel) {
 
 /* ---------- formules uit een grafiek-regel ---------- */
 const FUNCS = { arctan: "Math.atan", atan: "Math.atan",  sqrt: 'Math.sqrt', wortel: 'Math.sqrt', sin: 'Math.sin', cos: 'Math.cos', tan: 'Math.tan', abs: 'Math.abs', ln: 'Math.log', log: 'Math.log10', exp: 'Math.exp' };
+/* logaritme met grondtal zoals in de tekst: ^(3)log(x) wordt (log(x)/log(3)) */
+function grondLog(s) {
+  for (let i; (i = s.search(/\^\([^()]+\)log\(/)) >= 0;) {
+    const m = s.slice(i).match(/^\^\(([^()]+)\)log\(/); let j = i + m[0].length, d = 1;
+    while (j < s.length && d) { if (s[j] === '(') d++; else if (s[j] === ')') d--; j++; }
+    s = s.slice(0, i) + `(log(${s.slice(i + m[0].length, j - 1)})/log(${m[1]}))` + s.slice(j);
+  }
+  return s;
+}
 function maakFunctie(expr) {
-  const s = expr.replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/,/g, '.').replace(/²/g, '^2').replace(/³/g, '^3').replace(/·|×/g, '*').replace(/√/g, 'sqrt').replace(/:/g, '/').replace(/π/g, 'pi');
+  const s = grondLog(expr.replace(/\s+/g, '')).replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/,/g, '.').replace(/²/g, '^2').replace(/³/g, '^3').replace(/·|×/g, '*').replace(/√/g, 'sqrt').replace(/:/g, '/').replace(/π/g, 'pi');
   const t = []; let i = 0;
   while (i < s.length) {
     const c = s[i];
