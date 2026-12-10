@@ -2006,17 +2006,41 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
     const ln = o.as ? o.as[l.as === 'x' ? 0 : 1] : l.as; if (ln.replace(/_\(|\)/g, '').length > 3) return; const w = 10.5 * (ln + ' = ' + l.ex).length;
     bezet.push(l.as === 'x' ? [X(v) + 7, Y(y1) + 4, w, 20] : [X(x1) - 6 - w, Y(v) - 26, w, 22]); });
   const allePt = [];
-  const plek = (px, py, tekst) => { const w = 10.8 * tekst.length + 8, cx = X(px), cy = Y(py);
-    const opties = [[1, -1], [-1, -1], [1, 1], [-1, 1]].map(([h, v]) => ({ h, v, b: [h > 0 ? cx + 10 : cx - 10 - w, v < 0 ? cy - 28 : cy + 10, w, 20] }));
-    const binnen = q => q.b[0] >= X(x0) - 30 && q.b[0] + q.b[2] <= X(x1) + 30 && q.b[1] >= Y(y1) - 10 && q.b[1] + 20 <= Y(y0) + 30;
+  // wat er al getekend is (in beeldpunten): een label komt er niet doorheen
+  (o.cirkels || []).forEach(c => { if (c.naam) bezet.push([X(c.cx) + 8, Y(c.cy) - 27, 10.8 * c.naam.length + 8, 20]); });
+  const tekenLijnen = [];   // reeksen punten
+  { const pnm = {}; for (const q of (o.puntTekst || '').matchAll(/([A-Z]'*(?:_\(\w+\)|_\w|\d)?)\s*\(\s*(-?[\d.,]+)\s*[;,]\s*(-?[\d.,]+)\s*\)/g)) pnm[q[1].replace(/[_()]/g, '')] = [ptGetal(q[2]), ptGetal(q[3])];
+    for (const c of o.cirkels || []) if (c.naam) pnm[c.naam.replace(/[_()]/g, '')] = [c.cx, c.cy];
+    for (const t of o.lijnstukken || []) { const ps = [...t.matchAll(/([A-Z]'*(?:_\(\w+\)|_\w|\d)?)/g)].map(q => pnm[q[1].replace(/[_()]/g, '')]).filter(Boolean);
+      for (let k = 1; k < ps.length; k++) { const a = ps[k - 1], b = ps[k], n = 40, l = []; for (let i = 0; i <= n; i++) l.push([X(a[0] + (b[0] - a[0]) * i / n), Y(a[1] + (b[1] - a[1]) * i / n)]); tekenLijnen.push(l); } }
+    for (const c of o.cirkels || []) { const l = []; for (let i = 0; i <= 120; i++) { const a = 2 * Math.PI * i / 120; l.push([X(c.cx) + c.r * ex * Math.cos(a), Y(c.cy) - c.r * ey * Math.sin(a)]); } tekenLijnen.push(l); }
+    for (const { f } of o.functies) { const l = []; for (let i = 0; i <= 300; i++) { const x = x0 + (x1 - x0) * i / 300, y = f(x); if (isFinite(y) && y >= y0 && y <= y1) l.push([X(x), Y(y)]); else if (l.length) { tekenLijnen.push(l.splice(0)); } } if (l.length) tekenLijnen.push(l); }
+    for (const v of o.vlijnen || []) tekenLijnen.push([[X(v), Y(y0)], [X(v), Y(y1)]]);
+    if (y0 <= 0 && y1 >= 0) tekenLijnen.push([[X(x0), Y(0)], [X(x1), Y(0)]]);
+    if (x0 <= 0 && x1 >= 0) tekenLijnen.push([[X(0), Y(y0)], [X(0), Y(y1)]]); }
+  const doorLijn = b => tekenLijnen.some(l => { for (let i = 0; i < l.length; i++) { const p = l[i], q = l[i + 1] || p, n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 2));
+      for (let k = 0; k <= n; k++) { const x = p[0] + (q[0] - p[0]) * k / n, y = p[1] + (q[1] - p[1]) * k / n; if (x > b[0] - 4 && x < b[0] + b[2] + 4 && y > b[1] - 2 && y < b[1] + b[3] + 2) return true; } } return false; });
+  (o.cirkels || []).forEach(c => { if (c.naam) allePt.push([c.cx, c.cy, c.naam]); });
+  /* het label bij een punt: zo dicht mogelijk erbij, op de eerste plek zonder lijn, kromme, cirkel of ander label;
+     bij een punt op een cirkel liefst aan de buitenkant */
+  const plek = (px, py, tekst) => { const w = 10.8 * tekst.length + 4, h = 20, cx = X(px), cy = Y(py), g = 6;
+    const opties = [];
+    for (const [hx, vy] of [[1, -1], [-1, -1], [1, 1], [-1, 1], [1, 0], [-1, 0], [0, -1], [0, 1]]) { const gg = hx && vy ? g - 2 : g;
+      opties.push({ b: [hx > 0 ? cx + gg : hx < 0 ? cx - gg - w : cx - w / 2, vy < 0 ? cy - gg - h : vy > 0 ? cy + gg : cy - h / 2, w, h], hx, vy }); }
+    const binnen = q => q.b[0] >= X(x0) - 20 && q.b[0] + q.b[2] <= X(x1) + 20 && q.b[1] >= Y(y1) - 8 && q.b[1] + h <= Y(y0) + 20;
     const afst = (b, x, y) => Math.hypot(Math.max(b[0] - x, 0, x - b[0] - b[2]), Math.max(b[1] - y, 0, y - b[1] - b[3]));
     const eigen = q => { const d = afst(q.b, cx, cy); return !allePt.some(([ax, ay]) => (Math.abs(X(ax) - cx) > 1 || Math.abs(Y(ay) - cy) > 1) && afst(q.b, X(ax), Y(ay)) < d + 6); };   // het label staat het dichtst bij zijn eigen punt
-    const vrij = q => eigen(q) && !bezet.some(r => q.b[0] < r[0] + r[2] && r[0] < q.b[0] + q.b[2] && q.b[1] < r[1] + r[3] && r[1] < q.b[1] + q.b[3]);
-    const voorkeur = opties.filter(q => (py >= 0) === (q.v < 0)).concat(opties.filter(q => (py >= 0) !== (q.v < 0))).sort((a, b) => (X(px) > X(x1) - 90 ? a.h - b.h : 0));
-    const q = voorkeur.find(q => binnen(q) && vrij(q)) || voorkeur.find(binnen) || voorkeur[0]; bezet.push(q.b);
-    return `x="${q.h > 0 ? cx + 10 : cx - 10}" text-anchor="${q.h > 0 ? 'start' : 'end'}" y="${q.v < 0 ? cy - 12 : cy + 26}"`; };
+    const vrij = q => !bezet.some(r => q.b[0] < r[0] + r[2] + 2 && r[0] < q.b[0] + q.b[2] + 2 && q.b[1] < r[1] + r[3] + 2 && r[1] < q.b[1] + q.b[3] + 2);
+    const opC = (o.cirkels || []).find(c => Math.abs(Math.hypot(px - c.cx, py - c.cy) - c.r) < 1e-3 * (c.r + 1));
+    const wil = q => { if (opC) { const ux = px - opC.cx, uy = py - opC.cy, n = Math.hypot(ux, uy) || 1, mx = q.hx, my = -q.vy, m = Math.hypot(mx, my) || 1; return -(ux * mx + uy * my) / n / m; }
+      return (q.vy < 0) === (py >= 0) ? (q.hx > 0 ? 0 : 0.3) : 0.6; };
+    const score = q => (binnen(q) ? 0 : 100) + (vrij(q) ? 0 : 40) + (doorLijn(q.b) ? 20 : 0) + (eigen(q) ? 0 : 10) + wil(q);
+    const q = opties.slice().sort((a, b) => score(a) - score(b))[0]; bezet.push(q.b);
+    return `x="${Math.round(q.b[0] * 10) / 10}" text-anchor="start" y="${Math.round((q.b[1] + 16) * 10) / 10}"`; };
   if (o.puntTekst) {
     const pts = [...o.puntTekst.matchAll(/([A-Z][A-Za-z']*_?\(?[a-z0-9]?\)?)?\s*\(\s*(-?[\d.]*(?:\/\d+)?\s*(?:pi|π)(?:\/\d+)?|-?[\d.]+(?:\/[\d.]+)?|-?[\d,]+)\s*[;,]\s*(-?[\d.]*(?:\/\d+)?\s*(?:pi|π)(?:\/\d+)?|-?[\d.]+(?:\/[\d.]+)?|-?[\d,]+)\s*\)/g)].map(m => [ptGetal(m[2]), ptGetal(m[3]), m[1]]);
+    const middens = new Set((o.cirkels || []).filter(c => c.naam).map(c => c.naam));
+    for (let k = pts.length - 1; k >= 0; k--) if (pts[k][2] && middens.has(pts[k][2])) pts.splice(k, 1);   // het middelpunt staat er al (bij de cirkel)
     pts.forEach(q => allePt.push(q));
     pts.forEach(([px, py, naam], n) => {
       const d = 0.4 + o.functies.length * 1.3 + n * 0.35;
