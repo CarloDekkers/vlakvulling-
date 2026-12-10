@@ -979,10 +979,10 @@ Controleer: kloppen alle berekeningen en figuren, staat alles (ook de svg) in é
         <div class="ai-rm"><span>Rekenmachine</span><button data-rm="ti30" class="aan">TI-30</button><button data-rm="gr">GR</button><button data-rm="geen">geen</button></div>
         <button class="ai-knop" id="aiVast">Kopieer de vaste opdracht</button>
         <p class="ai-uitleg">Maak in je AI-app één keer een vaste plek voor Wiskundeles en plak de opdracht bij de instructies. <b>ChatGPT</b>: Projecten, Nieuw project, Instructies. <b>Claude</b>: Projects, nieuw project, Project instructions. <b>Gemini</b>: Gems, Nieuwe Gem, Instructies. Daarna stuur je in dat project alleen nog het plaatje. Gebruik je een andere rekenmachine, maak dan een tweede project.</p>
-        <label class="ai-adres">Adres van je project (mag leeg)<input id="aiAdres" type="url" inputmode="url" placeholder="plak hier de link van je project, bijvoorbeeld https://chatgpt.com/g/…"></label>
+        <label class="ai-adres">Adres van je project (mag leeg; de knop van die app opent dan meteen je project)<input id="aiAdres" type="url" inputmode="url" placeholder="plak hier de link van je project, bijvoorbeeld https://chatgpt.com/g/…"></label>
       </details>
       <div class="ai-stap"><i>1</i><label class="ai-knop" id="aiKiesKnop"><input type="file" id="aiBestand" accept="image/*,application/pdf,.pdf,.heic,.heif"><span id="aiKiesTekst">Kies foto of bestand</span></label><span id="aiGekozen"></span></div>
-      <div class="ai-stap"><i>2</i><div class="ai-apps"><button class="ai-knop" id="aiMijn" disabled hidden>Kopieer plaatje en open mijn project</button><span class="ai-web"><span id="aiWebTekst">Kopieer plaatje en open:</span> <button data-web="https://chatgpt.com/">ChatGPT</button><button data-web="https://claude.ai/new">Claude</button><button data-web="https://gemini.google.com/app">Gemini</button><button data-web="https://copilot.microsoft.com/">Copilot</button><button data-web="">alleen kopiëren</button></span></div></div>
+      <div class="ai-stap"><i>2</i><div class="ai-apps"><span class="ai-web"><span id="aiWebTekst">Kopieer plaatje en open:</span> <button data-web="https://chatgpt.com/">ChatGPT</button><button data-web="https://claude.ai/new">Claude</button><button data-web="https://gemini.google.com/app">Gemini</button><button data-web="https://copilot.microsoft.com/">Copilot</button><button data-web="">alleen kopiëren</button></span></div></div>
       <div class="ai-stap"><i>3</i><button class="ai-knop" id="aiPlak">Plak het antwoord</button></div>
       <p class="ai-uitleg">Kies de foto, pdf of het plaatje van de opgave. Het plaatje gaat naar het klembord en je AI opent: plak het in je Wiskundeles-project en verstuur. Kopieer het antwoord van de AI en tik hier op <b>Plak het antwoord</b>. De opgave, de uitwerking en de nagetekende figuren worden ingevuld. Kijk het na en tik op <b>Bewaren</b>.</p>
       <div id="aiHand" hidden><textarea id="aiTekst" placeholder="Plak hier het antwoord van de AI"></textarea><button id="aiInvullen">Invullen</button></div>
@@ -8711,7 +8711,7 @@ function aiMaakPng() {
 function aiIsPdf(f) { return /pdf/i.test(f.type) || /\.pdf$/i.test(f.name || ''); }
 function aiKeuzeBij() {
   const f = aiFile, adres = opslag.lees('aiAdres', '');
-  $('aiMijn').hidden = !adres; $('aiMijn').disabled = !f; $('aiWebTekst').textContent = adres ? 'of open:' : 'Kopieer plaatje en open:';
+  $('aiWebTekst').textContent = 'Kopieer plaatje en open:';
   document.querySelectorAll('#aiBlok [data-web]').forEach(b => b.disabled = !f);
   $('aiKiesTekst').textContent = f ? 'Ander bestand' : 'Kies foto of bestand';
   if (!f) { $('aiGekozen').innerHTML = ''; return; }
@@ -8743,8 +8743,10 @@ function aiKopieerPlaatje(adres) {
   gelukt.then(() => melding(adres ? 'Het plaatje staat op het klembord: plak het in je Wiskundeles-project en verstuur' : 'Het plaatje staat op het klembord', 6000),
     () => melding('Het plaatje kon niet op het klembord. Voeg het bestand ' + (aiFile.name ? '"' + aiFile.name + '" ' : '') + 'daar zelf toe.', 6000));
 }
-$('aiMijn').addEventListener('click', () => aiKopieerPlaatje(opslag.lees('aiAdres', '')));
-$('aiBlok').addEventListener('click', e => { const b = e.target.closest('[data-web]'); if (b) aiKopieerPlaatje(b.dataset.web); });
+// staat er een projectadres, dan opent de knop van diezelfde app (ChatGPT, Claude, ...) meteen dat project
+const aiHost = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+$('aiBlok').addEventListener('click', e => { const b = e.target.closest('[data-web]'); if (!b) return; const adres = opslag.lees('aiAdres', ''), web = b.dataset.web;
+  aiKopieerPlaatje(web && adres && aiHost(adres) === aiHost(web) ? adres : web); });
 /* tekeningen van de AI: alleen tekenvormen, geen scripts of links naar buiten */
 function aiSchoneSvg(code) {
   const d = new DOMParser().parseFromString(code, 'image/svg+xml'), svg = d.documentElement;
