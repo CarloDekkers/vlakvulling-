@@ -884,7 +884,7 @@ ANTWOORD
 Geef één codeblok (tussen ``` en ```) met precies deze kopjes, en verder niets:
 
 TITEL: korte titel van de opgave
-NUMMER: het nummer van de opgave zoals op de foto (staat er geen nummer, schrijf 1)
+NUMMER: het nummer van de opgave precies zoals op de foto, meestal vet vóór de eerste regel (bijvoorbeeld 28; kijk goed naar elk cijfer; staat er geen nummer, schrijf 1)
 ONDERWERP: het onderwerp in een paar woorden, bijvoorbeeld Kwadratische vergelijkingen
 VRAAG:
 (de tekst van de opgave, regel voor regel)
@@ -898,6 +898,7 @@ VRAAG
 - Deelvragen schrijf je als **a** tekst, **b** tekst (elk op een eigen regel).
 - Elke figuur, tekening, foto of schets van de opgave maak je na, op de plek waar hij in de opgave staat, op een eigen regel in de VRAAG:
   * een grafiek, getallenlijn, toenamediagram, driehoek, twee gelijkvormige driehoeken, hoek of eenheidscirkel met een figuurregel (zie FIGUREN);
+  * een figuur met een assenstelsel altijd met grafiek: (ook met cirkels, raaklijnen en lijnstukken), nooit als zelfgetekende svg;
   * al het andere (een situatieschets, ruimtefiguur, vierhoek, cirkel met koorden, tabel met plaatje, kaart, foto van een gebouw of voorwerp) teken je zelf als svg (zie TEKENINGEN) en zet je in de VRAAG met de regel figuur: _1 (de tweede tekening figuur: _2 enzovoort). Wil je de tekening rechts naast de tekst, schrijf dan figuur rechts: _1
 - Een tekening of schets die bij de uitwerking hoort mag ook, met figuur: _3 als regel in de UITWERKING.
 
@@ -934,6 +935,10 @@ FIGUREN (elk op een eigen regel; de app tekent ze en zorgt dat tekst niet door l
 - Grafiek: grafiek: y=x^2-4x+3 ; x=-1..5 ; y=-2..6 ; punten: (1,0) (3,0)
   Meer grafieken: nog een y=... ; extra opties: ; nulpunten ; snijpunten ; toppen ; raaklijn: 3 ; lijn: x=2 ; kleuren: rood blauw ; raster ; schaal: gelijk ; namen: f g
   Kies x=..  en y=.. zo dat alle belangrijke punten goed te zien zijn. Benoemde punten: punten: A(-2,0) B(0,1)
+- Meetkunde in een assenstelsel (cirkels, lijnen, raaklijnen, lijnstukken, punten) teken je ook met grafiek:. De app rekent dan alles exact uit; reken zelf de coördinaten van elk punt uit (een snijpunt of raakpunt dus ook):
+  grafiek: x=-6..12 ; y=-5..8 ; cirkel: c M(5,3) sqrt(13) paars ; l: 3x + 2y = 8 groen ; punten: P(-4,-3) A(2,1) Q(7,3) B(8.61,3) ; lijnstukken: PM, MB ; kaal
+  cirkel: naam middelpunt(x,y) straal (een wortel als sqrt(13)), met een kleur erachter; een lijn met naam en kleur: l: 3x + 2y = 8 groen (of l: y = 2x - 1 rood); lijnstukken tussen benoemde punten: lijnstukken: PM, MB (of PA rood, of PQ stippel); kaal = zonder getallen langs de assen (zoals in het boek als daar geen getallen staan).
+  Laat x en y minstens 2 verder lopen dan het verste punt of de cirkel, zodat er rondom plaats is voor de letters.
 - Getallenlijn: getallenlijn: -3..6 ; punten: -2 4 ; interval: -2..4   (een open bolletje: o-2; open naar rechts: interval: 7..)
 - Toenamediagram: toenamediagram: y=x^2 ; x=0..6 ; stap: 1
 - Driehoek: driehoek: ABC ; AC=6, BC=8, AB=? ; recht: C ; hoek: A=? ; licht: AB
@@ -959,7 +964,8 @@ Regels:
 - Punten: circle r="4" fill="#2e2a23".
 - Tekst: font-family="Times New Roman,Times,STIX Two Text,Liberation Serif,serif" font-size="24" fill="#2e2a23". Puntnamen en variabelen (A, B, x, h, α) cursief met font-style="italic", getallen en eenheden recht (12 m, 35°). Kommagetallen met een komma. Gebruik echte tekens: − · √ ° π α β.
 - Tekst raakt nooit een lijn, rand, punt of andere tekst: houd overal minstens 6 vrij. Zet een maat naast de zijde (buiten de figuur), een puntnaam schuin buiten de hoek, een hoekmaat in de opening van de hoek.
-- Een assenstelsel teken je liever met de figuurregel grafiek:. Moet het toch in svg: assen stroke="#4a443a" stroke-width="2", x en y cursief bij het eind van de as, O linksonder de oorsprong, getallen langs de assen font-size="20".
+- Een figuur met een assenstelsel teken je nooit in svg, maar met grafiek: (zie FIGUREN).
+- Reken bij een tekening op schaal elke coördinaat uit met dezelfde schaal, en controleer: ligt een punt dat op een lijn of cirkel hoort ook echt daarop, gaat een raaklijn door het raakpunt, staat een rechte hoek echt recht?
 - Zet geen titel of uitleg in de tekening; die staat in de tekst.
 
 REKENMACHINE
@@ -5022,7 +5028,8 @@ function regelHTML(r) {
   { const dv = t.match(/^([a-p])(?:\)\s*|\s+(?=[A-ZÀ-Ý][a-zà-ÿ]))/); if (dv && !gl) return `<b class="dlt">${dv[1]}.</b>` + naLabel(t.slice(dv[0].length)); }
   try {
     { const f = t.match(/^figuur(\s+rechts)?\s*:\s*(.+)$/i);
-      if (f) { const k = f[2].trim(), svg = huidig && huidig.figuren && huidig.figuren[k];
+      if (f) { const k = f[2].trim(); let svg = huidig && huidig.figuren && huidig.figuren[k];
+        if (svg && /^<svg(?![^>]*\sclass=)[^>]*data-ontwijk/.test(svg)) svg = svg.replace('<svg', '<svg class="grafiek"');   // eigen tekeningen (AI): ook de letters nakijken
         if (!svg) throw new Error('figuur ' + k + ' ontbreekt');
         const sch = svg.match(/data-schuif="([^"]*)"/), sp = sch && sch[1].split('|');   // naam|van|tot|stap|begin|decimalen
         const regel = sp ? `<span class="schuif"><button class="sspeel" title="Laat bewegen">▶</button><input type="range" min="${sp[1]}" max="${sp[2]}" step="${sp[3]}" value="${sp[4]}"><span class="sw">${fmt(sp[0])} = <b>${String((+sp[4]).toFixed(+sp[5] || 2)).replace('.', ',')}</b></span></span>` : '';
@@ -5533,13 +5540,14 @@ function figOntwijk(g) {
     return false; };
   const info = teksten.filter(t => zicht(t) || t.closest('[data-stap],[data-tot]')).map(t => ({ t, d: doos(t), dyn: dyn(t) || t.hasAttribute('data-vast'), draai: t.dataset.otr && !/^translate\([^)]*\)$/.test(t.dataset.otr) }));
   const klaar = new Map(), los = [];
-  if (g._streng) for (const x of info) if (x.t.dataset.as) { if (raakt(x.d, x.t, new Map())) figHalo(x.t); klaar.set(x.t, x.d); }   // getallen langs de assen blijven op hun plek; gaat er een lijn door, dan wijkt die lijn
+  const isO = t => t.dataset.as && t.textContent.trim() === 'O';   // de oorsprong: geen getal op een as, die mag opzij
+  if (g._streng) for (const x of info) if (x.t.dataset.as && !isO(x.t)) { if (raakt(x.d, x.t, new Map())) figHalo(x.t); klaar.set(x.t, x.d); }   // getallen langs de assen blijven op hun plek; gaat er een lijn door, dan wijkt die lijn
   for (const x of info) { if (klaar.has(x.t)) continue; if (x.dyn || x.draai || x.t.closest('[data-kolom]') || !raakt(x.d, x.t, klaar)) klaar.set(x.t, x.d); else los.push(x); }
   for (const x of los) {
-    const soort = x.t.dataset.as, kand = [], ring = (rmax) => { for (let r = 2; r <= rmax; r += 2) { const n = Math.max(8, Math.round(r * 1.2)); for (let i = 0; i < n; i++) { const a = 2 * Math.PI * i / n; kand.push([Math.round(r * Math.cos(a)), Math.round(r * Math.sin(a))]); } } };
+    const soort = isO(x.t) ? 'o' : x.t.dataset.as, kand = [], ring = (rmax) => { for (let r = 2; r <= rmax; r += 2) { const n = Math.max(8, Math.round(r * 1.2)); for (let i = 0; i < n; i++) { const a = 2 * Math.PI * i / n; kand.push([Math.round(r * Math.cos(a)), Math.round(r * Math.sin(a))]); } } };
     if (soort === 'x') for (let r = 2; r <= 40; r += 2) for (const dy of [r, -r]) for (const dx of [0, -2, 2]) kand.push([dx, dy]);
     if (soort === 'y') for (let r = 2; r <= 40; r += 2) for (const dx of [-r, r]) for (const dy of [0, -2, 2]) kand.push([dx, dy]);
-    if (g._streng && soort) { kand.length = 0; ring(6); } else ring(soort === 'o' ? 36 : soort ? 44 : g._streng ? 110 : 70);
+    if (g._streng && soort) { kand.length = 0; ring(soort === 'o' ? 40 : 6); }   // de O mag iets verder van de oorsprong af als er een lijn door loopt else ring(soort === 'o' ? 36 : soort ? 44 : g._streng ? 110 : 70);
     let best = null;
     for (const [dx, dy] of kand) { const d = { l: x.d.l + dx, r: x.d.r + dx, t: x.d.t + dy, b: x.d.b + dy }; if (!raakt(d, x.t, klaar)) { best = [dx, dy, d]; break; } }
     if (!best && soort !== 'o' && (g._streng || g.hasAttribute('data-ontwijk'))) { figHalo(x.t); klaar.set(x.t, x.d); continue; }   // geen vrije plek (een getal op de as waar een kromme doorheen gaat): de lijn wijkt onder het getal
@@ -8720,7 +8728,7 @@ function aiSchoneSvg(code) {
   if (!svg.getAttribute('viewBox')) { const w = parseFloat(svg.getAttribute('width')) || 480, h = parseFloat(svg.getAttribute('height')) || 320; svg.setAttribute('viewBox', `0 0 ${w} ${h}`); }
   const vb = svg.getAttribute('viewBox').trim().split(/[\s,]+/).map(Number);
   svg.setAttribute('width', vb[2]); svg.setAttribute('height', vb[3]);
-  svg.setAttribute('data-ontwijk', '1'); svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  svg.setAttribute('data-ontwijk', '1'); svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); svg.setAttribute('class', 'grafiek');   // grafiek: dan worden de letters nagekeken (vrij van lijnen)
   return new XMLSerializer().serializeToString(svg).replace(/ xmlns:\w+="[^"]*"/g, '');
 }
 let eFiguren = null;

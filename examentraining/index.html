@@ -4950,13 +4950,14 @@ function figOntwijk(g) {
     return false; };
   const info = teksten.filter(t => zicht(t) || t.closest('[data-stap],[data-tot]')).map(t => ({ t, d: doos(t), dyn: dyn(t) || t.hasAttribute('data-vast'), draai: t.dataset.otr && !/^translate\([^)]*\)$/.test(t.dataset.otr) }));
   const klaar = new Map(), los = [];
-  if (g._streng) for (const x of info) if (x.t.dataset.as) { if (raakt(x.d, x.t, new Map())) figHalo(x.t); klaar.set(x.t, x.d); }   // getallen langs de assen blijven op hun plek; gaat er een lijn door, dan wijkt die lijn
+  const isO = t => t.dataset.as && t.textContent.trim() === 'O';   // de oorsprong: geen getal op een as, die mag opzij
+  if (g._streng) for (const x of info) if (x.t.dataset.as && !isO(x.t)) { if (raakt(x.d, x.t, new Map())) figHalo(x.t); klaar.set(x.t, x.d); }   // getallen langs de assen blijven op hun plek; gaat er een lijn door, dan wijkt die lijn
   for (const x of info) { if (klaar.has(x.t)) continue; if (x.dyn || x.draai || x.t.closest('[data-kolom]') || !raakt(x.d, x.t, klaar)) klaar.set(x.t, x.d); else los.push(x); }
   for (const x of los) {
-    const soort = x.t.dataset.as, kand = [], ring = (rmax) => { for (let r = 2; r <= rmax; r += 2) { const n = Math.max(8, Math.round(r * 1.2)); for (let i = 0; i < n; i++) { const a = 2 * Math.PI * i / n; kand.push([Math.round(r * Math.cos(a)), Math.round(r * Math.sin(a))]); } } };
+    const soort = isO(x.t) ? 'o' : x.t.dataset.as, kand = [], ring = (rmax) => { for (let r = 2; r <= rmax; r += 2) { const n = Math.max(8, Math.round(r * 1.2)); for (let i = 0; i < n; i++) { const a = 2 * Math.PI * i / n; kand.push([Math.round(r * Math.cos(a)), Math.round(r * Math.sin(a))]); } } };
     if (soort === 'x') for (let r = 2; r <= 40; r += 2) for (const dy of [r, -r]) for (const dx of [0, -2, 2]) kand.push([dx, dy]);
     if (soort === 'y') for (let r = 2; r <= 40; r += 2) for (const dx of [-r, r]) for (const dy of [0, -2, 2]) kand.push([dx, dy]);
-    if (g._streng && soort) { kand.length = 0; ring(6); } else ring(soort === 'o' ? 36 : soort ? 44 : g._streng ? 110 : 70);
+    if (g._streng && soort) { kand.length = 0; ring(soort === 'o' ? 40 : 6); }   // de O mag iets verder van de oorsprong af als er een lijn door loopt else ring(soort === 'o' ? 36 : soort ? 44 : g._streng ? 110 : 70);
     let best = null;
     for (const [dx, dy] of kand) { const d = { l: x.d.l + dx, r: x.d.r + dx, t: x.d.t + dy, b: x.d.b + dy }; if (!raakt(d, x.t, klaar)) { best = [dx, dy, d]; break; } }
     if (!best && soort !== 'o' && (g._streng || g.hasAttribute('data-ontwijk'))) { figHalo(x.t); klaar.set(x.t, x.d); continue; }   // geen vrije plek (een getal op de as waar een kromme doorheen gaat): de lijn wijkt onder het getal
