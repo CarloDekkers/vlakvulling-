@@ -94,6 +94,14 @@ body.smal #veld{left:0;bottom:var(--paneelH)}
 body.smal #melding{left:50%;bottom:calc(var(--paneelH) + 16px)}
 #balk{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}#balk::-webkit-scrollbar{display:none}#balk>*{flex-shrink:0}
 body.ingebed #balk .naam,body.ingebed #vulKnop{display:none}
+/* bordmodus (Wiskundeles): alleen het tekenvel, met schuifknoppen; punten kun je verslepen */
+body.bord #balk,body.bord #paneel,body.bord #greep,body.bord #hint{display:none!important}
+body.bord #veld{left:0!important;top:0!important;bottom:0!important}
+#schuivers{position:fixed;left:8px;top:8px;z-index:30;display:flex;flex-direction:column;gap:4px;padding:6px 10px;border-radius:12px;background:#fffaf0e8;box-shadow:0 2px 10px #0002;max-width:calc(100% - 16px);max-height:calc(100% - 16px);overflow:auto}
+#schuivers[hidden]{display:none}
+#schuivers label{display:flex;align-items:center;gap:8px;font:italic 18px var(--serif, 'Times New Roman', serif);white-space:nowrap}
+#schuivers input{width:min(170px,40vw);accent-color:var(--acc)}
+#schuivers .w{font-style:normal;min-width:3.2em}
 body.smal .naam span{display:none}
 /* de rand tussen invoervenster en tekenvel: verslepen maakt het groter of kleiner */
 #greep{position:fixed;z-index:15;touch-action:none;display:grid;place-items:center;left:calc(var(--paneel) - 7px);top:var(--balk);bottom:0;width:14px;cursor:col-resize}
@@ -132,6 +140,7 @@ body.smal #greep::after{width:44px;height:5px}
 <div id="greep" title="Sleep om groter of kleiner te maken"></div>
 <main id="veld"><canvas id="cv"></canvas><div id="hint"></div></main>
 <div id="menu" class="popup" hidden></div>
+<div id="schuivers" hidden></div>
 <div id="vraag" class="popup" hidden><label id="vraagTekst"></label><input id="vraagIn" autocomplete="off"><div class="rij"><button id="vraagNee">Annuleren</button><button class="ok" id="vraagJa">OK</button></div></div>
 <div id="hulp" class="popup" hidden>
   <button class="sluit" id="hulpDicht">×</button>
@@ -920,6 +929,7 @@ function polylijn(o) {   // in wereldcoördinaten, stukken zonder sprongen
 const cv = $('cv'), ctx = cv.getContext('2d');
 let W = 800, H = 600, DPR = 1;
 const view = { ox: 400, oy: 300, s: 50 };
+const BORD = /[?&]bord\b/.test(location.search);
 const opties = { raster: true, assen: true };
 const X = x => view.ox + x * view.s, Y = y => view.oy - y * view.s;
 const WX = sx => (sx - view.ox) / view.s, WY = sy => (view.oy - sy) / view.s;
@@ -1821,7 +1831,7 @@ function bewaar() {
   const s = JSON.stringify({ objs: objs.map(bewaarVorm), volg });
   if (hist[hpos] === s) return;
   hist = hist.slice(0, hpos + 1); hist.push(s); hpos = hist.length - 1; if (hist.length > 200) { hist.shift(); hpos--; }
-  try { localStorage.setItem('passer', s); } catch (e) {}
+  if (!BORD) try { localStorage.setItem('passer', s); } catch (e) {}
   knoppen();
 }
 function laad(s) { const d = JSON.parse(s); objs = d.objs; volg = d.volg; kiesId = null; sel = []; herbereken(); toonLijst(); teken(); }
@@ -1877,9 +1887,25 @@ window.passerPlaatje = () => {   // voor Wiskundeles: de tekening zonder selecti
   kiesId = k; sel = sl; zweefId = z; teken(); return c;
 };
 /* ======================= start ======================= */
-if (window.parent !== window) document.body.classList.add('ingebed');   // in Wiskundeles: het venster heeft al een naam en een knop voor schermvullend
+if (window.parent !== window) document.body.classList.add('ingebed');
+if (BORD) document.body.classList.add('bord');
+function toonSchuivers() {   // bordmodus: een schuifknop per parameter
+  const L = objs.filter(o => o.soort === 'schuif'), el = $('schuivers'); el.hidden = true || !L.length; if (el.hidden) return;
+  el.innerHTML = L.map(o => `<label>${naamHTML(o.naam)} <input type="range" data-bs="${o.id}" min="${o.def.min}" max="${o.def.max}" step="${o.def.stap}" value="${o.def.waarde}"><span class="w" data-bw="${o.id}">= ${getal(o.def.waarde)}</span></label>`).join('');
+}
+$('schuivers').addEventListener('input', e => { const o = idMap.get(e.target.dataset.bs); if (!o) return; o.def.waarde = +e.target.value; herbereken(); teken(); const w = document.querySelector(`[data-bw="${o.id}"]`); if (w) w.textContent = '= ' + getal(o.def.waarde); });
+$('schuivers').addEventListener('change', () => bewaar());
+window.passerSchuiven = () => objs.filter(o => o.soort === 'schuif').map(o => ({ id: o.id, naam: naamHTML(o.naam), min: o.def.min, max: o.def.max, stap: o.def.stap, waarde: o.def.waarde, tekst: getal(o.def.waarde) }));
+window.passerZetSchuif = (id, v, klaar) => { const o = idMap.get(id); if (!o) return ''; o.def.waarde = +v; herbereken(); teken(); if (klaar) bewaar(); return getal(o.def.waarde); };
+window.passerData = () => ({ app: 'Passer', versie: 1, objs: objs.map(bewaarVorm), volg, beeld: { s: view.s, x: WX(W / 2), y: WY(H / 2), w: W }, opties: { ...opties } });
+window.passerZet = d => {   // een figuur van het bord laden; de schaal past zich aan de breedte aan
+  objs = JSON.parse(JSON.stringify(d.objs || [])); volg = d.volg || objs.length + 1; kiesId = null; sel = [];
+  if (d.opties) { Object.assign(opties, d.opties); $('rasterKnop').classList.toggle('aan', opties.raster); $('assenKnop').classList.toggle('aan', opties.assen); }
+  if (d.beeld) { view.s = d.beeld.s * (d.beeld.w ? W / d.beeld.w : 1); view.ox = W / 2 - d.beeld.x * view.s; view.oy = H / 2 + d.beeld.y * view.s; }
+  herbereken(); bewaar(); toonLijst(); toonSchuivers(); teken();
+};   // in Wiskundeles: het venster heeft al een naam en een knop voor schermvullend
 toonGroepen();
-try { const s = localStorage.getItem('passer'); if (s) { const d = JSON.parse(s); objs = d.objs || []; volg = d.volg || 1; } } catch (e) { objs = []; }
+if (!BORD) try { const s = localStorage.getItem('passer'); if (s) { const d = JSON.parse(s); objs = d.objs || []; volg = d.volg || 1; } } catch (e) { objs = []; }
 herbereken(); bewaar(); toonLijst();
 /* indeling: breed = invoer links, smal = invoer onder; de rand is te verslepen */
 const maten = (() => { try { return JSON.parse(localStorage.getItem('passerMaten')) || {}; } catch (e) { return {}; } })();
