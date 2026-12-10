@@ -68,6 +68,9 @@ body.smal .instel .instelKlaar{display:block;margin:10px 0 0 auto;font:inherit;f
 .br>span:first-child{border-bottom:1px solid currentColor;padding:0 2px}
 .wt{white-space:nowrap}.wt>span{border-top:1px solid currentColor;padding:0 1px}
 .wsk sup{font-size:.72em;line-height:0}
+.intg{display:inline-flex;align-items:center;vertical-align:middle;margin-right:7px}.intg .is{font-size:1.6em;line-height:1;font-style:italic;margin-top:-.08em}
+.intg .ig{display:inline-flex;flex-direction:column;justify-content:space-between;font-size:.68em;line-height:1.05;margin-left:2px;height:2.1em}
+.intg .ig span:first-child{margin-left:.5em}
 .acc{font-style:normal;margin-left:2.5px;letter-spacing:.5px}
 .palet{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 4px}
 .instel .palet{display:grid;grid-template-columns:repeat(6,26px);gap:6px}.instel .palet button{width:26px;height:26px}
@@ -1768,7 +1771,7 @@ function beschrijf(o) {
     case 'veelhoek': return `${nm}: oppervlakte ${getal(w.opp)}`;
     case 'kromme': return `${nm}: (${druk(lees(o.def.x))}, ${druk(lees(o.def.y))}), ${veilig(() => druk(lees(o.def.a)))} ≤ <i>${o.def.v}</i> ≤ ${veilig(() => druk(lees(o.def.b)))}`;
     case 'impliciet': return `${nm}: ${veilig(() => druk(lees(o.def.tekst.split('=')[0]))) } = ${veilig(() => druk(lees(o.def.tekst.split('=')[1])))}`;
-    case 'integraal': { const f = idMap.get(o.def.f), g = o.def.g ? idMap.get(o.def.g) : null; const fx = `${naamHTML(f.naam)}(<i>x</i>)` + (g ? ` − ${naamHTML(g.naam)}(<i>x</i>)` : ''); return `<span style="font-size:1.3em">∫</span><sub>${getal(w.a)}</sub><sup>${getal(w.b)}</sup> ${g ? '(' + fx + ')' : fx} d<i>x</i> = ${getal(w.waarde, 4)}`; }
+    case 'integraal': { const f = idMap.get(o.def.f), g = o.def.g ? idMap.get(o.def.g) : null; const fx = `${naamHTML(f.naam)}(<i>x</i>)` + (g ? ` − ${naamHTML(g.naam)}(<i>x</i>)` : ''); return `<span class="intg"><span class="is">∫</span><span class="ig"><span>${getal(w.b)}</span><span>${getal(w.a)}</span></span></span>${g ? '(' + fx + ')' : fx} d<i>x</i> = ${getal(w.waarde, 4)}`; }
     case 'hoek': { const n = [o.def.a, o.def.b, o.def.c].map(id => idMap.get(id).naam).join(''); return `${o.naam} = ∠<i>${n}</i> = ${getal(w.waarde, 2)}°`; }
     case 'afstand': { const n = o.def.s ? idMap.get(o.def.s).naam : o.def.l ? `d(<i>${idMap.get(o.def.a).naam}</i>, <i>${idMap.get(o.def.l).naam}</i>)` : idMap.get(o.def.a).naam + idMap.get(o.def.b).naam; return `${/^d\(/.test(n) ? n : '<i>' + n + '</i>'} = ${getal(w.waarde)}`; }
     case 'opp': return `oppervlakte ${idMap.get(o.def.o).naam} = ${getal(w.waarde)}`;
