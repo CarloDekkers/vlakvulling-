@@ -68,12 +68,16 @@ body.balk-links .ik.stapk,body.balk-rechts .ik.stapk{margin:2px 0}
 .pfig{position:absolute;pointer-events:none}
 .pfig iframe{position:absolute;left:0;top:0;border:0;background:transparent;pointer-events:none;color-scheme:light}
 body.hand-actief .pfig:not(.gekozen) iframe{pointer-events:auto}
-.pfig .pf-balk{position:absolute;left:0;display:flex;align-items:center;gap:6px 22px;flex-wrap:wrap;box-sizing:border-box;padding:5px 10px 5px 4px;border-top:1px solid #ddd2bd;background:#faf7f0;pointer-events:auto}
+.pfig .pf-balk{position:absolute;left:0;display:flex;align-items:center;gap:6px 22px;flex-wrap:wrap;box-sizing:border-box;padding:5px 34px 5px 4px;border-radius:0 0 4px 4px;border-top:1px solid #ddd2bd;background:#faf7f0;pointer-events:auto}
 .pfig .pf-greep{flex:none;width:34px;height:34px;border:0;border-radius:9px;background:transparent;color:var(--soft);display:grid;place-items:center;padding:0;cursor:grab}
 .pfig .pf-greep:hover{background:#0000000d}.pfig .pf-greep svg{width:20px;height:20px;fill:currentColor}
 .pfig label{display:flex;align-items:center;gap:8px;font:italic 19px 'Times New Roman',serif;white-space:nowrap}
 .pfig input{width:170px;accent-color:var(--acc)}.pfig .w{font-style:normal;min-width:3em}
 .pfig.gekozen .pf-balk{opacity:.5}
+.pfig .pf-rand{position:absolute;left:0;top:0;border-radius:4px;box-shadow:0 0 0 3px var(--acc),0 8px 24px #0002;pointer-events:none}
+.pfig .pf-greep{touch-action:none}.pfig .pf-greep:active{cursor:grabbing}
+.pfig .pf-hoek{position:absolute;right:0;bottom:0;width:30px;height:30px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 52%,#0000004a 52%,#0000004a 58%,transparent 58%,transparent 70%,#0000004a 70%,#0000004a 76%,transparent 76%)}
+.pfig.sleept iframe{pointer-events:none!important}
 #vel{position:absolute;left:0;top:0;width:1200px;transform-origin:0 0;background:#fff;box-shadow:0 2px 18px #5c54462a;min-height:100%}
 .strook{position:absolute;top:0;width:876px;transform-origin:0 0;background:#fff;box-shadow:0 2px 18px #5c54462a;display:none}
 .strook.aan{display:block}
@@ -6105,10 +6109,10 @@ function passerLaagBij() {
     let F = passerFig.get(q.pid);
     if (!F) {
       const el = document.createElement('div'); el.className = 'pfig';
-      el.innerHTML = `<iframe title="Passer-figuur" tabindex="-1"></iframe><div class="pf-balk"><button class="pf-greep" title="Verplaatsen, groter maken, bewerken of weghalen">${greepSvg()}</button><span class="pf-sch"></span></div>`;
+      el.innerHTML = `<iframe title="Passer-figuur" tabindex="-1"></iframe><div class="pf-rand"></div><div class="pf-balk"><button class="pf-greep" title="Slepen om te verplaatsen; tikken voor bewerken of weghalen">${greepSvg()}</button><span class="pf-sch"></span><div class="pf-hoek" title="Groter of kleiner maken"></div></div>`;
       passerLaag.appendChild(el); F = { el, fr: el.firstChild, klaar: false, data: null, l }; passerFig.set(q.pid, F);
       F.fr.dataset.pid = q.pid; F.fr.onload = () => { F.geladen = true; F.data = null; passerLaagBij(); }; F.fr.src = '../passer/?bord';
-      el.querySelector('.pf-greep').addEventListener('click', e => { e.stopPropagation(); greep = greep === F.l ? null : F.l; if (greep && inst.tool !== 'hand') zetTool('hand'); tekenAlles(); beeldBalkBij(); });
+      pfSleep(F, el.querySelector('.pf-greep'), false); pfSleep(F, el.querySelector('.pf-hoek'), true);
       const sch = el.querySelector('.pf-sch');
       for (const t of ['input', 'change']) sch.addEventListener(t, e => { const r = e.target; if (!r.dataset.id) return; try { r.nextElementSibling.textContent = '= ' + F.fr.contentWindow.passerZetSchuif(r.dataset.id, r.value, t === 'change'); } catch (x) {} });
     }
@@ -6116,6 +6120,7 @@ function passerLaagBij() {
     const st = F.el.style; st.left = q.x + 'px'; st.top = (q.y + dy) + 'px';
     if (F.fr.style.width !== q.w + 'px' || F.fr.style.height !== q.h + 'px') { F.fr.style.width = q.w + 'px'; F.fr.style.height = q.h + 'px'; }
     const balk = F.el.querySelector('.pf-balk'); balk.style.top = q.h + 'px'; balk.style.width = q.w + 'px';
+    const rand = F.el.querySelector('.pf-rand'); rand.style.width = q.w + 'px'; rand.style.height = (q.h + balk.offsetHeight) + 'px';
     F.el.classList.toggle('gekozen', greep === l);
     if (F.geladen && F.data !== q.passer) {   // nieuw, of veranderd door Bewerken of ongedaan maken
       F.data = q.passer;
@@ -6126,6 +6131,35 @@ function passerLaagBij() {
     }
   }
   for (const [pid, F] of passerFig) if (!gezien.has(pid)) { F.el.remove(); passerFig.delete(pid); }
+}
+function pfSleep(F, knop, groter) {   // greepje: slepen = verplaatsen, tikken = kiezen (bewerken, weghalen); hoekje: groter of kleiner maken
+  let st = null;
+  knop.addEventListener('click', e => e.stopPropagation());
+  knop.addEventListener('pointerdown', e => {
+    e.stopPropagation(); e.preventDefault(); knop.setPointerCapture(e.pointerId);
+    const q = F.l.param; st = { id: e.pointerId, x: e.clientX, y: e.clientY, q: { ...q }, bewogen: false }; F.el.classList.add('sleept');
+  });
+  knop.addEventListener('pointermove', e => {
+    if (!st || e.pointerId !== st.id) return;
+    const dx = (e.clientX - st.x) / s, dy = (e.clientY - st.y) / s;
+    if (!st.bewogen && Math.hypot(e.clientX - st.x, e.clientY - st.y) < 5) return;
+    st.bewogen = true; const q = F.l.param, o = st.q;
+    if (groter) { q.w = +Math.max(220, o.w + dx).toFixed(1); q.h = +Math.max(140, o.h + dy).toFixed(1); }
+    else { q.x = +(o.x + dx).toFixed(1); q.y = +(o.y + dy).toFixed(1); }
+    passerLaagBij();
+  });
+  const los = e => {
+    if (!st || e.pointerId !== st.id) return;
+    const o = st.q, bewogen = st.bewogen; st = null; F.el.classList.remove('sleept');
+    const l = F.l, q = l.param;
+    if (!bewogen) { greep = greep === l ? null : l; tekenAlles(); beeldBalkBij(); return; }
+    const nq = { ...q }; Object.assign(q, { x: o.x, y: o.y, w: o.w, h: o.h });   // de oude stand blijft bewaard voor ongedaan maken
+    const n = { ...l, param: nq, pts: beeldPts(nq) };
+    verhuisNaarBlok(n, nq.y + nq.h / 2); grenzen(n);
+    doe({ t: 'vervang', weg: [l], erbij: [n] }); if (greep === l) greep = n; tekenAlles(); beeldBalkBij();
+    if (groter) setTimeout(() => { F.stil = false; window.passerFiguurGewijzigd(F.fr); }, 60);   // ander formaat: ook het plaatje (afdrukken, pdf) bijwerken
+  };
+  knop.addEventListener('pointerup', los); knop.addEventListener('pointercancel', los);
 }
 window.passerFiguurGewijzigd = fr => { if (!passerFig) return;   // een punt versleept of een schuifknop losgelaten: de nieuwe stand bewaren (ook het plaatje, voor afdrukken en pdf)
   const F = passerFig.get(fr && fr.dataset.pid); if (!F || F.stil || !F.geladen) return;
@@ -6168,7 +6202,7 @@ $('passerOpBord').addEventListener('click', () => {
     grenzen(l); beeldVan(src); doe({ t: 'vervang', weg: [oud], erbij: [l] }); greep = null; tekenAlles(); beeldBalkBij(); melding('De figuur op het bord is bijgewerkt.'); return;
   }
   plaatsBeeld(src, d.width, d.height, 0.45); if (greep && greep.vorm === 'beeld' && greep.param.src === src) { greep.param.passer = data; greep.param.pid = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); greep = null; bewaarBord(); beeldBalkBij(); tekenAlles(); }
-  melding('De figuur staat op het bord: schuif met de schuifknoppen en versleep de punten. Verplaatsen of groter maken: tik op het greepje links onder.', 4200);
+  melding('De figuur staat op het bord: schuif met de schuifknoppen en versleep de punten. Verplaatsen: sleep aan het greepje links onder. Groter maken: trek aan het hoekje rechts onder.', 4200);
 });
 $('grKnop').addEventListener('click', e => { e.stopPropagation(); sluitPenPaneel(); sluitAssenPaneel(); $('rkKeuze').showModal(); });
 $('rkGR').addEventListener('click', () => { $('rkKeuze').close(); grKnop(); });
