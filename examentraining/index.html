@@ -860,6 +860,9 @@ dialog.pdfdlg{max-width:min(1100px,96vw);display:none;flex-direction:column;heig
 
 <script src="opgaven.js"></script>
 <script>
+/* zoek-en-vervang met 'geen letter ervoor' zonder lookbehind (oudere Safari kent (?<! en (?<= niet; dan start de hele app niet) */
+const nietNa = (s, re, voor, v) => s.replace(re, (...a) => { const i = a[a.length - 2], t = a[a.length - 1]; return voor.test(t[i - 1] || '') ? a[0] : typeof v === 'function' ? v(...a) : v.replace(/\$(\d)/g, (m, k) => a[+k] ?? ''); });
+
 'use strict';
 const $ = id => document.getElementById(id);
 const VELB = 1200;                       // breedte van het vel in eigen eenheden
@@ -966,7 +969,7 @@ function fmt(s) {
   s = s.replace(/\{d([A-Za-zθ]?)\/d([A-Za-zθ])\}/g, (m, a, b) => '{\ue000' + a + '/\ue000' + b + '}')   // {d/dx}, {dy/dx}, {dA/dr}
     .replace(/(^|[^A-Za-zÀ-ÿ])d([xtpysuvθqrhabckwz])(?![A-Za-zÀ-ÿ(])/g, '$1\ue000$2');   // dx, dt in een integraal
   const blok = [], zet = h => '\u0004' + (blok.push(h) - 1) + '\u0005';
-  s = s.replace(/(?<![A-Za-z\^_])\((\{(?:[^{}]|\{[^{}]*\})*\/(?:[^{}]|\{[^{}]*\})*\})\)/g, 'groot($1)');   // haakjes om een breuk groeien mee: tan^(-1)({3/4})
+  s = nietNa(s, /\((\{(?:[^{}]|\{[^{}]*\})*\/(?:[^{}]|\{[^{}]*\})*\})\)/g, /[A-Za-z\^_]/, 'groot($1)');   // haakjes om een breuk groeien mee: tan^(-1)({3/4})
   s = extraNotatie(s, zet);
   s = s.replace(/(^|[^A-Za-zÀ-ÿ])(\d*[a-z])(?=(?:sqrt|root|sin|cos|tan)[(\[])/g, '$1$2\u200b');   // x√x: de x blijft een (cursieve) variabele
   s = s.replace(/\[toets:([^\]|]+)(?:\|([^\]]+))?\]/g, (m, t, t2) => { t = t.trim(); const k = /^2nd$/i.test(t) ? ' k2nd' : /^alpha$/i.test(t) ? ' kalpha' : /^([0-9.,]|\(-\)|\(−\))$/.test(t) ? ' kwit' : '';
@@ -1345,7 +1348,7 @@ function opties(regel) {
   // parameters die bewegen: "p: 0 -> 3" (een letter, niet x of y)
   for (const deel of regel.split(/;(?![^()]*\))/)) { const m = deel.trim().match(/^([a-wzA-Z])\s*:\s*(-?[\d.,]*(?:\/\d+)?(?:pi|π)?(?:\/\d+)?)\s*(?:->|→)\s*(-?[\d.,]*(?:\/\d+)?(?:pi|π)?(?:\/\d+)?)$/);
     if (m && m[2] && m[3]) o.params.push({ n: m[1], a: piGetal(m[2]), b: piGetal(m[3]), pi: /pi|π/.test(m[2] + m[3]) || undefined }); }
-  const vul = (ex, w) => { for (const p of o.params) ex = ex.replace(new RegExp('(?<![a-zA-Z])' + p.n + '(?![a-wzA-Z])', 'g'), '(' + (w ? w[p.n] : p.a) + ')'); return ex; };
+  const vul = (ex, w) => { for (const p of o.params) ex = nietNa(ex, new RegExp(p.n + '(?![a-wzA-Z])', 'g'), /[a-zA-Z]/, () => '(' + (w ? w[p.n] : p.a) + ')'); return ex; };
   o.vul = vul;
   let wacht = null;   // naam voor een lijn of kromme: "k: 2x + 3y = 12", "l: y = 2x - 1"
   const geefNaam = () => { if (!wacht) return; if (wacht.kl && o.functies.length > wacht.f) { o.kleuren = o.kleuren || []; for (let i = 0; i < wacht.f; i++) o.kleuren[i] = o.kleuren[i] || ['blauw', 'rood', 'groen', 'oranje'][i % 4]; o.kleuren[wacht.f] = wacht.kl; }
@@ -1482,7 +1485,7 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
   const W = B + 2 * m + zijB, Ht = (hb ? top2 + P2.H + m : H + 2 * m) + (o.zoom != null && f0 ? 40 : 0);
   const anim = o.params.length && f0 ? 'param' : o.koorde && o.koorde.anim ? 'koorde' : o.glijden && f0 ? 'glijden' : o.zoom != null && f0 ? 'zoom' : '';
   const SEG = Math.round((o.duur || 2.6) * 1000);
-  const heeftP = ex => o.params.some(p => new RegExp('(?<![a-zA-Z])' + p.n + '(?![a-wzA-Z])').test(ex));
+  const heeftP = ex => o.params.some(p => new RegExp('(^|[^a-zA-Z])' + p.n + '(?![a-wzA-Z])').test(ex));
   const AX = o.as ? o.as.map(v => v.replace(/^Δ/, '')) : ['x', 'y'];
   const data = { as: AX, f: expr0, M: [m, x0, y1, ex, ey], xr: [x0, x1], yr: [y0, y1] };
   let s = `<svg class="grafiek"${anim ? ` data-anim="${anim}" data-wacht="${600 + fs.length * 1200}" data-k="${esc(JSON.stringify(Object.assign(data, anim === 'koorde' ? { a: o.koorde.a, b: o.koorde.b, na: o.koorde.na, px: B + 2 * m + 10 } : anim === 'glijden' ? { M2: hb ? [top2, hb[1], e2] : null, px: B + 2 * m + 10 } : anim === 'param' ? { ps: o.params, ex: o.functies[0].ex, exs: o.functies.map(q => q.ex), doms: o.functies.map(q => q.dom), yr: [y0, y1], seg: SEG, nul: !!o.nulpunten, snij: !!o.snijpunten, top: !!o.top, gl: !!o.geenLabels } : { a: o.zoom })))}" data-duur="${anim === 'koorde' ? 9800 : anim === 'glijden' ? 9000 : anim === 'param' ? SEG * o.params.length : 6000}"` : ''} width="${W}" height="${Ht}" viewBox="0 0 ${W} ${Ht}"><defs><clipPath id="c${id}"><rect x="${m}" y="${m}" width="${B}" height="${H}"/></clipPath>
@@ -1872,7 +1875,7 @@ const EMU_VOC = ['nDeriv(', 'fnInt(', 'sin⁻¹(', 'cos⁻¹(', 'tan⁻¹(', 'si
   'gemiddelde(', 'mediaan(', 'som(', 'prod(', 'stdDev(', 'variantie(', 'dim(', 'cumSom(', 'L1', 'L2', 'L3', 'L4', 'L5', 'L6', '{', '}', '→', 'θ', ...'ABCDEFGHIJKLMNOPQRSTUVWZ'].sort((a, b) => b.length - a.length);
 const emuTxt = l => l.map(t => /^prgm./.test(t) ? t : t === 'getKey' ? t : ['nPr', 'nCr', 'and', 'or', 'xor'].includes(t) ? ' ' + t + ' ' : t).join('');
 function emuTokens(tekst) {   // tekst (zoals in de lessen: 0.5X^2-3, sqrt(, ×) naar tokens
-  let s = String(tekst).replace(/\s+/g, '').replace(/sqrt\(/g, '√(').replace(/[×·]/g, '*').replace(/÷/g, '/').replace(/(?<![a-zA-Z])x(?!or)/g, 'X').replace(/\(-\)/g, '⁻').replace(/E(?=[\d⁻-])/g, 'ᴇ');
+  let s = String(tekst).replace(/\s+/g, '').replace(/sqrt\(/g, '√(').replace(/[×·]/g, '*').replace(/÷/g, '/').replace(/(^|[^a-zA-Z])x(?!or)/g, '$1X').replace(/\(-\)/g, '⁻').replace(/E(?=[\d⁻-])/g, 'ᴇ');
   const uit = []; let i = 0;
   while (i < s.length) {
     let c = s[i];
@@ -3865,7 +3868,7 @@ function svgTekst(t) {
   const B = { '1/2': '½', '1/3': '⅓', '2/3': '⅔', '1/4': '¼', '3/4': '¾', '1/5': '⅕', '1/8': '⅛' };
   return esc(String(t).replace(/\{(\d+)\/(\d+)\}/g, (m, a, b) => B[a + '/' + b] || a + '/' + b).replace(/sqrt\(([^()]*)\)/g, '√$1').replace(/\^\(?(-?\d+)\)?/g, (m, e) => [...e].map(c => '⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)]).join('')).replace(/\^\(?([abcdeghknptx])\)?(?![a-z(])/g, (m, e) => 'ᵃᵇᶜᵈᵉᵍʰᵏⁿᵖᵗˣ'['abcdeghknptx'.indexOf(e)]).replace(/-/g, '−'));
 }
-const puntNaam = n => esc(n).replace(/_\((\w+)\)|_(\w+)|(?<=[A-Za-z]'*)(\d+)$/, (m, a, b, c) => `<tspan baseline-shift="sub" font-size="70%">${a || b || c}</tspan>`);
+const puntNaam = n => esc(n).replace(/_\((\w+)\)|_(\w+)|([A-Za-z]'*)(\d+)$/, (m, a, b, v, c) => `${c ? v : ''}<tspan baseline-shift="sub" font-size="70%">${a || b || c}</tspan>`);
 const PAARKLEUREN = ['#d62f2f', '#1f5fd1', '#18904a'], PAARKLEUR = { rood: '#d62f2f', blauw: '#1f5fd1', groen: '#18904a', oranje: '#e07b12', paars: '#8a3fc4' };
 /* letters bij hoekpunten netjes neerzetten, zoals in het boek: dicht bij het punt, in de grootste vrije ruimte
    tussen de lijnen, niet op een lijn, cirkel, hoekboogje of een andere letter */
@@ -4293,7 +4296,7 @@ const ANIM = {
     const d = svg._d || (svg._d = JSON.parse(svg.dataset.k)), [m, x0, y1, e, ey = e] = d.M, X = x => m + (x - x0) * e, Y = y => m + (y1 - y) * ey;
     const ms = animMs(t, tijd), SEG = d.seg || 2600, w = {}, ease = x => x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2;
     d.ps.forEach((p, i) => { const r = !isFinite(ms) ? 1 : Math.max(0, Math.min(1, (ms - i * SEG - 300) / (SEG - 700))); w[p.n] = p.a + (p.b - p.a) * ease(r); });
-    const vul = ex => { for (const p of d.ps) ex = ex.replace(new RegExp('(?<![a-zA-Z])' + p.n + '(?![a-wzA-Z])', 'g'), '(' + w[p.n] + ')'); return ex; };
+    const vul = ex => { for (const p of d.ps) ex = nietNa(ex, new RegExp(p.n + '(?![a-wzA-Z])', 'g'), /[a-zA-Z]/, () => '(' + w[p.n] + ')'); return ex; };
     const exs = d.exs || [d.ex], fs = [];
     for (let i = 0; i < exs.length; i++) { let g; try { g = maakFunctie(vul(exs[i])); } catch (err) { return; }
       const dom = d.doms && d.doms[i]; fs.push(dom ? x => x >= dom[0] - 1e-9 && x <= dom[1] + 1e-9 ? g(x) : NaN : g); }
@@ -5314,7 +5317,7 @@ function lesNaarTI(ex, v = 'x') {   // een formule uit de les (x, pi, {a/b}, kom
   for (let n = 0; n < 4 && /\{[^{}]+\/[^{}]+\}/.test(t); n++) t = t.replace(/\{([^{}]+)\/([^{}]+)\}/g, '(($1)/($2))');
   t = t.replace(/\(\((\d+)\)\/\((\d+)\)\)/g, '($1/$2)').replace(/[.,]+$/, '');
   if (!t || /[{}=<>≤≥|;:]/.test(t)) return null;
-  t = t.replace(new RegExp('(?<![a-zA-Z])' + v + '(?![a-zA-Z])', 'g'), 'X');
+  t = nietNa(t, new RegExp(v + '(?![a-zA-Z])', 'g'), /[a-zA-Z]/, 'X');
   const rest = t.replace(/sqrt|sin|cos|tan|log|ln|abs|pi|X|e(?![a-zA-Z])/g, '');
   if (/[a-zA-Z]/.test(rest) || !/X/.test(t)) return null;
   try { const f = maakFunctie(t.replace(/X/g, 'x')); if (![-3.1, -1.2, 0.7, 2.3, 5.9].some(x => isFinite(f(x)))) return null; } catch (e) { return null; }
