@@ -8396,9 +8396,10 @@ for (const t of ['touchstart', 'touchmove', 'touchend']) bord.addEventListener(t
 bord.addEventListener('dblclick', e => e.preventDefault());
 for (const t of ['gesturestart', 'gesturechange']) document.addEventListener(t, e => e.preventDefault(), { passive: false });
 /* iPhone: de pagina zelf mag nooit verschuiven (bv. na het toetsenbord of de adresbalk), anders vallen tikken naast de knopjes */
-{ const terug = () => { if (isTelefoon() && (window.scrollX || window.scrollY)) window.scrollTo(0, 0); };
+{ const typt = () => { const a = document.activeElement; if (!a || a === document.body) return false; if (a.tagName === 'IFRAME') { try { const b = a.contentDocument.activeElement; return !!b && /^(INPUT|TEXTAREA)$/.test(b.tagName) && (!window.visualViewport || visualViewport.height < innerHeight - 80); } catch (e) { return false; } } return /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable; };
+  const terug = () => { if ((window.scrollX || window.scrollY) && (isTelefoon() || !typt())) window.scrollTo(0, 0); };   // iPad: ook na typen in Passer, zodra het toetsenbord weg is
   window.addEventListener('scroll', terug); if (window.visualViewport) visualViewport.addEventListener('resize', terug);
-  document.addEventListener('focusout', () => setTimeout(terug, 60)); }
+  document.addEventListener('focusout', () => setTimeout(terug, 60)); setInterval(terug, 1500); }
 bord.addEventListener('pointercancel', eindeWijzer);
 for (const t of ['blur', 'pagehide']) window.addEventListener(t, () => ruimOp());
 document.addEventListener('visibilitychange', () => { if (document.hidden) ruimOp(); });

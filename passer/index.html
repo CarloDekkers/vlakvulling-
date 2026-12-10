@@ -1934,6 +1934,10 @@ window.passerZet = d => {   // een figuur van het bord laden; de schaal past zic
   if (d.beeld) { zetBeeld = d.beeld; if (W > 0) { pasBeeld(d.beeld); maatVeld.gedaan = true; } }
   herbereken(); bewaar(); toonLijst(); toonSchuivers(); teken();
 };   // in Wiskundeles: het venster heeft al een naam en een knop voor schermvullend
+/* iPad/iPhone: na het toetsenbord blijft de pagina soms verschoven staan; dan terugzetten zodra er niet meer getypt wordt */
+{ const terug = () => { const a = document.activeElement, typt = a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && (!window.visualViewport || visualViewport.height < innerHeight - 80); if ((window.scrollX || window.scrollY) && !typt) window.scrollTo(0, 0); };
+  window.addEventListener('scroll', () => setTimeout(terug, 300)); if (window.visualViewport) visualViewport.addEventListener('resize', terug);
+  document.addEventListener('focusout', () => setTimeout(terug, 60)); }
 toonGroepen();
 if (!BORD) try { const s = localStorage.getItem('passer'); if (s) { const d = JSON.parse(s); objs = d.objs || []; volg = d.volg || 1; } } catch (e) { objs = []; }
 herbereken(); bewaar(); toonLijst();
