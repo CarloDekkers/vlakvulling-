@@ -1026,8 +1026,8 @@ Controleer: kloppen berekeningen en figuren, staat alles (ook svg) in één code
       <label class="veld" style="flex:.45">Opgave<input id="eNr" placeholder="E1"></label>
     </div>
     <datalist id="boekenLijst"></datalist>
-    <label class="veld">Hoofdstuk<select id="eHstKeuze"></select></label>
-    <label class="veld" id="eOnderwerpVeld" hidden>Onderwerp<input id="eHst" placeholder="bijv. Gemiddelde functiewaarde"></label>
+    <label class="veld"><span id="eHstNaam">Hoofdstuk</span><select id="eHstKeuze"></select></label>
+    <label class="veld" id="eOnderwerpVeld" hidden><span id="eHstNieuwNaam">Nieuw onderwerp</span><input id="eHst" placeholder="bijv. Gemiddelde functiewaarde"></label>
     <label class="veld" id="eParVeld">Paragraaf<select id="ePar"></select></label>
     <label class="veld">Korte titel (mag leeg)<input id="eTitel"></label>
     <label class="veld">De opgave<textarea id="eVraag" placeholder="Los op: x^2 - 4x + 3 = 0"></textarea></label>
@@ -8863,7 +8863,7 @@ function openEditor(o) {
   bewerkt = o && o.eigen ? o : null;
   const kz = $('boekKeuze').value, bron = o || { boek: (kz !== ALLE_EIGEN && kz) || opslag.lees('laatsteBoek', ''), hoofdstuk: opslag.lees('laatsteHst', ''), htitel: '' };
   $('editorTitel').textContent = bewerkt ? 'Opgave bewerken' : o ? 'Kopie maken van deze opgave' : 'Nieuwe opgave';
-  eNrZelf = false; $('eNr').value = bewerkt ? o.nr : '';
+  eNrZelf = false; eHstSuggestie = ''; eHstZelf = false; $('eNr').value = bewerkt ? o.nr : '';
   eBoekenVul(bron.boek || 'Eigen opgaven'); eHstVul(bron.hoofdstuk); eParVul(o ? o.paragraaf : '');
   $('eTitel').value = o ? o.titel || '' : '';
   $('eVraag').value = o ? o.vraag || '' : ''; $('eStappen').value = o ? (o.stappen || []).join('\n') : '';
@@ -8876,7 +8876,8 @@ function openEditor(o) {
 }
 /* waar de opgave bij hoort: een boek (of Eigen opgaven), een hoofdstuk uit dat boek (of een eigen onderwerp) en eventueel een paragraaf.
    Een nieuwe opgave krijgt het nummer E1, E2, ...: zo staat hij nooit op de plek van een opgave uit het boek. */
-const NIEUW_H = '*nieuw';
+const NIEUW_H = '*nieuw', SUGG_H = '*suggestie';
+let eHstSuggestie = '', eHstZelf = false;   // eHstZelf: zelf een onderwerp gekozen of getypt   // het onderwerp dat de AI voorstelt: alleen een suggestie in de keuzelijst
 let eNrZelf = false;   // het nummer is met de hand veranderd: geen voorstel meer
 function eBoekenVul(kies) {
   const boeken = [...new Set(alleOpgaven().map(o => o.boek))].filter(b => b && b !== 'Eigen opgaven').sort((a, b) => a.localeCompare(b, 'nl', { numeric: true }));
@@ -8888,15 +8889,18 @@ function eHstVul(kies) {
   const boek = $('eBoek').value, m = new Map();
   for (const o of alleOpgaven()) if (o.boek === boek && (!m.has(String(o.hoofdstuk)) || !m.get(String(o.hoofdstuk)))) m.set(String(o.hoofdstuk), o.htitel || '');
   const k = kies == null ? '' : String(kies);
-  if (k && !m.has(k)) m.set(k, '');
+  if (k && k[0] !== '*' && !m.has(k)) m.set(k, '');
   const l = [...m].sort((a, b) => nrSort(a[0], b[0]));
-  $('eHstKeuze').innerHTML = l.map(([h, t]) => `<option value="${esc(h)}">${esc(hLabel(h) + (t ? ' · ' + t : ''))}</option>`).join('') + `<option value="${NIEUW_H}">${boek === 'Eigen opgaven' ? 'Nieuw onderwerp …' : 'Nieuw hoofdstuk …'}</option>`;
-  $('eHstKeuze').value = k && m.has(k) ? k : l.length ? l[0][0] : NIEUW_H;
+  const eigen = boek === 'Eigen opgaven', sg = eigen && eHstSuggestie && !m.has(eHstSuggestie) ? eHstSuggestie : '';
+  $('eHstNaam').textContent = eigen ? 'Onderwerp' : 'Hoofdstuk'; $('eHstNieuwNaam').textContent = eigen ? 'Nieuw onderwerp' : 'Nieuw hoofdstuk';
+  $('eHst').placeholder = eigen ? 'bijv. Gemiddelde functiewaarde' : 'bijv. 5';
+  $('eHstKeuze').innerHTML = l.map(([h, t]) => `<option value="${esc(h)}">${esc(hLabel(h) + (t ? ' · ' + t : ''))}</option>`).join('') + (sg ? `<option value="${SUGG_H}">Suggestie: ${esc(sg)} (nieuw)</option>` : '') + `<option value="${NIEUW_H}">${eigen ? 'Nieuw onderwerp …' : 'Nieuw hoofdstuk …'}</option>`;
+  $('eHstKeuze').value = k === SUGG_H && sg ? SUGG_H : k === NIEUW_H ? NIEUW_H : k && m.has(k) ? k : l.length ? l[0][0] : NIEUW_H;
   eHstWissel();
 }
 function eHstWissel() {
-  const nieuw = $('eHstKeuze').value === NIEUW_H;
-  $('eOnderwerpVeld').hidden = !nieuw; $('eHst').value = nieuw ? '' : $('eHstKeuze').value;
+  const v = $('eHstKeuze').value, nieuw = v === NIEUW_H || v === SUGG_H;
+  $('eOnderwerpVeld').hidden = !nieuw; $('eHst').value = v === SUGG_H ? eHstSuggestie : nieuw ? '' : v;
   eParVul();
 }
 function eParVul(kies) {
@@ -8907,15 +8911,15 @@ function eParVul(kies) {
   $('ePar').value = kies || ''; $('eParVeld').hidden = !ps.length;
   eNrVoorstel();
 }
-function eNrVoorstel() {
+function eNrVoorstel() {   // per boek doornummeren: het hoogste E-nummer in dit boek plus één
   if (bewerkt || eNrZelf) return;
-  const boek = $('eBoek').value, h = $('eHst').value.trim(); let i = 1;
-  while (alleOpgaven().some(o => o.boek === boek && String(o.hoofdstuk) === h && String(o.nr).toUpperCase() === 'E' + i)) i++;
-  $('eNr').value = 'E' + i;
+  const boek = $('eBoek').value; let max = 0;
+  for (const o of alleOpgaven()) { const m = o.boek === boek && String(o.nr).trim().match(/^E(\d+)$/i); if (m) max = Math.max(max, +m[1]); }
+  $('eNr').value = 'E' + (max + 1);
 }
 $('eBoek').addEventListener('change', () => { eHstVul(); });
-$('eHstKeuze').addEventListener('change', () => { eHstWissel(); if (!$('eOnderwerpVeld').hidden) $('eHst').focus(); });
-$('eHst').addEventListener('input', () => eParVul());
+$('eHstKeuze').addEventListener('change', () => { eHstZelf = true; eHstWissel(); if (!$('eOnderwerpVeld').hidden) $('eHst').focus(); });
+$('eHst').addEventListener('input', () => { eHstZelf = true; eParVul(); });
 $('eNr').addEventListener('input', () => { eNrZelf = true; });
 function toonBeeld() { $('eBeeldVoorbeeld').innerHTML = beeldData ? `<div style="display:flex;align-items:center;gap:10px;margin-top:8px"><img src="${esc(beeldData)}" style="max-height:90px;border-radius:8px"><button class="knop" id="beeldWeg">Plaatje weghalen</button></div>` : ''; }
 $('eBeeldVoorbeeld').addEventListener('click', e => { if (e.target.id === 'beeldWeg') { beeldData = null; toonBeeld(); } });
@@ -9060,7 +9064,14 @@ function aiVul(tekst) {
   const o = aiLees(tekst);
   if (!o) { $('aiHand').hidden = false; $('aiTekst').focus(); melding('Hierin vind ik geen opgave: plak het hele antwoord van de AI', 4000); return false; }
   // bij Eigen opgaven bepaalt het onderwerp van de AI het hoofdstuk; heb je een hoofdstuk uit een boek gekozen, dan blijft dat staan
-  if ($('eBoek').value === 'Eigen opgaven' && o.onderwerp) { eHstVul(o.onderwerp); }
+  // bij Eigen opgaven is het onderwerp van de AI alleen een suggestie: een gekozen onderwerp blijft staan; bestaat het al, dan wordt dat gekozen
+  if ($('eBoek').value === 'Eigen opgaven' && o.onderwerp) {
+    const al = [...$('eHstKeuze').options].find(x => x.value !== NIEUW_H && x.value !== SUGG_H && x.value.toLowerCase() === o.onderwerp.toLowerCase());
+    const was = $('eHstKeuze').value, open = !eHstZelf || (was === NIEUW_H && !$('eHst').value.trim());   // nog niets zelf gekozen: de suggestie (of het bestaande onderwerp) staat klaar
+    const getypt = $('eHst').value; eHstSuggestie = al ? '' : o.onderwerp;
+    eHstVul(al && open ? al.value : open && !al ? SUGG_H : was);
+    if (was === NIEUW_H && !open && getypt) { $('eHst').value = getypt; eParVul(); }   // zelf een nieuw onderwerp getypt: dat blijft
+  }
   else eNrVoorstel();
   $('eTitel').value = o.titel; $('eVraag').value = o.vraag; $('eStappen').value = o.stappen.join('\n');
   eFiguren = Object.keys(o.figuren).length ? o.figuren : null; toonFiguren();
