@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Passer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4efe4;--card:#fffaf0;--ink:#2e2a23;--soft:#6f675a;--line:#ddd2bd;--acc:#5f6f4a;--blauw:#1f5fd1;--balk:62px;--paneel:350px;font-family:Nunito,system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink)}
+button{font:inherit;color:inherit;cursor:pointer}
+#balk{position:fixed;left:0;right:0;top:0;height:var(--balk);display:flex;align-items:center;gap:4px;padding:0 10px;border-bottom:1px solid var(--line);background:var(--bg);z-index:20;-webkit-user-select:none;user-select:none}
+.naam{font-weight:800;font-size:20px;margin:0 12px 0 2px;display:flex;align-items:center;gap:8px}
+.naam svg{width:28px;height:28px;color:var(--acc)}
+.gk{position:relative;width:54px;height:50px;border:0;border-radius:12px;background:transparent;display:grid;place-items:center;padding:0;color:var(--acc);flex:none}
+.gk svg{width:34px;height:34px}
+.gk.aan{background:var(--acc);color:#fff}
+.gk .drie{position:absolute;right:5px;bottom:5px;width:0;height:0;border-left:7px solid transparent;border-bottom:7px solid currentColor;opacity:.75}
+.gk:hover:not(.aan){background:#0000000a}
+.scheid{width:1px;height:34px;background:var(--line);margin:0 4px}
+.ruimte{flex:1}
+.kn{height:42px;min-width:42px;border:1px solid var(--line);border-radius:11px;background:var(--card);padding:0 10px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--acc);flex:none}
+.kn svg{width:22px;height:22px}
+.kn.aan{background:var(--acc);color:#fff;border-color:var(--acc)}
+.kn:disabled{opacity:.35;cursor:default}
+#paneel{position:fixed;left:0;top:var(--balk);bottom:0;width:var(--paneel);border-right:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;z-index:5}
+#invoerRij{padding:10px;border-bottom:1px solid var(--line);display:flex;gap:6px}
+#invoer{flex:1;min-width:0;height:46px;border:1px solid var(--line);border-radius:11px;padding:0 12px;font:500 18px Nunito,system-ui,sans-serif;background:#fff;color:var(--ink)}
+#invoer:focus{outline:2px solid var(--acc);border-color:transparent}
+#lijst{flex:1;overflow-y:auto;padding:2px 0 40px}
+.leeg{padding:16px;color:var(--soft);font-size:15px;line-height:1.5}
+.item{display:flex;align-items:flex-start;gap:10px;padding:7px 8px 7px 12px;border-bottom:1px solid #eee4d0;cursor:pointer}
+.item.kies{background:#ebe5d3}
+.stip{flex:none;width:18px;height:18px;border-radius:50%;border:2.5px solid;margin-top:7px;padding:0;background:transparent}
+.item .wis{flex:none;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--soft);font-size:20px;line-height:1;margin-top:2px}
+.item .wis:hover{background:#0000000d}
+.inh{flex:1;min-width:0}
+.wsk{font-family:"Times New Roman",Times,"STIX Two Text","Liberation Serif",serif;font-size:21px;line-height:1.55;overflow-wrap:anywhere}
+.wsk i{font-style:italic}
+.br{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.82em;line-height:1.12;margin:0 2px}
+.br>span:first-child{border-bottom:1px solid currentColor;padding:0 2px}
+.wt{white-space:nowrap}.wt>span{border-top:1px solid currentColor;padding:0 1px}
+.wsk sup{font-size:.72em;line-height:0}
+.fout{color:#b3261e;font:600 14px Nunito,sans-serif}
+.schuifrij{display:flex;align-items:center;gap:6px;font:600 13px Nunito,sans-serif;color:var(--soft);margin-top:2px}
+.schuifrij input[type=range]{flex:1;min-width:60px;accent-color:var(--acc)}
+.schuifrij input[type=number]{width:52px;border:1px solid var(--line);border-radius:6px;padding:2px 4px;font:inherit;background:#fff}
+.speel{border:1px solid var(--line);background:#fff;border-radius:8px;width:30px;height:28px;padding:0;color:var(--acc);display:grid;place-items:center}
+.speel svg{width:14px;height:14px}
+#veld{position:fixed;left:var(--paneel);top:var(--balk);right:0;bottom:0;touch-action:none;background:#fff}
+#cv{display:block;width:100%;height:100%}
+#hint{position:absolute;left:12px;top:12px;background:#fffaf0;border:1px solid var(--line);border-radius:10px;padding:7px 14px;font-weight:700;color:var(--soft);pointer-events:none;max-width:calc(100% - 24px)}
+#hint:empty{display:none}
+.popup{position:fixed;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px #0003;padding:6px}
+.popup[hidden]{display:none}
+.mi{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;border-radius:10px;padding:5px 16px 5px 6px;font-weight:700;font-size:16px;text-align:left;white-space:nowrap}
+.mi svg{width:34px;height:34px;flex:none;color:var(--acc)}
+.mi:hover{background:#0000000a}.mi.aan{background:#e3e9d6}
+#vraag{padding:14px;width:310px}
+#vraag label{font-weight:800;display:block;margin-bottom:8px}
+#vraag input{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:500 18px Nunito,sans-serif}
+#vraag .rij{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+#vraag .rij button{height:40px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:0 16px;font-weight:700}
+#vraag .rij button.ok{background:var(--acc);color:#fff;border-color:var(--acc)}
+#melding{position:fixed;left:calc(50% + var(--paneel) / 2);bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:12px;font-weight:700;z-index:80;max-width:80vw;opacity:0;transition:opacity .2s;pointer-events:none}
+#melding.toon{opacity:1}
+#hulp{padding:6px 22px 18px;width:min(620px,94vw);max-height:84vh;overflow:auto;left:50%;top:76px;transform:translateX(-50%);line-height:1.45}
+#hulp h3{margin:14px 0 6px;font-size:17px}
+#hulp code{font-size:15px;background:#ebe5d3;border-radius:6px;padding:1px 6px;font-family:ui-monospace,Menlo,Consolas,monospace}
+#hulp ul{margin:0;padding-left:20px}#hulp li{margin:3px 0}
+#hulp .sluit{position:sticky;top:0;float:right;border:0;background:transparent;font-size:24px;color:var(--soft)}
+@media (max-width:760px){:root{--paneel:0px}#paneel{width:100%;top:auto;height:36%;border-right:0;border-top:1px solid var(--line)}#veld{left:0;bottom:36%}#balk{overflow-x:auto}.naam span{display:none}}
+</style>
+</head>
+<body>
+<header id="balk">
+  <div class="naam"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="6" r="2.6"/><path d="M14.8 8.4 8 27M17.2 8.4 24 27M10.5 20h11"/></svg><span>Passer</span></div>
+  <div id="groepen" style="display:flex;gap:2px;align-items:center"></div>
+  <div class="ruimte"></div>
+  <button class="kn" id="terug" title="Ongedaan maken (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+  <button class="kn" id="opnieuw" title="Opnieuw (Ctrl+Y)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+  <div class="scheid"></div>
+  <button class="kn aan" id="rasterKnop" title="Ruitjes aan of uit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18"/></svg></button>
+  <button class="kn aan" id="assenKnop" title="Assen aan of uit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M2 12h20"/></svg></button>
+  <button class="kn" id="thuis" title="Standaardbeeld"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg></button>
+  <button class="kn" id="hulpKnop" title="Uitleg">?</button>
+  <button class="kn" id="wisAlles" title="Alles wissen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+</header>
+<aside id="paneel">
+  <div id="invoerRij"><input id="invoer" placeholder="Invoer, bv. f(x) = a·x^2 + b" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+  <div id="lijst"></div>
+</aside>
+<main id="veld"><canvas id="cv"></canvas><div id="hint"></div></main>
+<div id="menu" class="popup" hidden></div>
+<div id="vraag" class="popup" hidden><label id="vraagTekst"></label><input id="vraagIn" autocomplete="off"><div class="rij"><button id="vraagNee">Annuleren</button><button class="ok" id="vraagJa">OK</button></div></div>
+<div id="hulp" class="popup" hidden>
+  <button class="sluit" id="hulpDicht">×</button>
+  <h3>Invoer (links bovenaan)</h3>
+  <ul>
+    <li>Functie: <code>f(x) = x^2 - 4x + 3</code>, <code>g(x) = 2sin(x) + 1</code>, <code>h(x) = sqrt(x + 2)</code> of <code>√(x + 2)</code></li>
+    <li>Met parameters: <code>f(x) = a(x - p)^2 + q</code>; voor elke nieuwe letter komt er een schuifknop.</li>
+    <li>Schuifknop: <code>a = 2</code>. Punt: <code>A = (2, 3)</code> of <code>P = (a, f(a))</code></li>
+    <li>Lijn: <code>y = 2x - 1</code>, <code>2x + 3y = 6</code>, <code>x = 3</code>. Kromme met een vergelijking: <code>x^2 + y^2 = 9</code></li>
+    <li>Kromme met parameter: <code>Kromme(3cos(t), 2sin(t), t, 0, 2π)</code></li>
+    <li>Afgeleide: <code>Afgeleide(f)</code> of <code>f'(x)</code>; tweede afgeleide: <code>Afgeleide(f, 2)</code>. Primitieve: <code>Primitieve(f)</code></li>
+    <li>Integraal / oppervlakte: <code>Integraal(f, 0, 2)</code>, tussen twee grafieken: <code>IntegraalTussen(f, g, 1, 3)</code></li>
+    <li>Ook: <code>Nulpunten(f)</code>, <code>Extremen(f)</code>, <code>Snijpunten(f, g)</code>, <code>Raaklijn(2, f)</code>, <code>Lijn(A, B)</code>, <code>Lijnstuk(A, B)</code>, <code>Cirkel(M, 3)</code>, <code>Cirkel(A, B, C)</code>, <code>Veelhoek(A, B, C)</code>, <code>Hoek(A, B, C)</code>, <code>Afstand(A, B)</code></li>
+    <li>Functies: sin, cos, tan, arcsin, arccos, arctan, sqrt, ln, log, log(2, x) of log_2(x), e^x, abs(x) of |x|, π. Hoeken in radialen. Kommagetallen met een punt: 2.5</li>
+    <li>Tik op een regel in de lijst om hem te veranderen; met × haal je hem weg.</li>
+  </ul>
+  <h3>Knoppen</h3>
+  <ul>
+    <li>Aanwijzer: sleep een punt; sleep het tekenvel om te schuiven; zoom met het wieltje of met twee vingers.</li>
+    <li>Een punt dat je nodig hebt, mag je ook in het vlak of op een lijn tikken: dan komt het er vanzelf.</li>
+    <li>Esc: terug naar de aanwijzer. Delete: haalt het gekozen object weg. Ctrl+Z: ongedaan maken.</li>
+  </ul>
+</div>
+<div id="melding"></div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+
+/* ======================= getallen ======================= */
+function breuk(v, maxQ = 12) {   // v ≈ p/q met kleine q?
+  if (!isFinite(v)) return null;
+  for (let q = 1; q <= maxQ; q++) { const p = Math.round(v * q); if (Math.abs(p / q - v) < 1e-9 * Math.max(1, Math.abs(v))) return [p, q]; }
+  return null;
+}
+function getal(v, d = 2) {   // zoals op school: komma, echt minteken
+  if (!isFinite(v)) return 'ongedefinieerd';
+  let r = Math.round(v * 10 ** d) / 10 ** d; if (Object.is(r, -0) || Math.abs(r) < 1e-12) r = 0;
+  return String(r).replace('.', ',').replace('-', '−');
+}
+function coordTekst(x, y) {
+  const a = getal(x), b = getal(y);
+  return a.includes(',') || b.includes(',') ? `(${a}; ${b})` : `(${a}, ${b})`;
+}
+
+/* ======================= lezen van formules ======================= */
+const FUNS = ['arcsin', 'arccos', 'arctan', 'wortel', 'sqrt', 'sin', 'cos', 'tan', 'ln', 'log', 'exp', 'abs'];
+const CMDS = { afgeleide: 'Afgeleide', derivative: 'Afgeleide', primitieve: 'Primitieve', integraal: 'Integraal', integral: 'Integraal', integraaltussen: 'IntegraalTussen', integralbetween: 'IntegraalTussen',
+  kromme: 'Kromme', curve: 'Kromme', nulpunten: 'Nulpunten', nulpunt: 'Nulpunten', root: 'Nulpunten', roots: 'Nulpunten', extremen: 'Extremen', extremum: 'Extremen', snijpunten: 'Snijpunten', snijpunt: 'Snijpunten', intersect: 'Snijpunten',
+  raaklijn: 'Raaklijn', tangent: 'Raaklijn', lijn: 'Lijn', line: 'Lijn', lijnstuk: 'Lijnstuk', segment: 'Lijnstuk', cirkel: 'Cirkel', circle: 'Cirkel', veelhoek: 'Veelhoek', polygon: 'Veelhoek',
+  midden: 'Midden', midpoint: 'Midden', hoek: 'Hoek', angle: 'Hoek', afstand: 'Afstand', distance: 'Afstand', oppervlakte: 'Oppervlakte', area: 'Oppervlakte', helling: 'Helling', slope: 'Helling' };
+class Fout extends Error {}
+function voorbewerk(s) {
+  const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  return s.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)\s*log/g, (m, d) => 'log_(' + [...d].map(c => SUP.indexOf(c)).join('') + ')')   // ²log(x)
+    .replace(/[−–]/g, '-').replace(/[·×∙]/g, '*').replace(/÷/g, '/').replace(/π/g, 'pi').replace(/²/g, '^2').replace(/³/g, '^3')
+    .replace(/\^\(([^()]+)\)\s*log\s*\(/g, 'log_($1)(').replace(/’/g, "'");
+}
+function tokens(s0) {
+  const s = voorbewerk(s0), T = []; let i = 0;
+  const isL = c => /[A-Za-zα-ωΑ-Ω]/.test(c);
+  while (i < s.length) {
+    const c = s[i];
+    if (/\s/.test(c)) { i++; continue; }
+    if (/[\d.]/.test(c)) { let j = i; while (j < s.length && /[\d.]/.test(s[j])) j++; const v = parseFloat(s.slice(i, j)); if (!isFinite(v)) throw new Fout('Dit getal snap ik niet: ' + s.slice(i, j)); T.push({ k: 'num', v }); i = j; continue; }
+    if (isL(c)) {
+      let j = i; while (j < s.length && isL(s[j])) j++;
+      const w = s.slice(i, j);
+      let sub = ''; if (s[j] === '_') { let k = j + 1; if (s[k] === '(' || s[k] === '{') { let d = 0; const st = k; for (; k < s.length; k++) { if (s[k] === '(' || s[k] === '{') d++; else if (s[k] === ')' || s[k] === '}') { d--; if (!d) { k++; break; } } } sub = s.slice(st + 1, k - 1); } else { const st = k; while (k < s.length && /\w/.test(s[k])) k++; sub = s.slice(st, k); } j = k; }
+      let pr = 0; while (s[j] === "'") { pr++; j++; }
+      // het woord opdelen: commando, functie, pi, bekende namen, anders losse letters (ax = a·x)
+      const lw = w.toLowerCase();
+      if (CMDS[lw] && (s[j] === '(' || /^\s*\(/.test(s.slice(j)))) { T.push({ k: 'cmd', v: CMDS[lw] }); i = j; continue; }
+      const stukken = []; let p = 0;
+      while (p < w.length) {
+        const rest = w.slice(p);
+        const bekend = [...FUNS, 'pi', ...[...naamMap.keys()].filter(n => n.length > 1 && /^[A-Za-zα-ωΑ-Ω]+$/.test(n))].sort((a, b) => b.length - a.length).find(f => rest.startsWith(f));
+        if (bekend) { stukken.push(bekend); p += bekend.length; } else { stukken.push(w[p]); p++; }
+      }
+      stukken.forEach((st, n) => {
+        const laatste = n === stukken.length - 1;
+        if (FUNS.includes(st)) T.push({ k: 'fn', v: st === 'wortel' ? 'sqrt' : st, sub: laatste ? sub : '' });
+        else T.push({ k: 'id', v: st + (laatste && sub && !FUNS.includes(st) ? '_' + sub : ''), pr: laatste ? pr : 0 });
+      });
+      i = j; continue;
+    }
+    if (c === '√') { T.push({ k: 'fn', v: 'sqrt', wortel: true }); i++; continue; }
+    if ('+-*/^(),=|:;[]'.includes(c)) { T.push({ k: c === '[' ? '(' : c === ']' ? ')' : c }); i++; continue; }
+    throw new Fout('Dit teken snap ik niet: ' + c);
+  }
+  return T;
+}
+function parse(s, opt = {}) {
+  const T = tokens(s); let i = 0, inAbs = 0;
+  const kijk = () => T[i], neem = k => { const t = T[i]; if (!t || (k && t.k !== k)) throw new Fout(k === ')' ? 'Er mist een haakje )' : 'Deze formule snap ik niet'); i++; return t; };
+  const isFunc = n => { const o = naamMap.get(n); return (o && o.soort === 'functie') || (opt.functies || []).includes(n); };
+  function som() {
+    let a = term();
+    while (kijk() && (kijk().k === '+' || kijk().k === '-')) { const o = neem().k; a = { t: 'op', o, a, b: term() }; }
+    return a;
+  }
+  const begintFactor = t => t && (t.k === 'num' || t.k === 'id' || t.k === 'fn' || t.k === '(' || (t.k === '|' && !inAbs));
+  function term() {
+    let a = unair();
+    for (;;) {
+      const t = kijk();
+      if (t && (t.k === '*' || t.k === '/')) { neem(); a = { t: 'op', o: t.k, a, b: unair() }; }
+      else if (begintFactor(t)) a = { t: 'op', o: '*', a, b: macht() };
+      else break;
+    }
+    return a;
+  }
+  function unair() { if (kijk() && kijk().k === '-') { neem(); return { t: 'neg', a: unair() }; } if (kijk() && kijk().k === '+') { neem(); return unair(); } return macht(); }
+  function macht() { const a = primair(); if (kijk() && kijk().k === '^') { neem(); return { t: 'op', o: '^', a, b: unair() }; } return a; }
+  function args() { neem('('); const L = [som()]; while (kijk() && (kijk().k === ',' || kijk().k === ';')) { neem(); L.push(som()); } neem(')'); return L; }
+  function primair() {
+    const t = kijk(); if (!t) throw new Fout('De formule is niet af');
+    if (t.k === 'num') { neem(); return { t: 'num', v: t.v }; }
+    if (t.k === '(') { neem(); const a = som(); if (kijk() && (kijk().k === ',' || kijk().k === ';')) { const L = [a]; while (kijk() && (kijk().k === ',' || kijk().k === ';')) { neem(); L.push(som()); } neem(')'); return { t: 'tup', a: L }; } neem(')'); return a; }
+    if (t.k === '|') { neem(); inAbs++; const a = som(); inAbs--; neem('|'); return { t: 'fn', n: 'abs', a: [a] }; }
+    if (t.k === 'cmd') { neem(); return { t: 'cmd', n: t.v, a: args() }; }
+    if (t.k === 'fn') {
+      neem(); let A;
+      if (kijk() && kijk().k === '(') A = args(); else A = [t.wortel ? primair() : macht()];
+      if (t.v === 'log' && t.sub) A = [parse(t.sub), A[0]];
+      if (t.v === 'exp') return { t: 'op', o: '^', a: { t: 'var', n: 'e' }, b: A[0] };
+      return { t: 'fn', n: t.v, a: A };
+    }
+    if (t.k === 'id') {
+      neem();
+      // x(A), y(A): coördinaat van een punt
+      if ((t.v === 'x' || t.v === 'y') && kijk() && kijk().k === '(' && T[i + 1] && T[i + 1].k === 'id' && /^[A-Z]/.test(T[i + 1].v) && T[i + 2] && T[i + 2].k === ')') { neem(); const p = neem().v; neem(); return { t: 'coord', c: t.v, p }; }
+      if (kijk() && kijk().k === '(' && (isFunc(t.v) || t.pr)) { const A = args(); return { t: 'call', n: t.v, d: t.pr || 0, a: A[0] }; }
+      if (t.pr) throw new Fout(t.v + "' zonder (x) snap ik niet");
+      return { t: 'var', n: t.v };
+    }
+    throw new Fout('Deze formule snap ik niet');
+  }
+  const r = som();
+  if (i < T.length) throw new Fout(T[i].k === ')' ? 'Er staat een haakje ) te veel' : 'Deze formule snap ik niet');
+  return r;
+}
+const parseCache = new Map();
+function lees(s) { if (!parseCache.has(s)) parseCache.set(s, parse(s)); return parseCache.get(s); }
+function namenIn(n, L = new Set()) {
+  if (!n) return L;
+  if (n.t === 'var') L.add(n.n);
+  if (n.t === 'op') { namenIn(n.a, L); namenIn(n.b, L); }
+  if (n.t === 'neg') namenIn(n.a, L);
+  if (n.t === 'fn' || n.t === 'tup' || n.t === 'cmd') n.a.forEach(a => namenIn(a, L));
+  if (n.t === 'call') namenIn(n.a, L);
+  return L;
+}
+
+/* ======================= rekenen ======================= */
+let diepte = 0;
+function machtR(a, b) {
+  if (a < 0 && !Number.isInteger(b)) { const q = breuk(b, 15); if (q && q[1] % 2 === 1) { const r = Math.pow(-a, b); return q[0] % 2 === 0 ? r : -r; } return NaN; }
+  return Math.pow(a, b);
+}
+function waardeVan(n) { const o = naamMap.get(n); if (!o || !o.w || !o.w.ok) return NaN; if (o.soort === 'schuif' || o.soort === 'getal') return o.w.waarde; return NaN; }
+function numAfg(f, x, d) {   // numerieke afgeleide (orde 1 of 2)
+  const h = 1e-4 * Math.max(1, Math.abs(x));
+  if (d === 1) return (f(x - 2 * h) - 8 * f(x - h) + 8 * f(x + h) - f(x + 2 * h)) / (12 * h);
+  if (d === 2) { const h2 = 1e-3 * Math.max(1, Math.abs(x)); return (f(x + h2) - 2 * f(x) + f(x - h2)) / (h2 * h2); }
+  return numAfg(z => numAfg(f, z, d - 1), x, 1);
+}
+function comp(ast, bound = ['x']) {
+  const env = {};
+  const c = n => {
+    switch (n.t) {
+      case 'num': { const v = n.v; return () => v; }
+      case 'var': { const k = n.n; if (bound.includes(k)) return () => env[k]; if (k === 'e') return () => Math.E; if (k === 'pi') return () => Math.PI; return () => waardeVan(k); }
+      case 'coord': { const p = n.p, cc = n.c; return () => { const o = naamMap.get(p); return o && o.soort === 'punt' && o.w && o.w.ok ? o.w[cc] : NaN; }; }
+      case 'neg': { const a = c(n.a); return () => -a(); }
+      case 'op': {
+        const a = c(n.a), b = c(n.b);
+        switch (n.o) { case '+': return () => a() + b(); case '-': return () => a() - b(); case '*': return () => a() * b(); case '/': return () => a() / b(); case '^': return () => machtR(a(), b()); }
+        break;
+      }
+      case 'fn': {
+        const A = n.a.map(c);
+        const F = { sin: Math.sin, cos: Math.cos, tan: Math.tan, arcsin: Math.asin, arccos: Math.acos, arctan: Math.atan, sqrt: Math.sqrt, ln: Math.log, log: Math.log10, abs: Math.abs, exp: Math.exp }[n.n];
+        if (n.n === 'log' && A.length === 2) return () => Math.log(A[1]()) / Math.log(A[0]());
+        if (n.n === 'sqrt' && A.length === 2) return () => machtR(A[1](), 1 / A[0]());
+        return () => F(A[0]());
+      }
+      case 'call': {
+        const a = c(n.a), nm = n.n, d = n.d;
+        return () => { const o = naamMap.get(nm); if (!o || o.soort !== 'functie' || !o.w || !o.w.ok || diepte > 40) return NaN; const x = a(); diepte++; try { return d ? numAfg(o.w.f, x, d) : o.w.f(x); } finally { diepte--; } };
+      }
+      case 'tup': throw new Fout('Een punt kan hier niet');
+      case 'cmd': throw new Fout(n.n + ' kan hier niet');
+    }
+    throw new Fout('Deze formule snap ik niet');
+  };
+  const g = c(ast);
+  if (bound.length === 1) { const k = bound[0]; return x => { env[k] = x; return g(); }; }
+  return (...a) => { bound.forEach((k, i) => env[k] = a[i]); return g(); };
+}
+function rekenTekst(s) { return comp(lees(s), [])(); }
+
+/* ======================= algebra: afgeleide, vereenvoudigen, primitieve ======================= */
+const N = v => ({ t: 'num', v }), V = n => ({ t: 'var', n }), O = (o, a, b) => ({ t: 'op', o, a, b }), Fn = (n, ...a) => ({ t: 'fn', n, a }), NEG = a => ({ t: 'neg', a });
+const isN = (n, v) => n.t === 'num' && (v === undefined || Math.abs(n.v - v) < 1e-12);
+function heeft(n, x = 'x') {
+  switch (n.t) { case 'num': case 'coord': return false; case 'var': return n.n === x; case 'op': return heeft(n.a, x) || heeft(n.b, x); case 'neg': return heeft(n.a, x); case 'fn': case 'tup': return n.a.some(a => heeft(a, x)); case 'call': return true; }
+  return false;
+}
+function vervang(n, x, u) {
+  switch (n.t) { case 'var': return n.n === x ? u : n; case 'op': return O(n.o, vervang(n.a, x, u), vervang(n.b, x, u)); case 'neg': return NEG(vervang(n.a, x, u)); case 'fn': return { ...n, a: n.a.map(a => vervang(a, x, u)) }; case 'call': return { ...n, a: vervang(n.a, x, u) }; }
+  return n;
+}
+function inline(n, d = 0) {   // f(...) vervangen door het voorschrift van f
+  if (d > 30) throw new Fout('Een functie verwijst naar zichzelf');
+  switch (n.t) {
+    case 'op': return O(n.o, inline(n.a, d), inline(n.b, d));
+    case 'neg': return NEG(inline(n.a, d));
+    case 'fn': return { ...n, a: n.a.map(a => inline(a, d)) };
+    case 'call': {
+      const o = naamMap.get(n.n); if (!o || o.soort !== 'functie' || !o.w || !o.w.ok || !o.w.ast) throw new Fout('Functie ' + n.n + ' bestaat niet');
+      let f = inline(o.w.ast, d + 1); for (let k = 0; k < n.d; k++) f = S(D(f));
+      return vervang(f, 'x', inline(n.a, d));
+    }
+  }
+  return n;
+}
+const lnVan = a => (a.t === 'var' && a.n === 'e') ? N(1) : Fn('ln', a);
+function D(n) {
+  switch (n.t) {
+    case 'num': case 'coord': return N(0);
+    case 'var': return N(n.n === 'x' ? 1 : 0);
+    case 'neg': return NEG(D(n.a));
+    case 'op': {
+      const { a, b } = n;
+      if (n.o === '+' || n.o === '-') return O(n.o, D(a), D(b));
+      if (n.o === '*') return O('+', O('*', D(a), b), O('*', a, D(b)));
+      if (n.o === '/') { if (!heeft(b)) return O('/', D(a), b); return O('/', O('-', O('*', D(a), b), O('*', a, D(b))), O('^', b, N(2))); }
+      if (n.o === '^') {
+        if (!heeft(b)) return O('*', O('*', b, O('^', a, O('-', b, N(1)))), D(a));
+        if (!heeft(a)) return O('*', O('*', n, lnVan(a)), D(b));
+        return O('*', n, O('+', O('*', D(b), Fn('ln', a)), O('/', O('*', b, D(a)), a)));
+      }
+      break;
+    }
+    case 'fn': {
+      const u = n.a[n.a.length - 1], du = D(u); let k;
+      switch (n.n) {
+        case 'sin': k = Fn('cos', u); break;
+        case 'cos': k = NEG(Fn('sin', u)); break;
+        case 'tan': k = O('/', N(1), O('^', Fn('cos', u), N(2))); break;
+        case 'ln': k = O('/', N(1), u); break;
+        case 'log': k = O('/', N(1), O('*', u, Fn('ln', n.a.length > 1 ? n.a[0] : N(10)))); break;
+        case 'sqrt': if (n.a.length > 1) return D(O('^', u, O('/', N(1), n.a[0]))); k = O('/', N(1), O('*', N(2), Fn('sqrt', u))); break;
+        case 'exp': k = O('^', V('e'), u); break;
+        case 'abs': k = O('/', u, Fn('abs', u)); break;
+        case 'arcsin': k = O('/', N(1), Fn('sqrt', O('-', N(1), O('^', u, N(2))))); break;
+        case 'arccos': k = NEG(O('/', N(1), Fn('sqrt', O('-', N(1), O('^', u, N(2)))))); break;
+        case 'arctan': k = O('/', N(1), O('+', N(1), O('^', u, N(2)))); break;
+        default: throw new Fout('Hiervan kan ik de afgeleide niet bepalen');
+      }
+      return O('*', k, du);
+    }
+  }
+  throw new Fout('Hiervan kan ik de afgeleide niet bepalen');
+}
+// vereenvoudigen
+function S(n) {
+  switch (n.t) {
+    case 'num': case 'var': case 'coord': return n;
+    case 'neg': return prodS(O('*', N(-1), n.a));
+    case 'call': return { ...n, a: S(n.a) };
+    case 'fn': return fnS(n.n, n.a.map(S));
+    case 'op':
+      if (n.o === '+' || n.o === '-') return somS(n);
+      if (n.o === '*' || n.o === '/') return prodS(n);
+      if (n.o === '^') { const a = S(n.a), b = S(n.b); if (b.t === 'num' && Number.isInteger(b.v) && a.t === 'op' && (a.o === '*' || a.o === '/')) return prodS(O('^', a, b)); return machtS(a, b); }
+  }
+  return n;
+}
+function fnS(nm, a) {
+  const u = a[a.length - 1];
+  if (nm === 'sqrt' && a.length === 1) { if (u.t === 'num' && u.v >= 0 && Number.isInteger(Math.sqrt(u.v))) return N(Math.sqrt(u.v)); return machtS(u, N(0.5)); }
+  if (nm === 'exp') return machtS(V('e'), u);
+  if (nm === 'ln') { if (u.t === 'var' && u.n === 'e') return N(1); if (isN(u, 1)) return N(0); if (u.t === 'op' && u.o === '^' && u.a.t === 'var' && u.a.n === 'e') return u.b; }
+  if (nm === 'log' && a.length === 1) { if (isN(u, 1)) return N(0); if (isN(u, 10)) return N(1); }
+  if ((nm === 'sin' || nm === 'tan') && isN(u, 0)) return N(0);
+  if (nm === 'cos' && isN(u, 0)) return N(1);
+  if (nm === 'abs' && u.t === 'num') return N(Math.abs(u.v));
+  return { t: 'fn', n: nm, a };
+}
+function machtS(a, b) {
+  if (b.t === 'num') {
+    if (b.v === 0) return N(1); if (b.v === 1) return a;
+    if (a.t === 'num') { const r = Math.pow(a.v, b.v); if (isFinite(r) && (Number.isInteger(b.v) || Math.abs(r - Math.round(r)) < 1e-12)) return N(Number.isInteger(b.v) ? r : Math.round(r)); }
+    if (a.t === 'op' && a.o === '^' && a.b.t === 'num' && (Number.isInteger(b.v) || Number.isInteger(a.b.v) && a.b.v % 2 === 1)) return machtS(a.a, N(a.b.v * b.v));
+  }
+  if (isN(a, 1)) return N(1);
+  if (isN(a, 0) && b.t === 'num' && b.v > 0) return N(0);
+  if (a.t === 'var' && a.n === 'e' && b.t === 'fn' && b.n === 'ln') return b.a[0];
+  return O('^', a, b);
+}
+const sleutel = n => druk(n, false);
+function splits(q) {
+  if (q.t === 'num') return [q.v, null];
+  if (q.t === 'op' && q.o === '*' && q.a.t === 'num') return [q.a.v, q.b];
+  if (q.t === 'op' && q.o === '/' && q.a.t === 'num') return [q.a.v, O('/', N(1), q.b)];
+  return [1, q];
+}
+function mk(c, r) {
+  if (!r) return N(c);
+  if (c === 1) return r;
+  if (r.t === 'op' && r.o === '/' && isN(r.a, 1)) return O('/', N(c), r.b);
+  return O('*', N(c), r);
+}
+function graad(r) {   // graad in x als r een eenterm is (bv. a·x^2), anders null
+  if (!r) return 0;
+  if (!heeft(r)) return 0;
+  if (r.t === 'var') return 1;
+  if (r.t === 'op' && r.o === '^' && r.a.t === 'var' && r.a.n === 'x' && r.b.t === 'num') return r.b.v;
+  if (r.t === 'op' && r.o === '*') { const a = graad(r.a), b = graad(r.b); return a === null || b === null ? null : a + b; }
+  return null;
+}
+function somS(n) {
+  const termen = [];
+  const verzamel = (q, s) => { if (q.t === 'op' && (q.o === '+' || q.o === '-')) { verzamel(q.a, s); verzamel(q.b, q.o === '-' ? -s : s); return; } const [c, r] = splits(q); termen.push([c * s, r]); };
+  const loop = (m, s) => { if (m.t === 'op' && (m.o === '+' || m.o === '-')) { loop(m.a, s); loop(m.b, m.o === '-' ? -s : s); return; } if (m.t === 'neg') { loop(m.a, -s); return; } verzamel(S(m), s); };
+  loop(n, 1);
+  const kaart = new Map(), L = [];
+  for (const [c, r] of termen) { const k = r ? sleutel(r) : ''; if (kaart.has(k)) kaart.get(k)[0] += c; else { const t = [c, r]; kaart.set(k, t); L.push(t); } }
+  let M = L.filter(([c]) => Math.abs(c) > 1e-13);
+  if (!M.length) return N(0);
+  const gr = M.map(([, r]) => graad(r));
+  if (gr.every(g => g !== null)) M = M.map((t, i) => [t, gr[i], i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).map(t => t[0]);
+  else M = [...M.filter(([, r]) => r), ...M.filter(([, r]) => !r)];
+  let acc = mk(M[0][0], M[0][1]);
+  for (const [c, r] of M.slice(1)) acc = c < 0 ? O('-', acc, mk(-c, r)) : O('+', acc, mk(c, r));
+  return acc;
+}
+function prodS(n) {
+  let coef = 1; const fac = [];
+  const voeg = (q, e) => {
+    if (q.t === 'num') { const r = Math.pow(q.v, e); if (Number.isInteger(e) || Math.abs(r - Math.round(r)) < 1e-12) { coef *= r; return; } fac.push([q, e]); return; }
+    if (q.t === 'op' && q.o === '*') { voeg(q.a, e); voeg(q.b, e); return; }
+    if (q.t === 'op' && q.o === '/') { voeg(q.a, e); voeg(q.b, -e); return; }
+    if (q.t === 'op' && q.o === '^' && q.b.t === 'num') { if ((q.a.t === 'op' && (q.a.o === '*' || q.a.o === '/')) && Number.isInteger(q.b.v)) { voeg(q.a, e * q.b.v); return; } fac.push([q.a, q.b.v * e]); return; }
+    fac.push([q, e]);
+  };
+  const loop = (m, e) => {
+    if (m.t === 'op' && m.o === '*') { loop(m.a, e); loop(m.b, e); return; }
+    if (m.t === 'op' && m.o === '/') { loop(m.a, e); loop(m.b, -e); return; }
+    if (m.t === 'neg') { coef *= -1; loop(m.a, e); return; }
+    if (m.t === 'op' && m.o === '^') { const a = S(m.a), b = S(m.b); if (b.t === 'num') { voeg(O('^', a, b), e); return; } voeg(machtS(a, b), e); return; }
+    voeg(S(m), e);
+  };
+  loop(n, 1);
+  if (coef === 0) return N(0);
+  const kaart = new Map(), L = [];
+  for (const [b, e] of fac) { const k = sleutel(b); if (kaart.has(k)) kaart.get(k)[1] += e; else { const t = [b, e]; kaart.set(k, t); L.push(t); } }
+  const rang = b => !heeft(b) ? (b.t === 'var' ? 0 : 1) : (b.t === 'var' ? 2 : 3);
+  const M = L.filter(([, e]) => Math.abs(e) > 1e-13).map((t, i) => [...t, i]).sort((p, q) => rang(p[0]) - rang(q[0]) || (rang(p[0]) === 0 ? p[0].n.localeCompare(q[0].n) : 0) || p[2] - q[2]);
+  const teller = M.filter(([, e]) => e > 0).map(([b, e]) => machtS(b, N(e)));
+  const noemer = M.filter(([, e]) => e < 0).map(([b, e]) => machtS(b, N(-e)));
+  const keten = L2 => L2.reduce((a, b) => a ? O('*', a, b) : b, null);
+  const t = keten(teller), nn = keten(noemer);
+  if (!t && !nn) return N(coef);
+  const rest = t && nn ? O('/', t, nn) : t ? t : O('/', N(1), nn);
+  return mk(coef, rest);
+}
+// primitieve
+function lineair(u) { if (!heeft(u)) return null; const k = S(D(u)); return heeft(k) ? null : k; }
+function poly(n) {
+  if (!heeft(n)) return [n];
+  switch (n.t) {
+    case 'var': return [N(0), N(1)];
+    case 'neg': { const p = poly(n.a); return p && p.map(c => NEG(c)); }
+    case 'op': {
+      if (n.o === '+' || n.o === '-') { const a = poly(n.a), b = poly(n.b); if (!a || !b) return null; const r = []; for (let i = 0; i < Math.max(a.length, b.length); i++) r.push(O(n.o, a[i] || N(0), b[i] || N(0))); return r; }
+      if (n.o === '*') { const a = poly(n.a), b = poly(n.b); return a && b ? conv(a, b) : null; }
+      if (n.o === '/' && !heeft(n.b)) { const a = poly(n.a); return a && a.map(c => O('/', c, n.b)); }
+      if (n.o === '^' && n.b.t === 'num' && Number.isInteger(n.b.v) && n.b.v >= 0 && n.b.v <= 12) { const a = poly(n.a); if (!a) return null; let r = [N(1)]; for (let i = 0; i < n.b.v; i++) r = conv(r, a); return r; }
+    }
+  }
+  return null;
+}
+function conv(a, b) { const r = []; a.forEach((x, i) => b.forEach((y, j) => { r[i + j] = r[i + j] ? O('+', r[i + j], O('*', x, y)) : O('*', x, y); })); return r; }
+function I(n0) {
+  const n = S(n0);
+  if (!heeft(n)) return O('*', n, V('x'));
+  if (n.t === 'op' && (n.o === '+' || n.o === '-')) { const a = I(n.a), b = I(n.b); return a && b ? O(n.o, a, b) : null; }
+  if (n.t === 'op' && n.o === '*') { if (!heeft(n.a)) { const b = I(n.b); return b && O('*', n.a, b); } if (!heeft(n.b)) { const a = I(n.a); return a && O('*', n.b, a); } }
+  if (n.t === 'op' && n.o === '/') {
+    if (!heeft(n.b)) { const a = I(n.a); return a && O('/', a, n.b); }
+    if (!heeft(n.a)) { const k = lineair(n.b); if (k) return O('*', n.a, O('/', Fn('ln', Fn('abs', n.b)), k));
+      if (n.b.t === 'op' && n.b.o === '^' && n.b.b.t === 'num') { const r = I(O('^', n.b.a, N(-n.b.b.v))); if (r) return O('*', n.a, r); }
+      if (n.b.t === 'op' && n.b.o === '^' && isN(n.b.b, 2) && n.b.a.t === 'fn' && n.b.a.n === 'cos') { const u = n.b.a.a[0], k2 = lineair(u); if (k2) return O('*', n.a, O('/', Fn('tan', u), k2)); }
+    }
+  }
+  if (n.t === 'var') return O('/', O('^', V('x'), N(2)), N(2));
+  if (n.t === 'op' && n.o === '^') {
+    const { a, b } = n;
+    if (!heeft(b)) { const k = lineair(a); if (k) { if (isN(b, -1)) return O('/', Fn('ln', Fn('abs', a)), k); return O('/', O('^', a, O('+', b, N(1))), O('*', k, O('+', b, N(1)))); } }
+    if (!heeft(a)) { const k = lineair(b); if (k) return O('/', n, O('*', k, lnVan(a))); }
+  }
+  if (n.t === 'fn' && n.a.length === 1) {
+    const u = n.a[0], k = lineair(u);
+    if (k) switch (n.n) {
+      case 'sin': return O('/', NEG(Fn('cos', u)), k);
+      case 'cos': return O('/', Fn('sin', u), k);
+      case 'tan': return O('/', NEG(Fn('ln', Fn('abs', Fn('cos', u)))), k);
+      case 'ln': return O('/', O('-', O('*', u, Fn('ln', u)), u), k);
+      case 'log': return O('/', O('-', O('*', u, Fn('ln', u)), u), O('*', k, Fn('ln', N(10))));
+    }
+  }
+  const p = poly(n);
+  if (p) { let acc = null; p.forEach((c, k) => { const t = O('*', O('/', c, N(k + 1)), O('^', V('x'), N(k + 1))); acc = acc ? O('+', acc, t) : t; }); return acc; }
+  return null;
+}
+function klopt(F, f) {   // controleer numeriek dat F' = f
+  const Fc = comp(F), fc = comp(f); let n = 0;
+  for (const x of [0.37, 1.31, 2.17, -0.83, 0.91, 3.3, -2.4, 0.12]) {
+    const a = numAfg(Fc, x, 1), b = fc(x);
+    if (!isFinite(a) || !isFinite(b)) continue;
+    n++; if (Math.abs(a - b) > 1e-4 * (1 + Math.abs(b))) return false;
+  }
+  return n > 0;
+}
+
+/* ======================= mooi opschrijven ======================= */
+function numTekst(v, html) {
+  const neg = v < 0, a = Math.abs(v), q = breuk(a);
+  let s;
+  const eindig = Math.abs(a * 1e6 - Math.round(a * 1e6)) < 1e-6;   // 2.5 als kommagetal, 1/3 als breuk; een echte breuk (½) mooi
+  if (q && q[1] === 1) s = String(q[0]);
+  else if (q && html && (a < 1 || !eindig)) s = `<span class="br"><span>${q[0]}</span><span>${q[1]}</span></span>`;
+  else if (q && !html && !eindig) s = `(${q[0]}/${q[1]})`;
+  else s = html ? String(+a.toFixed(6)).replace('.', ',') : String(+a.toFixed(10));
+  return (neg ? (html ? '−' : '-') : '') + s;
+}
+function prec(n) {
+  switch (n.t) {
+    case 'num': return n.v < 0 ? 1.5 : (Number.isInteger(n.v) ? 9 : 2);
+    case 'var': case 'coord': case 'fn': case 'call': case 'tup': return 9;
+    case 'neg': return 1.5;
+    case 'op': if (n.o === '+' || n.o === '-') return 1; if (n.o === '*') return isNeg(n) ? 1.5 : 2; if (n.o === '/') return isNeg(n) ? 1.5 : 2; if (n.o === '^') return (n.b.t === 'num' && Math.abs(n.b.v) === 0.5) ? 9 : 4;
+  }
+  return 9;
+}
+function isNeg(n) { return (n.t === 'num' && n.v < 0) || n.t === 'neg' || (n.t === 'op' && (n.o === '*' || n.o === '/') && isNeg(n.a)); }
+function negeer(n) {
+  if (n.t === 'num') return N(-n.v);
+  if (n.t === 'neg') return n.a;
+  if (n.t === 'op' && n.o === '*' && n.a.t === 'num') return isN(n.a, -1) ? n.b : O('*', N(-n.a.v), n.b);
+  if (n.t === 'op' && (n.o === '*' || n.o === '/')) return O(n.o, negeer(n.a), n.b);
+  return NEG(n);
+}
+const NAAMFN = { arcsin: 'arcsin', arccos: 'arccos', arctan: 'arctan', sin: 'sin', cos: 'cos', tan: 'tan', ln: 'ln', log: 'log', abs: 'abs', exp: 'exp' };
+function naamHTML(n) { const m = n.match(/^([^_]+)(?:_(.+))?$/); const g = m[1] === 'pi' ? 'π' : m[1]; return (g === 'π' ? g : `<i>${g}</i>`) + (m[2] ? `<sub>${m[2]}</sub>` : ''); }
+function begintMetCijfer(s) { return /^\d/.test(s.replace(/^(<[^>]*>)+/, '')) || /^<span class="br">/.test(s); }
+function druk(n, html = true) {
+  const p = (m, min) => { const s = druk(m, html); return prec(m) < min ? '(' + s + ')' : s; };
+  const min = html ? '−' : '-';
+  switch (n.t) {
+    case 'num': return numTekst(n.v, html);
+    case 'var': return html ? (n.n === 'e' ? 'e' : naamHTML(n.n)) : (n.n === 'pi' ? 'π' : n.n);
+    case 'coord': return html ? `<i>${n.c}</i>(<i>${n.p}</i>)` : `${n.c}(${n.p})`;
+    case 'neg': return min + p(n.a, 2);
+    case 'tup': return '(' + n.a.map(a => druk(a, html)).join(', ') + ')';
+    case 'call': return (html ? naamHTML(n.n) : n.n) + "'".repeat(n.d) + '(' + druk(n.a, html) + ')';
+    case 'cmd': return n.n + '(' + n.a.map(a => druk(a, html)).join(', ') + ')';
+    case 'fn': {
+      if (n.n === 'sqrt' && n.a.length === 1) return html ? `√<span class="wt"><span>${druk(n.a[0], html)}</span></span>` : `sqrt(${druk(n.a[0], html)})`;
+      if (n.n === 'sqrt') return html ? `<sup>${druk(n.a[0], html)}</sup>√<span class="wt"><span>${druk(n.a[1], html)}</span></span>` : `sqrt(${druk(n.a[0], html)}, ${druk(n.a[1], html)})`;
+      if (n.n === 'abs') return '|' + druk(n.a[0], html) + '|';
+      if (n.n === 'ln' && n.a[0].t === 'fn' && n.a[0].n === 'abs') return 'ln' + druk(n.a[0], html);
+      if (n.n === 'log' && n.a.length === 2) return html ? `<sup>${druk(n.a[0], html)}</sup>log(${druk(n.a[1], html)})` : `log(${druk(n.a[0], html)}, ${druk(n.a[1], html)})`;
+      return NAAMFN[n.n] + '(' + n.a.map(a => druk(a, html)).join(', ') + ')';
+    }
+    case 'op': {
+      const { a, b } = n;
+      if (n.o === '+') return isNeg(b) ? druk(a, html) + ` ${min} ` + p(negeer(b), 2) : druk(a, html) + ' + ' + druk(b, html);
+      if (n.o === '-') return druk(a, html) + ` ${min} ` + p(b, 2);
+      if (n.o === '*') {
+        if (a.t === 'num') {
+          if (isN(a, -1)) return min + p(b, 2);
+          const ls = numTekst(a.v, html), rs = p(b, 2);
+          return ls + (begintMetCijfer(rs) ? (html ? '·' : '*') : (html && /^<span class="br">/.test(ls.replace(/^−/, '')) ? '' : '')) + rs;
+        }
+        const ls = p(a, 2), rs = p(b, 2.5);
+        const plak = (b.t === 'var' || (b.t === 'op' && b.o === '^' && b.a.t === 'var') || rs.startsWith('(')) && !(a.t === 'fn' || a.t === 'call');
+        return ls + (plak && !begintMetCijfer(rs) ? '' : (html ? '·' : '*')) + rs;
+      }
+      if (n.o === '/') {
+        if (html) { if (isNeg(a)) return '−' + druk(O('/', negeer(a), b), html); return `<span class="br"><span>${druk(a, html)}</span><span>${druk(b, html)}</span></span>`; }
+        return p(a, 2) + '/' + p(b, 9);
+      }
+      if (n.o === '^') {
+        if (b.t === 'num' && b.v === 0.5) return druk(Fn('sqrt', a), html);
+        if (b.t === 'num' && b.v > 1 && Number.isInteger(b.v - 0.5)) return druk(O('*', b.v === 1.5 ? a : O('^', a, N(b.v - 0.5)), Fn('sqrt', a)), html);
+        const bs = p(a, 9);
+        if (html) return bs + '<sup>' + druk(b, html) + '</sup>';
+        const es = druk(b, html);
+        return bs + '^' + ((b.t === 'num' && Number.isInteger(b.v) && b.v >= 0) || b.t === 'var' ? es : '(' + es + ')');
+      }
+    }
+  }
+  return '?';
+}
+
+/* ======================= objecten ======================= */
+let objs = [], volg = 1, kiesId = null;
+let idMap = new Map(), naamMap = new Map();
+const KLEUREN = ['#1f8a4c', '#1f5fd1', '#d62f2f', '#e07b12', '#8a3fc4', '#0f8a8a', '#b5398a'];
+const KL = { punt: '#1f5fd1', puntAfh: '#3d3830', lijn: '#3d3830', veelhoek: '#b8642f', hoek: '#1f8a4c', maat: '#2e2a23' };
+const KROM = ['lijn', 'lijnstuk', 'cirkel', 'boog', 'functie', 'kromme'];
+const LIJNIG = ['lijn', 'lijnstuk'];
+function nieuweNaam(soort) {
+  const reeks = { punt: 'ABCDEFGHIJKLMNOPQRSTUVWZ'.split(''), functie: 'fghpqrsuvw'.split(''), lijn: ['k', 'l', 'm', 'n'], cirkel: ['c', 'd'], boog: ['b'], kromme: ['K'], schuif: 'abcdpqrsuvw'.split(''), getal: 'abcdpqrsuvw'.split(''),
+    hoek: 'αβγδεζηθικλμ'.split(''), integraal: ['I'], afstand: ['d'], opp: ['O'], helling: ['m'], impliciet: ['c', 'd'], veelhoek: ['V'], lijnstuk: ['s'] }[soort] || ['v'];
+  const vrij = n => !naamMap.has(n) && !objs.some(o => o.naam === n);
+  for (const n of reeks) if (vrij(n)) return n;
+  for (let i = 1; ; i++) for (const n of reeks) if (vrij(n + '_' + i)) return n + '_' + i;
+}
+function maak(soort, def, extra = {}) {
+  const o = { id: 'o' + (volg++), soort, def, naam: extra.naam || nieuweNaam(soort), zicht: extra.zicht !== false, kleur: extra.kleur || standaardKleur(soort) };
+  objs.push(o); idMap.set(o.id, o); naamMap.set(o.naam, o);
+  try { o.w = bereken(o) || { ok: false }; } catch (e) { o.w = { ok: false, fout: e.message }; }
+  return o;
+}
+function standaardKleur(soort) {
+  if (soort === 'functie' || soort === 'kromme' || soort === 'impliciet') { const n = objs.filter(o => ['functie', 'kromme', 'impliciet'].includes(o.soort)).length; return KLEUREN[n % KLEUREN.length]; }
+  if (soort === 'veelhoek') return KL.veelhoek;
+  if (soort === 'hoek') return KL.hoek;
+  if (soort === 'integraal') return '#1f5fd1';
+  return KL.lijn;
+}
+const okP = (x, y) => isFinite(x) && isFinite(y) ? { ok: true, x, y } : { ok: false };
+const pt = id => { const o = idMap.get(id); return o && o.w && o.w.ok && o.soort === 'punt' ? o.w : null; };
+const unit = (x, y) => { const l = Math.hypot(x, y); return l ? { x: x / l, y: y / l } : null; };
+function lijnRep(o) {   // {p, d (eenheid), t0, t1}
+  if (!o || !o.w || !o.w.ok) return null;
+  if (o.soort === 'lijn') return { p: o.w.p, d: o.w.d, t0: -Infinity, t1: Infinity };
+  if (o.soort === 'lijnstuk') return { p: o.w.a, d: o.w.d, t0: 0, t1: o.w.len };
+  return null;
+}
+function rondRep(o) { if (!o || !o.w || !o.w.ok) return null; if (o.soort === 'cirkel') return { c: o.w.c, r: o.w.r, a0: null }; if (o.soort === 'boog') return { c: o.w.c, r: o.w.r, a0: o.w.a0, a1: o.w.a1 }; return null; }
+function opBoog(R, x, y) { if (R.a0 === null) return true; let a = Math.atan2(y - R.c.y, x - R.c.x); while (a < R.a0 - 1e-9) a += 2 * Math.PI; while (a > R.a0 + 2 * Math.PI) a -= 2 * Math.PI; return a <= R.a1 + 1e-9; }
+function zichtX() { return [WX(0), WX(W)]; }
+
+function bereken(o) {
+  const d = o.def;
+  switch (o.soort) {
+    case 'schuif': return { ok: true, waarde: d.waarde };
+    case 'getal': { const v = rekenTekst(d.ex); return { ok: isFinite(v), waarde: v }; }
+    case 'punt': return berekenPunt(o, d);
+    case 'functie': return berekenFunctie(o, d);
+    case 'lijn': return berekenLijn(d);
+    case 'lijnstuk': { const a = pt(d.a), b = pt(d.b); if (!a || !b) return { ok: false }; const u = unit(b.x - a.x, b.y - a.y); return { ok: true, a, b, d: u || { x: 1, y: 0 }, len: Math.hypot(b.x - a.x, b.y - a.y) }; }
+    case 'cirkel': {
+      if (d.t === 'mp') { const m = pt(d.m), p = pt(d.p); return m && p ? { ok: true, c: m, r: Math.hypot(p.x - m.x, p.y - m.y) } : { ok: false }; }
+      if (d.t === 'ms') { const m = pt(d.m), r = rekenTekst(d.r); return m && r >= 0 ? { ok: true, c: m, r } : { ok: false }; }
+      if (d.t === '3p') { const a = pt(d.a), b = pt(d.b), c = pt(d.c); if (!a || !b || !c) return { ok: false }; const m = omcentrum(a, b, c); return m ? { ok: true, c: m, r: Math.hypot(a.x - m.x, a.y - m.y) } : { ok: false }; }
+      break;
+    }
+    case 'boog': {   // halve cirkel van A naar B met de klok mee: van links naar rechts is de bovenste helft
+      if (d.t === 'half') { const a = pt(d.a), b = pt(d.b); if (!a || !b) return { ok: false }; const c = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, a0 = Math.atan2(b.y - c.y, b.x - c.x); return { ok: true, c, r: Math.hypot(a.x - c.x, a.y - c.y), a0, a1: a0 + Math.PI }; }
+      if (d.t === 'mp') { const m = pt(d.m), a = pt(d.a), b = pt(d.b); if (!m || !a || !b) return { ok: false }; const a0 = Math.atan2(a.y - m.y, a.x - m.x); let a1 = Math.atan2(b.y - m.y, b.x - m.x); while (a1 <= a0) a1 += 2 * Math.PI; return { ok: true, c: m, r: Math.hypot(a.x - m.x, a.y - m.y), a0, a1 }; }
+      break;
+    }
+    case 'veelhoek': { const P = d.pts.map(pt); if (P.some(p => !p)) return { ok: false }; return { ok: true, pts: P, opp: Math.abs(schoenveter(P)) }; }
+    case 'kromme': { const fx = comp(lees(d.x), [d.v]), fy = comp(lees(d.y), [d.v]), a = rekenTekst(d.a), b = rekenTekst(d.b); return isFinite(a) && isFinite(b) ? { ok: true, fx, fy, a, b } : { ok: false }; }
+    case 'impliciet': { const F = comp(lees(d.F), ['x', 'y']); return { ok: true, F }; }
+    case 'integraal': {
+      const f = idMap.get(d.f), g = d.g ? idMap.get(d.g) : null; if (!f || !f.w.ok || (d.g && (!g || !g.w.ok))) return { ok: false };
+      const a = rekenTekst(d.a), b = rekenTekst(d.b); if (!isFinite(a) || !isFinite(b)) return { ok: false };
+      const h = g ? (x => f.w.f(x) - g.w.f(x)) : f.w.f, v = simpson(h, a, b);
+      return { ok: isFinite(v), f: f.w.f, g: g ? g.w.f : null, a, b, waarde: v };
+    }
+    case 'hoek': {
+      const A = pt(d.a), B = pt(d.b), C = pt(d.c); if (!A || !B || !C) return { ok: false };
+      const u = unit(A.x - B.x, A.y - B.y), v = unit(C.x - B.x, C.y - B.y); if (!u || !v) return { ok: false };
+      let ang = Math.acos(Math.max(-1, Math.min(1, u.x * v.x + u.y * v.y)));
+      const cr = u.x * v.y - u.y * v.x; const start = cr >= 0 ? Math.atan2(u.y, u.x) : Math.atan2(v.y, v.x);
+      return { ok: true, B, u, v, ang, start, waarde: ang * 180 / Math.PI };
+    }
+    case 'afstand': {
+      if (d.s) { const s = idMap.get(d.s); if (!s || !s.w.ok) return { ok: false }; return { ok: true, a: s.w.a, b: s.w.b, waarde: s.w.len }; }
+      const A = pt(d.a); if (!A) return { ok: false };
+      if (d.l) { const L = lijnRep(idMap.get(d.l)); if (!L) return { ok: false }; const t = (A.x - L.p.x) * L.d.x + (A.y - L.p.y) * L.d.y, v = { x: L.p.x + t * L.d.x, y: L.p.y + t * L.d.y }; return { ok: true, a: A, b: v, loot: true, waarde: Math.hypot(A.x - v.x, A.y - v.y) }; }
+      const B = pt(d.b); return B ? { ok: true, a: A, b: B, waarde: Math.hypot(A.x - B.x, A.y - B.y) } : { ok: false };
+    }
+    case 'opp': {
+      const g = idMap.get(d.o); if (!g || !g.w.ok) return { ok: false };
+      if (g.soort === 'veelhoek') { const P = g.w.pts; return { ok: true, waarde: g.w.opp, l: zwaartepunt(P) }; }
+      if (g.soort === 'cirkel') return { ok: true, waarde: Math.PI * g.w.r ** 2, l: g.w.c };
+      if (g.soort === 'boog') { const sector = (g.w.a1 - g.w.a0) / 2 * g.w.r ** 2; const m = (g.w.a0 + g.w.a1) / 2; return { ok: true, waarde: sector, l: { x: g.w.c.x + 0.5 * g.w.r * Math.cos(m), y: g.w.c.y + 0.5 * g.w.r * Math.sin(m) } }; }
+      return { ok: false };
+    }
+    case 'helling': { const L = lijnRep(idMap.get(d.l)); if (!L) return { ok: false }; if (Math.abs(L.d.x) < 1e-12) return { ok: false, fout: 'verticale lijn: geen helling' }; return { ok: true, p: L.p, m: L.d.y / L.d.x, waarde: L.d.y / L.d.x }; }
+  }
+  return { ok: false };
+}
+function berekenPunt(o, d) {
+  switch (d.t) {
+    case 'vrij': return { ok: true, x: d.x, y: d.y };
+    case 'expr': return okP(rekenTekst(d.x), rekenTekst(d.y));
+    case 'op': { const g = idMap.get(d.obj); if (!g || !g.w.ok) return { ok: false }; const p = opPunt(g, d.par); return p ? okP(p.x, p.y) : { ok: false }; }
+    case 'snij': { const L = snijpunten(idMap.get(d.a), idMap.get(d.b)); const p = L[d.k]; return p ? okP(p.x, p.y) : { ok: false }; }
+    case 'midden': { const a = pt(d.a), b = pt(d.b); return a && b ? okP((a.x + b.x) / 2, (a.y + b.y) / 2) : { ok: false }; }
+    case 'middenS': { const s = idMap.get(d.s); return s && s.w.ok ? okP((s.w.a.x + s.w.b.x) / 2, (s.w.a.y + s.w.b.y) / 2) : { ok: false }; }
+    case 'mp': { const c = idMap.get(d.c); return c && c.w.ok ? okP(c.w.c.x, c.w.c.y) : { ok: false }; }
+    case 'nul': case 'extr': {
+      const f = idMap.get(d.f); if (!f || !f.w.ok) return { ok: false };
+      const L = d.t === 'nul' ? nulpuntenF(f) : extremenF(f); const x = L[d.k]; return x === undefined ? { ok: false } : okP(x, d.t === 'nul' ? 0 : f.w.f(x));
+    }
+    case 'reg': {
+      const a = pt(d.a), b = pt(d.b); if (!a || !b) return { ok: false };
+      let p = a, q = b; const th = 2 * Math.PI / d.n;
+      for (let k = 2; k <= d.k; k++) { const vx = q.x - p.x, vy = q.y - p.y; const r = { x: q.x + vx * Math.cos(th) - vy * Math.sin(th), y: q.y + vx * Math.sin(th) + vy * Math.cos(th) }; p = q; q = r; }
+      return okP(q.x, q.y);
+    }
+  }
+  return { ok: false };
+}
+function berekenFunctie(o, d) {
+  if (d.van) {
+    const src = idMap.get(d.van); if (!src || !src.w.ok || !src.w.ast) return { ok: false };
+    let ast = inline(src.w.ast);
+    if (d.prim) {
+      const F = I(ast); if (!F) return { ok: false, fout: 'De primitieve van ' + src.naam + ' kan ik niet bepalen.' };
+      const Fs = S(F); if (!klopt(Fs, ast)) return { ok: false, fout: 'De primitieve van ' + src.naam + ' kan ik niet bepalen.' };
+      ast = Fs;
+    } else for (let k = 0; k < d.orde; k++) ast = S(D(ast));
+    return { ok: true, ast, f: comp(ast), toon: ast };
+  }
+  const ast = lees(d.ex);
+  return { ok: true, ast, f: comp(ast), toon: ast };
+}
+function berekenLijn(d) {
+  const mkL = (p, dx, dy) => { const u = unit(dx, dy); return p && u && isFinite(p.x) && isFinite(p.y) ? { ok: true, p, d: u } : { ok: false }; };
+  switch (d.t) {
+    case '2p': { const a = pt(d.a), b = pt(d.b); return a && b ? mkL(a, b.x - a.x, b.y - a.y) : { ok: false }; }
+    case 'lood': case 'even': { const p = pt(d.p), L = lijnRep(idMap.get(d.l)); if (!p || !L) return { ok: false }; return d.t === 'even' ? mkL(p, L.d.x, L.d.y) : mkL(p, -L.d.y, L.d.x); }
+    case 'mlood': { let a, b; if (d.s) { const s = idMap.get(d.s); if (!s || !s.w.ok) return { ok: false }; a = s.w.a; b = s.w.b; } else { a = pt(d.a); b = pt(d.b); } if (!a || !b) return { ok: false }; return mkL({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, -(b.y - a.y), b.x - a.x); }
+    case 'bis': { const A = pt(d.a), B = pt(d.b), C = pt(d.c); if (!A || !B || !C) return { ok: false }; const u = unit(A.x - B.x, A.y - B.y), v = unit(C.x - B.x, C.y - B.y); if (!u || !v) return { ok: false }; let w = { x: u.x + v.x, y: u.y + v.y }; if (Math.hypot(w.x, w.y) < 1e-9) w = { x: -u.y, y: u.x }; return mkL(B, w.x, w.y); }
+    case 'raakf': case 'raakx': {
+      const f = idMap.get(d.f); if (!f || !f.w.ok || !f.w.f) return { ok: false };
+      const x0 = d.t === 'raakx' ? rekenTekst(d.x) : (pt(d.p) || {}).x; if (!isFinite(x0)) return { ok: false };
+      const y0 = f.w.f(x0), m = numAfg(f.w.f, x0, 1); if (!isFinite(y0) || !isFinite(m)) return { ok: false };
+      return mkL({ x: x0, y: y0 }, 1, m);
+    }
+    case 'raakc': {
+      const p = pt(d.p), R = rondRep(idMap.get(d.c)); if (!p || !R) return { ok: false };
+      const dx = p.x - R.c.x, dy = p.y - R.c.y, dd = Math.hypot(dx, dy);
+      if (Math.abs(dd - R.r) < 1e-9 * Math.max(1, R.r)) return mkL(p, -dy, dx);
+      if (dd < R.r) return { ok: false };
+      const th = Math.atan2(dy, dx), al = Math.acos(R.r / dd) * (d.k ? -1 : 1);
+      const T = { x: R.c.x + R.r * Math.cos(th + al), y: R.c.y + R.r * Math.sin(th + al) };
+      return mkL(p, T.x - p.x, T.y - p.y);
+    }
+    case 'vgl': { const a = d.a, b = d.b, c = d.c; if (Math.abs(b) > 1e-12) return mkL({ x: 0, y: c / b }, b, -a); return mkL({ x: c / a, y: 0 }, 0, 1); }
+  }
+  return { ok: false };
+}
+function omcentrum(a, b, c) {
+  const D2 = 2 * (a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y)); if (Math.abs(D2) < 1e-12) return null;
+  const A = a.x * a.x + a.y * a.y, B = b.x * b.x + b.y * b.y, C = c.x * c.x + c.y * c.y;
+  return { x: (A * (b.y - c.y) + B * (c.y - a.y) + C * (a.y - b.y)) / D2, y: (A * (c.x - b.x) + B * (a.x - c.x) + C * (b.x - a.x)) / D2 };
+}
+function schoenveter(P) { let s = 0; P.forEach((p, i) => { const q = P[(i + 1) % P.length]; s += p.x * q.y - q.x * p.y; }); return s / 2; }
+function zwaartepunt(P) { const A = schoenveter(P); if (Math.abs(A) < 1e-12) return { x: P.reduce((s, p) => s + p.x, 0) / P.length, y: P.reduce((s, p) => s + p.y, 0) / P.length }; let cx = 0, cy = 0; P.forEach((p, i) => { const q = P[(i + 1) % P.length], k = p.x * q.y - q.x * p.y; cx += (p.x + q.x) * k; cy += (p.y + q.y) * k; }); return { x: cx / (6 * A), y: cy / (6 * A) }; }
+function simpson(f, a, b, n = 2000) {
+  if (a === b) return 0; const h = (b - a) / n; let s = f(a) + f(b);
+  for (let i = 1; i < n; i++) s += (i % 2 ? 4 : 2) * f(a + i * h);
+  return s * h / 3;
+}
+function opPunt(g, t) {
+  const w = g.w;
+  switch (g.soort) {
+    case 'lijn': return { x: w.p.x + t * w.d.x, y: w.p.y + t * w.d.y };
+    case 'lijnstuk': return { x: w.a.x + t * (w.b.x - w.a.x), y: w.a.y + t * (w.b.y - w.a.y) };
+    case 'cirkel': case 'boog': return { x: w.c.x + w.r * Math.cos(t), y: w.c.y + w.r * Math.sin(t) };
+    case 'functie': return { x: t, y: w.f(t) };
+    case 'kromme': return { x: w.fx(t), y: w.fy(t) };
+  }
+  return null;
+}
+function projecteer(g, x, y) {   // parameter van het punt op g dat het dichtst bij (x, y) ligt
+  const w = g.w;
+  switch (g.soort) {
+    case 'lijn': return (x - w.p.x) * w.d.x + (y - w.p.y) * w.d.y;
+    case 'lijnstuk': { const L2 = (w.b.x - w.a.x) ** 2 + (w.b.y - w.a.y) ** 2; return L2 ? Math.max(0, Math.min(1, ((x - w.a.x) * (w.b.x - w.a.x) + (y - w.a.y) * (w.b.y - w.a.y)) / L2)) : 0; }
+    case 'cirkel': return Math.atan2(y - w.c.y, x - w.c.x);
+    case 'boog': { let a = Math.atan2(y - w.c.y, x - w.c.x); while (a < w.a0) a += 2 * Math.PI; if (a > w.a1) { const d0 = Math.abs(a - 2 * Math.PI - w.a0), d1 = Math.abs(a - w.a1); a = d0 < d1 ? w.a0 : w.a1; } return a; }
+    case 'functie': return x;
+    case 'kromme': { let best = w.a, bd = Infinity; const n = 400; for (let i = 0; i <= n; i++) { const t = w.a + (w.b - w.a) * i / n, d = (w.fx(t) - x) ** 2 + (w.fy(t) - y) ** 2; if (d < bd) { bd = d; best = t; } } return best; }
+  }
+  return 0;
+}
+
+/* ======================= nulpunten, extremen, snijpunten ======================= */
+function wortels(h, a, b, n = 900, aanraken = true) {
+  const L = [], dx = (b - a) / n;
+  let x0 = a, y0 = h(a), ym = NaN;
+  const golden = (lo, hi) => { const g = 0.381966; let c = lo + g * (hi - lo), d = hi - g * (hi - lo), fc = Math.abs(h(c)), fd = Math.abs(h(d)); for (let k = 0; k < 90; k++) { if (fc < fd) { hi = d; d = c; fd = fc; c = lo + g * (hi - lo); fc = Math.abs(h(c)); } else { lo = c; c = d; fc = fd; d = hi - g * (hi - lo); fd = Math.abs(h(d)); } } return (lo + hi) / 2; };
+  for (let i = 1; i <= n; i++) {
+    const x1 = a + i * dx, y1 = h(x1);
+    if (isFinite(y0) && isFinite(y1)) {
+      if (y0 === 0) L.push(x0);
+      else if (y0 * y1 < 0) {
+        let lo = x0, hi = x1, fl = y0;
+        for (let k = 0; k < 70; k++) { const m = (lo + hi) / 2, fm = h(m); if (!isFinite(fm)) break; if (fl * fm <= 0) hi = m; else { lo = m; fl = fm; } }
+        const r = (lo + hi) / 2; if (Math.abs(h(r)) < 1e-6 * (1 + Math.abs(y0) + Math.abs(y1))) L.push(r);
+      } else if (aanraken && isFinite(ym) && Math.abs(y0) < Math.abs(ym) && Math.abs(y0) <= Math.abs(y1) && Math.sign(ym) === Math.sign(y0) && Math.sign(y0) === Math.sign(y1)) {
+        const r = golden(x0 - dx, x1); if (Math.abs(h(r)) < 1e-7) L.push(r);
+      }
+    }
+    ym = y0; x0 = x1; y0 = y1;
+  }
+  if (y0 === 0) L.push(x0);
+  L.sort((p, q) => p - q);
+  const M = []; for (const x of L) if (!M.length || Math.abs(x - M[M.length - 1]) > dx * 0.6) M.push(x);
+  return M.map(x => { const r = Math.round(x * 1e6) / 1e6; return Math.abs(r - x) < 1e-7 ? r : x; });
+}
+function nulpuntenF(f) { const [a, b] = zichtX(); return wortels(f.w.f, a, b); }
+function extremenF(f) { const [a, b] = zichtX(); const fd = x => numAfg(f.w.f, x, 1); return wortels(fd, a, b, 900, false).filter(x => isFinite(f.w.f(x))); }
+function snijpunten(a, b) {
+  if (!a || !b || !a.w || !b.w || !a.w.ok || !b.w.ok) return [];
+  const rang = { lijn: 0, lijnstuk: 0, cirkel: 1, boog: 1, functie: 2, kromme: 3 };
+  if (!(a.soort in rang) || !(b.soort in rang)) return [];
+  if (rang[a.soort] > rang[b.soort]) [a, b] = [b, a];
+  let L = [];
+  const La = lijnRep(a), Lb = lijnRep(b), Ra = rondRep(a), Rb = rondRep(b);
+  const inL = (Lr, x, y) => { const t = (x - Lr.p.x) * Lr.d.x + (y - Lr.p.y) * Lr.d.y; return t >= Lr.t0 - 1e-9 && t <= Lr.t1 + 1e-9; };
+  if (La && Lb) {
+    const den = La.d.x * Lb.d.y - La.d.y * Lb.d.x;
+    if (Math.abs(den) > 1e-12) { const t = ((Lb.p.x - La.p.x) * Lb.d.y - (Lb.p.y - La.p.y) * Lb.d.x) / den; const P = { x: La.p.x + t * La.d.x, y: La.p.y + t * La.d.y }; if (inL(La, P.x, P.y) && inL(Lb, P.x, P.y)) L.push(P); }
+  } else if (La && Rb) {
+    const fx = La.p.x - Rb.c.x, fy = La.p.y - Rb.c.y, B = fx * La.d.x + fy * La.d.y, C = fx * fx + fy * fy - Rb.r * Rb.r, Dd = B * B - C;
+    if (Dd >= -1e-12) { const s = Math.sqrt(Math.max(0, Dd)); for (const t of (s < 1e-9 ? [-B] : [-B - s, -B + s])) { const P = { x: La.p.x + t * La.d.x, y: La.p.y + t * La.d.y }; if (inL(La, P.x, P.y) && opBoog(Rb, P.x, P.y)) L.push(P); } }
+  } else if (Ra && Rb) {
+    const dx = Rb.c.x - Ra.c.x, dy = Rb.c.y - Ra.c.y, d = Math.hypot(dx, dy);
+    if (d > 1e-12 && d <= Ra.r + Rb.r + 1e-9 && d >= Math.abs(Ra.r - Rb.r) - 1e-9) {
+      const k = (Ra.r * Ra.r - Rb.r * Rb.r + d * d) / (2 * d), h = Math.sqrt(Math.max(0, Ra.r * Ra.r - k * k)), mx = Ra.c.x + k * dx / d, my = Ra.c.y + k * dy / d;
+      const pts = h < 1e-9 ? [{ x: mx, y: my }] : [{ x: mx - h * dy / d, y: my + h * dx / d }, { x: mx + h * dy / d, y: my - h * dx / d }];
+      L = pts.filter(P => opBoog(Ra, P.x, P.y) && opBoog(Rb, P.x, P.y));
+    }
+  } else if (La && b.soort === 'functie') {
+    const f = b.w.f;
+    if (Math.abs(La.d.x) < 1e-12) { const x = La.p.x, y = f(x); if (isFinite(y) && inL(La, x, y)) L.push({ x, y }); }
+    else {
+      let [x0, x1] = zichtX(); const m = La.d.y / La.d.x;
+      if (isFinite(La.t0)) { const xa = La.p.x + La.t0 * La.d.x, xb = La.p.x + La.t1 * La.d.x; x0 = Math.max(x0, Math.min(xa, xb)) - 1e-9; x1 = Math.min(x1, Math.max(xa, xb)) + 1e-9; }
+      if (x1 > x0) L = wortels(x => f(x) - (La.p.y + (x - La.p.x) * m), x0, x1).map(x => ({ x, y: f(x) }));
+    }
+  } else if (Ra && b.soort === 'functie') {
+    const f = b.w.f, h = x => (x - Ra.c.x) ** 2 + (f(x) - Ra.c.y) ** 2 - Ra.r * Ra.r;
+    L = wortels(h, Ra.c.x - Ra.r * 1.0000001, Ra.c.x + Ra.r * 1.0000001).map(x => ({ x, y: f(x) })).filter(P => opBoog(Ra, P.x, P.y));
+  } else if (a.soort === 'functie' && b.soort === 'functie') {
+    const [x0, x1] = zichtX(); L = wortels(x => a.w.f(x) - b.w.f(x), x0, x1).map(x => ({ x, y: a.w.f(x) }));
+  } else {   // met een kromme: via gebroken lijnen
+    const A = polylijn(a), B = polylijn(b);
+    for (const sa of A) for (let i = 1; i < sa.length; i++) for (const sb of B) for (let j = 1; j < sb.length; j++) { const P = snijSeg(sa[i - 1], sa[i], sb[j - 1], sb[j]); if (P) L.push(P); }
+  }
+  L.sort((p, q) => p.x - q.x || p.y - q.y);
+  return L.filter((p, i) => !i || Math.hypot(p.x - L[i - 1].x, p.y - L[i - 1].y) > 1e-7);
+}
+function snijSeg(p, q, r, s) {
+  const d = (q.x - p.x) * (s.y - r.y) - (q.y - p.y) * (s.x - r.x); if (Math.abs(d) < 1e-15) return null;
+  const t = ((r.x - p.x) * (s.y - r.y) - (r.y - p.y) * (s.x - r.x)) / d, u = ((r.x - p.x) * (q.y - p.y) - (r.y - p.y) * (q.x - p.x)) / d;
+  return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? { x: p.x + t * (q.x - p.x), y: p.y + t * (q.y - p.y) } : null;
+}
+function polylijn(o) {   // in wereldcoördinaten, stukken zonder sprongen
+  const w = o.w, uit = []; let st = [];
+  const voeg = (x, y) => { if (isFinite(x) && isFinite(y)) st.push({ x, y }); else if (st.length) { uit.push(st); st = []; } };
+  const [x0, x1] = zichtX(), y0 = WY(H), y1 = WY(0);
+  if (o.soort === 'functie') for (let i = 0; i <= 700; i++) { const x = x0 + (x1 - x0) * i / 700; voeg(x, w.f(x)); }
+  else if (o.soort === 'kromme') for (let i = 0; i <= 900; i++) { const t = w.a + (w.b - w.a) * i / 900; voeg(w.fx(t), w.fy(t)); }
+  else if (o.soort === 'cirkel' || o.soort === 'boog') { const a0 = o.soort === 'boog' ? w.a0 : 0, a1 = o.soort === 'boog' ? w.a1 : 2 * Math.PI; for (let i = 0; i <= 360; i++) { const t = a0 + (a1 - a0) * i / 360; voeg(w.c.x + w.r * Math.cos(t), w.c.y + w.r * Math.sin(t)); } }
+  else if (o.soort === 'lijnstuk') { voeg(w.a.x, w.a.y); voeg(w.b.x, w.b.y); }
+  else if (o.soort === 'lijn') { const R = Math.hypot(x1 - x0, y1 - y0) * 2, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, t = (cx - w.p.x) * w.d.x + (cy - w.p.y) * w.d.y; voeg(w.p.x + (t - R) * w.d.x, w.p.y + (t - R) * w.d.y); voeg(w.p.x + (t + R) * w.d.x, w.p.y + (t + R) * w.d.y); }
+  if (st.length) uit.push(st);
+  return uit;
+}
+
+/* ======================= tekenen ======================= */
+const cv = $('cv'), ctx = cv.getContext('2d');
+let W = 800, H = 600, DPR = 1;
+const view = { ox: 400, oy: 300, s: 50 };
+const opties = { raster: true, assen: true };
+const X = x => view.ox + x * view.s, Y = y => view.oy - y * view.s;
+const WX = sx => (sx - view.ox) / view.s, WY = sy => (view.oy - sy) / view.s;
+const SERIF = '"Times New Roman",Times,"STIX Two Text","Liberation Serif",serif';
+function maatVeld() {
+  const r = $('veld').getBoundingClientRect(); DPR = window.devicePixelRatio || 1;
+  const oudW = W, oudH = H; W = r.width; H = r.height; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  if (!maatVeld.gedaan) { thuisBeeld(); maatVeld.gedaan = true; } else { view.ox += (W - oudW) / 2; view.oy += (H - oudH) / 2; }
+  herbereken(); teken();
+}
+function thuisBeeld() { view.s = Math.max(30, Math.min(70, Math.min(W, H) / 14)); view.ox = Math.round(W / 2); view.oy = Math.round(H / 2); }
+function stapVoor(px) { const ruw = px / view.s; const e = Math.pow(10, Math.floor(Math.log10(ruw))); for (const m of [1, 2, 5, 10]) if (m * e >= ruw) return m * e; return 10 * e; }
+let muis = null;
+function teken() {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  const st = stapVoor(70);
+  if (opties.raster) {
+    const kl = st / (st / Math.pow(10, Math.floor(Math.log10(st))) === 2 ? 4 : 5);
+    for (const [s, kleur] of [[kl, '#f0ede6'], [st, '#ddd6c8']]) {
+      if (s * view.s < 7) continue;
+      ctx.strokeStyle = kleur; ctx.lineWidth = 1; ctx.beginPath();
+      for (let x = Math.ceil(WX(0) / s) * s; x <= WX(W); x += s) { const sx = Math.round(X(x)) + 0.5; ctx.moveTo(sx, 0); ctx.lineTo(sx, H); }
+      for (let y = Math.ceil(WY(H) / s) * s; y <= WY(0); y += s) { const sy = Math.round(Y(y)) + 0.5; ctx.moveTo(0, sy); ctx.lineTo(W, sy); }
+      ctx.stroke();
+    }
+  }
+  // vlakken eerst
+  for (const o of objs) if (o.zicht && o.w && o.w.ok) { if (o.soort === 'veelhoek') tekenVeelhoek(o); if (o.soort === 'integraal') tekenIntegraal(o); }
+  if (opties.assen) tekenAssen(st);
+  for (const o of objs) if (o.zicht && o.w && o.w.ok && !['punt', 'veelhoek', 'integraal'].includes(o.soort)) tekenObject(o);
+  tekenVoorbeeld();
+  for (const o of objs) if (o.zicht && o.w && o.w.ok && o.soort === 'punt') tekenPunt(o);
+}
+const fmtAs = v => { let s = String(+v.toPrecision(10)); if (/e/.test(s)) s = v.toExponential(0); return s.replace('.', ',').replace('-', '−'); };
+function tekenAssen(st) {
+  const ax = Math.round(Y(0)) + 0.5, ay = Math.round(X(0)) + 0.5;
+  ctx.strokeStyle = '#2e2a23'; ctx.fillStyle = '#2e2a23'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(0, ax); ctx.lineTo(W - 2, ax); ctx.moveTo(ay, H); ctx.lineTo(ay, 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(W - 1, ax); ctx.lineTo(W - 11, ax - 5); ctx.lineTo(W - 11, ax + 5); ctx.closePath(); ctx.moveTo(ay, 1); ctx.lineTo(ay - 5, 11); ctx.lineTo(ay + 5, 11); ctx.closePath(); ctx.fill();
+  ctx.font = `16px Nunito, system-ui, sans-serif`; ctx.fillStyle = '#6f675a';
+  const yLab = Math.min(Math.max(ax + 18, 18), H - 6), xLab = Math.min(Math.max(ay - 7, 30), W - 4);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  for (let x = Math.ceil(WX(0) / st) * st; x <= WX(W); x += st) { if (Math.abs(x) < st / 2) continue; const sx = X(x); if (sx > W - 24) continue; ctx.fillText(fmtAs(x), sx, yLab); ctx.fillRect(Math.round(sx) - 0.5, ax - 4, 1, 8); }
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for (let y = Math.ceil(WY(H) / st) * st; y <= WY(0); y += st) { if (Math.abs(y) < st / 2) continue; const sy = Y(y); if (sy < 22) continue; ctx.fillText(fmtAs(y), xLab, sy); ctx.fillRect(ay - 4, Math.round(sy) - 0.5, 8, 1); }
+  ctx.font = `italic 20px ${SERIF}`; ctx.fillStyle = '#2e2a23';
+  ctx.textAlign = 'right'; ctx.textBaseline = 'top'; if (ax > -10 && ax < H) ctx.fillText('x', W - 6, ax + 8);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top'; if (ay > -10 && ay < W) ctx.fillText('y', ay + 9, 4);
+  if (ax > 0 && ax < H && ay > 0 && ay < W) { ctx.textAlign = 'right'; ctx.font = `italic 18px ${SERIF}`; ctx.fillStyle = '#6f675a'; ctx.fillText('O', ay - 6, ax + 4); }
+}
+const gemarkeerd = o => o.id === kiesId || sel.includes(o.id) || o.id === zweefId;
+function lijnStijl(o, dik = 2.4) {
+  ctx.strokeStyle = o.kleur; ctx.lineWidth = dik; ctx.setLineDash([]); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+}
+function halo(teken) { ctx.save(); ctx.strokeStyle = '#f2c94c99'; ctx.lineWidth = 9; teken(); ctx.stroke(); ctx.restore(); }
+function pad(teken, o, dik) { ctx.beginPath(); teken(); if (gemarkeerd(o)) { ctx.save(); ctx.strokeStyle = '#f2c94caa'; ctx.lineWidth = dik + 7; ctx.stroke(); ctx.restore(); } lijnStijl(o, dik); ctx.stroke(); }
+function tekenObject(o) {
+  const w = o.w;
+  switch (o.soort) {
+    case 'functie': { pad(() => functiePad(w.f), o, 2.6); labelFunctie(o); break; }
+    case 'kromme': { pad(() => krommePad(w), o, 2.6); break; }
+    case 'impliciet': { pad(() => implicietPad(w.F), o, 2.6); break; }
+    case 'lijn': { const R = 4 * Math.hypot(W, H) / view.s, cx = WX(W / 2), cy = WY(H / 2), t = (cx - w.p.x) * w.d.x + (cy - w.p.y) * w.d.y; pad(() => { ctx.moveTo(X(w.p.x + (t - R) * w.d.x), Y(w.p.y + (t - R) * w.d.y)); ctx.lineTo(X(w.p.x + (t + R) * w.d.x), Y(w.p.y + (t + R) * w.d.y)); }, o, 2); labelLijn(o); break; }
+    case 'lijnstuk': { pad(() => { ctx.moveTo(X(w.a.x), Y(w.a.y)); ctx.lineTo(X(w.b.x), Y(w.b.y)); }, o, 2.2); break; }
+    case 'cirkel': { pad(() => ctx.arc(X(w.c.x), Y(w.c.y), w.r * view.s, 0, 2 * Math.PI), o, 2.2); break; }
+    case 'boog': { pad(() => ctx.arc(X(w.c.x), Y(w.c.y), w.r * view.s, -w.a0, -w.a1, true), o, 2.2); break; }
+    case 'hoek': tekenHoek(o); break;
+    case 'afstand': tekenAfstand(o); break;
+    case 'opp': { tekst(`opp = ${getal(w.waarde)}`, X(w.l.x), Y(w.l.y), { kleur: '#2e2a23', mid: true }); break; }
+    case 'helling': tekenHelling(o); break;
+  }
+}
+function functiePad(f) {
+  let aan = false, vy = null;
+  for (let sx = -2; sx <= W + 2; sx += 1.5) {
+    const y = f(WX(sx)); const sy = Y(y);
+    if (!isFinite(sy) || Math.abs(sy) > 1e5) { aan = false; vy = null; continue; }
+    if (aan && vy !== null && Math.abs(sy - vy) > H * 1.5) aan = false;
+    if (aan) ctx.lineTo(sx, sy); else ctx.moveTo(sx, sy);
+    aan = true; vy = sy;
+  }
+}
+function krommePad(w) {
+  let aan = false; const n = 1400;
+  for (let i = 0; i <= n; i++) { const t = w.a + (w.b - w.a) * i / n, sx = X(w.fx(t)), sy = Y(w.fy(t)); if (!isFinite(sx) || !isFinite(sy) || Math.abs(sx) > 1e5 || Math.abs(sy) > 1e5) { aan = false; continue; } if (aan) ctx.lineTo(sx, sy); else ctx.moveTo(sx, sy); aan = true; }
+}
+function implicietPad(F) {   // marching squares
+  const c = 5, nx = Math.ceil(W / c) + 1, ny = Math.ceil(H / c) + 1, G = new Float64Array(nx * ny);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) G[j * nx + i] = F(WX(i * c), WY(j * c));
+  const lp = (a, b) => a / (a - b);
+  for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+    const a = G[j * nx + i], b = G[j * nx + i + 1], d = G[(j + 1) * nx + i], e = G[(j + 1) * nx + i + 1];
+    if (![a, b, d, e].every(isFinite)) continue;
+    const P = [];
+    if ((a > 0) !== (b > 0)) P.push([i + lp(a, b), j]);
+    if ((b > 0) !== (e > 0)) P.push([i + 1, j + lp(b, e)]);
+    if ((d > 0) !== (e > 0)) P.push([i + lp(d, e), j + 1]);
+    if ((a > 0) !== (d > 0)) P.push([i, j + lp(a, d)]);
+    for (let k = 0; k + 1 < P.length; k += 2) { ctx.moveTo(P[k][0] * c, P[k][1] * c); ctx.lineTo(P[k + 1][0] * c, P[k + 1][1] * c); }
+  }
+}
+function tekst(t, x, y, { kleur = '#2e2a23', cursief = false, grootte = 20, mid = false, rechts = false } = {}) {
+  ctx.font = `${cursief ? 'italic ' : ''}${grootte}px ${SERIF}`; ctx.fillStyle = kleur; ctx.textAlign = mid ? 'center' : rechts ? 'right' : 'left'; ctx.textBaseline = 'middle'; ctx.fillText(t, x, y);
+}
+function naamTekst(n, x, y, kleur, grootte = 21) {   // A_1 met een index
+  const m = n.match(/^([^_]+)(?:_(.+))?$/);
+  ctx.font = `italic ${grootte}px ${SERIF}`; ctx.fillStyle = kleur; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText(m[1], x, y);
+  if (m[2]) { const b = ctx.measureText(m[1]).width; ctx.font = `${Math.round(grootte * 0.65)}px ${SERIF}`; ctx.fillText(m[2], x + b + 1, y + grootte * 0.3); }
+}
+function labelFunctie(o) {   // de naam naast de grafiek, aan de bovenkant
+  const f = o.w.f, sy = z => Y(f(WX(z)));
+  for (let sx = W * 0.86; sx > W * 0.08; sx -= 12) {
+    const y = sy(sx); if (!isFinite(y) || y < 34 || y > H - 34) continue;
+    const k = (sy(sx + 2) - sy(sx - 2)) / 4; if (!isFinite(k)) continue;
+    const l = Math.hypot(1, k), nx = k / l, ny = -1 / l;
+    ctx.font = `italic 22px ${SERIF}`; const bw = ctx.measureText(o.naam).width;
+    naamTekst(o.naam, sx + nx * 20 - bw / 2 + (nx > 0 ? 6 : -6), y + ny * 20 - 4, o.kleur, 22); return;
+  }
+}
+function labelLijn(o) {
+  const w = o.w, R = Math.hypot(W, H); const cx = WX(W / 2), cy = WY(H / 2), t = (cx - w.p.x) * w.d.x + (cy - w.p.y) * w.d.y;
+  for (let k = 0.42; k > -0.42; k -= 0.02) { const tt = t + k * R / view.s, x = X(w.p.x + tt * w.d.x), y = Y(w.p.y + tt * w.d.y); if (x > 30 && x < W - 40 && y > 30 && y < H - 30) { naamTekst(o.naam, x + 8, y - 16, o.kleur); return; } }
+}
+function tekenPunt(o) {
+  const x = X(o.w.x), y = Y(o.w.y); if (x < -20 || x > W + 20 || y < -20 || y > H + 20) return;
+  const vrij = o.def.t === 'vrij' || o.def.t === 'op';
+  if (gemarkeerd(o)) { ctx.fillStyle = '#f2c94caa'; ctx.beginPath(); ctx.arc(x, y, 11, 0, 7); ctx.fill(); }
+  ctx.fillStyle = vrij ? KL.punt : KL.puntAfh; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(x, y, vrij ? 5.5 : 4.5, 0, 7); ctx.fill(); ctx.stroke();
+  if (o.label !== false) naamTekst(o.naam, x + 8, y - 15, vrij ? KL.punt : KL.puntAfh);
+}
+function tekenVeelhoek(o) {
+  const P = o.w.pts; ctx.beginPath(); P.forEach((p, i) => i ? ctx.lineTo(X(p.x), Y(p.y)) : ctx.moveTo(X(p.x), Y(p.y))); ctx.closePath();
+  ctx.fillStyle = o.kleur + (gemarkeerd(o) ? '55' : '2e'); ctx.fill();
+}
+function tekenIntegraal(o) {
+  const w = o.w, a = Math.min(w.a, w.b), b = Math.max(w.a, w.b); const n = Math.max(2, Math.ceil((X(b) - X(a)) / 1.5));
+  ctx.beginPath(); ctx.moveTo(X(a), Y(w.g ? w.g(a) : 0));
+  for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n, y = w.f(x); if (isFinite(y)) ctx.lineTo(X(x), Math.max(-1e4, Math.min(1e4, Y(y)))); }
+  for (let i = n; i >= 0; i--) { const x = a + (b - a) * i / n, y = w.g ? w.g(x) : 0; if (isFinite(y)) ctx.lineTo(X(x), Math.max(-1e4, Math.min(1e4, Y(y)))); }
+  ctx.closePath(); const f = idMap.get(o.def.f); ctx.fillStyle = (f ? f.kleur : '#1f5fd1') + (gemarkeerd(o) ? '66' : '40'); ctx.fill();
+  const xm = (a + b) / 2, ym = ((w.f(xm) || 0) + (w.g ? w.g(xm) : 0)) / 2;
+  if (isFinite(ym)) tekst(getal(w.waarde), X(xm), Y(ym), { mid: true, grootte: 20 });
+}
+function tekenHoek(o) {
+  const w = o.w, B = { x: X(w.B.x), y: Y(w.B.y) }, r = 30;
+  const recht = Math.abs(w.waarde - 90) < 0.005;
+  ctx.fillStyle = o.kleur + '33'; ctx.strokeStyle = o.kleur; ctx.lineWidth = 2; ctx.setLineDash([]);
+  if (gemarkeerd(o)) { ctx.save(); ctx.fillStyle = '#f2c94c77'; ctx.beginPath(); ctx.arc(B.x, B.y, r + 6, 0, 7); ctx.fill(); ctx.restore(); }
+  if (recht) {
+    const k = 17, u = { x: w.u.x, y: -w.u.y }, v = { x: w.v.x, y: -w.v.y };
+    ctx.beginPath(); ctx.moveTo(B.x, B.y); ctx.lineTo(B.x + k * u.x, B.y + k * u.y); ctx.lineTo(B.x + k * (u.x + v.x), B.y + k * (u.y + v.y)); ctx.lineTo(B.x + k * v.x, B.y + k * v.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.moveTo(B.x, B.y); ctx.arc(B.x, B.y, r, -w.start, -(w.start + w.ang), true); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.arc(B.x, B.y, r, -w.start, -(w.start + w.ang), true); ctx.stroke();
+  }
+  const m = w.start + w.ang / 2, t = `${getal(w.waarde, 1)}°`;
+  ctx.font = `20px ${SERIF}`; const bw = ctx.measureText(t).width;
+  const afst = r + 8 + Math.abs(Math.cos(m)) * bw / 2 + Math.abs(Math.sin(m)) * 9;
+  tekst(t, B.x + afst * Math.cos(m), B.y - afst * Math.sin(m), { mid: true, kleur: '#1b6b3b' });
+}
+function tekenAfstand(o) {
+  const w = o.w, a = { x: X(w.a.x), y: Y(w.a.y) }, b = { x: X(w.b.x), y: Y(w.b.y) };
+  if (w.loot) { ctx.strokeStyle = '#6f675a'; ctx.lineWidth = 1.6; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]); }
+  const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; let nx = -(b.y - a.y), ny = b.x - a.x; const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l; if (ny > 0) { nx = -nx; ny = -ny; }
+  const t = (o.def.s ? (idMap.get(o.def.s) || {}).naam || '' : '') ; const naam = o.def.a && o.def.b ? `${idMap.get(o.def.a).naam}${idMap.get(o.def.b).naam}` : o.def.s ? t : 'd';
+  const s = `${naam} = ${getal(w.waarde)}`; ctx.font = `20px ${SERIF}`; const bw = ctx.measureText(s).width;
+  tekst(s, mx + nx * (14 + Math.abs(ny) * 0 + Math.abs(nx) * bw / 2), my + ny * 16, { mid: true });
+}
+function tekenHelling(o) {
+  const w = o.w; let run = 1; while (run * view.s < 40) run *= 2;
+  const p = w.p, q = { x: p.x + run, y: p.y }, r = { x: p.x + run, y: p.y + w.m * run };
+  ctx.strokeStyle = o.kleur === KL.lijn ? '#d62f2f' : o.kleur; ctx.lineWidth = 2; ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(X(p.x), Y(p.y)); ctx.lineTo(X(q.x), Y(q.y)); ctx.lineTo(X(r.x), Y(r.y)); ctx.stroke();
+  tekst(getal(run), (X(p.x) + X(q.x)) / 2, Y(p.y) + (w.m > 0 ? 14 : -14), { mid: true, kleur: '#d62f2f' });
+  tekst(getal(w.m * run), X(q.x) + 8, (Y(q.y) + Y(r.y)) / 2, { kleur: '#d62f2f' });
+}
+
+/* ======================= aanwijzen ======================= */
+function afstandPx(o, sx, sy) {
+  const w = o.w; if (!w || !w.ok) return Infinity;
+  switch (o.soort) {
+    case 'punt': return Math.hypot(X(w.x) - sx, Y(w.y) - sy);
+    case 'lijn': return Math.abs((sx - X(w.p.x)) * (-w.d.y) - (sy - Y(w.p.y)) * w.d.x) ;
+    case 'lijnstuk': return segAfst(sx, sy, X(w.a.x), Y(w.a.y), X(w.b.x), Y(w.b.y));
+    case 'cirkel': return Math.abs(Math.hypot(sx - X(w.c.x), sy - Y(w.c.y)) - w.r * view.s);
+    case 'boog': { const R = rondRep(o); if (opBoog(R, WX(sx), WY(sy))) return Math.abs(Math.hypot(sx - X(w.c.x), sy - Y(w.c.y)) - w.r * view.s); return Infinity; }
+    case 'functie': { let m = Infinity; for (let i = -8; i <= 8; i++) { const y = Y(w.f(WX(sx + i))); if (isFinite(y)) m = Math.min(m, Math.hypot(i, y - sy)); } return m; }
+    case 'kromme': { let m = Infinity; const n = 900; for (let i = 0; i <= n; i++) { const t = w.a + (w.b - w.a) * i / n; m = Math.min(m, Math.hypot(X(w.fx(t)) - sx, Y(w.fy(t)) - sy)); } return m; }
+    case 'veelhoek': return binnen(w.pts, WX(sx), WY(sy)) ? 0 : Infinity;
+  }
+  return Infinity;
+}
+function segAfst(px, py, ax, ay, bx, by) { const L2 = (bx - ax) ** 2 + (by - ay) ** 2; let t = L2 ? ((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / L2 : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(px - ax - t * (bx - ax), py - ay - t * (by - ay)); }
+function binnen(P, x, y) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i].y > y) !== (P[j].y > y) && x < (P[j].x - P[i].x) * (y - P[i].y) / (P[j].y - P[i].y) + P[i].x) c = !c; return c; }
+let tol = 12;
+function raak(sx, sy) {   // alles onder de vinger: punten eerst
+  const L = [];
+  for (const o of objs) { if (!o.zicht) continue; const d = afstandPx(o, sx, sy); if (d <= (o.soort === 'punt' ? tol + 4 : tol)) L.push({ o, d }); }
+  return L.sort((a, b) => (a.o.soort === 'punt' ? 0 : a.o.soort === 'veelhoek' ? 2 : 1) - (b.o.soort === 'punt' ? 0 : b.o.soort === 'veelhoek' ? 2 : 1) || a.d - b.d);
+}
+
+/* ======================= gereedschap ======================= */
+const TOOLS = {
+  aanwijzer: ['Aanwijzer', 'Sleep een punt. Sleep het vlak om te schuiven; zoom met het wieltje of twee vingers.'],
+  punt: ['Punt', 'Tik in het vlak of op een lijn, cirkel of grafiek.'],
+  puntop: ['Punt op object', 'Tik op een lijn, cirkel of grafiek.'],
+  snijpunt: ['Snijpunt', 'Tik op een snijpunt, of kies twee objecten.'],
+  midden: ['Midden', 'Kies twee punten of een lijnstuk.'],
+  nulpunt: ['Snijpunten met de x-as', 'Tik op een grafiek.'],
+  extreem: ['Extremen', 'Tik op een grafiek.'],
+  lijn: ['Lijn door twee punten', 'Kies twee punten.'],
+  lijnstuk: ['Lijnstuk', 'Kies twee punten.'],
+  loodlijn: ['Loodlijn', 'Kies een punt en een lijn.'],
+  evenwijdig: ['Evenwijdige lijn', 'Kies een punt en een lijn.'],
+  mlood: ['Middelloodlijn', 'Kies twee punten of een lijnstuk.'],
+  bisectrice: ['Bissectrice', 'Kies drie punten: het hoekpunt als tweede.'],
+  raaklijn: ['Raaklijn', 'Kies een grafiek of cirkel en een punt.'],
+  veelhoek: ['Veelhoek', 'Kies de hoekpunten; tik als laatste weer op het eerste punt.'],
+  regveelhoek: ['Regelmatige veelhoek', 'Kies twee punten; daarna het aantal hoekpunten.'],
+  cirkelmp: ['Cirkel met middelpunt door punt', 'Kies het middelpunt en een punt op de cirkel.'],
+  cirkelms: ['Cirkel met middelpunt en straal', 'Kies het middelpunt; daarna de straal.'],
+  halvecirkel: ['Halve cirkel door twee punten', 'Kies twee punten.'],
+  cirkel3p: ['Cirkel door drie punten', 'Kies drie punten.'],
+  boog: ['Cirkelboog met middelpunt', 'Kies het middelpunt, het beginpunt en het eindpunt (tegen de klok in).'],
+  hoek: ['Hoek', 'Kies drie punten: het hoekpunt als tweede.'],
+  afstand: ['Afstand of lengte', 'Kies twee punten, een lijnstuk, of een punt en een lijn.'],
+  opp: ['Oppervlakte', 'Tik op een veelhoek of cirkel.'],
+  helling: ['Helling', 'Tik op een lijn of lijnstuk.'],
+};
+const GROEPEN = [['aanwijzer'], ['punt', 'puntop', 'snijpunt', 'midden', 'nulpunt', 'extreem'], ['lijn', 'lijnstuk', 'loodlijn', 'evenwijdig', 'mlood', 'bisectrice', 'raaklijn'], ['veelhoek', 'regveelhoek', 'cirkelmp', 'cirkelms', 'halvecirkel', 'cirkel3p', 'boog'], ['hoek', 'afstand', 'opp', 'helling']];
+const keuzeInGroep = GROEPEN.map(g => g[0]);
+let gereedschap = 'aanwijzer', sel = [], zweefId = null;
+function ic(t) {
+  const P = (x, y, k = 'currentColor') => `<circle cx="${x}" cy="${y}" r="3.2" fill="${k}" stroke="none"/>`;
+  const B = '#1f5fd1';
+  const s = {
+    aanwijzer: `<path d="M9 4v21l5.5-5 4 8.5 3.6-1.7-4-8.3H25z" fill="#fff" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>`,
+    punt: `${P(15, 17, B)}<path d="M19 12l3-3" stroke-width="0"/><text x="19" y="12" font-size="10" font-style="italic" font-family="serif" fill="currentColor" stroke="none">A</text>`,
+    puntop: `<path d="M4 25 28 8"/>${P(16, 16.5, B)}`,
+    snijpunt: `<path d="M4 24 28 9M5 8l23 17"/>${P(16, 16.6, '#3d3830')}`,
+    midden: `<path d="M5 22 27 10"/>${P(5, 22, B)}${P(27, 10, B)}${P(16, 16, '#3d3830')}`,
+    nulpunt: `<path d="M2 21h28" stroke-width="1.4"/><path d="M5 6c3 22 19 22 22 0"/>${P(8.2, 21, '#3d3830')}${P(23.8, 21, '#3d3830')}`,
+    extreem: `<path d="M3 27C7 3 25 3 29 27"/>${P(16, 9, '#3d3830')}`,
+    lijn: `<path d="M2 25 30 7"/>${P(9, 20.5, B)}${P(22, 12.2, B)}`,
+    lijnstuk: `<path d="M7 22 25 10"/>${P(7, 22, B)}${P(25, 10, B)}`,
+    loodlijn: `<path d="M3 24h26M15 4v20"/><path d="M15 19h5v5" stroke-width="1.4"/>${P(15, 9, B)}`,
+    evenwijdig: `<path d="M3 20 22 5M10 27 29 12"/>${P(18, 18, B)}`,
+    mlood: `<path d="M5 24 27 12" stroke-width="1.6"/><path d="M11 6l10 22"/>${P(5, 24, B)}${P(27, 12, B)}`,
+    bisectrice: `<path d="M5 26 27 26M5 26 21 6"/><path d="M5 26 29 15" stroke-dasharray="3 3"/>`,
+    raaklijn: `<circle cx="14" cy="18" r="8"/><path d="M3 6.6 28 9.4" />${P(15.4, 8.1, B)}`,
+    veelhoek: `<path d="M6 24 5 12 15 5 27 11 23 25z" fill="currentColor" fill-opacity=".18"/>`,
+    regveelhoek: `<path d="M10 6h12l6 10-6 10H10L4 16z" fill="currentColor" fill-opacity=".18"/>`,
+    cirkelmp: `<circle cx="15" cy="16" r="10"/>${P(15, 16, B)}${P(23.7, 11, B)}`,
+    cirkelms: `<circle cx="15" cy="16" r="10"/><path d="M15 16h10" stroke-width="1.4"/>${P(15, 16, B)}<text x="17" y="14" font-size="8" font-style="italic" font-family="serif" fill="currentColor" stroke="none">r</text>`,
+    halvecirkel: `<path d="M5 20a11 11 0 0 1 22 0"/>${P(5, 20, B)}${P(27, 20, B)}`,
+    cirkel3p: `<circle cx="16" cy="16" r="10"/>${P(7, 12, B)}${P(23, 9, B)}${P(19, 25.5, B)}`,
+    boog: `<path d="M25 18A10 10 0 0 0 9 8" /><path d="M15 18h10M15 18 9 8" stroke-width="1.2"/>${P(15, 18, B)}`,
+    hoek: `<path d="M4 25h24M4 25 21 6"/><path d="M14 25a10 10 0 0 0-3.3-7.4" stroke-width="1.6"/><text x="15" y="22" font-size="8" font-style="italic" font-family="serif" fill="currentColor" stroke="none">α</text>`,
+    afstand: `<path d="M5 18h22M5 13v10M27 13v10" /><text x="10" y="12" font-size="8" font-family="sans-serif" fill="currentColor" stroke="none">cm</text>`,
+    opp: `<path d="M6 25V9l14-3 7 19z" fill="currentColor" fill-opacity=".18"/><text x="11" y="21" font-size="8" font-family="sans-serif" fill="currentColor" stroke="none">m²</text>`,
+    helling: `<path d="M3 26 28 6"/><path d="M10 20.4h9v-7.2" stroke="#d62f2f" stroke-width="1.6"/><text x="12" y="27" font-size="7" font-family="sans-serif" fill="#d62f2f" stroke="none">1</text>`,
+  }[t];
+  return `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${s}</svg>`;
+}
+function toonGroepen() {
+  $('groepen').innerHTML = GROEPEN.map((g, i) => `<button class="gk ${g.includes(gereedschap) ? 'aan' : ''}" data-g="${i}" title="${TOOLS[keuzeInGroep[i]][0]}">${ic(keuzeInGroep[i])}${g.length > 1 ? '<span class="drie"></span>' : ''}</button>`).join('');
+}
+$('groepen').addEventListener('click', e => {
+  const b = e.target.closest('[data-g]'); if (!b) return; const i = +b.dataset.g, g = GROEPEN[i];
+  if (g.length === 1) { kiesGereedschap(g[0]); return; }
+  const m = $('menu');
+  if (!m.hidden && m.dataset.g === String(i)) { m.hidden = true; return; }
+  m.dataset.g = i; m.innerHTML = g.map(t => `<button class="mi ${t === gereedschap ? 'aan' : ''}" data-t="${t}">${ic(t)}<span>${TOOLS[t][0]}</span></button>`).join('');
+  const r = b.getBoundingClientRect(); m.style.left = r.left + 'px'; m.style.top = (r.bottom + 6) + 'px'; m.hidden = false;
+});
+$('menu').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; const t = b.dataset.t; keuzeInGroep[+$('menu').dataset.g] = t; $('menu').hidden = true; kiesGereedschap(t); });
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#menu') && !e.target.closest('#groepen')) $('menu').hidden = true; if (!$('hulp').hidden && !e.target.closest('#hulp') && !e.target.closest('#hulpKnop')) $('hulp').hidden = true; }, true);
+function kiesGereedschap(t) { gereedschap = t; sel = []; kiesId = null; toonGroepen(); $('hint').textContent = t === 'aanwijzer' ? '' : TOOLS[t][1]; toonLijst(); teken(); }
+
+let meldT = null;
+function melding(t) { const m = $('melding'); m.textContent = t; m.classList.add('toon'); clearTimeout(meldT); meldT = setTimeout(() => m.classList.remove('toon'), 3400); }
+function vraag(label, standaard, cb) {
+  const v = $('vraag'); $('vraagTekst').textContent = label; $('vraagIn').value = standaard; v.hidden = false;
+  v.style.left = `calc(var(--paneel) + (100vw - var(--paneel)) / 2 - 155px)`; v.style.top = '120px';
+  setTimeout(() => { $('vraagIn').focus(); $('vraagIn').select(); }, 30);
+  vraag.cb = cb;
+}
+$('vraagJa').onclick = () => { $('vraag').hidden = true; const cb = vraag.cb; vraag.cb = null; cb && cb($('vraagIn').value); };
+$('vraagNee').onclick = () => { $('vraag').hidden = true; vraag.cb = null; sel = []; teken(); };
+$('vraagIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('vraagJa').click(); if (e.key === 'Escape') $('vraagNee').click(); });
+
+function snapVrij(x, y) {   // in de buurt van een roosterpunt: precies erop
+  const st = stapVoor(70) / (opties.raster ? 1 : 1); const k = Math.min(st, 1) >= 1 ? 1 : st;
+  const rx = Math.round(x / k) * k, ry = Math.round(y / k) * k;
+  if (Math.hypot(X(rx) - X(x), Y(ry) - Y(y)) < 9) return [+rx.toFixed(10), +ry.toFixed(10)];
+  return [+x.toFixed(4), +y.toFixed(4)];
+}
+function neemPunt(L, sx, sy, magOp = true) {   // bestaand punt, punt op een object of een vrij punt
+  const p = L.find(h => h.o.soort === 'punt'); if (p) return p.o.id;
+  if (magOp) { const k = L.find(h => KROM.includes(h.o.soort)); if (k) return puntOp(k.o, WX(sx), WY(sy)).id; }
+  const [x, y] = snapVrij(WX(sx), WY(sy));
+  return maak('punt', { t: 'vrij', x, y }).id;
+}
+function puntOp(g, x, y) { return maak('punt', { t: 'op', obj: g.id, par: projecteer(g, x, y) }); }
+function snijMaak(a, b, sx, sy) {
+  const L = snijpunten(a, b); if (!L.length) { melding('Deze twee snijden elkaar niet (in beeld).'); return; }
+  if (sx !== undefined) { let k = 0, bd = Infinity; L.forEach((p, i) => { const d = Math.hypot(X(p.x) - sx, Y(p.y) - sy); if (d < bd) { bd = d; k = i; } }); maak('punt', { t: 'snij', a: a.id, b: b.id, k }); }
+  else L.forEach((p, k) => maak('punt', { t: 'snij', a: a.id, b: b.id, k }));
+}
+function klaar() { sel = []; herbereken(); bewaar(); toonLijst(); teken(); }
+function tik(sx, sy) {
+  const L = raak(sx, sy), T = gereedschap;
+  const van = (...s) => L.find(h => s.includes(h.o.soort));
+  const punt = () => L.find(h => h.o.soort === 'punt');
+  const selO = () => sel.map(id => idMap.get(id));
+  switch (T) {
+    case 'aanwijzer': { kiesId = L[0] ? L[0].o.id : null; toonLijst(); teken(); return; }
+    case 'punt': neemPunt(L, sx, sy); klaar(); return;
+    case 'puntop': { const h = van(...KROM); if (!h) { melding('Tik op een lijn, cirkel of grafiek.'); return; } puntOp(h.o, WX(sx), WY(sy)); klaar(); return; }
+    case 'snijpunt': {
+      const K = L.filter(h => KROM.includes(h.o.soort)).map(h => h.o);
+      if (!sel.length && K.length >= 2) { snijMaak(K[0], K[1], sx, sy); klaar(); return; }
+      const k = K.find(o => !sel.includes(o.id)); if (!k) return; sel.push(k.id);
+      if (sel.length === 2) { snijMaak(idMap.get(sel[0]), idMap.get(sel[1])); klaar(); } else teken();
+      return;
+    }
+    case 'midden': case 'mlood': {
+      if (!sel.length && !punt()) { const s = van('lijnstuk'); if (s) { if (T === 'midden') maak('punt', { t: 'middenS', s: s.o.id }); else maak('lijn', { t: 'mlood', s: s.o.id }); klaar(); return; }
+        const c = T === 'midden' && van('cirkel'); if (c) { maak('punt', { t: 'mp', c: c.o.id }); klaar(); return; } }
+      sel.push(neemPunt(L, sx, sy));
+      if (sel.length === 2) { if (T === 'midden') maak('punt', { t: 'midden', a: sel[0], b: sel[1] }); else maak('lijn', { t: 'mlood', a: sel[0], b: sel[1] }); klaar(); } else { herbereken(); teken(); }
+      return;
+    }
+    case 'nulpunt': case 'extreem': {
+      const h = van('functie'); if (!h) { melding('Tik op een grafiek.'); return; }
+      const Lx = T === 'nulpunt' ? nulpuntenF(h.o) : extremenF(h.o);
+      if (!Lx.length) { melding(T === 'nulpunt' ? 'Geen snijpunten met de x-as in beeld.' : 'Geen extremen in beeld.'); return; }
+      Lx.forEach((x, k) => maak('punt', { t: T === 'nulpunt' ? 'nul' : 'extr', f: h.o.id, k })); klaar(); return;
+    }
+    case 'lijn': case 'lijnstuk': case 'cirkelmp': case 'halvecirkel': {
+      sel.push(neemPunt(L, sx, sy));
+      if (sel.length === 2) {
+        if (sel[0] === sel[1]) { sel.pop(); return; }
+        if (T === 'lijn') maak('lijn', { t: '2p', a: sel[0], b: sel[1] });
+        if (T === 'lijnstuk') maak('lijnstuk', { a: sel[0], b: sel[1] }, { naam: segNaam(sel[0], sel[1]) });
+        if (T === 'cirkelmp') maak('cirkel', { t: 'mp', m: sel[0], p: sel[1] });
+        if (T === 'halvecirkel') maak('boog', { t: 'half', a: sel[0], b: sel[1] });
+        klaar();
+      } else { herbereken(); teken(); }
+      return;
+    }
+    case 'loodlijn': case 'evenwijdig': {
+      const heeftL = selO().find(o => LIJNIG.includes(o.soort)), heeftP = selO().find(o => o.soort === 'punt');
+      const l = !punt() && van(...LIJNIG);
+      if (l && !heeftL) sel.push(l.o.id); else if (!heeftP) sel.push(neemPunt(L, sx, sy)); else return;
+      const S2 = selO(), lo = S2.find(o => LIJNIG.includes(o.soort)), po = S2.find(o => o.soort === 'punt');
+      if (lo && po) { maak('lijn', { t: T === 'loodlijn' ? 'lood' : 'even', p: po.id, l: lo.id }); klaar(); } else { herbereken(); teken(); }
+      return;
+    }
+    case 'bisectrice': case 'hoek': case 'cirkel3p': case 'boog': {
+      const id = neemPunt(L, sx, sy); if (sel.length && sel[sel.length - 1] === id) return; sel.push(id);
+      if (sel.length === 3) {
+        const [a, b, c] = sel;
+        if (T === 'bisectrice') maak('lijn', { t: 'bis', a, b, c });
+        if (T === 'hoek') maak('hoek', { a, b, c });
+        if (T === 'cirkel3p') maak('cirkel', { t: '3p', a, b, c });
+        if (T === 'boog') maak('boog', { t: 'mp', m: a, a: b, b: c });
+        klaar();
+      } else { herbereken(); teken(); }
+      return;
+    }
+    case 'raaklijn': {
+      const heeftK = selO().find(o => ['functie', 'cirkel', 'boog'].includes(o.soort)), heeftP = selO().find(o => o.soort === 'punt');
+      const k = van('functie', 'cirkel', 'boog');
+      if (!heeftK && k && (!punt() || heeftP)) sel.push(k.o.id);
+      else if (!heeftP) sel.push(neemPunt(L, sx, sy, !!heeftK));
+      else if (k) sel.push(k.o.id);
+      const S2 = selO(), ko = S2.find(o => ['functie', 'cirkel', 'boog'].includes(o.soort)), po = S2.find(o => o.soort === 'punt');
+      if (ko && po) {
+        if (ko.soort === 'functie') maak('lijn', { t: 'raakf', p: po.id, f: ko.id });
+        else { const R = rondRep(ko); herbereken(); const P = pt(po.id); if (!P) { klaar(); return; } const dd = Math.hypot(P.x - R.c.x, P.y - R.c.y);
+          if (dd < R.r - 1e-9) melding('Het punt ligt binnen de cirkel: er is geen raaklijn.'); else if (Math.abs(dd - R.r) < 1e-9 * Math.max(1, R.r)) maak('lijn', { t: 'raakc', p: po.id, c: ko.id, k: 0 }); else { maak('lijn', { t: 'raakc', p: po.id, c: ko.id, k: 0 }); maak('lijn', { t: 'raakc', p: po.id, c: ko.id, k: 1 }); } }
+        klaar();
+      } else { herbereken(); teken(); }
+      return;
+    }
+    case 'veelhoek': {
+      const id = neemPunt(L, sx, sy, true);
+      if (sel.length >= 3 && id === sel[0]) { maakVeelhoek(sel); klaar(); return; }
+      if (sel.includes(id)) return;
+      sel.push(id); herbereken(); teken(); return;
+    }
+    case 'regveelhoek': case 'cirkelms': {
+      sel.push(neemPunt(L, sx, sy)); herbereken(); teken();
+      if (T === 'cirkelms') { const m = sel[0]; vraag('Straal', '3', v => { try { const r = rekenTekst(v.replace(',', '.')); if (!(r > 0)) throw 0; maak('cirkel', { t: 'ms', m, r: v.replace(',', '.') }); } catch (e) { melding('Dat is geen goede straal.'); } klaar(); }); }
+      if (T === 'regveelhoek' && sel.length === 2) { const [a, b] = sel; vraag('Aantal hoekpunten', '4', v => { const n = parseInt(v); if (!(n >= 3 && n <= 40)) { melding('Kies 3 tot en met 40 hoekpunten.'); sel = []; teken(); return; } const ids = [a, b]; for (let k = 2; k < n; k++) ids.push(maak('punt', { t: 'reg', a, b, n, k }).id); maakVeelhoek(ids); klaar(); }); }
+      return;
+    }
+    case 'afstand': {
+      if (!sel.length && !punt()) { const s = van('lijnstuk'); if (s) { maak('afstand', { s: s.o.id }); klaar(); return; } }
+      if (sel.length === 1 && !punt()) { const l = van(...LIJNIG); if (l) { maak('afstand', { a: sel[0], l: l.o.id }); klaar(); return; } }
+      sel.push(neemPunt(L, sx, sy));
+      if (sel.length === 2) { if (sel[0] === sel[1]) { sel.pop(); return; } maak('afstand', { a: sel[0], b: sel[1] }); klaar(); } else { herbereken(); teken(); }
+      return;
+    }
+    case 'opp': { const h = van('cirkel', 'boog') || van('veelhoek'); if (!h) { melding('Tik op een veelhoek of cirkel.'); return; } maak('opp', { o: h.o.id }); klaar(); return; }
+    case 'helling': { const h = van(...LIJNIG); if (!h) { melding('Tik op een lijn of lijnstuk.'); return; } maak('helling', { l: h.o.id }, { kleur: '#d62f2f' }); klaar(); return; }
+  }
+}
+function segNaam(a, b) { const n = idMap.get(a).naam + idMap.get(b).naam; return naamMap.has(n) ? nieuweNaam('lijnstuk') : n; }
+function maakVeelhoek(ids) {
+  const naam = ids.map(id => idMap.get(id).naam).join('');
+  maak('veelhoek', { pts: ids.slice() }, { naam: naamMap.has(naam) || naam.length > 8 ? nieuweNaam('veelhoek') : naam });
+  ids.forEach((id, i) => { const j = ids[(i + 1) % ids.length], n = segNaam(id, j); if (!objs.some(o => o.soort === 'lijnstuk' && ((o.def.a === id && o.def.b === j) || (o.def.a === j && o.def.b === id)))) maak('lijnstuk', { a: id, b: j, vh: true }, { naam: n, kleur: KL.veelhoek }); });
+}
+function tekenVoorbeeld() {
+  if (!muis || !sel.length) return;
+  const T = gereedschap, P = sel.map(pt), m = { x: WX(muis.sx), y: WY(muis.sy) };
+  ctx.strokeStyle = '#6f675a'; ctx.lineWidth = 1.6; ctx.setLineDash([6, 5]); ctx.beginPath();
+  const a = P[0]; if (!a) { ctx.setLineDash([]); return; }
+  if (T === 'lijnstuk' || T === 'afstand' || T === 'regveelhoek') { ctx.moveTo(X(a.x), Y(a.y)); ctx.lineTo(muis.sx, muis.sy); }
+  if (T === 'lijn') { const d = unit(m.x - a.x, m.y - a.y); if (d) { const R = 3 * Math.hypot(W, H) / view.s; ctx.moveTo(X(a.x - R * d.x), Y(a.y - R * d.y)); ctx.lineTo(X(a.x + R * d.x), Y(a.y + R * d.y)); } }
+  if (T === 'veelhoek') { P.forEach((p, i) => p && (i ? ctx.lineTo(X(p.x), Y(p.y)) : ctx.moveTo(X(p.x), Y(p.y)))); ctx.lineTo(muis.sx, muis.sy); }
+  if (T === 'cirkelmp') ctx.arc(X(a.x), Y(a.y), Math.hypot(muis.sx - X(a.x), muis.sy - Y(a.y)), 0, 7);
+  if (T === 'halvecirkel') { const c = { x: (a.x + m.x) / 2, y: (a.y + m.y) / 2 }, a0 = Math.atan2(m.y - c.y, m.x - c.x); ctx.arc(X(c.x), Y(c.y), Math.hypot(a.x - c.x, a.y - c.y) * view.s, -a0, -(a0 + Math.PI), true); }
+  if ((T === 'hoek' || T === 'bisectrice' || T === 'boog' || T === 'cirkel3p') && P.length >= 1) { P.forEach((p, i) => p && (i ? ctx.lineTo(X(p.x), Y(p.y)) : ctx.moveTo(X(p.x), Y(p.y)))); ctx.lineTo(muis.sx, muis.sy); }
+  ctx.stroke(); ctx.setLineDash([]);
+}
+
+/* ======================= aanraken en slepen ======================= */
+const vingers = new Map(); let sleep = null, knijp = null;
+$('veld').addEventListener('pointerdown', e => {
+  $('veld').setPointerCapture(e.pointerId); tol = e.pointerType === 'touch' || e.pointerType === 'pen' ? 20 : 12;
+  const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+  vingers.set(e.pointerId, { sx, sy });
+  if (vingers.size === 2) { const [p, q] = [...vingers.values()]; knijp = { d: Math.hypot(p.sx - q.sx, p.sy - q.sy), mx: (p.sx + q.sx) / 2, my: (p.sy + q.sy) / 2, s: view.s, ox: view.ox, oy: view.oy }; sleep = null; return; }
+  sleep = { sx, sy, x0: sx, y0: sy, bewogen: false, ox: view.ox, oy: view.oy, punt: null };
+  if (gereedschap === 'aanwijzer') { const p = raak(sx, sy).find(h => h.o.soort === 'punt' && (h.o.def.t === 'vrij' || h.o.def.t === 'op')); if (p) { sleep.punt = p.o; kiesId = p.o.id; } }
+});
+$('veld').addEventListener('pointermove', e => {
+  const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+  muis = { sx, sy };
+  if (vingers.has(e.pointerId)) vingers.set(e.pointerId, { sx, sy });
+  if (knijp && vingers.size === 2) {
+    const [p, q] = [...vingers.values()], d = Math.hypot(p.sx - q.sx, p.sy - q.sy), mx = (p.sx + q.sx) / 2, my = (p.sy + q.sy) / 2;
+    const s = Math.max(2, Math.min(5000, knijp.s * d / knijp.d)); const wx = (knijp.mx - knijp.ox) / knijp.s, wy = (knijp.oy - knijp.my) / knijp.s;
+    view.s = s; view.ox = mx - wx * s; view.oy = my + wy * s; herbereken(); teken(); return;
+  }
+  if (!sleep) { const h = e.pointerType === 'mouse' ? raak(sx, sy)[0] : null; const z = h ? h.o.id : null; if (z !== zweefId || sel.length) { zweefId = z; teken(); } $('veld').style.cursor = h && h.o.soort === 'punt' && gereedschap === 'aanwijzer' ? 'grab' : gereedschap === 'aanwijzer' ? 'default' : 'crosshair'; return; }
+  if (!sleep.bewogen && Math.hypot(sx - sleep.x0, sy - sleep.y0) < 6) return;
+  sleep.bewogen = true;
+  if (sleep.punt) {
+    const o = sleep.punt;
+    if (o.def.t === 'vrij') { const [x, y] = snapVrij(WX(sx), WY(sy)); o.def.x = x; o.def.y = y; }
+    else { const g = idMap.get(o.def.obj); if (g && g.w.ok) o.def.par = projecteer(g, WX(sx), WY(sy)); }
+  } else { view.ox = sleep.ox + sx - sleep.x0; view.oy = sleep.oy + sy - sleep.y0; }
+  herbereken(); teken(); if (sleep.punt) toonLijstWaarden();
+});
+function loslaten(e) {
+  vingers.delete(e.pointerId);
+  if (knijp) { if (vingers.size < 2) { knijp = null; sleep = null; } return; }
+  if (!sleep) return;
+  const s = sleep; sleep = null;
+  if (s.bewogen) { if (s.punt) { bewaar(); toonLijst(); } return; }
+  tik(s.x0, s.y0);
+}
+$('veld').addEventListener('pointerup', loslaten);
+$('veld').addEventListener('pointercancel', e => { vingers.delete(e.pointerId); sleep = null; knijp = null; });
+$('veld').addEventListener('pointerleave', () => { muis = null; if (zweefId) { zweefId = null; teken(); } });
+$('veld').addEventListener('wheel', e => {
+  e.preventDefault(); const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+  const k = Math.exp(-e.deltaY * 0.0015), wx = WX(sx), wy = WY(sy); view.s = Math.max(2, Math.min(5000, view.s * k)); view.ox = sx - wx * view.s; view.oy = sy + wy * view.s; herbereken(); teken();
+}, { passive: false });
+
+/* ======================= invoer ======================= */
+function controleerNamen(ast, eigen, gebonden = ['x']) {   // nieuwe letters worden schuifknoppen
+  const nieuw = [];
+  for (const n of namenIn(ast)) {
+    if (gebonden.includes(n) || n === 'e' || n === 'pi' || n === eigen) continue;
+    const o = naamMap.get(n);
+    if (o) { if (o.soort !== 'schuif' && o.soort !== 'getal') throw new Fout(`${n} is al de naam van een ${o.soort}; kies een andere letter`); continue; }
+    if (n === 'y') throw new Fout('Gebruik y alleen in een vergelijking, zoals y = 2x + 1');
+    if (/^[A-Z]/.test(n)) throw new Fout(`${n} ken ik niet`);
+    nieuw.push(n);
+  }
+  return nieuw;
+}
+function maakSchuiven(namen) { for (const n of namen) maak('schuif', { waarde: 1, min: -5, max: 5, stap: 0.1 }, { naam: n }); }
+function zoekObj(arg, soorten, wat) {
+  if (!arg || arg.t !== 'var') throw new Fout('Geef de naam van ' + wat);
+  const o = naamMap.get(arg.n); if (!o || (soorten && !soorten.includes(o.soort))) throw new Fout(arg.n + ' is geen ' + wat);
+  return o;
+}
+function herdefinieer(naam, soort, def, extra = {}) {
+  const o = naamMap.get(naam);
+  if (o && o.soort === soort) { o.def = def; return o; }
+  if (o) throw new Fout(`${naam} is al de naam van een ${o.soort}`);
+  return maak(soort, def, { naam, ...extra });
+}
+function lineaireVgl(F) {   // F(x, y) = ax + by - c ?
+  const f = comp(F, ['x', 'y']), c0 = f(0, 0), a = f(1, 0) - c0, b = f(0, 1) - c0;
+  for (const [x, y] of [[2.3, -1.7], [-3.1, 0.6], [0.4, 5.2]]) if (Math.abs(f(x, y) - (a * x + b * y + c0)) > 1e-8 * (1 + Math.abs(c0) + Math.abs(a) + Math.abs(b))) return null;
+  if (Math.abs(a) < 1e-12 && Math.abs(b) < 1e-12) return null;
+  return { a, b, c: -c0 };
+}
+function voerIn(t0) {
+  let t = t0.trim(); if (!t) return;
+  t = t.replace(/^([A-Za-z]\w*'*)\s*\(\s*x\s*\)\s*:=/, '$1(x) =');
+  let m;
+  // f(x) = ...
+  if ((m = t.match(/^([A-Za-zα-ω](?:_?\w)*)\s*\(\s*x\s*\)\s*=\s*(.+)$/)) && !/'/.test(m[1])) {
+    const naam = m[1], ex = m[2]; const ast = parse(ex, { functies: [naam] });
+    if (ast.t === 'cmd') return commando(ast, naam);
+    const nieuw = controleerNamen(ast, naam); maakSchuiven(nieuw);
+    if (namenIn(ast).has(naam) || JSON.stringify(ast).includes(`"n":"${naam}"`)) throw new Fout('Een functie kan niet naar zichzelf verwijzen');
+    herdefinieer(naam, 'functie', { ex }); return;
+  }
+  // f'(x) of f''(x)
+  if ((m = t.match(/^([A-Za-z](?:_?\w)*)('+)\s*\(\s*x\s*\)$/))) { const f = naamMap.get(m[1]); if (!f || f.soort !== 'functie') throw new Fout(m[1] + ' is geen functie'); return afgeleide(f, m[2].length); }
+  // naam = ... of naam: ...
+  if ((m = t.match(/^([A-Za-zα-ω](?:_\w+|\d)*)\s*(=|:)\s*(.+)$/)) && m[1] !== 'x' && m[1] !== 'y') {
+    const naam = m[1], rest = m[3];
+    if (m[2] === ':' || /=/.test(rest)) return vergelijking(rest, naam);
+    const ast = parse(rest);
+    if (ast.t === 'cmd') return commando(ast, naam);
+    if (ast.t === 'tup') return puntUit(ast, naam);
+    const nieuw = controleerNamen(ast, naam, ['x']);
+    if (namenIn(ast).has('x')) { maakSchuiven(nieuw); herdefinieer(naam, 'functie', { ex: rest }); return; }
+    maakSchuiven(nieuw);
+    if (ast.t === 'num' || (ast.t === 'neg' && ast.a.t === 'num')) { const v = ast.t === 'num' ? ast.v : -ast.a.v; const o = naamMap.get(naam); if (o && o.soort === 'schuif') { o.def.waarde = v; if (v < o.def.min) o.def.min = Math.floor(v); if (v > o.def.max) o.def.max = Math.ceil(v); return; } herdefinieer(naam, 'schuif', { waarde: v, min: Math.min(-5, Math.floor(v)), max: Math.max(5, Math.ceil(v)), stap: 0.1 }); return; }
+    herdefinieer(naam, 'getal', { ex: rest }); return;
+  }
+  if (/=/.test(t)) return vergelijking(t, null);
+  const ast = parse(t);
+  if (ast.t === 'cmd') return commando(ast, null);
+  if (ast.t === 'tup') return puntUit(ast, null);
+  if (namenIn(ast).has('x')) { maakSchuiven(controleerNamen(ast, null)); maak('functie', { ex: t }); return; }
+  maakSchuiven(controleerNamen(ast, null, []));
+  maak('getal', { ex: t });
+}
+function puntUit(ast, naam) {
+  if (ast.a.length !== 2) throw new Fout('Een punt heeft twee coördinaten: (2, 3)');
+  const [a, b] = ast.a; maakSchuiven([...controleerNamen(a, naam, []), ...controleerNamen(b, naam, [])].filter((v, i, L) => L.indexOf(v) === i));
+  const num = n => n.t === 'num' ? n.v : n.t === 'neg' && n.a.t === 'num' ? -n.a.v : null;
+  const def = num(a) !== null && num(b) !== null ? { t: 'vrij', x: num(a), y: num(b) } : { t: 'expr', x: druk(a, false), y: druk(b, false) };
+  if (naam) herdefinieer(naam, 'punt', def); else maak('punt', def);
+}
+function vergelijking(t, naam) {   // y = ... (functie of lijn), ax + by = c (lijn), anders een kromme met vergelijking
+  const i = t.indexOf('='); if (i < 0) throw new Fout('Hier hoort een = in');
+  const L = t.slice(0, i).trim(), R = t.slice(i + 1).trim();
+  const F = parse(`(${L}) - (${R})`), nieuw = controleerNamen(F, naam, ['x', 'y']);
+  const vast = ![...namenIn(F)].some(n => !['x', 'y', 'e', 'pi'].includes(n));   // zonder parameters
+  const lin = vast && lineaireVgl(F);
+  if (lin) { const def = { t: 'vgl', a: lin.a, b: lin.b, c: lin.c, tekst: `${L} = ${R}` }; if (naam) herdefinieer(naam, 'lijn', def); else maak('lijn', def); return; }
+  maakSchuiven(nieuw);
+  if (/^y$/.test(L) && !namenIn(parse(R)).has('y')) { if (naam) herdefinieer(naam, 'functie', { ex: R }); else maak('functie', { ex: R }); return; }
+  const def = { F: druk(F, false), tekst: `${L} = ${R}` }; if (naam) herdefinieer(naam, 'impliciet', def); else maak('impliciet', def);
+}
+function afgeleide(f, orde = 1) {
+  const naam = f.naam + "'".repeat(orde);
+  const o = naamMap.get(naam); if (o) { o.def = { van: f.id, orde }; return; }
+  maak('functie', { van: f.id, orde }, { naam });
+}
+function commando(c, naam) {
+  const A = c.a, tekstVan = n => druk(n, false);
+  switch (c.n) {
+    case 'Afgeleide': { const f = zoekObj(A[0], ['functie'], 'een functie'); const orde = A[1] ? Math.round(comp(A[1], [])()) : 1; if (!(orde >= 1 && orde <= 5)) throw new Fout('Orde 1 tot en met 5'); return afgeleide(f, orde); }
+    case 'Primitieve': {
+      const f = zoekObj(A[0], ['functie'], 'een functie'); const nm = naam || (naamMap.has(f.naam.toUpperCase()) ? nieuweNaam('functie') : f.naam.toUpperCase());
+      const o = maak('functie', { van: f.id, prim: true }, { naam: nm }); if (!o.w.ok) { verwijder(o.id, true); throw new Fout(o.w.fout || 'De primitieve kan ik niet bepalen.'); } return;
+    }
+    case 'Integraal': {
+      if (A.length === 1) return commando({ t: 'cmd', n: 'Primitieve', a: A }, naam);
+      if (A.length !== 3) throw new Fout('Zo: Integraal(f, 0, 2)');
+      const f = zoekObj(A[0], ['functie'], 'een functie'); maakSchuiven([...controleerNamen(A[1], null, []), ...controleerNamen(A[2], null, [])]);
+      return maak('integraal', { f: f.id, a: tekstVan(A[1]), b: tekstVan(A[2]) }, naam ? { naam, kleur: f.kleur } : { kleur: f.kleur });
+    }
+    case 'IntegraalTussen': {
+      if (A.length !== 4) throw new Fout('Zo: IntegraalTussen(f, g, 1, 3)');
+      const f = zoekObj(A[0], ['functie'], 'een functie'), g = zoekObj(A[1], ['functie'], 'een functie');
+      return maak('integraal', { f: f.id, g: g.id, a: tekstVan(A[2]), b: tekstVan(A[3]) }, naam ? { naam, kleur: f.kleur } : { kleur: f.kleur });
+    }
+    case 'Kromme': {
+      if (A.length !== 5 || A[2].t !== 'var') throw new Fout('Zo: Kromme(cos(t), sin(t), t, 0, 2π)');
+      const v = A[2].n; maakSchuiven([...controleerNamen(A[0], naam, [v]), ...controleerNamen(A[1], naam, [v])].filter((q, i, L) => L.indexOf(q) === i));
+      const def = { x: tekstVan(A[0]), y: tekstVan(A[1]), v, a: tekstVan(A[3]), b: tekstVan(A[4]) };
+      return naam ? herdefinieer(naam, 'kromme', def) : maak('kromme', def);
+    }
+    case 'Nulpunten': case 'Extremen': {
+      const f = zoekObj(A[0], ['functie'], 'een functie'); const L = c.n === 'Nulpunten' ? nulpuntenF(f) : extremenF(f);
+      if (!L.length) throw new Fout(c.n === 'Nulpunten' ? 'Geen nulpunten in beeld' : 'Geen extremen in beeld');
+      L.forEach((x, k) => maak('punt', { t: c.n === 'Nulpunten' ? 'nul' : 'extr', f: f.id, k })); return;
+    }
+    case 'Snijpunten': { const a = zoekObj(A[0], KROM, 'een lijn, cirkel of functie'), b = zoekObj(A[1], KROM, 'een lijn, cirkel of functie'); return snijMaak(a, b); }
+    case 'Raaklijn': {
+      const f = zoekObj(A[1], ['functie', 'cirkel'], 'een functie');
+      if (A[0].t === 'var' && naamMap.get(A[0].n) && naamMap.get(A[0].n).soort === 'punt') { const p = naamMap.get(A[0].n); return f.soort === 'functie' ? maak('lijn', { t: 'raakf', p: p.id, f: f.id }) : maak('lijn', { t: 'raakc', p: p.id, c: f.id, k: 0 }); }
+      maakSchuiven(controleerNamen(A[0], null, [])); return maak('lijn', { t: 'raakx', f: f.id, x: tekstVan(A[0]) }, naam ? { naam } : {});
+    }
+    case 'Lijn': { const a = zoekObj(A[0], ['punt'], 'een punt'), b = zoekObj(A[1], ['punt'], 'een punt'); return maak('lijn', { t: '2p', a: a.id, b: b.id }, naam ? { naam } : {}); }
+    case 'Lijnstuk': { const a = zoekObj(A[0], ['punt'], 'een punt'), b = zoekObj(A[1], ['punt'], 'een punt'); return maak('lijnstuk', { a: a.id, b: b.id }, { naam: naam || segNaam(a.id, b.id) }); }
+    case 'Midden': { const a = zoekObj(A[0], ['punt'], 'een punt'), b = zoekObj(A[1], ['punt'], 'een punt'); return maak('punt', { t: 'midden', a: a.id, b: b.id }, naam ? { naam } : {}); }
+    case 'Cirkel': {
+      const m = zoekObj(A[0], ['punt'], 'een punt');
+      if (A.length === 3) { const b = zoekObj(A[1], ['punt'], 'een punt'), c3 = zoekObj(A[2], ['punt'], 'een punt'); return maak('cirkel', { t: '3p', a: m.id, b: b.id, c: c3.id }, naam ? { naam } : {}); }
+      if (A[1].t === 'var' && naamMap.get(A[1].n) && naamMap.get(A[1].n).soort === 'punt') return maak('cirkel', { t: 'mp', m: m.id, p: naamMap.get(A[1].n).id }, naam ? { naam } : {});
+      maakSchuiven(controleerNamen(A[1], null, [])); return maak('cirkel', { t: 'ms', m: m.id, r: tekstVan(A[1]) }, naam ? { naam } : {});
+    }
+    case 'Veelhoek': { const ids = A.map(a => zoekObj(a, ['punt'], 'een punt').id); if (ids.length < 3) throw new Fout('Minstens drie punten'); return maakVeelhoek(ids); }
+    case 'Hoek': { const [a, b, c3] = A.map(a => zoekObj(a, ['punt'], 'een punt').id); return maak('hoek', { a, b, c: c3 }); }
+    case 'Afstand': { const a = zoekObj(A[0], ['punt'], 'een punt'), b = naamMap.get(A[1] && A[1].n); if (!b) throw new Fout('Zo: Afstand(A, B)'); if (b.soort === 'punt') return maak('afstand', { a: a.id, b: b.id }); if (LIJNIG.includes(b.soort)) return maak('afstand', { a: a.id, l: b.id }); throw new Fout('Zo: Afstand(A, B)'); }
+    case 'Oppervlakte': { const g = zoekObj(A[0], ['veelhoek', 'cirkel', 'boog'], 'een veelhoek of cirkel'); return maak('opp', { o: g.id }); }
+    case 'Helling': { const g = zoekObj(A[0], LIJNIG, 'een lijn'); return maak('helling', { l: g.id }, { kleur: '#d62f2f' }); }
+  }
+  throw new Fout('Dit commando ken ik niet');
+}
+$('invoer').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const t = $('invoer').value;
+  const kopie = JSON.stringify(objs.map(bewaarVorm)), v = volg;
+  try { voerIn(t); herbereken(); const f = objs.find(o => o.w && o.w.fout && !o.w.ok && o.def && o.def.van); $('invoer').value = ''; bewaar(); toonLijst(); teken(); if (f) melding(f.w.fout); }
+  catch (err) { objs = JSON.parse(kopie); volg = v; herbereken(); toonLijst(); teken(); melding(err instanceof Fout ? err.message : 'Deze invoer snap ik niet'); if (!(err instanceof Fout)) console.error(err); }
+});
+
+/* ======================= lijst ======================= */
+function lijnVgl(w) {
+  if (Math.abs(w.d.x) < 1e-12) return `<i>x</i> = ${getal(w.p.x)}`;
+  const m = w.d.y / w.d.x, b = w.p.y - m * w.p.x;
+  const mS = Math.abs(m) < 1e-12 ? '' : (Math.abs(m - 1) < 1e-12 ? '' : Math.abs(m + 1) < 1e-12 ? '−' : getal(m)) + '<i>x</i>';
+  const bS = Math.abs(b) < 1e-12 ? '' : (mS ? (b < 0 ? ' − ' + getal(-b) : ' + ' + getal(b)) : getal(b));
+  return `<i>y</i> = ${mS || bS ? mS + bS : '0'}`;
+}
+function beschrijf(o) {
+  const w = o.w, nm = naamHTML(o.naam);
+  if (!w || !w.ok) {
+    const def = o.soort === 'functie' && o.def.ex ? `${nm}(<i>x</i>) = ${veilig(() => druk(lees(o.def.ex)))}` : nm;
+    return `${def}<div class="fout">${w && w.fout ? w.fout : 'ongedefinieerd'}</div>`;
+  }
+  switch (o.soort) {
+    case 'punt': return `${nm} = ${coordTekst(w.x, w.y)}`;
+    case 'functie': { const n = o.naam.replace(/'+$/, ''), pr = o.naam.slice(n.length); return `${naamHTML(n)}${pr}(<i>x</i>) = ${druk(w.toon)}`; }
+    case 'schuif': return `${nm} = ${getal(w.waarde)}`;
+    case 'getal': return `${nm} = ${getal(w.waarde, 4)}`;
+    case 'lijn': return `${nm}: ${lijnVgl(w)}`;
+    case 'lijnstuk': return `${nm} = ${getal(w.len)}`;
+    case 'cirkel': { const xm = w.c.x, ym = w.c.y; const sq = (v, l) => Math.abs(v) < 1e-12 ? `<i>${l}</i><sup>2</sup>` : `(<i>${l}</i> ${v > 0 ? '−' : '+'} ${getal(Math.abs(v))})<sup>2</sup>`; return `${nm}: ${sq(xm, 'x')} + ${sq(ym, 'y')} = ${getal(w.r * w.r)}`; }
+    case 'boog': return `${nm}: boog, lengte ${getal(w.r * (w.a1 - w.a0))}`;
+    case 'veelhoek': return `${nm}: oppervlakte ${getal(w.opp)}`;
+    case 'kromme': return `${nm}: (${druk(lees(o.def.x))}, ${druk(lees(o.def.y))}), ${veilig(() => druk(lees(o.def.a)))} ≤ <i>${o.def.v}</i> ≤ ${veilig(() => druk(lees(o.def.b)))}`;
+    case 'impliciet': return `${nm}: ${veilig(() => druk(lees(o.def.tekst.split('=')[0]))) } = ${veilig(() => druk(lees(o.def.tekst.split('=')[1])))}`;
+    case 'integraal': { const f = idMap.get(o.def.f), g = o.def.g ? idMap.get(o.def.g) : null; const fx = `${naamHTML(f.naam)}(<i>x</i>)` + (g ? ` − ${naamHTML(g.naam)}(<i>x</i>)` : ''); return `<span style="font-size:1.3em">∫</span><sub>${getal(w.a)}</sub><sup>${getal(w.b)}</sup> ${g ? '(' + fx + ')' : fx} d<i>x</i> = ${getal(w.waarde, 4)}`; }
+    case 'hoek': { const n = [o.def.a, o.def.b, o.def.c].map(id => idMap.get(id).naam).join(''); return `${o.naam} = ∠<i>${n}</i> = ${getal(w.waarde, 2)}°`; }
+    case 'afstand': { const n = o.def.s ? idMap.get(o.def.s).naam : o.def.l ? `d(<i>${idMap.get(o.def.a).naam}</i>, <i>${idMap.get(o.def.l).naam}</i>)` : idMap.get(o.def.a).naam + idMap.get(o.def.b).naam; return `${/^d\(/.test(n) ? n : '<i>' + n + '</i>'} = ${getal(w.waarde)}`; }
+    case 'opp': return `oppervlakte ${idMap.get(o.def.o).naam} = ${getal(w.waarde)}`;
+    case 'helling': return `helling ${naamHTML(idMap.get(o.def.l).naam)} = ${getal(w.waarde)}`;
+  }
+  return nm;
+}
+function veilig(f) { try { return f(); } catch (e) { return '?'; } }
+function bewerkTekst(o) {   // de tekst die in het invoervak komt
+  const d = o.def;
+  switch (o.soort) {
+    case 'functie': return d.ex ? `${o.naam}(x) = ${d.ex}` : null;
+    case 'schuif': return `${o.naam} = ${d.waarde}`;
+    case 'getal': return `${o.naam} = ${d.ex}`;
+    case 'punt': return d.t === 'vrij' ? `${o.naam} = (${+d.x.toFixed(4)}, ${+d.y.toFixed(4)})` : d.t === 'expr' ? `${o.naam} = (${d.x}, ${d.y})` : null;
+    case 'lijn': return d.t === 'vgl' ? `${o.naam}: ${d.tekst}` : null;
+    case 'impliciet': return `${o.naam}: ${d.tekst}`;
+    case 'kromme': return `${o.naam} = Kromme(${d.x}, ${d.y}, ${d.v}, ${d.a}, ${d.b})`;
+    case 'integraal': return d.g ? `${o.naam} = IntegraalTussen(${idMap.get(d.f).naam}, ${idMap.get(d.g).naam}, ${d.a}, ${d.b})` : `${o.naam} = Integraal(${idMap.get(d.f).naam}, ${d.a}, ${d.b})`;
+  }
+  return null;
+}
+const toonInLijst = o => !(o.soort === 'lijnstuk' && o.def.vh);
+function toonLijst() {
+  const L = objs.filter(toonInLijst);
+  if (!L.length) { $('lijst').innerHTML = `<div class="leeg">Typ hierboven een functie, bijvoorbeeld <b>f(x) = x^2 - 3</b>, of kies bovenaan een knop en tik in het tekenvel.<br><br>Tik op <b>?</b> voor alle mogelijkheden.</div>`; return; }
+  $('lijst').innerHTML = L.map(o => {
+    const kl = o.soort === 'punt' ? (o.def.t === 'vrij' || o.def.t === 'op' ? KL.punt : KL.puntAfh) : o.kleur;
+    let extra = '';
+    if (o.soort === 'schuif') { const d = o.def; extra = `<div class="schuifrij"><input type="number" data-min="${o.id}" value="${d.min}" step="any"><input type="range" data-schuif="${o.id}" min="${d.min}" max="${d.max}" step="${d.stap}" value="${d.waarde}"><input type="number" data-max="${o.id}" value="${d.max}" step="any"><button class="speel" data-speel="${o.id}" title="Laten bewegen">${o.speelt ? '<svg viewBox="0 0 10 10"><path d="M2 1h2v8H2zM6 1h2v8H6z" fill="currentColor"/></svg>' : '<svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg>'}</button></div>`; }
+    const stip = o.soort === 'schuif' || o.soort === 'getal' ? `<span class="stip" style="border-color:transparent"></span>` : `<button class="stip" data-zicht="${o.id}" style="border-color:${kl};background:${o.zicht ? kl : 'transparent'}" title="Tonen of verbergen"></button>`;
+    return `<div class="item ${o.id === kiesId ? 'kies' : ''}" data-id="${o.id}">${stip}<div class="inh"><div class="wsk" data-w="${o.id}">${beschrijf(o)}</div>${extra}</div><button class="wis" data-wis="${o.id}" title="Weghalen">×</button></div>`;
+  }).join('');
+}
+function toonLijstWaarden() { for (const el of document.querySelectorAll('[data-w]')) { const o = idMap.get(el.dataset.w); if (o) el.innerHTML = beschrijf(o); } }
+$('lijst').addEventListener('click', e => {
+  const z = e.target.closest('[data-zicht]'); if (z) { const o = idMap.get(z.dataset.zicht); o.zicht = !o.zicht; bewaar(); toonLijst(); teken(); return; }
+  const w = e.target.closest('[data-wis]'); if (w) { verwijder(w.dataset.wis); return; }
+  const s = e.target.closest('[data-speel]'); if (s) { const o = idMap.get(s.dataset.speel); o.speelt = !o.speelt; o.richting = o.richting || 1; toonLijst(); if (o.speelt) speel(); return; }
+  if (e.target.closest('input')) return;
+  const it = e.target.closest('[data-id]'); if (!it) return;
+  const o = idMap.get(it.dataset.id); kiesId = o.id; const t = bewerkTekst(o); if (t) { $('invoer').value = t; $('invoer').focus(); }
+  toonLijst(); teken();
+});
+$('lijst').addEventListener('input', e => {
+  const r = e.target;
+  if (r.dataset.schuif) { const o = idMap.get(r.dataset.schuif); o.def.waarde = +r.value; herbereken(); teken(); toonLijstWaarden(); }
+});
+$('lijst').addEventListener('change', e => {
+  const r = e.target;
+  if (r.dataset.schuif) bewaar();
+  if (r.dataset.min || r.dataset.max) { const o = idMap.get(r.dataset.min || r.dataset.max), v = parseFloat(r.value.replace(',', '.')); if (isFinite(v)) { if (r.dataset.min) o.def.min = Math.min(v, o.def.max - 1e-9); else o.def.max = Math.max(v, o.def.min + 1e-9); o.def.stap = Math.max(0.001, +((o.def.max - o.def.min) / 100).toPrecision(1)); o.def.waarde = Math.max(o.def.min, Math.min(o.def.max, o.def.waarde)); } herbereken(); bewaar(); toonLijst(); teken(); }
+});
+let speelt = false, speelT = 0;
+function speel() {
+  if (speelt) return; speelt = true; speelT = performance.now();
+  const stap = t => {
+    const L = objs.filter(o => o.soort === 'schuif' && o.speelt); if (!L.length) { speelt = false; bewaar(); return; }
+    const dt = Math.min(0.05, (t - speelT) / 1000); speelT = t;
+    for (const o of L) { const d = o.def, v = d.waarde + o.richting * (d.max - d.min) * dt / 6; if (v >= d.max) { d.waarde = d.max; o.richting = -1; } else if (v <= d.min) { d.waarde = d.min; o.richting = 1; } else d.waarde = v; const el = document.querySelector(`[data-schuif="${o.id}"]`); if (el) el.value = d.waarde; }
+    herbereken(); teken(); toonLijstWaarden(); requestAnimationFrame(stap);
+  };
+  requestAnimationFrame(stap);
+}
+function afhankelijk(id) {   // alles wat (via def) van id afhangt
+  const weg = new Set([id]); let meer = true;
+  while (meer) { meer = false; for (const o of objs) if (!weg.has(o.id) && JSON.stringify(o.def).match(/"o\d+"/g)?.some(s => weg.has(s.slice(1, -1)))) { weg.add(o.id); meer = true; } }
+  return weg;
+}
+function verwijder(id, stil) { const weg = afhankelijk(id); objs = objs.filter(o => !weg.has(o.id)); if (weg.has(kiesId)) kiesId = null; sel = sel.filter(s => !weg.has(s)); herbereken(); if (!stil) { bewaar(); toonLijst(); teken(); } }
+
+/* ======================= bewaren en ongedaan maken ======================= */
+const bewaarVorm = ({ id, naam, soort, def, kleur, zicht, label }) => ({ id, naam, soort, def, kleur, zicht, label });
+let hist = [], hpos = -1;
+function bewaar() {
+  const s = JSON.stringify({ objs: objs.map(bewaarVorm), volg });
+  if (hist[hpos] === s) return;
+  hist = hist.slice(0, hpos + 1); hist.push(s); hpos = hist.length - 1; if (hist.length > 200) { hist.shift(); hpos--; }
+  try { localStorage.setItem('passer', s); } catch (e) {}
+  knoppen();
+}
+function laad(s) { const d = JSON.parse(s); objs = d.objs; volg = d.volg; kiesId = null; sel = []; herbereken(); toonLijst(); teken(); }
+function knoppen() { $('terug').disabled = hpos <= 0; $('opnieuw').disabled = hpos >= hist.length - 1; }
+$('terug').onclick = () => { if (hpos > 0) { hpos--; laad(hist[hpos]); try { localStorage.setItem('passer', hist[hpos]); } catch (e) {} knoppen(); } };
+$('opnieuw').onclick = () => { if (hpos < hist.length - 1) { hpos++; laad(hist[hpos]); try { localStorage.setItem('passer', hist[hpos]); } catch (e) {} knoppen(); } };
+$('rasterKnop').onclick = () => { opties.raster = !opties.raster; $('rasterKnop').classList.toggle('aan', opties.raster); teken(); };
+$('assenKnop').onclick = () => { opties.assen = !opties.assen; $('assenKnop').classList.toggle('aan', opties.assen); teken(); };
+$('thuis').onclick = () => { thuisBeeld(); herbereken(); teken(); toonLijstWaarden(); };
+$('hulpKnop').onclick = () => { $('hulp').hidden = !$('hulp').hidden; };
+$('hulpDicht').onclick = () => { $('hulp').hidden = true; };
+$('wisAlles').onclick = () => { if (!objs.length) return; objs = []; kiesId = null; sel = []; herbereken(); bewaar(); toonLijst(); teken(); melding('Alles is gewist. Met de pijl links ervan krijg je het terug.'); };
+document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input')) { if (e.key === 'Escape') e.target.blur(); return; }
+  if (e.key === 'Escape') { kiesGereedschap('aanwijzer'); $('menu').hidden = true; $('hulp').hidden = true; }
+  if ((e.key === 'Delete' || e.key === 'Backspace') && kiesId) { verwijder(kiesId); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); (e.shiftKey ? $('opnieuw') : $('terug')).click(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); $('opnieuw').click(); }
+});
+
+function herbereken() {
+  idMap = new Map(objs.map(o => [o.id, o])); naamMap = new Map(objs.map(o => [o.naam, o]));
+  for (const o of objs) { try { o.w = bereken(o) || { ok: false }; } catch (e) { o.w = { ok: false, fout: e instanceof Fout ? e.message : 'fout' }; } }
+}
+
+/* ======================= start ======================= */
+toonGroepen();
+try { const s = localStorage.getItem('passer'); if (s) { const d = JSON.parse(s); objs = d.objs || []; volg = d.volg || 1; } } catch (e) { objs = []; }
+herbereken(); bewaar(); toonLijst();
+new ResizeObserver(maatVeld).observe($('veld'));
+</script>
+</body>
+</html>
