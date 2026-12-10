@@ -378,6 +378,7 @@ dialog::backdrop{background:#2e2a2366}
 .ai-kop svg{width:22px;height:22px;fill:var(--acc);stroke:none}
 .ai-rm{display:flex;align-items:center;gap:6px;margin-top:10px;font:700 14px Nunito,system-ui,sans-serif;color:var(--soft)}.ai-rm span{margin-right:4px}
 .ai-rm button{height:32px;padding:0 11px;border:1px solid var(--line);border-radius:9px;background:#fff;font:700 14px Nunito,system-ui,sans-serif;color:var(--ink);cursor:pointer}
+.ai-rm-stap{margin:0 0 10px 38px}
 .ai-rm button.aan{background:var(--ink);border-color:var(--ink);color:#fff}
 .ai-stap{display:flex;align-items:center;gap:10px;margin-top:10px}
 .ai-stap>i{flex:none;font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font:800 13px Nunito,system-ui,sans-serif}
@@ -888,13 +889,12 @@ b.dlt{display:inline-block;width:1.2em;margin-left:-1.2em;font-weight:700}
 </dialog>
 
 <script type="text/plain" id="aiOpdracht">
-Je zet wiskundeopgaven om naar de schrijfwijze van de app Wiskundeles (stap voor stap op het digibord). Bij elke foto, elk plaatje of pdf van een opgave (ook zonder tekst): lees zorgvuldig, maak een complete, correcte uitwerking en geef alles in precies dit formaat.
+Je zet wiskundeopgaven om naar de schrijfwijze van de app Wiskundeles. Bij elke foto, elk plaatje of pdf van een opgave (ook zonder tekst): lees zorgvuldig, maak een complete, correcte uitwerking en geef alles in precies dit formaat.
 
 ANTWOORD
 Geef één codeblok (tussen ``` en ```) met precies deze kopjes, en verder niets:
 
 TITEL: korte titel van de opgave
-NUMMER: het nummer precies zoals op de foto, meestal vet vooraan (bijv. 28; let op elk cijfer; geen nummer: 1)
 ONDERWERP: het onderwerp in een paar woorden
 VRAAG:
 (de tekst van de opgave, regel voor regel)
@@ -933,7 +933,7 @@ SCHRIJFWIJZE (in VRAAG en UITWERKING)
 - Verhoudingstabel: [[AB | BC // AP | PQ]] (kolommen met |, rijen met //)
 - Gebruik geen LaTeX, geen $-tekens en geen markdown behalve **vet**.
 
-FIGUREN (elk op een eigen regel; de app tekent ze en zorgt dat tekst niet door lijnen loopt)
+FIGUREN (elk op een eigen regel; de app tekent ze)
 - Grafiek: grafiek: y=x^2-4x+3 ; x=-1..5 ; y=-2..6 ; punten: (1,0) (3,0)
   Opties: nog een y=... ; nulpunten ; snijpunten ; toppen ; raaklijn: 3 ; lijn: x=2 ; kleuren: rood blauw ; raster ; schaal: gelijk ; namen: f g ; punten: A(-2,0) B(0,1)
 - Ingesloten gebied (oppervlakte, omwentelingslichaam): altijd inkleuren met naam: gebied: G: y <= 1+4/(x+2) en y >= 1 en x >= 0 en x <= 2
@@ -946,12 +946,12 @@ FIGUREN (elk op een eigen regel; de app tekent ze en zorgt dat tekst niet door l
   of met coördinaten op schaal: driehoek: A(0,0) B(6,0) C(2,4) ; AB=6, AC=?
   extra: cirkel: M 5 ; vlak: ABC ; stippel: CD ; gelijk: AD DB
 - Gelijkvormige driehoeken: in de VRAAG alleen de figuur zoals in het boek, met coördinaten: driehoek: A(2,6) B(0,0) C(10,0) D(5.2,3.6) E(4,0) ; lijn: DE
-  In de UITWERKING, waar je de driehoeken vergelijkt, met dezelfde punten: gelijkvormig: A(2,6) B(0,0) C(10,0) D(5.2,3.6) E(4,0) ; ABC ~ DEC ; AB=10, DE=6, BC=?, EC=7.5. De app schuift ze naar rechts. Nooit gelijkvormig: in de VRAAG.
+  In de UITWERKING met dezelfde punten: gelijkvormig: A(2,6) B(0,0) C(10,0) D(5.2,3.6) E(4,0) ; ABC ~ DEC ; AB=10, DE=6, BC=?, EC=7.5. De app schuift ze naar rechts. Nooit gelijkvormig: in de VRAAG.
 - Een hoek die openklapt: hoek: 135
 - Eenheidscirkel: eenheidscirkel: 30
-In figuurregels gebruik je een punt in getallen (2.5), in de tekst een komma (2,5).
+In figuur-, ti30- en gr-regels gebruik je een punt in getallen (2.5), in de tekst een komma (2,5).
 Afspraken voor elke figuur:
-- Alleen de getallen langs de assen die ertoe doen (kaal); heeft het boek ruitjes om af te lezen, neem die over (raster).
+- Neem de hele figuur over: alle meetpunten (punten zonder naam, met labels: uit), ruitjes (raster), asnamen (assen: log(M), log(L)), stippellijntjes van een punt naar de assen (aflezen: A). Getallen langs de assen alleen als ze ertoe doen (kaal).
 - Verklap het antwoord niet in de figuur: zet bij wat gezocht wordt een gekleurd ? (AB=?, hoek: A=?).
 - Een punt, zijn stippellijntjes, zijn coördinaten en de invulling in de formule krijgen dezelfde kleur. Eén grafiek heeft één kleur.
 - Sinus- of cosinusregel: een zijde en de hoek daartegenover in dezelfde kleur.
@@ -960,13 +960,13 @@ TEKENINGEN (svg, in de stijl van de app)
 Na de UITWERKING geef je elke zelfgemaakte tekening als
 FIGUUR: _1
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 B H" width="B" height="H"> ... </svg>
-- Teken de situatie opnieuw, strak (bij een foto: alleen lijnen, punten, maten en hoeken uit de opgave). Op schaal als de maten bekend zijn. Alleen line, polyline, polygon, path, circle, ellipse, rect en text; geen afbeeldingen, scripts of style.
+- Teken de situatie strak opnieuw, op schaal als de maten bekend zijn. Alleen line, polyline, polygon, path, circle, ellipse, rect en text.
 - B tussen 300 en 640, H tussen 200 en 480, 20 rondom vrij. Geen achtergrond en geen vlak of kader achter tekst; geen titel.
 - Lijnen stroke="#4a443a" stroke-width="2" fill="none"; hulplijnen en verborgen ribben stroke-dasharray="7 6"; rechte hoek: vierkantje van 14.
 - Vlakken fill="#e9effb" met stroke="#2b4a8a" (tweede vlak #cfdaf3, grond of muur #f1ece0). Aanwijzen (stroke-width 3): rood #d62f2f, blauw #1f5fd1, groen #1f8a4c, oranje #e07b12, paars #8a3fc4. Punten: circle r="4" fill="#2e2a23".
 - Tekst: font-family="Times New Roman,serif" font-size="24" fill="#2e2a23", niet vet; puntnamen en variabelen cursief (font-style="italic"), getallen recht (12 m, 35°), kommagetallen met komma, echt minteken −.
 - Ruimtefiguur of omwentelingslichaam: wat je niet ziet gestippeld (ook een as), het lichaam gesloten (minstens één eindcirkel als ellips). Geen pijlpunten aan assen.
-- Tekst raakt nooit een lijn, punt of andere tekst (minstens 6 vrij): een maat naast de zijde, buiten de figuur; een puntnaam dichtbij, schuin buiten de hoek; een woord (overstaande) naast de zijde, niet in de figuur.
+- Tekst raakt nooit een lijn, punt of andere tekst (minstens 6 vrij): een maat naast de zijde, buiten de figuur; een puntnaam dichtbij, schuin buiten de hoek.
 - Reken elke coördinaat uit met één schaal en controleer: ligt elk punt echt op zijn lijn of cirkel, staat een rechte hoek echt recht?
 
 REKENMACHINE
@@ -980,12 +980,12 @@ Controleer: kloppen alle berekeningen en figuren, staat alles (ook de svg) in é
     <div class="ai-blok" id="aiBlok">
       <div class="ai-kop"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M18.5 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><b>Met AI uit een foto</b><small>ChatGPT, Claude, Gemini of een andere AI</small></div>
       <details class="ai-eerst" id="aiEerst"><summary>Eerste keer: zet de vaste opdracht in je AI-app</summary>
-        <div class="ai-rm"><span>Rekenmachine</span><button data-rm="ti30" class="aan">TI-30</button><button data-rm="gr">GR</button><button data-rm="geen">geen</button></div>
         <button class="ai-knop" id="aiVast">Kopieer de vaste opdracht</button>
-        <p class="ai-uitleg">Maak in je AI-app één keer een vaste plek voor Wiskundeles en plak de opdracht bij de instructies. <b>ChatGPT</b>: Projecten, Nieuw project, Instructies. <b>Claude</b>: Projects, nieuw project, Project instructions. <b>Gemini</b>: Gems, Nieuwe Gem, Instructies. Daarna stuur je in dat project alleen nog het plaatje. Gebruik je een andere rekenmachine, maak dan een tweede project.</p>
+        <p class="ai-uitleg">Maak in je AI-app één keer een vaste plek voor Wiskundeles en plak de opdracht bij de instructies. <b>ChatGPT</b>: Projecten, Nieuw project, Instructies. <b>Claude</b>: Projects, nieuw project, Project instructions. <b>Gemini</b>: Gems, Nieuwe Gem, Instructies. Daarna stuur je in dat project alleen nog het plaatje.</p>
         <label class="ai-adres">Adres van je project (mag leeg; de knop van die app opent dan meteen je project)<input id="aiAdres" type="url" inputmode="url" placeholder="plak hier de link van je project, bijvoorbeeld https://chatgpt.com/g/…"></label>
       </details>
       <div class="ai-stap"><i>1</i><label class="ai-knop" id="aiKiesKnop"><input type="file" id="aiBestand" accept="image/*,application/pdf,.pdf,.heic,.heif"><span id="aiKiesTekst">Kies foto of bestand</span></label><span id="aiGekozen"></span></div>
+      <div class="ai-rm ai-rm-stap"><span>Rekenmachine bij deze opgave</span><button data-rm="ti30" class="aan">TI-30</button><button data-rm="gr">GR</button><button data-rm="geen">geen</button></div>
       <div class="ai-stap"><i>2</i><div class="ai-apps"><span class="ai-web"><span id="aiWebTekst">Kopieer plaatje en open:</span> <button data-web="https://chatgpt.com/">ChatGPT</button><button data-web="https://claude.ai/new">Claude</button><button data-web="https://gemini.google.com/app">Gemini</button><button data-web="https://copilot.microsoft.com/">Copilot</button><button data-web="">alleen kopiëren</button></span></div></div>
       <div class="ai-stap"><i>3</i><button class="ai-knop" id="aiPlak">Plak het antwoord</button></div>
       <p class="ai-uitleg">Kies de foto, pdf of het plaatje van de opgave. Het plaatje gaat naar het klembord en je AI opent: plak het in je Wiskundeles-project en verstuur. Kopieer het antwoord van de AI en tik hier op <b>Plak het antwoord</b>. De opgave, de uitwerking en de nagetekende figuren worden ingevuld. Kijk het na en tik op <b>Bewaren</b>.</p>
@@ -1775,6 +1775,7 @@ function opties(regel) {
     else if ((m = deel.match(/^pi-?stap\s*:\s*(\S+)$/i))) { o.piStap = piGetal(m[1]) * Math.PI; o.pi = true; }
     else if ((m = deel.match(/^namen?\s*:\s*(.+)$/i))) o.namen = (/,(?!\d)/.test(m[1]) ? m[1].split(/\s*,(?!\d)\s*/) : m[1].includes('=') ? [m[1].trim()] : m[1].split(/\s+/)).filter(Boolean);   // namen: f, g of namen: y = 480/x (een komma tussen cijfers is een decimale komma: 0,2x)
     else if ((m = deel.match(/^labels?\s*:?\s*(uit|geen)$/i))) o.geenLabels = true;
+    else if ((m = deel.match(/^aflezen\s*:\s*(.+)$/i))) o.aflezen = m[1].split(/[\s,]+/).filter(Boolean).map(n => n.replace(/[_()]/g, ''));   // aflezen: A  (stippellijntjes van A naar beide assen)
     else if ((m = deel.match(/^schaal\s*:?\s*(gelijk|los)$/i))) o.schaal = m[1].toLowerCase();
     else if (/^(raster|ruitjes)$/i.test(deel)) o.raster = true;
     else if ((m = deel.match(/^(?:as)?getallen\s*:?\s*([xy]?)$/i))) o.getallen = m[1] ? m[1].toLowerCase() : 'xy';   // getallen langs beide assen (of één), zonder ruitjes (als het boek ze toont)
@@ -1818,7 +1819,10 @@ function paneelSVG(p) {
     for (let y = Math.ceil(y0 / sy) * sy; y <= y1 + 1e-9; y += sy) if (Math.abs(y) > 1e-9) s += `<line x1="${X(ay) - 4}" y1="${Y(y)}" x2="${X(ay) + 4}" y2="${Y(y)}" stroke="#2e2a23" stroke-width="1.5"/>`; }
   s += `<line x1="${m - 10}" y1="${Y(ax)}" x2="${m + B + 16}" y2="${Y(ax)}" stroke="#2e2a23" stroke-width="2"/>`;   // geen pijlpunten aan de assen, zoals in de methode
   s += `<line x1="${X(ay)}" y1="${top + H + 10}" x2="${X(ay)}" y2="${top - 16}" stroke="#2e2a23" stroke-width="2"/>`;
-  s += `<text x="${lx.length > 2 ? m + B + 12 : m + B + 14}" y="${lx.length > 2 ? Y(ax) + 44 : Y(ax) + 24}"${lx.length > 2 ? ' text-anchor="end" data-onder="1"' : ''} font-size="20" font-style="italic" fill="#2e2a23" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round" data-as="1">${svgTekst(lx)}</text><text x="${X(ay) + 10}" y="${top - 8}" font-size="20" font-style="italic" fill="#2e2a23" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round" data-as="1">${svgTekst(ly)}</text>`;
+  // de naam van een as: één letter cursief (x, t), bij log(M) staat log recht en alleen de M cursief (svgTekst)
+  const asCursief = n => /^[A-Za-zα-ω]'?(?:_\w+)?$/.test(n) ? ' font-style="italic"' : '';
+  const asNaam = n => asCursief(n) ? svgTekst(n) : svgTekst(n).replace(/(^|[^A-Za-z])([A-Za-z])(?![A-Za-z])/g, '$1<tspan font-style="italic">$2</tspan>');   // log(M): de M cursief
+  s += `<text x="${lx.length > 2 ? m + B + 12 : m + B + 14}" y="${lx.length > 2 ? Y(ax) + 44 : Y(ax) + 24}"${lx.length > 2 ? ' text-anchor="end" data-onder="1"' : ''} font-size="20"${asCursief(lx)} fill="#2e2a23" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round" data-as="1">${asNaam(lx)}</text><text x="${X(ay) + 10}" y="${top - 8}" font-size="20"${asCursief(ly)} fill="#2e2a23" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round" data-as="1">${asNaam(ly)}</text>`;
   let lsx = sx; if (raster && !pi) { const cijf = Math.max(getal(x0).length, getal(x1).length); while (lsx * ex < 9 * cijf + 10) lsx = groter(lsx); }   // ruitjes per eenheid, maar de getallen mogen niet tegen elkaar aan staan
   if (!kaal && getallen !== 'y') for (let k = Math.ceil(x0 / sx - 1e-9); k * sx <= x1 + 1e-9; k++) { const x = k * sx; if (lsx !== sx && Math.abs(x / lsx - Math.round(x / lsx)) > 1e-6) continue; if (lx.length <= 2 && X(x) > m + B - 6) continue;   // het laatste getal aan het eind van de as botst met de naam van de as (x, t): weglaten
     if (Math.abs(x) > 1e-9) s += `<text x="${X(x)}" y="${Y(ax) + 20}" data-onder="1" font-size="15" text-anchor="middle" fill="#6f675a" paint-order="stroke" stroke="#fff" stroke-width="6" stroke-linejoin="round" data-as="1">${pi ? piLabel(x) : getalT(x)}</text>`; }
@@ -2030,6 +2034,7 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
     for (const c of o.cirkels || []) { const l = []; for (let i = 0; i <= 120; i++) { const a = 2 * Math.PI * i / 120; l.push([X(c.cx) + c.r * ex * Math.cos(a), Y(c.cy) - c.r * ey * Math.sin(a)]); } tekenLijnen.push(l); }
     for (const { f } of o.functies) { const l = []; for (let i = 0; i <= 300; i++) { const x = x0 + (x1 - x0) * i / 300, y = f(x); if (isFinite(y) && y >= y0 && y <= y1) l.push([X(x), Y(y)]); else if (l.length) { tekenLijnen.push(l.splice(0)); } } if (l.length) tekenLijnen.push(l); }
     for (const v of o.vlijnen || []) tekenLijnen.push([[X(v), Y(y0)], [X(v), Y(y1)]]);
+    for (const n of o.aflezen || []) { const q = pnm[n]; if (!q) continue; const ax0 = Math.min(Math.max(0, y0), y1), ay0 = Math.min(Math.max(0, x0), x1); tekenLijnen.push([[X(q[0]), Y(q[1])], [X(q[0]), Y(ax0)]], [[X(q[0]), Y(q[1])], [X(ay0), Y(q[1])]]); }
     if (y0 <= 0 && y1 >= 0) tekenLijnen.push([[X(x0), Y(0)], [X(x1), Y(0)]]);
     if (x0 <= 0 && x1 >= 0) tekenLijnen.push([[X(0), Y(y0)], [X(0), Y(y1)]]); }
   const doorLijn = b => tekenLijnen.some(l => { for (let i = 0; i < l.length; i++) { const p = l[i], q = l[i + 1] || p, n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 2));
@@ -2056,9 +2061,11 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
     const middens = new Set((o.cirkels || []).filter(c => c.naam).map(c => c.naam));
     for (let k = pts.length - 1; k >= 0; k--) if (pts[k][2] && middens.has(pts[k][2])) pts.splice(k, 1);   // het middelpunt staat er al (bij de cirkel)
     pts.forEach(q => allePt.push(q));
+    const ptStap = Math.min(0.35, 3 / Math.max(1, pts.length));   // veel meetpunten: samen hooguit 3 seconden
     pts.forEach(([px, py, naam], n) => {
-      const d = 0.4 + o.functies.length * 1.3 + n * 0.35;
-      s += `<g class="pt" style="--d:${d}s"><circle cx="${X(px)}" cy="${Y(py)}" r="4.5" fill="#d62f2f"/>
+      const d = 0.4 + o.functies.length * 1.3 + n * ptStap;
+      const afl = naam && (o.aflezen || []).includes(naam.replace(/[_()]/g, '')), ax0 = Math.min(Math.max(0, y0), y1), ay0 = Math.min(Math.max(0, x0), x1);
+      s += `<g class="pt" style="--d:${d}s">${afl ? `<path d="M${X(px)} ${Y(py)}V${Y(ax0)}M${X(px)} ${Y(py)}H${X(ay0)}" stroke="#d62f2f" stroke-width="2" stroke-dasharray="6 5" fill="none"/>` : ''}<circle cx="${X(px)}" cy="${Y(py)}" r="4.5" fill="#d62f2f"/>
         ${naam ? `<text ${plek(px, py, naam.replace(/_\(|\)/g, ''))} font-size="20" font-weight="700" font-style="italic" fill="#d62f2f" paint-order="stroke" stroke="#fff" stroke-width="5">${puntNaam(naam)}</text>` : o.geenLabels ? '' : `<text ${plek(px, py, coord(px, py))} font-size="16" font-weight="700" fill="#d62f2f" paint-order="stroke" stroke="#fff" stroke-width="4">${coord(px, py)}</text>`}</g>`;
     });
   }
@@ -5325,6 +5332,10 @@ function figTekstMaat(g) {
   g.querySelectorAll('[data-kolom]').forEach(v => { const [x, y, o] = v.dataset.kolom.split(' ').map(Number), kv = Math.min(2, Math.max(k, FIG_MIN / (o * r)));
     v.setAttribute('transform', `translate(${x} ${y}) scale(${Math.round(kv * 100) / 100}) translate(${-x} ${-y})`); });
   g.querySelectorAll('circle[stroke="#fff"]').forEach(c => { const o = c.dataset.r ?? (c.dataset.r = c.getAttribute('r')); if (o > 3 && o < 9) c.setAttribute('r', Math.round(o * k * 10) / 10); });
+  // vergrote getallen links van de y-as (−0,5) vallen anders buiten de figuur en worden dan weer klein: links wat ruimte erbij
+  if (g.classList.contains('grafiek')) { const vb = g.viewBox.baseVal; if (vb && vb.width) { let minX = vb.x;
+    g.querySelectorAll(':scope > text[data-as]').forEach(t => { const b = t.getBBox(); if (b.width) minX = Math.min(minX, b.x - 4); });
+    if (minX < vb.x - 0.5) { const d = Math.ceil(vb.x - minX); g.setAttribute('viewBox', `${vb.x - d} ${vb.y} ${vb.width + d} ${vb.height}`); g.setAttribute('width', gw + d); } } }
   g.querySelectorAll('text[data-fs]').forEach(t => figTekstPas(t, g));
   figTekstRuimte(g);
   figAsNaam(g);
@@ -5372,7 +5383,8 @@ function figTekstPas(t, g) {
   let b; try { b = t.getBBox(); } catch (e) { return; } if (!b.width) return;
   figGroei(g, b);
   const W = g.viewBox.baseVal.width || parseFloat(g.getAttribute('width')), x = +t.getAttribute('x') || b.x;
-  const a = t.getAttribute('text-anchor') || 'start', ruim = a === 'end' ? x - 2 : a === 'middle' ? 2 * Math.min(x - 2, W - 2 - x) : W - 2 - x;
+  const x0 = g.viewBox.baseVal.x || 0;   // de figuur kan links ruimte bij hebben gekregen (getallen langs de y-as)
+  const a = t.getAttribute('text-anchor') || 'start', ruim = a === 'end' ? x - x0 - 2 : a === 'middle' ? 2 * Math.min(x - x0 - 2, x0 + W - 2 - x) : x0 + W - 2 - x;
   if (b.width > ruim && ruim > 0) { const f = Math.max(o, o * k * ruim / b.width); t.setAttribute('font-size', Math.round(f * 10) / 10); t._kt = f / o; }
 }
 /* het label bij een punt mag niet door de tekening lopen: valt het over een lijn, kromme, ander punt of andere tekst,
@@ -5533,6 +5545,7 @@ function figOntwijk(g) {
   const grens = (e, a) => { const h = e.closest(`[${a}]`); return h && g.contains(h) ? +h.getAttribute(a) : null; };
   const zichtGroep = e => { const h = e.closest('[data-s-zicht]'); return h && g.contains(h) ? h : null; };
   const nooit = (u, t) => { if (u.closest('.vu') || t.closest('.vu')) return true;
+    if (u.tagName === 'line' && /^#(eef2f8|d7e3f3)$/i.test(u.getAttribute('stroke') || '')) return true;   // de ruitjes (raster): een getal mag erop staan
     const zu = zichtGroep(u), zt = zichtGroep(t); if (zu && zt && zu !== zt) return true;
     for (const [p, q] of [[u, t], [t, u]]) { const tot = grens(p, 'data-tot'), van = grens(q, 'data-stap'); if (tot != null && van != null && van >= tot) return true; } return false; };
   const VAST = /url\(#w3d|#cfdaf3|#e9effb|#5d74b0|^rgb\(/i;
@@ -5571,7 +5584,14 @@ function figOntwijk(g) {
   const info = teksten.filter(t => zicht(t) || t.closest('[data-stap],[data-tot]')).map(t => ({ t, d: doos(t), dyn: dyn(t) || t.hasAttribute('data-vast'), draai: t.dataset.otr && !/^translate\([^)]*\)$/.test(t.dataset.otr) }));
   const klaar = new Map(), los = [];
   const isO = t => t.dataset.as && t.textContent.trim() === 'O';   // de oorsprong: geen getal op een as, die mag opzij
-  if (g._streng) for (const x of info) if (x.t.dataset.as && !isO(x.t)) { if (raakt(x.d, x.t, new Map())) figHalo(x.t); klaar.set(x.t, x.d); }   // getallen langs de assen blijven op hun plek; gaat er een lijn door, dan wijkt die lijn
+  // getallen langs de assen: loopt er een lijn door (x = 2, y = 1, een kromme), dan een stukje opzij langs de as, zoals in het boek; lukt dat niet, dan wijkt de lijn
+  if (g._streng) for (const x of info) if (x.t.dataset.as && !isO(x.t)) { if (!raakt(x.d, x.t, klaar)) { klaar.set(x.t, x.d); continue; }
+    const yAs = x.t.getAttribute('text-anchor') === 'end' && !x.t.dataset.onder, kand = [];
+    for (let r = 3; r <= 24; r += 3) for (const v of [r, -r]) kand.push(yAs ? [0, v] : [v, 0]);
+    for (let r = 3; r <= 12; r += 3) for (const v of [r, -r]) kand.push(yAs ? [-r, v] : [v, r]);
+    const z = kand.find(([dx, dy]) => !raakt({ l: x.d.l + dx, r: x.d.r + dx, t: x.d.t + dy, b: x.d.b + dy }, x.t, klaar));
+    if (z) { const m = x.t.transform.baseVal.consolidate(), ex = m ? m.matrix.e : 0, ey = m ? m.matrix.f : 0; x.t.setAttribute('transform', `translate(${ex + z[0]} ${ey + z[1]})`); klaar.set(x.t, { l: x.d.l + z[0], r: x.d.r + z[0], t: x.d.t + z[1], b: x.d.b + z[1] }); }
+    else { figHalo(x.t); klaar.set(x.t, x.d); } }   // getallen langs de assen blijven op hun plek; gaat er een lijn door, dan wijkt die lijn
   for (const x of info) { if (klaar.has(x.t)) continue; if (x.dyn || x.draai || x.t.closest('[data-kolom]') || !raakt(x.d, x.t, klaar)) klaar.set(x.t, x.d); else los.push(x); }
   for (const x of los) {
     const soort = isO(x.t) ? 'o' : x.t.dataset.as, kand = [], ring = (rmax) => { for (let r = 2; r <= rmax; r += 2) { const n = Math.max(8, Math.round(r * 1.2)); for (let i = 0; i < n; i++) { const a = 2 * Math.PI * i / n; kand.push([Math.round(r * Math.cos(a)), Math.round(r * Math.sin(a))]); } } };
@@ -8730,9 +8750,13 @@ const AI_RM = {
   geen: ['Reken alles uit zonder rekenmachine.', 'Er wordt geen rekenmachine gebruikt: gebruik geen ti30- of gr-regels.'] };
 let aiRm = opslag.lees('aiRekenmachine', 'ti30');
 const aiRmBij = () => document.querySelectorAll('#aiBlok [data-rm]').forEach(b => b.classList.toggle('aan', b.dataset.rm === aiRm));
-$('aiBlok').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { aiRm = b.dataset.rm; opslag.schrijf('aiRekenmachine', aiRm); aiRmBij(); } });
+$('aiBlok').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { aiRm = b.dataset.rm; opslag.schrijf('aiRekenmachine', aiRm); aiRmBij(); if (aiFile) { aiPng = aiMaakPng(); aiPng.catch(() => {}); } } });   // het plaatje opnieuw, met de andere rekenmachine bovenaan
 aiRmBij();
-function aiOpdracht() { const r = AI_RM[aiRm] || AI_RM.ti30; return $('aiOpdracht').textContent.trim().replace('{{REKENMACHINE}}', r[0]).replace('{{REKENMACHINE_UITLEG}}', r[1]); }
+const AI_RM_NAAM = { ti30: 'TI-30XS', gr: 'GR (TI-84)', geen: 'geen' };
+// één vaste opdracht voor alle rekenmachines: welke bij een opgave hoort, staat bovenaan het plaatje
+const AI_RM_ALLE = ['Bovenaan het plaatje staat welke rekenmachine bij deze opgave hoort: TI-30XS, GR (TI-84) of geen. Gebruik alleen die (zie REKENMACHINE); nooit ti30- en gr-regels door elkaar.',
+  'TI-30XS: een rekenmachinestap schrijf je als: ti30: 1.5^5*0.1 => 0.759375\nMeerdere berekeningen op één scherm scheid je met ;; bijvoorbeeld: ti30: -1-√(3) => -2.732050808 ;; -1+√(3) => 0.7320508076\nGoniometrie met de stand ervoor: ti30: graden ; 1000/tan(9.5) => 5975.764364\n\nGR (TI-84): schrijf in de tekst: Voer in y1 = …, y2 = …; optie snijpunt geeft x = … Schermen:\ngr: y= ; Y1=0.5X+2\ngr: venster ; x=-5..5 ; y=-4..6\ngr: grafiek ; Y1=X^2-2X ; Y2=X-1 ; x=-5..5 ; y=-4..6 ; snijpunt: 3   (ook: nulpunt: 2, minimum, maximum, waarde: 2, dy/dx: 2)\ngr: tabel ; Y1=X^2 ; start: 0 ; stap: 1\nIn gr-regels hoofdletter X.\n\nGeen: zonder rekenmachine en zonder ti30- of gr-regels.'];
+function aiOpdracht() { return $('aiOpdracht').textContent.trim().replace('{{REKENMACHINE}}', AI_RM_ALLE[0]).replace('{{REKENMACHINE_UITLEG}}', AI_RM_ALLE[1]); }
 let aiFile = null, aiPng = null, aiPdf = null, aiBlad = 1;
 function aiNaarKlembord(t) {   // meteen (zonder wachten): een tabblad openen mag daarna nog
   let ok = false;
@@ -8749,9 +8773,13 @@ $('aiAdres').value = opslag.lees('aiAdres', '');
 $('aiAdres').addEventListener('change', () => { let a = $('aiAdres').value.trim(); if (a && !/^https?:\/\//i.test(a)) a = 'https://' + a; $('aiAdres').value = a; opslag.schrijf('aiAdres', a); aiKeuzeBij(); });
 /* het gekozen bestand als png (dat kan op het klembord): foto's verkleind, van een pdf één pagina */
 function aiCanvasPng(bron, w, h) {
-  const m = Math.min(1, 2000 / Math.max(w, h)), c = document.createElement('canvas');
-  c.width = Math.round(w * m); c.height = Math.round(h * m);
-  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bron, 0, 0, c.width, c.height);
+  // bovenaan het plaatje staat welke rekenmachine bij deze opgave hoort: de vaste opdracht zegt de AI daar te kijken
+  // minstens 900 px breed, zodat de regel bovenaan altijd past; een klein plaatje wordt vergroot
+  const m = Math.max(900 / w, Math.min(1, 2000 / Math.max(w, h))), c = document.createElement('canvas'), bw = Math.round(w * m), kop = Math.max(44, Math.round(bw * 0.04));
+  c.width = bw; c.height = Math.round(h * m) + kop;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bron, 0, kop, c.width, c.height - kop);
+  x.fillStyle = '#fff3c4'; x.fillRect(0, 0, c.width, kop); x.fillStyle = '#000'; x.font = `bold ${Math.round(kop * 0.55)}px Arial, sans-serif`; x.textBaseline = 'middle';
+  x.fillText('Rekenmachine bij deze opgave: ' + AI_RM_NAAM[aiRm], Math.round(kop * 0.3), kop / 2);
   return new Promise((ok, nee) => c.toBlob(b => b ? ok(b) : nee(new Error('png')), 'image/png'));
 }
 function aiMaakPng() {
