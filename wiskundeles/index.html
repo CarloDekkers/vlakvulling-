@@ -244,6 +244,8 @@ sub{font-size:.62em;vertical-align:-.3em;line-height:0}
 
 /* grafieken */
 svg.grafiek{display:block;margin:8px 0;font-family:Nunito,system-ui,sans-serif}
+/* letters en getallen in figuren in het lettertype van de uitwerkingen (zoals de x in de tekst) */
+svg.grafiek:not(.gr) text:not(.pt-info):not(.kinfo):not(.gt):not(.zt){font-family:"Times New Roman",Times,"STIX Two Text","Liberation Serif","Noto Serif",serif;font-weight:400}
 svg.grafiek .zg *{vector-effect:non-scaling-stroke}
 svg.grafiek .kromme{fill:none;stroke-width:4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
 .zien svg.grafiek .kromme{transition:stroke-dashoffset 1.6s ease-in-out;stroke-dashoffset:0}
@@ -884,8 +886,8 @@ ANTWOORD
 Geef één codeblok (tussen ``` en ```) met precies deze kopjes, en verder niets:
 
 TITEL: korte titel van de opgave
-NUMMER: het nummer van de opgave precies zoals op de foto, meestal vet vóór de eerste regel (bijvoorbeeld 28; kijk goed naar elk cijfer; staat er geen nummer, schrijf 1)
-ONDERWERP: het onderwerp in een paar woorden, bijvoorbeeld Kwadratische vergelijkingen
+NUMMER: het nummer precies zoals op de foto, meestal vet vooraan (bijv. 28; let op elk cijfer; geen nummer: 1)
+ONDERWERP: het onderwerp in een paar woorden
 VRAAG:
 (de tekst van de opgave, regel voor regel)
 UITWERKING:
@@ -904,26 +906,23 @@ UITWERKING
 - Elke regel is één stap (de leraar tikt, de volgende verschijnt): één rekenstap of gedachte per regel, eerst wat je gaat doen, dan de berekening. Een regel die met & begint, verschijnt samen met de regel erboven.
 - De eerste regel van elke deelvraag begint met **a**, **b**, enzovoort.
 - Reken exact waar het kan; rond alleen af als de opgave dat vraagt.
-- Bij een reeks gelijkheden zet je ze op één regel met spaties rond elk =-teken, bijvoorbeeld: x^2 - 6x + 9 = (x - 3)^2 = 0
-- Een regel die met | begint, zet zijn =-teken recht onder dat van de regel erboven. Gebruik dit om een vergelijking stap voor stap op te lossen:
-  3x + 5 = 20
-  | 3x = 15
-  | x = 5
-- Gebruik [rood]...[/], [blauw]...[/], [groen]...[/], [oranje]...[/] of [paars]...[/] spaarzaam om iets aan te wijzen, en gebruik dezelfde kleur voor hetzelfde ding.
+- Spaties rond elk =-teken. Een regel die met | begint, zet zijn = recht onder dat van de regel erboven (vergelijking oplossen: 3x + 5 = 20, dan | 3x = 15, dan | x = 5).
+- Kleuren spaarzaam om iets aan te wijzen: [rood]...[/] (ook blauw, groen, oranje, paars); hetzelfde ding steeds dezelfde kleur.
 - De laatste regel begint met antwoord: en geeft het eindantwoord, bij deelvragen zo: antwoord: a x = 3; b x = -1 of x = 5
 - {{REKENMACHINE}}
 
 SCHRIJFWIJZE (in VRAAG en UITWERKING)
 - Machten: x^2, x^(n+1), e^(2x)
-- Breuken: {teller/noemer}, bijvoorbeeld {3/4} of {x + 1/x - 2} (de eerste / scheidt teller en noemer)
+- Breuken: {3/4}, {x + 1/x - 2} (de eerste / scheidt teller en noemer)
 - Wortels: sqrt(2x + 1); n-de machtswortel: root(3, x)
 - Indexen: x_1, x_2, u_(n+1)
-- Integraal: int_(0)^(2) (x^2 + 1) dx
-- Haakjes: gewone haakjes ( ); bij functies f(x), sin(x), log(x), ln(x)
-- Kommagetallen met een komma: 2,5 (ook in de tekst); vermenigvuldigen met · alleen als het nodig is, anders 3x
+- Komma in kommagetallen: 2,5; vermenigvuldigen met · alleen als het nodig is, anders 3x
 - Een negatief getal na een rekenteken staat tussen haakjes: 5 + (-1), 3 · (-2)
-- Tekens: <= wordt ≤, >= wordt ≥, != wordt ≠, => wordt ⇒, -> wordt →; ook ≈, π, °, ∞ mag je direct gebruiken
+- Tekens: <= >= != => -> worden ≤ ≥ ≠ ⇒ →; ≈ π ° ∞ mag direct
 - **vet** voor vetgedrukt
+- Inverse: f^(-1)(x). Afgeleide met d: {dP/dt}. Kolomvector: kol(4 ; -3); vector met pijl: vec(OP). Gelijkvormig: △ABC ∼ △APQ (op één regel).
+- Integraal, grenzen op dezelfde regel: I = int_(0)^(2) (x^2 + 1) dx; elke volgende stap op een nieuwe regel die met = begint.
+- Twee oplossingen op één regel: x = 20 ∨ x = -24. Na een komma ga je verder met een kleine letter.
 - Verhoudingstabel: [[AB | BC // AP | PQ]] (kolommen met |, rijen met //)
 - Gebruik geen LaTeX, geen $-tekens en geen markdown behalve **vet**.
 
@@ -932,8 +931,7 @@ FIGUREN (elk op een eigen regel; de app tekent ze en zorgt dat tekst niet door l
   Opties: nog een y=... ; nulpunten ; snijpunten ; toppen ; raaklijn: 3 ; lijn: x=2 ; kleuren: rood blauw ; raster ; schaal: gelijk ; namen: f g ; punten: A(-2,0) B(0,1)
 - Meetkunde in een assenstelsel ook met grafiek: (de app rekent exact); reken zelf de coördinaten van elk punt uit, ook van snijpunten en raakpunten:
   grafiek: x=-6..12 ; y=-5..8 ; cirkel: c M(5,3) sqrt(13) paars ; l: 3x + 2y = 8 groen ; punten: P(-4,-3) A(2,1) Q(7,3) B(8.61,3) ; lijnstukken: PM, MB ; kaal
-  cirkel: naam middelpunt straal kleur; lijn: l: 3x + 2y = 8 groen of l: y = 2x - 1 rood; lijnstukken: PM, MB (ook PA rood, PQ stippel); kaal = zonder getallen langs de assen (als het boek ze niet toont).
-  Laat x en y minstens 2 verder lopen dan het verste punt of de cirkel (plaats voor de letters).
+  Ook: l: y = 2x - 1 rood ; lijnstukken: PA rood, PQ stippel. kaal = zonder getallen langs de assen. Laat x en y minstens 2 verder lopen dan het verste punt (plaats voor letters).
 - Getallenlijn: getallenlijn: -3..6 ; punten: -2 4 ; interval: -2..4   (een open bolletje: o-2; open naar rechts: interval: 7..)
 - Toenamediagram: toenamediagram: y=x^2 ; x=0..6 ; stap: 1
 - Driehoek: driehoek: ABC ; AC=6, BC=8, AB=? ; recht: C ; hoek: A=? ; licht: AB
@@ -943,6 +941,11 @@ FIGUREN (elk op een eigen regel; de app tekent ze en zorgt dat tekst niet door l
 - Een hoek die openklapt: hoek: 135
 - Eenheidscirkel: eenheidscirkel: 30
 In figuurregels gebruik je een punt in getallen (2.5), in de tekst een komma (2,5).
+Afspraken voor elke figuur:
+- Alleen de getallen langs de assen die ertoe doen (kaal); heeft het boek ruitjes om af te lezen, neem die over (raster).
+- Verklap het antwoord niet in de figuur: zet bij wat gezocht wordt een gekleurd ? (AB=?, hoek: A=?).
+- Een punt, zijn stippellijntjes, zijn coördinaten en de invulling in de formule krijgen dezelfde kleur. Eén grafiek heeft één kleur.
+- Sinus- of cosinusregel: een zijde en de hoek daartegenover in dezelfde kleur.
 
 TEKENINGEN (svg, in de stijl van de app)
 Na de UITWERKING geef je elke zelfgemaakte tekening als
@@ -952,8 +955,9 @@ FIGUUR: _1
 - B tussen 300 en 640, H tussen 200 en 480, 20 rondom vrij. Geen achtergrond en geen vlak of kader achter tekst; geen titel.
 - Lijnen stroke="#4a443a" stroke-width="2" fill="none"; hulplijnen en verborgen ribben stroke-dasharray="7 6"; rechte hoek: vierkantje van 14.
 - Vlakken fill="#e9effb" met stroke="#2b4a8a" (tweede vlak #cfdaf3, grond of muur #f1ece0). Aanwijzen (stroke-width 3): rood #d62f2f, blauw #1f5fd1, groen #1f8a4c, oranje #e07b12, paars #8a3fc4. Punten: circle r="4" fill="#2e2a23".
-- Tekst: font-family="Times New Roman,serif" font-size="24" fill="#2e2a23"; puntnamen en variabelen cursief (font-style="italic"), getallen recht (12 m, 35°), kommagetallen met komma.
-- Tekst raakt nooit een lijn, punt of andere tekst (minstens 6 vrij): een maat naast de zijde, buiten de figuur; een puntnaam schuin buiten de hoek.
+- Tekst: font-family="Times New Roman,serif" font-size="24" fill="#2e2a23", niet vet; puntnamen en variabelen cursief (font-style="italic"), getallen recht (12 m, 35°), kommagetallen met komma, echt minteken −.
+- Ruimtefiguur of omwentelingslichaam: wat je niet ziet gestippeld (ook een as), het lichaam gesloten (minstens één eindcirkel als ellips). Geen pijlpunten aan assen.
+- Tekst raakt nooit een lijn, punt of andere tekst (minstens 6 vrij): een maat naast de zijde, buiten de figuur; een puntnaam dichtbij, schuin buiten de hoek; een woord (overstaande) naast de zijde, niet in de figuur.
 - Reken elke coördinaat uit met één schaal en controleer: ligt elk punt echt op zijn lijn of cirkel, staat een rechte hoek echt recht?
 
 REKENMACHINE
@@ -5535,7 +5539,7 @@ function figOntwijk(g) {
     const soort = isO(x.t) ? 'o' : x.t.dataset.as, kand = [], ring = (rmax) => { for (let r = 2; r <= rmax; r += 2) { const n = Math.max(8, Math.round(r * 1.2)); for (let i = 0; i < n; i++) { const a = 2 * Math.PI * i / n; kand.push([Math.round(r * Math.cos(a)), Math.round(r * Math.sin(a))]); } } };
     if (soort === 'x') for (let r = 2; r <= 40; r += 2) for (const dy of [r, -r]) for (const dx of [0, -2, 2]) kand.push([dx, dy]);
     if (soort === 'y') for (let r = 2; r <= 40; r += 2) for (const dx of [-r, r]) for (const dy of [0, -2, 2]) kand.push([dx, dy]);
-    if (g._streng && soort) { kand.length = 0; ring(soort === 'o' ? 40 : 6); }   // de O mag iets verder van de oorsprong af als er een lijn door loopt else ring(soort === 'o' ? 36 : soort ? 44 : g._streng ? 110 : 70);
+    if (g._streng && soort) { kand.length = 0; ring(soort === 'o' ? 40 : 6); } else ring(soort === 'o' ? 36 : soort ? 44 : g._streng ? 110 : 70);   // de O mag verder van de oorsprong af als er een lijn door loopt
     let best = null;
     for (const [dx, dy] of kand) { const d = { l: x.d.l + dx, r: x.d.r + dx, t: x.d.t + dy, b: x.d.b + dy }; if (!raakt(d, x.t, klaar)) { best = [dx, dy, d]; break; } }
     if (!best && soort !== 'o' && (g._streng || g.hasAttribute('data-ontwijk'))) { figHalo(x.t); klaar.set(x.t, x.d); continue; }   // geen vrije plek (een getal op de as waar een kromme doorheen gaat): de lijn wijkt onder het getal
@@ -8631,7 +8635,7 @@ $('eBeeld').addEventListener('change', () => {
 const AI_RM = {
   ti30: ['Gebruik voor rekenwerk met de rekenmachine de TI-30XS (zie REKENMACHINE), nooit de grafische rekenmachine.',
     'Gebruik de TI-30XS. Een rekenmachinestap schrijf je als: ti30: 1.5^5*0.1 => 0.759375\nMeerdere berekeningen op één scherm scheid je met ;; bijvoorbeeld: ti30: -1-√(3) => -2.732050808 ;; -1+√(3) => 0.7320508076\nBij goniometrie zet je de stand ervoor: ti30: graden ; 1000/tan(9.5) => 5975.764364\nIn een ti30-regel gebruik je een punt in getallen. Gebruik geen gr-regels.'],
-  gr: ['Gebruik voor rekenwerk met de rekenmachine de grafische rekenmachine TI-84 (zie REKENMACHINE).',
+  gr: ['Gebruik voor rekenwerk met de rekenmachine de grafische rekenmachine TI-84 (zie REKENMACHINE). Schrijf in de tekst: Voer in y1 = …, y2 = …; optie snijpunt geeft x = … (bij een volgend onderdeel: y1 en y2 zijn al ingevoerd).',
     'Gebruik de grafische rekenmachine (TI-84). Schermen:\ngr: y= ; Y1=0.5X+2\ngr: venster ; x=-5..5 ; y=-4..6\ngr: grafiek ; Y1=X^2-2X ; Y2=X-1 ; x=-5..5 ; y=-4..6 ; snijpunt: 3   (ook: nulpunt: 2, minimum, maximum, waarde: 2, dy/dx: 2)\ngr: tabel ; Y1=X^2 ; start: 0 ; stap: 1\ngr: reken ; 0.375▸Breuk => 3/8\nToetsen in de tekst: [toets:2nd] [toets:trace|calc] [toets:graph]\nIn een gr-regel gebruik je een punt in getallen en een hoofdletter X.'],
   geen: ['Reken alles uit zonder rekenmachine.', 'Er wordt geen rekenmachine gebruikt: gebruik geen ti30- of gr-regels.'] };
 let aiRm = opslag.lees('aiRekenmachine', 'ti30');
