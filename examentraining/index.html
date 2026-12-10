@@ -1336,8 +1336,17 @@ function lijnUit(root = vel) {
 
 /* ---------- formules uit een grafiek-regel ---------- */
 const FUNCS = { arctan: "Math.atan", atan: "Math.atan",  sqrt: 'Math.sqrt', wortel: 'Math.sqrt', sin: 'Math.sin', cos: 'Math.cos', tan: 'Math.tan', abs: 'Math.abs', ln: 'Math.log', log: 'Math.log10', exp: 'Math.exp' };
+/* logaritme met grondtal zoals in de tekst: ^(3)log(x) wordt (log(x)/log(3)) */
+function grondLog(s) {
+  for (let i; (i = s.search(/\^\([^()]+\)log\(/)) >= 0;) {
+    const m = s.slice(i).match(/^\^\(([^()]+)\)log\(/); let j = i + m[0].length, d = 1;
+    while (j < s.length && d) { if (s[j] === '(') d++; else if (s[j] === ')') d--; j++; }
+    s = s.slice(0, i) + `(log(${s.slice(i + m[0].length, j - 1)})/log(${m[1]}))` + s.slice(j);
+  }
+  return s;
+}
 function maakFunctie(expr) {
-  const s = expr.replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/,/g, '.').replace(/²/g, '^2').replace(/³/g, '^3').replace(/·|×/g, '*').replace(/√/g, 'sqrt').replace(/:/g, '/').replace(/π/g, 'pi');
+  const s = grondLog(expr.replace(/\s+/g, '')).replace(/[−–]/g, '-').replace(/,/g, '.').replace(/²/g, '^2').replace(/³/g, '^3').replace(/·|×/g, '*').replace(/√/g, 'sqrt').replace(/:/g, '/').replace(/π/g, 'pi');
   const t = []; let i = 0;
   while (i < s.length) {
     const c = s[i];
