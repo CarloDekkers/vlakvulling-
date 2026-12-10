@@ -46,6 +46,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .br>span:first-child{border-bottom:1px solid currentColor;padding:0 2px}
 .wt{white-space:nowrap}.wt>span{border-top:1px solid currentColor;padding:0 1px}
 .wsk sup{font-size:.72em;line-height:0}
+.palet{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 4px}
+.palet button{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);padding:0}
+.palet button.aan{box-shadow:0 0 0 3px var(--ink)}
 .fout{color:#b3261e;font:600 14px Nunito,sans-serif}
 .schuifrij{display:flex;align-items:center;gap:6px;font:600 13px Nunito,sans-serif;color:var(--soft);margin-top:2px}
 .schuifrij input[type=range]{flex:1;min-width:60px;accent-color:var(--acc)}
@@ -968,7 +971,7 @@ function tekenObject(o) {
     case 'boog': { pad(() => ctx.arc(X(w.c.x), Y(w.c.y), w.r * view.s, -w.a0, -w.a1, true), o, 2.2); break; }
     case 'hoek': tekenHoek(o); break;
     case 'afstand': tekenAfstand(o); break;
-    case 'opp': { tekst(`opp = ${getal(w.waarde)}`, X(w.l.x), Y(w.l.y), { kleur: '#2e2a23', mid: true }); break; }
+    case 'opp': { tekst(`opp = ${getal(w.waarde)}`, X(w.l.x), Y(w.l.y), { kleur: o.eigenKleur ? o.kleur : '#2e2a23', mid: true }); break; }
     case 'helling': tekenHelling(o); break;
   }
 }
@@ -1028,9 +1031,9 @@ function tekenPunt(o) {
   const x = X(o.w.x), y = Y(o.w.y); if (x < -20 || x > W + 20 || y < -20 || y > H + 20) return;
   const vrij = o.def.t === 'vrij' || o.def.t === 'op';
   if (gemarkeerd(o)) { ctx.fillStyle = '#f2c94caa'; ctx.beginPath(); ctx.arc(x, y, 11, 0, 7); ctx.fill(); }
-  ctx.fillStyle = vrij ? KL.punt : KL.puntAfh; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+  const kl = puntKleur(o); ctx.fillStyle = kl; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.arc(x, y, vrij ? 5.5 : 4.5, 0, 7); ctx.fill(); ctx.stroke();
-  if (o.label !== false) naamTekst(o.naam, x + 8, y - 15, vrij ? KL.punt : KL.puntAfh);
+  if (o.label !== false) naamTekst(o.naam, x + 8, y - 15, kl);
 }
 function tekenVeelhoek(o) {
   const P = o.w.pts; ctx.beginPath(); P.forEach((p, i) => i ? ctx.lineTo(X(p.x), Y(p.y)) : ctx.moveTo(X(p.x), Y(p.y))); ctx.closePath();
@@ -1041,7 +1044,7 @@ function tekenIntegraal(o) {
   ctx.beginPath(); ctx.moveTo(X(a), Y(w.g ? w.g(a) : 0));
   for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n, y = w.f(x); if (isFinite(y)) ctx.lineTo(X(x), Math.max(-1e4, Math.min(1e4, Y(y)))); }
   for (let i = n; i >= 0; i--) { const x = a + (b - a) * i / n, y = w.g ? w.g(x) : 0; if (isFinite(y)) ctx.lineTo(X(x), Math.max(-1e4, Math.min(1e4, Y(y)))); }
-  ctx.closePath(); const f = idMap.get(o.def.f); ctx.fillStyle = (f ? f.kleur : '#1f5fd1') + (gemarkeerd(o) ? '66' : '40'); ctx.fill();
+  ctx.closePath(); ctx.fillStyle = o.kleur + (gemarkeerd(o) ? '66' : '40'); ctx.fill();
   const xm = (a + b) / 2, ym = ((w.f(xm) || 0) + (w.g ? w.g(xm) : 0)) / 2;
   if (isFinite(ym)) tekst(getal(w.waarde), X(xm), Y(ym), { mid: true, grootte: 20 });
 }
@@ -1068,7 +1071,7 @@ function tekenAfstand(o) {
   const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; let nx = -(b.y - a.y), ny = b.x - a.x; const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l; if (ny > 0) { nx = -nx; ny = -ny; }
   const t = (o.def.s ? (idMap.get(o.def.s) || {}).naam || '' : '') ; const naam = o.def.a && o.def.b ? `${idMap.get(o.def.a).naam}${idMap.get(o.def.b).naam}` : o.def.s ? t : 'd';
   const s = `${naam} = ${getal(w.waarde)}`; ctx.font = `20px ${SERIF}`; const bw = ctx.measureText(s).width;
-  tekst(s, mx + nx * (14 + Math.abs(ny) * 0 + Math.abs(nx) * bw / 2), my + ny * 16, { mid: true });
+  tekst(s, mx + nx * (14 + Math.abs(nx) * bw / 2), my + ny * 16, { mid: true, kleur: o.eigenKleur ? o.kleur : '#2e2a23' });
 }
 function tekenHelling(o) {
   const w = o.w; let run = 1; while (run * view.s < 40) run *= 2;
@@ -1218,7 +1221,8 @@ function tik(sx, sy) {
   const punt = () => L.find(h => h.o.soort === 'punt');
   const selO = () => sel.map(id => idMap.get(id));
   switch (T) {
-    case 'aanwijzer': { kiesId = L[0] ? L[0].o.id : null; toonLijst(); teken(); return; }
+    case 'aanwijzer': { let o0 = L[0] && L[0].o; if (o0 && o0.soort === 'lijnstuk' && o0.def.vh) o0 = objs.find(v => v.soort === 'veelhoek' && v.def.pts.includes(o0.def.a) && v.def.pts.includes(o0.def.b)) || o0;   // een zijde: de veelhoek
+      kiesId = o0 ? o0.id : null; toonLijst(); teken(); const el = kiesId && document.querySelector(`.item[data-id="${kiesId}"]`); if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     case 'punt': neemPunt(L, sx, sy); klaar(); return;
     case 'puntop': { const h = van(...KROM); if (!h) { melding('Tik op een lijn, cirkel of grafiek.'); return; } puntOp(h.o, WX(sx), WY(sy)); klaar(); return; }
     case 'snijpunt': {
@@ -1580,15 +1584,25 @@ function toonLijst() {
   const L = objs.filter(toonInLijst);
   if (!L.length) { $('lijst').innerHTML = `<div class="leeg">Typ hierboven een functie, bijvoorbeeld <b>f(x) = x^2 - 3</b>, of kies bovenaan een knop en tik in het tekenvel.<br><br>Tik op <b>?</b> voor alle mogelijkheden.</div>`; return; }
   $('lijst').innerHTML = L.map(o => {
-    const kl = o.soort === 'punt' ? (o.def.t === 'vrij' || o.def.t === 'op' ? KL.punt : KL.puntAfh) : o.kleur;
-    let extra = '';
+    let extra = '', extraKleur = '';
+    const kl = o.soort === 'punt' ? puntKleur(o) : o.kleur;
+    if (o.id === kiesId && o.soort !== 'schuif' && o.soort !== 'getal') extraKleur = `<div class="palet">${PALET.map(k => `<button data-kleur="${k}" style="background:${k}" class="${k === kl ? 'aan' : ''}" title="Kleur"></button>`).join('')}</div>`; else extraKleur = '';
+
     if (o.soort === 'schuif') { const d = o.def; extra = `<div class="schuifrij"><input type="number" data-min="${o.id}" value="${d.min}" step="any"><input type="range" data-schuif="${o.id}" min="${d.min}" max="${d.max}" step="${d.stap}" value="${d.waarde}"><input type="number" data-max="${o.id}" value="${d.max}" step="any"><button class="speel" data-speel="${o.id}" title="Laten bewegen">${o.speelt ? '<svg viewBox="0 0 10 10"><path d="M2 1h2v8H2zM6 1h2v8H6z" fill="currentColor"/></svg>' : '<svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg>'}</button></div>`; }
     const stip = o.soort === 'schuif' || o.soort === 'getal' ? `<span class="stip" style="border-color:transparent"></span>` : `<button class="stip" data-zicht="${o.id}" style="border-color:${kl};background:${o.zicht ? kl : 'transparent'}" title="Tonen of verbergen"></button>`;
-    return `<div class="item ${o.id === kiesId ? 'kies' : ''}" data-id="${o.id}">${stip}<div class="inh"><div class="wsk" data-w="${o.id}">${beschrijf(o)}</div>${extra}</div><button class="wis" data-wis="${o.id}" title="Weghalen">×</button></div>`;
+    return `<div class="item ${o.id === kiesId ? 'kies' : ''}" data-id="${o.id}">${stip}<div class="inh"><div class="wsk" data-w="${o.id}">${beschrijf(o)}</div>${extra}${extraKleur}</div><button class="wis" data-wis="${o.id}" title="Weghalen">×</button></div>`;
   }).join('');
+}
+const PALET = ['#2e2a23', '#6f675a', '#d62f2f', '#e07b12', '#c9a400', '#1f8a4c', '#0f8a8a', '#1f5fd1', '#8a3fc4', '#b5398a', '#b8642f'];
+function puntKleur(o) { return o.eigenKleur ? o.kleur : (o.def.t === 'vrij' || o.def.t === 'op') ? KL.punt : KL.puntAfh; }
+function zetKleur(o, k) {
+  o.kleur = k; o.eigenKleur = true;
+  if (o.soort === 'veelhoek') for (const z of objs) if (z.soort === 'lijnstuk' && z.def.vh && o.def.pts.includes(z.def.a) && o.def.pts.includes(z.def.b)) z.kleur = k;   // de zijden mee
+  bewaar(); toonLijst(); teken();
 }
 function toonLijstWaarden() { for (const el of document.querySelectorAll('[data-w]')) { const o = idMap.get(el.dataset.w); if (o) el.innerHTML = beschrijf(o); } }
 $('lijst').addEventListener('click', e => {
+  const kb = e.target.closest('[data-kleur]'); if (kb) { const o = idMap.get(kiesId); if (o) zetKleur(o, kb.dataset.kleur); return; }
   const z = e.target.closest('[data-zicht]'); if (z) { const o = idMap.get(z.dataset.zicht); o.zicht = !o.zicht; bewaar(); toonLijst(); teken(); return; }
   const w = e.target.closest('[data-wis]'); if (w) { verwijder(w.dataset.wis); return; }
   const s = e.target.closest('[data-speel]'); if (s) { const o = idMap.get(s.dataset.speel); o.speelt = !o.speelt; o.richting = o.richting || 1; toonLijst(); if (o.speelt) speel(); return; }
@@ -1625,7 +1639,7 @@ function afhankelijk(id) {   // alles wat (via def) van id afhangt
 function verwijder(id, stil) { const weg = afhankelijk(id); objs = objs.filter(o => !weg.has(o.id)); if (weg.has(kiesId)) kiesId = null; sel = sel.filter(s => !weg.has(s)); herbereken(); if (!stil) { bewaar(); toonLijst(); teken(); } }
 
 /* ======================= bewaren en ongedaan maken ======================= */
-const bewaarVorm = ({ id, naam, soort, def, kleur, zicht, label }) => ({ id, naam, soort, def, kleur, zicht, label });
+const bewaarVorm = ({ id, naam, soort, def, kleur, zicht, label, eigenKleur }) => ({ id, naam, soort, def, kleur, zicht, label, eigenKleur });
 let hist = [], hpos = -1;
 function bewaar() {
   const s = JSON.stringify({ objs: objs.map(bewaarVorm), volg });
