@@ -267,6 +267,7 @@ sub{font-size:.62em;vertical-align:-.3em;line-height:0}
 .intg>.ib{left:.42em;margin-bottom:.1em}.intg>.io{left:-.42em;margin-top:.15em}   /* recht boven het bovenste haakje en recht onder het onderste, even dichtbij */
 .hgr{display:inline-flex;align-items:stretch;vertical-align:middle;margin:0 .1em 0 .06em}.hgr>.grh{margin:0}.hgr .hk{width:.32em}
 .hgr>.gr{display:flex;flex-direction:column;justify-content:space-between;font-size:.6em;line-height:1;padding-left:.1em;white-space:nowrap}
+.figrij{display:flex;flex-wrap:wrap;align-items:flex-start}.figrij>div{margin-right:40px;max-width:100%}.figrij>div:last-child{margin-right:0}
 .fig{display:block;margin:12px 0 14px}.fig>b{display:block;font-family:Nunito,system-ui,sans-serif;font-size:21px;font-weight:800;color:#5a5245;margin-bottom:6px}.fig svg{display:block;max-width:100%;height:auto}
 .fig.rechts{float:right;margin:0 0 12px 26px;max-width:46%}
 .vraag .stam{border-left:5px solid #c9b98f;padding:4px 0 6px 16px;margin:0 0 14px;color:#3f3a31}
@@ -4442,6 +4443,13 @@ function stappenVan(o) {
 const dlUit = { letters: [], i: 0 };
 let geenLabel = false;   // net een deelvraaglabel weggehaald: "a. f heeft ..." is dan niet nog een label f
 const naLabel = t => { geenLabel = true; try { return regelHTML(t); } finally { geenLabel = false; } };
+/* figuren die in de vraag direct na elkaar staan: naast elkaar als ze passen (anders schuiven ze vanzelf onder elkaar) */
+function figNaast(regels, delen) {
+  let uit = '', rij = [];
+  const klaar = () => { uit += rij.length > 1 ? `<div class="figrij">${rij.join('')}</div>` : rij.join(''); rij = []; };
+  regels.forEach((r, i) => { if (/^figuur\s*:/i.test(String(r).trim())) rij.push(delen[i]); else { klaar(); uit += delen[i]; } });
+  klaar(); return uit;
+}
 function regelHTML(r) {
   const gl = geenLabel; geenLabel = false;
   let t = r.trim().replace(/\broot\((\w{1,3}),\s+/g, 'root($1,');
@@ -4652,13 +4660,13 @@ function blokHTML(b) {
   dlUit.letters = String(o.vraag || '').split('\n').map(r => (r.trim().match(/^(?:\*\*([a-p])\*\*|([a-p])[.)]\s|([a-p])\s+(?=[A-ZÀ-Ý][a-zà-ÿ]))/) || []).slice(1).find(Boolean)).filter(Boolean); dlUit.i = 0;
   const ex = o.punten != null, regels = String(o.vraag || '').split('\n');
   // de laatste regel van een examenvraag is de vraag zelf: met punten en nummer ervoor, zoals in het examen
-  const vraag = regels.map((r, i) => ex && i === regels.length - 1 ? `<div class="vrn"><span class="pt">${o.punten}p</span><span class="nrv">${esc(o.nr)}</span><span>${regelHTML(r)}</span></div>` : `<div>${regelHTML(r)}</div>`).join('');
+  const vraag = figNaast(regels, regels.map((r, i) => ex && i === regels.length - 1 ? `<div class="vrn"><span class="pt">${o.punten}p</span><span class="nrv">${esc(o.nr)}</span><span>${regelHTML(r)}</span></div>` : `<div>${regelHTML(r)}</div>`));
   // de stam alleen als de vorige vraag van dezelfde opgave er niet direct boven staat
   let stam = '';
   if (o.stam) { const bl = bordData.blokken, i = bl.findIndex(x => x.id === b.id); let v = null;
     for (let j = i - 1; j >= 0; j--) if (bl[j].soort === 'opgave') { v = zoekOpgave(bl[j].ref); break; } else if (!(bl[j].soort === 'leeg' && bl[j].auto)) break;
     const vlak = v && v.boek === o.boek && v.hoofdstuk === o.hoofdstuk && v.paragraaf === o.paragraaf && nrSort(v.nr, o.nr) < 0;
-    if (!vlak) stam = `<div class="stam"><div class="stamkop">Uit het begin van de opgave</div>${String(o.stam).split('\n').map(r => `<div>${regelHTML(r)}</div>`).join('')}</div>`; }
+    if (!vlak) stam = `<div class="stam"><div class="stamkop">Uit het begin van de opgave</div>${(st => figNaast(st, st.map(r => `<div>${regelHTML(r)}</div>`)))(String(o.stam).split('\n'))}</div>`; }
   keten.vraag = false;
   return `<div class="kop"><span class="label">${esc(opgLabel(o))}</span><span class="titel">${fmt(ex ? o.paragraaf || '' : o.titel || '')}</span>${ex ? `<span class="punten">${o.punten}p</span>` : ''}
       <div class="blokknoppen">${st.length ? `<span class="teller"></span>` : ''}<button data-k="weg" title="Weghalen">✕</button></div></div>
