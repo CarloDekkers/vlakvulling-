@@ -1,3 +1,5 @@
+/* zoek-en-vervang alleen waar het teken ervoor niet aan 'voor' voldoet (zonder lookbehind, voor oudere Safari) */
+const lmNietNa = (s, re, voor, v) => s.replace(re, (...a) => { const i = a[a.length - 2], t = a[a.length - 1]; return voor.test(t[i - 1] || '') ? a[0] : v(...a); });
 /* De LOGO-machine van Simon programmeert.
    Gedeeld door de programmeeromgeving (logo.html) en de app (index.html: lessen, Help en Nakijken).
    Werkt zoals Programmeren in LOGO (logo-programmeren.nl): dezelfde opdrachten, afkortingen en rekenfuncties.
@@ -46,10 +48,12 @@ function logoWaarde(x, env) {
       js += JSON.stringify(logoTekst(s, env)); i = j + 1; continue; }
     let j = i; while (j < x.length && x[j] !== '"') j++;
     // eerst de woorden (kleuren, OPTEKENING, rekenfuncties), daarna pas de variabelen invullen
-    js += x.slice(i, j).replace(/(?<![\w$])OPTEKENING\s*\(\s*([A-Za-z]+)\s*\)/gi, (m, k) => `F.op('${k.toUpperCase()}')`).replace(/(?<![\w$])OPTEKENING\b/gi, 'F.op()')
-      .replace(new RegExp(`(?<![\\w$.'])(${LFN})\\b`, 'gi'), f => 'F.' + f.toLowerCase())
-      .replace(new RegExp(`(?<![\\w$'])(${Object.keys(LKLEUR).join('|')})\\b(?!')`, 'gi'), k => `'${k.toUpperCase()}'`)
-      .replace(/\$(\w+)/g, (m, n) => { const v = logoVar(n, env); return typeof v === 'string' ? JSON.stringify(v) : '(' + v + ')'; });
+    let t = x.slice(i, j);   // 'geen letter ervoor' zonder lookbehind: oudere Safari kent (?<! niet
+    t = lmNietNa(t, /OPTEKENING\s*\(\s*([A-Za-z]+)\s*\)/gi, /[\w$]/, (m, k) => `F.op('${k.toUpperCase()}')`);
+    t = lmNietNa(t, /OPTEKENING\b/gi, /[\w$]/, () => 'F.op()');
+    t = lmNietNa(t, new RegExp(`(${LFN})\\b`, 'gi'), /[\w$.']/, f => 'F.' + f.toLowerCase());
+    t = lmNietNa(t, new RegExp(`(${Object.keys(LKLEUR).join('|')})\\b(?!')`, 'gi'), /[\w$']/, k => `'${k.toUpperCase()}'`);
+    js += t.replace(/\$(\w+)/g, (m, n) => { const v = logoVar(n, env); return typeof v === 'string' ? JSON.stringify(v) : '(' + v + ')'; });
     i = j; }
   const F = { ...LF, op: k => logoOpTekening(env.__t, k) };
   return Function('F', '"use strict";return (' + js + ')')(F);
