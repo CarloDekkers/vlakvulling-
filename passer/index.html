@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Passer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27 fill=%27none%27 stroke=%27%235b6b45%27 stroke-width=%272.4%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M16 1.5v3%27/%3E%3Ccircle cx=%2716%27 cy=%277%27 r=%272.4%27/%3E%3Cpath d=%27M14.7 9.1 7.6 25.5 6.9 29.6M17.3 9.1 22.6 21.4%27/%3E%3Cpath d=%27M21.2 21.9l3.1-1.3 2 4.8-1.6 3.2-1.4-1.9z%27 fill=%27%235b6b45%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -39,6 +40,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .stip{flex:none;width:18px;height:18px;border-radius:50%;border:2.5px solid;margin-top:7px;padding:0;background:transparent}
 .item .wis{flex:none;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--soft);font-size:20px;line-height:1;margin-top:2px}
 .item .wis:hover{background:#0000000d}
+.item .meer{flex:none;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--soft);margin-top:2px;padding:0;display:grid;place-items:center}
+.item .meer:hover,.item .meer.aan{background:#0000000d;color:var(--ink)}
+.instel{margin:8px 0 4px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.instel label{display:block;font-size:13px;color:var(--soft);margin:0 0 4px}
+.instel .naamrij{display:flex;gap:6px;margin-bottom:8px}
+.instel .naamrij input{flex:1;min-width:0;font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+.instel .naamrij button{font:inherit;font-size:14px;padding:6px 10px;border:0;border-radius:8px;background:var(--ink);color:#fff}
+.instel .naamfout{color:#b3261e;font-size:13px;margin:-4px 0 8px}
 .inh{flex:1;min-width:0}
 .wsk{font-family:"Times New Roman",Times,"STIX Two Text","Liberation Serif",serif;font-size:21px;line-height:1.55;overflow-wrap:anywhere}
 .wsk i{font-style:italic}
@@ -47,6 +56,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .wt{white-space:nowrap}.wt>span{border-top:1px solid currentColor;padding:0 1px}
 .wsk sup{font-size:.72em;line-height:0}
 .palet{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 4px}
+.instel .palet{display:grid;grid-template-columns:repeat(6,26px);gap:6px}.instel .palet button{width:26px;height:26px}
 .palet button{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);padding:0}
 .palet button.aan{box-shadow:0 0 0 3px var(--ink)}
 .fout{color:#b3261e;font:600 14px Nunito,sans-serif}
@@ -94,7 +104,7 @@ body.smal #greep::after{width:44px;height:5px}
 </head>
 <body>
 <header id="balk">
-  <div class="naam"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="6" r="2.6"/><path d="M14.8 8.4 8 27M17.2 8.4 24 27M10.5 20h11"/></svg><span>Passer</span></div>
+  <div class="naam"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 1.5v3"/><circle cx="16" cy="7" r="2.4"/><path d="M14.7 9.1 7.6 25.5"/><path d="M7.6 25.5 6.9 29.6" stroke-width="1.3"/><path d="M17.3 9.1 22.6 21.4"/><path d="M21.2 21.9l3.1-1.3 2 4.8-1.6 3.2-1.4-1.9z" fill="currentColor" stroke-width="1.2"/><path d="M4.5 30.5c6 1.6 15.5 1.6 21.6-.6" stroke-width="1.3" stroke-dasharray="1.6 2.2"/></svg><span>Passer</span></div>
   <div id="groepen" style="display:flex;gap:2px;align-items:center"></div>
   <div class="ruimte"></div>
   <button class="kn" id="terug" title="Ongedaan maken (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
@@ -630,7 +640,7 @@ function druk(n, html = true) {
 }
 
 /* ======================= objecten ======================= */
-let objs = [], volg = 1, kiesId = null;
+let objs = [], volg = 1, kiesId = null, menuId = null;
 let idMap = new Map(), naamMap = new Map();
 const KLEUREN = ['#1f8a4c', '#1f5fd1', '#d62f2f', '#e07b12', '#8a3fc4', '#0f8a8a', '#b5398a'];
 const KL = { punt: '#1f5fd1', puntAfh: '#3d3830', lijn: '#3d3830', veelhoek: '#b8642f', hoek: '#1f8a4c', maat: '#2e2a23' };
@@ -1022,19 +1032,34 @@ function naamTekst(n, x, y, kleur, grootte = 21) {   // A_1 met een index
   ctx.fillText(m[1], x, y);
   if (m[2]) { const b = ctx.measureText(m[1]).width; ctx.font = `${Math.round(grootte * 0.65)}px ${SERIF}`; ctx.fillText(m[2], x + b + 1, y + grootte * 0.3); }
 }
-function labelFunctie(o) {   // de naam naast de grafiek, aan de bovenkant
-  const f = o.w.f, sy = z => Y(f(WX(z)));
-  for (let sx = W * 0.86; sx > W * 0.08; sx -= 12) {
-    const y = sy(sx); if (!isFinite(y) || y < 34 || y > H - 34) continue;
-    const k = (sy(sx + 2) - sy(sx - 2)) / 4; if (!isFinite(k)) continue;
-    const l = Math.hypot(1, k), nx = k / l, ny = -1 / l;
-    ctx.font = `italic 22px ${SERIF}`; const bw = ctx.measureText(o.naam).width;
-    naamTekst(o.naam, sx + nx * 20 - bw / 2 + (nx > 0 ? 6 : -6), y + ny * 20 - 4, o.kleur, 22); return;
+function naamBreedte(n, grootte) { const m = n.match(/^([^_]+)(?:_(.+))?$/); ctx.font = `italic ${grootte}px ${SERIF}`; let b = ctx.measureText(m[1]).width; if (m[2]) { ctx.font = `${Math.round(grootte * 0.65)}px ${SERIF}`; b += 1 + ctx.measureText(m[2]).width; } return b; }
+function kiesNaamPlek(o, punten, grootte) {   // punten: [{x, y, nx, ny, voorkeur}] langs de grafiek; kies de vrijste plek
+  const bw = naamBreedte(o.naam, grootte), h = grootte * 0.9, hind = hindernissen(null);
+  let best = null;
+  for (const q of punten) for (const kant of [1, -1]) for (const afst of [16, 26]) {
+    const cx = q.x + kant * q.nx * (afst + Math.abs(q.nx) * bw / 2), cy = q.y + kant * q.ny * (afst + Math.abs(q.ny) * h / 2);
+    const box = { l: cx - bw / 2, r: cx + bw / 2, t: cy - h / 2, b: cy + h / 2 };
+    const straf = boxStraf(box, hind) + q.voorkeur + (kant < 0 ? 0.3 : 0) + (afst > 16 ? 0.4 : 0);
+    if (!best || straf < best.straf) best = { box, straf };
   }
+  if (!best) return;
+  geplaatst.push(best.box); naamTekst(o.naam, best.box.l, (best.box.t + best.box.b) / 2, o.kleur, grootte);
+}
+function labelFunctie(o) {   // de naam naast de grafiek, bij voorkeur rechtsboven en vrij van andere lijnen
+  const f = o.w.f, sy = z => Y(f(WX(z))), P = [];
+  for (let sx = W * 0.92; sx > W * 0.06; sx -= 10) {
+    const y = sy(sx); if (!isFinite(y) || y < 30 || y > H - 30) continue;
+    const k = (sy(sx + 2) - sy(sx - 2)) / 4; if (!isFinite(k)) continue;
+    const l = Math.hypot(1, k); let nx = k / l, ny = -1 / l;   // normaal naar boven
+    P.push({ x: sx, y, nx, ny, voorkeur: (1 - sx / W) * 1.5 + (y / H) * 1.5 });
+  }
+  laterLabels.push(() => kiesNaamPlek(o, P, 22));
 }
 function labelLijn(o) {
-  const w = o.w, R = Math.hypot(W, H); const cx = WX(W / 2), cy = WY(H / 2), t = (cx - w.p.x) * w.d.x + (cy - w.p.y) * w.d.y;
-  for (let k = 0.42; k > -0.42; k -= 0.02) { const tt = t + k * R / view.s, x = X(w.p.x + tt * w.d.x), y = Y(w.p.y + tt * w.d.y); if (x > 30 && x < W - 40 && y > 30 && y < H - 30) { naamTekst(o.naam, x + 8, y - 16, o.kleur); return; } }
+  const w = o.w, R = Math.hypot(W, H); const cx = WX(W / 2), cy = WY(H / 2), t = (cx - w.p.x) * w.d.x + (cy - w.p.y) * w.d.y, P = [];
+  let nx = -w.d.y, ny = -w.d.x; if (ny > 0) { nx = -nx; ny = -ny; }   // schermnormaal naar boven
+  for (let k = 0.42; k > -0.42; k -= 0.03) { const tt = t + k * R / view.s, x = X(w.p.x + tt * w.d.x), y = Y(w.p.y + tt * w.d.y); if (x > 30 && x < W - 40 && y > 30 && y < H - 30) P.push({ x, y, nx, ny, voorkeur: Math.abs(k - 0.3) * 2 }); }
+  laterLabels.push(() => kiesNaamPlek(o, P, 21));
 }
 function tekenPunt(o) {
   const x = X(o.w.x), y = Y(o.w.y); if (x < -20 || x > W + 20 || y < -20 || y > H + 20) return;
@@ -1655,12 +1680,61 @@ function toonLijst() {
   $('lijst').innerHTML = L.map(o => {
     let extra = '', extraKleur = '';
     const kl = o.soort === 'punt' ? puntKleur(o) : o.kleur;
-    if (o.id === kiesId && o.soort !== 'schuif' && o.soort !== 'getal') extraKleur = `<div class="palet">${PALET.map(k => `<button data-kleur="${k}" style="background:${k}" class="${k === kl ? 'aan' : ''}" title="Kleur"></button>`).join('')}</div>`; else extraKleur = '';
+    if (o.id === menuId) extraKleur = `<div class="instel"><label for="naamIn">Naam</label><div class="naamrij"><input id="naamIn" data-naam="${o.id}" value="${o.naam.replace(/_(\w+)$/, '$1')}" autocomplete="off" autocapitalize="off" spellcheck="false"><button data-hernoem="${o.id}">Wijzig</button></div>${naamFout ? `<div class="naamfout">${naamFout}</div>` : ''}${o.soort !== 'schuif' && o.soort !== 'getal' ? `<label>Kleur</label><div class="palet">${PALET.map(k => `<button data-kleur="${k}" style="background:${k}" class="${k === kl ? 'aan' : ''}" title="Kleur"></button>`).join('')}</div>` : ''}</div>`;
 
     if (o.soort === 'schuif') { const d = o.def; extra = `<div class="schuifrij"><input type="number" data-min="${o.id}" value="${d.min}" step="any"><input type="range" data-schuif="${o.id}" min="${d.min}" max="${d.max}" step="${d.stap}" value="${d.waarde}"><input type="number" data-max="${o.id}" value="${d.max}" step="any"><button class="speel" data-speel="${o.id}" title="Laten bewegen">${o.speelt ? '<svg viewBox="0 0 10 10"><path d="M2 1h2v8H2zM6 1h2v8H6z" fill="currentColor"/></svg>' : '<svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg>'}</button></div>`; }
     const stip = o.soort === 'schuif' || o.soort === 'getal' ? `<span class="stip" style="border-color:transparent"></span>` : `<button class="stip" data-zicht="${o.id}" style="border-color:${kl};background:${o.zicht ? kl : 'transparent'}" title="Tonen of verbergen"></button>`;
-    return `<div class="item ${o.id === kiesId ? 'kies' : ''}" data-id="${o.id}">${stip}<div class="inh"><div class="wsk" data-w="${o.id}">${beschrijf(o)}</div>${extra}${extraKleur}</div><button class="wis" data-wis="${o.id}" title="Weghalen">×</button></div>`;
+    return `<div class="item ${o.id === kiesId ? 'kies' : ''}" data-id="${o.id}">${stip}<div class="inh"><div class="wsk" data-w="${o.id}">${beschrijf(o)}</div>${extra}${extraKleur}</div><button class="meer ${o.id === menuId ? 'aan' : ''}" data-menu="${o.id}" title="Instellingen"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="3.5" cy="9" r="1.7" fill="currentColor"/><circle cx="9" cy="9" r="1.7" fill="currentColor"/><circle cx="14.5" cy="9" r="1.7" fill="currentColor"/></svg></button><button class="wis" data-wis="${o.id}" title="Weghalen">×</button></div>`;
   }).join('');
+}
+let naamFout = '';
+const VERBODEN = new Set(['x', 'y', 'e', 'pi', 't', ...FUNS, ...Object.keys(CMDS)]);
+function netteNaam(t) {   // A1 → A_1, A_{12} → A_12
+  t = t.trim().replace(/\s+/g, '').replace(/[{}()]/g, '');
+  let m = t.match(/^([A-Za-zα-ωΑ-Ω]+)_?(\d+)$/); if (m) return m[1] + '_' + m[2];
+  m = t.match(/^([A-Za-zα-ωΑ-Ω]+)(?:_(\w+))?$/); return m ? t : null;
+}
+function vrijeNaam(n, zelf) {   // bestaat hij al: een indexje erbij
+  const bezet = q => objs.some(o => o !== zelf && o.naam === q);
+  if (!bezet(n)) return n;
+  const basis = n.replace(/_\w+$/, '');
+  for (let i = 1; ; i++) if (!bezet(basis + '_' + i)) return basis + '_' + i;
+}
+function hernoemTekst(s, oud, nieuw) {   // vervangt de naam als los woord(deel) in een formule
+  const isL = c => /[A-Za-zα-ωΑ-Ω]/.test(c); let uit = '', i = 0;
+  const lang = [...FUNS, 'pi', ...[...naamMap.keys()].filter(n => n.length > 1 && /^[A-Za-zα-ωΑ-Ω]+$/.test(n))].sort((a, b) => b.length - a.length);
+  while (i < s.length) {
+    if (!isL(s[i])) { uit += s[i++]; continue; }
+    let j = i; while (j < s.length && isL(s[j])) j++;
+    const w = s.slice(i, j); let sub = '', k = j;
+    if (s[k] === '_') { k++; if (s[k] === '(' || s[k] === '{') { let d = 0; for (; k < s.length; k++) { if (s[k] === '(' || s[k] === '{') d++; else if (s[k] === ')' || s[k] === '}') { d--; if (!d) { k++; break; } } } } else while (k < s.length && /\w/.test(s[k])) k++; sub = s.slice(j, k); }
+    if (CMDS[w.toLowerCase()]) { uit += s.slice(i, k); i = k; continue; }
+    const stukken = []; let p = 0;
+    while (p < w.length) { const rest = w.slice(p), b = lang.find(f => rest.startsWith(f)); if (b) { stukken.push(b); p += b.length; } else { stukken.push(w[p]); p++; } }
+    let geraakt = false;
+    const delen = stukken.map((st, n) => { const laatste = n === stukken.length - 1, heel = st + (laatste ? sub : ''); const vgl = laatste && sub ? st + '_' + sub.replace(/^_[({]?|[)}]$/g, '') : st;
+      if (vgl === oud) { geraakt = true; return nieuw; } return heel; });
+    uit += geraakt ? (stukken.length > 1 ? delen.join(' ') : delen[0]) : s.slice(i, k);
+    i = k;
+  }
+  return uit;
+}
+function hernoem(o, invoer) {
+  const n0 = netteNaam(invoer); if (!n0) return 'Een naam is een letter of woord, eventueel met een getal erachter, zoals A1.';
+  if (VERBODEN.has(n0)) return `${n0} kan geen naam zijn.`;
+  const n = vrijeNaam(n0, o); if (n === o.naam) return '';
+  const oud = o.naam;
+  for (const q of objs) for (const k of ['ex', 'x', 'y', 'r', 'F', 'tekst', 'a', 'b']) { const v = q.def[k]; if (typeof v === 'string' && !idMap.has(v) && v) q.def[k] = hernoemTekst(v, oud, n); }
+  for (const q of objs) if (q.def.van === o.id && q.naam.startsWith(oud + "'")) { const nq = n + q.naam.slice(oud.length); if (!objs.some(z => z.naam === nq)) q.naam = nq; }   // f' wordt h'
+  o.naam = n; herbereken(); bewaar(); teken();
+  return n !== n0 ? `${naamIdx(n0)} bestond al, dus het is ${naamIdx(n)} geworden.` : '';
+}
+const naamIdx = n => n.replace(/_(\w+)$/, (m, d) => [...d].map(c => '₀₁₂₃₄₅₆₇₈₉'[c] || c).join(''));
+function hernoemVanuitVeld() {
+  const o = idMap.get(menuId), el = $('naamIn'); if (!o || !el) return;
+  const r = hernoem(o, el.value), fout = r && !/geworden/.test(r);
+  if (!fout) { menuId = null; naamFout = ''; if (r) melding(r); } else naamFout = r;
+  toonLijst(); if (fout) { const e2 = $('naamIn'); if (e2) { e2.focus(); e2.select(); } }
 }
 const PALET = ['#2e2a23', '#6f675a', '#d62f2f', '#e07b12', '#c9a400', '#1f8a4c', '#0f8a8a', '#1f5fd1', '#8a3fc4', '#b5398a', '#b8642f'];
 function puntKleur(o) { return o.eigenKleur ? o.kleur : (o.def.t === 'vrij' || o.def.t === 'op') ? KL.punt : KL.puntAfh; }
@@ -1671,7 +1745,10 @@ function zetKleur(o, k) {
 }
 function toonLijstWaarden() { for (const el of document.querySelectorAll('[data-w]')) { const o = idMap.get(el.dataset.w); if (o) el.innerHTML = beschrijf(o); } }
 $('lijst').addEventListener('click', e => {
-  const kb = e.target.closest('[data-kleur]'); if (kb) { const o = idMap.get(kiesId); if (o) zetKleur(o, kb.dataset.kleur); return; }
+  const kb = e.target.closest('[data-kleur]'); if (kb) { const o = idMap.get(menuId); if (o) zetKleur(o, kb.dataset.kleur); return; }
+  const mn = e.target.closest('[data-menu]'); if (mn) { menuId = menuId === mn.dataset.menu ? null : mn.dataset.menu; naamFout = ''; kiesId = menuId || kiesId; toonLijst(); teken(); return; }
+  const hn = e.target.closest('[data-hernoem]'); if (hn) { hernoemVanuitVeld(); return; }
+  if (e.target.closest('.instel')) return;
   const z = e.target.closest('[data-zicht]'); if (z) { const o = idMap.get(z.dataset.zicht); o.zicht = !o.zicht; bewaar(); toonLijst(); teken(); return; }
   const w = e.target.closest('[data-wis]'); if (w) { verwijder(w.dataset.wis); return; }
   const s = e.target.closest('[data-speel]'); if (s) { const o = idMap.get(s.dataset.speel); o.speelt = !o.speelt; o.richting = o.richting || 1; toonLijst(); if (o.speelt) speel(); return; }
@@ -1680,6 +1757,7 @@ $('lijst').addEventListener('click', e => {
   const o = idMap.get(it.dataset.id); kiesId = o.id; const t = bewerkTekst(o); if (t) { $('invoer').value = t; $('invoer').focus(); }
   toonLijst(); teken();
 });
+$('lijst').addEventListener('keydown', e => { if (e.target.id === 'naamIn' && e.key === 'Enter') { e.preventDefault(); hernoemVanuitVeld(); } if (e.target.id === 'naamIn' && e.key === 'Escape') { menuId = null; toonLijst(); } });
 $('lijst').addEventListener('input', e => {
   const r = e.target;
   if (r.dataset.schuif) { const o = idMap.get(r.dataset.schuif); o.def.waarde = +r.value; herbereken(); teken(); toonLijstWaarden(); }
@@ -1764,6 +1842,11 @@ function herbereken() {
   for (const o of objs) { try { o.w = bereken(o) || { ok: false }; } catch (e) { o.w = { ok: false, fout: e instanceof Fout ? e.message : 'fout' }; } }
 }
 
+window.passerPlaatje = () => {   // voor Wiskundeles: de tekening zonder selectie, als canvas
+  const k = kiesId, sl = sel, z = zweefId; kiesId = null; sel = []; zweefId = null; teken();
+  const c = document.createElement('canvas'), bron = $('cv'); c.width = bron.width; c.height = bron.height; c.getContext('2d').drawImage(bron, 0, 0);
+  kiesId = k; sel = sl; zweefId = z; teken(); return c;
+};
 /* ======================= start ======================= */
 toonGroepen();
 try { const s = localStorage.getItem('passer'); if (s) { const d = JSON.parse(s); objs = d.objs || []; volg = d.volg || 1; } } catch (e) { objs = []; }
