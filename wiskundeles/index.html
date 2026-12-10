@@ -367,6 +367,19 @@ dialog::backdrop{background:#2e2a2366}
 .dkop h2{margin:0;flex:1;font-size:22px}
 .dinh{padding:6px 20px 10px;overflow:auto;max-height:calc(92vh - 150px)}
 .dvoet{display:flex;gap:8px;justify-content:flex-end;padding:10px 20px 18px;flex-wrap:wrap}
+.ai-blok{border:1.5px solid var(--acc);border-radius:14px;background:#f7f9f2;padding:12px 14px 10px;margin-bottom:6px}
+.ai-kop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ai-kop b{font:800 16px Nunito,system-ui,sans-serif;color:var(--ink)}.ai-kop small{font:600 13px Nunito,system-ui,sans-serif;color:var(--soft)}
+.ai-kop svg{width:22px;height:22px;fill:var(--acc);stroke:none}
+.ai-rm{display:flex;align-items:center;gap:6px;margin-top:10px;font:700 14px Nunito,system-ui,sans-serif;color:var(--soft)}.ai-rm span{margin-right:4px}
+.ai-rm button{height:32px;padding:0 11px;border:1px solid var(--line);border-radius:9px;background:#fff;font:700 14px Nunito,system-ui,sans-serif;color:var(--ink);cursor:pointer}
+.ai-rm button.aan{background:var(--ink);border-color:var(--ink);color:#fff}
+.ai-knoppen{display:flex;gap:8px;margin-top:10px}
+.ai-knoppen button{flex:1;height:44px;border:0;border-radius:11px;background:var(--acc);color:#fff;font:800 15px Nunito,system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.ai-knoppen button i{font-style:normal;width:22px;height:22px;border-radius:50%;background:#ffffff33;display:grid;place-items:center;font-size:13px}
+.ai-uitleg{margin:8px 0 0;font:500 13.5px/1.45 Nunito,system-ui,sans-serif;color:var(--soft)}
+#aiHand{margin-top:8px}#aiHand[hidden]{display:none}
+#aiTekst{display:block;width:100%;box-sizing:border-box;min-height:90px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:500 14px ui-monospace,Menlo,Consolas,monospace;background:#fff;color:var(--ink)}
+#aiInvullen{margin-top:6px;height:38px;padding:0 16px;border:0;border-radius:10px;background:var(--ink);color:#fff;font:700 14px Nunito,system-ui,sans-serif;cursor:pointer}
 label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:var(--soft)}
 .veld input,.veld textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink);font-weight:500}
 .veld textarea{min-height:110px;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px}
@@ -844,9 +857,84 @@ b.dlt{display:inline-block;width:1.2em;margin-left:-1.2em;font-weight:700}
   </div>
 </dialog>
 
+<script type="text/plain" id="aiOpdracht">
+Je zet een wiskundeopgave om naar de schrijfwijze van de app Wiskundeles. Bij dit bericht zit een foto of plaatje van de opgave (gedrukt, uit een boek of met de hand geschreven). Lees de opgave zorgvuldig, maak er een complete, correcte uitwerking bij en geef alles terug in precies het formaat hieronder. De app tekent de figuren zelf en laat de uitwerking stap voor stap zien op het digibord.
+
+ANTWOORD
+Geef één codeblok (tussen ``` en ```) met precies deze kopjes, en verder niets:
+
+TITEL: korte titel van de opgave
+NUMMER: het nummer van de opgave zoals op de foto (staat er geen nummer, schrijf 1)
+ONDERWERP: het onderwerp in een paar woorden, bijvoorbeeld Kwadratische vergelijkingen
+VRAAG:
+(de tekst van de opgave, regel voor regel)
+UITWERKING:
+(de uitwerking: elke regel is één stap)
+
+VRAAG
+- Neem de tekst van de opgave letterlijk over, met de wiskunde in de schrijfwijze hieronder.
+- Deelvragen schrijf je als **a** tekst, **b** tekst (elk op een eigen regel).
+- Staat er een grafiek, getallenlijn, driehoek of hoek in de opgave, maak die dan na met een figuurregel (zie FIGUREN) op een eigen regel in de VRAAG.
+- Is er een tekening die je niet met een figuurregel kunt maken (een foto, een situatieschets), laat die dan weg en schrijf op de eerste regel van de UITWERKING: [oranje]Voeg het plaatje van de opgave zelf toe[/]
+
+UITWERKING
+- Elke regel is één stap: de leraar tikt en de volgende regel verschijnt. Houd stappen kort: één rekenstap of één gedachte per regel.
+- Een regel die met & begint, verschijnt tegelijk met de regel erboven.
+- Bij deelvragen begin je de eerste regel van elke deelvraag met **a**, **b**, enzovoort.
+- Reken exact waar het kan; rond alleen af als de opgave dat vraagt, en zeg dan op hoeveel decimalen.
+- Laat zien hoe je rekent, zoals een goede leraar op het bord: eerst wat je gaat doen, dan de berekening.
+- Bij een reeks gelijkheden zet je ze op één regel met spaties rond elk =-teken, bijvoorbeeld: x^2 - 6x + 9 = (x - 3)^2 = 0
+- Een regel die met | begint, zet zijn =-teken recht onder dat van de regel erboven. Gebruik dit om een vergelijking stap voor stap op te lossen:
+  3x + 5 = 20
+  | 3x = 15
+  | x = 5
+- Gebruik [rood]...[/], [blauw]...[/], [groen]...[/], [oranje]...[/] of [paars]...[/] spaarzaam om iets aan te wijzen, en gebruik dezelfde kleur voor hetzelfde ding.
+- De laatste regel begint met antwoord: en geeft het eindantwoord, bij deelvragen zo: antwoord: a x = 3; b x = -1 of x = 5
+- {{REKENMACHINE}}
+
+SCHRIJFWIJZE (in VRAAG en UITWERKING)
+- Machten: x^2, x^(n+1), e^(2x)
+- Breuken: {teller/noemer}, bijvoorbeeld {3/4} of {x + 1/x - 2} (de eerste / scheidt teller en noemer)
+- Wortels: sqrt(2x + 1); n-de machtswortel: root(3, x)
+- Indexen: x_1, x_2, u_(n+1)
+- Integraal: int_(0)^(2) (x^2 + 1) dx
+- Haakjes: gewone haakjes ( ); bij functies f(x), sin(x), log(x), ln(x)
+- Kommagetallen met een komma: 2,5 (ook in de tekst); vermenigvuldigen met · alleen als het nodig is, anders 3x
+- Een negatief getal na een rekenteken staat tussen haakjes: 5 + (-1), 3 · (-2)
+- Tekens: <= wordt ≤, >= wordt ≥, != wordt ≠, => wordt ⇒, -> wordt →; ook ≈, π, °, ∞ mag je direct gebruiken
+- **vet** voor vetgedrukt
+- Verhoudingstabel: [[AB | BC // AP | PQ]] (kolommen met |, rijen met //)
+- Gebruik geen LaTeX, geen $-tekens en geen markdown behalve **vet**.
+
+FIGUREN (elk op een eigen regel; de app tekent ze en zorgt dat tekst niet door lijnen loopt)
+- Grafiek: grafiek: y=x^2-4x+3 ; x=-1..5 ; y=-2..6 ; punten: (1,0) (3,0)
+  Meer grafieken: nog een y=... ; extra opties: ; nulpunten ; snijpunten ; toppen ; raaklijn: 3 ; lijn: x=2 ; kleuren: rood blauw ; raster ; schaal: gelijk ; namen: f g
+  Kies x=..  en y=.. zo dat alle belangrijke punten goed te zien zijn. Benoemde punten: punten: A(-2,0) B(0,1)
+- Getallenlijn: getallenlijn: -3..6 ; punten: -2 4 ; interval: -2..4   (een open bolletje: o-2; open naar rechts: interval: 7..)
+- Toenamediagram: toenamediagram: y=x^2 ; x=0..6 ; stap: 1
+- Driehoek: driehoek: ABC ; AC=6, BC=8, AB=? ; recht: C ; hoek: A=? ; licht: AB
+  of met coördinaten op schaal: driehoek: A(0,0) B(6,0) C(2,4) ; AB=6, AC=?
+  extra: cirkel: M 5 ; vlak: ABC ; stippel: CD ; gelijk: AD DB
+- Twee gelijkvormige driehoeken: gelijkvormig: A(0,0) B(4,0) C(4,3) P(3,0) Q(3,2.25) ; ABC ~ APQ ; hoek: A ; recht: B
+- Een hoek die openklapt: hoek: 135
+- Eenheidscirkel: eenheidscirkel: 30
+In figuurregels gebruik je een punt in getallen (2.5), in de tekst een komma (2,5).
+
+REKENMACHINE
+{{REKENMACHINE_UITLEG}}
+
+Controleer voor je antwoordt: klopt elke berekening, past elke figuur bij de opgave, staat alles in het codeblok, en begint de laatste regel met antwoord:?
+</script>
 <dialog id="editor">
   <div class="dkop"><h2 id="editorTitel">Nieuwe opgave</h2><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="dinh">
+    <div class="ai-blok" id="aiBlok">
+      <div class="ai-kop"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M18.5 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><b>Met AI uit een foto</b><small>ChatGPT, Claude, Gemini of een andere AI</small></div>
+      <div class="ai-rm"><span>Rekenmachine</span><button data-rm="ti30" class="aan">TI-30</button><button data-rm="gr">GR</button><button data-rm="geen">geen</button></div>
+      <div class="ai-knoppen"><button id="aiKopieer"><i>1</i>Kopieer de opdracht</button><button id="aiPlak"><i>2</i>Plak het antwoord</button></div>
+      <p class="ai-uitleg">Plak de opdracht in je AI-app, voeg de foto van de opgave toe en verstuur. Kopieer het antwoord van de AI en tik hier op <b>Plak het antwoord</b>: de velden hieronder vullen zich vanzelf. Kijk het na en tik op <b>Bewaren</b>.</p>
+      <div id="aiHand" hidden><textarea id="aiTekst" placeholder="Plak hier het antwoord van de AI"></textarea><button id="aiInvullen">Invullen</button></div>
+    </div>
     <div class="rij">
       <label class="veld">Boek<input id="eBoek" list="boekenLijst" placeholder="bijv. Havo 4 deel 1"></label>
       <label class="veld" style="flex:.45">Hoofdstuk<input id="eHst" inputmode="numeric" placeholder="2"></label>
@@ -912,6 +1000,7 @@ b.dlt{display:inline-block;width:1.2em;margin-left:-1.2em;font-weight:700}
     <p><b>Schuiven.</b> Met twee vingers, met het handje, met het muiswiel of de schuifbalk.</p>
     <p><b>Inzoomen.</b> Knijp met twee vingers (uit elkaar is groter). Op de computer: Ctrl + muiswiel of knijpen op het touchpad. Terug naar normaal via ••• → Grootte.</p>
     <p><b>Eigen opgaven.</b> Bij <b>+ Nieuwe opgave</b> typ je de opgave en de uitwerking (elke regel is een stap), eventueel met een foto van een figuur. Ze worden op dit apparaat bewaard. Met <b>Exporteren</b> en <b>Importeren</b> zet je ze over van de iPad naar de computer bij het digibord.</p>
+    <p><b>Opgave uit een foto (met AI).</b> Bij <b>+ Nieuwe opgave</b> staat bovenaan <b>Met AI uit een foto</b>. Kies de rekenmachine (TI-30, GR of geen) en tik op <b>Kopieer de opdracht</b>. Plak die in je AI-app (ChatGPT, Claude, Gemini of een andere), voeg de foto van de opgave toe en verstuur. Kopieer het antwoord van de AI en tik op <b>Plak het antwoord</b>: opgave en uitwerking worden ingevuld in de opmaak van Wiskundeles en komen bij <b>Eigen opgaven</b>. Kijk het na en tik op <b>Bewaren</b>.</p>
   </div>
 </dialog>
 
@@ -1163,7 +1252,8 @@ function alleOpgaven() {
   return [...m.values()];
 }
 const zoekOpgave = k => alleOpgaven().find(o => sleutel(o) === k) || (typeof bordData !== 'undefined' && bordData.lesOpgaven || []).find(o => sleutel(o) === k);   // ook opgaven uit een geopende les
-const opgLabel = o => o.soort === 'theorie' ? String(o.nr) : `H${o.hoofdstuk}: ${o.nr}`;
+const hLabel = h => /^\d/.test(String(h)) ? 'H' + h : String(h);   // 'H3', maar een onderwerp als hoofdstuk zonder H
+const opgLabel = o => o.soort === 'theorie' ? String(o.nr) : `${hLabel(o.hoofdstuk)}: ${o.nr}`;
 const opgSort = (a, b) => ((a.volgorde ?? 1e9) - (b.volgorde ?? 1e9)) || nrSort(a.nr, b.nr);
 const nrSort = (a, b) => (parseFloat(a) - parseFloat(b)) || String(a).localeCompare(String(b), 'nl', { numeric: true });
 
@@ -5814,7 +5904,7 @@ function opgaveFormules(o) {
 function grKnop() {
   const b = opgaveInBeeld(), o = b && zoekOpgave(b.ref), F = o ? opgaveFormules(o) : { lijst: [] };
   if (!F.lijst.length) { grZelfLeeg(); return; }
-  $('grKiesOpg').innerHTML = regelHTML(`Formules uit ${o.hoofdstuk ? 'H' + o.hoofdstuk + ': ' : ''}${/^\d/.test(o.nr) ? 'opgave ' : ''}${o.nr}`);
+  $('grKiesOpg').innerHTML = regelHTML(`Formules uit ${o.hoofdstuk ? hLabel(o.hoofdstuk) + ': ' : ''}${/^\d/.test(o.nr) ? 'opgave ' : ''}${o.nr}`);
   $('grKiesLijst').innerHTML = F.lijst.map((f, i) => `<label><input type="checkbox" data-i="${i}" checked><span class="yn">Y${(i + 1) % 10}</span><span>${regelHTML(f.toon)}</span></label>`).join('');
   $('grKiesLijst').querySelectorAll('input').forEach(c => c.addEventListener('change', () => {   // de nummers Y1, Y2, ... schuiven mee
     let n = 0; $('grKiesLijst').querySelectorAll('label').forEach(l => { const aan = l.querySelector('input').checked; l.querySelector('.yn').textContent = aan ? 'Y' + (++n % 10) : ''; }); }));
@@ -8422,9 +8512,9 @@ function vulLijst() {
   };
   $('lijst').innerHTML = kop.length ? kop.map(g => {
     const hOpen = menuSel.h === 'H|' + g.k;
-    let h = `<button class="hst-k${hOpen ? ' aan' : ''}" data-open="${esc('H|' + g.k)}">${pijl(hOpen)}<span>H${esc(g.o.hoofdstuk)}${g.o.htitel ? ' · ' + esc(g.o.htitel) : ''}${boek ? '' : `<small>${esc(g.o.boek)}</small>`}</span><span class="aantal">${g.lijst.length}</span></button>`;
+    let h = `<button class="hst-k${hOpen ? ' aan' : ''}" data-open="${esc('H|' + g.k)}">${pijl(hOpen)}<span>${esc(hLabel(g.o.hoofdstuk))}${g.o.htitel ? ' · ' + esc(g.o.htitel) : ''}${boek ? '' : `<small>${esc(g.o.boek)}</small>`}</span><span class="aantal">${g.lijst.length}</span></button>`;
     if (!hOpen) return h;
-    kop2 = 'H' + g.o.hoofdstuk + (g.o.htitel ? ' · ' + g.o.htitel : '');
+    kop2 = hLabel(g.o.hoofdstuk) + (g.o.htitel ? ' · ' + g.o.htitel : '');
     const par = new Map();
     for (const o of g.lijst.sort(opgSort)) { const p = o.paragraaf || 'Overige opgaven'; if (!par.has(p)) par.set(p, []); par.get(p).push(o); }
     for (const [p, l] of par) {
@@ -8473,6 +8563,7 @@ function openEditor(o) {
   $('eVraag').value = o ? o.vraag || '' : ''; $('eStappen').value = o ? (o.stappen || []).join('\n') : '';
   beeldData = o ? o.afbeelding || null : null; toonBeeld(); $('eBeeld').value = '';
   $('eWeg').style.display = bewerkt ? '' : 'none';
+  $('aiHand').hidden = true; $('aiTekst').value = '';
   $('editor').showModal();
 }
 function toonBeeld() { $('eBeeldVoorbeeld').innerHTML = beeldData ? `<div style="display:flex;align-items:center;gap:10px;margin-top:8px"><img src="${esc(beeldData)}" style="max-height:90px;border-radius:8px"><button class="knop" id="beeldWeg">Plaatje weghalen</button></div>` : ''; }
@@ -8488,6 +8579,57 @@ $('eBeeld').addEventListener('change', () => {
   };
   img.src = URL.createObjectURL(f);
 });
+/* ---------- eigen opgave met AI uit een foto: een opdracht om in een AI-app te plakken, en het antwoord terug ---------- */
+const AI_RM = {
+  ti30: ['Gebruik voor rekenwerk met de rekenmachine de TI-30XS (zie REKENMACHINE), nooit de grafische rekenmachine.',
+    'Gebruik de TI-30XS. Een rekenmachinestap schrijf je als: ti30: 1.5^5*0.1 => 0.759375\nMeerdere berekeningen op één scherm scheid je met ;; bijvoorbeeld: ti30: -1-√(3) => -2.732050808 ;; -1+√(3) => 0.7320508076\nBij goniometrie zet je de stand ervoor: ti30: graden ; 1000/tan(9.5) => 5975.764364\nIn een ti30-regel gebruik je een punt in getallen. Gebruik geen gr-regels.'],
+  gr: ['Gebruik voor rekenwerk met de rekenmachine de grafische rekenmachine TI-84 (zie REKENMACHINE).',
+    'Gebruik de grafische rekenmachine (TI-84). Schermen:\ngr: y= ; Y1=0.5X+2\ngr: venster ; x=-5..5 ; y=-4..6\ngr: grafiek ; Y1=X^2-2X ; Y2=X-1 ; x=-5..5 ; y=-4..6 ; snijpunt: 3   (ook: nulpunt: 2, minimum, maximum, waarde: 2, dy/dx: 2)\ngr: tabel ; Y1=X^2 ; start: 0 ; stap: 1\ngr: reken ; 0.375▸Breuk => 3/8\nToetsen in de tekst: [toets:2nd] [toets:trace|calc] [toets:graph]\nIn een gr-regel gebruik je een punt in getallen en een hoofdletter X.'],
+  geen: ['Reken alles uit zonder rekenmachine.', 'Er wordt geen rekenmachine gebruikt: gebruik geen ti30- of gr-regels.'] };
+let aiRm = opslag.lees('aiRekenmachine', 'ti30');
+const aiRmBij = () => document.querySelectorAll('#aiBlok [data-rm]').forEach(b => b.classList.toggle('aan', b.dataset.rm === aiRm));
+$('aiBlok').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { aiRm = b.dataset.rm; opslag.schrijf('aiRekenmachine', aiRm); aiRmBij(); } });
+aiRmBij();
+function aiOpdracht() { const r = AI_RM[aiRm] || AI_RM.ti30; return $('aiOpdracht').textContent.trim().replace('{{REKENMACHINE}}', r[0]).replace('{{REKENMACHINE_UITLEG}}', r[1]); }
+$('aiKopieer').addEventListener('click', () => {
+  const t = aiOpdracht(); let ok = false;
+  const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0';
+  $('editor').appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length); try { ok = document.execCommand('copy'); } catch (_) {} ta.remove();
+  try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).catch(() => {}); ok = true; } } catch (_) {}
+  melding(ok ? 'De opdracht staat op het klembord: plak hem in je AI-app en voeg de foto toe' : 'Kopiëren lukte niet', 4500);
+});
+/* het antwoord lezen: TITEL / NUMMER / ONDERWERP / VRAAG / UITWERKING (codeblok en opmaak eromheen mogen) */
+function aiLees(tekst) {
+  let t = String(tekst || '').replace(/\r/g, '');
+  const cb = t.match(/```[^\n]*\n([\s\S]*?)```/); if (cb && /VRAAG\s*:/i.test(cb[1])) t = cb[1];
+  t = t.replace(/^```.*$/gm, '');
+  const kop = /^\s*(?:\*\*)?(TITEL|NUMMER|ONDERWERP|VRAAG|UITWERKING)(?:\*\*)?\s*:(?:\*\*)?\s*(.*)$/i, uit = {}; let nu = null;
+  for (const r of t.split('\n')) { const m = r.match(kop);
+    if (m) { nu = m[1].toUpperCase(); uit[nu] = m[2].trim() ? [m[2].trim()] : []; continue; }
+    if (nu) uit[nu].push(r); }
+  const reg = k => (uit[k] || []).map(r => r.replace(/\s+$/, '')), schoon = a => { while (a.length && !a[0].trim()) a.shift(); while (a.length && !a[a.length - 1].trim()) a.pop(); return a; };
+  const vraag = schoon(reg('VRAAG')), stappen = reg('UITWERKING').map(r => r.replace(/^\s*(?:[-*•]\s+|\d+\.\s+(?=\D))/, '')).filter(r => r.trim());
+  if (!vraag.length && !stappen.length) return null;
+  return { titel: (reg('TITEL')[0] || '').trim(), nr: (reg('NUMMER')[0] || '').trim(), onderwerp: (reg('ONDERWERP')[0] || '').trim(), vraag: vraag.join('\n'), stappen };
+}
+function aiVul(tekst) {
+  const o = aiLees(tekst);
+  if (!o) { $('aiHand').hidden = false; $('aiTekst').focus(); melding('Hierin vind ik geen opgave: plak het hele antwoord van de AI', 4000); return false; }
+  $('eBoek').value = 'Eigen opgaven'; $('eHst').value = o.onderwerp || 'Algemeen'; $('eHtitel').value = '';
+  let nr = o.nr.replace(/^opgave\s*/i, '') || '1';
+  const bezet = n => eigen.some(x => x.boek === 'Eigen opgaven' && String(x.hoofdstuk) === $('eHst').value && String(x.nr) === n && (!bewerkt || sleutel(x) !== sleutel(bewerkt)));
+  if (bezet(nr)) { let i = 2; while (bezet(nr + '-' + i)) i++; nr = nr + '-' + i; }
+  $('eNr').value = nr; $('eTitel').value = o.titel; $('eVraag').value = o.vraag; $('eStappen').value = o.stappen.join('\n');
+  $('aiHand').hidden = true; $('aiTekst').value = '';
+  melding('Ingevuld: kijk het na en tik op Bewaren', 3500); return true;
+}
+$('aiPlak').addEventListener('click', async () => {
+  let t = '';
+  try { if (navigator.clipboard && navigator.clipboard.readText) t = await navigator.clipboard.readText(); } catch (_) {}
+  if (t && aiVul(t)) return;
+  $('aiHand').hidden = false; $('aiTekst').focus();
+});
+$('aiInvullen').addEventListener('click', () => aiVul($('aiTekst').value));
 $('eBewaar').addEventListener('click', async () => {
   const o = Object.assign({}, bewerkt || {}, { boek: $('eBoek').value.trim() || 'Mijn opgaven', hoofdstuk: $('eHst').value.trim() || '1', htitel: $('eHtitel').value.trim(),
     nr: $('eNr').value.trim(), titel: $('eTitel').value.trim(), vraag: $('eVraag').value.replace(/\s+$/, ''),
