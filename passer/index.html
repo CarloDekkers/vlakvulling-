@@ -30,7 +30,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .kn.aan{background:var(--acc);color:#fff;border-color:var(--acc)}
 .kn:disabled{opacity:.35;cursor:default}
 #paneel{position:fixed;left:0;top:var(--balk);bottom:0;width:var(--paneel);border-right:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;z-index:5}
-#invoerRij{padding:10px;border-bottom:1px solid var(--line);display:flex;gap:6px}
+#invoerRij{padding:10px;border-bottom:1px solid var(--line);display:flex;gap:6px;position:relative}
+#sugg{position:absolute;left:10px;right:10px;top:calc(100% - 6px);z-index:30;background:#fff;border:1px solid var(--line);border-radius:11px;box-shadow:0 10px 28px #0003;padding:4px;max-height:260px;overflow-y:auto}
+#sugg[hidden]{display:none}
+body.smal #sugg{top:auto;bottom:calc(100% + 4px)}   /* smal staat de invoer onderin: de suggesties erboven, over de tekening */
+#sugg button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:7px 10px;font:inherit;color:var(--ink);cursor:pointer}
+#sugg button.aan,#sugg button:hover{background:#f1ebdd}
+#sugg b{font-weight:800}#sugg .args{color:var(--soft)}#sugg small{display:block;color:var(--soft);font-size:13px;margin-top:1px}
+#sugg .hulp{padding:7px 10px;color:var(--soft);font-size:15px}#sugg .hulp b{color:var(--ink)}
 #invoer{flex:1;min-width:0;height:46px;border:1px solid var(--line);border-radius:11px;padding:0 12px;font:500 18px Nunito,system-ui,sans-serif;background:#fff;color:var(--ink)}
 #invoer:focus{outline:2px solid var(--acc);border-color:transparent}
 #lijst{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:2px 0 40px}
@@ -142,7 +149,7 @@ body.smal #greep::after{width:44px;height:5px}
   <button class="kn" id="wisAlles" title="Alles wissen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
 </header>
 <aside id="paneel">
-  <div id="invoerRij"><input id="invoer" placeholder="Invoer, bv. f(x) = a·x^2 + b" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+  <div id="invoerRij"><input id="invoer" placeholder="Invoer, bv. f(x) = a·x^2 + b" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="sugg" hidden></div></div>
   <div id="lijst"></div>
 </aside>
 <div id="greep" title="Sleep om groter of kleiner te maken"></div>
@@ -1666,11 +1673,54 @@ function commando(c, naam) {
   }
   throw new Fout('Dit commando ken ik niet');
 }
+/* suggesties: vanaf de tweede letter de commando's die erbij passen; hoofd- of kleine letter maakt niet uit */
+const SUGG = [['Afgeleide', 'f', 'afgeleide; Afgeleide(f, 2) is de tweede'], ['Primitieve', 'f', 'primitieve'],
+  ['Integraal', 'f, a, b', 'oppervlakte onder de grafiek van x = a tot x = b'], ['IntegraalTussen', 'f, g, a, b', 'oppervlakte tussen twee grafieken'],
+  ['Nulpunten', 'f', 'snijpunten met de x-as'], ['Extremen', 'f', 'toppen van de grafiek'], ['Snijpunten', 'f, g', 'snijpunten van twee grafieken of lijnen'],
+  ['Raaklijn', 'a, f', 'raaklijn aan f bij x = a (of in punt A)'], ['Lijn', 'A, B', 'lijn door A en B'], ['Lijnstuk', 'A, B', 'lijnstuk AB'],
+  ['Cirkel', 'M, r', 'cirkel met middelpunt M; ook Cirkel(A, B, C)'], ['Veelhoek', 'A, B, C', 'driehoek, vierhoek, …'], ['Midden', 'A, B', 'midden van AB'],
+  ['Hoek', 'A, B, C', 'hoek ABC'], ['Afstand', 'A, B', 'afstand van A tot B'], ['Oppervlakte', 'V', 'oppervlakte van een veelhoek of cirkel'],
+  ['Helling', 'l', 'helling van een lijn'], ['Kromme', 'x(t), y(t), t, a, b', 'kromme met parameter t']];
+let suggKeus = 0, suggLijst = [];
+function suggBij() {
+  const inv = $('invoer'), box = $('sugg'), t = inv.value, c = inv.selectionStart ?? t.length, voor = t.slice(0, c);
+  suggLijst = []; let html = '';
+  const w = voor.match(/(^|[^A-Za-z_'])([A-Za-z]{2,})$/), na = t.slice(c);
+  if (w && !/^[A-Za-z(]/.test(na)) {
+    const lw = w[2].toLowerCase();
+    suggLijst = SUGG.filter(([n]) => n.toLowerCase().startsWith(lw) && n.toLowerCase() !== lw + '(');
+    if (suggLijst.length === 1 && suggLijst[0][0].length === w[2].length && /\(/.test(na[0] || '')) suggLijst = [];
+  }
+  if (suggKeus >= suggLijst.length) suggKeus = 0;
+  if (suggLijst.length) html = suggLijst.map(([n, a, u], i) => `<button type="button" data-sugg="${i}" class="${i === suggKeus ? 'aan' : ''}"><b>${n}</b><span class="args">(${a})</span><small>${u}</small></button>`).join('');
+  else {   // binnen de haakjes van een commando: laten zien wat erin hoort
+    let diep = 0, k = -1; for (let i = voor.length - 1; i >= 0; i--) { if (voor[i] === ')') diep++; else if (voor[i] === '(') { if (diep) diep--; else { k = i; break; } } }
+    const m = k > 0 && voor.slice(0, k).match(/([A-Za-z]+)\s*$/), z = m && SUGG.find(([n]) => n.toLowerCase() === m[1].toLowerCase());
+    if (z) html = `<div class="hulp"><b>${z[0]}</b>(${z[1]}) – ${z[2]}</div>`;
+  }
+  box.innerHTML = html; box.hidden = !html || document.activeElement !== inv;
+}
+function suggKies(i) {
+  const inv = $('invoer'), t = inv.value, c = inv.selectionStart ?? t.length, voor = t.slice(0, c), w = voor.match(/([A-Za-z]+)$/), n = suggLijst[i][0];
+  const na = t.slice(c), nieuw = voor.slice(0, voor.length - w[1].length) + n + '(', sluit = /^\s*\)/.test(na) ? '' : ')';
+  inv.value = nieuw + sluit + na; inv.setSelectionRange(nieuw.length, nieuw.length); inv.focus(); suggKeus = 0; suggBij();
+}
+$('invoer').addEventListener('input', () => { suggKeus = 0; suggBij(); });
+$('invoer').addEventListener('click', suggBij); $('invoer').addEventListener('focus', suggBij);
+$('invoer').addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== $('invoer')) $('sugg').hidden = true; }, 150));
+$('sugg').addEventListener('pointerdown', e => e.preventDefault());   // de invoer houdt de focus (ook het toetsenbord op de iPad)
+$('sugg').addEventListener('click', e => { const b = e.target.closest('[data-sugg]'); if (b) suggKies(+b.dataset.sugg); });
+$('invoer').addEventListener('keydown', e => {
+  const open = !$('sugg').hidden && suggLijst.length;
+  if (open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); suggKeus = (suggKeus + (e.key === 'ArrowDown' ? 1 : suggLijst.length - 1)) % suggLijst.length; suggBij(); return; }
+  if (open && (e.key === 'Enter' || e.key === 'Tab')) { e.preventDefault(); e.stopImmediatePropagation(); suggKies(suggKeus); return; }
+  if (e.key === 'Escape' && !$('sugg').hidden) { $('sugg').hidden = true; e.stopPropagation(); return; }
+});
 $('invoer').addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
   const t = $('invoer').value;
   const kopie = JSON.stringify(objs.map(bewaarVorm)), v = volg;
-  try { voerIn(t); herbereken(); const f = objs.find(o => o.w && o.w.fout && !o.w.ok && o.def && o.def.van); $('invoer').value = ''; bewaar(); toonLijst(); teken(); if (f) melding(f.w.fout); }
+  try { voerIn(t); herbereken(); const f = objs.find(o => o.w && o.w.fout && !o.w.ok && o.def && o.def.van); $('invoer').value = ''; suggBij(); bewaar(); toonLijst(); teken(); if (f) melding(f.w.fout); }
   catch (err) { objs = JSON.parse(kopie); volg = v; herbereken(); toonLijst(); teken(); melding(err instanceof Fout ? err.message : 'Deze invoer snap ik niet'); if (!(err instanceof Fout)) console.error(err); }
 });
 
@@ -1934,6 +1984,10 @@ window.passerZet = d => {   // een figuur van het bord laden; de schaal past zic
   if (d.beeld) { zetBeeld = d.beeld; if (W > 0) { pasBeeld(d.beeld); maatVeld.gedaan = true; } }
   herbereken(); bewaar(); toonLijst(); toonSchuivers(); teken();
 };   // in Wiskundeles: het venster heeft al een naam en een knop voor schermvullend
+/* iPad/iPhone: na het toetsenbord blijft de pagina soms verschoven staan; dan terugzetten zodra er niet meer getypt wordt */
+{ const terug = () => { const a = document.activeElement, typt = a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && (!window.visualViewport || visualViewport.height < innerHeight - 80); if ((window.scrollX || window.scrollY) && !typt) window.scrollTo(0, 0); };
+  window.addEventListener('scroll', () => setTimeout(terug, 300)); if (window.visualViewport) visualViewport.addEventListener('resize', terug);
+  document.addEventListener('focusout', () => setTimeout(terug, 60)); }
 toonGroepen();
 if (!BORD) try { const s = localStorage.getItem('passer'); if (s) { const d = JSON.parse(s); objs = d.objs || []; volg = d.volg || 1; } } catch (e) { objs = []; }
 herbereken(); bewaar(); toonLijst();
