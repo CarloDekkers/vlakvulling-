@@ -620,6 +620,7 @@ b.dlt{display:inline-block;width:1.2em;margin-left:-1.2em;font-weight:700}
 .hgr>.grh{margin:0}
 .hgr .hk{width:.32em}
 .hgr>.gr{display:flex;flex-direction:column;justify-content:space-between;font-size:.6em;line-height:1;padding-left:.1em;white-space:nowrap}
+.figrij{display:flex;flex-wrap:wrap;align-items:flex-start}.figrij>div{margin-right:40px;max-width:100%}.figrij>div:last-child{margin-right:0}
 .fig{display:block;margin:12px 0 14px}
 .fig>b{display:block;font-family:Nunito,system-ui,sans-serif;font-size:21px;font-weight:800;color:#5a5245;margin-bottom:6px}
 .fig svg{display:block;max-width:100%;height:auto}
@@ -4714,6 +4715,13 @@ function ti30SVG(regel) {
 const dlUit = { letters: [], i: 0 };
 let geenLabel = false;   // net een deelvraaglabel weggehaald: "a. f heeft ..." is dan niet nog een label f
 const naLabel = t => { geenLabel = true; try { return regelHTML(t); } finally { geenLabel = false; } };
+/* figuren die in de vraag direct na elkaar staan: naast elkaar als ze passen (anders schuiven ze vanzelf onder elkaar) */
+function figNaast(regels, delen) {
+  let uit = '', rij = [];
+  const klaar = () => { uit += rij.length > 1 ? `<div class="figrij">${rij.join('')}</div>` : rij.join(''); rij = []; };
+  regels.forEach((r, i) => { if (/^figuur\s*:/i.test(String(r).trim())) rij.push(delen[i]); else { klaar(); uit += delen[i]; } });
+  klaar(); return uit;
+}
 function regelHTML(r) {
   const gl = geenLabel; geenLabel = false;
   let t = r.trim().replace(/\broot\((\w{1,3}),\s+/g, 'root($1,');
@@ -4923,7 +4931,7 @@ function blokHTML(b) {
   const st = stappenVan(o); huidig = o; keten.lhs = null; keten.voor = null; vglSt.aan = false; keten.vraag = true;
   // de deelvragen (a, b, c, ...) in de vraag: in de uitwerking wordt "a f(3) = 9" dan ook een vet "a." (alleen de eerstvolgende letter)
   dlUit.letters = String(o.vraag || '').split('\n').map(r => (r.trim().match(/^(?:\*\*([a-p])\*\*|([a-p])[.)]\s|([a-p])\s+(?=[A-ZÀ-Ý][a-zà-ÿ]))/) || []).slice(1).find(Boolean)).filter(Boolean); dlUit.i = 0;
-  const vraag = String(o.vraag || '').split('\n').map(r => `<div>${regelHTML(r)}</div>`).join('');
+  const vraag = (rg => figNaast(rg, rg.map(r => `<div>${regelHTML(r)}</div>`)))(String(o.vraag || '').split('\n'));
   keten.vraag = false;
   return `<div class="kop"><span class="label">${esc(opgLabel(o))}</span><span class="titel">${fmt(o.titel || '')}</span>
       <div class="blokknoppen">${st.length ? `<span class="teller"></span>` : ''}<button data-k="weg" title="Weghalen">✕</button></div></div>
