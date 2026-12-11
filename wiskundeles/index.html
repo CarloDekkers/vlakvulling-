@@ -932,7 +932,7 @@ FIGUUR: _1
 (alleen bij een eigen tekening: de svg, zie TEKENINGEN; een tweede als FIGUUR: _2)
 
 VRAAG
-- Neem de tekst letterlijk over, de wiskunde in de schrijfwijze hieronder.
+- Neem de tekst letterlijk over, de wiskunde in de schrijfwijze hieronder; zonder het opgavenummer (29) ervoor.
 - Deelvragen: **a** tekst, **b** tekst (elk op een eigen regel).
 - Maak elke figuur, foto of schets van de opgave na, op een eigen regel op de plek waar hij staat:
   * grafiek, getallenlijn, toenamediagram, driehoek, hoek, eenheidscirkel: met een figuurregel (zie FIGUREN); alles met een assenstelsel (ook cirkels, raaklijnen, lijnstukken) altijd met grafiek:, nooit als svg;
@@ -966,6 +966,8 @@ SCHRIJFWIJZE (in VRAAG en UITWERKING)
 FIGUREN (elk op een eigen regel; de app tekent ze)
 - Grafiek: grafiek: y=x^2-4x+3 ; x=-1..5 ; y=-2..6 ; punten: (1,0) (3,0)
   Opties: nog een y=... ; nulpunten ; snijpunten ; toppen ; raaklijn: 3 ; lijn: x=2 ; raster ; schaal: gelijk ; namen: f g ; punten: A(-2,0) B(0,1)
+  Een grafiek die het boek maar op een stuk tekent: y=0.3x^2+1 voor x = 2..7
+- Een letter of naam bij een streepje op een as (a, b, c, p, 4π: een waarde die je niet of nog niet weet): streepjes: x=2 a, x=6 b, y=4.4 c (met stippellijn naar de grafiek: x=2 a stippel). Nooit als punt: een punt (hoofdletter) alleen als het boek een punt tekent. Een lijn op die hoogte (lijn: y=4.4 oranje) krijgt dan geen formule erbij. Kies zelf getallen waarmee de figuur op die van het boek lijkt, en zet kaal als het boek geen getallen langs de assen heeft.
 - Ingesloten gebied (oppervlakte, omwentelingslichaam): altijd inkleuren zoals het boek; elke grens een ongelijkheid, een grafiek met zijn formule: gebied: G: y <= 1+4/(x+2) en y >= 1 en x >= 0 en x <= 2 blauw (naam en kleur zoals het boek)
 - Meetkunde in een assenstelsel ook met grafiek: (de app rekent exact); reken elk punt zelf uit, ook snij- en raakpunten:
   grafiek: x=-6..12 ; y=-5..8 ; cirkel: c M(5,3) sqrt(13) paars ; l: 3x + 2y = 8 groen ; punten: P(-4,-3) A(2,1) Q(7,3) B(8.61,3) ; lijnstukken: PM, MB ; kaal
@@ -1818,6 +1820,7 @@ function opties(regel) {
     else if ((m = deel.match(/^pi-?stap\s*:\s*(\S+)$/i))) { o.piStap = piGetal(m[1]) * Math.PI; o.pi = true; }
     else if ((m = deel.match(/^namen?\s*:\s*(.+)$/i))) o.namen = (/,(?!\d)/.test(m[1]) ? m[1].split(/\s*,(?!\d)\s*/) : m[1].includes('=') ? [m[1].trim()] : m[1].split(/\s+/)).filter(Boolean);   // namen: f, g of namen: y = 480/x (een komma tussen cijfers is een decimale komma: 0,2x)
     else if ((m = deel.match(/^labels?\s*:?\s*(uit|geen)$/i))) o.geenLabels = true;
+    else if ((m = deel.match(/^streepjes?\s*:\s*(.+)$/i))) for (const q of m[1].split(/,\s*(?=[xy]\s*=)/)) { const r = q.trim().match(/^([xy])\s*=\s*(-?[\d.]+)\s+(.+?)(\s+stippel)?$/i); if (r) (o.streepjes = o.streepjes || []).push({ as: r[1].toLowerCase(), v: num(r[2]), t: r[3].trim(), stip: !!r[4] }); }   // streepjes: x=2 a, x=6 b, y=5.1 c stippel (een letter bij een streepje op de as: een waarde die je nog niet weet)
     else if ((m = deel.match(/^aflezen\s*:\s*(.+)$/i))) o.aflezen = m[1].split(/[\s,]+/).filter(Boolean).map(n => n.replace(/[_()]/g, ''));   // aflezen: A  (stippellijntjes van A naar beide assen)
     else if ((m = deel.match(/^schaal\s*:?\s*(gelijk|los)$/i))) o.schaal = m[1].toLowerCase();
     else if (/^(raster|ruitjes)$/i.test(deel)) o.raster = true;
@@ -2006,13 +2009,24 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
       const z = kand.find(([dx, dy]) => ok(dx, dy) && los(dx, dy)); if (z) asTeksten[i] = t.replace(/^<text x="[^"]*" y="[^"]*"/, `<text x="${x + z[0]}" y="${y + z[1]}"`); }
   }
   s += Ps;
+  // eigen streepjes op de assen met een naam (a, b, c, 4π): streepje, naam onder de x-as of links van de y-as, eventueel een stippellijn naar de grafiek
+  const lijnOp = (as, w) => (o.lijnen || []).some(l => { if (l.as !== as) return false; try { return Math.abs(maakFunctie(o.vul(l.ex))(0) - w) < 1e-9; } catch (e) { return false; } });
+  if (o.streepjes) { const ax = Math.min(Math.max(0, y0), y1), ay = Math.min(Math.max(0, x0), x1);
+    const naamSVG = t => /^[A-Za-zα-ω](?:_\w+)?$/.test(t) ? `<tspan font-style="italic">${svgTekst(t)}</tspan>` : svgTekst(t).replace(/(^|[^A-Za-z])([a-z])(?![A-Za-z])/g, '$1<tspan font-style="italic">$2</tspan>');
+    for (const st of o.streepjes) {
+      if (st.as === 'x') { if (st.v < x0 || st.v > x1) continue; const px = X(st.v), py = Y(ax);
+        if (st.stip) { const fy = f0 ? f0(st.v) : y1, ty = Y(Math.min(Math.max(isFinite(fy) ? fy : y1, y0), y1)); s += `<line x1="${px}" y1="${py}" x2="${px}" y2="${ty}" stroke="#2e2a23" stroke-width="1.6" stroke-dasharray="5 5"/>`; }
+        s += `<line x1="${px}" y1="${py - 5}" x2="${px}" y2="${py + 5}" stroke="#2e2a23" stroke-width="1.8"/><text x="${px}" y="${py + 25}" font-size="20" text-anchor="middle" fill="#2e2a23">${naamSVG(st.t)}</text>`; }
+      else { if (st.v < y0 || st.v > y1) continue; const px = X(ay), py = Y(st.v);
+        if (st.stip) { const xs = f0 ? nullen(x => f0(x) - st.v, x0, x1) : [], tx = X(xs.length ? xs[0] : x1); s += `<line x1="${px}" y1="${py}" x2="${tx}" y2="${py}" stroke="#2e2a23" stroke-width="1.6" stroke-dasharray="5 5"/>`; }
+        s += `<line x1="${px - 5}" y1="${py}" x2="${px + 5}" y2="${py}" stroke="#2e2a23" stroke-width="1.8"/><text x="${px - 11}" y="${(o.lijnen || []).some(l => l.as === 'y') && lijnOp('y', st.v) ? py - 8 : py + 7}" font-size="20" text-anchor="end" fill="#2e2a23">${naamSVG(st.t)}</text>`; } } }
   const KLN = { blauw: '#1f5fd1', rood: '#d62f2f', groen: '#1f8a4c', oranje: '#e07b12', paars: '#7b3fb8', grijs: '#8a8174', zwart: '#2e2a23' };
   const KL = [0, 1, 2, 3].map(n => KLN[(o.kleuren || [])[n]] || ['#1f5fd1', '#d62f2f', '#1f8a4c', '#e07b12'][n]);
   // verticale en horizontale (stippel)lijnen: symmetrieas x = 3, asymptoot y = 2 (mag een parameter bevatten)
   (o.lijnen || []).forEach((l, n) => { let v; try { v = maakFunctie(o.vul(l.ex))(0); } catch (e) { return; } if (!isFinite(v)) return;
-    const kl = KLN[l.kl] || '#7b3fb8', vert = l.as === 'x', ln = o.as ? o.as[vert ? 0 : 1] : l.as, lab = ln.replace(/_\(|\)/g, '').length > 3 ? '' : svgTekst(ln + ' = ' + l.ex.replace(/\*/g, '·').replace(/(\d)\.(\d)/g, '$1,$2').replace(/sqrt\(([^()]*)\)/g, '√$1').replace(/-/g, '−'));
+    const kl = KLN[l.kl] || '#7b3fb8', vert = l.as === 'x', ln = o.as ? o.as[vert ? 0 : 1] : l.as, bij = (o.streepjes || []).some(st => st.as === l.as && Math.abs(st.v - v) < 1e-9), lab = bij || ln.replace(/_\(|\)/g, '').length > 3 ? '' : svgTekst(ln + ' = ' + l.ex.replace(/\*/g, '·').replace(/(\d)\.(\d)/g, '$1,$2').replace(/sqrt\(([^()]*)\)/g, '√$1').replace(/-/g, '−'));
     s += `<g class="vs lijnx${anim === 'param' && heeftP(l.ex) ? ' plijn' : ''}" data-as="${l.as}" data-ex="${esc(l.ex)}" style="--d:${0.2 + n * 0.3}s">
-      <line clip-path="url(#c${id})" x1="${vert ? X(v) : X(x0)}" y1="${vert ? Y(y1) : Y(v)}" x2="${vert ? X(v) : X(x1)}" y2="${vert ? Y(y0) : Y(v)}" stroke="${kl}" stroke-width="2.5" stroke-dasharray="9 7"/>
+      <line clip-path="url(#c${id})" x1="${vert ? X(v) : X(x0)}" y1="${vert ? Y(y1) : Y(v)}" x2="${vert ? X(v) : X(x1)}" y2="${vert ? Y(y0) : Y(v)}" stroke="${kl}" stroke-width="2.5"${bij ? '' : ' stroke-dasharray="9 7"'}/>
       <text x="${vert ? X(v) + 7 : X(x1) - 6}" y="${vert ? Y(y1) + 20 : Y(v) - 8}" text-anchor="${vert ? 'start' : 'end'}" font-size="18" font-weight="700" font-style="italic" fill="${kl}" paint-order="stroke" stroke="#fff" stroke-width="4">${lab}</text></g>`; });
   let ivRand = '';   // randpunten van de intervallen: open of dicht bolletje op de x-as, boven de punten
   (o.intervallen || []).forEach((iv, n) => { let [p0, q0] = iv, p = isFinite(p0) ? X(Math.max(x0, p0)) : X(x0) - 10, q = isFinite(q0) ? X(Math.min(x1, q0)) : X(x1) + 16, ya = Y(Math.min(Math.max(0, y0), y1));
