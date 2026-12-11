@@ -657,7 +657,7 @@ dialog.lessen .dkop h2{flex:0 1 auto;white-space:nowrap;overflow:hidden;text-ove
 #afdruk *{animation:none!important;transition:none!important}
 #afdruk .wegknop,#afdruk .blokknoppen,#afdruk button.wegknop{visibility:hidden!important}
 .telefoon #balkGreep,.telefoon #meer [data-actie=balkPlek],.telefoon #gereedschap,.telefoon #kleuren,.telefoon #dikteKnop,.telefoon #stippelKnop,.telefoon #penPaneel,
-.telefoon #meer [data-actie=graden],.telefoon #meer [data-actie=penVorm],.telefoon #meer [data-actie=alleenPen],.telefoon #meer [data-actie=inktWeg]{display:none!important}
+.telefoon #meer [data-actie=graden],.telefoon #meer [data-actie=twee],.telefoon #meer [data-actie=penVorm],.telefoon #meer [data-actie=alleenPen],.telefoon #meer [data-actie=inktWeg]{display:none!important}
 body.tel1 #balk{justify-content:space-between;gap:0;overflow:hidden}body.tel1 #balk .groep{display:contents}body.tel1 #balk .naam,body.tel1 #balk .ruimte{display:none}
 body.tel1 #balk .ik{flex:0 1 46px;width:auto;min-width:22px}body.tel1 #balk .ik svg{width:min(24px,72%);height:auto}
 body.tel1 #balk #menuKnop{flex:0 1 60px;width:auto;min-width:32px;padding:0;justify-content:center}body.tel1 #balk #menuKnop span{display:none}
@@ -1035,7 +1035,7 @@ body.begin-open #melding{z-index:970}
     <button data-actie="balkPlek">Knoppenbalk<span class="keuzes" id="balkKeuze"><span data-b="">boven</span><span data-b="onder">onder</span><span data-b="links">links</span><span data-b="rechts">rechts</span></span></button>
     <button data-actie="zoom">Grootte<span class="keuzes" id="zoomKeuze"><span data-z="0.8">klein</span><span data-z="1">normaal</span><span data-z="1.25">groot</span></span></button>
     <button data-actie="naast">Uitwerking naast de figuur<small>De figuur links en de berekening rechts ernaast. Uit: de berekening komt onder de figuur</small><span class="schakel" id="naastSchakel"></span></button>
-    <button data-actie="twee">Twee bladen naast elkaar<small>Blad 1 en 2 naast elkaar, 3 en 4 daaronder, enzovoort. Alles wordt kleiner; met twee vingers zoom je in. Stroken opzij staan dan even uit</small><span class="schakel" id="tweeSchakel"></span></button>
+    <button data-actie="twee">Twee bladen naast elkaar<small>Blad 1 en 2 naast elkaar, 3 en 4 daaronder, enzovoort. Alles wordt kleiner; met twee vingers zoom je in. Stroken opzij staan dan even uit. Is het scherm te smal (iPad rechtop), dan staan ze vanzelf weer onder elkaar</small><span class="schakel" id="tweeSchakel"></span></button>
     <button data-actie="vraagVast">Vraag blijft bovenaan staan<small>Scrol je door de uitwerking, dan blijft de opgave in het beige vak bovenaan in beeld. Is de vraag lang, tik er dan op met het handje om hem helemaal te zien</small><span class="schakel" id="vraagVastSchakel"></span></button>
     <button data-actie="graden">Graden bij hoekboogjes<small>Teken je een boogje in een hoek tussen twee lijnen, dan zet de app het aantal graden erbij</small><span class="schakel" id="gradenSchakel"></span></button>
     <button data-actie="penVorm">Pen herkent vormen bij stilhouden<small>Uit: de pen schrijft alleen en vormen maak je met het gereedschap Vormen. Aan: houd je de pen aan het eind even stil, dan wordt de vorm ook netjes</small><span class="schakel" id="penVormSchakel"></span></button>
@@ -6655,7 +6655,7 @@ $('grPad').addEventListener('click', e => { const b = e.target.closest('[data-g]
 let s = 1, dpr = 1;
 function schaal(teken = true) {   // teken = false: de inkt pas tekenen als het bord ook op zijn nieuwe plek geschoven is (anders trilt het bij zoomen)
   const beschikbaar = bord.clientWidth - (bord.clientWidth > 900 ? 40 : 12);
-  const L = strookL(), R = strookR(), breed = inst.twee ? 2 * VELB + TGAT : VELB + (L + R) * STROOK;
+  const L = strookL(), R = strookR(), breed = tweeAan() ? 2 * VELB + TGAT : VELB + (L + R) * STROOK;
   s = Math.max(0.12, beschikbaar / breed * inst.zoom);
   vel.style.transform = `scale(${s})`; vel.style.left = L * STROOK * s + 'px';
   passerLaag.style.transform = vel.style.transform; passerLaag.style.left = vel.style.left;
@@ -6796,7 +6796,7 @@ bord.addEventListener('scroll', () => {
 let vraagVastAan = false, vraagHeel = null;
 function vraagVastBij(opnieuw) {
   const laag = $('vraagLaag'); if (!laag) return;
-  if (!inst.vraagVast || inst.twee) { if (vraagVastAan) { laag.style.display = 'none'; laag.innerHTML = ''; laag._bron = null; vraagVastAan = false; } return; }
+  if (!inst.vraagVast || tweeAan()) { if (vraagVastAan) { laag.style.display = 'none'; laag.innerHTML = ''; laag._bron = null; vraagVastAan = false; } return; }
   vraagVastAan = true;
   const br = bord.getBoundingClientRect(), doel = br.top + 8;
   let kies = null;
@@ -6833,7 +6833,7 @@ function vraagTekenen() { if (!tekenVraag) tekenVraag = requestAnimationFrame(()
 /* van scherm naar vel en terug */
 // stroken naast het blad: links op x van -STROOK tot -STROOKGAT, rechts van VELB + STROOKGAT tot VELB + STROOK
 const STROOK = 892, STROOKGAT = 16;   // strook 876 breed: anderhalf keer de eerdere 584
-const strookL = () => !inst.twee && /l/.test(bordData.stroken || '') ? 1 : 0, strookR = () => !inst.twee && /r/.test(bordData.stroken || '') ? 1 : 0;
+const strookL = () => !tweeAan() && /l/.test(bordData.stroken || '') ? 1 : 0, strookR = () => !tweeAan() && /r/.test(bordData.stroken || '') ? 1 : 0;
 const oorsprong = () => ({ x: schaalEl.offsetLeft + strookL() * STROOK * s - bord.scrollLeft, y: schaalEl.offsetTop - bord.scrollTop });
 function naarVel(e) {
   const r = bord.getBoundingClientRect(), o = oorsprong(), x = (e.clientX - r.left - o.x) / s, y = (e.clientY - r.top - o.y) / s;
@@ -6842,13 +6842,16 @@ function naarVel(e) {
 }
 /* twee bladen naast elkaar (menu •••): blad 1 en 2 naast elkaar, 3 en 4 daaronder, enzovoort. Het vel zelf blijft één kolom
    (zo blijven alle plekken van inkt en figuren gewoon kloppen); elk blad wordt alleen in beeld verschoven (TV: hoeveel). */
+/* niet op een telefoon, en vanzelf weer onder elkaar als het bord te smal is (bijvoorbeeld een iPad rechtop) */
+let tweePauze = false;
+const tweeAan = () => !!inst.twee && !tweePauze && !TELEFOON && !document.documentElement.classList.contains('telefoon') && !document.body.classList.contains('telefoon') && bord.clientWidth >= 900;
 var tweeNu = false, tweeLaatst = null, tweeSh = {}, tweeRij = [], tweeH = 0;
 const TGAT = 60;
 const TV = id => (tweeNu && tweeSh[id]) || { x: 0, y: 0 };
 const visTop = el => el.offsetTop + TV(el.dataset.id).y;
 function tweeCtx(ctx, id) { if (tweeNu) { const t = TV(id); ctx.translate(t.x, t.y); } }
 function tweeIndeling() {
-  const aan = !!inst.twee, els = [...vel.children], vl = $('tweeVellen'); document.body.classList.toggle('twee', aan);
+  const aan = tweeAan(), els = [...vel.children], vl = $('tweeVellen'); document.body.classList.toggle('twee', aan);
   if (!aan) { if (tweeNu) { els.forEach(e => { e.style.transform = ''; }); vl.innerHTML = ''; vl._h = ''; tweeSh = {}; tweeRij = []; tweeNu = false; } return; }
   tweeNu = true; tweeSh = {}; tweeRij = []; let y = 0, html = '';
   for (let i = 0; i < els.length; i += 2) {
@@ -6866,6 +6869,7 @@ function tweeBlokBij(x, y) { if (!tweeRij.length) return null;
   return x > VELB + TGAT / 2 && r.b ? r.b : r.a; }
 function zetTwee(aan) {
   const bl = bladInBeeld(); inst.twee = aan; bewaarInst(); toonPen(); schaal(false);
+  if (aan && !tweeAan()) melding('Het scherm is nu te smal: de bladen blijven onder elkaar tot het scherm breder is (bijvoorbeeld de iPad dwars)');
   const el = bl && blokEl(bl.id); bord.scrollTop = el ? Math.max(0, visTop(el) * s + schaalEl.offsetTop - 10) : 0;
   if (aan) bord.scrollLeft = 0; else lijnStrokenUit();
   tekenAlles(); vraagVastBij();
@@ -7494,8 +7498,8 @@ function snoei(org, kl, a, b) {
   }
 }
 function bouwAfdruk() {   // op papier altijd onder elkaar: twee bladen naast elkaar tijdelijk uit
-  if (!inst.twee) return bouwAfdruk1();
-  inst.twee = false; tweeIndeling(); try { return bouwAfdruk1(); } finally { inst.twee = true; tweeIndeling(); }
+  if (!tweeNu) return bouwAfdruk1();
+  tweePauze = true; tweeIndeling(); try { return bouwAfdruk1(); } finally { tweePauze = false; tweeIndeling(); }
 }
 function bouwAfdruk1() {
   sluitPenPaneel(); sluitAssenPaneel(); greep = null; tekenLive();
@@ -10403,7 +10407,7 @@ $('meer').addEventListener('click', e => {
   else if (a === 'lesBewaar') lesOpslaan();
   else if (a === 'lesOpen') $('lesOpen').click();
   else if (a === 'beeld') openBeeldKeuze();
-  else if (a === 'strook') { if (inst.twee) melding('Zet eerst "Twee bladen naast elkaar" uit: dan kun je weer stroken opzij gebruiken'); else openStrookPaneel(); }
+  else if (a === 'strook') { if (tweeAan()) melding('Zet eerst "Twee bladen naast elkaar" uit: dan kun je weer stroken opzij gebruiken'); else openStrookPaneel(); }
   else if (a === 'volscherm') {
     const d = document.documentElement;
     if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
