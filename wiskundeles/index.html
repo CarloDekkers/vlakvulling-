@@ -4938,7 +4938,7 @@ function gelijkvormigSVG(regel) {
   // tik 1: alle getallen in de witte figuur; tik 2: de hoeken erbij
   { let hk = '', ht = []; for (const P of [P1, P2]) { const [g2, t2] = hoekTekens(P); hk += g2; ht.push(...t2); }
     svg += `<g class="gvh">${hk}${ht.map(t => tekstSVG(t, 'class="gvb"')).join('')}</g>`;
-    svg += [zijTeksten(T1, P1, C1, 0), zijTeksten(T2, P2, C2, 0)].flat().filter((t, i, A) => A.findIndex(u => Math.hypot(u[0] - t[0], u[1] - t[1]) < 4) === i).map(t => tekstSVG(t, 'class="gvb"')).join(''); }
+    svg += [zijTeksten(T1, P1, C1, 0), zijTeksten(T2, P2, C2, 0)].flat().filter((t, i, A) => A.findIndex(u => Math.hypot(u[0] - t[0], u[1] - t[1]) < 4) === i).map(t => tekstSVG(t, `class="gvb vs" style="--d:${r1(lijnen.length * 0.18 + 0.6)}s"`)).join(''); }   // pas als de lijnen getekend zijn
   // tik 3: twee gekleurde kopieën schuiven naar rechts, in dezelfde stand
   [[T1, P1, C1], [T2, P2, C2]].forEach(([T, P, C], j) => {
     const [hk, ht] = hoekTekens(P);
