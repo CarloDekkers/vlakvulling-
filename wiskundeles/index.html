@@ -969,9 +969,9 @@ FIGUREN (elk op een eigen regel; de app tekent ze)
   Een grafiek die het boek maar op een stuk tekent: y=0.3x^2+1 voor x = 2..7
 - Een letter of naam bij een streepje op een as (a, b, c, p, 4π: een waarde die je niet of nog niet weet): streepjes: x=2 a, x=6 b, y=4.4 c (met stippellijn naar de grafiek: x=2 a stippel). Nooit als punt: een punt (hoofdletter) alleen als het boek een punt tekent. Een lijn op die hoogte (lijn: y=4.4 oranje) krijgt dan geen formule erbij. Kies zelf getallen waarmee de figuur op die van het boek lijkt, en zet kaal als het boek geen getallen langs de assen heeft.
 - Ingesloten gebied (oppervlakte, omwentelingslichaam): altijd inkleuren zoals het boek; elke grens een ongelijkheid, een grafiek met zijn formule: gebied: G: y <= 1+4/(x+2) en y >= 1 en x >= 0 en x <= 2 blauw (naam en kleur zoals het boek)
-  Begrens elk gebied aan alle kanten, ook links en rechts (x >= a en x <= b), anders loopt de kleur door tot de rand van de figuur. Kleurt het boek meer stukken, dan elk stuk een eigen gebied: met een eigen kleur.
+  Begrens elk gebied aan alle kanten, ook links en rechts (x >= a en x <= b), anders loopt de kleur door tot de rand van de figuur. Kleurt het boek meer stukken, dan elk stuk een eigen gebied: met een eigen kleur; een lichter kleurtje met licht erachter (oranje licht). Laat geen stuk wit dat het boek inkleurt.
   Voorbeeld (rechthoek onder de lijn c tussen a en b, en het stuk tussen f en c apart):
-  grafiek: f: y=0.35(x-1)^2+0.8 voor x = 2..7.4 ; x=-0.5..8.5 ; y=-0.5..12 ; lijn: y=4.4 oranje ; gebied: x >= 2 en x <= 6 en y >= 0 en y <= 4.4 oranje ; gebied: x >= 2 en y >= 0.35(x-1)^2+0.8 en y <= 4.4 ; streepjes: x=2 a stippel, x=6 b stippel, y=4.4 c ; kaal
+  grafiek: f: y=0.35(x-1)^2+0.8 voor x = 2..7.4 ; x=-0.5..8.5 ; y=-0.5..12 ; lijn: y=4.4 oranje ; gebied: x >= 2 en x <= 6 en y >= 0 en y <= 4.4 oranje ; gebied: x >= 2 en y >= 0.35(x-1)^2+0.8 en y <= 4.4 ; gebied: x <= 6 en y <= 0.35(x-1)^2+0.8 en y >= 4.4 oranje licht ; streepjes: x=2 a stippel, x=6 b stippel, y=4.4 c ; kaal
 - Meetkunde in een assenstelsel ook met grafiek: (de app rekent exact); reken elk punt zelf uit, ook snij- en raakpunten:
   grafiek: x=-6..12 ; y=-5..8 ; cirkel: c M(5,3) sqrt(13) paars ; l: 3x + 2y = 8 groen ; punten: P(-4,-3) A(2,1) Q(7,3) B(8.61,3) ; lijnstukken: PM, MB ; kaal
   Ook: l: y = 2x - 1 rood ; lijnstukken: PA rood, PQ stippel ; vlak: PAQ grijs (ingekleurd). kaal = zonder getallen langs de assen. x en y lopen minstens 2 verder dan het verste punt.
@@ -2046,8 +2046,9 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
         const kl = KLN[(t.match(/\b(rood|blauw|groen|oranje|paars|grijs)\s*$/) || [])[1]] || '#8a8478';
         s += `<path class="vs" style="--d:${0.2 + n * 0.4}s" clip-path="url(#c${id})" d="${ps.map((q, i) => (i ? 'L' : 'M') + X(q[0]) + ' ' + Y(q[1])).join('')}Z" fill="${kl}" fill-opacity=".22" stroke="#2e2a23" stroke-width="2.5" stroke-linejoin="round"/>`; }
         return; } }
+    const licht = /\s+licht\s*$/i.test(t); if (licht) t = t.replace(/\s+licht\s*$/i, '');   // gebied: ... oranje licht (een lichter kleurtje, zoals het boek)
     const mid = {}, d = gebiedPad(t, o.as, x0, x1, y0, y1, X, Y, mid), kl = KLN[(t.match(/\b(rood|blauw|groen|oranje|paars|grijs)\s*$/) || [])[1]] || '#e8557a';
-    if (d) s += `<path class="vs" style="--d:${0.2 + n * 0.4}s" clip-path="url(#c${id})" d="${d}" fill="${kl}" fill-opacity=".22" stroke="none"/>`;
+    if (d) s += `<path class="vs" style="--d:${0.2 + n * 0.4}s" clip-path="url(#c${id})" d="${d}" fill="${kl}" fill-opacity="${licht ? '.09' : '.22'}" stroke="none"/>`;
     if (d && nm && mid.x != null) s += `<text class="vs" style="--d:${0.6 + n * 0.4}s" x="${r1t(mid.x)}" y="${r1t(mid.y + 8)}" text-anchor="middle" font-size="24" font-style="italic" fill="#2e2a23">${puntNaam(nm)}</text>`; });
   // verticale lijnen uit ax + by = c, cirkels en lijnstukken (tekenen zich na de krommen)
   let dExtra = 0.3 + o.functies.length * 1.2;
