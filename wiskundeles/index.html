@@ -8033,6 +8033,14 @@ async function wolkRonde(opties) {
       const rAnders = r ? !s || s.t !== r.t || !!s.weg !== !!r.weg : false;
       if (l && r && !r.weg && l.h === r.h) { staat[id] = { h: r.h, t: r.t }; continue; }   // al gelijk
       if (!l && (!r || r.weg)) { if (r) staat[id] = { weg: true, t: r.t }; else delete staat[id]; continue; }
+      // opgaven van hetzelfde hoofdstuk op beide apparaten veranderd: samenvoegen per opgave (de nieuwste versie van een opgave wint), zodat er niets verdwijnt
+      if (l && r && !r.weg && lAnders && rAnders && id.startsWith('opg:')) {
+        const t = await W.lees(wolkBestand(id));
+        if (t != null) { const daar = JSON.parse(JSON.parse(t).tekst), hier = JSON.parse(l.tekst), m = new Map();
+          for (const o of lt >= r.t ? [...daar, ...hier] : [...hier, ...daar]) m.set(sleutel(o), o);
+          const lijst = [...m.values()], tekst = JSON.stringify(lijst), h = wolkHash(tekst);
+          await wolkZetHier(id, tekst, wijz); await W.schrijf(wolkBestand(id), JSON.stringify({ id, tekst }));
+          R[id] = { soort: 'opg', h, t: nu, naam: l.naam, n: lijst.length }; staat[id] = { h, t: nu }; indexAnders = true; continue; } }
       const naarWolk = lAnders && (!rAnders || lt >= (r ? r.t : 0)) || (l && !r);
       if (naarWolk) {
         if (l) { await W.schrijf(wolkBestand(id), JSON.stringify({ id, tekst: l.tekst })); R[id] = { soort: l.soort, h: l.h, t: lt, naam: l.naam, ...(l.n ? { n: l.n } : {}) }; staat[id] = { h: l.h, t: lt }; }
@@ -8048,7 +8056,7 @@ async function wolkRonde(opties) {
       await W.schrijf('index.json', JSON.stringify(index));
     }
     opslag.schrijf('wolkStaat', staat);
-    if (wijz.opg) { await bewaarEigen(true); if (typeof vulBoeken === 'function') vulBoeken(); }
+    if (wijz.opg) { await bewaarEigen(true); if (typeof vulBoeken === 'function') vulBoeken(); if (typeof vulLijst === 'function') vulLijst(); }
     if (wijz.bord && !(bezig || performance.now() - penTijd < 3000)) { zetBord(wijz.bord.les, wijz.bord.id); if ($('begin').hidden) melding('Dit bord is bijgewerkt vanaf een ander apparaat', 3000); }
     if (wijz.bordWeg) { bordData = { blokken: [{ id: nieuwId(), soort: 'leeg' }], lijnen: [] }; tekenBlokken(); opslag.schrijf('bord', bordData); }
     wolk.laatst = Date.now(); bewaarWolk(); wolkZetStatus('ok');
