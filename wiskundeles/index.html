@@ -5648,9 +5648,10 @@ const FIGREGEL = /^\s*(?:[a-p]\.\s+)?(?:figuur(?:\s+rechts)?\s*:|(?:gr|ti30|graf
      driehoek+: CE=? ; licht: DE CE      (bij die tik: CE met een vraagteken en die zijden oranje)
      driehoek+: CE=5                     (bij die tik: het uitgerekende getal in de figuur)
    Alleen wat verandert: getallen bij zijden en hoeken per stuk (CE=- haalt het weg), de andere onderdelen (licht:, recht:, lijn:, punt:, ...)
-   in hun geheel (licht: - haalt het weg). Een eigen regel is een eigen tik; met '&' gebeurt het tegelijk met de regel ervoor. */
+   in hun geheel (licht: - haalt het weg). Begint de regel met de punten (driehoek+: A(0,0) B(4,0) C(0,3) ; ...), dan is dat de hele figuur. Een eigen regel is een eigen tik; met '&' gebeurt het tegelijk met de regel ervoor. */
 const FIGPLUS = /^\s*driehoek\+\s*:/i;
 function figSamen(oud, plus) {
+  if (/^\s*[A-Z](?:'|_\d)?\s*\(/.test(plus)) return plus.trim();   // begint met de punten: de hele figuur zoals er staat
   const d = x => x.split(';').map(y => y.trim()).filter(Boolean), [kop, ...rest] = d(oud);
   const NORM = { lijnen: 'lijn', lijnstukken: 'lijn', punten: 'punt', 'rechte hoek': 'recht', 'rechte hoeken': 'recht', hoeken: 'hoek', cirkels: 'cirkel', zijden: 'zijde', paren: 'paar' };
   const zijden = new Map(), hk = new Map(), rest2 = new Map();
