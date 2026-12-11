@@ -3917,8 +3917,8 @@ const PAARKLEUREN = ['#d62f2f', '#1f5fd1', '#18904a'], PAARKLEUR = { rood: '#d62
 /* letters bij hoekpunten netjes neerzetten, zoals in het boek: dicht bij het punt, in de grootste vrije ruimte
    tussen de lijnen, niet op een lijn, cirkel, hoekboogje of een andere letter */
 const LETTER_FONT = '"Helvetica Neue",Helvetica,Arial,"Liberation Sans",sans-serif';
-function labelPlekken(items, segs, cirkels, midden) {
-  const uit = {}, bezet = [];
+function labelPlekken(items, segs, cirkels, midden, vooraf = []) {
+  const uit = {}, bezet = [...vooraf];   // vooraf: waarden bij de hoeken, daar mag geen letter tegenaan
   const dSeg = (c, a, b) => { const v = [b[0] - a[0], b[1] - a[1]], L2 = v[0] * v[0] + v[1] * v[1] || 1e-9, t = Math.max(0, Math.min(1, ((c[0] - a[0]) * v[0] + (c[1] - a[1]) * v[1]) / L2));
     return Math.hypot(c[0] - a[0] - t * v[0], c[1] - a[1] - t * v[1]); };
   // punten met de minste ruimte eerst
@@ -4148,10 +4148,12 @@ function driehoekSVG(regel, foto = null) {
         for (const [bx, by, bw, bh] of tekstVakken) m = Math.min(m, Math.max(Math.abs(c[0] - bx) - (tw + bw) / 2, Math.abs(c[1] - by) - (th + bh) / 2));
         return m; };
       let best = null;
-      for (const [f, kant, straf] of [[0.5, 1, 0], [0.42, 1, 1], [0.58, 1, 1], [0.34, 1, 2], [0.66, 1, 2], [0.5, -1, 3], [0.4, -1, 4], [0.6, -1, 4]]) {
-        const m0 = [pt[a][0] + (pt[b][0] - pt[a][0]) * f, pt[a][1] + (pt[b][1] - pt[a][1]) * f], c = [m0[0] + kant * af * nn[0], m0[1] + kant * af * nn[1]];
-        const sc = Math.min(vrij(c), 4) * 10 - straf; if (!best || sc > best.sc) best = { sc, m0, kant }; }
-      mp = best.m0; if (best.kant < 0) nn = [-nn[0], -nn[1]];
+      // ook iets verder van de lijn of dichter bij een eind, als het dicht bij de lijn nergens vrij is (25° en ? bij een smalle hoek)
+      for (const [f, kant, straf, ver] of [[0.5, 1, 0, 1], [0.42, 1, 1, 1], [0.58, 1, 1, 1], [0.34, 1, 2, 1], [0.66, 1, 2, 1], [0.5, -1, 3, 1], [0.4, -1, 4, 1], [0.6, -1, 4, 1],
+        [0.26, 1, 6, 1], [0.74, 1, 6, 1], [0.5, 1, 8, 1.6], [0.5, -1, 9, 1.6], [0.66, 1, 9, 1.6], [0.34, 1, 9, 1.6]]) {
+        const m0 = [pt[a][0] + (pt[b][0] - pt[a][0]) * f, pt[a][1] + (pt[b][1] - pt[a][1]) * f], c = [m0[0] + kant * ver * af * nn[0], m0[1] + kant * ver * af * nn[1]];
+        const sc = Math.min(vrij(c), 4) * 10 - straf; if (!best || sc > best.sc) best = { sc, m0, kant, ver }; }
+      mp = best.m0; af *= best.ver; if (best.kant < 0) nn = [-nn[0], -nn[1]];
       tekstVakken.push([mp[0] + af * nn[0], mp[1] + af * nn[1], tw, th]);
     }
     // een woord bij een (bijna) verticale zijde (overstaand): vanaf de lijn naar buiten, zodat het bij het vergroten niet de driehoek in schuift;
@@ -4975,7 +4977,7 @@ function figOntwijk(g) {
     for (const o of obst) { if (nooit(o.e, t)) continue;
       if (o.vlak) { for (let i = 0; i <= 4; i++) for (let j = 0; j <= 3; j++) { pt.x = d.l + (d.r - d.l) * i / 4; pt.y = d.t + (d.b - d.t) * j / 3; if (o.e.isPointInFill(pt)) return true; } continue; }
       const p = o.p, m = o.m; for (let i = 0; i < p.length; i += 2) if (p[i] > d.l - m && p[i] < d.r + m && p[i + 1] > d.t - m && p[i + 1] < d.b + m) return true; }
-    for (const [u, e] of klaar) { if (u === t || nooit(u, t)) continue; if (d.l < e.r + 2 && e.l < d.r + 2 && d.t < e.b + 2 && e.t < d.b + 2) return true; }
+    for (const [u, e] of klaar) { if (u === t || nooit(u, t)) continue; if (d.l < e.r + 5 && e.l < d.r + 5 && d.t < e.b + 4 && e.t < d.b + 4) return true; }   // 4 px vrij tussen teksten
     return false; };
   const info = teksten.filter(t => zicht(t) || t.closest('[data-stap],[data-tot]')).map(t => ({ t, d: doos(t), dyn: dyn(t) || t.hasAttribute('data-vast'), draai: t.dataset.otr && !/^translate\([^)]*\)$/.test(t.dataset.otr) }));
   const klaar = new Map(), los = [];
