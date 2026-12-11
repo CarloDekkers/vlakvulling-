@@ -189,6 +189,9 @@ canvas.inkt{position:fixed;left:0;top:calc(var(--balk) + env(safe-area-inset-top
 .blokknoppen .teller{font-size:15px;color:var(--soft);font-weight:700;align-self:center;min-width:auto;border:0;background:none;padding:0}
 .vraag{background:#f7f1e2;border-radius:14px;padding:16px 24px;margin-bottom:18px}
 /* vraag blijft bovenaan staan: het beige vak schuift mee (transform, de rest van het bord blijft waar hij is); een witte rand eromheen dekt de stappen die eronder wegschuiven */
+body.twee #vel{background:transparent;box-shadow:none}body.twee .blok+.blok{border-top:0}
+#tweeVellen{position:absolute;left:0;top:0;transform-origin:0 0;display:none}body.twee #tweeVellen{display:block}
+#tweeVellen>div{position:absolute;width:1200px;background:#fff;box-shadow:0 2px 18px #5c54462a}
 #vraagLaag{position:fixed;z-index:6;overflow:hidden;background:#fff;pointer-events:none;display:none;box-shadow:0 10px 14px -8px #5c544655;contain:layout paint}
 #vraagLaag>.vraag{position:absolute;margin:0;transform-origin:0 0}
 #vraagLaag.lang>.vraag{border-radius:14px 14px 0 0}
@@ -1002,7 +1005,7 @@ body.begin-open #melding{z-index:970}
   <div class="groep" id="eilandDikte"></div>
 </div>
 
-<div id="bord" class="pen"><div id="schaal"><div class="strook" id="strookL"></div><div class="strook" id="strookR"></div><div id="vel"></div><div id="passerLaag"></div></div></div>
+<div id="bord" class="pen"><div id="schaal"><div id="tweeVellen"></div><div class="strook" id="strookL"></div><div class="strook" id="strookR"></div><div id="vel"></div><div id="passerLaag"></div></div></div>
 <div id="inktRaam"><canvas class="inkt" id="inkt"></canvas></div><div id="vraagLaag"></div>
 <canvas class="inkt" id="live"></canvas>
 <canvas class="inkt" id="laser"></canvas>
@@ -1032,6 +1035,7 @@ body.begin-open #melding{z-index:970}
     <button data-actie="balkPlek">Knoppenbalk<span class="keuzes" id="balkKeuze"><span data-b="">boven</span><span data-b="onder">onder</span><span data-b="links">links</span><span data-b="rechts">rechts</span></span></button>
     <button data-actie="zoom">Grootte<span class="keuzes" id="zoomKeuze"><span data-z="0.8">klein</span><span data-z="1">normaal</span><span data-z="1.25">groot</span></span></button>
     <button data-actie="naast">Uitwerking naast de figuur<small>De figuur links en de berekening rechts ernaast. Uit: de berekening komt onder de figuur</small><span class="schakel" id="naastSchakel"></span></button>
+    <button data-actie="twee">Twee bladen naast elkaar<small>Blad 1 en 2 naast elkaar, 3 en 4 daaronder, enzovoort. Alles wordt kleiner; met twee vingers zoom je in. Stroken opzij staan dan even uit</small><span class="schakel" id="tweeSchakel"></span></button>
     <button data-actie="vraagVast">Vraag blijft bovenaan staan<small>Scrol je door de uitwerking, dan blijft de opgave in het beige vak bovenaan in beeld. Is de vraag lang, tik er dan op met het handje om hem helemaal te zien</small><span class="schakel" id="vraagVastSchakel"></span></button>
     <button data-actie="graden">Graden bij hoekboogjes<small>Teken je een boogje in een hoek tussen twee lijnen, dan zet de app het aantal graden erbij</small><span class="schakel" id="gradenSchakel"></span></button>
     <button data-actie="penVorm">Pen herkent vormen bij stilhouden<small>Uit: de pen schrijft alleen en vormen maak je met het gereedschap Vormen. Aan: houd je de pen aan het eind even stil, dan wordt de vorm ook netjes</small><span class="schakel" id="penVormSchakel"></span></button>
@@ -6384,7 +6388,7 @@ function voegBlokToe(b, scroll = true) {
   if (b.soort !== 'leeg' && l && l.soort === 'leeg' && !bordData.lijnen.some(s => s.blok === l.id)) bordData.blokken.pop();
   bordData.blokken.push(b);
   tekenBlokken(); bewaarBord();
-  if (scroll) requestAnimationFrame(() => { const el = blokEl(b.id); if (el) bord.scrollTo({ top: el.offsetTop * s + schaalEl.offsetTop - 10, behavior: 'smooth' }); });
+  if (scroll) requestAnimationFrame(() => { const el = blokEl(b.id); if (el) bord.scrollTo({ top: visTop(el) * s + schaalEl.offsetTop - 10, behavior: 'smooth' }); });
 }
 function haalBlokWeg(id) {
   const n = bordData.lijnen.filter(l => l.blok === id).length;
@@ -6495,8 +6499,8 @@ $('passerKnop').addEventListener('click', e => { e.stopPropagation(); sluitPenPa
   if (!f.src) f.src = '../passer/'; pvZet(pvMaat()); v.classList.toggle('vol', innerWidth < 700 || innerHeight < 500); v.hidden = false; });   // op een telefoon meteen schermvullend
 let pvBewerkt = null;
 function passerScherm(l) {   // waar de figuur nu op het scherm staat
-  const r = bord.getBoundingClientRect(), o = oorsprong(), dy = blokTops()[l.blok] || 0, q = l.param;
-  return { x: r.left + o.x + q.x * s, y: r.top + o.y + (q.y + dy) * s, w: q.w * s, h: q.h * s };
+  const r = bord.getBoundingClientRect(), o = oorsprong(), t = TV(l.blok), dy = (blokTops()[l.blok] || 0) + t.y, q = l.param;
+  return { x: r.left + o.x + (q.x + t.x) * s, y: r.top + o.y + (q.y + dy) * s, w: q.w * s, h: q.h * s };
 }
 /* levende Passer-figuren op het bord: een venstertje in het vel (zoomt en schuift mee), met de schuifknoppen eronder */
 var passerFig = null;   // pid → het venstertje van een levende figuur (var: tekenAlles kan al eerder lopen)
@@ -6520,7 +6524,7 @@ function passerLaagBij() {
       for (const t of ['input', 'change']) sch.addEventListener(t, e => { const r = e.target; if (!r.dataset.id) return; try { r.nextElementSibling.textContent = '= ' + F.fr.contentWindow.passerZetSchuif(r.dataset.id, r.value, t === 'change'); } catch (x) {} });
     }
     F.l = l;
-    const st = F.el.style; st.left = q.x + 'px'; st.top = (q.y + dy) + 'px';
+    const st = F.el.style, tw = TV(l.blok); st.left = q.x + tw.x + 'px'; st.top = (q.y + dy + tw.y) + 'px';
     if (F.fr.style.width !== q.w + 'px' || F.fr.style.height !== q.h + 'px') { F.fr.style.width = q.w + 'px'; F.fr.style.height = q.h + 'px'; }
     const balk = F.el.querySelector('.pf-balk'); balk.style.top = q.h + 'px'; balk.style.width = q.w + 'px';
     const rand = F.el.querySelector('.pf-rand'); rand.style.width = q.w + 'px'; rand.style.height = (q.h + balk.offsetHeight) + 'px';
@@ -6651,7 +6655,7 @@ $('grPad').addEventListener('click', e => { const b = e.target.closest('[data-g]
 let s = 1, dpr = 1;
 function schaal(teken = true) {   // teken = false: de inkt pas tekenen als het bord ook op zijn nieuwe plek geschoven is (anders trilt het bij zoomen)
   const beschikbaar = bord.clientWidth - (bord.clientWidth > 900 ? 40 : 12);
-  const L = strookL(), R = strookR(), breed = VELB + (L + R) * STROOK;
+  const L = strookL(), R = strookR(), breed = inst.twee ? 2 * VELB + TGAT : VELB + (L + R) * STROOK;
   s = Math.max(0.12, beschikbaar / breed * inst.zoom);
   vel.style.transform = `scale(${s})`; vel.style.left = L * STROOK * s + 'px';
   passerLaag.style.transform = vel.style.transform; passerLaag.style.left = vel.style.left;
@@ -6659,7 +6663,8 @@ function schaal(teken = true) {   // teken = false: de inkt pas tekenen als het 
   vel.style.setProperty('--schermH', (bord.clientHeight / s) + 'px');   // het lege vel onderaan is minstens een scherm hoog: zo kun je het helemaal in beeld schuiven
   schaalEl.style.width = breed * s + 'px';
   naTerug(); rijIndeling(); naFiguur(); lvPas(vel); wortelPas(vel); ketenPas(); vglPas(); lijnUit(); kaderOnder();
-  schaalEl.style.height = Math.max(vel.offsetHeight, bord.clientHeight / s) * s + 'px';
+  tweeIndeling();
+  schaalEl.style.height = Math.max(tweeNu ? tweeH : vel.offsetHeight, bord.clientHeight / s) * s + 'px';
   strookMaat();
   maatCanvas(teken);
 }
@@ -6684,7 +6689,7 @@ function maatCanvas(teken = true) {
   if (teken) tekenAlles();
 }
 new ResizeObserver(schaal).observe(bord);
-new ResizeObserver(() => { schaalEl.style.height = Math.max(vel.offsetHeight, bord.clientHeight / s) * s + 'px'; strookMaat(); vraagTekenen(); }).observe(vel);
+new ResizeObserver(() => { tweeIndeling(); schaalEl.style.height = Math.max(tweeNu ? tweeH : vel.offsetHeight, bord.clientHeight / s) * s + 'px'; strookMaat(); vraagTekenen(); }).observe(vel);
 /* een strook staat alleen naast de bladen waar je hem toevoegt (zijStrook); zonder zulke bladen loopt hij (zoals vroeger) langs het hele bord */
 const strookStuk = k => bordData.blokken.some(b => b.zijStrook && b.zijStrook[k]);
 function strookMaat() {
@@ -6791,7 +6796,7 @@ bord.addEventListener('scroll', () => {
 let vraagVastAan = false, vraagHeel = null;
 function vraagVastBij(opnieuw) {
   const laag = $('vraagLaag'); if (!laag) return;
-  if (!inst.vraagVast) { if (vraagVastAan) { laag.style.display = 'none'; laag.innerHTML = ''; laag._bron = null; vraagVastAan = false; } return; }
+  if (!inst.vraagVast || inst.twee) { if (vraagVastAan) { laag.style.display = 'none'; laag.innerHTML = ''; laag._bron = null; vraagVastAan = false; } return; }
   vraagVastAan = true;
   const br = bord.getBoundingClientRect(), doel = br.top + 8;
   let kies = null;
@@ -6828,14 +6833,46 @@ function vraagTekenen() { if (!tekenVraag) tekenVraag = requestAnimationFrame(()
 /* van scherm naar vel en terug */
 // stroken naast het blad: links op x van -STROOK tot -STROOKGAT, rechts van VELB + STROOKGAT tot VELB + STROOK
 const STROOK = 892, STROOKGAT = 16;   // strook 876 breed: anderhalf keer de eerdere 584
-const strookL = () => /l/.test(bordData.stroken || '') ? 1 : 0, strookR = () => /r/.test(bordData.stroken || '') ? 1 : 0;
+const strookL = () => !inst.twee && /l/.test(bordData.stroken || '') ? 1 : 0, strookR = () => !inst.twee && /r/.test(bordData.stroken || '') ? 1 : 0;
 const oorsprong = () => ({ x: schaalEl.offsetLeft + strookL() * STROOK * s - bord.scrollLeft, y: schaalEl.offsetTop - bord.scrollTop });
 function naarVel(e) {
-  const r = bord.getBoundingClientRect(), o = oorsprong();
-  return [(e.clientX - r.left - o.x) / s, (e.clientY - r.top - o.y) / s];
+  const r = bord.getBoundingClientRect(), o = oorsprong(), x = (e.clientX - r.left - o.x) / s, y = (e.clientY - r.top - o.y) / s;
+  if (!tweeNu) return [x, y];
+  const id = tweeBlokBij(x, y), t = TV(id); tweeLaatst = id; return [x - t.x, y - t.y];
+}
+/* twee bladen naast elkaar (menu •••): blad 1 en 2 naast elkaar, 3 en 4 daaronder, enzovoort. Het vel zelf blijft één kolom
+   (zo blijven alle plekken van inkt en figuren gewoon kloppen); elk blad wordt alleen in beeld verschoven (TV: hoeveel). */
+var tweeNu = false, tweeLaatst = null, tweeSh = {}, tweeRij = [], tweeH = 0;
+const TGAT = 60;
+const TV = id => (tweeNu && tweeSh[id]) || { x: 0, y: 0 };
+const visTop = el => el.offsetTop + TV(el.dataset.id).y;
+function tweeCtx(ctx, id) { if (tweeNu) { const t = TV(id); ctx.translate(t.x, t.y); } }
+function tweeIndeling() {
+  const aan = !!inst.twee, els = [...vel.children], vl = $('tweeVellen'); document.body.classList.toggle('twee', aan);
+  if (!aan) { if (tweeNu) { els.forEach(e => { e.style.transform = ''; }); vl.innerHTML = ''; vl._h = ''; tweeSh = {}; tweeRij = []; tweeNu = false; } return; }
+  tweeNu = true; tweeSh = {}; tweeRij = []; let y = 0, html = '';
+  for (let i = 0; i < els.length; i += 2) {
+    const a = els[i], b = els[i + 1], h = Math.max(a.offsetHeight, b ? b.offsetHeight : 0);
+    [a, b].forEach((e, c) => { if (!e) return; const x = c * (VELB + TGAT), dy = y - e.offsetTop, tf = `translate(${x}px,${dy}px)`;
+      tweeSh[e.dataset.id] = { x, y: dy }; if (e.style.transform !== tf) e.style.transform = tf; html += `<div style="left:${x}px;top:${y}px;height:${h}px"></div>`; });
+    tweeRij.push({ y, h, a: a.dataset.id, b: b ? b.dataset.id : null }); y += h + TGAT;
+  }
+  tweeH = Math.max(0, y - TGAT);
+  if (vl._h !== html) { vl.innerHTML = html; vl._h = html; }
+  vl.style.transform = `scale(${s})`;
+}
+function tweeBlokBij(x, y) { if (!tweeRij.length) return null;
+  let r = tweeRij[0]; for (const q of tweeRij) if (y >= q.y - TGAT / 2) r = q;
+  return x > VELB + TGAT / 2 && r.b ? r.b : r.a; }
+function zetTwee(aan) {
+  const bl = bladInBeeld(); inst.twee = aan; bewaarInst(); toonPen(); schaal(false);
+  const el = bl && blokEl(bl.id); bord.scrollTop = el ? Math.max(0, visTop(el) * s + schaalEl.offsetTop - 10) : 0;
+  if (aan) bord.scrollLeft = 0; else lijnStrokenUit();
+  tekenAlles(); vraagVastBij();
 }
 function blokTops() { const m = {}; for (const el of vel.children) m[el.dataset.id] = el.offsetTop; return m; }
 function blokBijY(y) {
+  if (tweeNu && tweeLaatst && blokEl(tweeLaatst)) return tweeLaatst;   // twee bladen naast elkaar: het blad waar je net op tikte
   let id = bordData.blokken[0].id;
   for (const el of vel.children) if (y >= el.offsetTop) id = el.dataset.id;
   return id;
@@ -6904,7 +6941,7 @@ function tekenAlles() {
   passerLaagBij();
   inktB = { x: bord.scrollLeft, y: bord.scrollTop }; if (!inktKnijpt) inkt.style.transform = '';
   const tops = blokTops(), hoog = inkt.height / dpr / s, boven = (-oorsprong().y - inktM) / s;
-  const inBeeld = l => { const dy = tops[l.blok]; return dy != null && !(l.y1 + dy < boven - 40 || l.y0 + dy > boven + hoog + 40); };
+  const inBeeld = l => { const dy = tops[l.blok]; if (dy == null) return false; const ty = TV(l.blok).y; return !(l.y1 + dy + ty < boven - 40 || l.y0 + dy + ty > boven + hoog + 40); };
   const iets = bordData.lijnen.some(inBeeld);
   if (!iets && inktLeeg) { zichtbaar(inkt, false); tekenLive(); return; }
   ictx.setTransform(1, 0, 0, 1, 0, 0); ictx.clearRect(0, 0, inkt.width, inkt.height);
@@ -6913,17 +6950,20 @@ function tekenAlles() {
   // assenstelsels eerst: het raster ligt onder wat je schrijft
   const volg = bordData.lijnen.filter(l => l.vorm === 'beeld').concat(bordData.lijnen.filter(l => l.vorm === 'assen'), bordData.lijnen.filter(l => l.vorm !== 'assen' && l.vorm !== 'beeld'));   // afbeeldingen helemaal onderop
   for (const l of volg) {
-    const dy = tops[l.blok]; if (dy == null) continue;
-    if (l.y1 + dy < boven - 40 || l.y0 + dy > boven + hoog + 40) continue;   // buiten beeld
-    stijl(ictx, l); pad(ictx, l, dy);
+    if (!inBeeld(l)) continue;   // buiten beeld
+    tekenLijn(ictx, l, tops[l.blok]);
   }
   ictx.globalAlpha = 1;
   tekenLive();
 }
+function tekenLijn(ctx, l, dy) {   // twee bladen naast elkaar: verschoven met het blad, en alleen op het blad zelf (stroken opzij staan uit)
+  if (!tweeNu) { stijl(ctx, l); pad(ctx, l, dy); return; }
+  ctx.save(); tweeCtx(ctx, l.blok); ctx.beginPath(); ctx.rect(-6, -1e6, VELB + 12, 2e6); ctx.clip(); stijl(ctx, l); pad(ctx, l, dy); ctx.restore();
+}
 function tekenErbij(lijnen) {   // alleen de nieuwe lijnen erbij, niet alles opnieuw
   if (Math.abs(bord.scrollLeft - inktB.x) > 0.5 || Math.abs(bord.scrollTop - inktB.y) > 0.5 || inktKnijpt) { tekenAlles(); return; }
   zetInktTransform(); const tops = blokTops(); if (lijnen.length) { inktLeeg = false; zichtbaar(inkt, true); }
-  for (const l of lijnen) { const dy = tops[l.blok]; if (dy == null) continue; stijl(ictx, l); pad(ictx, l, dy); }
+  for (const l of lijnen) { const dy = tops[l.blok]; if (dy == null) continue; tekenLijn(ictx, l, dy); }
   ictx.globalAlpha = 1; tekenLive();
 }
 let bezig = null;    // de lijn die nu getekend wordt
@@ -7075,11 +7115,11 @@ function nieuwAssenstelsel(c, waar = assenWaar) {
 }
 /* het nieuwe assenstelsel helemaal in beeld, boven de balk onderin (zodat je het meteen kunt pakken en verplaatsen) */
 function assenInBeeld(l, nieuwBlok) {
-  const q = l.param, dy = blokTops()[l.blok]; if (dy == null) return;
+  const q = l.param, dy0 = blokTops()[l.blok]; if (dy0 == null) return; const dy = dy0 + TV(l.blok).y;
   const rb = bord.getBoundingClientRect(), o = oorsprong(), ab = $('assenBalk'), onder = ab.hidden ? rb.bottom : ab.getBoundingClientRect().top - 16;
   const boven = rb.top + o.y + (q.ya + dy - 30) * s, beneden = rb.top + o.y + (q.yb + dy + 30) * s;
   let d = 0;
-  if (nieuwBlok) { const el = blokEl(nieuwBlok.id); if (el) d = rb.top + o.y + el.offsetTop * s - 10 - rb.top; }
+  if (nieuwBlok) { const el = blokEl(nieuwBlok.id); if (el) d = rb.top + o.y + visTop(el) * s - 10 - rb.top; }
   if (beneden - d > onder) d = Math.min(boven - rb.top - 10, beneden - onder);   // past het niet, dan in ieder geval de bovenkant in beeld
   if (Math.abs(d) > 2) bord.scrollBy({ top: d, behavior: 'smooth' });
 }
@@ -7249,7 +7289,7 @@ async function pdfOpBord() {
   B.splice(i, 0, ...nieuw);
   tekenBlokken();
   doe({ t: 'erbij', lijnen });
-  requestAnimationFrame(() => { const el = blokEl(nieuw[0].id); if (el) bord.scrollTo({ top: el.offsetTop * s + schaalEl.offsetTop - 10, behavior: 'smooth' }); });
+  requestAnimationFrame(() => { const el = blokEl(nieuw[0].id); if (el) bord.scrollTo({ top: visTop(el) * s + schaalEl.offsetTop - 10, behavior: 'smooth' }); });
   melding(nieuw.length === 1 ? 'De pagina staat op het bord: je kunt erop schrijven.' : `${nieuw.length} pagina's staan op het bord, elk op een eigen vel.`);
 }
 /* een pdf-pagina als plaatje (breedte in pixels) */
@@ -7453,7 +7493,11 @@ function snoei(org, kl, a, b) {
     if (o.children.length) snoei(o, k, a, b);                  // deels erin: dieper kijken
   }
 }
-function bouwAfdruk() {
+function bouwAfdruk() {   // op papier altijd onder elkaar: twee bladen naast elkaar tijdelijk uit
+  if (!inst.twee) return bouwAfdruk1();
+  inst.twee = false; tweeIndeling(); try { return bouwAfdruk1(); } finally { inst.twee = true; tweeIndeling(); }
+}
+function bouwAfdruk1() {
   sluitPenPaneel(); sluitAssenPaneel(); greep = null; tekenLive();
   const oud = $('afdruk'); if (oud) oud.remove();
   const L = strookL(), R = strookR(), x0 = -L * STROOK, W = VELB + (L + R) * STROOK;
@@ -8381,7 +8425,7 @@ function tekenLive() {
   if (!bezig && !greep) { if (!liveLeeg) { lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, live.width, live.height); liveLeeg = true; } zichtbaar(live, false); return; }
   lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, live.width, live.height); liveLeeg = false; zichtbaar(live, true);
   if (!bezig) { if (greep) tekenHandvatten(); return; }
-  zetTransform(lctx);
+  zetTransform(lctx); if (bezig.soort !== 'laser') tweeCtx(lctx, bezig.blok || bezig.twBlok);
   if (bezig.soort === 'gum') {
     lctx.globalAlpha = 1; lctx.setLineDash([]); lctx.strokeStyle = '#6f675a'; lctx.lineWidth = 1.5 / s; lctx.fillStyle = '#ffffffaa';
     const p = bezig.pos; if (p) { lctx.beginPath(); lctx.arc(p[0], p[1], GUMMEN[inst.gum] / s, 0, 7); lctx.fill(); lctx.stroke(); }
@@ -8905,8 +8949,10 @@ bord.addEventListener('pointerdown', e => {
   if (inst.tool === 'hand' || vingerSchuift(e)) { pan = { een: e.pointerId, tik: !gleed }; volgSpoor(pan, e.clientX, e.clientY); return; }
   const rb = bord.getBoundingClientRect(), oo = oorsprong(), kaart = { l: rb.left + oo.x, t: rb.top + oo.y }, tf = [dpr * s, 0, 0, dpr * s, dpr * oo.x, dpr * oo.y];
   sluitPenPaneel();
-  if (inst.tool === 'laser') { bezig = { soort: 'laser', pointer: e.pointerId, pen: e.pointerType === 'pen', kaart }; laserBegin(p); return; }
-  if (inst.tool === 'gum') { const tops = blokTops(); bezig = { soort: 'gum', pointer: e.pointerId, pos: p, weg: [], kaart, tops }; gummen(p, tops); tekenLive(); return; }
+  const tw = TV(tweeLaatst);   // twee bladen naast elkaar: de streek hoort bij het blad waarop hij begint
+  if (inst.tool === 'laser') { bezig = { soort: 'laser', pointer: e.pointerId, pen: e.pointerType === 'pen', kaart }; laserBegin([p[0] + tw.x, p[1] + tw.y]); return; }
+  if (tweeNu) { kaart.l += tw.x * s; kaart.t += tw.y * s; tf[4] += dpr * s * tw.x; tf[5] += dpr * s * tw.y; }
+  if (inst.tool === 'gum') { const tops = blokTops(); bezig = { soort: 'gum', pointer: e.pointerId, pos: p, weg: [], kaart, tops, twBlok: tweeLaatst }; gummen(p, tops); tekenLive(); return; }
   const blok = blokBijY(p[1]), top = blokTops()[blok], mk = inst.tool === 'marker';
   bezig = { pointer: e.pointerId, soort: mk ? 'marker' : 'pen', vormModus: inst.tool === 'vorm',
     kleur: mk ? MKLEUREN[inst.mKleur] : KLEUREN[inst.kleur], dikte: mk ? MDIKTES[inst.mDikte] : DIKTES[inst.dikte], mRecht: mk && inst.mRecht,
@@ -9222,7 +9268,7 @@ function lijnMetHandvatBij(p, r, hand = false, vormTik = false) {   // een bewer
 function tekenHandvatten() {
   if (!greep || !bordData.lijnen.includes(greep)) { greep = null; return; }
   const dy = blokTops()[greep.blok]; if (dy == null) return;
-  zetTransform(lctx); lctx.globalAlpha = 1; lctx.setLineDash([]);
+  zetTransform(lctx); tweeCtx(lctx, greep.blok); lctx.globalAlpha = 1; lctx.setLineDash([]);
   if (vrijeVorm(greep) && greep.vorm !== 'lijn') { const b = vormKader(greep.pts), m = 14;
     lctx.setLineDash([6 / s, 5 / s]); lctx.lineWidth = 1.5 / s; lctx.strokeStyle = '#1f5fd1aa'; lctx.strokeRect(b.x0 - m, b.y0 - m + dy, b.x1 - b.x0 + 2 * m, b.y1 - b.y0 + 2 * m); lctx.setLineDash([]); }
   for (const h of handvattenMetSchuif(greep)) {
@@ -9259,6 +9305,7 @@ function randSchuif() {
 }
 /* na het verplaatsen hoort een figuur bij het stuk bord waar hij nu staat (anders schuift hij mee als dat andere stuk verandert) */
 function verhuisNaarBlok(l, refY) {
+  if (tweeNu) return;   // twee bladen naast elkaar: een figuur blijft bij zijn eigen blad
   const tops = blokTops(), oud = tops[l.blok]; if (oud == null) return;
   const nieuw = blokBijY(refY + oud); if (nieuw === l.blok || tops[nieuw] == null) return;
   const d = oud - tops[nieuw];
@@ -9850,7 +9897,7 @@ $('opBord').addEventListener('click', () => {
   let eerste = null;
   for (const o of lijst) { const b = { id: nieuwId(), soort: 'opgave', ref: sleutel(o), stap: 0 }; eerste = eerste || b; voegBlokToe(b, false); }
   gekozen.clear(); menuSel = { h: null, p: null }; sluitPaneel();
-  if (eerste) { actief = eerste.id; requestAnimationFrame(() => { const el = blokEl(eerste.id); if (el) bord.scrollTo({ top: el.offsetTop * s + schaalEl.offsetTop - 10, behavior: 'smooth' }); }); }
+  if (eerste) { actief = eerste.id; requestAnimationFrame(() => { const el = blokEl(eerste.id); if (el) bord.scrollTo({ top: visTop(el) * s + schaalEl.offsetTop - 10, behavior: 'smooth' }); }); }
 });
 
 /* ---------- eigen opgaven maken ---------- */
@@ -10331,7 +10378,7 @@ function plaatsPopup(pp, knop) {
 }
 function zetAchtergrond(a) { inst.achtergrond = a; bewaarInst(); vel.className = ''; strookMaat(); }   // papier staat nu per leeg blad en per strook (knop Ruimte erbij)
 function zetZoom(z) { inst.zoom = z; bewaarInst(); document.querySelectorAll('#zoomKeuze span').forEach(x => x.classList.toggle('aan', +x.dataset.z === z)); schaal(); }
-function toonPen() { $('alleenPenSchakel').classList.toggle('aan', inst.alleenPen || penGezien); $('gradenSchakel').classList.toggle('aan', !!inst.graden); $('vraagVastSchakel').classList.toggle('aan', !!inst.vraagVast); $('penVormSchakel').classList.toggle('aan', !!inst.penVorm); $('naastSchakel').classList.toggle('aan', inst.naast !== false); $('timerSchakel').classList.toggle('aan', !!inst.timer); $('huiswerkSchakel').classList.toggle('aan', !!inst.huiswerk); }
+function toonPen() { $('alleenPenSchakel').classList.toggle('aan', inst.alleenPen || penGezien); $('gradenSchakel').classList.toggle('aan', !!inst.graden); $('tweeSchakel').classList.toggle('aan', !!inst.twee); $('vraagVastSchakel').classList.toggle('aan', !!inst.vraagVast); $('penVormSchakel').classList.toggle('aan', !!inst.penVorm); $('naastSchakel').classList.toggle('aan', inst.naast !== false); $('timerSchakel').classList.toggle('aan', !!inst.timer); $('huiswerkSchakel').classList.toggle('aan', !!inst.huiswerk); }
 $('meerKnop').addEventListener('click', () => { toonPen(); $('meer').showModal(); });
 $('meer').addEventListener('click', e => {
   const b = e.target.closest('[data-actie]'); if (!b) return;
@@ -10342,6 +10389,7 @@ $('meer').addEventListener('click', e => {
   if (a === 'zoom') { const sp = e.target.closest('[data-z]'); if (sp) zetZoom(+sp.dataset.z); return; }
   if (a === 'naast') { inst.naast = inst.naast === false; bewaarInst(); toonPen(); tekenBlokken(); return; }
   if (a === 'graden') { inst.graden = !inst.graden; bewaarInst(); toonPen(); return; }
+  if (a === 'twee') { zetTwee(!inst.twee); return; }
   if (a === 'vraagVast') { inst.vraagVast = !inst.vraagVast; bewaarInst(); toonPen(); vraagVastBij(); return; }
   if (a === 'timer') { inst.timer = !inst.timer; bewaarInst(); toonPen(); timerKnopBij(); return; }
   if (a === 'huiswerk') { inst.huiswerk = !inst.huiswerk; bewaarInst(); toonPen(); huiswerkKnopBij(); return; }
@@ -10355,7 +10403,7 @@ $('meer').addEventListener('click', e => {
   else if (a === 'lesBewaar') lesOpslaan();
   else if (a === 'lesOpen') $('lesOpen').click();
   else if (a === 'beeld') openBeeldKeuze();
-  else if (a === 'strook') openStrookPaneel();
+  else if (a === 'strook') { if (inst.twee) melding('Zet eerst "Twee bladen naast elkaar" uit: dan kun je weer stroken opzij gebruiken'); else openStrookPaneel(); }
   else if (a === 'volscherm') {
     const d = document.documentElement;
     if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
