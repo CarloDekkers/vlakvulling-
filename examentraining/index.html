@@ -1261,14 +1261,15 @@ function lvPas(root) {
 }
 function formuleBijElkaar(h) {
   const B = '\u001c';
-  h = h.replace(/(\S) ([+−·×]) (?=\S)/g, `$1${B}$2${B}`)
+  const KO = '(?:<span class="k-[a-z]+">)?', KS = '(?:</span>)?', TG = '(?:<[^>]+>)*', TS = '(?:</[^>]+>)*';   // een kleur om "− 4" of om een coördinaat: houdt het ook bij elkaar
+  h = h.replace(new RegExp('(\\S) (' + KO + '[+−·×]' + KS + ') (?=\\S)', 'g'), `$1${B}$2${B}`)
    .replace(/(\S) (=|≈|≠|&lt;|&gt;|≤|≥|⇒|⇔|<span class="is">[^<]*<\/span>) (?=[^\sA-Za-zÀ-ÿ]|<i class="v">|<span|[a-zA-Z](?:[\s.,;)]|$))/g, `$1${B}$2${B}`)
-   .replace(/([(⟨][^()<>\s]{1,12}[,;]) (?=[^()<>\s]{1,12}[)⟩])/g, `$1${B}`);   // (18, −10)
+   .replace(new RegExp('([(⟨]' + TG + '[^()<>\\s]{1,12}' + TS + '[,;]) (?=' + TG + '[^()<>\\s]{1,12}' + TS + '[)⟩])', 'g'), `$1${B}`);   // (18, −10), ook gekleurd: (4, 2)
   const delen = h.split(/ (?![^<]*>)/);
   return delen.map(d => { if (!d.includes(B)) return d; const lang = d.replace(/<[^>]*>/g, '').length;
     if (lang > 30) d = d.replace(new RegExp(B + '(=|≈|⇒|⇔|&lt;|&gt;|≤|≥|<span class="is">)', 'g'), (m, t, i) => i ? ' ' + t : m);   // de eerste = houdt de letter ervoor vast
     const lv = tagsHeel(d);   // ook kort: voor een breuk mag de browser anders toch afbreken
-    if (lang > 48) d = d.replace(new RegExp(B + '([+−])' + B, 'g'), ' $1' + B);
+    if (lang > 48) d = d.replace(new RegExp(B + '(' + KO + '[+−]' + KS + ')' + B, 'g'), ' $1' + B);
     d = d.replace(new RegExp(B + '(?=<)', 'g'), '\u00a0\u2060').replace(new RegExp(B, 'g'), '\u00a0');
     return lv ? '<span class="lv">' + d + '</span>' : d; }).join(' ');
 }
