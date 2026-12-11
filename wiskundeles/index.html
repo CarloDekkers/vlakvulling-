@@ -4967,10 +4967,10 @@ function gelijkvormigSVG(regel) {
       for (let d = 0; d <= L * 0.32; d += 4) for (const sg of d ? [1, -1] : [1]) { const q = [mid[0] + sg * d * u[0] + af * n[0], mid[1] + sg * d * u[1] + af * n[1]], vr = vrij(q);
         const sc = vr >= 4 ? k * 18 + d : 1000 - vr; if (!best || sc < best.sc) best = { sc, q, n }; } }
     const q = best.q; if (!basis.some(w => Math.hypot(w[0] - q[0], w[1] - q[1]) < 4)) basis.push([q[0], q[1], t, '#d62f2f', 21, z, { Pa, Pb, n: best.n, tw, th }]); };
-  for (const [a, b, t] of zl) { if (!isZijde(a, b) || basis.some(u => u[5] === zk(a, b))) continue;
+  for (const [a, b, t] of zl) { if (!isZijde(a, b) || basis.some(u => u[5] === zk(a, b) || u[5] === zk(a, b) + '-rest')) continue;
     const C = middelpunt(a, b), dl = deling(a, b, t);
     if (!dl) zetBasis(S(xy[a]), S(xy[b]), C, t, zk(a, b));
-    else if (dl.soort === 'stuk') zetBasis(S(xy[dl.vrijP]), S(xy[dl.ander]), C, dl.rest, zk(a, b));
+    else if (dl.soort === 'stuk') zetBasis(S(xy[dl.vrijP]), S(xy[dl.ander]), C, dl.rest, zk(a, b) + '-rest');   // het andere stuk is gegeven: wacht niet op 'gelijkvormig+: RS'
     else if (dl.soort === 'pijl' && !pijlZ.some(q => q[3] === zk(a, b))) pijlZ.push([a, b, t, zk(a, b)]); }
   // de letters bij de punten: vrij van de lijnen en van de getallen
   const plek0 = labelPlekken(vlak, [...segs0, ...basis.flatMap(([x, y, t]) => { const [tw, th] = maat(t); return [[[x - tw / 2, y], [x + tw / 2, y]], [[x, y - th / 2], [x, y + th / 2]]]; })], [], mid0);
