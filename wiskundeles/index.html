@@ -4932,8 +4932,9 @@ function gelijkvormigSVG(regel) {
       const mid = [(P[i][0] + P[i2][0]) / 2, (P[i][1] + P[i2][1]) / 2]; let nn = nrm([-(P[i2][1] - P[i][1]), P[i2][0] - P[i][0]]);
       if ((mid[0] - C[0]) * nn[0] + (mid[1] - C[1]) * nn[1] < 0) nn = [-nn[0], -nn[1]];
       // afstand tot de zijde: genoeg voor de breedte van de tekst, zodat 'x + 2' naast een schuine zijde niet over de lijn valt (net als bij driehoek:)
-      const tl = String(t).replace(/\{([^{}/]*)\/([^{}]*)\}/g, '$1').replace(/[_^{}()]/g, '').length, tw = 21 * 0.66 * Math.max(1, tl), th = 21 * 0.74;
-      const nf = j ? nrm(mul(M1, nn)) : nn, af = Math.max(24, 13 + Math.abs(nf[0]) * tw / 2 + Math.abs(nf[1]) * th / 2);   // de tekst blijft rechtop terwijl de driehoek draait: meet in de eindstand
+      // de breedte van de tekst per teken geschat (vet schreefloos: cijfers en letters ruim een halve letterhoogte, komma en spatie smal)
+      const kaal = String(t).replace(/\{([^{}/]*)\/([^{}]*)\}/g, '$1').replace(/[_^{}()]/g, ''), tw = 21 * Math.max(0.6, [...kaal].reduce((s, c) => s + (/[,.\s]/.test(c) ? 0.3 : /[−\-+=]/.test(c) ? 0.62 : 0.58), 0)), th = 21 * 0.72;
+      const nf = j ? nrm(mul(M1, nn)) : nn, af = Math.max(17, 8 + Math.abs(nf[0]) * tw / 2 + Math.abs(nf[1]) * th / 2);   // de tekst blijft rechtop terwijl de driehoek draait: meet in de eindstand; 8 px vrij van de lijn
       tekst.push([mid[0] + af * nn[0], mid[1] + af * nn[1], t, '#d62f2f', 21, [a, b].map(q => q.replace(/['_\d]/g, '')).sort().join('')]); }
     return tekst; };
   // tik 1: alle getallen in de witte figuur; tik 2: de hoeken erbij
