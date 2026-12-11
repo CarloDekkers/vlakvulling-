@@ -804,6 +804,23 @@ b.dlt{display:inline-block;width:1.2em;margin-left:-1.2em;font-weight:700}
 #lesOpen[hidden],#lesBewaar[hidden]{display:none!important}
 body.balk2 #beginKnop{height:40px}body.balk-links #beginKnop,body.balk-rechts #beginKnop,body.zijbalk #beginKnop{margin:0 0 6px}
 body.tel1 #beginKnop{padding:0 4px 0 2px;margin-right:2px;height:38px}body.tel1 #beginKnop svg{width:18px;height:18px}
+/* synchroniseren */
+#syncVenster .sy-tekst{font-size:17px;line-height:1.5;margin:4px 0 14px}
+#syncVenster .sy-klein{font-size:14px;line-height:1.5;color:var(--soft);margin:12px 0 4px}
+.sy-inlog{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:14px 16px;margin-top:10px;font:inherit;color:var(--ink)}
+.sy-inlog svg,.sy-kaart svg{width:30px;height:30px;flex:none}.sy-inlog b,.sy-kaart b{display:block;font-size:17px}.sy-inlog small,.sy-kaart small{display:block;font-size:14px;color:var(--soft);margin-top:2px}
+.sy-kaart{display:flex;align-items:center;gap:14px;background:#eef1e6;border-radius:14px;padding:14px 16px;margin-bottom:6px}.sy-kaart[data-status=fout],.sy-kaart[data-status=inloggen]{background:#fbefd9}
+.sy-kaart span{min-width:0}.sy-kaart b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sy-schak{display:flex;align-items:center;gap:12px;padding:13px 2px;border-top:1px solid var(--line);cursor:pointer}.sy-schak span{flex:1}.sy-schak b{display:block;font-size:16.5px}.sy-schak small{display:block;font-size:14px;color:var(--soft);margin-top:2px}
+.sy-schak input{position:absolute;opacity:0;pointer-events:none}.sy-schak i{width:52px;height:31px;border-radius:16px;background:#d9d1c1;position:relative;flex:none;transition:background .15s}
+.sy-schak i::after{content:'';position:absolute;left:3px;top:3px;width:25px;height:25px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .15s}
+.sy-schak input:checked+i{background:var(--acc)}.sy-schak input:checked+i::after{transform:translateX(21px)}
+.sy-tabel{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;border-collapse:separate;padding:8px 12px;font-size:16px}.sy-tabel th{font-size:13.5px;color:var(--soft);text-align:right;font-weight:800;padding:2px 6px}.sy-tabel td{padding:5px 6px}.sy-tabel td+td{text-align:right;font-weight:800}
+#syncVenster .dvoet{padding:16px 0 4px}.knop.rood{color:#b3261e}
+#bgWolk{position:relative}#bgWolk::after{content:'';position:absolute;right:5px;bottom:6px;width:12px;height:12px;border-radius:50%;border:2px solid var(--bg);display:none;background-position:center;background-repeat:no-repeat;background-size:8px}
+#bgWolk[data-status=ok]::after{display:block;background-color:#2f8a4c}#bgWolk[data-status=bezig]::after{display:block;background-color:#2c5fa3;animation:wolkKnip 1s infinite alternate}
+#bgWolk[data-status=offline]::after,#bgWolk[data-status=inloggen]::after,#bgWolk[data-status=fout]::after{display:block;background-color:#d48a0b}
+@keyframes wolkKnip{to{opacity:.35}}
 /* ================= beginscherm: de week en de klassen ================= */
 #begin{position:fixed;inset:0;z-index:960;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;-webkit-user-select:none;user-select:none}
 #begin[hidden]{display:none}
@@ -1355,6 +1372,10 @@ Controleer: kloppen berekeningen en figuren, staat alles (ook svg) in één code
   <div class="bg-tabs" id="bgTabs"></div>
   <div class="bg-inh" id="bgInh"></div>
 </div>
+<dialog id="syncVenster" class="klein">
+  <div class="dkop"><h2 id="syTitel">Synchroniseren</h2><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dinh" id="syncInh"></div>
+</dialog>
 <dialog id="bordVenster" class="klein">
   <div class="dkop"><h2 id="bvTitel">Nieuw bord</h2><button class="ik" data-sluit title="Annuleren"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="dinh">
@@ -1444,7 +1465,8 @@ async function laadEigen() {
     localStorage.removeItem('wiskundeles-opgaven');
   } catch (e) { eigen = opslag.lees('opgaven', []); }
 }
-async function bewaarEigen() {
+async function bewaarEigen(stil) {
+  if (!stil && typeof wolkLater === 'function') wolkLater();   // ook in de cloud bijwerken
   try { await idb.set('opgaven', eigen); return true; }
   catch (e) { return opslag.schrijf('opgaven', eigen); }
 }
@@ -7482,7 +7504,7 @@ function lesAutoBewaar() {
   const id = bordData.lesId; if (!id) return lesBewaarBezig;
   return (lesBewaarBezig = lesBewaarBezig.then(async () => {
     const l = await lsDoe('lessen', 'een', id).catch(() => null); if (!l || bordData.lesId !== id) return;
-    l.les = lesObject(l.naam); l.gewijzigd = Date.now(); l.duimOud = true; await lsDoe('lessen', 'zet', l);
+    l.les = lesObject(l.naam); l.gewijzigd = Date.now(); l.duimOud = true; await lsDoe('lessen', 'zet', l); wolkLater();
   }).catch(() => {}));
 }
 async function duimBij() {   // na het werken aan een bord: het plaatje vernieuwen
@@ -7492,7 +7514,7 @@ async function duimBij() {   // na het werken aan een bord: het plaatje vernieuw
   const duim = await maakDuim(); if (bordData.lesId !== id) return;
   const n = await lsDoe('lessen', 'een', id).catch(() => null); if (!n) return;
   n.duim = duim || n.duim; delete n.duimOud; await lsDoe('lessen', 'zet', n);
-  if (!$('begin').hidden) bgToon();
+  if (!$('begin').hidden) bgToon(true);
 }
 /* een bord zonder plek in de bibliotheek (van vroeger, of uit een bestand) krijgt er eerst een */
 async function bordInBieb() {
@@ -7539,7 +7561,8 @@ function bgTegel(l, m) {
   return `<div class="tegel${l.id === bordData.lesId ? ' nu' : ''}" role="button" tabindex="0" data-les="${l.id}"${k ? ` style="--kk:${k}"` : ''}><span class="duim"${l.duim ? ` style="background-image:url(${l.duim})"` : ''}></span><span class="tnaam">${lsEsc(l.naam)}</span><span class="tdatum">${lsEsc(datumKort(l.datum) + (m ? ' · ' + m.naam : ''))}</span><button class="tmeer" data-meer="${l.id}" title="Naam, datum, klas, kopie, verwijderen">${MEER_SVG}</button></div>`;
 }
 const PIJL_L = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>', PIJL_R = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
-async function bgToon() {
+async function bgToon(stil) {
+  if (!stil && typeof wolkLater === 'function') wolkLater(5000);   // na een wijziging in het overzicht: zo meteen bijwerken in de cloud
   const { lessen, mappen } = await bgAlle(), mapVan = id => mappen.find(m => m.id === id);
   if (bgTab !== 'week' && !mapVan(bgTab)) bgTab = 'week';
   $('bgTerug').hidden = !bordData.lesId;
@@ -7608,7 +7631,7 @@ $('bgInh').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.
 $('bgZoek').addEventListener('input', () => bgToon());
 $('bgNieuw').addEventListener('click', () => bordVenster('nieuw', { datum: vandaagYmd(), map: bgTab !== 'week' ? bgTab : '' }));
 $('bgTerug').addEventListener('click', sluitBegin);
-$('bgWolk').addEventListener('click', () => melding('Synchroniseren met OneDrive of Google Drive komt binnenkort', 3000));
+$('bgWolk').addEventListener('click', () => toonSync());
 $('bgMeer').addEventListener('click', () => tegelMenu('Wiskundeles', [
   { ik: 'open', t: 'Uit bestand', k: 'Een les of reservekopie terughalen', f: () => { lsMap = bgTab !== 'week' ? bgTab : ''; $('lsBestand').click(); } },
   { ik: 'bestand', t: 'Reservekopie', k: 'Alle borden in één bestand', f: () => $('lsExport').click() },
@@ -7695,6 +7718,247 @@ $('bvOk').addEventListener('click', async () => {
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   zetBord(les, id); sluitBegin();
 });
+/* ================= synchroniseren: alles in je eigen OneDrive of Google Drive ================= */
+/* Elk bord, elke klas en elk hoofdstuk met opgaven is een los bestand in de cloud, met een index erbij.
+   Per onderdeel wint de nieuwste versie; wat op het ene apparaat is weggegooid, verdwijnt ook op het andere. */
+const WOLK_ID = { microsoft: '', google: '' };   // de app-registraties bij Microsoft en Google (zie de uitleg)
+const WOLK_NAAM = { microsoft: 'OneDrive', google: 'Google Drive', nep: 'Proefwolk' };
+const wolk = Object.assign({ soort: '', wie: '', token: '', verloopt: 0, ververs: '', cats: { opg: true, les: true }, laatst: 0 }, opslag.lees('wolk', {}));
+const bewaarWolk = () => opslag.schrijf('wolk', wolk);
+let wolkStatus = wolk.soort ? 'ok' : 'uit', wolkFout = '';
+const wolkHash = s => { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (h2 >>> 0).toString(36) + (h1 >>> 0).toString(36); };
+const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const inlogAdres = () => new URL('inlog.html', location.href).href;
+/* ---------- de clouds: lezen, schrijven en weggooien van een bestand ---------- */
+async function wolkFetch(url, opt = {}) {
+  await wolkTokenGeldig();
+  const r = await fetch(url, Object.assign({}, opt, { headers: Object.assign({ Authorization: 'Bearer ' + wolk.token }, opt.headers || {}) }));
+  if (r.status === 401) { wolk.token = ''; bewaarWolk(); throw Object.assign(new Error('opnieuw inloggen'), { inloggen: true }); }
+  return r;
+}
+const WOLKEN = {
+  microsoft: {
+    map: 'https://graph.microsoft.com/v1.0/me/drive/root:/Apps/Wiskundeles/',
+    authUrl: (state, uitdaging) => 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize?' + new URLSearchParams({ client_id: WOLK_ID.microsoft, response_type: 'code', redirect_uri: inlogAdres(),
+      scope: 'Files.ReadWrite User.Read offline_access', state, code_challenge: uitdaging, code_challenge_method: 'S256', prompt: 'select_account' }),
+    async token(form) {
+      const r = await fetch('https://login.microsoftonline.com/common/oauth2/v2.0/token', { method: 'POST', body: new URLSearchParams(Object.assign({ client_id: WOLK_ID.microsoft, scope: 'Files.ReadWrite User.Read offline_access' }, form)) });
+      const j = await r.json(); if (!j.access_token) throw new Error(j.error_description || 'inloggen mislukt');
+      wolk.token = j.access_token; wolk.verloopt = Date.now() + (j.expires_in - 120) * 1000; if (j.refresh_token) wolk.ververs = j.refresh_token; bewaarWolk();
+    },
+    async klaar(antw, vraag) { const p = new URLSearchParams(antw.zoek); if (!p.get('code')) throw new Error(p.get('error_description') || 'inloggen afgebroken');
+      await this.token({ grant_type: 'authorization_code', code: p.get('code'), redirect_uri: inlogAdres(), code_verifier: vraag.verifier });
+      try { const j = await (await wolkFetch('https://graph.microsoft.com/v1.0/me')).json(); wolk.wie = j.mail || j.userPrincipalName || ''; } catch (er) {} },
+    async verlengen() { if (!wolk.ververs) return false; try { await this.token({ grant_type: 'refresh_token', refresh_token: wolk.ververs }); return true; } catch (er) { wolk.ververs = ''; return false; } },
+    async lees(naam) { const r = await wolkFetch(this.map + naam + ':/content'); if (r.status === 404) return null; if (!r.ok) throw new Error('lezen ' + r.status); return r.text(); },
+    async schrijf(naam, tekst) { const r = await wolkFetch(this.map + naam + ':/content', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: tekst }); if (!r.ok) throw new Error('schrijven ' + r.status); },
+    async weg(naam) { const r = await wolkFetch(this.map.replace(/\/$/, '') + '/' + naam, { method: 'DELETE' }); if (!r.ok && r.status !== 404) throw new Error('weggooien ' + r.status); }
+  },
+  google: {
+    ids: null,
+    authUrl: (state) => 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: WOLK_ID.google, response_type: 'token', redirect_uri: inlogAdres(),
+      scope: 'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email', state, include_granted_scopes: 'true', ...(wolk.wie ? { login_hint: wolk.wie } : { prompt: 'select_account' }) }),
+    async klaar(antw) { const p = new URLSearchParams(antw.hash.replace(/^#/, '')); if (!p.get('access_token')) throw new Error(p.get('error') || 'inloggen afgebroken');
+      wolk.token = p.get('access_token'); wolk.verloopt = Date.now() + (+p.get('expires_in') - 120) * 1000; this.ids = null; bewaarWolk();
+      try { const j = await (await wolkFetch('https://www.googleapis.com/oauth2/v3/userinfo')).json(); wolk.wie = j.email || ''; } catch (er) {} },
+    async verlengen() { return false; },   // Google geeft een web-app geen langdurige sleutel: na een uur even opnieuw tikken
+    async lijst() { if (this.ids) return this.ids; const ids = {}; let pt = '';
+      do { const j = await (await wolkFetch('https://www.googleapis.com/drive/v3/files?' + new URLSearchParams({ spaces: 'appDataFolder', fields: 'nextPageToken,files(id,name)', pageSize: '1000', ...(pt ? { pageToken: pt } : {}) }))).json();
+        for (const f of j.files || []) ids[f.name] = f.id; pt = j.nextPageToken; } while (pt);
+      return (this.ids = ids); },
+    async lees(naam) { const id = (await this.lijst())[naam]; if (!id) return null; const r = await wolkFetch(`https://www.googleapis.com/drive/v3/files/${id}?alt=media`); if (r.status === 404) return null; if (!r.ok) throw new Error('lezen ' + r.status); return r.text(); },
+    async schrijf(naam, tekst) { const ids = await this.lijst(), id = ids[naam];
+      if (id) { const r = await wolkFetch(`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=media`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: tekst }); if (!r.ok) throw new Error('schrijven ' + r.status); return; }
+      const fd = new FormData(); fd.append('metadata', new Blob([JSON.stringify({ name: naam, parents: ['appDataFolder'] })], { type: 'application/json' })); fd.append('file', new Blob([tekst], { type: 'application/json' }));
+      const r = await wolkFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', { method: 'POST', body: fd }); if (!r.ok) throw new Error('schrijven ' + r.status); ids[naam] = (await r.json()).id; },
+    async weg(naam) { const ids = await this.lijst(), id = ids[naam]; if (!id) return; const r = await wolkFetch(`https://www.googleapis.com/drive/v3/files/${id}`, { method: 'DELETE' }); if (!r.ok && r.status !== 404) throw new Error('weggooien ' + r.status); delete ids[naam]; }
+  }
+};
+if (window.__nepWolk) WOLKEN.nep = window.__nepWolk;   // voor testen: een nagebootste cloud
+async function wolkTokenGeldig() {
+  if (wolk.soort === 'nep') return;
+  if (wolk.token && Date.now() < wolk.verloopt) return;
+  if (await WOLKEN[wolk.soort].verlengen()) return;
+  throw Object.assign(new Error('opnieuw inloggen'), { inloggen: true });
+}
+/* ---------- inloggen: in een apart venster (of, als dat niet mag, in dit venster) ---------- */
+async function wolkInlog(soort) {
+  if (soort !== 'nep' && !WOLK_ID[soort]) { melding(`Inloggen met ${soort === 'microsoft' ? 'Microsoft' : 'Google'} is nog niet ingesteld`, 3500); return false; }
+  if (soort === 'nep') { Object.assign(wolk, { soort, wie: 'proef@school.nl', token: 'nep', verloopt: Infinity }); bewaarWolk(); return true; }
+  const state = lsId() + lsId(), verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
+  const uitdaging = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+  opslag.schrijf('inlogVraag', { state, verifier, soort }); localStorage.removeItem('wiskundeles-inlogAntwoord');
+  const url = WOLKEN[soort].authUrl(state, uitdaging);
+  const w = window.open(url, 'wiskundeles-inlog', 'width=520,height=700');
+  if (!w) { location.href = url; return false; }   // geen apart venster: dit venster gaat naar het inloggen en komt daarna terug
+  const antw = await new Promise(ok => { const t = setInterval(() => { const a = opslag.lees('inlogAntwoord', null); if (a || w.closed) { clearInterval(t); setTimeout(() => ok(opslag.lees('inlogAntwoord', null)), a ? 0 : 600); } }, 400); });
+  return wolkInlogKlaar(antw);
+}
+async function wolkInlogKlaar(antw) {
+  const vraag = opslag.lees('inlogVraag', null); localStorage.removeItem('wiskundeles-inlogAntwoord'); localStorage.removeItem('wiskundeles-inlogVraag');
+  if (!antw || !vraag) return false;
+  const p = new URLSearchParams(antw.zoek + '&' + antw.hash.replace(/^#/, ''));
+  if (p.get('state') !== vraag.state) { melding('Inloggen mislukt'); return false; }
+  const nieuw = wolk.soort !== vraag.soort; wolk.soort = vraag.soort; if (nieuw) { wolk.wie = ''; wolk.ververs = ''; }
+  try { await WOLKEN[vraag.soort].klaar(antw, vraag); bewaarWolk(); return true; }
+  catch (er) { if (nieuw) { wolk.soort = ''; bewaarWolk(); } melding('Inloggen mislukt: ' + er.message, 4000); return false; }
+}
+/* ---------- wat er op dit apparaat staat, als losse onderdelen ---------- */
+const opgGroep = o => `${o.boek}|${o.hoofdstuk}`;
+async function wolkLokaal() {
+  const uit = new Map();
+  if (wolk.cats.les) {
+    const [lessen, mappen] = await Promise.all([lsDoe('lessen', 'alle'), lsDoe('mappen', 'alle')]);
+    for (const l of lessen) { const d = Object.assign({}, l); delete d.duimOud; const t = JSON.stringify(d); uit.set('les:' + l.id, { soort: 'les', tekst: t, h: wolkHash(t), t0: l.gewijzigd || 0, naam: l.naam }); }
+    for (const m of mappen) { const t = JSON.stringify(m); uit.set('klas:' + m.id, { soort: 'klas', tekst: t, h: wolkHash(t), t0: 0, naam: m.naam }); }
+  }
+  if (wolk.cats.opg) {
+    const groepen = new Map(); for (const o of eigen) { const k = opgGroep(o); if (!groepen.has(k)) groepen.set(k, []); groepen.get(k).push(o); }
+    for (const [k, lijst] of groepen) { const t = JSON.stringify(lijst); uit.set('opg:' + k, { soort: 'opg', tekst: t, h: wolkHash(t), t0: 0, naam: k, n: lijst.length }); }
+  }
+  return uit;
+}
+const wolkBestand = id => id.split(':')[0] + '-' + wolkHash(id) + '.json';
+const wolkSoortAan = id => wolk.cats[id.startsWith('opg:') ? 'opg' : 'les'];
+/* een onderdeel uit de cloud hier neerzetten, of hier weggooien */
+async function wolkZetHier(id, tekst, wijz) {
+  const [soort, ...rest] = id.split(':'), sleutelId = rest.join(':');
+  if (soort === 'les') {
+    if (tekst == null) { await lsDoe('lessen', 'weg', sleutelId); if (bordData.lesId === sleutelId) { delete bordData.lesId; wijz.bordWeg = true; } return; }
+    const l = JSON.parse(tekst); if (!l.duim) l.duimOud = true; await lsDoe('lessen', 'zet', l); if (bordData.lesId === l.id) wijz.bord = l; return;
+  }
+  if (soort === 'klas') { if (tekst == null) await lsDoe('mappen', 'weg', sleutelId); else await lsDoe('mappen', 'zet', JSON.parse(tekst)); return; }
+  eigen = eigen.filter(o => opgGroep(o) !== sleutelId); if (tekst != null) eigen.push(...JSON.parse(tekst)); wijz.opg = true;
+}
+/* ---------- bijwerken: per onderdeel wint de nieuwste versie ---------- */
+let wolkBezig = null, wolkLaterT = 0;
+function wolkLater(ms = 20000) { if (!wolk.soort) return; clearTimeout(wolkLaterT); wolkLaterT = setTimeout(() => wolkNu(), ms); }
+function wolkNu(opties = {}) { if (!wolk.soort) return Promise.resolve(); if (wolkBezig) return wolkBezig.then(() => opties.nogmaals ? wolkNu() : null); clearTimeout(wolkLaterT);
+  return (wolkBezig = wolkRonde(opties).finally(() => { wolkBezig = null; })); }
+async function wolkRonde(opties) {
+  if (!navigator.onLine) { wolkZetStatus('offline'); return; }
+  wolkZetStatus('bezig');
+  try {
+    const W = WOLKEN[wolk.soort]; if (W.ids !== undefined) W.ids = null;
+    const lees = async () => { const t = await W.lees('index.json'); try { return t ? JSON.parse(t) : null; } catch (er) { return null; } };
+    const index = (await lees()) || { soort: 'wiskundeles-wolk', versie: 1, items: {} }, R = index.items;
+    const staat = opslag.lees('wolkStaat', {}), L = await wolkLokaal(), nu = Date.now(), wijz = {};
+    let indexAnders = false;
+    for (const id of new Set([...L.keys(), ...Object.keys(R), ...Object.keys(staat)])) {
+      if (!wolkSoortAan(id)) continue;
+      const l = L.get(id), s = staat[id], r = R[id];
+      const lAnders = l ? !s || s.weg || s.h !== l.h : !!(s && !s.weg);   // hier gewijzigd of hier weggegooid sinds de vorige keer
+      const lt = !lAnders ? (s ? s.t : 0) : l && !s ? (l.t0 ?? nu) : nu;   // de eerste keer: een bord telt met zijn eigen datum, een klas of hoofdstuk laat de cloud winnen
+      const rAnders = r ? !s || s.t !== r.t || !!s.weg !== !!r.weg : false;
+      if (l && r && !r.weg && l.h === r.h) { staat[id] = { h: r.h, t: r.t }; continue; }   // al gelijk
+      if (!l && (!r || r.weg)) { if (r) staat[id] = { weg: true, t: r.t }; else delete staat[id]; continue; }
+      const naarWolk = lAnders && (!rAnders || lt >= (r ? r.t : 0)) || (l && !r);
+      if (naarWolk) {
+        if (l) { await W.schrijf(wolkBestand(id), JSON.stringify({ id, tekst: l.tekst })); R[id] = { soort: l.soort, h: l.h, t: lt, naam: l.naam, ...(l.n ? { n: l.n } : {}) }; staat[id] = { h: l.h, t: lt }; }
+        else { await W.weg(wolkBestand(id)).catch(() => {}); R[id] = { soort: id.split(':')[0], weg: true, t: lt }; staat[id] = { weg: true, t: lt }; }
+        indexAnders = true;
+      } else if (rAnders || !l) {
+        if (r.weg) { if (l) await wolkZetHier(id, null, wijz); staat[id] = { weg: true, t: r.t }; }
+        else { const t = await W.lees(wolkBestand(id)); if (t == null) continue; const b = JSON.parse(t); await wolkZetHier(id, b.tekst, wijz); staat[id] = { h: r.h, t: r.t }; }
+      }
+    }
+    if (indexAnders) {   // nog eens lezen vlak voor het schrijven: wat een ander apparaat net deed, blijft staan
+      const vers = await lees(); if (vers) for (const [id, v] of Object.entries(vers.items)) if (!R[id] || v.t > R[id].t) R[id] = v;
+      await W.schrijf('index.json', JSON.stringify(index));
+    }
+    opslag.schrijf('wolkStaat', staat);
+    if (wijz.opg) { await bewaarEigen(true); if (typeof vulBoeken === 'function') vulBoeken(); }
+    if (wijz.bord && !(bezig || performance.now() - penTijd < 3000)) { zetBord(wijz.bord.les, wijz.bord.id); if ($('begin').hidden) melding('Dit bord is bijgewerkt vanaf een ander apparaat', 3000); }
+    if (wijz.bordWeg) { bordData = { blokken: [{ id: nieuwId(), soort: 'leeg' }], lijnen: [] }; tekenBlokken(); opslag.schrijf('bord', bordData); }
+    wolk.laatst = Date.now(); bewaarWolk(); wolkZetStatus('ok');
+    if (!$('begin').hidden) bgToon(true);
+  } catch (er) { wolkFout = er.message; wolkZetStatus(er.inloggen ? 'inloggen' : navigator.onLine ? 'fout' : 'offline'); }
+}
+/* ---------- het wolkje: hoe staat het ---------- */
+const WOLK_TEKST = { uit: 'Niet gekoppeld: alles staat alleen op dit apparaat', ok: 'Bijgewerkt', bezig: 'Bezig met bijwerken…', offline: 'Geen internet: wordt later bijgewerkt', inloggen: 'Tik om opnieuw in te loggen', fout: 'Bijwerken lukte niet' };
+function wolkZetStatus(s) {
+  wolkStatus = s; const k = $('bgWolk'); if (!k) return;
+  k.dataset.status = s; k.title = s === 'ok' ? `${WOLK_NAAM[wolk.soort]}: bijgewerkt ${lsDatum(wolk.laatst)}` : WOLK_TEKST[s];
+  if ($('syncVenster').open) syncToon();
+}
+addEventListener('online', () => wolkNu());
+addEventListener('offline', () => { if (wolk.soort) wolkZetStatus('offline'); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && wolk.soort && Date.now() - wolk.laatst > 60000) wolkNu(); });
+setInterval(() => { if (document.visibilityState === 'visible' && wolk.soort) wolkNu(); }, 5 * 60000);
+/* ---------- het venster ---------- */
+const WOLK_LOGO = { microsoft: '<svg viewBox="0 0 24 24"><path fill="#f25022" d="M2 2h9.5v9.5H2z"/><path fill="#7fba00" d="M12.5 2H22v9.5h-9.5z"/><path fill="#00a4ef" d="M2 12.5h9.5V22H2z"/><path fill="#ffb900" d="M12.5 12.5H22V22h-9.5z"/></svg>',
+  google: '<svg viewBox="0 0 24 24"><path fill="#4285f4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#34a853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#fbbc05" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2z"/><path fill="#ea4335" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10C7.2 7.8 9.4 6 12 6z"/></svg>',
+  nep: '<svg viewBox="0 0 24 24"><path fill="#5f6f4a" d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.1 4.75 4.75 0 0 0 7 18.5z"/></svg>' };
+let syncScherm = '';
+function syncToon(scherm) {
+  if (scherm !== undefined) syncScherm = scherm;
+  if (!wolk.soort && syncScherm !== 'samen') syncScherm = '';
+  const v = $('syncInh'); let h = '';
+  if (syncScherm === 'samen') {
+    const d = syncSamen;
+    h = `<p class="sy-tekst">Op dit apparaat en in je ${WOLK_NAAM[wolk.soort]} staan al spullen:</p><table class="sy-tabel"><tr><th></th><th>dit apparaat</th><th>${WOLK_NAAM[wolk.soort]}</th></tr>
+      <tr><td>Borden</td><td>${d.hier.les}</td><td>${d.daar.les}</td></tr><tr><td>Klassen</td><td>${d.hier.klas}</td><td>${d.daar.klas}</td></tr><tr><td>Hoofdstukken met opgaven</td><td>${d.hier.opg}</td><td>${d.daar.opg}</td></tr></table>
+      <p class="sy-klein">Samenvoegen: alles van beide kanten blijft bewaard. Staat hetzelfde hoofdstuk op beide plekken, dan wint dat uit de cloud.</p>
+      <div class="dvoet"><button class="knop" data-sy="alleenWolk">Alleen die uit de cloud</button><button class="knop hoofd" data-sy="samenvoegen">Samenvoegen</button></div>`;
+    $('syTitel').textContent = 'Samenvoegen?';
+  } else if (syncScherm === 'uit') {
+    h = `<p class="sy-tekst">Je spullen blijven veilig in je ${WOLK_NAAM[wolk.soort]}.</p>
+      <label class="sy-schak"><span><b>Ook van dit apparaat wissen</b><small>Doen op een computer van school of van een ander</small></span><input type="checkbox" id="syWis"><i></i></label>
+      <div class="dvoet"><button class="knop" data-sy="terug">Annuleren</button><button class="knop hoofd" data-sy="uitloggen">Uitloggen</button></div>`;
+    $('syTitel').textContent = 'Uitloggen';
+  } else if (!wolk.soort) {
+    h = `<p class="sy-tekst">Koppel de app aan je eigen cloud. Dan heb je op al je apparaten (iPad, telefoon, computer op school) dezelfde borden, klassen en opgaven. Het bijwerken gaat vanzelf.</p>
+      <button class="sy-inlog" data-sy="in:microsoft">${WOLK_LOGO.microsoft}<span><b>Inloggen met Microsoft</b><small>Bewaren in je OneDrive (privé- of schoolaccount)</small></span></button>
+      <button class="sy-inlog" data-sy="in:google">${WOLK_LOGO.google}<span><b>Inloggen met Google</b><small>Bewaren in je Google Drive</small></span></button>
+      ${WOLKEN.nep ? `<button class="sy-inlog" data-sy="in:nep">${WOLK_LOGO.nep}<span><b>Proefwolk</b><small>Alleen om te testen</small></span></button>` : ''}
+      <p class="sy-klein">Alles komt in een eigen map van Wiskundeles in jouw cloud (bij OneDrive: Apps/Wiskundeles; bij Google: verborgen). Alleen jij kunt erbij; de maker van de app ziet niets. Je kunt altijd weer uitloggen.</p>`;
+    $('syTitel').textContent = 'Synchroniseren';
+  } else {
+    const st = wolkStatus === 'ok' ? '✓ Bijgewerkt: ' + lsDatum(wolk.laatst) : WOLK_TEKST[wolkStatus] + (wolkStatus === 'fout' && wolkFout ? ` (${lsEsc(wolkFout)})` : '');
+    h = `<div class="sy-kaart" data-status="${wolkStatus}">${WOLK_LOGO[wolk.soort]}<span><b>${WOLK_NAAM[wolk.soort]}${wolk.wie ? ' · ' + lsEsc(wolk.wie) : ''}</b><small>${st}</small></span></div>
+      <label class="sy-schak"><span><b>Borden en klassen</b><small>De borden met alles erop, en de klassen</small></span><input type="checkbox" data-cat="les"${wolk.cats.les ? ' checked' : ''}><i></i></label>
+      <label class="sy-schak"><span><b>Opgaven en hoofdstukken</b><small>Eigen opgaven en geïmporteerde hoofdstukken</small></span><input type="checkbox" data-cat="opg"${wolk.cats.opg ? ' checked' : ''}><i></i></label>
+      <div class="dvoet"><button class="knop rood" data-sy="naarUit">Uitloggen</button><button class="knop hoofd" data-sy="${wolkStatus === 'inloggen' ? 'opnieuw' : 'nu'}">${wolkStatus === 'inloggen' ? 'Opnieuw inloggen' : 'Nu bijwerken'}</button></div>`;
+    $('syTitel').textContent = 'Synchroniseren';
+  }
+  v.innerHTML = h;
+}
+let syncSamen = null;
+async function wolkNaInlog() {   // de eerste keer op dit apparaat: staat er al iets in de cloud én hier, dan vragen wat er moet gebeuren
+  const t = await WOLKEN[wolk.soort].lees('index.json').catch(() => null); let idx = null; try { idx = t && JSON.parse(t); } catch (er) {}
+  const L = await wolkLokaal(), tel = it => ({ les: it.filter(x => x.soort === 'les').length, klas: it.filter(x => x.soort === 'klas').length, opg: it.filter(x => x.soort === 'opg').length });
+  const daar = tel(Object.values((idx && idx.items) || {}).filter(x => !x.weg)), hier = tel([...L.values()]);
+  opslag.schrijf('wolkStaat', {});
+  if (daar.les + daar.klas + daar.opg && hier.les + hier.klas + hier.opg) { syncSamen = { daar, hier }; syncToon('samen'); return; }
+  syncToon(''); await wolkNu();
+}
+$('syncInh').addEventListener('click', async e => {
+  const b = e.target.closest('[data-sy]'); if (!b) return; const w = b.dataset.sy;
+  if (w.startsWith('in:')) { if (await wolkInlog(w.slice(3))) await wolkNaInlog(); }
+  else if (w === 'opnieuw') { if (await wolkInlog(wolk.soort)) wolkNu(); }
+  else if (w === 'nu') wolkNu();
+  else if (w === 'samenvoegen') { syncToon(''); wolkNu(); }
+  else if (w === 'alleenWolk') {
+    if (!confirm('De borden, klassen en opgaven op dit apparaat worden vervangen door die uit de cloud. Doorgaan?')) return;
+    if (wolk.cats.les) { for (const l of await lsDoe('lessen', 'alle')) await lsDoe('lessen', 'weg', l.id); for (const m of await lsDoe('mappen', 'alle')) await lsDoe('mappen', 'weg', m.id); delete bordData.lesId; }
+    if (wolk.cats.opg) { eigen = []; await bewaarEigen(true); }
+    syncToon(''); await wolkNu(); }
+  else if (w === 'naarUit') syncToon('uit');
+  else if (w === 'terug') syncToon('');
+  else if (w === 'uitloggen') {
+    const wis = $('syWis').checked;
+    Object.assign(wolk, { soort: '', wie: '', token: '', verloopt: 0, ververs: '', laatst: 0 }); bewaarWolk(); localStorage.removeItem('wiskundeles-wolkStaat');
+    if (wis) { for (const l of await lsDoe('lessen', 'alle')) await lsDoe('lessen', 'weg', l.id); for (const m of await lsDoe('mappen', 'alle')) await lsDoe('mappen', 'weg', m.id);
+      eigen = []; await bewaarEigen(true); bordData = { blokken: [{ id: nieuwId(), soort: 'leeg' }], lijnen: [] }; tekenBlokken(); opslag.schrijf('bord', bordData); if (typeof vulBoeken === 'function') vulBoeken(); }
+    wolkZetStatus('uit'); syncToon(''); bgToon(true); melding(wis ? 'Uitgelogd en gewist' : 'Uitgelogd');
+  }
+});
+$('syncInh').addEventListener('change', e => { const c = e.target.dataset && e.target.dataset.cat; if (!c) return; wolk.cats[c] = e.target.checked; bewaarWolk(); if (e.target.checked) wolkNu(); });
+function toonSync() { syncToon(''); $('syncVenster').showModal(); }
+/* terug van het inloggen in dit venster (als een apart venster niet mocht) */
+if (opslag.lees('inlogAntwoord', null) && opslag.lees('inlogVraag', null)) setTimeout(async () => { if (await wolkInlogKlaar(opslag.lees('inlogAntwoord', null))) { toonSync(); wolkNaInlog(); } }, 800);
 $('lesBewaar').addEventListener('click', e => { e.stopPropagation(); lesOpslaan(); });
 $('lesOpen').addEventListener('click', e => { e.stopPropagation(); naarBegin(); });
 $('beginKnop').addEventListener('click', e => { e.stopPropagation(); naarBegin(); });
@@ -10024,7 +10288,7 @@ for (const l of bordData.lijnen) if (l.y0 == null) grenzen(l);
 zetTool(inst.tool); toonPenKnop(); zetAchtergrond(inst.achtergrond); zetBalkPlek(inst.balk); zetZoom(inst.zoom);
 zetTool('hand');   // de app begint altijd met het handje (aanwijzen en schuiven)
 knoppenBij();
-laadEigen().then(() => { tekenBlokken(); vulBoeken(); naarBegin(); });   // de app begint altijd met het beginscherm
+laadEigen().then(() => { tekenBlokken(); vulBoeken(); naarBegin(); wolkZetStatus(wolkStatus); if (wolk.soort) wolkNu(); });   // de app begint altijd met het beginscherm
 document.fonts && document.fonts.ready.then(schaal);
 if (!opslag.lees('uitlegGezien', false)) { opslag.schrijf('uitlegGezien', true); $('uitleg').showModal(); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
