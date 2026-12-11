@@ -883,6 +883,32 @@ body.begin-open #melding{z-index:970}
 .bg-balkje .bg-tel{margin-right:auto;color:var(--soft);font-weight:700;font-size:14px}
 .bg-leeg{color:var(--soft);font-size:16px;line-height:1.6;text-align:center;padding:50px 20px}
 .bg-inh .tegels{margin-top:6px}.bg-inh .tegel .duim{border-left:5px solid var(--kk,#e3d9c6)}
+/* op een groot scherm: het beginscherm als venster boven op het laatst geopende bord */
+.bg-zlijst{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+#bgWaas{position:fixed;inset:0;z-index:959;background:#2a241833}
+#bgWaas[hidden]{display:none}
+@media (min-width:761px){
+  #begin{inset:auto;top:calc(env(safe-area-inset-top) + 4vh);left:50%;transform:translateX(-50%);width:min(980px,94vw);max-height:calc(100vh - env(safe-area-inset-top) - 8vh);
+    border-radius:22px;box-shadow:0 24px 70px #0004,0 0 0 1px #0000000d}
+  .bg-kop{padding:16px 20px 4px 22px;gap:10px}.bg-kop h1{font-size:24px}
+  .bg-zoek{flex-basis:210px}.bg-zoek input{height:38px;font-size:15px}.bg-zoek svg{top:9px}
+  .bg-ik{width:38px;height:38px}.bg-nieuw,.bg-terug{height:40px;font-size:15px}
+  .bg-tabs{padding:6px 20px 8px 22px;gap:6px}.bg-tabs button{height:34px;font-size:14.5px;padding:0 13px}
+  .bg-inh{flex:0 1 auto;padding:2px 20px 20px 22px}
+  .bg-weeknav{margin:0 0 10px}.bg-weeknav b{font-size:17px}.bg-pijl,.bg-klein{height:34px;min-width:34px;font-size:14px}
+  .bg-week{gap:8px}
+  .bg-dag{padding:8px 8px 9px;min-height:96px;gap:6px;border-radius:12px}.bg-dag.vandaag{padding:7px 7px 8px}
+  .bg-dag h3{font-size:13.5px}.bg-dag h3 small{font-size:12.5px}
+  .bg-kaart{gap:7px;padding:5px 6px 5px 5px;border-radius:8px;border-left-width:3px}
+  .bg-kaart .kd{width:32px;border-radius:4px}
+  .bg-kaart .kn{font-size:12.5px;-webkit-line-clamp:2}.bg-kaart .kk{font-size:11.5px;margin-top:1px}
+  .bg-plus{height:28px;font-size:12.5px;border-radius:8px}
+  .bg-zlijst{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+  .bg-sectie{margin:16px 0 8px}.bg-sectie h2{font-size:17px}.bg-sectie span{font-size:13px}
+  .bg-inh .tegels{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 12px}.bg-inh .tegel .tnaam{font-size:13px;margin-top:6px}
+  .bg-rij{padding:7px 4px;gap:12px}.bg-rij .kd{width:44px}.bg-rij .kn{font-size:15.5px}.bg-rij .kk{font-size:13px}
+  .bg-leeg{padding:30px 20px;font-size:15px}
+}
 /* venster voor een nieuw bord, eigenschappen en kopie */
 #bordVenster .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 #bordVenster .chips button{height:40px;border-radius:20px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:800;font-size:15px;color:var(--ink);padding:0 14px}
@@ -1372,6 +1398,7 @@ Controleer: kloppen berekeningen en figuren, staat alles (ook svg) in één code
 </dialog>
 <input type="file" id="lsBestand" accept=".json,application/json" hidden>
 
+<div id="bgWaas" hidden></div>
 <div id="begin" hidden>
   <div class="bg-kop">
     <button class="bg-terug" id="bgTerug" hidden title="Terug naar het bord dat open stond"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Bord</span></button>
@@ -7550,11 +7577,11 @@ async function bordOpenen(id) {
   zetBord(l.les, id); sluitBegin(); melding(l.naam);
   if (!l.duim) setTimeout(duimBij, 1500);
 }
-function sluitBegin() { $('begin').hidden = true; document.body.classList.remove('begin-open'); }
+function sluitBegin() { $('begin').hidden = $('bgWaas').hidden = true; document.body.classList.remove('begin-open'); }
 async function naarBegin() {
   sluitPenPaneel(); sluitAssenPaneel(); bewaarBordNu();
   await bordInBieb(); await lesAutoBewaar();
-  $('begin').hidden = false; document.body.classList.add('begin-open'); $('bgZoek').value = '';
+  $('begin').hidden = $('bgWaas').hidden = false; document.body.classList.add('begin-open'); $('bgZoek').value = '';
   await bgToon(); duimBij();
 }
 /* ---------- tekenen ---------- */
@@ -7597,7 +7624,7 @@ async function bgToon(stil) {
     h += `<div class="bg-week" style="--dagen:${n}">` + Array.from({ length: n }, (_, i) => { const d = plusDagen(ma, i), s = ymd(d), lijst = opDag(d);
       return `<div class="bg-dag${s === vandaag ? ' vandaag' : ''}${lijst.length ? '' : ' leeg'}" data-dag="${s}"><h3>${DAG_KORT[d.getDay()]} ${d.getDate()} ${MAAND_KORT[d.getMonth()]}${s === vandaag ? ' <small>· vandaag</small>' : ''}</h3>${lijst.map(l => bgKaart(l, mapVan(l.map))).join('')}<button class="bg-plus" data-plus="${s}">+ bord</button></div>`; }).join('') + '</div>';
     const zonder = lessen.filter(l => !l.datum).sort((a, b) => b.gewijzigd - a.gewijzigd);
-    h += zonder.length ? `<div class="bg-zonder" data-dag=""><div class="bg-sectie"><h2>Zonder datum</h2><span>nog niet ingepland</span></div><div class="tegels">${zonder.map(l => bgTegel(l, mapVan(l.map))).join('')}</div></div>`
+    h += zonder.length ? `<div class="bg-zonder" data-dag=""><div class="bg-sectie"><h2>Zonder datum</h2><span>nog niet ingepland</span></div><div class="bg-zlijst">${zonder.map(l => bgKaart(l, mapVan(l.map))).join('')}</div></div>`
       : (lessen.length ? '<div class="bg-zonder alleen" data-dag="">Hierheen slepen: zonder datum</div>' : '');
     if (!lessen.length) h += '<div class="bg-leeg">Nog geen borden. Tik op <b>+ Nieuw bord</b> of op <b>+ bord</b> bij een dag.<br>Met <b>+ Klas</b> maak je een tabblad per klas.</div>';
   } else {
@@ -7689,6 +7716,7 @@ $('bgInh').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.
 $('bgZoek').addEventListener('input', () => bgToon());
 $('bgNieuw').addEventListener('click', () => bordVenster('nieuw', { datum: vandaagYmd(), map: bgTab !== 'week' ? bgTab : '' }));
 $('bgTerug').addEventListener('click', sluitBegin);
+$('bgWaas').addEventListener('click', () => { if (bordData.lesId) sluitBegin(); });   // naast het venster tikken: terug naar het bord
 $('bgWolk').addEventListener('click', () => toonSync());
 $('bgMeer').addEventListener('click', () => tegelMenu('Wiskundeles', [
   { ik: 'open', t: 'Uit bestand', k: 'Een les of reservekopie terughalen', f: () => { lsMap = bgTab !== 'week' ? bgTab : ''; $('lsBestand').click(); } },
