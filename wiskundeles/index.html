@@ -188,6 +188,10 @@ canvas.inkt{position:fixed;left:0;top:calc(var(--balk) + env(safe-area-inset-top
 .blokknoppen .vol:disabled{background:#e7ddd0;border-color:#e7ddd0;color:#9b917f}
 .blokknoppen .teller{font-size:15px;color:var(--soft);font-weight:700;align-self:center;min-width:auto;border:0;background:none;padding:0}
 .vraag{background:#f7f1e2;border-radius:14px;padding:16px 24px;margin-bottom:18px}
+/* vraag blijft bovenaan staan: het beige vak schuift mee (transform, de rest van het bord blijft waar hij is); een witte rand eromheen dekt de stappen die eronder wegschuiven */
+.vraag.vast{position:relative;z-index:6;box-shadow:0 -40px 0 #fff,-60px -40px 0 #fff,60px -40px 0 #fff,-60px 0 0 #fff,60px 0 0 #fff,0 10px 14px -8px #5c544655;clip-path:inset(-40px -60px calc(100% - var(--vh, 100%)) -60px)}
+.vraag.vast.lang::after{content:'';position:absolute;left:0;right:0;top:calc(var(--vh) - 44px);height:44px;background:linear-gradient(#f7f1e200,#f7f1e2);border-radius:0 0 14px 14px;pointer-events:none}
+.vraag.vast.lang{border-radius:14px 14px 0 0}
 /* zoals in het boek: schreefletter, variabelen en punten schuin, ∠ en △ even hoog als een hoofdletter */
 .vraag,.uitwerking{font-family:"Times New Roman",Times,"STIX Two Text","Liberation Serif","Noto Serif",serif;font-size:31px}
 i.v{font-style:italic;padding-right:.05em}
@@ -1027,6 +1031,7 @@ body.begin-open #melding{z-index:970}
     <button data-actie="balkPlek">Knoppenbalk<span class="keuzes" id="balkKeuze"><span data-b="">boven</span><span data-b="onder">onder</span><span data-b="links">links</span><span data-b="rechts">rechts</span></span></button>
     <button data-actie="zoom">Grootte<span class="keuzes" id="zoomKeuze"><span data-z="0.8">klein</span><span data-z="1">normaal</span><span data-z="1.25">groot</span></span></button>
     <button data-actie="naast">Uitwerking naast de figuur<small>De figuur links en de berekening rechts ernaast. Uit: de berekening komt onder de figuur</small><span class="schakel" id="naastSchakel"></span></button>
+    <button data-actie="vraagVast">Vraag blijft bovenaan staan<small>Scrol je door de uitwerking, dan blijft de opgave in het beige vak bovenaan in beeld. Is de vraag lang, tik er dan op met het handje om hem helemaal te zien</small><span class="schakel" id="vraagVastSchakel"></span></button>
     <button data-actie="graden">Graden bij hoekboogjes<small>Teken je een boogje in een hoek tussen twee lijnen, dan zet de app het aantal graden erbij</small><span class="schakel" id="gradenSchakel"></span></button>
     <button data-actie="penVorm">Pen herkent vormen bij stilhouden<small>Uit: de pen schrijft alleen en vormen maak je met het gereedschap Vormen. Aan: houd je de pen aan het eind even stil, dan wordt de vorm ook netjes</small><span class="schakel" id="penVormSchakel"></span></button>
     <button data-actie="glad">Gladde inkt<small>Hoe sterk het trillen van je hand wordt gladgestreken als je schrijft</small><span class="keuzes" id="gladKeuze"><span data-g="0">minder</span><span data-g="1">normaal</span><span data-g="2">meer</span></span></button>
@@ -6295,6 +6300,7 @@ const papierNaam = p => { p = papierNorm(p); if (!p) return 'blanco'; const [s, 
   return [(PAPIER_SOORT.find(x => x[0] === s) || [s, s])[1], s ? PAPIER_LIJN.find(x => x[0] === l)[1] : '', k !== 'wit' ? PAPIER_KLEUR.find(x => x[0] === k)[1] : ''].filter(Boolean).join(', ').replace(/­/g, ''); };
 const strookPapier = w => { const sp = bordData.strookPapier; if (sp && sp[w] != null) return sp[w]; return { ruitjes: 'ruit|licht|wit', lijnen: 'lijn|licht|wit' }[inst.achtergrond] || ''; };   // oude instelling 'achtergrond' telt nog voor de stroken
 function tekenBlokken() {
+  if (inst.vraagVast) requestAnimationFrame(vraagVastBij);   // na het tekenen: welke vraag staat vast
   legeOnderBij();
   vel.innerHTML = '';
   for (const b of bordData.blokken) {
@@ -6310,6 +6316,7 @@ const blokEl = id => vel.querySelector(`.blok[data-id="${id}"]`);
 const telStappen = el => { let n = 0; el.querySelectorAll('.stap').forEach(d => { n = Math.max(n, +d.dataset.i + 1); }); return n; };
 const aantalStappen = b => { const el = b.soort === 'opgave' && blokEl(b.id); return el ? telStappen(el) : 0; };
 function zetStap(b, n, anim = true) {
+  if (inst.vraagVast) requestAnimationFrame(vraagVastBij);
   const el = blokEl(b.id); if (!el) return;
   const st = el.querySelectorAll('.stap'), tot = telStappen(el); n = Math.max(0, Math.min(tot, n)); b.stap = n;
   const gvNu = [];   // gelijkvormig: welke tik van de figuur (1 getallen, 2 hoeken, 3 schuiven)
@@ -6770,12 +6777,40 @@ $('strookPaneel').addEventListener('click', e => { e.stopPropagation(); const z 
   if (nw === oud) { bewaarBord(); strookMaat(); } else zetStroken(nw); });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#strookPaneel, #leegKnop')) sluitStrookPaneel(); });
 bord.addEventListener('scroll', () => {
+  if (inst.vraagVast || vraagVastAan) vraagVastBij();
   if (plakTimer && $('plakTip')) sluitPlakKnop();
   if (tekenVraag) { cancelAnimationFrame(tekenVraag); tekenVraag = 0; tekenAlles(); return; }
   const dx = bord.scrollLeft - inktB.x, dy = bord.scrollTop - inktB.y;
   if (!inktKnijpt && Math.abs(dx) < 0.5 && Math.abs(dy) < inktM * 0.6) { inkt.style.transform = `translate3d(0,${-dy}px,0)`; tekenLive(); }
   else tekenAlles();
 }, { passive: true });
+/* vraag blijft bovenaan staan (menu •••): het beige vak van de opgave waarvan je de uitwerking bekijkt, schuift mee tot onder de balk.
+   Hooguit een derde van het scherm hoog (tik erop met het handje: helemaal); de inkt eronder wordt op die plek weggeknipt. */
+let vraagVastAan = false;
+function vraagVastBij() {
+  const vragen = [...document.querySelectorAll('#vel .blok.opgave > .vraag')], raam = $('inktRaam');
+  if (!inst.vraagVast) { if (vraagVastAan) { vragen.forEach(v => { v.classList.remove('vast', 'lang', 'heel'); v.style.transform = ''; v._dy = 0; }); if (raam) raam.style.clipPath = ''; vraagVastAan = false; } return; }
+  vraagVastAan = true;
+  const br = bord.getBoundingClientRect(), doel = br.top + 8, gaten = [];
+  for (const v of vragen) {
+    const sec = v.parentElement, sr = sec.getBoundingClientRect(), h = v.offsetHeight, maxH = Math.max(120, br.height / 3 / s), vh = v.classList.contains('heel') ? h : Math.min(h, maxH);
+    const vr = v.getBoundingClientRect(), nat = vr.top - (v._dy || 0) * s;
+    let dy = Math.min(doel - nat, sr.bottom - nat - (vh + 40) * s);
+    if (!(dy > 0)) { if (v._dy) { v.classList.remove('vast', 'lang'); v.style.transform = ''; v._dy = 0; } continue; }
+    v._dy = dy / s; v.style.transform = `translateY(${v._dy}px)`; v.style.setProperty('--vh', vh + 'px');
+    v.classList.add('vast'); v.classList.toggle('lang', vh < h - 1);
+    gaten.push([vr.left - 64 * s, nat + dy - 40 * s, vr.right + 64 * s, nat + dy + (vh + 14) * s]);
+  }
+  if (raam) { const rr = raam.getBoundingClientRect();
+    raam.style.clipPath = gaten.length ? `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${gaten.map(([a, b, c, d]) => { const x1 = a - rr.left, y1 = b - rr.top, x2 = c - rr.left, y2 = d - rr.top; return `${x1}px ${y1}px, ${x2}px ${y1}px, ${x2}px ${y2}px, ${x1}px ${y2}px, ${x1}px ${y1}px, 0 0`; }).join(', ')})` : ''; }
+}
+// tik met het handje op een vastgezette lange vraag: helemaal laten zien (nog een tik: weer kort)
+{ let tik = null;   // het bord vangt de aanraking zelf af: daarom een korte tik meten met pointerdown/-up
+  window.addEventListener('pointerdown', e => { const v = inst.vraagVast && document.body.classList.contains('hand-actief') && e.target.closest && e.target.closest('#vel .vraag.vast');
+    tik = v && (v.classList.contains('lang') || v.classList.contains('heel')) ? { v, x: e.clientX, y: e.clientY, t: performance.now() } : null; }, true);
+  window.addEventListener('pointerup', e => { if (!tik) return; const t = tik; tik = null;
+    if (Math.hypot(e.clientX - t.x, e.clientY - t.y) < 10 && performance.now() - t.t < 500) { t.v.classList.toggle('heel'); vraagVastBij(); } }, true); }
+window.addEventListener('resize', () => { if (inst.vraagVast) vraagVastBij(); });
 let tekenVraag = 0;
 function vraagTekenen() { if (!tekenVraag) tekenVraag = requestAnimationFrame(() => { tekenVraag = 0; tekenAlles(); }); }
 
@@ -7446,6 +7481,7 @@ function bouwAfdruk() {
     const pag = document.createElement('div'); pag.className = 'dpagina'; pag.style.cssText = `width:${PB}px;height:${Math.ceil(hoog)}px`;
     const inh = document.createElement('div'); inh.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${b}px;transform-origin:0 0;transform:scale(${f}) translateY(${-a}px)`;
     const kl = vel.cloneNode(true); kl.removeAttribute('id');
+    kl.querySelectorAll('.vraag.vast').forEach(v => { v.classList.remove('vast', 'lang', 'heel'); v.style.transform = ''; });   // op papier staat de vraag gewoon op zijn plek
     snoei(vel, kl, a - 60, b + 60);   // alleen dit stuk van het bord: de rest wordt een lege ruimte van dezelfde maat
     kl.style.cssText = `position:absolute;left:${-x0}px;top:0;width:${VELB}px;min-height:0;transform:none;background-color:#fff;background-image:${achter.backgroundImage};background-size:${achter.backgroundSize}`;
     // eigen id's per pagina, anders verwijzen pijlpunten en verlopen naar het (verborgen) bord
@@ -10285,7 +10321,7 @@ function plaatsPopup(pp, knop) {
 }
 function zetAchtergrond(a) { inst.achtergrond = a; bewaarInst(); vel.className = ''; strookMaat(); }   // papier staat nu per leeg blad en per strook (knop Ruimte erbij)
 function zetZoom(z) { inst.zoom = z; bewaarInst(); document.querySelectorAll('#zoomKeuze span').forEach(x => x.classList.toggle('aan', +x.dataset.z === z)); schaal(); }
-function toonPen() { $('alleenPenSchakel').classList.toggle('aan', inst.alleenPen || penGezien); $('gradenSchakel').classList.toggle('aan', !!inst.graden); $('penVormSchakel').classList.toggle('aan', !!inst.penVorm); $('naastSchakel').classList.toggle('aan', inst.naast !== false); $('timerSchakel').classList.toggle('aan', !!inst.timer); $('huiswerkSchakel').classList.toggle('aan', !!inst.huiswerk); }
+function toonPen() { $('alleenPenSchakel').classList.toggle('aan', inst.alleenPen || penGezien); $('gradenSchakel').classList.toggle('aan', !!inst.graden); $('vraagVastSchakel').classList.toggle('aan', !!inst.vraagVast); $('penVormSchakel').classList.toggle('aan', !!inst.penVorm); $('naastSchakel').classList.toggle('aan', inst.naast !== false); $('timerSchakel').classList.toggle('aan', !!inst.timer); $('huiswerkSchakel').classList.toggle('aan', !!inst.huiswerk); }
 $('meerKnop').addEventListener('click', () => { toonPen(); $('meer').showModal(); });
 $('meer').addEventListener('click', e => {
   const b = e.target.closest('[data-actie]'); if (!b) return;
@@ -10296,6 +10332,7 @@ $('meer').addEventListener('click', e => {
   if (a === 'zoom') { const sp = e.target.closest('[data-z]'); if (sp) zetZoom(+sp.dataset.z); return; }
   if (a === 'naast') { inst.naast = inst.naast === false; bewaarInst(); toonPen(); tekenBlokken(); return; }
   if (a === 'graden') { inst.graden = !inst.graden; bewaarInst(); toonPen(); return; }
+  if (a === 'vraagVast') { inst.vraagVast = !inst.vraagVast; bewaarInst(); toonPen(); vraagVastBij(); return; }
   if (a === 'timer') { inst.timer = !inst.timer; bewaarInst(); toonPen(); timerKnopBij(); return; }
   if (a === 'huiswerk') { inst.huiswerk = !inst.huiswerk; bewaarInst(); toonPen(); huiswerkKnopBij(); return; }
   if (a === 'penVorm') { inst.penVorm = !inst.penVorm; bewaarInst(); toonPen(); return; }
