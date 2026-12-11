@@ -4940,7 +4940,7 @@ function gelijkvormigSVG(regel) {
   //   (met 'gelijkvormig+: BC CD' in de uitwerking komt een zijde pas bij die tik; de rechte hoeken staan er dan meteen)
   { let hk = '', ht = [], rh = ''; for (const P of [P1, P2]) { const [g2, t2, r2] = hoekTekens(P); hk += g2; ht.push(...t2); rh += r2; }
     svg += `<g class="gvh">${hk}${ht.map(t => tekstSVG(t, 'class="gvb"')).join('')}</g><g class="gvr">${rh}</g>`;
-    svg += [zijTeksten(T1, P1, C1, 0), zijTeksten(T2, P2, C2, 0)].flat().filter((t, i, A) => A.findIndex(u => Math.hypot(u[0] - t[0], u[1] - t[1]) < 4) === i).map(t => tekstSVG(t, `class="gvb vs" data-z="${t[5]}" style="--d:${r1(lijnen.length * 0.18 + 0.6)}s"`)).join(''); }   // pas als de lijnen getekend zijn
+    svg += [zijTeksten(T1, P1, C1, 0), zijTeksten(T2, P2, C2, 0)].flat().filter((t, i, A) => A.findIndex(u => Math.hypot(u[0] - t[0], u[1] - t[1]) < 4) === i).map(t => tekstSVG(t, `class="gvb vs" data-z="${t[5]}" data-gr="z" style="--d:${r1(lijnen.length * 0.18 + 0.6)}s"`)).join(''); }   // pas als de lijnen getekend zijn
   // tik 3: twee gekleurde kopieën schuiven naar rechts, in dezelfde stand
   [[T1, P1, C1], [T2, P2, C2]].forEach(([T, P, C], j) => {
     const [hk, ht, rh] = hoekTekens(P);
@@ -4948,7 +4948,7 @@ function gelijkvormigSVG(regel) {
     const tekst = [...ht];
     T.forEach((n, i) => { const u = nrm([P[i][0] - C[0], P[i][1] - C[1]]); tekst.push([P[i][0] + 26 * u[0], P[i][1] + 26 * u[1], n, '#2e2a23', 25]); });
     tekst.push(...zijTeksten(T, P, C, j));
-    for (const t of tekst) svg += tekstSVG(t, `class="gt" data-j="${j}" data-x="${r1(t[0])}" data-y="${r1(t[1])}" data-dy="${r1(t[4] * .35)}" opacity="0"`);
+    for (const t of tekst) svg += tekstSVG(t, `class="gt"${t[5] ? ' data-gr="z"' : ''} data-j="${j}" data-x="${r1(t[0])}" data-y="${r1(t[1])}" data-dy="${r1(t[4] * .35)}" opacity="0"`);
   });
   return svg + '</svg>';
 }
@@ -5641,6 +5641,9 @@ function figTekstRuimte(g) {
   // de getallen langs de assen allemaal even groot: de kleinste maat van de groep
   const groep = {}; for (const t of g.querySelectorAll('text[data-as][data-fs]')) if (t._kt && !/[A-Za-zΔ]/.test(t.textContent)) { const s = t.dataset.fs + (t.getAttribute('text-anchor') || ''); (groep[s] = groep[s] || []).push(t); }   // per as (x: midden, y: rechts uitgelijnd)
   for (const l of Object.values(groep)) { const k = Math.min(...l.map(t => t._kt)); for (const t of l) if (t._kt > k) { t._kt = k; t.setAttribute('font-size', Math.round(t.dataset.fs * k * 10) / 10); } }
+  // de getallen langs de zijden van gelijkvormige driehoeken: allemaal even groot
+  const zg = [...g.querySelectorAll('text[data-gr="z"][data-fs]')].filter(t => t._kt);
+  if (zg.length) { const k = Math.min(...zg.map(t => t._kt)); for (const t of zg) if (t._kt > k) { t._kt = k; t.setAttribute('font-size', Math.round(t.dataset.fs * k * 10) / 10); } }
 }
 /* een vergrote tekst die buiten de figuur zou vallen, wordt zo groot als er past (niet kleiner dan getekend) */
 /* valt een vergrote tekst onder of boven de figuur uit: de figuur wordt zoveel hoger */
