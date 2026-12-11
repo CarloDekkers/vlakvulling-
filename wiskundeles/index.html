@@ -189,9 +189,10 @@ canvas.inkt{position:fixed;left:0;top:calc(var(--balk) + env(safe-area-inset-top
 .blokknoppen .teller{font-size:15px;color:var(--soft);font-weight:700;align-self:center;min-width:auto;border:0;background:none;padding:0}
 .vraag{background:#f7f1e2;border-radius:14px;padding:16px 24px;margin-bottom:18px}
 /* vraag blijft bovenaan staan: het beige vak schuift mee (transform, de rest van het bord blijft waar hij is); een witte rand eromheen dekt de stappen die eronder wegschuiven */
-.vraag.vast{position:relative;z-index:6;box-shadow:0 -40px 0 #fff,-60px -40px 0 #fff,60px -40px 0 #fff,-60px 0 0 #fff,60px 0 0 #fff,0 10px 14px -8px #5c544655;clip-path:inset(-40px -60px calc(100% - var(--vh, 100%)) -60px)}
-.vraag.vast.lang::after{content:'';position:absolute;left:0;right:0;top:calc(var(--vh) - 44px);height:44px;background:linear-gradient(#f7f1e200,#f7f1e2);border-radius:0 0 14px 14px;pointer-events:none}
-.vraag.vast.lang{border-radius:14px 14px 0 0}
+#vraagLaag{position:fixed;z-index:6;overflow:hidden;background:#fff;pointer-events:none;display:none;box-shadow:0 10px 14px -8px #5c544655;contain:layout paint}
+#vraagLaag>.vraag{position:absolute;margin:0;transform-origin:0 0}
+#vraagLaag.lang>.vraag{border-radius:14px 14px 0 0}
+#vraagLaag.lang>.vraag::after{content:'';position:absolute;left:0;right:0;top:calc(var(--vh) - 44px);height:44px;background:linear-gradient(#f7f1e200,#f7f1e2);pointer-events:none}
 /* zoals in het boek: schreefletter, variabelen en punten schuin, ∠ en △ even hoog als een hoofdletter */
 .vraag,.uitwerking{font-family:"Times New Roman",Times,"STIX Two Text","Liberation Serif","Noto Serif",serif;font-size:31px}
 i.v{font-style:italic;padding-right:.05em}
@@ -1002,7 +1003,7 @@ body.begin-open #melding{z-index:970}
 </div>
 
 <div id="bord" class="pen"><div id="schaal"><div class="strook" id="strookL"></div><div class="strook" id="strookR"></div><div id="vel"></div><div id="passerLaag"></div></div></div>
-<div id="inktRaam"><canvas class="inkt" id="inkt"></canvas></div>
+<div id="inktRaam"><canvas class="inkt" id="inkt"></canvas></div><div id="vraagLaag"></div>
 <canvas class="inkt" id="live"></canvas>
 <canvas class="inkt" id="laser"></canvas>
 
@@ -6300,7 +6301,7 @@ const papierNaam = p => { p = papierNorm(p); if (!p) return 'blanco'; const [s, 
   return [(PAPIER_SOORT.find(x => x[0] === s) || [s, s])[1], s ? PAPIER_LIJN.find(x => x[0] === l)[1] : '', k !== 'wit' ? PAPIER_KLEUR.find(x => x[0] === k)[1] : ''].filter(Boolean).join(', ').replace(/­/g, ''); };
 const strookPapier = w => { const sp = bordData.strookPapier; if (sp && sp[w] != null) return sp[w]; return { ruitjes: 'ruit|licht|wit', lijnen: 'lijn|licht|wit' }[inst.achtergrond] || ''; };   // oude instelling 'achtergrond' telt nog voor de stroken
 function tekenBlokken() {
-  if (inst.vraagVast) requestAnimationFrame(vraagVastBij);   // na het tekenen: welke vraag staat vast
+  if (inst.vraagVast) requestAnimationFrame(() => vraagVastBij(true));   // na het tekenen: welke vraag staat vast
   legeOnderBij();
   vel.innerHTML = '';
   for (const b of bordData.blokken) {
@@ -6316,7 +6317,7 @@ const blokEl = id => vel.querySelector(`.blok[data-id="${id}"]`);
 const telStappen = el => { let n = 0; el.querySelectorAll('.stap').forEach(d => { n = Math.max(n, +d.dataset.i + 1); }); return n; };
 const aantalStappen = b => { const el = b.soort === 'opgave' && blokEl(b.id); return el ? telStappen(el) : 0; };
 function zetStap(b, n, anim = true) {
-  if (inst.vraagVast) requestAnimationFrame(vraagVastBij);
+  if (inst.vraagVast) { requestAnimationFrame(() => vraagVastBij(true)); setTimeout(() => vraagVastBij(true), 700); }   // ook de figuur in de vraag kan veranderen
   const el = blokEl(b.id); if (!el) return;
   const st = el.querySelectorAll('.stap'), tot = telStappen(el); n = Math.max(0, Math.min(tot, n)); b.stap = n;
   const gvNu = [];   // gelijkvormig: welke tik van de figuur (1 getallen, 2 hoeken, 3 schuiven)
@@ -6784,32 +6785,42 @@ bord.addEventListener('scroll', () => {
   if (!inktKnijpt && Math.abs(dx) < 0.5 && Math.abs(dy) < inktM * 0.6) { inkt.style.transform = `translate3d(0,${-dy}px,0)`; tekenLive(); }
   else tekenAlles();
 }, { passive: true });
-/* vraag blijft bovenaan staan (menu •••): het beige vak van de opgave waarvan je de uitwerking bekijkt, schuift mee tot onder de balk.
-   Hooguit een derde van het scherm hoog (tik erop met het handje: helemaal); de inkt eronder wordt op die plek weggeknipt. */
-let vraagVastAan = false;
-function vraagVastBij() {
-  const vragen = [...document.querySelectorAll('#vel .blok.opgave > .vraag')], raam = $('inktRaam');
-  if (!inst.vraagVast) { if (vraagVastAan) { vragen.forEach(v => { v.classList.remove('vast', 'lang', 'heel'); v.style.transform = ''; v._dy = 0; }); if (raam) raam.style.clipPath = ''; vraagVastAan = false; } return; }
+/* vraag blijft bovenaan staan (menu •••): een kopie van het beige vak staat vast (position:fixed) net onder de balk,
+   zodat hij bij het scrollen niet meebeweegt of trilt. Alleen als de volgende opgave eraan komt, wordt hij weggeduwd.
+   Hooguit een derde van het scherm hoog (tik erop met het handje: helemaal); de laag ligt boven de inkt. */
+let vraagVastAan = false, vraagHeel = null;
+function vraagVastBij(opnieuw) {
+  const laag = $('vraagLaag'); if (!laag) return;
+  if (!inst.vraagVast) { if (vraagVastAan) { laag.style.display = 'none'; laag.innerHTML = ''; laag._bron = null; vraagVastAan = false; } return; }
   vraagVastAan = true;
-  const br = bord.getBoundingClientRect(), doel = br.top + 8, gaten = [];
-  for (const v of vragen) {
-    const sec = v.parentElement, sr = sec.getBoundingClientRect(), h = v.offsetHeight, maxH = Math.max(120, br.height / 3 / s), vh = v.classList.contains('heel') ? h : Math.min(h, maxH);
-    const vr = v.getBoundingClientRect(), nat = vr.top - (v._dy || 0) * s;
-    let dy = Math.min(doel - nat, sr.bottom - nat - (vh + 40) * s);
-    if (!(dy > 0)) { if (v._dy) { v.classList.remove('vast', 'lang'); v.style.transform = ''; v._dy = 0; } continue; }
-    v._dy = dy / s; v.style.transform = `translateY(${v._dy}px)`; v.style.setProperty('--vh', vh + 'px');
-    v.classList.add('vast'); v.classList.toggle('lang', vh < h - 1);
-    gaten.push([vr.left - 64 * s, nat + dy - 40 * s, vr.right + 64 * s, nat + dy + (vh + 14) * s]);
+  const br = bord.getBoundingClientRect(), doel = br.top + 8;
+  let kies = null;
+  for (const v of vel.querySelectorAll('.blok.opgave > .vraag')) {
+    const vr = v.getBoundingClientRect(); if (vr.top >= doel) break;
+    const sr = v.parentElement.getBoundingClientRect(); if (sr.bottom > doel) { kies = { v, vr, sr }; }
   }
-  if (raam) { const rr = raam.getBoundingClientRect();
-    raam.style.clipPath = gaten.length ? `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${gaten.map(([a, b, c, d]) => { const x1 = a - rr.left, y1 = b - rr.top, x2 = c - rr.left, y2 = d - rr.top; return `${x1}px ${y1}px, ${x2}px ${y1}px, ${x2}px ${y2}px, ${x1}px ${y2}px, ${x1}px ${y1}px, 0 0`; }).join(', ')})` : ''; }
+  if (!kies) { laag.style.display = 'none'; return; }
+  const { v, vr, sr } = kies, h = v.offsetHeight, w = v.offsetWidth, heel = vraagHeel === v;
+  const vh = heel ? h : Math.min(h, Math.max(120, br.height / 3 / s));
+  const top = Math.min(br.top, sr.bottom - (vh + 40) * s - 8);
+  if (top + 8 + vh * s <= br.top) { laag.style.display = 'none'; return; }
+  if (opnieuw === true || laag._bron !== v || laag._w !== w) {
+    const k = v.cloneNode(true); k.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+    laag.innerHTML = ''; laag.appendChild(k); laag._bron = v; laag._w = w; }
+  const k = laag.firstChild;
+  k.style.width = w + 'px'; k.style.left = 60 * s + 'px'; k.style.top = '8px'; k.style.transform = `scale(${s})`; k.style.setProperty('--vh', vh + 'px');
+  laag.classList.toggle('lang', vh < h - 1);
+  Object.assign(laag.style, { display: 'block', left: vr.left - 60 * s + 'px', top: top + 'px', width: (w + 120) * s + 'px', height: 8 + vh * s + 'px',
+    clipPath: top < br.top ? `inset(${br.top - top}px -20px -20px -20px)` : '' });
 }
 // tik met het handje op een vastgezette lange vraag: helemaal laten zien (nog een tik: weer kort)
-{ let tik = null;   // het bord vangt de aanraking zelf af: daarom een korte tik meten met pointerdown/-up
-  window.addEventListener('pointerdown', e => { const v = inst.vraagVast && document.body.classList.contains('hand-actief') && e.target.closest && e.target.closest('#vel .vraag.vast');
-    tik = v && (v.classList.contains('lang') || v.classList.contains('heel')) ? { v, x: e.clientX, y: e.clientY, t: performance.now() } : null; }, true);
+{ let tik = null;   // de laag laat alle aanrakingen door: daarom een korte tik op die plek meten met pointerdown/-up
+  window.addEventListener('pointerdown', e => { const laag = $('vraagLaag'); tik = null;
+    if (!inst.vraagVast || !laag || laag.style.display !== 'block' || !document.body.classList.contains('hand-actief')) return;
+    const r = laag.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+    if (laag.classList.contains('lang') || vraagHeel === laag._bron) tik = { v: laag._bron, x: e.clientX, y: e.clientY, t: performance.now() }; }, true);
   window.addEventListener('pointerup', e => { if (!tik) return; const t = tik; tik = null;
-    if (Math.hypot(e.clientX - t.x, e.clientY - t.y) < 10 && performance.now() - t.t < 500) { t.v.classList.toggle('heel'); vraagVastBij(); } }, true); }
+    if (Math.hypot(e.clientX - t.x, e.clientY - t.y) < 10 && performance.now() - t.t < 500) { vraagHeel = vraagHeel === t.v ? null : t.v; vraagVastBij(); } }, true); }
 window.addEventListener('resize', () => { if (inst.vraagVast) vraagVastBij(); });
 let tekenVraag = 0;
 function vraagTekenen() { if (!tekenVraag) tekenVraag = requestAnimationFrame(() => { tekenVraag = 0; tekenAlles(); }); }
@@ -7481,7 +7492,6 @@ function bouwAfdruk() {
     const pag = document.createElement('div'); pag.className = 'dpagina'; pag.style.cssText = `width:${PB}px;height:${Math.ceil(hoog)}px`;
     const inh = document.createElement('div'); inh.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${b}px;transform-origin:0 0;transform:scale(${f}) translateY(${-a}px)`;
     const kl = vel.cloneNode(true); kl.removeAttribute('id');
-    kl.querySelectorAll('.vraag.vast').forEach(v => { v.classList.remove('vast', 'lang', 'heel'); v.style.transform = ''; });   // op papier staat de vraag gewoon op zijn plek
     snoei(vel, kl, a - 60, b + 60);   // alleen dit stuk van het bord: de rest wordt een lege ruimte van dezelfde maat
     kl.style.cssText = `position:absolute;left:${-x0}px;top:0;width:${VELB}px;min-height:0;transform:none;background-color:#fff;background-image:${achter.backgroundImage};background-size:${achter.backgroundSize}`;
     // eigen id's per pagina, anders verwijzen pijlpunten en verlopen naar het (verborgen) bord
