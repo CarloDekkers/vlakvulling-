@@ -213,8 +213,8 @@ span.kader{font-weight:700}
 .reken>.kol{column-count:2;column-gap:48px;column-fill:balance;column-rule:2px dotted #efe6d4}
 .reken>.kol+.kol{margin-top:18px;padding-top:18px;border-top:2px dotted #efe6d4}
 .reken>.kol .stap{break-inside:avoid}
-.stap.zien{opacity:1}.stap.gvstap{display:none}
-svg[data-fase="1"] .gk,svg[data-fase="2"] .gk{opacity:0!important}svg .gvh{transition:opacity .5s}svg[data-fase="1"] .gvh{opacity:0}
+.stap.zien{opacity:1}.stap.gvstap,.gvm{display:none}
+svg[data-fase="1"] .gk,svg[data-fase="2"] .gk{opacity:0!important}svg .gvh,svg .gvr{transition:opacity .5s}svg[data-fase="1"] .gvh,svg[data-fase="1"]:not([data-recht]) .gvr{opacity:0}svg.grafiek text.gvb.wacht{opacity:0!important}
 .stap.zien.schrijf{animation:schrijf var(--duur,.9s) linear both}
 @keyframes schrijf{from{clip-path:inset(-10px 100% -10px -10px)}to{clip-path:inset(-10px -10px -10px -10px)}}
 .stap.nieuw{background:linear-gradient(90deg,#fff3c4,#fff3c400 70%);border-radius:8px}
@@ -4922,9 +4922,10 @@ function gelijkvormigSVG(regel) {
       const swp = u1[0] * u2[1] - u1[1] * u2[0] > 0 ? 1 : 0;
       for (let a = 0; a <= hi && a < 3; a++) { const rr = 28 + a * 7; gr += `<path d="M${r1(V[0] + rr * u1[0])} ${r1(V[1] + rr * u1[1])}A${rr} ${rr} 0 0 ${swp} ${r1(V[0] + rr * u2[0])} ${r1(V[1] + rr * u2[1])}" fill="none" stroke="${HK[hi % 3]}" stroke-width="3"/>`; }
       if (w) { const b = nrm([u1[0] + u2[0], u1[1] + u2[1]]); tekst.push([V[0] + 62 * b[0], V[1] + 62 * b[1], /^-?[\d.,]+$/.test(w) ? w + '°' : w, HK[hi % 3], 20]); } });
+    let rh = '';
     if (recht && T1.includes(recht)) { const idx = T1.indexOf(recht), V = P[idx], u1 = nrm([P[(idx + 1) % 3][0] - V[0], P[(idx + 1) % 3][1] - V[1]]), u2 = nrm([P[(idx + 2) % 3][0] - V[0], P[(idx + 2) % 3][1] - V[1]]), z = 18;
-      gr += `<path d="M${r1(V[0] + z * u1[0])} ${r1(V[1] + z * u1[1])}l${r1(z * u2[0])} ${r1(z * u2[1])}l${r1(-z * u1[0])} ${r1(-z * u1[1])}" fill="none" stroke="#2e2a23" stroke-width="2.5"/>`; }
-    return [gr, tekst]; };
+      rh = `<path d="M${r1(V[0] + z * u1[0])} ${r1(V[1] + z * u1[1])}l${r1(z * u2[0])} ${r1(z * u2[1])}l${r1(-z * u1[0])} ${r1(-z * u1[1])}" fill="none" stroke="#2e2a23" stroke-width="2.5"/>`; }
+    return [gr, tekst, rh]; };
   // de getallen langs de zijden, aan de buitenkant van de driehoek
   const zijTeksten = (T, P, C, j) => { const tekst = [];
     for (const [a, b, t] of zl) { const i = T.indexOf(a), i2 = T.indexOf(b); if (i < 0 || i2 < 0) continue;
@@ -4933,16 +4934,17 @@ function gelijkvormigSVG(regel) {
       // afstand tot de zijde: genoeg voor de breedte van de tekst, zodat 'x + 2' naast een schuine zijde niet over de lijn valt (net als bij driehoek:)
       const tl = String(t).replace(/\{([^{}/]*)\/([^{}]*)\}/g, '$1').replace(/[_^{}()]/g, '').length, tw = 21 * 0.66 * Math.max(1, tl), th = 21 * 0.74;
       const nf = j ? nrm(mul(M1, nn)) : nn, af = Math.max(24, 13 + Math.abs(nf[0]) * tw / 2 + Math.abs(nf[1]) * th / 2);   // de tekst blijft rechtop terwijl de driehoek draait: meet in de eindstand
-      tekst.push([mid[0] + af * nn[0], mid[1] + af * nn[1], t, '#d62f2f', 21]); }
+      tekst.push([mid[0] + af * nn[0], mid[1] + af * nn[1], t, '#d62f2f', 21, [a, b].map(q => q.replace(/['_\d]/g, '')).sort().join('')]); }
     return tekst; };
   // tik 1: alle getallen in de witte figuur; tik 2: de hoeken erbij
-  { let hk = '', ht = []; for (const P of [P1, P2]) { const [g2, t2] = hoekTekens(P); hk += g2; ht.push(...t2); }
-    svg += `<g class="gvh">${hk}${ht.map(t => tekstSVG(t, 'class="gvb"')).join('')}</g>`;
-    svg += [zijTeksten(T1, P1, C1, 0), zijTeksten(T2, P2, C2, 0)].flat().filter((t, i, A) => A.findIndex(u => Math.hypot(u[0] - t[0], u[1] - t[1]) < 4) === i).map(t => tekstSVG(t, `class="gvb vs" style="--d:${r1(lijnen.length * 0.18 + 0.6)}s"`)).join(''); }   // pas als de lijnen getekend zijn
+  //   (met 'gelijkvormig+: BC CD' in de uitwerking komt een zijde pas bij die tik; de rechte hoeken staan er dan meteen)
+  { let hk = '', ht = [], rh = ''; for (const P of [P1, P2]) { const [g2, t2, r2] = hoekTekens(P); hk += g2; ht.push(...t2); rh += r2; }
+    svg += `<g class="gvh">${hk}${ht.map(t => tekstSVG(t, 'class="gvb"')).join('')}</g><g class="gvr">${rh}</g>`;
+    svg += [zijTeksten(T1, P1, C1, 0), zijTeksten(T2, P2, C2, 0)].flat().filter((t, i, A) => A.findIndex(u => Math.hypot(u[0] - t[0], u[1] - t[1]) < 4) === i).map(t => tekstSVG(t, `class="gvb vs" data-z="${t[5]}" style="--d:${r1(lijnen.length * 0.18 + 0.6)}s"`)).join(''); }   // pas als de lijnen getekend zijn
   // tik 3: twee gekleurde kopieën schuiven naar rechts, in dezelfde stand
   [[T1, P1, C1], [T2, P2, C2]].forEach(([T, P, C], j) => {
-    const [hk, ht] = hoekTekens(P);
-    svg += `<g class="gk vs" data-j="${j}" style="--d:0s"><path d="M${P.map(p => r1(p[0]) + ' ' + r1(p[1])).join('L')}Z" fill="${KL[j]}" fill-opacity=".16" stroke="${KL[j]}" stroke-width="4" stroke-linejoin="round"/>${hk}</g>`;
+    const [hk, ht, rh] = hoekTekens(P);
+    svg += `<g class="gk vs" data-j="${j}" style="--d:0s"><path d="M${P.map(p => r1(p[0]) + ' ' + r1(p[1])).join('L')}Z" fill="${KL[j]}" fill-opacity=".16" stroke="${KL[j]}" stroke-width="4" stroke-linejoin="round"/>${hk}${rh}</g>`;
     const tekst = [...ht];
     T.forEach((n, i) => { const u = nrm([P[i][0] - C[0], P[i][1] - C[1]]); tekst.push([P[i][0] + 26 * u[0], P[i][1] + 26 * u[1], n, '#2e2a23', 25]); });
     tekst.push(...zijTeksten(T, P, C, j));
@@ -5185,6 +5187,7 @@ function getallenlijnSVG(regel) {
 let svgNr = 0, huidig = null;
 
 /* stappen uit tekst halen: elke regel een stap, '&' plakt aan de vorige */
+const GVPLUS = /^\s*gelijkvormig\+\s*:/i;
 function stappenVan(o) {
   const st = [];
   for (const r of (o.stappen || [])) {
@@ -5193,7 +5196,9 @@ function stappenVan(o) {
     else if (regel.trim()) st.push([regel]);
   }
   // gelijkvormige driehoeken in drie tikken: de figuur met alle getallen, dan de hoeken, dan schuiven de driehoeken eruit
-  for (let i = st.length - 1; i >= 0; i--) if (st[i].some(r => /^\s*(?:[a-p]\.\s+)?gelijkvormig\s*:/i.test(r))) st.splice(i + 1, 0, ['§gv'], ['§gv']);
+  //   Eigen volgorde: na de figuur regels als 'gelijkvormig+: BC CD' (die zijden erbij), 'gelijkvormig+: hoeken' en 'gelijkvormig+: uit elkaar'
+  if (!st.some(s => s.some(r => GVPLUS.test(r))))
+    for (let i = st.length - 1; i >= 0; i--) if (st[i].some(r => /^\s*(?:[a-p]\.\s+)?gelijkvormig\s*:/i.test(r))) st.splice(i + 1, 0, ['gelijkvormig+: hoeken'], ['gelijkvormig+: uit elkaar']);
   return st;
 }
 /* ===== TI-30XS MultiView in een uitwerking: stap "ti30: graden ; 1000/tan(9.5) => 5975.764364 ;; √(32) => 4√2" =====
@@ -5539,7 +5544,9 @@ function blokHTML(b) {
 /* een regel met een figuur (ook "a. driehoek: ...") */
 const FIGREGEL = /^\s*(?:[a-p]\.\s+)?(?:figuur(?:\s+rechts)?\s*:|(?:gr|ti30|grafiek|getallenlijn|toenamediagram|driehoek|gelijkvormig|foto)\s*:|hoek\s*:\s*-?\d|eenheidscirkel\b)/i;
 function uitwerkingHTML(st) {
-  const deel = (i, regels) => regels[0] === '§gv' ? `<div class="stap gvstap" data-i="${i}"></div>` : `<div class="stap" data-i="${i}">${regels.map(r => `<div>${regelHTML(r)}</div>`).join('')}</div>`;
+  const gvm = r => `<div class="gvm" data-gv="${esc(r.replace(GVPLUS, '').trim())}"></div>`;
+  const deel = (i, regels) => regels.every(r => GVPLUS.test(r)) ? `<div class="stap gvstap" data-i="${i}">${regels.map(gvm).join('')}</div>`
+    : `<div class="stap" data-i="${i}">${regels.map(r => GVPLUS.test(r) ? gvm(r) : `<div>${regelHTML(r)}</div>`).join('')}</div>`;
   if (inst.naast === false) return `<div class="uitwerking">${st.map((r, i) => deel(i, r)).join('')}</div>`;
   // elke figuur begint een rij: de figuur links, de berekening die volgt rechts ernaast
   const rijen = [];
@@ -6143,8 +6150,16 @@ function zetStap(b, n, anim = true) {
   const el = blokEl(b.id); if (!el) return;
   const st = el.querySelectorAll('.stap'), tot = telStappen(el); n = Math.max(0, Math.min(tot, n)); b.stap = n;
   const gvNu = [];   // gelijkvormig: welke tik van de figuur (1 getallen, 2 hoeken, 3 schuiven)
-  el.querySelectorAll('.stap svg[data-fase]').forEach(svg => { const i = +svg.closest('.stap').dataset.i, f = Math.max(1, Math.min(3, n - i)), oud = +svg.dataset.fase;
-    svg.dataset.fase = f; if (n > i && f !== oud && (f === 3 || oud === 3)) gvNu.push(svg); });
+  const figs = [...el.querySelectorAll('.stap svg[data-fase]')].map(svg => ({ svg, i: +svg.closest('.stap').dataset.i }));
+  figs.forEach(({ svg, i }, k) => {
+    const tot = k + 1 < figs.length ? figs[k + 1].i : Infinity, oud = +svg.dataset.fase;
+    const tik = [...el.querySelectorAll('.stap [data-gv]')].map(m => ({ i: +m.closest('.stap').dataset.i, w: m.dataset.gv.toLowerCase() })).filter(m => m.i > i && m.i < tot);
+    const hk = tik.find(m => /^hoek/.test(m.w)), uit = tik.find(m => /^uit/.test(m.w));
+    const f = uit && n > uit.i ? 3 : hk && n > hk.i ? 2 : 1;
+    svg.dataset.fase = f; svg.toggleAttribute('data-recht', !hk);   // zonder tik voor de hoeken: de rechte hoeken meteen
+    svg.querySelectorAll('text.gvb[data-z]').forEach(t => { const m = tik.find(m => m.w.toUpperCase().split(/[\s,]+/).some(z => z && z.split('').sort().join('') === t.dataset.z));
+      if (m) t.style.setProperty('--d', '0s'); t.classList.toggle('wacht', !!m && n <= m.i); });
+    if (n > i && f !== oud && (f === 3 || oud === 3)) gvNu.push(svg); });
   st.forEach(s => {
     const zien = +s.dataset.i < n;
     if (zien && !s.classList.contains('zien') && anim) {
