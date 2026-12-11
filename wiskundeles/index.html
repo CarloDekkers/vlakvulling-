@@ -1121,7 +1121,7 @@ Afspraken voor elke figuur:
 - Sinus- of cosinusregel: een zijde en de hoek daartegenover in dezelfde kleur.
 
 TEKENINGEN (svg, in de stijl van de app)
-Na de UITWERKING geef je elke zelfgemaakte tekening als
+Na de UITWERKING geef je elke zelfgemaakte tekening, als tekst in hetzelfde codeblok (nooit als plaatje of los bestand), als
 FIGUUR: _1
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 B H" width="B" height="H"> ... </svg>
 - Teken strak opnieuw, op schaal als de maten bekend zijn. Alleen line, polyline, polygon, path, circle, ellipse, rect en text.
@@ -5447,7 +5447,7 @@ function regelHTML(r) {
     { const f = t.match(/^figuur(\s+rechts)?\s*:\s*(.+)$/i);
       if (f) { const k = f[2].trim(); let svg = huidig && huidig.figuren && huidig.figuren[k];
         if (svg && /^<svg(?![^>]*\sclass=)[^>]*data-ontwijk/.test(svg)) svg = svg.replace('<svg', '<svg class="grafiek"');   // eigen tekeningen (AI): ook de letters nakijken
-        if (!svg) throw new Error('figuur ' + k + ' ontbreekt');
+        if (!svg) throw new Error(k.startsWith('_') ? `tekening ${k} ontbreekt. Vraag de AI: "Geef FIGUUR ${k} opnieuw, alleen de svg in één codeblok", tik bij deze opgave op Bewerken en dan op Plak het antwoord.` : 'figuur ' + k + ' ontbreekt');
         const sch = svg.match(/data-schuif="([^"]*)"/), sp = sch && sch[1].split('|');   // naam|van|tot|stap|begin|decimalen
         const regel = sp ? `<span class="schuif"><button class="sspeel" title="Laat bewegen">▶</button><input type="range" min="${sp[1]}" max="${sp[2]}" step="${sp[3]}" value="${sp[4]}"><span class="sw">${fmt(sp[0])} = <b>${String((+sp[4]).toFixed(+sp[5] || 2)).replace('.', ',')}</b></span></span>` : '';
         return `<span class="fig${f[1] ? ' rechts' : ''}">${k.startsWith('_') ? '' : `<b>${esc(k)}</b>`}${svg}${regel}</span>`; } }
@@ -9959,8 +9959,14 @@ $('aiBlok').addEventListener('click', e => { const b = e.target.closest('[data-w
   aiKopieerPlaatje(web && adres && aiHost(adres) === aiHost(web) ? adres : web); });
 /* tekeningen van de AI: alleen tekenvormen, geen scripts of links naar buiten */
 function aiSchoneSvg(code) {
-  const d = new DOMParser().parseFromString(code, 'image/svg+xml'), svg = d.documentElement;
-  if (!svg || svg.nodeName !== 'svg' || d.querySelector('parsererror')) return null;
+  // AI's schrijven soms &nbsp; of &minus; of een losse & of < in een tekst: eerst netjes maken; lukt het dan nog niet, dan soepel lezen (als html)
+  const ENT = { nbsp: 160, minus: 8722, deg: 176, middot: 183, times: 215, pi: 960, alpha: 945, beta: 946, gamma: 947, le: 8804, ge: 8805, ndash: 8211, mdash: 8212, radic: 8730, frac12: 189, sup2: 178, sup3: 179, prime: 8242 };
+  code = String(code).replace(/&([a-z]+\d*);/gi, (m, n) => ENT[n.toLowerCase()] ? '&#' + ENT[n.toLowerCase()] + ';' : /^(amp|lt|gt|quot|apos)$/i.test(n) ? m : '').replace(/&(?!#?\w+;)/g, '&amp;');
+  let d = new DOMParser().parseFromString(code, 'image/svg+xml'), svg = d.documentElement;
+  if (!svg || svg.nodeName !== 'svg' || d.querySelector('parsererror')) {
+    const h = new DOMParser().parseFromString('<!doctype html><body>' + code, 'text/html').querySelector('svg'); if (!h) return null;
+    d = new DOMParser().parseFromString(new XMLSerializer().serializeToString(h), 'image/svg+xml'); svg = d.documentElement;
+    if (!svg || svg.nodeName !== 'svg' || d.querySelector('parsererror')) return null; }
   const MAG = /^(svg|g|defs|line|polyline|polygon|path|circle|ellipse|rect|text|tspan|marker|title)$/;
   [...svg.querySelectorAll('*')].forEach(e => { if (!MAG.test(e.nodeName)) e.remove(); });
   [svg, ...svg.querySelectorAll('*')].forEach(e => [...e.attributes].forEach(a => { if (/^on/i.test(a.name) || /href$/i.test(a.name) || /^style$/i.test(a.name) && /url\(|expression|@import/i.test(a.value)) e.removeAttribute(a.name); }));
@@ -9980,23 +9986,40 @@ function toonFiguren() {
 $('eFiguren').addEventListener('click', e => { const b = e.target.closest('[data-figweg]'); if (!b) return; delete eFiguren[b.dataset.figweg]; toonFiguren(); });
 /* het antwoord lezen: TITEL / NUMMER / ONDERWERP / VRAAG / UITWERKING (codeblok en opmaak eromheen mogen) */
 function aiLees(tekst) {
-  let t = String(tekst || '').replace(/\r/g, '');
-  const cb = t.match(/```[^\n]*\n([\s\S]*?)```/); if (cb && /VRAAG\s*:/i.test(cb[1])) t = cb[1];
+  const heel = String(tekst || '').replace(/\r/g, ''); let t = heel;
+  // de opgave in codeblokken (ChatGPT zet de svg soms in een eigen blok erna): alle blokken samen, de praat eromheen niet
+  const blokken = [...heel.matchAll(/```[^\n]*\n([\s\S]*?)```/g)].map(m => m[1]); if (blokken.some(b => /VRAAG\s*:/i.test(b))) t = blokken.join('\n');
   t = t.replace(/^```.*$/gm, '');
   const kop = /^\s*(?:\*\*)?(TITEL|NUMMER|ONDERWERP|VRAAG|UITWERKING)(?:\*\*)?\s*:(?:\*\*)?\s*(.*)$/i, uit = {}, fig = {}; let nu = null, fn = null;
-  for (const r of t.split('\n')) { const fm = r.match(/^\s*(?:\*\*)?FIGUUR(?:\*\*)?\s*:(?:\*\*)?\s*(\S+)\s*$/i);
-    if (fm) { nu = null; fn = fm[1]; fig[fn] = ''; continue; }
+  const rr = t.split('\n');
+  rr.forEach((r, i) => {   // FIGUUR: _1, **FIGUUR:** `_1`, FIGUUR _1 (cirkel); "figuur: _1" in de vraag is een verwijzing, geen kop (behalve als de svg er meteen onder staat)
+    const fm = r.match(/^\s*(?:#+\s*)?(?:\*\*)?(FIGUUR|[Ff]iguur)(?:\*\*)?\s*:?(?:\*\*)?\s*[`'"*]*\s*(_?\w+)[`'"*]*\s*(?:[:(].*)?$/), volgend = rr.slice(i + 1).find(x => x.trim()) || '';
+    if (fm && (fm[1] === 'FIGUUR' || /^\s*<svg/i.test(volgend))) { nu = null; fn = fm[2]; fig[fn] = ''; return; }
     const m = r.match(kop);
-    if (m) { fn = null; nu = m[1].toUpperCase(); uit[nu] = m[2].trim() ? [m[2].trim()] : []; continue; }
-    if (fn) fig[fn] += r + '\n'; else if (nu) uit[nu].push(r); }
-  const figuren = {}; for (const n in fig) { const c = fig[n].match(/<svg[\s\S]*<\/svg>/i), z = c && aiSchoneSvg(c[0]); if (z) figuren[n] = z; }
+    if (m) { fn = null; nu = m[1].toUpperCase(); uit[nu] = m[2].trim() ? [m[2].trim()] : []; return; }
+    if (fn) fig[fn] += r + '\n'; else if (nu) uit[nu].push(r); });
+  const figuren = {}; for (const n in fig) { const c = fig[n].match(/<svg[\s\S]*?<\/svg>/i), z = c && aiSchoneSvg(c[0]); if (z) figuren[n] = z; }
+  // een tekening zonder (goede) naam ervoor: op volgorde bij de figuren die nog ontbreken (figuur: _1 in de vraag of uitwerking)
+  const gebruikt = new Set(Object.values(fig).flatMap(f => f.match(/<svg[\s\S]*?<\/svg>/gi) || []));
+  const los = (heel.match(/<svg[\s\S]*?<\/svg>/gi) || []).filter(c => !gebruikt.has(c)).map(aiSchoneSvg).filter(Boolean);
+  const nodig = [...new Set([...t.matchAll(/^\s*(?:[a-p][.)]\s*)?figuur(?:\s+rechts)?\s*:\s*(\S+)\s*$/gim)].map(m => m[1]))].filter(n => !figuren[n]);
+  nodig.forEach(n => { if (los.length) figuren[n] = los.shift(); });
   const reg = k => (uit[k] || []).map(r => r.replace(/\s+$/, '')), schoon = a => { while (a.length && !a[0].trim()) a.shift(); while (a.length && !a[a.length - 1].trim()) a.pop(); return a; };
   const vraag = schoon(reg('VRAAG')), stappen = reg('UITWERKING').map(r => r.replace(/^\s*(?:[-*•]\s+|\d+\.\s+(?=\D))/, '')).filter(r => r.trim());
-  if (!vraag.length && !stappen.length) return null;
+  if (!vraag.length && !stappen.length) {   // alleen tekeningen (de AI geeft een ontbrekende tekening opnieuw): die horen bij de opgave die er al staat
+    const alleen = (heel.match(/<svg[\s\S]*?<\/svg>/gi) || []).filter(c => !gebruikt.has(c)).map(aiSchoneSvg).filter(Boolean);
+    return Object.keys(figuren).length || alleen.length ? { alleenFiguren: true, figuren, los: alleen } : null; }
   return { titel: (reg('TITEL')[0] || '').trim(), nr: (reg('NUMMER')[0] || '').trim(), onderwerp: (reg('ONDERWERP')[0] || '').trim(), vraag: vraag.join('\n'), stappen, figuren };
 }
 function aiVul(tekst) {
   const o = aiLees(tekst);
+  if (o && o.alleenFiguren) {   // een losse tekening na: bij de figuur die nog ontbreekt, of onder zijn eigen naam
+    const tekstNu = $('eVraag').value + '\n' + $('eStappen').value, f = Object.assign({}, eFiguren || {}, o.figuren);
+    const nodig = [...new Set([...tekstNu.matchAll(/^\s*(?:[a-p][.)]\s*)?figuur(?:\s+rechts)?\s*:\s*(\S+)\s*$/gim)].map(m => m[1]))].filter(n => !f[n]);
+    nodig.forEach(n => { if (o.los.length) f[n] = o.los.shift(); });
+    let i = 1; o.los.forEach(z => { while (f['_' + i]) i++; f['_' + i] = z; });
+    eFiguren = f; toonFiguren(); $('aiHand').hidden = true; $('aiTekst').value = '';
+    const nog = nodig.filter(n => !f[n]); melding(nog.length ? `Tekening toegevoegd; nog niet gevonden: ${nog.join(', ')}` : 'Tekening toegevoegd: kijk het na en tik op Bewaren', 4000); return true; }
   if (!o) { $('aiHand').hidden = false; $('aiTekst').focus(); melding('Hierin vind ik geen opgave: plak het hele antwoord van de AI', 4000); return false; }
   // bij Eigen opgaven bepaalt het onderwerp van de AI het hoofdstuk; heb je een hoofdstuk uit een boek gekozen, dan blijft dat staan
   // bij Eigen opgaven is het onderwerp van de AI alleen een suggestie: een gekozen onderwerp blijft staan; bestaat het al, dan wordt dat gekozen
@@ -10012,6 +10035,9 @@ function aiVul(tekst) {
   eFiguren = Object.keys(o.figuren).length ? o.figuren : null; toonFiguren();
   $('aiHand').hidden = true; $('aiTekst').value = '';
   const nf = Object.keys(o.figuren).length;
+  // verwijst de opgave naar een tekening die niet in het antwoord zat (of niet te lezen was): zeg het meteen, met wat je de AI vraagt
+  const mist = [...new Set([...(o.vraag + '\n' + o.stappen.join('\n')).matchAll(/^\s*(?:[a-p][.)]\s*)?figuur(?:\s+rechts)?\s*:\s*(\S+)\s*$/gim)].map(m => m[1]))].filter(n => !o.figuren[n]);
+  if (mist.length) { melding(`De tekening ${mist.join(', ')} zat niet (goed) in het antwoord. Vraag de AI: "Geef FIGUUR ${mist[0]} opnieuw, alleen de svg in één codeblok", kopieer dat en tik weer op Plak het antwoord.`, 9000); return true; }
   melding('Ingevuld' + (nf ? ` met ${nf} ${nf === 1 ? 'tekening' : 'tekeningen'}` : '') + ': kijk het na en tik op Bewaren', 3500); return true;
 }
 /* terug uit de AI-app (ChatGPT, Claude, ...): staat het antwoord al op het klembord en mag de browser dat lezen (Chrome, Edge),
