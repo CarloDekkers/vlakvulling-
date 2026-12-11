@@ -54,7 +54,7 @@ body.telefoon #meerKnop{order:1}body.telefoon #balk .stapk{order:2}   /* telefoo
 .ruimte{flex:1}
 /* stap terug en volgende stap: twee groene knoppen met een driehoekje, rechts in de balk */
 .ik.stapk{background:var(--acc);color:#fff;margin:0 2px}.ik.stapk svg{width:20px;height:20px;fill:#fff;stroke:#fff;stroke-width:1.5;stroke-linejoin:round}
-.ik.stapk:active{filter:brightness(1.15)}
+.ik.stapk:active{filter:brightness(1.15)}#stapTerug{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#stapTerug.houdt{transition:filter .65s linear;filter:brightness(1.45)}
 body.balk-links .ik.stapk,body.balk-rechts .ik.stapk{margin:2px 0}
 #balk .ik.stapk.stapk{padding:0;display:inline-flex;align-items:center;justify-content:center}#balk .ik.stapk.stapk svg{width:20px;height:20px;flex:none}
 @media (max-width:1180px){.naam{display:none}}
@@ -987,7 +987,7 @@ body.begin-open #melding{z-index:970}
     <button class="ik" id="terug" title="Ongedaan maken (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button>
     <button class="ik verberg-smal" id="vooruit" title="Opnieuw (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg></button>
     <button class="ik" id="meerKnop" title="Meer"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
-    <button class="ik stapk" id="stapTerug" title="Stap terug (pijl links)"><svg viewBox="0 0 24 24"><path d="M15.75 4.5L6.75 12l9 7.5z"/></svg></button>
+    <button class="ik stapk" id="stapTerug" title="Stap terug (pijl links); even ingedrukt houden: alle stappen weg"><svg viewBox="0 0 24 24"><path d="M15.75 4.5L6.75 12l9 7.5z"/></svg></button>
     <button class="ik stapk" id="stapKnop" title="Volgende stap (spatie of pijl rechts)"><svg viewBox="0 0 24 24"><path d="M8.25 4.5l9 7.5-9 7.5z"/></svg></button>
   </div>
 </div>
@@ -1035,6 +1035,7 @@ body.begin-open #melding{z-index:970}
     <button data-actie="huiswerk">Huiswerk op de knoppenbalk<small>Een knop naast de prullenbak voor een briefje met het huiswerk, dat op het bord blijft staan</small><span class="schakel" id="huiswerkSchakel"></span></button>
     <button data-actie="volscherm">Volledig scherm<small>Op de iPad: deel, "Zet op beginscherm" voor een app zonder balken</small></button>
     <hr>
+    <button data-actie="stappenWeg">Alle stappen verbergen<small>De opgaven blijven als vraag op het bord staan. Sneller: houd ◀ even ingedrukt</small></button>
     <button data-actie="inktWeg">Alle tekeningen wissen<small>De opgaven blijven staan</small></button>
     <button data-actie="lesBewaar">Les opslaan<small>Het hele bord bij je lessen op dit apparaat, in een map naar keuze</small></button>
     <button data-actie="lesOpen">Les openen<small>Een les kiezen uit je lessen</small></button>
@@ -1193,7 +1194,7 @@ Controleer: kloppen berekeningen en figuren, staat alles (ook svg) in één code
   <div class="dkop"><h2>Hoe werkt Wiskundeles?</h2><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="dinh" style="font-size:16.5px;line-height:1.55">
     <p><b>Opgaven op het bord.</b> Tik op <b>Opgaven</b>, kies een hoofdstuk en een paragraaf (ze openen rechts), tik de opgaven aan die je wilt en tik op <b>Zet op het bord</b>. Ze komen onder elkaar te staan.</p>
-    <p><b>Stap voor stap.</b> Tik op de groene knop <b>▶</b> rechts in de balk voor de volgende stap, of op <b>◀</b> om terug te gaan. Met een presenter of het toetsenbord werkt ook: spatie, pijl rechts of Page Down. Terug: pijl links. De stappen gelden voor de opgave waar je het laatst op tikte of schreef. Met het handje kun je ook gewoon op de opgave tikken.</p>
+    <p><b>Stap voor stap.</b> Tik op de groene knop <b>▶</b> rechts in de balk voor de volgende stap, of op <b>◀</b> om terug te gaan. Met een presenter of het toetsenbord werkt ook: spatie, pijl rechts of Page Down. Terug: pijl links. Houd je <b>◀</b> even ingedrukt, dan verdwijnen alle stappen van alle opgaven en blijven de opgaven als vraag staan (ook via ••• , <b>Alle stappen verbergen</b>; terug met Ongedaan maken). De stappen gelden voor de opgave waar je het laatst op tikte of schreef. Met het handje kun je ook gewoon op de opgave tikken.</p>
     <p><b>Schrijven.</b> Met de pen schrijf je overal, ook in de opgave en in plaatjes. Wat je schrijft blijft bij de opgave, ook als je opgaven weghaalt of stappen toont.</p>
     <p><b>Nette vormen.</b> De <b>pen</b> is om gewoon te schrijven: daar verandert niets aan. Met het gereedschap <b>Vormen</b> (de knop met de lijn en het rondje) wordt alles wat je tekent vanzelf netjes. Wil je dat de pen ook vormen netjes maakt als je hem aan het eind even stilhoudt, zet dat dan aan bij Meer. Een lijn die bijna recht staat, komt precies horizontaal of verticaal.</p>
     <p><b>Laseraanwijzer.</b> Met de knop met het lichtpuntje (of de toets L) wijs je iets aan of omcirkel je het. In de balk staan drie kleuren; tik nog eens op de knop (of op de knop naast de kleuren) voor meer kleuren en een andere dikte. Zolang je aanwijst blijft alles staan; als je de pen optilt, blijft het nog even zichtbaar en vervaagt het dan vanzelf. Er wordt niets bewaard. De aanwijzer blijft aan tot je een ander gereedschap kiest.</p>
@@ -8717,6 +8718,7 @@ function doe(actie, opnieuw = false) {
   if (actie.t === 'erbij') bordData.lijnen.push(...actie.lijnen);
   else if (actie.t === 'weg') { const set = new Set(actie.lijnen); bordData.lijnen = bordData.lijnen.filter(l => !set.has(l)); }
   else if (actie.t === 'vervang') { const set = new Set(actie.weg); bordData.lijnen = bordData.lijnen.filter(l => !set.has(l)).concat(actie.erbij); }
+  else if (actie.t === 'stappen') for (const [id] of actie.voor) { const b = bordData.blokken.find(x => x.id === id); if (b) zetStap(b, 0, false); }
   if (!opnieuw) toekomst.length = 0;
   geschiedenis.push(actie); knoppenBij(); bewaarBord();
   if (actie.t === 'erbij') tekenErbij(actie.lijnen); else tekenAlles();
@@ -8728,9 +8730,16 @@ function ongedaan() {
   if (a.t === 'erbij') { const set = new Set(a.lijnen); bordData.lijnen = bordData.lijnen.filter(l => !set.has(l)); }
   else if (a.t === 'weg') bordData.lijnen.push(...a.lijnen);
   else if (a.t === 'vervang') { const set = new Set(a.erbij); bordData.lijnen = bordData.lijnen.filter(l => !set.has(l)).concat(a.weg); }
+  else if (a.t === 'stappen') { for (const [id, n] of a.voor) { const b = bordData.blokken.find(x => x.id === id); if (b) zetStap(b, n, false); } melding('De stappen staan er weer'); }
   toekomst.push(a); knoppenBij(); bewaarBord(); tekenAlles(); zorgLegeOnder();
 }
 function opnieuw() { const a = toekomst.pop(); if (a) doe(a, true); }
+/* alle stappen van alle opgaven op het bord weg: de opgaven blijven als vraag staan (terug met Ongedaan maken) */
+function alleStappenWeg() {
+  const voor = bordData.blokken.filter(b => b.soort === 'opgave' && (b.stap || 0) > 0).map(b => [b.id, b.stap]);
+  if (!voor.length) { melding('Er staan geen stappen op het bord'); return; }
+  doe({ t: 'stappen', voor }); melding('Alle stappen verborgen. Terug: Ongedaan maken', 2500);
+}
 
 function grenzen(l) {
   if (l.soort === 'tekst') { l.y0 = l.y - l.size; l.y1 = l.y + l.size; return; }
@@ -9679,7 +9688,13 @@ document.addEventListener('pointerdown', e => { if (!e.target.closest('#penPanee
 $('terug').addEventListener('click', ongedaan);
 $('vooruit').addEventListener('click', opnieuw);
 $('stapKnop').addEventListener('click', () => volgendeStap(1));
-$('stapTerug').addEventListener('click', () => volgendeStap(-1));
+// ◀ even ingedrukt houden: alle stappen van alle opgaven weg
+{ let lang = null, gedaan = false; const knop = $('stapTerug');
+  const stop = () => { clearTimeout(lang); lang = null; knop.classList.remove('houdt'); };
+  knop.addEventListener('pointerdown', () => { gedaan = false; knop.classList.add('houdt'); lang = setTimeout(() => { lang = null; gedaan = true; knop.classList.remove('houdt'); alleStappenWeg(); }, 650); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => knop.addEventListener(t, stop));
+  knop.addEventListener('contextmenu', e => e.preventDefault());
+  knop.addEventListener('click', e => { if (gedaan) { gedaan = false; e.preventDefault(); return; } volgendeStap(-1); }); }
 
 document.addEventListener('keydown', e => {
   if (e.target.closest('input, textarea, select, dialog[open]')) return;
@@ -10300,6 +10315,7 @@ $('meer').addEventListener('click', e => {
     else if (d.requestFullscreen || d.webkitRequestFullscreen) (d.requestFullscreen || d.webkitRequestFullscreen).call(d);
     else melding('Op de iPad: tik op deel en dan "Zet op beginscherm"');
   }
+  else if (a === 'stappenWeg') alleStappenWeg();
   else if (a === 'inktWeg' || a === 'nieuwBord') vraagSchoon();
   else if (a === 'uitleg') $('uitleg').showModal();
   else if (a === 'grhulp') grOpen(GR_HULP[0][2], null, true);
