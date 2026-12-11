@@ -6988,7 +6988,7 @@ function openBeeldKeuze() { fotoWaar = null; sluitPenPaneel(); sluitAssenPaneel(
 $('bkFoto').addEventListener('click', () => { $('beeldKeuze').close(); kiesBestand('image/*'); });
 $('bkPdf').addEventListener('click', () => { $('beeldKeuze').close(); kiesBestand('application/pdf,.pdf'); });
 $('bkPlak').addEventListener('click', () => { $('beeldKeuze').close(); plakUitKlembord(); });
-$('bkBord').addEventListener('click', async () => { $('beeldKeuze').close(); const l = bordData.lesId ? await lsDoe('lessen', 'een', bordData.lesId).catch(() => null) : null; lsMap = (l && l.map) || ''; $('lsBestand').click(); });
+$('bkBord').addEventListener('click', () => { $('lsBestand').click(); $('beeldKeuze').close(); lsMap = 'bord'; });   // de iPad opent de bestandskiezer alleen direct na de tik
 /* het klembord lezen. Op de iPad moet dit direct na de tik gebeuren; iPadOS laat dan zelf nog een knopje 'Plakken' zien.
    Soms staat er geen plaatje maar een link of een stukje webpagina met een plaatje erin: dat halen we er dan uit. */
 /* wat voor bestand is het echt? (de iPad geeft een plaatje soms door onder een andere soort) */
@@ -7447,6 +7447,7 @@ async function lesUitBestand(tekst) {
   }
   if (!o || o.soort !== LES_SOORT || !o.bord) return melding('Dit is geen opgeslagen les');
   // een losse les: in de bibliotheek zetten (in de map die open staat) en openen
+  if (lsMap === 'bord') { const l = bordData.lesId ? await lsDoe('lessen', 'een', bordData.lesId).catch(() => null) : null; lsMap = (l && l.map) || ''; }   // in dezelfde klas als het bord dat open staat
   let id = lsId(), naam = o.naam || 'Les';
   const dub = await lsDubbel(naam, lsMap);
   if (dub) { if (confirm(`Er staat al een les "${dub.naam}" in ${lsMap ? 'deze map' : 'je lessen'}. Vervangen door de les uit het bestand?\n\nKies Annuleren om hem ernaast te zetten als "${naam} (2)".`)) id = dub.id;
