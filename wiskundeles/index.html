@@ -4904,7 +4904,7 @@ function gelijkvormigSVG(regel) {
     else if ((m = d.match(/^hoek(?:en)?\s*:\s*(.+)$/i))) for (const h of m[1].split(/,(?!\d)/)) { const q = h.trim().match(/^([A-Z](?:'|_\d)?)\s*(?:=\s*(.+))?$/); if (q) { if (!recht && /^90\s*°?$/.test((q[2] || '').trim())) recht = q[1]; else hoeken.push([q[1], q[2] ? q[2].trim() : '']); } }
     else if ((m = d.match(/^lijn(?:en)?\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(/([A-Z](?:'|_\d)?)([A-Z](?:'|_\d)?)/g)) extra.push([q[1], q[2]]);
     else if ((m = d.match(/^evenwijdig\s*:\s*(.+)$/i))) for (const groep of m[1].split(',')) { const z = [...groep.matchAll(/([A-Z](?:'|_\d)?)([A-Z](?:'|_\d)?)/g)].map(q => [q[1], q[2]]); if (z.length >= 2) evw.push(z); }   // evenwijdig: DQ AB (meer paren met komma's)
-    else if ((m = d.match(/^(stuk|pijl)(?:ken|len)?\s*:\s*(.+)$/i))) for (const q of m[2].matchAll(/([A-Z](?:'|_\d)?)([A-Z](?:'|_\d)?)/g)) keus[[q[1], q[2]].map(x => x.replace(/['_\d]/g, '')).sort().join('')] = m[1].toLowerCase();   // pijl: AB of stuk: AB, zie hieronder
+    else if ((m = d.match(/^(stuk|pijl)(?:ken|len)?\s*:\s*(.+)$/i))) for (const q of m[2].matchAll(/([A-Z](?:'|_\d)?)([A-Z](?:'|_\d)?)/g)) keus[(q[1] + q[2]).split('').sort().join('')] = m[1].toLowerCase();   // pijl: AB of stuk: AB, zie hieronder
     else for (const z of d.split(/,(?!\d)/)) { const q = z.trim().match(/^([A-Z](?:'|_\d)?)([A-Z](?:'|_\d)?)\s*=\s*(.+)$/); if (q) zl.push([q[1], q[2], q[3].trim()]); }
   }
   if (!T1 || !T2 || ![...T1, ...T2].every(n => xy[n])) throw new Error('schrijf bijvoorbeeld: gelijkvormig: A(0,0) B(6,0) C(0,4) D(3,0) E(0,2) ; ABC ~ ADE');
@@ -4920,7 +4920,7 @@ function gelijkvormigSVG(regel) {
   const c2 = zw(z2), M1 = mat(1, true), r2 = z2.map(p => mul(M1, [p[0] - c2[0], p[1] - c2[1]]));
   const d0 = doos(Object.values(xy)), d1 = doos(z1), d2 = doos(r2);
   const bw = d => d[2] - d[0], bh = d => d[3] - d[1];
-  const zk = (a, b) => [a, b].map(q => q.replace(/['_\d]/g, '')).sort().join('');
+  const zk = (a, b) => (a + b).split('').sort().join('');   // de sleutel van een zijde: de tekens op volgorde (ST en ST' blijven verschillend)
   const inZijde = (a, b, c) => { const A = xy[a], B = xy[b], Q = xy[c], L2 = (B[0] - A[0]) ** 2 + (B[1] - A[1]) ** 2; if (!A || !B || !Q || L2 < 1e-12) return false;
     const kr = (B[0] - A[0]) * (Q[1] - A[1]) - (B[1] - A[1]) * (Q[0] - A[0]), t = ((Q[0] - A[0]) * (B[0] - A[0]) + (Q[1] - A[1]) * (B[1] - A[1])) / L2;
     return Math.abs(kr) / Math.sqrt(L2) < 5e-3 * Math.sqrt(L2) && t > -1e-3 && t < 1 + 1e-3; };
@@ -5060,7 +5060,7 @@ function gelijkvormigSVG(regel) {
       // de breedte van de tekst per teken geschat (vet schreefloos: cijfers en letters ruim een halve letterhoogte, komma en spatie smal)
       const kaal = String(t).replace(/\{([^{}/]*)\/([^{}]*)\}/g, '$1').replace(/[_^{}()]/g, ''), tw = 21 * Math.max(0.6, [...kaal].reduce((s, c) => s + (/[,.\s]/.test(c) ? 0.3 : /[−\-+=]/.test(c) ? 0.62 : 0.58), 0)), th = 21 * 0.72;
       const nf = j ? nrm(mul(M1, nn)) : nn, af = Math.max(17, 8 + Math.abs(nf[0]) * tw / 2 + Math.abs(nf[1]) * th / 2);   // de tekst blijft rechtop terwijl de driehoek draait: meet in de eindstand; 8 px vrij van de lijn
-      tekst.push([mid[0] + af * nn[0], mid[1] + af * nn[1], t, '#d62f2f', 21, [a, b].map(q => q.replace(/['_\d]/g, '')).sort().join('')]); }
+      tekst.push([mid[0] + af * nn[0], mid[1] + af * nn[1], t, '#d62f2f', 21, zk(a, b)]); }
     return tekst; };
   // tik 1: alle getallen in de witte figuur; tik 2: de hoeken erbij
   //   (met 'gelijkvormig+: BC CD' in de uitwerking komt een zijde pas bij die tik; de rechte hoeken staan er dan meteen)
