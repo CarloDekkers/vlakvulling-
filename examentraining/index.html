@@ -4081,17 +4081,19 @@ function driehoekSVG(regel, foto = null) {
   if (recht && pt[recht] && namen.includes(recht)) { const [Y, Z] = namen.filter(n => n !== recht), b = boog(recht, Y, Z, 1), z = 20, V = pt[recht];
     svg += `<path class="vs" style="--d:1.8s" d="M${r1(V[0] + z * b.u1[0])} ${r1(V[1] + z * b.u1[1])}l${r1(z * b.u2[0])} ${r1(z * b.u2[1])}l${r1(-z * b.u1[0])} ${r1(-z * b.u1[1])}" fill="none" stroke="#2e2a23" stroke-width="2.5"/>`; }
   for (const [naam, w] of Object.entries(hoeken)) { const h = hoekVan(naam); if (!h || (naam === recht)) continue;
-    const b = boog(...h, 38), bis = nrm([b.u1[0] + b.u2[0], b.u1[1] + b.u2[1]]), V = pt[h[0]];
+    let b = boog(...h, 38); const bis = nrm([b.u1[0] + b.u2[0], b.u1[1] + b.u2[1]]), V = pt[h[0]];
     const tekst = /^#/.test(w) ? w.slice(1) : /^-?[\d.,]+$/.test(w) ? w + '°' : w;   // hoek: C=#1 is een nummer (∠C₁), zonder °
     // bij een kleine hoek schuift de waarde verder de hoek in, zodat hij niet over de benen valt
-    const half = Math.acos(Math.max(-1, Math.min(1, b.u1[0] * b.u2[0] + b.u1[1] * b.u2[1]))) / 2, ha = 5.8 * String(tekst).length, hb = 10;
+    const half = Math.acos(Math.max(-1, Math.min(1, b.u1[0] * b.u2[0] + b.u1[1] * b.u2[1]))) / 2, smal = !!tekst && half < 0.27, fk = smal ? 17 / 21 : 1;   // een smalle hoek (< ca. 30°): kleinere waarde, en het boogje loopt door tot vlak voor de waarde
+    const ha = fk * 5.8 * String(tekst).length, hb = fk * 10;
     const langs = ha * Math.abs(bis[0]) + hb * Math.abs(bis[1]), dwars = ha * Math.abs(bis[1]) + hb * Math.abs(bis[0]);
     const been = Math.min(...[h[1], h[2]].map(n => Math.hypot(pt[n][0] - V[0], pt[n][1] - V[1])));
-    const R = Math.max(66, Math.min(langs + (dwars * Math.cos(half) + 3) / Math.max(Math.sin(half), .02), .8 * been));
+    const R = Math.max(smal ? 52 : 66, Math.min(langs + (dwars * Math.cos(half) + 3) / Math.max(Math.sin(half), .02), .8 * been));
+    if (smal && h.every(n => pt[n])) { const rb = R - langs - 6; if (rb > 38) b = boog(...h, rb); }
     // gekleurde hoek (paar): geen tweede boogje, wel de waarde in dezelfde kleur
     const pk = hoekKleur(h); if (pk) kleurHoek(h, pk, 1.9);
     const kl2 = pk || (paren.length ? '#2e2a23' : '#1f5fd1');   // naast gekleurde paren is een los blauw boogje verwarrend
-    svg += `<g class="vs" style="--d:1.9s">${pk ? '' : `<path d="${b.d}" fill="none" stroke="${kl2}" stroke-width="2.5"/>`}${tekst ? `<text data-hv="${r1(V[0])} ${r1(V[1])} ${Math.round(bis[0] * 1000) / 1000} ${Math.round(bis[1] * 1000) / 1000} ${r1(R)} ${r1(.85 * been)} ${Math.round(half * 1000) / 1000}" x="${r1(V[0] + R * bis[0])}" y="${r1(V[1] + R * bis[1] + 7)}" font-size="21" font-weight="700" text-anchor="middle" fill="${kl2}" paint-order="stroke" stroke="#fff" stroke-width="5">${svgTekst(tekst)}</text>` : ''}</g>`; }
+    svg += `<g class="vs" style="--d:1.9s">${pk ? '' : `<path ${smal ? 'data-smalboog="1" ' : ''}d="${b.d}" fill="none" stroke="${kl2}" stroke-width="2.5"/>`}${tekst ? `<text data-hv="${r1(V[0])} ${r1(V[1])} ${Math.round(bis[0] * 1000) / 1000} ${Math.round(bis[1] * 1000) / 1000} ${r1(R)} ${r1(.85 * been)} ${Math.round(half * 1000) / 1000}" x="${r1(V[0] + R * bis[0])}" y="${r1(V[1] + R * bis[1] + (smal ? 6 : 7))}" ${smal ? 'data-klein="1" ' : ''}font-size="${smal ? 17 : 21}" font-weight="700" text-anchor="middle" fill="${kl2}" paint-order="stroke" stroke="#fff" stroke-width="5">${svgTekst(tekst)}</text>` : ''}</g>`; }
   // letters bij de punten: alle lijnen en cirkels als hindernis, en de hoeken met een boogje of vlakje
   const FS = 26, getekendeLijnen = [...zijden, ...extraLijn, ...stippel].filter(([a, b]) => pt[a] && pt[b]).map(([a, b]) => [pt[a], pt[b]]);
   for (const l of licht) { const a = l.match(/[A-Z](?:'|_\d)?/g); if (a && a.length === 2 && pt[a[0]] && pt[a[1]]) getekendeLijnen.push([pt[a[0]], pt[a[1]]]); }
@@ -4771,7 +4773,7 @@ function figTekstMaat(g) {
   const k = Math.min(1.3, Math.max(1, 1 / r)); g._k = k;
   g.querySelectorAll('[font-size]').forEach(t => { if (t.closest('[data-kolom]')) return;
     const o = t.dataset.fs ?? (t.dataset.fs = t.getAttribute('font-size')); if (!/^[\d.]+$/.test(o)) return;
-    t._kt = Math.min(2, Math.max(k, FIG_MIN / (o * r))); t.setAttribute('font-size', Math.round(o * t._kt * 10) / 10); });
+    t._kt = Math.min(2, Math.max(k, (t.dataset.klein ? 0.8 : 1) * FIG_MIN / (o * r))); t.setAttribute('font-size', Math.round(o * t._kt * 10) / 10); });   // de waarde in een smalle hoek iets kleiner
   // een kolomvector (twee getallen onder elkaar tussen haakjes) groeit als geheel mee
   g.querySelectorAll('[data-kolom]').forEach(v => { const [x, y, o] = v.dataset.kolom.split(' ').map(Number), kv = Math.min(2, Math.max(k, FIG_MIN / (o * r)));
     v.setAttribute('transform', `translate(${x} ${y}) scale(${Math.round(kv * 100) / 100}) translate(${-x} ${-y})`); });
@@ -4898,6 +4900,12 @@ function figLabels(g) {
       if (r0 < s0 && sc < kScore) { kScore = sc; keus = [dx, dy]; } }
     if (keus) { t.setAttribute('transform', `translate(${Math.round(keus[0] * 10) / 10} ${Math.round(keus[1] * 10) / 10})`); dozen.set(t, doos(t)); }
   }
+  // een smalle hoek: het boogje loopt door tot vlak voor de waarde (ook nadat die groter werd of verschoof)
+  for (const t of teksten) { const hv = t.dataset.hv, p = t.previousElementSibling; if (!hv || !p || !p.dataset.smalboog) continue;
+    const [vx, vy, bx, by, , , half] = hv.split(' ').map(Number), b = dozen.get(t), iy = b.height * 0.2;
+    const cx = b.x + b.width / 2 - vx, cy = b.y + b.height / 2 - vy, r = cx * bx + cy * by - (b.width / 2 * Math.abs(bx) + (b.height / 2 - iy) * Math.abs(by)) - 5;
+    if (!(r > 20)) continue; const rot = a => [bx * Math.cos(a) - by * Math.sin(a), bx * Math.sin(a) + by * Math.cos(a)], u1 = rot(-half), u2 = rot(half), f = v => Math.round(v * 10) / 10;
+    p.setAttribute('d', `M${f(vx + r * u1[0])} ${f(vy + r * u1[1])}A${f(r)} ${f(r)} 0 0 1 ${f(vx + r * u2[0])} ${f(vy + r * u2[1])}`); }
   // de lengte bij een zijde (na het vergroten) die zijn zijde of een andere lijn raakt: verder van de zijde af, of een stukje erlangs
   for (const t of teksten) { const zv = t.dataset.zv; if (!zv || t.getAttribute('transform')) continue;
     const [nx, ny] = zv.split(' ').map(Number), b = dozen.get(t);
