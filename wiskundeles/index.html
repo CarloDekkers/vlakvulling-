@@ -4893,12 +4893,13 @@ function gelijkvormigSVG(regel) {
   const delen = regel.split(';').map(x => x.trim()).filter(Boolean);
   const PUNT = /([A-Z](?:'|_\d)?)\s*\(\s*(-?[\d.]+)\s*[,;]\s*(-?[\d.]+)\s*\)/g;
   const xy = {}; for (const q of (delen.shift() || '').matchAll(PUNT)) xy[q[1]] = [+q[2], -q[3]];   // y naar beneden
-  let T1, T2, recht = null; const zl = [], hoeken = [], extra = [], keus = {};
+  let T1, T2, recht = null; const zl = [], hoeken = [], extra = [], keus = {}, evw = [];
   for (const d of delen) { let m;
     if ((m = d.match(/^((?:[A-Z](?:'|_\d)?){3})\s*[~∼]\s*((?:[A-Z](?:'|_\d)?){3})$/))) { T1 = m[1].match(/[A-Z](?:'|_\d)?/g); T2 = m[2].match(/[A-Z](?:'|_\d)?/g); }
     else if ((m = d.match(/^recht(?:e hoek)?\s*:\s*([A-Z](?:'|_\d)?)/i))) recht = m[1];
     else if ((m = d.match(/^hoek(?:en)?\s*:\s*(.+)$/i))) for (const h of m[1].split(/,(?!\d)/)) { const q = h.trim().match(/^([A-Z](?:'|_\d)?)\s*(?:=\s*(.+))?$/); if (q) { if (!recht && /^90\s*°?$/.test((q[2] || '').trim())) recht = q[1]; else hoeken.push([q[1], q[2] ? q[2].trim() : '']); } }
     else if ((m = d.match(/^lijn(?:en)?\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(/([A-Z](?:'|_\d)?)([A-Z](?:'|_\d)?)/g)) extra.push([q[1], q[2]]);
+    else if ((m = d.match(/^evenwijdig\s*:\s*(.+)$/i))) for (const groep of m[1].split(',')) { const z = [...groep.matchAll(/([A-Z](?:'|_\d)?)([A-Z](?:'|_\d)?)/g)].map(q => [q[1], q[2]]); if (z.length >= 2) evw.push(z); }   // evenwijdig: DQ AB (meer paren met komma's)
     else if ((m = d.match(/^(stuk|pijl)(?:ken|len)?\s*:\s*(.+)$/i))) for (const q of m[2].matchAll(/([A-Z](?:'|_\d)?)([A-Z](?:'|_\d)?)/g)) keus[[q[1], q[2]].map(x => x.replace(/['_\d]/g, '')).sort().join('')] = m[1].toLowerCase();   // pijl: AB of stuk: AB, zie hieronder
     else for (const z of d.split(/,(?!\d)/)) { const q = z.trim().match(/^([A-Z](?:'|_\d)?)([A-Z](?:'|_\d)?)\s*=\s*(.+)$/); if (q) zl.push([q[1], q[2], q[3].trim()]); }
   }
@@ -5023,6 +5024,13 @@ function gelijkvormigSVG(regel) {
     if (gevonden) [t[0], t[1]] = gevonden; }
   for (const n of Object.keys(xy)) { const c = plek0[n];
     svg += `<text class="vs" style="--d:.9s" x="${r1(c[0])}" y="${r1(c[1] + 23 * 0.36)}" font-family='${LETTER_FONT}' font-size="23" font-style="italic" text-anchor="middle" fill="#6f675a">${puntNaam(n)}</text>`; }
+  // evenwijdige lijnen: pijltjes in dezelfde richting (tweede paar: dubbele pijltjes), in de witte figuur
+  evw.forEach((groep, gi) => { let u0 = null;
+    for (const [a, b] of groep) { if (!xy[a] || !xy[b]) continue; const P = S(xy[a]), Q = S(xy[b]); let u = nrm([Q[0] - P[0], Q[1] - P[1]]);
+      if (!u0) u0 = u; else if (u[0] * u0[0] + u[1] * u0[1] < 0) u = [-u[0], -u[1]];
+      const n = [-u[1], u[0]], L = Math.hypot(Q[0] - P[0], Q[1] - P[1]), c = [(P[0] + Q[0]) / 2 + Math.max(10, 0.24 * L) * u[0], (P[1] + Q[1]) / 2 + Math.max(10, 0.24 * L) * u[1]];   // voorbij het midden: daar staat het getal
+      for (let k = 0; k <= gi && k < 3; k++) { const t = [c[0] + k * 9 * u[0], c[1] + k * 9 * u[1]];
+        svg += `<path class="vs" style="--d:${r1(lijnen.length * 0.18 + 0.4)}s" d="M${r1(t[0] - 13 * u[0] + 6.5 * n[0])} ${r1(t[1] - 13 * u[1] + 6.5 * n[1])}L${r1(t[0])} ${r1(t[1])}L${r1(t[0] - 13 * u[0] - 6.5 * n[0])} ${r1(t[1] - 13 * u[1] - 6.5 * n[1])}" fill="none" stroke="#d62f2f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`; } } });
   // twee kopieën die naar rechts schuiven
   const KL = ['#1f5fd1', '#e07b12'], HK = ['#1f8a4c', '#8a3fc4', '#d62f2f'];
   const tekstSVG = ([x, y, t, kleur, fs], extra) => `<text ${extra}${/^[•×]$/.test(t) ? ' data-vast' : ''} x="${r1(x)}" y="${r1(y + fs * .35)}" font-size="${fs}" font-weight="${/^[A-Z](?:'|_\d)?$/.test(t) ? 400 : 800}"${/^[A-Z](?:'|_\d)?$/.test(t) ? ` font-style="italic" font-family='${LETTER_FONT}'` : ''} text-anchor="middle" fill="${kleur}" paint-order="stroke" stroke="#fff" stroke-width="5">${svgTekst(String(t).replace(/(\d)\.(\d)/g, '$1,$2'))}</text>`;
