@@ -465,8 +465,25 @@ label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:va
 .schakel.aan{background:var(--acc)}.schakel.aan::after{left:23px}
 .keuzes{display:flex;gap:6px;margin-left:auto}
 .keuzes span{border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:14px}
-.keuzes span.aan{background:var(--ink);color:#fff;border-color:var(--ink)}
-@media (max-width:440px){.menu-lijst button:has(.keuzes){flex-wrap:wrap;row-gap:6px}}   /* smal scherm: de keuzes onder de tekst als ze er niet naast passen, anders schuift het menu opzij */
+.keuzes span.aan{background:var(--acc);color:#fff;border-color:var(--acc)}
+#meer [data-actie=strook]{display:none}body:has(#balk.smal) #meer [data-actie=strook]{display:flex}html.telefoon #meer [data-actie=strook]{display:none!important}   /* Ruimte erbij staat al op de balk; alleen als die knop in een heel smal venster wegvalt, staat hij hier */
+#meer .mtabs{display:flex;gap:2px;background:#e9e1d1;border-radius:12px;padding:4px;margin:6px 20px 10px}
+#meer .mtabs button{flex:1;min-width:0;border:0;background:none;padding:9px 4px;border-radius:9px;font:800 16px Nunito,system-ui,sans-serif;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#meer .mtabs button.aan{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0002}
+#meer .mtabs button[hidden]{display:none}
+#meer .mtab-inh{height:min(560px,calc(92vh - 190px));height:min(560px,calc(92dvh - 190px));max-height:none;padding:4px 20px 18px;box-sizing:border-box}
+#meer .mtab[hidden]{display:none!important}
+#meer .mt{flex:1;min-width:0}#meer .mt small{margin-top:2px}
+#meer .mkaart{background:#fff;border-radius:14px;box-shadow:0 0 0 1px var(--line);overflow:hidden}
+#meer .mkaart>button{padding:13px 16px;gap:14px;border-radius:0;border-top:1px solid #eee5d3;margin-top:-1px}
+#meer .macties{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+#meer .macties>button{background:#fff;border-radius:14px;box-shadow:0 0 0 1px var(--line);padding:14px;gap:14px}
+#meer .macties>button:hover,#meer .mkaart>button:hover{background:#fbf8f1}
+#meer .mico{width:42px;height:42px;border-radius:12px;background:#eef1e8;display:grid;place-items:center;flex:none}
+#meer .mico svg{width:24px;height:24px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#meer .mtabs .kort{display:none}
+@media (max-width:560px){#meer .mtabs .lang{display:none}#meer .mtabs .kort{display:inline}#meer .macties{grid-template-columns:1fr;gap:8px}#meer .macties>button{padding:10px 12px}#meer .mtabs{margin:4px 14px 8px}#meer .mtabs button{font-size:14.5px;padding:8px 2px}#meer .mtab-inh{padding:2px 14px 14px}#meer .mkaart>button{padding:12px}}
+@media (max-width:440px){.menu-lijst button:has(.keuzes){flex-wrap:wrap;row-gap:6px}#meer .menu-lijst button:has(.keuzes) .mt:has(small){flex-basis:100%}}   /* smal scherm: de keuzes onder de tekst als ze er niet naast passen, anders schuift het menu opzij */
 #melding{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:.25s;z-index:50;pointer-events:none}
 #melding.zien{opacity:1;transform:translate(-50%,0)}
 #terugBalk{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:var(--ink);color:#fff;padding:8px 8px 8px 18px;border-radius:14px;font-weight:700;z-index:55;box-shadow:0 8px 24px #0004}
@@ -1032,35 +1049,38 @@ body.begin-open #melding{z-index:970}
 
 <dialog id="meer">
   <div class="dkop"><h2>Bord</h2><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="dinh menu-lijst">
-    <button data-actie="grzelf">Grafische rekenmachine: zelf rekenen<small>Een werkende GR: Y=, grafiek, tabel, berekenen, wisk</small></button>
-    <button data-actie="grhulp">Grafische rekenmachine (TI-84)<small>Zo werkt de GR: kijk welke toetsen je indrukt, met voorbeelden</small></button>
-    <button data-actie="beeld">Afbeelding of PDF toevoegen<small>Uit je foto's of een map, of een gekopieerd plaatje plakken; van een PDF kies je de pagina's</small></button>
-    <button data-actie="strook">Ruimte erbij<small>Een leeg blad onderaan, of links, rechts of aan allebei de kanten een strook om in te schrijven</small></button>
-    <button data-actie="assen">Assenstelsel toevoegen<small>Komt op de plek waar je nu bent; daarna kun je het overal heen slepen</small></button>
-    <hr>
-    <button data-actie="balkPlek">Knoppenbalk<span class="keuzes" id="balkKeuze"><span data-b="">boven</span><span data-b="onder">onder</span><span data-b="links">links</span><span data-b="rechts">rechts</span></span></button>
-    <button data-actie="zoom">Grootte<span class="keuzes" id="zoomKeuze"><span data-z="0.8">klein</span><span data-z="1">normaal</span><span data-z="1.25">groot</span></span></button>
-    <button data-actie="naast">Uitwerking naast de figuur<small>De figuur links en de berekening rechts ernaast. Uit: de berekening komt onder de figuur</small><span class="schakel" id="naastSchakel"></span></button>
-    <button data-actie="twee">Twee bladen naast elkaar<small>Blad 1 en 2 naast elkaar, 3 en 4 daaronder, enzovoort. Alles wordt kleiner; met twee vingers zoom je in. Stroken opzij staan dan even uit. Is het scherm te smal (iPad rechtop), dan staan ze vanzelf weer onder elkaar</small><span class="schakel" id="tweeSchakel"></span></button>
-    <button data-actie="streep">Stippellijn tussen de bladen<small>Aan: de bladen sluiten op elkaar aan, met een stippellijn ertussen. Uit: tussen de bladen zit een lege ruimte<span class="nietTel">. Bij twee bladen naast elkaar geldt dit voor de bladen onder elkaar; tussen links en rechts blijft altijd ruimte</span></small><span class="schakel" id="streepSchakel"></span></button>
-    <button data-actie="vraagVast">Vraag blijft bovenaan staan<small>Scrol je door de uitwerking, dan blijft de opgave in het beige vak bovenaan in beeld. Is de vraag lang, tik er dan op met het handje om hem helemaal te zien. Bij twee bladen naast elkaar blijft boven elk blad zijn eigen opgave staan</small><span class="schakel" id="vraagVastSchakel"></span></button>
-    <button data-actie="graden">Graden bij hoekboogjes<small>Teken je een boogje in een hoek tussen twee lijnen, dan zet de app het aantal graden erbij</small><span class="schakel" id="gradenSchakel"></span></button>
-    <button data-actie="penVorm">Pen herkent vormen bij stilhouden<small>Uit: de pen schrijft alleen en vormen maak je met het gereedschap Vormen. Aan: houd je de pen aan het eind even stil, dan wordt de vorm ook netjes</small><span class="schakel" id="penVormSchakel"></span></button>
-    <button data-actie="glad">Gladde inkt<small>Hoe sterk het trillen van je hand wordt gladgestreken als je schrijft</small><span class="keuzes" id="gladKeuze"><span data-g="0">minder</span><span data-g="1">normaal</span><span data-g="2">meer</span></span></button>
-    <button data-actie="alleenPen">Alleen de pen schrijft<small>Met je vinger schuif je dan het bord. Gaat vanzelf aan als je een pen (Apple Pencil) gebruikt.</small><span class="schakel" id="alleenPenSchakel"></span></button>
-    <button data-actie="timer">Timer op de knoppenbalk<small>Een knop naast de prullenbak voor een klokje dat aftelt, bijvoorbeeld 10 minuten voor een opdracht</small><span class="schakel" id="timerSchakel"></span></button>
-    <button data-actie="huiswerk">Huiswerk op de knoppenbalk<small>Een knop naast de prullenbak voor een briefje met het huiswerk, dat op het bord blijft staan</small><span class="schakel" id="huiswerkSchakel"></span></button>
-    <button data-actie="volscherm">Volledig scherm<small>Op de iPad: deel, "Zet op beginscherm" voor een app zonder balken</small></button>
-    <hr>
-    <button data-actie="stappenWeg">Alle stappen verbergen<small>De opgaven blijven als vraag op het bord staan. Sneller: houd ◀ even ingedrukt</small></button>
-    <button data-actie="inktWeg">Alle tekeningen wissen<small>De opgaven blijven staan</small></button>
-    <button data-actie="lesBewaar">Les opslaan<small>Het hele bord bij je lessen op dit apparaat, in een map naar keuze</small></button>
-    <button data-actie="lesOpen">Les openen<small>Een les kiezen uit je lessen</small></button>
-    <button data-actie="delen">Delen als pdf<small>Het bord als pdf: mailen, appen, bewaren in Bestanden of downloaden</small></button>
-    <button data-actie="afdrukken">Afdrukken<small>Het hele bord op A4, precies zoals het er staat: opgaven, stappen, tekeningen en wat je erbij schreef</small></button>
-    <button data-actie="nieuwBord">Nieuw bord<small>Alles van het bord halen</small></button>
-    <button data-actie="uitleg">Hoe werkt het?</button>
+  <div class="mtabs"><button data-tab="bord" class="aan">Bord</button><button data-tab="weergave">Weergave</button><button data-tab="schrijven">Schrijven</button><button data-tab="balk"><span class="lang">Knoppenbalk</span><span class="kort">Balk</span></button></div>
+  <div class="dinh menu-lijst mtab-inh">
+    <div class="mtab macties" data-tab="bord">
+      <button data-actie="lesBewaar"><span class="mico"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg></span><span class="mt">Les opslaan<small>Het hele bord bij je lessen op dit apparaat, in een map naar keuze</small></span></button>
+      <button data-actie="lesOpen"><span class="mico"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg></span><span class="mt">Les openen<small>Een les kiezen uit je lessen</small></span></button>
+      <button data-actie="delen"><span class="mico"><svg viewBox="0 0 24 24"><path d="M12 15V3.5M8 7.5l4-4 4 4"/><path d="M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5H16"/></svg></span><span class="mt">Delen als pdf<small>Het bord als pdf: mailen, appen, bewaren in Bestanden of downloaden</small></span></button>
+      <button data-actie="afdrukken"><span class="mico"><svg viewBox="0 0 24 24"><path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/></svg></span><span class="mt">Afdrukken<small>Het hele bord op A4, precies zoals het er staat: opgaven, stappen, tekeningen en wat je erbij schreef</small></span></button>
+      <button data-actie="nieuwBord"><span class="mico"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M12 10v7M8.5 13.5h7"/></svg></span><span class="mt">Nieuw bord<small>Alles van het bord halen</small></span></button>
+      <button data-actie="inktWeg"><span class="mico"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7 16l9-9 3 3-9 9H7z"/></svg></span><span class="mt">Alle tekeningen wissen<small>De opgaven blijven staan</small></span></button>
+      <button data-actie="stappenWeg"><span class="mico"><svg viewBox="0 0 24 24"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><path d="M4 4l16 16"/></svg></span><span class="mt">Alle stappen verbergen<small>De opgaven blijven als vraag op het bord staan. Sneller: houd ◀ even ingedrukt</small></span></button>
+      <button data-actie="strook"><span class="mico"><svg viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 005 4.5v15A1.5 1.5 0 006.5 21h11a1.5 1.5 0 001.5-1.5V8z"/><path d="M14 3v5h5"/><path d="M12 11.5v6M9 14.5h6"/></svg></span><span class="mt">Ruimte erbij<small>Een leeg blad onderaan, of links, rechts of aan allebei de kanten een strook om in te schrijven</small></span></button>
+      <button data-actie="uitleg"><span class="mico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .7-1.5 1.2-1.5 2.5M12 17h.01"/></svg></span><span class="mt">Hoe werkt het?<small>Uitleg over alle knoppen en gebaren</small></span></button>
+    </div>
+    <div class="mtab mkaart" data-tab="weergave" hidden>
+      <button data-actie="zoom"><span class="mt">Grootte</span><span class="keuzes" id="zoomKeuze"><span data-z="0.8">klein</span><span data-z="1">normaal</span><span data-z="1.25">groot</span></span></button>
+      <button data-actie="naast"><span class="mt">Uitwerking naast de figuur<small>De figuur links en de berekening rechts ernaast. Uit: de berekening komt onder de figuur</small></span><span class="schakel" id="naastSchakel"></span></button>
+      <button data-actie="twee"><span class="mt">Twee bladen naast elkaar<small>Blad 1 en 2 naast elkaar, 3 en 4 daaronder, enzovoort. Alles wordt kleiner; met twee vingers zoom je in. Stroken opzij staan dan even uit. Is het scherm te smal (iPad rechtop), dan staan ze vanzelf weer onder elkaar</small></span><span class="schakel" id="tweeSchakel"></span></button>
+      <button data-actie="streep"><span class="mt">Stippellijn tussen de bladen<small>Aan: de bladen sluiten op elkaar aan, met een stippellijn ertussen. Uit: tussen de bladen zit een lege ruimte<span class="nietTel">. Bij twee bladen naast elkaar geldt dit voor de bladen onder elkaar; tussen links en rechts blijft altijd ruimte</span></small></span><span class="schakel" id="streepSchakel"></span></button>
+      <button data-actie="vraagVast"><span class="mt">Vraag blijft bovenaan staan<small>Scrol je door de uitwerking, dan blijft de opgave in het beige vak bovenaan in beeld. Is de vraag lang, tik er dan op met het handje om hem helemaal te zien. Bij twee bladen naast elkaar blijft boven elk blad zijn eigen opgave staan</small></span><span class="schakel" id="vraagVastSchakel"></span></button>
+      <button data-actie="volscherm"><span class="mt">Volledig scherm<small>Op de iPad: deel, "Zet op beginscherm" voor een app zonder balken</small></span></button>
+    </div>
+    <div class="mtab mkaart" data-tab="schrijven" hidden>
+      <button data-actie="graden"><span class="mt">Graden bij hoekboogjes<small>Teken je een boogje in een hoek tussen twee lijnen, dan zet de app het aantal graden erbij</small></span><span class="schakel" id="gradenSchakel"></span></button>
+      <button data-actie="penVorm"><span class="mt">Pen herkent vormen bij stilhouden<small>Uit: de pen schrijft alleen en vormen maak je met het gereedschap Vormen. Aan: houd je de pen aan het eind even stil, dan wordt de vorm ook netjes</small></span><span class="schakel" id="penVormSchakel"></span></button>
+      <button data-actie="glad"><span class="mt">Gladde inkt<small>Hoe sterk het trillen van je hand wordt gladgestreken als je schrijft</small></span><span class="keuzes" id="gladKeuze"><span data-g="0">minder</span><span data-g="1">normaal</span><span data-g="2">meer</span></span></button>
+      <button data-actie="alleenPen"><span class="mt">Alleen de pen schrijft<small>Met je vinger schuif je dan het bord. Gaat vanzelf aan als je een pen (Apple Pencil) gebruikt.</small></span><span class="schakel" id="alleenPenSchakel"></span></button>
+    </div>
+    <div class="mtab mkaart" data-tab="balk" hidden>
+      <button data-actie="balkPlek"><span class="mt">Knoppenbalk</span><span class="keuzes" id="balkKeuze"><span data-b="">boven</span><span data-b="onder">onder</span><span data-b="links">links</span><span data-b="rechts">rechts</span></span></button>
+      <button data-actie="timer"><span class="mt">Timer op de knoppenbalk<small>Een knop naast de prullenbak voor een klokje dat aftelt, bijvoorbeeld 10 minuten voor een opdracht</small></span><span class="schakel" id="timerSchakel"></span></button>
+      <button data-actie="huiswerk"><span class="mt">Huiswerk op de knoppenbalk<small>Een knop naast de prullenbak voor een briefje met het huiswerk, dat op het bord blijft staan</small></span><span class="schakel" id="huiswerkSchakel"></span></button>
+    </div>
   </div>
 </dialog>
 
@@ -10592,7 +10612,19 @@ function plaatsPopup(pp, knop) {
 function zetAchtergrond(a) { inst.achtergrond = a; bewaarInst(); vel.className = ''; strookMaat(); }   // papier staat nu per leeg blad en per strook (knop Ruimte erbij)
 function zetZoom(z) { inst.zoom = z; bewaarInst(); document.querySelectorAll('#zoomKeuze span').forEach(x => x.classList.toggle('aan', +x.dataset.z === z)); schaal(); }
 function toonPen() { $('alleenPenSchakel').classList.toggle('aan', inst.alleenPen || penGezien); $('gradenSchakel').classList.toggle('aan', !!inst.graden); $('tweeSchakel').classList.toggle('aan', !!inst.twee); $('streepSchakel').classList.toggle('aan', !!inst.streep); $('vraagVastSchakel').classList.toggle('aan', !!inst.vraagVast); $('penVormSchakel').classList.toggle('aan', !!inst.penVorm); $('naastSchakel').classList.toggle('aan', inst.naast !== false); $('timerSchakel').classList.toggle('aan', !!inst.timer); $('huiswerkSchakel').classList.toggle('aan', !!inst.huiswerk); }
-$('meerKnop').addEventListener('click', () => { toonPen(); $('meer').showModal(); });
+let meerTab = 'bord';   // het Bord-menu: tabbladen; onthoudt het laatste tabblad
+function toonMeerTab(t) {
+  const tabs = [...document.querySelectorAll('#meer .mtabs [data-tab]')];
+  for (const k of tabs) { const p = document.querySelector(`#meer .mtab[data-tab="${k.dataset.tab}"]`);   // een tabblad zonder zichtbare knoppen (telefoon) valt weg
+    k.hidden = ![...p.children].some(x => getComputedStyle(x).display !== 'none'); }
+  if (!tabs.some(k => k.dataset.tab === t && !k.hidden)) t = 'bord';
+  meerTab = t;
+  for (const k of tabs) k.classList.toggle('aan', k.dataset.tab === t);
+  document.querySelectorAll('#meer .mtab').forEach(p => p.hidden = p.dataset.tab !== t);
+  document.querySelector('#meer .mtab-inh').scrollTop = 0;
+}
+document.querySelector('#meer .mtabs').addEventListener('click', e => { const k = e.target.closest('[data-tab]'); if (k) toonMeerTab(k.dataset.tab); });
+$('meerKnop').addEventListener('click', () => { toonPen(); toonMeerTab(meerTab); $('meer').showModal(); });
 $('meer').addEventListener('click', e => {
   const b = e.target.closest('[data-actie]'); if (!b) return;
   const a = b.dataset.actie;
