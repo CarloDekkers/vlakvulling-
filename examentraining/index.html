@@ -165,6 +165,8 @@ canvas.inkt{position:fixed;left:0;top:calc(var(--balk) + env(safe-area-inset-top
 .blok{position:relative;padding:34px 60px 0;font-size:28px;line-height:1.45;color:#1f1d19}
 .blok.leeg{padding:0}
 .blok+.blok{border-top:2px dashed #e5dccb}
+/* standaard een lege ruimte tussen de bladen; menu ••• → Stippellijn tussen de bladen */
+body:not(.streep) #vel{background:transparent;box-shadow:none}body:not(.streep) .blok{background:#fff;box-shadow:0 2px 18px #5c54462a}body:not(.streep) .blok+.blok{border-top:0;margin-top:60px}
 .opgave .kop{display:flex;align-items:center;gap:14px;margin-bottom:10px}
 .opgave .label{background:var(--acc);color:#fff;font-weight:800;font-size:20px;border-radius:10px;padding:4px 14px;white-space:nowrap}
 .opgave .titel{font-weight:800;font-size:26px;flex:1}
@@ -660,6 +662,7 @@ dialog.pdfdlg{max-width:min(1100px,96vw);display:none;flex-direction:column;heig
     <button data-actie="balkPlek">Knoppenbalk<span class="keuzes" id="balkKeuze"><span data-b="">boven</span><span data-b="onder">onder</span><span data-b="links">links</span><span data-b="rechts">rechts</span></span></button>
     <button data-actie="zoom">Grootte<span class="keuzes" id="zoomKeuze"><span data-z="0.8">klein</span><span data-z="1">normaal</span><span data-z="1.25">groot</span></span></button>
     <button data-actie="naast">Uitwerking naast de figuur<small>De figuur links en de berekening rechts ernaast. Uit: de berekening komt onder de figuur</small><span class="schakel" id="naastSchakel"></span></button>
+    <button data-actie="streep">Stippellijn tussen de bladen<small>Aan: de bladen sluiten op elkaar aan, met een stippellijn ertussen. Uit: tussen de bladen zit een lege ruimte</small><span class="schakel" id="streepSchakel"></span></button>
     <button data-actie="graden">Graden bij hoekboogjes<small>Teken je een boogje in een hoek tussen twee lijnen, dan zet de app het aantal graden erbij</small><span class="schakel" id="gradenSchakel"></span></button>
     <button data-actie="penVorm">Pen herkent vormen bij stilhouden<small>Uit: de pen schrijft alleen en vormen maak je met het gereedschap Vormen. Aan: houd je de pen aan het eind even stil, dan wordt de vorm ook netjes</small><span class="schakel" id="penVormSchakel"></span></button>
     <button data-actie="glad">Gladde inkt<small>Hoe sterk het trillen van je hand wordt gladgestreken als je schrijft</small><span class="keuzes" id="gladKeuze"><span data-g="0">minder</span><span data-g="1">normaal</span><span data-g="2">meer</span></span></button>
@@ -5608,6 +5611,12 @@ function naarVel(e) {
   const r = bord.getBoundingClientRect(), o = oorsprong();
   return [(e.clientX - r.left - o.x) / s, (e.clientY - r.top - o.y) / s];
 }
+function zetStreep(aan) {   // stippellijn tussen de bladen (aan) of een lege ruimte (uit, standaard)
+  const bl = bladInBeeld(), el0 = bl && blokEl(bl.id), voor = el0 ? el0.offsetTop * s + schaalEl.offsetTop - bord.scrollTop : 0;
+  inst.streep = aan; bewaarInst(); document.body.classList.toggle('streep', aan); toonPen(); schaal(false);
+  const el = bl && blokEl(bl.id); if (el) bord.scrollTop = Math.max(0, el.offsetTop * s + schaalEl.offsetTop - voor);
+  tekenAlles();
+}
 function blokTops() { const m = {}; for (const el of vel.children) m[el.dataset.id] = el.offsetTop; return m; }
 function blokBijY(y) {
   let id = bordData.blokken[0].id;
@@ -6221,7 +6230,11 @@ function snoei(org, kl, a, b) {
     if (o.children.length) snoei(o, k, a, b);                  // deels erin: dieper kijken
   }
 }
-function bouwAfdruk() {
+function bouwAfdruk() {   // op papier geen lege ruimte tussen de bladen
+  const gat = !document.body.classList.contains('streep'); if (gat) document.body.classList.add('streep');
+  try { return bouwAfdruk1(); } finally { if (gat) { document.body.classList.remove('streep'); tekenAlles(); } }
+}
+function bouwAfdruk1() {
   sluitPenPaneel(); sluitAssenPaneel(); greep = null; tekenLive();
   const oud = $('afdruk'); if (oud) oud.remove();
   const L = strookL(), R = strookR(), x0 = -L * STROOK, W = VELB + (L + R) * STROOK;
@@ -8319,7 +8332,7 @@ function plaatsPopup(pp, knop) {
 }
 function zetAchtergrond(a) { inst.achtergrond = a; bewaarInst(); vel.className = ''; strookMaat(); }   // papier staat nu per leeg blad en per strook (knop Ruimte erbij)
 function zetZoom(z) { inst.zoom = z; bewaarInst(); document.querySelectorAll('#zoomKeuze span').forEach(x => x.classList.toggle('aan', +x.dataset.z === z)); schaal(); }
-function toonPen() { $('alleenPenSchakel').classList.toggle('aan', inst.alleenPen || penGezien); $('gradenSchakel').classList.toggle('aan', !!inst.graden); $('penVormSchakel').classList.toggle('aan', !!inst.penVorm); $('naastSchakel').classList.toggle('aan', inst.naast !== false); }
+function toonPen() { $('alleenPenSchakel').classList.toggle('aan', inst.alleenPen || penGezien); $('gradenSchakel').classList.toggle('aan', !!inst.graden); $('penVormSchakel').classList.toggle('aan', !!inst.penVorm); $('naastSchakel').classList.toggle('aan', inst.naast !== false); $('streepSchakel').classList.toggle('aan', !!inst.streep); }
 $('meerKnop').addEventListener('click', () => { toonPen(); $('meer').showModal(); });
 $('meer').addEventListener('click', e => {
   const b = e.target.closest('[data-actie]'); if (!b) return;
@@ -8330,6 +8343,7 @@ $('meer').addEventListener('click', e => {
   if (a === 'glad') { const sp = e.target.closest('[data-g]'); if (sp) { inst.glad = +sp.dataset.g; bewaarInst(); zetGlad(); } return; }
   if (a === 'naast') { inst.naast = inst.naast === false; bewaarInst(); toonPen(); tekenBlokken(); return; }
   if (a === 'graden') { inst.graden = !inst.graden; bewaarInst(); toonPen(); return; }
+  if (a === 'streep') { zetStreep(!inst.streep); return; }
   if (a === 'penVorm') { inst.penVorm = !inst.penVorm; bewaarInst(); toonPen(); return; }
   if (a === 'alleenPen') { const aan = !(inst.alleenPen || penGezien); inst.alleenPen = aan; penGezien = aan && penGezien; opslag.schrijf('penGezien', penGezien); bewaarInst(); toonPen(); return; }
   $('meer').close();
@@ -8378,7 +8392,7 @@ let mt; function melding(t, ms = 2200) { const m = $('melding'); m.textContent =
 
 /* ================= start ================= */
 for (const l of bordData.lijnen) if (l.y0 == null) grenzen(l);
-zetTool(inst.tool); toonPenKnop(); zetAchtergrond(inst.achtergrond); zetBalkPlek(inst.balk); zetZoom(inst.zoom);
+document.body.classList.toggle('streep', !!inst.streep); zetTool(inst.tool); toonPenKnop(); zetAchtergrond(inst.achtergrond); zetBalkPlek(inst.balk); zetZoom(inst.zoom);
 zetTool('hand');   // de app begint altijd met het handje (aanwijzen en schuiven)
 knoppenBij();
 laadEigen().then(() => { tekenBlokken(); vulBoeken(); });
