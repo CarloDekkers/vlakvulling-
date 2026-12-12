@@ -6562,7 +6562,7 @@ function pfSleep(F, knop, groter) {   // greepje: slepen = verplaatsen, tikken =
     if (!bewogen) { greep = greep === l ? null : l; tekenAlles(); beeldBalkBij(); return; }
     const nq = { ...q }; Object.assign(q, { x: o.x, y: o.y, w: o.w, h: o.h });   // de oude stand blijft bewaard voor ongedaan maken
     const n = { ...l, param: nq, pts: beeldPts(nq) };
-    verhuisNaarBlok(n, nq.y + nq.h / 2); grenzen(n);
+    verhuisNaarBlok(n, nq.y + nq.h / 2, nq.x + nq.w / 2); grenzen(n);
     doe({ t: 'vervang', weg: [l], erbij: [n] }); if (greep === l) greep = n; tekenAlles(); beeldBalkBij();
     if (groter) setTimeout(() => { F.stil = false; window.passerFiguurGewijzigd(F.fr); }, 60);   // ander formaat: ook het plaatje (afdrukken, pdf) bijwerken
   };
@@ -6835,9 +6835,10 @@ function vraagTekenen() { if (!tekenVraag) tekenVraag = requestAnimationFrame(()
 const STROOK = 892, STROOKGAT = 16;   // strook 876 breed: anderhalf keer de eerdere 584
 const strookL = () => !tweeAan() && /l/.test(bordData.stroken || '') ? 1 : 0, strookR = () => !tweeAan() && /r/.test(bordData.stroken || '') ? 1 : 0;
 const oorsprong = () => ({ x: schaalEl.offsetLeft + strookL() * STROOK * s - bord.scrollLeft, y: schaalEl.offsetTop - bord.scrollTop });
-function naarVel(e) {
+function naarVel(e, vanBlok) {   // vanBlok: twee bladen naast elkaar, punt rekenen vanaf dat blad (bij slepen: het blad van wat je sleept)
   const r = bord.getBoundingClientRect(), o = oorsprong(), x = (e.clientX - r.left - o.x) / s, y = (e.clientY - r.top - o.y) / s;
   if (!tweeNu) return [x, y];
+  if (vanBlok) { const t = TV(vanBlok); return [x - t.x, y - t.y]; }
   const id = tweeBlokBij(x, y), t = TV(id); tweeLaatst = id; return [x - t.x, y - t.y];
 }
 /* twee bladen naast elkaar (menu •••): blad 1 en 2 naast elkaar, 3 en 4 daaronder, enzovoort. Het vel zelf blijft één kolom
@@ -6962,7 +6963,7 @@ function tekenAlles() {
 }
 function tekenLijn(ctx, l, dy) {   // twee bladen naast elkaar: verschoven met het blad, en alleen op het blad zelf (stroken opzij staan uit)
   if (!tweeNu) { stijl(ctx, l); pad(ctx, l, dy); return; }
-  ctx.save(); tweeCtx(ctx, l.blok); ctx.beginPath(); ctx.rect(-6, -1e6, VELB + 12, 2e6); ctx.clip(); stijl(ctx, l); pad(ctx, l, dy); ctx.restore();
+  ctx.save(); tweeCtx(ctx, l.blok); if (l !== greep) { ctx.beginPath(); ctx.rect(-6, -1e6, VELB + 12, 2e6); ctx.clip(); } stijl(ctx, l); pad(ctx, l, dy); ctx.restore();
 }
 function tekenErbij(lijnen) {   // alleen de nieuwe lijnen erbij, niet alles opnieuw
   if (Math.abs(bord.scrollLeft - inktB.x) > 0.5 || Math.abs(bord.scrollTop - inktB.y) > 0.5 || inktKnijpt) { tekenAlles(); return; }
@@ -7162,9 +7163,11 @@ function nieuweAfbeelding(bestand, waar = null) {
 }
 function plaatsBeeld(src, cw, ch, maxB = 0.6, waar = null) {   // een plaatje midden op het stuk bord waar je naar kijkt (of waar je tikte), meteen gekozen
   const r = bord.getBoundingClientRect(), m = waar ? [...waar] : naarVel({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 });
-  const vw = r.width / s, vh = r.height / s, w0 = Math.min(maxB * vw, maxB * vh * cw / ch, cw), h0 = w0 * ch / cw;
+  const vw = tweeNu ? Math.min(VELB, r.width / s) : r.width / s, vh = r.height / s, w0 = Math.min(maxB * vw, maxB * vh * cw / ch, cw), h0 = w0 * ch / cw;
   if (waar) { m[0] = Math.max(w0 / 2, Math.min(VELB - w0 / 2, m[0])); m[1] += h0 / 2; }   // getikt: daar de bovenkant, binnen het blad
   const blok = blokBijY(m[1]), top = blokTops()[blok] || 0;
+  if (tweeNu && !waar) { const be = blokEl(blok), H = be ? be.offsetHeight : 0; m[0] = VELB / 2;   // twee bladen naast elkaar: midden op het blad in het midden van het scherm
+    if (H > h0 + 40) m[1] = top + Math.max(20 + h0 / 2, Math.min(H - 20 - h0 / 2, m[1] - top)); }
   const q = { src, x: +(m[0] - w0 / 2).toFixed(1), y: +(m[1] - top - h0 / 2).toFixed(1), w: +w0.toFixed(1), h: +h0.toFixed(1) };
   const l = { blok, soort: 'pen', kleur: KLEUREN[0], dikte: DIKTES[1], vorm: 'beeld', dicht: true, param: q, pts: beeldPts(q), tijd: Date.now() };
   grenzen(l); beeldVan(src);
@@ -8932,6 +8935,7 @@ bord.addEventListener('pointerdown', e => {
   bord.setPointerCapture(e.pointerId);
   const p = naarVel(e);
   if (greep && !bezig && !sleep) {
+    const p = tweeNu ? naarVel(e, greep.blok) : naarVel(e);   // de handvatten horen bij het blad van wat gekozen is
     const dy = blokTops()[greep.blok], r = (e.pointerType === 'touch' ? 34 : 24) / s;
     let h = dy == null ? null : handvattenMetSchuif(greep).find(h => afst([h.p[0], h.p[1] + dy], p) < r);
     if (!h && dy != null && greep.vorm === 'beeld' && inst.tool === 'hand') { const q = greep.param; if (p[0] > q.x && p[0] < q.x + q.w && p[1] > q.y + dy && p[1] < q.y + q.h + dy) { h = { k: 'mv' }; beeldVast = [p[0] - q.x, p[1] - dy - q.y]; } }   // overal in de afbeelding kun je hem pakken
@@ -9291,7 +9295,7 @@ function tekenSchuifSymbool(x, y) {   // blauw rondje met vier pijltjes: verplaa
   lctx.stroke();
 }
 /* een bolletje slepen; kom je bij de rand van het bord, dan schuift het bord mee (ook naar boven, links en rechts) */
-function sleepNu() { if (!sleep || !sleep.laatst) return; const p = naarVel(sleep.laatst); sleepHandvat(sleep.nieuw, sleep.k, [p[0], p[1] - sleep.dy]); vraagTekenen(); }
+function sleepNu() { if (!sleep || !sleep.laatst) return; const p = naarVel(sleep.laatst, sleep.nieuw.blok); sleepHandvat(sleep.nieuw, sleep.k, [p[0], p[1] - sleep.dy]); vraagTekenen(); }
 let randRaf = 0;
 function randSchuif() {
   if (randRaf || !sleep) return;
@@ -9308,14 +9312,17 @@ function randSchuif() {
   randRaf = requestAnimationFrame(stap);
 }
 /* na het verplaatsen hoort een figuur bij het stuk bord waar hij nu staat (anders schuift hij mee als dat andere stuk verandert) */
-function verhuisNaarBlok(l, refY) {
-  if (tweeNu) return;   // twee bladen naast elkaar: een figuur blijft bij zijn eigen blad
+function verhuisNaarBlok(l, refY, refX) {
   const tops = blokTops(), oud = tops[l.blok]; if (oud == null) return;
-  const nieuw = blokBijY(refY + oud); if (nieuw === l.blok || tops[nieuw] == null) return;
-  const d = oud - tops[nieuw];
-  l.blok = nieuw; l.pts = l.pts.map(p => p ? [p[0], +(p[1] + d).toFixed(1)] : null);
-  if (l.vorm === 'assen' && l.param) for (const c of ['oy', 'ya', 'yb']) l.param[c] += d;
-  if (l.vorm === 'beeld' && l.param) l.param.y = +(l.param.y + d).toFixed(1);
+  let nieuw, dx = 0;
+  if (tweeNu) {   // twee bladen naast elkaar: het blad waar het midden nu in beeld staat (ook het blad ernaast)
+    const to = TV(l.blok); nieuw = tweeBlokBij((refX == null ? VELB / 2 : refX) + to.x, refY + oud + to.y);
+    if (!nieuw || nieuw === l.blok || tops[nieuw] == null) return; dx = to.x - TV(nieuw).x;
+  } else { nieuw = blokBijY(refY + oud); if (nieuw === l.blok || tops[nieuw] == null) return; }
+  const d = oud + TV(l.blok).y - tops[nieuw] - TV(nieuw).y;
+  l.blok = nieuw; l.pts = l.pts.map(p => p ? [+(p[0] + dx).toFixed(1), +(p[1] + d).toFixed(1)] : null);
+  if (l.vorm === 'assen' && l.param) { for (const c of ['oy', 'ya', 'yb']) l.param[c] += d; if (dx) for (const c of ['ox', 'xa', 'xb']) if (l.param[c] != null) l.param[c] += dx; }
+  if (l.vorm === 'beeld' && l.param) { l.param.y = +(l.param.y + d).toFixed(1); l.param.x = +(l.param.x + dx).toFixed(1); }
   grenzen(l);
 }
 function ruimOp(type) {
@@ -9330,9 +9337,9 @@ function eindeWijzer(e) {
   if (sleep && sleep.pointer === e.pointerId) {
     const sl = sleep; sleep = null;
     if (randRaf) { cancelAnimationFrame(randRaf); randRaf = 0; }
-    if (sl.nieuw.vorm === 'assen' && sl.nieuw.param) verhuisNaarBlok(sl.nieuw, sl.nieuw.param.oy);
-    else if (sl.nieuw.vorm === 'beeld' && sl.nieuw.param) verhuisNaarBlok(sl.nieuw, sl.nieuw.param.y + sl.nieuw.param.h / 2);
-    else if (vrijeVorm(sl.nieuw)) verhuisNaarBlok(sl.nieuw, vormKader(sl.nieuw.pts).cy);
+    if (sl.nieuw.vorm === 'assen' && sl.nieuw.param) verhuisNaarBlok(sl.nieuw, sl.nieuw.param.oy, sl.nieuw.param.ox);
+    else if (sl.nieuw.vorm === 'beeld' && sl.nieuw.param) verhuisNaarBlok(sl.nieuw, sl.nieuw.param.y + sl.nieuw.param.h / 2, sl.nieuw.param.x + sl.nieuw.param.w / 2);
+    else if (vrijeVorm(sl.nieuw)) { const k = vormKader(sl.nieuw.pts); verhuisNaarBlok(sl.nieuw, k.cy, k.cx); }
     if (JSON.stringify(sl.orig.pts) !== JSON.stringify(sl.nieuw.pts) || sl.orig.blok !== sl.nieuw.blok) { geschiedenis.push({ t: 'vervang', weg: [sl.orig], erbij: [sl.nieuw] }); toekomst.length = 0; knoppenBij(); bewaarBord(); }
     else { const i = bordData.lijnen.indexOf(sl.nieuw); if (i >= 0) bordData.lijnen[i] = sl.orig; greep = sl.orig; }
     tekenAlles(); zorgLegeOnder(); return;   // iets naar het laatste vel geschoven: ook dan een leeg vel eronder
