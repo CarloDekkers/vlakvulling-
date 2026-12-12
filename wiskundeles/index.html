@@ -5012,6 +5012,10 @@ function gelijkvormigSVG(regel) {
       for (let d = 0; d <= L * 0.32; d += 4) for (const sg of d ? [1, -1] : [1]) { const q = [mid[0] + sg * d * u[0] + af * n[0], mid[1] + sg * d * u[1] + af * n[1]], vr = vrij(q);
         const sc = vr >= 4 ? k * 18 + d : 1000 - vr; if (!best || sc < best.sc) best = { sc, q, n }; } }
     const q = best.q; if (!basis.some(w => Math.hypot(w[0] - q[0], w[1] - q[1]) < 4)) basis.push([q[0], q[1], t, '#d62f2f', 21, z, { Pa, Pb, n: best.n, tw, th }]); };
+  // een getekende lijn die geen zijde is en geen punt ertussen heeft (PQ van een rechthoek): het getal gewoon ernaast, zoals bij een zijde
+  const losLijn = (a, b) => !isZijde(a, b) && xy[a] && xy[b] && lijnen.some(l => sk(...l) === sk(a, b)) && !Object.keys(xy).some(v => v !== a && v !== b && inZijde(a, b, v));
+  const gem = ps => [ps.reduce((t, p) => t + p[0], 0) / ps.length, ps.reduce((t, p) => t + p[1], 0) / ps.length], mAlle = gem(Object.values(xy).map(S));
+  for (const [a, b, t] of zl) if (losLijn(a, b) && !basis.some(u => u[5] === zk(a, b))) zetBasis(S(xy[a]), S(xy[b]), mAlle, t, zk(a, b));
   for (const [a, b, t] of zl) { if (!isZijde(a, b) || basis.some(u => u[5] === zk(a, b) || u[5] === zk(a, b) + '-rest')) continue;
     const C = middelpunt(a, b), dl = deling(a, b, t);
     if (!dl) zetBasis(S(xy[a]), S(xy[b]), C, t, zk(a, b));
@@ -5042,8 +5046,34 @@ function gelijkvormigSVG(regel) {
       const vrijLijn = sg => !snijdt(A, B, sg[0], sg[1]) && dSeg(sg[0], A, B) > 12 && dSeg(sg[1], A, B) > 12 && dSeg(A, sg[0], sg[1]) > 12 && dSeg(B, sg[0], sg[1]) > 12 && dSeg(tx, sg[0], sg[1]) > Math.max(tw, th) / 2 + 4;
       if (segs0.filter(sg => !opLijn(sg, P, Q)).every(vrijLijn)) return { z, A, B, t, tx }; }
     return null; }).filter(Boolean);
+  // een lengte op een lijnstuk dat geen zijde van een van de driehoeken is (BD = 12 over BC en CD heen, AE = 10,4):
+  // een maatpijl evenwijdig aan dat lijnstuk, buiten de figuur, met grijze stippellijntjes van de punten tot de pijlpunten
+  const hulpZ = []; for (const [a, b, t] of zl) if (!isZijde(a, b) && !losLijn(a, b) && xy[a] && xy[b] && !hulpZ.some(q => q[3] === zk(a, b))) hulpZ.push([a, b, t, zk(a, b)]);
+  const ptn = Object.values(xy).map(S), mF = gem(ptn);
+  // één maatpijl aan een gekozen kant, zo dicht mogelijk bij zijn lijnstuk: vrij van de lijnen, de punten (en hun letters), de getallen en de pijlen die er al staan;
+  // de stippellijntjes kruisen geen andere pijl en de pijl kruist geen ander stippellijntje
+  const hulpPlek = ([a, b, t, z], kant, al) => { const P = S(xy[a]), Q = S(xy[b]), u = nrm([Q[0] - P[0], Q[1] - P[1]]), nn = [-u[1] * kant, u[0] * kant], [tw, th] = maat(t), ex = Math.abs(nn[0]) * tw / 2 + Math.abs(nn[1]) * th / 2;
+    const lijnenNu = [...segs0, ...pijlen.map(q => [q.A, q.B])], alPijl = al.map(q => [q.A, q.B]), alStip = al.flatMap(q => [[q.P, q.A], [q.Q, q.B]]);
+    for (let off = 22; off <= 330; off += 4) { const A = [P[0] + off * nn[0], P[1] + off * nn[1]], B = [Q[0] + off * nn[0], Q[1] + off * nn[1]];
+      const tx = [(A[0] + B[0]) / 2 + (8 + ex) * nn[0], (A[1] + B[1]) / 2 + (8 + ex) * nn[1]];
+      const ok = [...lijnenNu, ...alPijl].every(sg => !snijdt(A, B, sg[0], sg[1]) && dSeg(sg[0], A, B) > 14 && dSeg(sg[1], A, B) > 14 && dSeg(A, sg[0], sg[1]) > 14 && dSeg(B, sg[0], sg[1]) > 14 && dSeg(tx, sg[0], sg[1]) > Math.max(tw, th) / 2 + 6)
+        && alStip.every(sg => !snijdt(A, B, sg[0], sg[1])) && alPijl.every(sg => !snijdt(P, A, sg[0], sg[1]) && !snijdt(Q, B, sg[0], sg[1]))
+        && ptn.every(p => dSeg(p, A, B) > 28 && Math.hypot(p[0] - tx[0], p[1] - tx[1]) > 30)
+        && basis.every(w => (Math.abs(w[0] - tx[0]) > (tw + w[6].tw) / 2 + 6 || Math.abs(w[1] - tx[1]) > (th + w[6].th) / 2 + 6) && dSeg([w[0], w[1]], A, B) > Math.max(w[6].tw, w[6].th) / 2 + 6);
+      if (ok) return { z, P, Q, A, B, t, tx, off }; }
+    return null; };
+  // alle keuzes van de kanten proberen (hoogstens een paar pijlen): het minst ver weg in totaal, liefst aan de buitenkant
+  let hulpPijlen = [];
+  if (hulpZ.length) { let best = null;
+    const buiten = hulpZ.map(([a, b]) => { const P = S(xy[a]), Q = S(xy[b]), u = nrm([Q[0] - P[0], Q[1] - P[1]]); return ((P[0] + Q[0]) / 2 - mF[0]) * -u[1] + ((P[1] + Q[1]) / 2 - mF[1]) * u[0] >= 0 ? 1 : -1; });
+    for (let c = 0; c < (1 << Math.min(hulpZ.length, 4)); c++) { const al = []; let sc = 0;
+      for (let i = 0; i < hulpZ.length; i++) { const kant = (c >> i) & 1 ? -buiten[i] : buiten[i], q = hulpPlek(hulpZ[i], kant, al); if (!q) { sc = Infinity; break; } al.push(q); sc += q.off + (kant === buiten[i] ? 0 : 20); }
+      if (sc < Infinity && (!best || sc < best.sc)) best = { sc, al }; }
+    if (best) hulpPijlen = best.al;
+    else { const al = []; for (let i = 0; i < hulpZ.length; i++) { const q = hulpPlek(hulpZ[i], buiten[i], al) || hulpPlek(hulpZ[i], -buiten[i], al); if (q) al.push(q); } hulpPijlen = al; } }
   // de letters bij de uiteinden niet tegen een pijl
-  if (pijlen.length) { Object.assign(plek0, labelPlekken(vlak, [...segs0, ...pijlen.map(q => [q.A, q.B]), ...basis.flatMap(([x, y, t]) => { const [tw, th] = maat(t); return [[[x - tw / 2, y], [x + tw / 2, y]], [[x, y - th / 2], [x, y + th / 2]]]; })], [], mid0)); middenOpLijn(); }
+  if (hulpPijlen.length) pijlen.push(...hulpPijlen);
+  if (pijlen.length) { Object.assign(plek0, labelPlekken(vlak, [...segs0, ...pijlen.map(q => [q.A, q.B]), ...hulpPijlen.flatMap(q => [[q.P, q.A], [q.Q, q.B]]), ...basis.flatMap(([x, y, t]) => { const [tw, th] = maat(t); return [[[x - tw / 2, y], [x + tw / 2, y]], [[x, y - th / 2], [x, y + th / 2]]]; })], [], mid0)); middenOpLijn(); }
   // een getal dat tegen een letter aan staat schuift langs zijn zijde, en anders naar de andere kant van de zijde
   const raakt = (x, y, tw, th) => vlak.some(v => { const c = plek0[v.n]; return Math.abs(c[0] - x) < (tw + v.w) / 2 + 4 && Math.abs(c[1] - y) < (th + v.h) / 2 + 4; });
   for (const t of basis) { const { Pa, Pb, n, tw, th } = t[6]; if (!raakt(t[0], t[1], tw, th)) continue;
@@ -5107,7 +5137,15 @@ function gelijkvormigSVG(regel) {
     svg += basis.map(t => tekstSVG(t, `class="gvb vs" data-z="${t[5]}" data-gr="z" style="--d:${r1(lijnen.length * 0.18 + 0.6)}s"`)).join('');   // pas als de lijnen getekend zijn
     for (const q of pijlen) { const u = nrm([q.B[0] - q.A[0], q.B[1] - q.A[1]]), n = [-u[1], u[0]], kop = (E, s) => `<path d="M${r1(E[0])} ${r1(E[1])}L${r1(E[0] - s * 11 * u[0] + 5 * n[0])} ${r1(E[1] - s * 11 * u[1] + 5 * n[1])}L${r1(E[0] - s * 11 * u[0] - 5 * n[0])} ${r1(E[1] - s * 11 * u[1] - 5 * n[1])}Z" fill="#d62f2f"/>`;
       svg += `<g class="gvb vs" data-z="${q.z}" style="--d:${r1(lijnen.length * 0.18 + 0.6)}s"><path d="M${r1(q.A[0] + 6 * u[0])} ${r1(q.A[1] + 6 * u[1])}L${r1(q.B[0] - 6 * u[0])} ${r1(q.B[1] - 6 * u[1])}" stroke="#d62f2f" stroke-width="2.5"/>${kop(q.A, -1)}${kop(q.B, 1)}</g>`;
-      svg += tekstSVG([q.tx[0], q.tx[1], q.t, '#d62f2f', 21], `class="gvb vs" data-z="${q.z}" data-gr="z" style="--d:${r1(lijnen.length * 0.18 + 0.6)}s"`); } }
+      svg += tekstSVG([q.tx[0], q.tx[1], q.t, '#d62f2f', 21], `class="gvb vs" data-z="${q.z}" data-gr="z" style="--d:${r1(lijnen.length * 0.18 + 0.6)}s"`); }
+    // de stippellijntjes van de punten tot de pijlpunten: achter de lijnen van de figuur
+    const stip = hulpPijlen.map(q => [[q.P, q.A], [q.Q, q.B]].map(([p, e]) => { const v = nrm([e[0] - p[0], e[1] - p[1]]);
+      return `<path class="vs" style="--d:${r1(lijnen.length * 0.18 + 0.6)}s" d="M${r1(p[0] + 5 * v[0])} ${r1(p[1] + 5 * v[1])}L${r1(e[0])} ${r1(e[1])}" stroke="#8f8a80" stroke-width="1.6" stroke-dasharray="5 4" fill="none"/>`; }).join('')).join('');
+    if (stip) svg = svg.replace(/(<svg [^>]*>)/, '$1' + stip);
+    // past een maatpijl niet binnen de rand, dan wordt het plaatje groter
+    const pt = hulpPijlen.flatMap(q => { const [tw, th] = maat(q.t); return [q.A, q.B, [q.tx[0] - tw / 2, q.tx[1] - th / 2], [q.tx[0] + tw / 2, q.tx[1] + th / 2]]; });
+    if (pt.length) { const x0 = Math.min(0, ...pt.map(p => p[0] - 10)), y0 = Math.min(0, ...pt.map(p => p[1] - 10)), x1 = Math.max(W, ...pt.map(p => p[0] + 10)), y1 = Math.max(H, ...pt.map(p => p[1] + 10));
+      if (x0 < 0 || y0 < 0 || x1 > W || y1 > H) svg = svg.replace(`width="${r1(W)}" height="${r1(H)}" viewBox="0 0 ${r1(W)} ${r1(H)}"`, `width="${r1(x1 - x0)}" height="${r1(y1 - y0)}" viewBox="${r1(x0)} ${r1(y0)} ${r1(x1 - x0)} ${r1(y1 - y0)}"`); } }
   // tussen de hoeken en het schuiven (met 'gelijkvormig+: knipper'): eerst de kleine, dan de grote driehoek, om de beurt, in de kleur van hun kopie (blauw/oranje)
   { const kl = [P1, P2].map(P => Math.abs((P[1][0] - P[0][0]) * (P[2][1] - P[0][1]) - (P[1][1] - P[0][1]) * (P[2][0] - P[0][0])));
     [P1, P2].forEach((P, j) => { svg += `<path class="gkn" data-j="${kl[j] <= kl[1 - j] ? 0 : 1}" d="M${P.map(p => r1(p[0]) + ' ' + r1(p[1])).join('L')}Z" fill="${KL[j]}" fill-opacity=".14" stroke="${KL[j]}" stroke-width="6" stroke-linejoin="round" stroke-opacity=".85"/>`; }); }
@@ -6395,11 +6433,15 @@ function zetStap(b, n, anim = true) {
     const f = uit && n > uit.i ? 3 : hk && n > hk.i ? 2 : 1;
     svg.dataset.fase = f; svg.toggleAttribute('data-recht', !hk);
     svg.toggleAttribute('data-knip', !!knip && n > knip.i && f === 2);   // 'gelijkvormig+: knipper': de kleine en de grote driehoek om de beurt oranje, tot de volgende tik   // zonder tik voor de hoeken: de rechte hoeken meteen
+    // een zijde die pas later bekend is: tot die tik een ? (de maatpijl blijft staan), daarna het getal.
+    // Alleen bij een getal (Pythagoras) en bij de gezochte x; een uitdrukking als 12 - x of een tweede onbekende (y) verschijnt pas bij 'Stel …'
+    const kaal = t => { if (t._kaal == null) t._kaal = t.textContent.trim(); return t._kaal; }, metVraag = k => /^[\d.,\s√]+$|^x$/.test(k);
+    const vraagZ = {}; svg.querySelectorAll('text.gvb[data-z]:not(.gt)').forEach(t => { vraagZ[t.dataset.z] = metVraag(kaal(t)); });
     svg.querySelectorAll('.gvb[data-z]').forEach(t => { const m = tik.find(m => m.w.toUpperCase().split(/[\s,]+/).some(z => z && z.split('').sort().join('') === t.dataset.z));
       if (m) t.style.setProperty('--d', '0s');
-      // een zijde die pas later bekend is: tot die tik een ? (de maatpijl blijft staan), daarna het getal
-      if (m && t.tagName === 'text') { if (t._echt == null) t._echt = t.innerHTML; t.innerHTML = n <= m.i ? '?' : t._echt; }
-      t.classList.remove('wacht'); });
+      const wacht = !!m && n <= m.i, vr = t.tagName === 'text' ? metVraag(kaal(t)) : vraagZ[t.dataset.z] !== false;
+      if (m && t.tagName === 'text') { if (t._echt == null) t._echt = t.innerHTML; t.innerHTML = wacht && vr ? '?' : t._echt; }
+      t.classList.toggle('wacht', wacht && !vr); });
     if (n > i && f !== oud && (f === 3 || oud === 3)) gvNu.push(svg); });
   st.forEach(s => {
     const zien = +s.dataset.i < n;
