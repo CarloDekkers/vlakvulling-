@@ -194,10 +194,10 @@ body:not(.streep):not(.twee) #vel{background:transparent;box-shadow:none}body:no
 body.twee #vel{background:transparent;box-shadow:none}body.twee .blok+.blok{border-top:0}
 #tweeVellen{position:absolute;left:0;top:0;transform-origin:0 0;display:none}body.twee #tweeVellen{display:block}
 #tweeVellen>div{position:absolute;width:1200px;background:#fff;box-shadow:0 2px 18px #5c54462a}
-#vraagLaag{position:fixed;z-index:6;overflow:hidden;background:#fff;pointer-events:none;display:none;box-shadow:0 10px 14px -8px #5c544655;contain:layout paint}
-#vraagLaag>.vraag{position:absolute;margin:0;transform-origin:0 0}
-#vraagLaag.lang>.vraag{border-radius:14px 14px 0 0}
-#vraagLaag.lang>.vraag::after{content:'';position:absolute;left:0;right:0;top:calc(var(--vh) - 44px);height:44px;background:linear-gradient(#f7f1e200,#f7f1e2);pointer-events:none}
+.vraagLaag{position:fixed;z-index:6;overflow:hidden;background:#fff;pointer-events:none;display:none;box-shadow:0 10px 14px -8px #5c544655;contain:layout paint}
+.vraagLaag>.vraag{position:absolute;margin:0;transform-origin:0 0}
+.vraagLaag.lang>.vraag{border-radius:14px 14px 0 0}
+.vraagLaag.lang>.vraag::after{content:'';position:absolute;left:0;right:0;top:calc(var(--vh) - 44px);height:44px;background:linear-gradient(#f7f1e200,#f7f1e2);pointer-events:none}
 /* zoals in het boek: schreefletter, variabelen en punten schuin, ∠ en △ even hoog als een hoofdletter */
 .vraag,.uitwerking{font-family:"Times New Roman",Times,"STIX Two Text","Liberation Serif","Noto Serif",serif;font-size:31px}
 i.v{font-style:italic;padding-right:.05em}
@@ -1008,7 +1008,7 @@ body.begin-open #melding{z-index:970}
 </div>
 
 <div id="bord" class="pen"><div id="schaal"><div id="tweeVellen"></div><div class="strook" id="strookL"></div><div class="strook" id="strookR"></div><div id="vel"></div><div id="passerLaag"></div></div></div>
-<div id="inktRaam"><canvas class="inkt" id="inkt"></canvas></div><div id="vraagLaag"></div>
+<div id="inktRaam"><canvas class="inkt" id="inkt"></canvas></div><div id="vraagLaag" class="vraagLaag"></div><div id="vraagLaag2" class="vraagLaag"></div>
 <canvas class="inkt" id="live"></canvas>
 <canvas class="inkt" id="laser"></canvas>
 
@@ -1039,7 +1039,7 @@ body.begin-open #melding{z-index:970}
     <button data-actie="naast">Uitwerking naast de figuur<small>De figuur links en de berekening rechts ernaast. Uit: de berekening komt onder de figuur</small><span class="schakel" id="naastSchakel"></span></button>
     <button data-actie="twee">Twee bladen naast elkaar<small>Blad 1 en 2 naast elkaar, 3 en 4 daaronder, enzovoort. Alles wordt kleiner; met twee vingers zoom je in. Stroken opzij staan dan even uit. Is het scherm te smal (iPad rechtop), dan staan ze vanzelf weer onder elkaar</small><span class="schakel" id="tweeSchakel"></span></button>
     <button data-actie="streep">Stippellijn tussen de bladen<small>Aan: de bladen sluiten op elkaar aan, met een stippellijn ertussen. Uit: tussen de bladen zit een lege ruimte, net als bij twee bladen naast elkaar</small><span class="schakel" id="streepSchakel"></span></button>
-    <button data-actie="vraagVast">Vraag blijft bovenaan staan<small>Scrol je door de uitwerking, dan blijft de opgave in het beige vak bovenaan in beeld. Is de vraag lang, tik er dan op met het handje om hem helemaal te zien</small><span class="schakel" id="vraagVastSchakel"></span></button>
+    <button data-actie="vraagVast">Vraag blijft bovenaan staan<small>Scrol je door de uitwerking, dan blijft de opgave in het beige vak bovenaan in beeld. Is de vraag lang, tik er dan op met het handje om hem helemaal te zien. Bij twee bladen naast elkaar blijft boven elk blad zijn eigen opgave staan</small><span class="schakel" id="vraagVastSchakel"></span></button>
     <button data-actie="graden">Graden bij hoekboogjes<small>Teken je een boogje in een hoek tussen twee lijnen, dan zet de app het aantal graden erbij</small><span class="schakel" id="gradenSchakel"></span></button>
     <button data-actie="penVorm">Pen herkent vormen bij stilhouden<small>Uit: de pen schrijft alleen en vormen maak je met het gereedschap Vormen. Aan: houd je de pen aan het eind even stil, dan wordt de vorm ook netjes</small><span class="schakel" id="penVormSchakel"></span></button>
     <button data-actie="glad">Gladde inkt<small>Hoe sterk het trillen van je hand wordt gladgestreken als je schrijft</small><span class="keuzes" id="gladKeuze"><span data-g="0">minder</span><span data-g="1">normaal</span><span data-g="2">meer</span></span></button>
@@ -6811,20 +6811,29 @@ bord.addEventListener('scroll', () => {
    zodat hij bij het scrollen niet meebeweegt of trilt. Alleen als de volgende opgave eraan komt, wordt hij weggeduwd.
    Hooguit een derde van het scherm hoog (tik erop met het handje: helemaal); de laag ligt boven de inkt. */
 let vraagVastAan = false, vraagHeel = null;
-function vraagVastBij(opnieuw) {
-  const laag = $('vraagLaag'); if (!laag) return;
-  if (!inst.vraagVast || tweeAan()) { if (vraagVastAan) { laag.style.display = 'none'; laag.innerHTML = ''; laag._bron = null; vraagVastAan = false; } return; }
+function vraagVastBij(opnieuw) {   // bij twee bladen naast elkaar: per kolom een eigen vaste vraag (links vraagLaag, rechts vraagLaag2)
+  const lagen = [$('vraagLaag'), $('vraagLaag2')]; if (!lagen[0]) return;
+  const weg = laag => { if (!laag) return; laag.style.display = 'none'; laag.innerHTML = ''; laag._bron = null; };
+  if (!inst.vraagVast) { if (vraagVastAan) { lagen.forEach(weg); vraagVastAan = false; } return; }
   vraagVastAan = true;
+  const twee = tweeNu, vragen = [...vel.querySelectorAll('.blok.opgave > .vraag')];
+  if (!twee) weg(lagen[1]);
+  (twee ? [0, 1] : [0]).forEach(kol => vraagVastKolom(lagen[kol], twee ? vragen.filter(v => (TV(v.parentElement.dataset.id).x > 0 ? 1 : 0) === kol) : vragen, opnieuw));
+}
+function vraagVastKolom(laag, vragen, opnieuw) {
   const br = bord.getBoundingClientRect(), doel = br.top + 8;
   let kies = null;
-  for (const v of vel.querySelectorAll('.blok.opgave > .vraag')) {
+  for (const v of vragen) {
     const vr = v.getBoundingClientRect(); if (vr.top >= doel) break;
-    const sr = v.parentElement.getBoundingClientRect(); if (sr.bottom > doel) { kies = { v, vr, sr }; }
+    const sr = v.parentElement.getBoundingClientRect();
+    let onder = sr.bottom;   // twee bladen naast elkaar: het blad loopt door tot het eind van zijn rij
+    if (tweeNu) { const id = v.parentElement.dataset.id, rij = tweeRij.find(q => q.a === id || q.b === id); if (rij) onder = sr.top + rij.h * s; }
+    if (onder > doel) { kies = { v, vr, onder }; }
   }
   if (!kies) { laag.style.display = 'none'; return; }
-  const { v, vr, sr } = kies, h = v.offsetHeight, w = v.offsetWidth, heel = vraagHeel === v;
+  const { v, vr, onder } = kies, h = v.offsetHeight, w = v.offsetWidth, heel = vraagHeel === v;
   const vh = heel ? h : Math.min(h, Math.max(120, br.height / 3 / s));
-  const top = Math.min(br.top, sr.bottom - (vh + 40) * s - 8);
+  const top = Math.min(br.top, onder - (vh + 40) * s - 8);
   if (top + 8 + vh * s <= br.top) { laag.style.display = 'none'; return; }
   if (opnieuw === true || laag._bron !== v || laag._w !== w) {
     const k = v.cloneNode(true); k.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
@@ -6837,9 +6846,10 @@ function vraagVastBij(opnieuw) {
 }
 // tik met het handje op een vastgezette lange vraag: helemaal laten zien (nog een tik: weer kort)
 { let tik = null;   // de laag laat alle aanrakingen door: daarom een korte tik op die plek meten met pointerdown/-up
-  window.addEventListener('pointerdown', e => { const laag = $('vraagLaag'); tik = null;
-    if (!inst.vraagVast || !laag || laag.style.display !== 'block' || !document.body.classList.contains('hand-actief')) return;
-    const r = laag.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+  window.addEventListener('pointerdown', e => { tik = null;
+    if (!inst.vraagVast || !document.body.classList.contains('hand-actief')) return;
+    const laag = [$('vraagLaag'), $('vraagLaag2')].find(l => { if (!l || l.style.display !== 'block') return false; const r = l.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });
+    if (!laag) return;
     if (laag.classList.contains('lang') || vraagHeel === laag._bron) tik = { v: laag._bron, x: e.clientX, y: e.clientY, t: performance.now() }; }, true);
   window.addEventListener('pointerup', e => { if (!tik) return; const t = tik; tik = null;
     if (Math.hypot(e.clientX - t.x, e.clientY - t.y) < 10 && performance.now() - t.t < 500) { vraagHeel = vraagHeel === t.v ? null : t.v; vraagVastBij(); } }, true); }
