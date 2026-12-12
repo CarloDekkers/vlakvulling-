@@ -526,6 +526,7 @@ dialog.lessen .dkop h2{flex:0 1 auto;white-space:nowrap;overflow:hidden;text-ove
 #afdruk,#afdruk *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #afdruk *{animation:none!important;transition:none!important}
 #afdruk .wegknop,#afdruk .blokknoppen,#afdruk button.wegknop{visibility:hidden!important}
+#afdruk .blok{background:transparent!important;box-shadow:none!important}#afdruk .blok+.blok{margin-top:0!important;border-top:2px dashed #e5dccb!important}   /* de afdruk: bladen aansluitend, hoe het bord ook staat */
 .telefoon #balkGreep,.telefoon #meer [data-actie=balkPlek],.telefoon #gereedschap,.telefoon #kleuren,.telefoon #dikteKnop,.telefoon #stippelKnop,.telefoon #penPaneel,
 .telefoon #meer [data-actie=graden],.telefoon #meer [data-actie=penVorm],.telefoon #meer [data-actie=alleenPen],.telefoon #meer [data-actie=inktWeg]{display:none!important}
 body.tel1 #balk{justify-content:space-between;gap:0;overflow:hidden}body.tel1 #balk .groep{display:contents}body.tel1 #balk .naam,body.tel1 #balk .ruimte{display:none}
@@ -5472,11 +5473,11 @@ $('grPad').addEventListener('click', e => { const b = e.target.closest('[data-g]
   if (v && v.k === b.dataset.g) { grStop(); grStap(1); } else { b.classList.remove('mis'); void b.offsetWidth; b.classList.add('mis'); } });
 
 /* ================= schaal en tekenlagen ================= */
-let s = 1, dpr = 1;
+let s = 1, dpr = 1, afdrukS = null;   // afdrukS: tijdens het maken van de afdruk/pdf staat het bord op één vaste maat (die van A4), op elk apparaat gelijk
 function schaal(teken = true) {   // teken = false: de inkt pas tekenen als het bord ook op zijn nieuwe plek geschoven is (anders trilt het bij zoomen)
   const beschikbaar = bord.clientWidth - (bord.clientWidth > 900 ? 40 : 12);
   const L = strookL(), R = strookR(), breed = VELB + (L + R) * STROOK;
-  s = Math.max(0.12, beschikbaar / breed * inst.zoom);
+  s = afdrukS || Math.max(0.12, beschikbaar / breed * inst.zoom);
   vel.style.transform = `scale(${s})`; vel.style.left = L * STROOK * s + 'px';
   vel.style.minHeight = (bord.clientHeight / s) + 'px';
   vel.style.setProperty('--schermH', (bord.clientHeight / s) + 'px');   // het lege vel onderaan is minstens een scherm hoog: zo kun je het helemaal in beeld schuiven
@@ -6239,9 +6240,12 @@ function snoei(org, kl, a, b) {
     if (o.children.length) snoei(o, k, a, b);                  // deels erin: dieper kijken
   }
 }
-function bouwAfdruk() {   // op papier geen lege ruimte tussen de bladen
-  const gat = !document.body.classList.contains('streep'); if (gat) document.body.classList.add('streep');
-  try { return bouwAfdruk1(); } finally { if (gat) { document.body.classList.remove('streep'); tekenAlles(); } }
+function bouwAfdruk() {   // op papier geen lege ruimte tussen de bladen, en het bord op de maat van A4:
+  // zo is de afdruk (en de pdf) op iPhone, iPad en computer precies dezelfde, wat de instellingen ook zijn
+  const b = document.body, gat = !b.classList.contains('streep'), top = bord.scrollTop, links = bord.scrollLeft;
+  if (gat) b.classList.add('streep');
+  try { afdrukS = 703 / (VELB + (strookL() + strookR()) * STROOK); schaal(false); return bouwAfdruk1(); }
+  finally { afdrukS = null; if (gat) b.classList.remove('streep'); schaal(); bord.scrollTop = top; bord.scrollLeft = links; }
 }
 function bouwAfdruk1() {
   sluitPenPaneel(); sluitAssenPaneel(); greep = null; tekenLive();
