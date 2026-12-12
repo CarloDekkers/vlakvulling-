@@ -437,7 +437,6 @@ dialog::backdrop{background:#2e2a2366}
 .ai-eerst{margin-top:10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0 10px}
 .ai-eerst summary{cursor:pointer;font:800 14.5px Nunito,system-ui,sans-serif;color:var(--acc)}
 .ai-eerst .ai-knop{margin-top:10px}
-.ai-vb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.ai-vb select{flex:1 1 220px;min-width:0;height:42px;border:1px solid var(--line);border-radius:10px;padding:0 8px;font:600 14.5px Nunito,system-ui,sans-serif;background:#fff;color:var(--ink)}.ai-vb .ai-knop{margin-top:0}
 .ai-adres{display:block;margin-top:10px;font:700 13.5px Nunito,system-ui,sans-serif;color:var(--soft)}
 .ai-adres input{display:block;width:100%;box-sizing:border-box;margin-top:4px;height:38px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:#fff;font:500 15px Nunito,system-ui,sans-serif;color:var(--ink)}
 #aiGekozen select{height:32px;border:1px solid var(--line);border-radius:8px;background:#fff;font:700 13px Nunito,system-ui,sans-serif}
@@ -1064,9 +1063,6 @@ body.begin-open #melding{z-index:970}
 <script type="text/plain" id="aiOpdracht">
 Je zet wiskundeopgaven om naar de schrijfwijze van de app Wiskundeles. Bij elk plaatje van een opgave: maak een correcte uitwerking in precies dit formaat.
 
-WERKWIJZE VAN HET BOEK
-Staat bij dit project een bestand "AI-voorbeelden ..." van het boek en hoofdstuk van de opgave, kijk daar dan eerst. Zoek de theorie en het voorbeeld dat het meest op de opgave lijkt en volg precies die werkwijze: dezelfde methode, dezelfde volgorde van de stappen en dezelfde schrijfwijze. Kies geen andere methode, ook niet als die korter is. Staat er geen voorbeeldenbestand bij, reken dan zoals een Nederlandse schoolmethode het doet, met de afspraken hieronder.
-
 ANTWOORD
 Eén codeblok (``` en ```) met precies deze kopjes, verder niets:
 
@@ -1150,17 +1146,6 @@ GELIJKVORMIGHEID (elke opgave met gelijkvormige driehoeken, ook bij Vul in en To
   [[AB | BP | AP // DQ | QP | DP]] geeft [[6 | BP | 5,5 // DQ | QP | 1,5]]
   antwoord: DQ = {6 · 1,5/5,5} ≈ 1,6
 - De redenering altijd zo: {{eerste reden ;; tweede reden}} △... ∽ △... (hh), met als reden bijvoorbeeld (F-hoeken), (Z-hoeken), (overstaande hoeken), (= 90°) of een gemeenschappelijke hoek: ∠P (in △ABP) = ∠P (in △DQP). Bij zhz: {{∠C_(1) = ∠C_(2) ;; BC : AC = 1 : 2 ;; CE : CD = 1 : 2}} △BCE ∽ △ACD (zhz)
-- Rekenen bij gelijkvormigheid: altijd met de verhoudingstabel, nooit met een vergrotingsfactor k (alleen als de opgave om k vraagt). Kies de twee kolommen met de gezochte zijde en met twee bekende getallen.
-  Staan in één kolom twee onbekenden (de gezochte zijde ligt in een langere zijde of is een stuk van een bekende lengte): stel de gezochte zijde x, schrijf de andere zijde met x (x + 4 of 15 - x), vul de tabel in, vermenigvuldig kruislings en los de vergelijking op. Reken daarna verder met die x. Voorbeeld:
-  Stel AD = x, dan is AB = x + 3.
-  & gelijkvormig+: AD AB
-  [[AD | DE // AB | BC]] geeft [[x | 5 // x + 3 | 8]]
-  8x = 5(x + 3)
-  | 8x = 5x + 15
-  | 3x = 15
-  | x = 5
-  antwoord: AD = 5
-  Is een zijde die je nodig hebt niet gegeven, reken hem dan eerst uit (bijvoorbeeld met Pythagoras) en reken door met de puntjes (7,07...).
 - Een zijde die pas later bekend is (Pythagoras, een x): zet & gelijkvormig+: AB direct na de regel waar je hem uitrekent; dan verschijnt hij pas daar in de figuur.
 - Meer delen (a, b) met elk een ander paar driehoeken: elk deel zijn eigen a. gelijkvormig: ... met zijn eigen regels gelijkvormig+: ...
 - Een hoek die openklapt: hoek: 135
@@ -1199,10 +1184,6 @@ Controleer: kloppen berekeningen en figuren, staat alles (ook svg) in één code
         <button class="ai-knop" id="aiVast">Kopieer de vaste opdracht</button>
         <p class="ai-uitleg">Maak in je AI-app één keer een vaste plek voor Wiskundeles en plak de opdracht bij de instructies. <b>ChatGPT</b>: Projecten, Nieuw project, Instructies. <b>Claude</b>: Projects, nieuw project, Project instructions. <b>Gemini</b>: Gems, Nieuwe Gem, Instructies. Daarna stuur je in dat project alleen nog het plaatje.</p>
         <label class="ai-adres">Adres van je project (mag leeg; de knop van die app opent dan meteen je project)<input id="aiAdres" type="url" inputmode="url" placeholder="plak hier de link van je project, bijvoorbeeld https://chatgpt.com/g/…"></label>
-      </details>
-      <details class="ai-eerst" id="aiVb"><summary>Per hoofdstuk: de voorbeelden van het boek voor je AI</summary>
-        <p class="ai-uitleg">Zo rekent de AI zoals het boek: met dezelfde methode en dezelfde volgorde. Maak per hoofdstuk één keer het voorbeeldenbestand en zet het bij de bestanden van je project. <b>ChatGPT</b>: in het project, Bestanden toevoegen. <b>Claude</b>: Project knowledge. <b>Gemini</b>: in de Gem, Kennis. Zonder project sleep je het bestand mee met je vraag.</p>
-        <div class="ai-vb"><select id="aiVbHst"></select><button class="ai-knop" id="aiVbKnop">Maak voorbeeldenbestand</button></div>
       </details>
       <div class="ai-stap"><i>1</i><label class="ai-knop" id="aiKiesKnop"><input type="file" id="aiBestand" accept="image/*,application/pdf,.pdf,.heic,.heif"><span id="aiKiesTekst">Kies foto of bestand</span></label><span id="aiGekozen"></span></div>
       <div class="ai-rm ai-rm-stap"><span>Rekenmachine bij deze opgave</span><button data-rm="ti30" class="aan">TI-30</button><button data-rm="gr">TI-84</button><button data-rm="geen">geen</button></div>
@@ -10022,7 +10003,7 @@ function openEditor(o) {
   $('eWeg').style.display = bewerkt ? '' : 'none';
   eFiguren = o && o.figuren ? Object.assign({}, o.figuren) : null; toonFiguren();
   aiWacht = false; $('aiPlak').classList.remove('wenk'); $('aiHand').hidden = true; $('aiTekst').value = ''; aiFile = aiPng = aiPdf = null; $('aiBestand').value = ''; aiKeuzeBij();
-  $('aiEerst').open = !opslag.lees('aiVastGekopieerd', false); aiVbVul();
+  $('aiEerst').open = !opslag.lees('aiVastGekopieerd', false);
   $('editor').showModal();
 }
 /* waar de opgave bij hoort: een boek (of Eigen opgaven), een hoofdstuk uit dat boek (of een eigen onderwerp) en eventueel een paragraaf.
@@ -10112,44 +10093,6 @@ function aiNaarKlembord(t) {   // meteen (zonder wachten): een tabblad openen ma
 $('aiVast').addEventListener('click', () => {
   const ok = aiNaarKlembord(aiOpdracht()); opslag.schrijf('aiVastGekopieerd', true);
   melding(ok ? 'De vaste opdracht staat op het klembord: plak hem bij de instructies van je project' : 'Kopiëren lukte niet', 5000);
-});
-/* per hoofdstuk een tekstbestand met de theorie-uitleg en voorbeelden (zoals in de app uitgewerkt) voor de AI: zo volgt die de werkwijze van het boek */
-function aiVbGroepen() {
-  const g = new Map();
-  for (const o of alleOpgaven()) { if (o.soort !== 'theorie') continue; const k = o.boek + '\u0001' + o.hoofdstuk;
-    if (!g.has(k)) g.set(k, { boek: o.boek, hoofdstuk: o.hoofdstuk, htitel: o.htitel || '', items: [] }); g.get(k).items.push(o); }
-  return [...g.values()].sort((a, b) => a.boek.localeCompare(b.boek, 'nl', { numeric: true }) || String(a.hoofdstuk).localeCompare(String(b.hoofdstuk), 'nl', { numeric: true }));
-}
-function aiVbVul() {
-  const gr = aiVbGroepen(), oud = $('aiVbHst').value || opslag.lees('aiVbHst', '');
-  $('aiVbHst').innerHTML = gr.length ? gr.map(g => `<option value="${esc(g.boek + '\u0001' + g.hoofdstuk)}">${esc(g.boek)}: ${esc(hLabel(g.hoofdstuk))}${g.htitel ? ' ' + esc(g.htitel) : ''}</option>`).join('') : '<option value="">Nog geen hoofdstukken met theorie</option>';
-  if (gr.some(g => g.boek + '\u0001' + g.hoofdstuk === oud)) $('aiVbHst').value = oud;
-  $('aiVbKnop').disabled = !gr.length;
-}
-function aiVbTekst(g) {
-  const kop = `${g.boek}, ${hLabel(g.hoofdstuk)}${g.htitel ? ' ' + g.htitel : ''}`;
-  const r = [`VOORBEELDEN VAN HET BOEK: ${kop}`, '',
-    'Dit bestand hoort bij de vaste opdracht van Wiskundeles. Hieronder staan de theorie-uitleg en de voorbeelden van dit hoofdstuk, uitgewerkt in de schrijfwijze van de app.',
-    'Bij een opgave uit dit hoofdstuk:',
-    '- Zoek eerst de theorie en het voorbeeld dat het meest op de opgave lijkt.',
-    '- Volg precies die werkwijze: dezelfde methode, dezelfde volgorde van de stappen, dezelfde tabellen, vergelijkingen en schrijfwijze.',
-    '- Kies geen andere methode, ook niet als die korter is. Bijvoorbeeld: werkt het boek met een verhoudingstabel en x, gebruik dan geen vergrotingsfactor.',
-    '- Een regel [plaatje] betekent dat in het boek daar een plaatje staat.', ''];
-  for (const o of g.items.slice().sort(opgSort)) {
-    r.push('', `===== ${o.nr}${o.titel ? ' – ' + o.titel : ''}${o.paragraaf ? '   (' + o.paragraaf + ')' : ''}`, 'VRAAG:', o.vraag || '');
-    if (o.afbeelding) r.push('[plaatje]');
-    r.push('UITWERKING:', ...(o.stappen || []));
-  }
-  return r.join('\n') + '\n';
-}
-$('aiVbHst').addEventListener('change', () => opslag.schrijf('aiVbHst', $('aiVbHst').value));
-$('aiVbKnop').addEventListener('click', async () => {
-  const g = aiVbGroepen().find(g => g.boek + '\u0001' + g.hoofdstuk === $('aiVbHst').value); if (!g) return;
-  const naam = `AI-voorbeelden ${g.boek} ${hLabel(g.hoofdstuk)}${g.htitel ? ' ' + g.htitel : ''}`.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() + '.txt';
-  const bestand = new File([aiVbTekst(g)], naam, { type: 'text/plain' });
-  if (navigator.canShare && navigator.canShare({ files: [bestand] })) { try { await navigator.share({ files: [bestand], title: naam }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(bestand); a.download = naam; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  melding('Het voorbeeldenbestand staat bij je downloads: zet het bij de bestanden van je AI-project', 5000);
 });
 $('aiAdres').value = opslag.lees('aiAdres', '');
 $('aiAdres').addEventListener('change', () => { let a = $('aiAdres').value.trim(); if (a && !/^https?:\/\//i.test(a)) a = 'https://' + a; $('aiAdres').value = a; opslag.schrijf('aiAdres', a); aiKeuzeBij(); });
