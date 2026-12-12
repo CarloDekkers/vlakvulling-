@@ -1462,10 +1462,10 @@ Controleer: kloppen berekeningen en figuren, staat alles (ook svg) in één code
 <dialog id="bordVenster" class="klein">
   <div class="dkop"><h2 id="bvTitel">Nieuw bord</h2><button class="ik" data-sluit title="Annuleren"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="dinh">
-    <label class="veld">Naam<input id="bvNaam" autocomplete="off" enterkeyhint="done" placeholder="Bijvoorbeeld H4 §4.1 De top van een parabool"></label>
+    <label class="veld">Naam<input id="bvNaam" autocomplete="off" enterkeyhint="done" placeholder="Onderwerp, bijvoorbeeld §4.1 De top van een parabool"></label>
     <div class="rij2">
       <label class="veld">Klas<select id="bvKlas"></select></label>
-      <label class="veld">Verdeler<input id="bvVerdeler" list="bvVerdelers" autocomplete="off" enterkeyhint="done" placeholder="Bijvoorbeeld H4 Werken met formules"></label>
+      <label class="veld" hidden>Verdeler<input id="bvVerdeler" list="bvVerdelers" autocomplete="off" enterkeyhint="done" placeholder="Bijvoorbeeld H4 Werken met formules"></label>
     </div>
     <datalist id="bvVerdelers"></datalist>
     <span class="veldkop">Datum</span>
@@ -7968,6 +7968,11 @@ const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0
 const uitYmd = s => { const [j, m, d] = s.split('-').map(Number); return new Date(j, m - 1, d); };
 const plusDagen = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const vandaagYmd = () => ymd(new Date());
+/* periodes (De Nassau, Breda): de eerste lesdag van periode 2, 3 en 4 per schooljaar (uit het jaaroverzicht van de school).
+   Periode 2 na de herfstvakantie, 3 na de kerstvakantie, 4 na toetsweek 3. Een schooljaar dat er nog niet in staat: een schatting. */
+const PERIODE_START = { 2025: ['2025-10-27', '2026-01-05', '2026-03-30'], 2026: ['2026-10-26', '2027-01-04', '2027-03-29'] };
+const schooljaarVan = s => { const d = uitYmd(s); return d.getMonth() >= 7 ? d.getFullYear() : d.getFullYear() - 1; };   // vanaf augustus
+const periodeVan = s => { if (!s) return 0; const j = schooljaarVan(s), g = PERIODE_START[j] || [j + '-10-26', (j + 1) + '-01-05', (j + 1) + '-03-29']; return 1 + g.filter(x => s >= x).length; };
 const maandagVan = d => plusDagen(d, -((d.getDay() + 6) % 7));
 function weekNr(d) { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7)); const j = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - j) / 864e5 + 1) / 7); }
 const datumKort = s => { if (!s) return 'geen datum'; const d = uitYmd(s); return DAG_KORT[d.getDay()] + ' ' + d.getDate() + ' ' + MAAND_KORT[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''); };
@@ -8073,10 +8078,14 @@ async function bgToon(stil) {
     const hier = lessen.filter(l => l.map === bgTab);
     const sorteer = bgSort === 'naam' ? (a, b) => a.naam.localeCompare(b.naam, 'nl', { numeric: true }) : (a, b) => (b.datum || '9').localeCompare(a.datum || '9') || b.gewijzigd - a.gewijzigd;
     h += `<div class="bg-balkje"><span class="bg-tel">${hier.length === 1 ? '1 bord' : hier.length + ' borden'}</span><button class="bg-klein" data-sort>Sorteren: ${bgSort === 'naam' ? 'naam' : 'datum'}</button><button class="bg-klein" data-raster>${bgRaster ? 'Lijst' : 'Raster'}</button><button class="bg-klein" data-klasmenu>Klas…</button></div>`;
-    const groepen = new Map(); for (const l of hier.sort(sorteer)) { const v = (l.verdeler || '').trim(); if (!groepen.has(v)) groepen.set(v, []); groepen.get(v).push(l); }
-    const volgorde = [...groepen.keys()].sort((a, b) => !a ? 1 : !b ? -1 : bgSort === 'naam' ? a.localeCompare(b, 'nl', { numeric: true }) : (groepen.get(b)[0].datum || '').localeCompare(groepen.get(a)[0].datum || ''));
+    // per periode, de nieuwste bovenaan (meer schooljaren: met het schooljaar erbij)
+    const jaren = new Set(hier.filter(l => l.datum).map(l => schooljaarVan(l.datum)));
+    const pKey = l => l.datum ? schooljaarVan(l.datum) + '-' + periodeVan(l.datum) : '';
+    const pNaam = k => { if (!k) return 'Zonder datum'; const [j, p] = k.split('-'); return 'Periode ' + p + (jaren.size > 1 ? ` · ${j}-${+j + 1}` : ''); };
+    const groepen = new Map(); for (const l of hier.sort(sorteer)) { const v = pKey(l); if (!groepen.has(v)) groepen.set(v, []); groepen.get(v).push(l); }
+    const volgorde = [...groepen.keys()].sort((a, b) => !a ? 1 : !b ? -1 : b.localeCompare(a));
     for (const v of volgorde) {
-      if (groepen.size > 1 || v) h += `<div class="bg-verdeler">${lsEsc(v || 'Zonder verdeler')}</div>`;
+      if (groepen.size > 1 || v) h += `<div class="bg-verdeler">${lsEsc(pNaam(v))}</div>`;
       h += bgRaster ? `<div class="tegels">${groepen.get(v).map(l => bgTegel(l, dezeKlas)).join('')}</div>` : groepen.get(v).map(l => bgRij(l, dezeKlas, false)).join('');
     }
     if (!hier.length) h += '<div class="bg-leeg">Deze klas heeft nog geen borden.<br>Tik op <b>+ Nieuw bord</b> om er een te maken.</div>';
@@ -8177,7 +8186,7 @@ async function bgMenu(id) {
     { ik: 'open', t: 'Openen', f: () => bordOpenen(id) },
     { ik: 'naam', t: 'Naam wijzigen', f: () => bordVenster('wijzig', l, 'bvNaam') },
     { ik: 'datum', t: 'Datum', k: datumKort(l.datum) + ' · tik om te wijzigen of weg te halen', f: () => bordVenster('wijzig', l, 'bvDatum') },
-    { ik: 'map', t: 'Klas en verdeler', k: (m ? m.naam : 'geen klas') + (l.verdeler ? ' · ' + l.verdeler : ''), f: () => bordVenster('wijzig', l, 'bvKlas') }, '-',
+    { ik: 'map', t: 'Klas en datum', k: (m ? m.naam : 'geen klas'), f: () => bordVenster('wijzig', l, 'bvKlas') }, '-',
     { ik: 'kopie', t: 'Kopie maken', k: 'Voor een andere klas of datum, zonder tekeningen of met', f: () => bordVenster('kopie', l) },
     { ik: 'pdf', t: 'Delen als pdf', f: async () => { await bordOpenen(id); setTimeout(deelPdf, 300); } },
     { ik: 'bestand', t: 'Bewaren als bestand', k: 'Om door te sturen of op een ander apparaat te openen', f: () => lesBestandOpslaan(l.naam + '.les', l.les) }, '-',
@@ -8192,11 +8201,26 @@ function bvZetDatum(s) {
   bvDag = s; const v = vandaagYmd(), m = ymd(plusDagen(new Date(), 1)), ander = s && s !== v && s !== m;
   for (const b of $('bvDatum').querySelectorAll('button')) b.classList.toggle('aan', b.dataset.d === '0' ? s === v : b.dataset.d === '1' ? s === m : b.dataset.d === 'geen' ? !s : ander);
   $('bvAnder').hidden = !ander; if (ander) $('bvAnder').value = s;
+  bvLesNaam();
 }
 $('bvDatum').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset.d;
   if (d === 'geen') bvZetDatum(''); else if (d === 'ander') { bvZetDatum(bvDag && bvDag !== vandaagYmd() ? bvDag : ymd(plusDagen(new Date(), 2))); $('bvAnder').hidden = false; try { $('bvAnder').showPicker(); } catch (er) { $('bvAnder').focus(); } }
   else bvZetDatum(ymd(plusDagen(new Date(), +d))); });
 $('bvAnder').addEventListener('change', () => { if ($('bvAnder').value) bvZetDatum($('bvAnder').value); });
+/* nieuw bord: de naam begint met de periode en het volgende lesnummer van die klas (elke periode opnieuw vanaf les 1), daarachter mag een onderwerp */
+const LES_KOP = /^P\d · Les \d+(?: · ?)?/;
+let bvNaamTel = 0;
+async function bvLesNaam() {
+  if (bvSoort !== 'nieuw') return;
+  const tel = ++bvNaamTel, k = $('bvKlas').value, p = periodeVan(bvDag), alle = k && k !== '+' && p ? await lsDoe('lessen', 'alle').catch(() => []) : [];
+  if (tel !== bvNaamTel) return;   // intussen een andere klas of datum gekozen
+  const inp = $('bvNaam'), rest = inp.value.replace(LES_KOP, '');
+  if (!k || k === '+' || !p) { inp.value = rest; return; }
+  const j = schooljaarVan(bvDag); let max = 0;
+  for (const l of alle) { if ((l.map || '') !== k || !l.datum || schooljaarVan(l.datum) !== j) continue; const m = String(l.naam).match(/^P(\d) · Les (\d+)/); if (m && +m[1] === p) max = Math.max(max, +m[2]); }
+  inp.value = `P${p} · Les ${max + 1} · ` + rest;
+  if (document.activeElement === inp) inp.setSelectionRange(inp.value.length, inp.value.length);
+}
 async function bvVerdelers() {
   const k = $('bvKlas').value, alle = await lsDoe('lessen', 'alle').catch(() => []);
   $('bvVerdelers').innerHTML = [...new Set(alle.filter(l => (l.map || '') === k && l.verdeler).map(l => l.verdeler))].sort((a, b) => a.localeCompare(b, 'nl', { numeric: true })).map(v => `<option value="${lsEsc(v)}">`).join('');
@@ -8204,7 +8228,7 @@ async function bvVerdelers() {
 $('bvKlas').addEventListener('change', async () => {
   if ($('bvKlas').value === '+') { const m = await nieuweMap(prompt('Naam van de klas (bijvoorbeeld Havo 4a)', ''));
     if (!m) { $('bvKlas').value = ''; } else { const o = document.createElement('option'); o.value = m.id; o.textContent = m.naam; $('bvKlas').insertBefore(o, $('bvKlas').lastElementChild); $('bvKlas').value = m.id; } }
-  bvVerdelers();
+  bvVerdelers(); bvLesNaam();
 });
 async function bordVenster(soort, l, focus) {
   bvSoort = soort; bvLes = soort === 'nieuw' ? null : l;
@@ -8214,17 +8238,16 @@ async function bordVenster(soort, l, focus) {
   $('bvTitel').textContent = soort === 'nieuw' ? 'Nieuw bord' : soort === 'kopie' ? 'Kopie maken' : 'Bord wijzigen';
   $('bvOk').textContent = soort === 'nieuw' ? 'Maken' : soort === 'kopie' ? 'Kopie maken' : 'Opslaan';
   $('bvNaam').value = soort === 'nieuw' ? '' : l.naam; $('bvVerdeler').value = (l && l.verdeler) || '';
-  if (soort === 'nieuw' && !$('bvVerdeler').value && kies) { const alle = await lsDoe('lessen', 'alle').catch(() => []); const laatst = alle.filter(x => x.map === kies && x.verdeler).sort((a, b) => b.gemaakt - a.gemaakt)[0]; if (laatst) $('bvVerdeler').value = laatst.verdeler; }
   bvZetDatum(soort === 'kopie' ? vandaagYmd() : l && l.datum !== undefined ? l.datum : vandaagYmd());
   $('bvInktRij').hidden = soort !== 'kopie'; $('bvInkt').checked = false;
   bvVerdelers(); $('bordVenster').showModal();
-  const f = $(focus || 'bvNaam'); if (!TELEFOON && f && f.focus) { f.focus(); if (f.select) f.select(); }
+  const f = $(focus || 'bvNaam'); if (!TELEFOON && f && f.focus) { f.focus(); if (soort === 'nieuw' && f.setSelectionRange) f.setSelectionRange(f.value.length, f.value.length); else if (f.select) f.select(); }   // nieuw: de cursor achter 'P2 · Les 5 · ', meteen een onderwerp typen
 }
 // het vinkje (Enter) op het schermtoetsenbord van een tablet of telefoon: alleen het toetsenbord dicht, je blijft in het venster; op een computer maakt Enter het bord
 ['bvNaam', 'bvVerdeler'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault();
   if (matchMedia('(pointer: coarse)').matches) e.target.blur(); else if (id === 'bvNaam') $('bvOk').click(); }));
 $('bvOk').addEventListener('click', async () => {
-  const naam = $('bvNaam').value.trim().replace(/[\\/:*?"<>|]+/g, '-'), map = $('bvKlas').value === '+' ? '' : $('bvKlas').value, verdeler = $('bvVerdeler').value.trim(), datum = bvDag;
+  const naam = $('bvNaam').value.trim().replace(/\s*·$/, '').replace(/[\\/:*?"<>|]+/g, '-'), map = $('bvKlas').value === '+' ? '' : $('bvKlas').value, verdeler = $('bvVerdeler').value.trim(), datum = bvDag;
   $('bordVenster').close();
   if (bvSoort === 'wijzig') {
     const l = await lsDoe('lessen', 'een', bvLes.id); if (!l) return;
