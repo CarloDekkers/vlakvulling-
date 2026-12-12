@@ -4896,14 +4896,15 @@ function gelijkvormigSVG(regel) {
   const delen = regel.split(';').map(x => x.trim()).filter(Boolean);
   const PUNT = /([A-Z](?:'|_\d)?)\s*\(\s*(-?[\d.]+)\s*[,;]\s*(-?[\d.]+)\s*\)/g;
   const xy = {}; for (const q of (delen.shift() || '').matchAll(PUNT)) xy[q[1]] = [+q[2], -q[3]];   // y naar beneden
-  let T1, T2, recht = null; const zl = [], hoeken = [], extra = [], keus = {}, evw = [];
+  let T1, T2, recht = null, enkel = false; const zl = [], hoeken = [], extra = [], keus = {}, evw = [];
   for (const d of delen) { let m;
     if ((m = d.match(/^((?:[A-Z](?:'|_\d)?){3})\s*[~∼]\s*((?:[A-Z](?:'|_\d)?){3})$/))) { T1 = m[1].match(/[A-Z](?:'|_\d)?/g); T2 = m[2].match(/[A-Z](?:'|_\d)?/g); }
+    else if (/^enkel$/i.test(d)) enkel = true;   // de driehoeken schuiven niet uit elkaar: alleen de figuur, op volle breedte
     else if ((m = d.match(/^recht(?:e hoek)?\s*:\s*([A-Z](?:'|_\d)?)/i))) recht = m[1];
     else if ((m = d.match(/^hoek(?:en)?\s*:\s*(.+)$/i))) for (const h of m[1].split(/,(?!\d)/)) { const q = h.trim().match(/^([A-Z](?:'|_\d)?)\s*(?:=\s*(.+))?$/); if (q) { if (!recht && /^90\s*°?$/.test((q[2] || '').trim())) recht = q[1]; else hoeken.push([q[1], q[2] ? q[2].trim() : '']); } }
     else if ((m = d.match(/^lijn(?:en)?\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(/([A-Z](?:'|_\d)?)([A-Z](?:'|_\d)?)/g)) extra.push([q[1], q[2]]);
     else if ((m = d.match(/^evenwijdig\s*:\s*(.+)$/i))) for (const groep of m[1].split(',')) { const z = [...groep.matchAll(/([A-Z](?:'|_\d)?)([A-Z](?:'|_\d)?)/g)].map(q => [q[1], q[2]]); if (z.length >= 2) evw.push(z); }   // evenwijdig: DQ AB (meer paren met komma's)
-    else if ((m = d.match(/^(stuk|pijl)(?:ken|len)?\s*:\s*(.+)$/i))) for (const q of m[2].matchAll(/([A-Z](?:'|_\d)?)([A-Z](?:'|_\d)?)/g)) keus[[q[1], q[2]].map(x => x.replace(/['_\d]/g, '')).sort().join('')] = m[1].toLowerCase();   // pijl: AB of stuk: AB, zie hieronder
+    else if ((m = d.match(/^(stuk|pijl)(?:ken|len)?\s*:\s*(.+)$/i))) for (const q of m[2].matchAll(/([A-Z](?:'|_\d)?)([A-Z](?:'|_\d)?)/g)) keus[(q[1] + q[2]).split('').sort().join('')] = m[1].toLowerCase();   // pijl: AB of stuk: AB, zie hieronder
     else for (const z of d.split(/,(?!\d)/)) { const q = z.trim().match(/^([A-Z](?:'|_\d)?)([A-Z](?:'|_\d)?)\s*=\s*(.+)$/); if (q) zl.push([q[1], q[2], q[3].trim()]); }
   }
   if (!T1 || !T2 || ![...T1, ...T2].every(n => xy[n])) throw new Error('schrijf bijvoorbeeld: gelijkvormig: A(0,0) B(6,0) C(0,4) D(3,0) E(0,2) ; ABC ~ ADE');
@@ -4919,7 +4920,7 @@ function gelijkvormigSVG(regel) {
   const c2 = zw(z2), M1 = mat(1, true), r2 = z2.map(p => mul(M1, [p[0] - c2[0], p[1] - c2[1]]));
   const d0 = doos(Object.values(xy)), d1 = doos(z1), d2 = doos(r2);
   const bw = d => d[2] - d[0], bh = d => d[3] - d[1];
-  const zk = (a, b) => [a, b].map(q => q.replace(/['_\d]/g, '')).sort().join('');
+  const zk = (a, b) => (a + b).split('').sort().join('');   // de sleutel van een zijde: de tekens op volgorde (ST en ST' blijven verschillend)
   const inZijde = (a, b, c) => { const A = xy[a], B = xy[b], Q = xy[c], L2 = (B[0] - A[0]) ** 2 + (B[1] - A[1]) ** 2; if (!A || !B || !Q || L2 < 1e-12) return false;
     const kr = (B[0] - A[0]) * (Q[1] - A[1]) - (B[1] - A[1]) * (Q[0] - A[0]), t = ((Q[0] - A[0]) * (B[0] - A[0]) + (Q[1] - A[1]) * (B[1] - A[1])) / L2;
     return Math.abs(kr) / Math.sqrt(L2) < 5e-3 * Math.sqrt(L2) && t > -1e-3 && t < 1 + 1e-3; };
@@ -4939,10 +4940,11 @@ function gelijkvormigSVG(regel) {
     return rest ? { soort: 'stuk', rest, vrijP, ander } : { soort: 'pijl' }; };
   const metPijl = zl.some(([a, b, t]) => isZijde(a, b) && (deling(a, b, t) || {}).soort === 'pijl');
   const m = metPijl ? 96 : 54, g = 104;   // ruimte tussen de figuren: ook voor een zijdelabel als x + 2; met een maatpijl meer rand
-  const k = Math.min((1040 - 2 * m - 2 * g) / Math.max(bw(d0) + bw(d1) + bw(d2), 1e-6), 300 / Math.max(bh(d0), bh(d1), bh(d2), 1e-6));
-  const H = Math.max(bh(d0), bh(d1), bh(d2)) * k + 2 * m, yc = H / 2;
+  const k = enkel ? Math.min((1040 - 2 * m) / Math.max(bw(d0), 1e-6), 300 / Math.max(bh(d0), 1e-6))
+    : Math.min((1040 - 2 * m - 2 * g) / Math.max(bw(d0) + bw(d1) + bw(d2), 1e-6), 300 / Math.max(bh(d0), bh(d1), bh(d2), 1e-6));
+  const H = (enkel ? bh(d0) : Math.max(bh(d0), bh(d1), bh(d2))) * k + 2 * m, yc = H / 2;
   const S = p => [m + (p[0] - d0[0]) * k, yc + (p[1] - (d0[1] + d0[3]) / 2) * k];
-  const s1x = m + bw(d0) * k + g, s2x = s1x + bw(d1) * k + g, W = s2x + bw(d2) * k + m;
+  const s1x = m + bw(d0) * k + g, s2x = s1x + bw(d1) * k + g, W = enkel ? m + bw(d0) * k + m : s2x + bw(d2) * k + m;
   const P1 = z1.map(S), P2 = z2.map(S), C1 = zw(P1), C2 = zw(P2);
   const D1 = [s1x - S([d1[0], 0])[0], yc - (S([0, d1[1]])[1] + S([0, d1[3]])[1]) / 2];
   const D2 = [s2x - d2[0] * k - C2[0], yc - (d2[1] + d2[3]) / 2 * k - C2[1]];
@@ -5035,16 +5037,19 @@ function gelijkvormigSVG(regel) {
       for (let k = 0; k <= gi && k < 3; k++) { const t = [c[0] + k * 9 * u[0], c[1] + k * 9 * u[1]];
         svg += `<path class="vs" style="--d:${r1(lijnen.length * 0.18 + 0.4)}s" d="M${r1(t[0] - 13 * u[0] + 6.5 * n[0])} ${r1(t[1] - 13 * u[1] + 6.5 * n[1])}L${r1(t[0])} ${r1(t[1])}L${r1(t[0] - 13 * u[0] - 6.5 * n[0])} ${r1(t[1] - 13 * u[1] - 6.5 * n[1])}" fill="none" stroke="#d62f2f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`; } } });
   // twee kopieën die naar rechts schuiven
-  const KL = ['#1f5fd1', '#e07b12'], HK = ['#1f8a4c', '#8a3fc4', '#d62f2f'];
-  const tekstSVG = ([x, y, t, kleur, fs], extra) => `<text ${extra}${/^[•×]$/.test(t) ? ' data-vast' : ''} x="${r1(x)}" y="${r1(y + fs * .35)}" font-size="${fs}" font-weight="${/^[A-Z](?:'|_\d)?$/.test(t) ? 400 : 800}"${/^[A-Z](?:'|_\d)?$/.test(t) ? ` font-style="italic" font-family='${LETTER_FONT}'` : ''} text-anchor="middle" fill="${kleur}" paint-order="stroke" stroke="#fff" stroke-width="5">${svgTekst(String(t).replace(/(\d)\.(\d)/g, '$1,$2'))}</text>`;
+  // de grote driehoek blauw, de kleine oranje (bij het knipperen en bij het uit elkaar schuiven)
+  const KL = Math.abs(kruis(z1)) >= Math.abs(kruis(z2)) ? ['#1f5fd1', '#e07b12'] : ['#e07b12', '#1f5fd1'], HK = ['#1f8a4c', '#8a3fc4', '#d62f2f'];
+  const tekstSVG = ([x, y, t, kleur, fs], extra) => `<text ${extra}${/^[•×○]$/.test(t) ? ' data-vast' : ''} x="${r1(x)}" y="${r1(y + fs * .35)}" font-size="${fs}" font-weight="${/^[A-Z](?:'|_\d)?$/.test(t) ? 400 : 800}"${/^[A-Z](?:'|_\d)?$/.test(t) ? ` font-style="italic" font-family='${LETTER_FONT}'` : ''} text-anchor="middle" fill="${kleur}" paint-order="stroke" stroke="#fff" stroke-width="5">${varCursief(svgTekst(String(t).replace(/(\d)\.(\d)/g, '$1,$2')))}</text>`;
+  // een variabele (x, y, a) in een maat cursief, zodat x niet lijkt op het hoekteken ×
+  function varCursief(h) { return h.split(/(<[^>]*>)/).map(d => d.startsWith('<') ? d : d.replace(/(^|[^A-Za-z&#;])([a-z])(?![A-Za-z;])/g, `$1<tspan font-style="italic" font-family="${LETTER_FONT.replace(/"/g, "'")}" font-weight="700">$2</tspan>`)).join(''); }
   // de hoeken (boogjes en rechte hoek) in een driehoek met hoekpunten P
   const hoekTekens = P => { let gr = ''; const tekst = [];
     hoeken.forEach(([v, w], hi) => { const idx = T1.indexOf(v); if (idx < 0) return; const V = P[idx], u1 = nrm([P[(idx + 1) % 3][0] - V[0], P[(idx + 1) % 3][1] - V[1]]), u2 = nrm([P[(idx + 2) % 3][0] - V[0], P[(idx + 2) % 3][1] - V[1]]);
       const swp = u1[0] * u2[1] - u1[1] * u2[0] > 0 ? 1 : 0;
-      const teken = /^[•·×x*]$/.test(w || '');   // een hoekteken (• of ×) in plaats van een boogje: gelijke hoeken hetzelfde teken in dezelfde kleur
+      const teken = /^[•·×x*○o]$/.test(w || '');   // een hoekteken (• of ×) in plaats van een boogje: gelijke hoeken hetzelfde teken in dezelfde kleur
       if (!teken) for (let a = 0; a <= hi && a < 3; a++) { const rr = 28 + boogGroot(hi) + a * 7; gr += `<path d="M${r1(V[0] + rr * u1[0])} ${r1(V[1] + rr * u1[1])}A${rr} ${rr} 0 0 ${swp} ${r1(V[0] + rr * u2[0])} ${r1(V[1] + rr * u2[1])}" fill="none" stroke="${HK[hi % 3]}" stroke-width="3"/>`; }
       if (w) { const b = nrm([u1[0] + u2[0], u1[1] + u2[1]]), tk = teken, r0 = tk ? Math.min(40, Math.max(18, 13 / Math.max(0.05, Math.sin(Math.acos(Math.max(-1, Math.min(1, u1[0] * u2[0] + u1[1] * u2[1]))) / 2)))) : 62;   // een teken (• of ×) dicht in de hoek, binnen het boogje
-        tekst.push([V[0] + r0 * b[0], V[1] + r0 * b[1], tk ? (w === '·' || w === '*' ? '•' : w === 'x' ? '×' : w) : /^-?[\d.,]+$/.test(w) ? w + '°' : w, HK[hi % 3], tk ? (w === '×' || w === 'x' ? 30 : 38) : 20]); } });
+        tekst.push([V[0] + r0 * b[0], V[1] + r0 * b[1], tk ? (w === '·' || w === '*' ? '•' : w === 'x' ? '×' : w === 'o' ? '○' : w) : /^-?[\d.,]+$/.test(w) ? w + '°' : w, HK[hi % 3], tk ? (w === '×' || w === 'x' ? 30 : w === '○' || w === 'o' ? 26 : 38) : 20]); } });
     let rh = '';
     if (recht && T1.includes(recht)) { const idx = T1.indexOf(recht), V = P[idx], u1 = nrm([P[(idx + 1) % 3][0] - V[0], P[(idx + 1) % 3][1] - V[1]]), u2 = nrm([P[(idx + 2) % 3][0] - V[0], P[(idx + 2) % 3][1] - V[1]]), z = 18;
       rh = `<path d="M${r1(V[0] + z * u1[0])} ${r1(V[1] + z * u1[1])}l${r1(z * u2[0])} ${r1(z * u2[1])}l${r1(-z * u1[0])} ${r1(-z * u1[1])}" fill="none" stroke="#2e2a23" stroke-width="2.5"/>`; }
@@ -5058,7 +5063,7 @@ function gelijkvormigSVG(regel) {
       // de breedte van de tekst per teken geschat (vet schreefloos: cijfers en letters ruim een halve letterhoogte, komma en spatie smal)
       const kaal = String(t).replace(/\{([^{}/]*)\/([^{}]*)\}/g, '$1').replace(/[_^{}()]/g, ''), tw = 21 * Math.max(0.6, [...kaal].reduce((s, c) => s + (/[,.\s]/.test(c) ? 0.3 : /[−\-+=]/.test(c) ? 0.62 : 0.58), 0)), th = 21 * 0.72;
       const nf = j ? nrm(mul(M1, nn)) : nn, af = Math.max(17, 8 + Math.abs(nf[0]) * tw / 2 + Math.abs(nf[1]) * th / 2);   // de tekst blijft rechtop terwijl de driehoek draait: meet in de eindstand; 8 px vrij van de lijn
-      tekst.push([mid[0] + af * nn[0], mid[1] + af * nn[1], t, '#d62f2f', 21, [a, b].map(q => q.replace(/['_\d]/g, '')).sort().join('')]); }
+      tekst.push([mid[0] + af * nn[0], mid[1] + af * nn[1], t, '#d62f2f', 21, zk(a, b)]); }
     return tekst; };
   // tik 1: alle getallen in de witte figuur; tik 2: de hoeken erbij
   //   (met 'gelijkvormig+: BC CD' in de uitwerking komt een zijde pas bij die tik; de rechte hoeken staan er dan meteen)
@@ -5329,6 +5334,11 @@ function stappenVan(o) {
   //   Eigen volgorde: na de figuur regels als 'gelijkvormig+: BC CD' (die zijden erbij), 'gelijkvormig+: hoeken' en 'gelijkvormig+: uit elkaar'
   if (!st.some(s => s.some(r => GVPLUS.test(r))))
     for (let i = st.length - 1; i >= 0; i--) if (st[i].some(r => /^\s*(?:[a-p]\.\s+)?gelijkvormig\s*:/i.test(r))) st.splice(i + 1, 0, ['gelijkvormig+: hoeken'], ['gelijkvormig+: uit elkaar']);
+  // een figuur zonder 'gelijkvormig+: uit elkaar' erna (driehoeken die al naast elkaar staan): alleen de figuur, groter
+  const isGv = r => /^\s*(?:[a-p]\.\s+)?gelijkvormig\s*:/i.test(r), isUit = r => /^\s*gelijkvormig\+\s*:\s*uit/i.test(r);
+  st.forEach((s, i) => s.forEach((r, j) => { if (!isGv(r)) return; let uit = false;
+    for (let k = i; k < st.length && !uit; k++) { if (k > i && st[k].some(isGv)) break; uit = st[k].some(isUit); }
+    if (!uit) s[j] = r + ' ; enkel'; }));
   return st;
 }
 /* ===== TI-30XS MultiView in een uitwerking: stap "ti30: graden ; 1000/tan(9.5) => 5975.764364 ;; √(32) => 4√2" =====
@@ -6684,6 +6694,7 @@ function schaal(teken = true) {   // teken = false: de inkt pas tekenen als het 
   schaalEl.style.height = Math.max(tweeNu ? tweeH : vel.offsetHeight, bord.clientHeight / s) * s + 'px';
   strookMaat();
   maatCanvas(teken);
+  if (inst.vraagVast) vraagVastBij(true);   // na draaien, Split View of zoomen: de vaste vraag op de nieuwe grootte
 }
 /* soepel schuiven: de inkt staat op een canvas dat een half scherm boven en onder het beeld doorloopt.
    Bij schuiven gaat dat canvas als geheel mee (de grafische kaart doet dat); pas als je bijna aan de rand bent, wordt het opnieuw getekend */
@@ -6832,7 +6843,7 @@ function vraagVastKolom(laag, vragen, opnieuw) {
   }
   if (!kies) { laag.style.display = 'none'; return; }
   const { v, vr, onder } = kies, h = v.offsetHeight, w = v.offsetWidth, heel = vraagHeel === v;
-  const vh = heel ? h : Math.min(h, Math.max(120, br.height / 3 / s));
+  const vh = heel ? h : Math.min(h, Math.max(Math.min(120, br.height * 0.4 / s), br.height / 3 / s));   // ingezoomd: nooit meer dan 40% van het scherm
   const top = Math.min(br.top, onder - (vh + 40) * s - 8);
   if (top + 8 + vh * s <= br.top) { laag.style.display = 'none'; return; }
   if (opnieuw === true || laag._bron !== v || laag._w !== w) {
