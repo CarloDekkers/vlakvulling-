@@ -6383,7 +6383,10 @@ function zetStap(b, n, anim = true) {
     svg.dataset.fase = f; svg.toggleAttribute('data-recht', !hk);
     svg.toggleAttribute('data-knip', !!knip && n > knip.i && f === 2);   // 'gelijkvormig+: knipper': de kleine en de grote driehoek om de beurt oranje, tot de volgende tik   // zonder tik voor de hoeken: de rechte hoeken meteen
     svg.querySelectorAll('.gvb[data-z]').forEach(t => { const m = tik.find(m => m.w.toUpperCase().split(/[\s,]+/).some(z => z && z.split('').sort().join('') === t.dataset.z));
-      if (m) t.style.setProperty('--d', '0s'); t.classList.toggle('wacht', !!m && n <= m.i); });
+      if (m) t.style.setProperty('--d', '0s');
+      // een zijde die pas later bekend is: tot die tik een ? (de maatpijl blijft staan), daarna het getal
+      if (m && t.tagName === 'text') { if (t._echt == null) t._echt = t.innerHTML; t.innerHTML = n <= m.i ? '?' : t._echt; }
+      t.classList.remove('wacht'); });
     if (n > i && f !== oud && (f === 3 || oud === 3)) gvNu.push(svg); });
   st.forEach(s => {
     const zien = +s.dataset.i < n;
