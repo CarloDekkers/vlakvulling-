@@ -5062,7 +5062,12 @@ function gelijkvormigSVG(regel) {
   // twee kopieën die naar rechts schuiven
   // de grote driehoek blauw, de kleine oranje (bij het knipperen en bij het uit elkaar schuiven)
   const KL = Math.abs(kruis(z1)) >= Math.abs(kruis(z2)) ? ['#1f5fd1', '#e07b12'] : ['#e07b12', '#1f5fd1'], HK = ['#1f8a4c', '#8a3fc4', '#d62f2f'];
-  const tekstSVG = ([x, y, t, kleur, fs], extra) => `<text ${extra}${/^[•×○]$/.test(t) ? ' data-vast' : ''} x="${r1(x)}" y="${r1(y + fs * .35)}" font-size="${fs}" font-weight="${/^[A-Z](?:'|_\d)?$/.test(t) ? 400 : 800}"${/^[A-Z](?:'|_\d)?$/.test(t) ? ` font-style="italic" font-family='${LETTER_FONT}'` : ''} text-anchor="middle" fill="${kleur}" paint-order="stroke" stroke="#fff" stroke-width="5">${varCursief(svgTekst(String(t).replace(/(\d)\.(\d)/g, '$1,$2')))}</text>`;
+  // een hoekteken (• × ○) als vorm, niet als letter: dan staat het op elk apparaat even groot en precies op zijn plek
+  const merkSVG = (x, y, t, kleur, fs, extra) => { const v = t === '×' ? fs / 30 : t === '○' ? fs / 26 : fs / 38;
+    const vorm = t === '×' ? `<path d="M-6 -6L6 6M-6 6L6 -6" stroke-width="2.8" stroke-linecap="round" transform="scale(${r1(v * 100) / 100})"/>`
+      : t === '○' ? `<circle r="${r1(7.6 * v)}" fill="none" stroke-width="${r1(2.6 * v)}"/>` : `<circle r="${r1(6.3 * v)}" fill="${kleur}" stroke-width="1"/>`;
+    return `<g ${extra} data-vast data-merk transform="translate(${r1(x)} ${r1(y)})" stroke="${kleur}">${vorm}</g>`; };
+  const tekstSVG = ([x, y, t, kleur, fs], extra) => /^[•×○]$/.test(t) ? merkSVG(x, y, t, kleur, fs, extra) : `<text ${extra} x="${r1(x)}" y="${r1(y + fs * .35)}" font-size="${fs}" font-weight="${/^[A-Z](?:'|_\d)?$/.test(t) ? 400 : 800}"${/^[A-Z](?:'|_\d)?$/.test(t) ? ` font-style="italic" font-family='${LETTER_FONT}'` : ''} text-anchor="middle" fill="${kleur}" paint-order="stroke" stroke="#fff" stroke-width="5">${varCursief(svgTekst(String(t).replace(/(\d)\.(\d)/g, '$1,$2')))}</text>`;
   // een variabele (x, y, a) in een maat cursief, zodat x niet lijkt op het hoekteken ×
   function varCursief(h) { return h.split(/(<[^>]*>)/).map(d => d.startsWith('<') ? d : d.replace(/(^|[^A-Za-z&#;])([a-z])(?![A-Za-z;])/g, `$1<tspan font-style="italic" font-family="${LETTER_FONT.replace(/"/g, "'")}" font-weight="700">$2</tspan>`)).join(''); }
   // de hoeken (boogjes en rechte hoek) in een driehoek met hoekpunten P
@@ -5072,8 +5077,8 @@ function gelijkvormigSVG(regel) {
       const teken = /^[•·×x*○o]$/.test(w || '');   // een hoekteken (• of ×) in plaats van een boogje: gelijke hoeken hetzelfde teken in dezelfde kleur
       if (!teken) for (let a = 0; a <= hi && a < 3; a++) { const rr = 28 + boogGroot(hi) + a * 7; gr += `<path d="M${r1(V[0] + rr * u1[0])} ${r1(V[1] + rr * u1[1])}A${rr} ${rr} 0 0 ${swp} ${r1(V[0] + rr * u2[0])} ${r1(V[1] + rr * u2[1])}" fill="none" stroke="${HK[hi % 3]}" stroke-width="3"/>`; }
       if (w) { const b = nrm([u1[0] + u2[0], u1[1] + u2[1]]), tk = teken, sh = Math.max(0.05, Math.sin(Math.acos(Math.max(-1, Math.min(1, u1[0] * u2[0] + u1[1] * u2[1]))) / 2)),
-          kl = tk ? Math.max(0.75, Math.min(1, sh / 0.34)) : 1, rInkt = w === '×' || w === 'x' ? 6.5 : w === '○' || w === 'o' ? 9.5 : 6.5, dyInkt = tk ? (w === '○' || w === 'o' ? 1 : w === '×' || w === 'x' ? -2 : -2.5) * kl : 0,   // de inkt van het teken zit niet precies op het midden van de tekst
-          r0 = tk ? Math.min(60, Math.max(18, (sh >= 0.34 ? 13 : rInkt * kl + 4.5) / sh)) : 62;   // een teken (• of ×) dicht in de hoek; in een scherpe hoek iets kleiner en zo ver erin dat het de zijden niet raakt
+          kl = tk ? Math.max(0.8, Math.min(1, sh / 0.34)) : 1, rInkt = w === '×' || w === 'x' ? 9.9 : w === '○' || w === 'o' ? 8.9 : 6.8, dyInkt = 0,   // hoe ver het teken (een vorm) vanaf zijn midden reikt
+          r0 = tk ? Math.min(62, Math.max(19, (rInkt * kl + 6) / sh)) : 62;   // een teken (• of ×) dicht in de hoek; in een scherpe hoek iets kleiner en zo ver erin dat het de zijden niet raakt
         tekst.push([V[0] + r0 * b[0], V[1] + r0 * b[1] + dyInkt, tk ? (w === '·' || w === '*' ? '•' : w === 'x' ? '×' : w === 'o' ? '○' : w) : /^-?[\d.,]+$/.test(w) ? w + '°' : w, HK[hi % 3], tk ? (w === '×' || w === 'x' ? 30 : w === '○' || w === 'o' ? 26 : 38) * kl : 20]); } });
     let rh = '';
     if (recht && T1.includes(recht)) { const idx = T1.indexOf(recht), V = P[idx], u1 = nrm([P[(idx + 1) % 3][0] - V[0], P[(idx + 1) % 3][1] - V[1]]), u2 = nrm([P[(idx + 2) % 3][0] - V[0], P[(idx + 2) % 3][1] - V[1]]), z = 18;
@@ -5256,6 +5261,7 @@ const ANIM = {
     svg.querySelectorAll('.gk').forEach(g => g.setAttribute('transform', `matrix(${Ms[+g.dataset.j].map(v => Math.round(v * 1000) / 1000).join(' ')})`));
     const z = Math.max(0, (t - 0.65) / 0.35);
     svg.querySelectorAll('.gt').forEach(e => { const m = Ms[+e.dataset.j], x = +e.dataset.x, y = +e.dataset.y;
+      if (e.hasAttribute('data-merk')) { e.setAttribute('transform', `translate(${Math.round((m[0] * x + m[2] * y + m[4]) * 10) / 10} ${Math.round((m[1] * x + m[3] * y + m[5]) * 10) / 10})`); e.setAttribute('opacity', z); return; }
       e.setAttribute('x', Math.round((m[0] * x + m[2] * y + m[4]) * 10) / 10); e.setAttribute('y', Math.round((m[1] * x + m[3] * y + m[5] + (+e.dataset.dy || 0)) * 10) / 10); e.setAttribute('opacity', z); });
   },
   hoek(svg, t) {
