@@ -1464,7 +1464,7 @@ Controleer: kloppen berekeningen en figuren, staat alles (ook svg) in één code
     <label class="veld">Naam<input id="bvNaam" autocomplete="off" enterkeyhint="done" placeholder="Bijvoorbeeld H4 §4.1 De top van een parabool"></label>
     <div class="rij2">
       <label class="veld">Klas<select id="bvKlas"></select></label>
-      <label class="veld">Verdeler<input id="bvVerdeler" list="bvVerdelers" autocomplete="off" placeholder="Bijvoorbeeld H4 Werken met formules"></label>
+      <label class="veld">Verdeler<input id="bvVerdeler" list="bvVerdelers" autocomplete="off" enterkeyhint="done" placeholder="Bijvoorbeeld H4 Werken met formules"></label>
     </div>
     <datalist id="bvVerdelers"></datalist>
     <span class="veldkop">Datum</span>
@@ -7793,7 +7793,7 @@ async function bwBewaar(nieuw) {
 }
 $('bwOk').addEventListener('click', () => bwBewaar(false));
 $('bwNieuw').addEventListener('click', () => bwBewaar(true));
-$('bwNaam').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); bwBewaar(false); } });
+$('bwNaam').addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); if (matchMedia('(pointer: coarse)').matches) e.target.blur(); else bwBewaar(false); });   // tablet: het vinkje sluit alleen het toetsenbord
 $('bwBestand').addEventListener('click', () => { const naam = $('bwNaam').value.trim().replace(/[\\/:*?"<>|]+/g, '-') || standaardNaam(); lesBestandOpslaan(naam + '.les', lesObject(naam)); });
 /* kleuren van de mappen: [naam, sterk, licht, vulling] */
 const MAP_KLEUREN = [['groen', '#56703f', '#e4ebd8', '#bccba6'], ['blauw', '#2c5fa3', '#dde7f5', '#a9c1e4'], ['rood', '#b3362d', '#f7dfdb', '#e8aba4'], ['oranje', '#c2661a', '#f9e6d2', '#efbf8f'],
@@ -8166,7 +8166,9 @@ async function bordVenster(soort, l, focus) {
   bvVerdelers(); $('bordVenster').showModal();
   const f = $(focus || 'bvNaam'); if (!TELEFOON && f && f.focus) { f.focus(); if (f.select) f.select(); }
 }
-$('bvNaam').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('bvOk').click(); } });
+// het vinkje (Enter) op het schermtoetsenbord van een tablet of telefoon: alleen het toetsenbord dicht, je blijft in het venster; op een computer maakt Enter het bord
+['bvNaam', 'bvVerdeler'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault();
+  if (matchMedia('(pointer: coarse)').matches) e.target.blur(); else if (id === 'bvNaam') $('bvOk').click(); }));
 $('bvOk').addEventListener('click', async () => {
   const naam = $('bvNaam').value.trim().replace(/[\\/:*?"<>|]+/g, '-'), map = $('bvKlas').value === '+' ? '' : $('bvKlas').value, verdeler = $('bvVerdeler').value.trim(), datum = bvDag;
   $('bordVenster').close();
