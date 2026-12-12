@@ -5559,7 +5559,8 @@ function lijnStrokenUit() {
 function zoomStap(f) {
   const mx = bord.clientWidth / 2, my = bord.clientHeight / 2, o = oorsprong(), vp = [(mx - o.x) / s, (my - o.y) / s];
   inst.zoom = f ? Math.max(0.3, Math.min(4, inst.zoom * f)) : 1; schaal(false);
-  if (f) { bord.scrollLeft = schaalEl.offsetLeft + strookL() * STROOK * s + vp[0] * s - mx; bord.scrollTop = schaalEl.offsetTop + vp[1] * s - my; }
+  bord.scrollTop = schaalEl.offsetTop + vp[1] * s - my;   // ook terug naar normaal: hetzelfde stuk blijft in beeld
+  if (f) bord.scrollLeft = schaalEl.offsetLeft + strookL() * STROOK * s + vp[0] * s - mx;
   else lijnStrokenUit();
   bewaarInst(); toonZoomKeuze(); tekenAlles(); toonZoomStand();
 }
