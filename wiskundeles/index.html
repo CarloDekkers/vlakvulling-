@@ -1402,6 +1402,11 @@ Controleer: kloppen berekeningen en figuren, staat alles (ook svg) in één code
     <button id="grKiesMet" class="hoofd-keuze"><span>Met deze formules<small>Ze staan meteen in Y=; druk op graph voor de grafiek</small></span></button>
   </div>
 </dialog>
+<dialog id="maxVenster" class="klein">
+  <div class="dkop"><h2>Dit bord is vol</h2><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dinh"><p id="maxTekst" style="margin:0 0 14px;font:600 15px/1.45 Nunito,system-ui,sans-serif"></p>
+    <div class="rij"><button class="hoofd" id="maxNieuw">Nieuw bord maken</button><button data-sluit>Oké</button></div></div>
+</dialog>
 <dialog id="schoonVraag" class="klein">
   <div class="dkop"><h2>Bord schoonmaken?</h2><button class="ik" data-sluit title="Annuleren"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="dinh menu-lijst">
@@ -9986,14 +9991,27 @@ $('kolommen').addEventListener('click', e => {
     vulLijst(); return; }
   const r = e.target.closest('.opg'); if (!r) return;
   if (e.target.closest('[data-bew]')) { openEditor(zoekOpgave(r.dataset.k)); return; }
-  const k = r.dataset.k; gekozen.has(k) ? gekozen.delete(k) : gekozen.add(k); vulLijst();
+  const k = r.dataset.k;
+  if (!gekozen.has(k) && opgAantal() + gekozen.size >= MAX_OPG) { toonMax(); return; }   // nooit meer dan 40 opgaven op één bord
+  gekozen.has(k) ? gekozen.delete(k) : gekozen.add(k); vulLijst();
 });
+/* hoogstens 40 opgaven op één bord (anders wordt het opbouwen traag); vanaf 30 een melding */
+const MAX_OPG = 40, MELD_OPG = 30;
+const opgAantal = () => bordData.blokken.filter(b => b.soort === 'opgave').length;
+function toonMax() {
+  $('maxTekst').innerHTML = `Op één bord passen hoogstens <b>${MAX_OPG} opgaven</b>. Er staan er nu ${opgAantal()} op${gekozen.size ? ` en je hebt er ${gekozen.size} gekozen` : ''}. Zet de volgende opgaven op een nieuw bord.`;
+  $('maxVenster').showModal();
+}
+$('maxNieuw').addEventListener('click', () => { $('maxVenster').close(); gekozen.clear(); menuSel = { h: null, p: null }; sluitPaneel(); bordVenster('nieuw', { datum: vandaagYmd(), map: '' }); });
 $('opBord').addEventListener('click', () => {
   // in de volgorde van hoofdstuk en nummer
-  const lijst = [...gekozen].map(zoekOpgave).filter(Boolean).sort((a, b) => nrSort(a.hoofdstuk, b.hoofdstuk) || opgSort(a, b));
+  const voor = opgAantal(), lijst = [...gekozen].map(zoekOpgave).filter(Boolean).sort((a, b) => nrSort(a.hoofdstuk, b.hoofdstuk) || opgSort(a, b)).slice(0, Math.max(0, MAX_OPG - voor));
   let eerste = null;
   for (const o of lijst) { const b = { id: nieuwId(), soort: 'opgave', ref: sleutel(o), stap: 0 }; eerste = eerste || b; voegBlokToe(b, false); }
   gekozen.clear(); menuSel = { h: null, p: null }; sluitPaneel();
+  const na = opgAantal();
+  if (na >= MAX_OPG && voor < MAX_OPG) melding(`Er staan nu ${na} opgaven op dit bord: het maximum. Meer opgaven zet je op een nieuw bord.`, 6000);
+  else if (na >= MELD_OPG && voor < MELD_OPG) melding(`Er staan nu ${na} opgaven op dit bord. Het maximum is ${MAX_OPG}.`, 6000);
   if (eerste) { actief = eerste.id; requestAnimationFrame(() => { const el = blokEl(eerste.id); if (el) bord.scrollTo({ top: visTop(el) * s + schaalEl.offsetTop - 10, behavior: 'smooth' }); }); }
 });
 
