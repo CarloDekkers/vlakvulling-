@@ -6344,7 +6344,7 @@ function zetStap(b, n, anim = true) {
   const figs = [...el.querySelectorAll('.stap svg[data-fase]')].map(svg => ({ svg, i: +svg.closest('.stap').dataset.i }));
   figs.forEach(({ svg, i }, k) => {
     const tot = k + 1 < figs.length ? figs[k + 1].i : Infinity, oud = +svg.dataset.fase;
-    const tik = [...el.querySelectorAll('.stap [data-gv]')].map(m => ({ i: +m.closest('.stap').dataset.i, w: m.dataset.gv.toLowerCase() })).filter(m => m.i > i && m.i < tot);
+    const tik = [...el.querySelectorAll('.stap [data-gv]')].map(m => ({ i: +m.closest('.stap').dataset.i, w: m.dataset.gv.toLowerCase() })).filter(m => m.i >= i && m.i < tot);   // ook in de tik van de figuur zelf ('& gelijkvormig+: hoeken': de hoeken meteen)
     const hk = tik.find(m => /^hoek/.test(m.w)), uit = tik.find(m => /^uit/.test(m.w)), knip = tik.find(m => /^knipper/.test(m.w));
     const f = uit && n > uit.i ? 3 : hk && n > hk.i ? 2 : 1;
     svg.dataset.fase = f; svg.toggleAttribute('data-recht', !hk);
