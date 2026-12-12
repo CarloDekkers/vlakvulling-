@@ -865,7 +865,7 @@ body.begin-open #melding{z-index:970}
 .bg-dag{background:#fffdf8;border:1px solid var(--line);border-radius:14px;padding:10px 10px 12px;min-height:140px;display:flex;flex-direction:column;gap:8px}
 .bg-dag.vandaag{border:2px solid var(--ink);padding:9px 9px 11px}
 .bg-dag h3{margin:0 0 2px 2px;font-size:15px;font-weight:900}.bg-dag h3 small{font-weight:700;color:var(--soft);font-size:14px}
-.bg-kaart{display:flex;gap:9px;align-items:flex-start;background:#f6f0e4;border-radius:10px;padding:7px 8px 7px 7px;border-left:4px solid var(--kk,#c9bda6);cursor:pointer;position:relative;min-width:0;text-align:left}
+.bg-kaart{display:flex;gap:9px;align-items:flex-start;background:var(--kl,#f6f0e4);border-radius:10px;padding:7px 8px 7px 7px;border-left:6px solid var(--kk,#c9bda6);cursor:pointer;position:relative;min-width:0;text-align:left}
 .bg-kaart.nu{box-shadow:0 0 0 2px var(--acc)}
 /* slepen naar een andere dag */
 .bg-inh [data-les]{-webkit-touch-callout:none}
@@ -912,7 +912,7 @@ body.begin-open #melding{z-index:970}
   .bg-week{gap:8px}
   .bg-dag{padding:8px 8px 9px;min-height:96px;gap:6px;border-radius:12px}.bg-dag.vandaag{padding:7px 7px 8px}
   .bg-dag h3{font-size:13.5px}.bg-dag h3 small{font-size:12.5px}
-  .bg-kaart{gap:7px;padding:5px 6px 5px 5px;border-radius:8px;border-left-width:3px}
+  .bg-kaart{gap:7px;padding:5px 6px 5px 5px;border-radius:8px;border-left-width:5px}
   .bg-kaart .kd{width:32px;border-radius:4px}
   .bg-kaart .kn{font-size:12.5px;-webkit-line-clamp:2}.bg-kaart .kk{font-size:11.5px;margin-top:1px}
   .bg-plus{height:28px;font-size:12.5px;border-radius:8px}
@@ -934,7 +934,7 @@ body.begin-open #melding{z-index:970}
 #bordVenster .rij2{display:flex;gap:10px}#bordVenster .rij2>*{flex:1;min-width:0}
 @media (max-width:760px){.bg-week{grid-template-columns:1fr;gap:4px}.bg-dag{background:none;border:0;padding:4px 0;min-height:0;gap:8px}.bg-dag.vandaag{border:0;padding:4px 0}.bg-dag.vandaag h3{color:var(--acc)}
   .bg-dag h3{font-size:15px;color:var(--soft);margin:8px 0 0}.bg-dag .bg-plus{margin-top:0}.bg-dag.leeg .bg-plus{display:none}.bg-dag.leeg{display:none}.bg-dag.vandaag.leeg{display:flex}.bg-dag.vandaag.leeg .bg-plus{display:block}
-  .bg-kaart{background:#fffdf8;border:1px solid var(--line);border-left:4px solid var(--kk,#c9bda6);padding:9px 10px}.bg-kaart .kd{width:54px}.bg-kaart .kn{font-size:15.5px}
+  .bg-kaart{background:var(--kl,#fffdf8);border:1px solid var(--line);border-left:6px solid var(--kk,#c9bda6);padding:9px 10px}.bg-kaart .kd{width:54px}.bg-kaart .kn{font-size:15.5px}
   #begin.sleept .bg-dag.leeg{display:flex;border:1px dashed var(--line);border-radius:12px;padding:8px 10px}#begin.sleept .bg-dag.leeg .bg-plus{display:none}#begin.sleept .bg-dag.doel{padding:8px 10px;border-radius:12px}}
 @media (max-width:600px){.bg-kop{padding:calc(env(safe-area-inset-top) + 12px) 14px 4px 16px;gap:6px;flex-wrap:wrap}.bg-kop h1{font-size:24px}.bg-zoek{order:5;flex:1 1 100%}.bg-nieuw{padding:0 12px;font-size:15px;height:40px}.bg-nieuw span,.bg-terug span{display:none}.bg-nieuw{font-size:24px;font-weight:700;width:44px;padding:0}.bg-terug{padding:0 8px;height:40px}
   .bg-tabs{padding:6px 14px 8px 16px;gap:6px}.bg-tabs button{height:34px;font-size:14.5px;padding:0 12px}.bg-inh{padding:4px 14px calc(env(safe-area-inset-bottom) + 24px) 16px}.bg-weeknav b{font-size:16px}
@@ -8035,8 +8035,8 @@ async function naarBegin() {
 let bgTab = opslag.lees('beginTab', 'week'), bgMaandag = maandagVan(new Date()), bgRaster = opslag.lees('beginRaster', false), bgSort = opslag.lees('beginSort', 'datum');
 const kKleur = (m) => { const k = mapKleur(m); return k ? k[1] : ''; };
 function bgKaart(l, m) {
-  const k = kKleur(m);
-  return `<div class="bg-kaart${l.id === bordData.lesId ? ' nu' : ''}" role="button" tabindex="0" data-les="${l.id}"${k ? ` style="--kk:${k}"` : ''}><span class="kd"${l.duim ? ` style="background-image:url(${l.duim})"` : ''}></span><span class="kt"><span class="kn">${lsEsc(l.naam)}</span><span class="kk">${m ? lsEsc(m.naam) : 'Geen klas'}</span></span></div>`;
+  const k = kKleur(m), kl = (mapKleur(m) || [])[2];   // de streep in de klaskleur, de kaart in een lichte tint ervan
+  return `<div class="bg-kaart${l.id === bordData.lesId ? ' nu' : ''}" role="button" tabindex="0" data-les="${l.id}"${k ? ` style="--kk:${k};--kl:${kl}"` : ''}><span class="kd"${l.duim ? ` style="background-image:url(${l.duim})"` : ''}></span><span class="kt"><span class="kn">${lsEsc(l.naam)}</span><span class="kk">${m ? lsEsc(m.naam) : 'Geen klas'}</span></span></div>`;
 }
 function bgRij(l, m, metKlas) {
   const k = kKleur(m), info = [datumKort(l.datum)]; if (metKlas) info.push(m ? m.naam : 'geen klas'); if (l.verdeler && metKlas) info.push(l.verdeler);
