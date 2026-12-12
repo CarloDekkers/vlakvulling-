@@ -6264,25 +6264,41 @@ function bouwAfdruk1() {
   }
   const tops = blokTops(), streken = [];
   for (const l of bordData.lijnen) { const dy = tops[l.blok]; if (dy == null || l.y0 == null) continue; streken.push([l.y0 + dy - 4, l.y1 + dy + 4]); }
-  let eind = 40; for (const [, b] of atomen.concat(streken)) eind = Math.max(eind, b);
-  eind = Math.min(eind + 30, vel.offsetHeight);
-  // pagina's: zo laag mogelijk afbreken, maar niet door een regel, figuur of tekening heen
+  // elk blad van het bord (opgave, uitleg, voorbeeld) begint op een nieuwe pagina; de lege schrijfruimte onderaan een blad gaat er niet mee in
   const kand = [...new Set(atomen.flat().concat(streken.flat(), Object.values(tops)).map(y => Math.round(y)))].sort((a, b) => a - b);
   const binnen = (y, lijst, max = Infinity) => lijst.some(([a, b]) => a < y - 1 && b > y + 1 && b - a < max);
-  const grenzen2 = [0];
-  while (eind - grenzen2[grenzen2.length - 1] > Hp) {
-    const v = grenzen2[grenzen2.length - 1], max = v + Hp, laag = v + 0.55 * Hp;
-    const ok = kand.filter(y => y > laag && y <= max);
-    const y = [...ok].reverse().find(y => !binnen(y, atomen, Hp) && !binnen(y, streken, 0.6 * Hp)) ?? [...ok].reverse().find(y => !binnen(y, atomen, Hp)) ?? Math.floor(max);
-    grenzen2.push(y);
+  const deelStart = [...vel.querySelectorAll('.uitwerking > .rij')].filter(r => r.querySelector('.dlr, .dl')).map(r => Math.round(vy(r)));   // waar een onderdeel (a, b, c, ...) begint
+  const stukken = [];
+  for (const el of vel.children) { if (!el.dataset.id || !el.offsetHeight) continue;
+    const top = el.offsetTop + el.clientTop, bodem = el.offsetTop + el.offsetHeight; let eind = -1;   // zonder het stippellijntje bovenaan het blad
+    for (const [a, b] of atomen.concat(streken)) if (a >= top - 1 && a < bodem) eind = Math.max(eind, b);
+    if (eind < 0) continue;   // een leeg blad: geen lege pagina
+    eind = Math.min(eind + 30, bodem);
+    // een blad dat langer is dan een pagina: zo laag mogelijk afbreken, maar niet door een regel, figuur of tekening heen
+    const grenzen2 = [top];
+    while (eind - grenzen2[grenzen2.length - 1] > Hp) {
+      const v = grenzen2[grenzen2.length - 1], max = v + Hp, laag = v + 0.55 * Hp;
+      const ok = kand.filter(y => y > laag && y <= max);
+      const d = deelStart.filter(y => y > v + 0.4 * Hp && y <= max && !binnen(y, streken, 0.6 * Hp)).pop();   // liefst vóór een nieuw onderdeel afbreken
+      const y = d ?? [...ok].reverse().find(y => !binnen(y, atomen, Hp) && !binnen(y, streken, 0.6 * Hp)) ?? [...ok].reverse().find(y => !binnen(y, atomen, Hp)) ?? Math.floor(max);
+      grenzen2.push(y);
+    }
+    if (grenzen2.length > 1 && eind - grenzen2[grenzen2.length - 1] < 60 && eind - grenzen2[grenzen2.length - 2] <= Hp + 60) grenzen2.pop();   // geen bijna lege laatste pagina
+    // nog maar een klein restje op de laatste pagina: de laatste twee pagina's van dit blad eerlijker verdelen (rond het midden afbreken)
+    if (grenzen2.length > 1 && eind - grenzen2[grenzen2.length - 1] < 0.3 * Hp) {
+      const v = grenzen2[grenzen2.length - 2], mid = (v + eind) / 2;
+      const ok = kand.filter(y => y > v + 0.3 * Hp && y - v <= Hp && eind - y <= Hp && !binnen(y, atomen, Hp)).sort((p, q) => Math.abs(p - mid) - Math.abs(q - mid) + (binnen(p, streken, 0.6 * Hp) - binnen(q, streken, 0.6 * Hp)) * Hp);
+      if (ok.length && ok[0] < grenzen2[grenzen2.length - 1]) grenzen2[grenzen2.length - 1] = ok[0];
+    }
+    grenzen2.push(eind);
+    for (let i = 0; i + 1 < grenzen2.length; i++) stukken.push([grenzen2[i], grenzen2[i + 1]]);
   }
-  if (grenzen2.length > 1 && eind - grenzen2[grenzen2.length - 1] < 60 && eind - grenzen2[grenzen2.length - 2] <= Hp + 60) grenzen2.pop();   // geen bijna lege laatste pagina
-  grenzen2.push(eind);
+  if (!stukken.length) stukken.push([0, Math.min(vel.offsetHeight, 200)]);
   const doos = document.createElement('div'); doos.id = 'afdruk';
   const achter = getComputedStyle(vel);
   let nr = 0;
-  for (let p = 0; p + 1 < grenzen2.length; p++) {
-    const a = grenzen2[p], b = grenzen2[p + 1], hoog = (b - a) * f;
+  for (const [a, b] of stukken) {
+    const hoog = (b - a) * f;
     const pag = document.createElement('div'); pag.className = 'dpagina'; pag.style.cssText = `width:${PB}px;height:${Math.ceil(hoog)}px`;
     const inh = document.createElement('div'); inh.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${b}px;transform-origin:0 0;transform:scale(${f}) translateY(${-a}px)`;
     const kl = vel.cloneNode(true); kl.removeAttribute('id');
@@ -6303,7 +6319,7 @@ function bouwAfdruk1() {
     pag.appendChild(img); doos.appendChild(pag);
   }
   document.body.appendChild(doos);
-  return { doos, n: grenzen2.length - 1 };
+  return { doos, n: stukken.length };
 }
 /* delen als pdf: dezelfde pagina's als bij afdrukken, als plaatjes in een pdf */
 function laadScript(src) { return new Promise((ok, mis) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = mis; document.head.appendChild(sc); }); }
