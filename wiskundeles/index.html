@@ -5065,9 +5065,9 @@ function gelijkvormigSVG(regel) {
     for (const q of pijlen) { const u = nrm([q.B[0] - q.A[0], q.B[1] - q.A[1]]), n = [-u[1], u[0]], kop = (E, s) => `<path d="M${r1(E[0])} ${r1(E[1])}L${r1(E[0] - s * 11 * u[0] + 5 * n[0])} ${r1(E[1] - s * 11 * u[1] + 5 * n[1])}L${r1(E[0] - s * 11 * u[0] - 5 * n[0])} ${r1(E[1] - s * 11 * u[1] - 5 * n[1])}Z" fill="#d62f2f"/>`;
       svg += `<g class="gvb vs" data-z="${q.z}" style="--d:${r1(lijnen.length * 0.18 + 0.6)}s"><path d="M${r1(q.A[0] + 6 * u[0])} ${r1(q.A[1] + 6 * u[1])}L${r1(q.B[0] - 6 * u[0])} ${r1(q.B[1] - 6 * u[1])}" stroke="#d62f2f" stroke-width="2.5"/>${kop(q.A, -1)}${kop(q.B, 1)}</g>`;
       svg += tekstSVG([q.tx[0], q.tx[1], q.t, '#d62f2f', 21], `class="gvb vs" data-z="${q.z}" data-gr="z" style="--d:${r1(lijnen.length * 0.18 + 0.6)}s"`); } }
-  // tussen de hoeken en het schuiven (met 'gelijkvormig+: knipper'): eerst de kleine, dan de grote driehoek oranje, steeds om de beurt
+  // tussen de hoeken en het schuiven (met 'gelijkvormig+: knipper'): eerst de kleine, dan de grote driehoek, om de beurt, in de kleur van hun kopie (blauw/oranje)
   { const kl = [P1, P2].map(P => Math.abs((P[1][0] - P[0][0]) * (P[2][1] - P[0][1]) - (P[1][1] - P[0][1]) * (P[2][0] - P[0][0])));
-    [P1, P2].forEach((P, j) => { svg += `<path class="gkn" data-j="${kl[j] <= kl[1 - j] ? 0 : 1}" d="M${P.map(p => r1(p[0]) + ' ' + r1(p[1])).join('L')}Z" fill="#e07b12" fill-opacity=".14" stroke="#e07b12" stroke-width="6" stroke-linejoin="round" stroke-opacity=".85"/>`; }); }
+    [P1, P2].forEach((P, j) => { svg += `<path class="gkn" data-j="${kl[j] <= kl[1 - j] ? 0 : 1}" d="M${P.map(p => r1(p[0]) + ' ' + r1(p[1])).join('L')}Z" fill="${KL[j]}" fill-opacity=".14" stroke="${KL[j]}" stroke-width="6" stroke-linejoin="round" stroke-opacity=".85"/>`; }); }
   // tik 3: twee gekleurde kopieën schuiven naar rechts, in dezelfde stand
   [[T1, P1, C1], [T2, P2, C2]].forEach(([T, P, C], j) => {
     const [hk, ht, rh] = hoekTekens(P);
