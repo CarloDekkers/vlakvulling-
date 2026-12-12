@@ -1514,6 +1514,7 @@ const TELEFOON = (() => { const ua = navigator.userAgent;
   if (/iPad|Macintosh|Windows NT|CrOS/.test(ua)) return false;   // iPad (ook als Mac), Windows, Chromebook: gewoon tekenen
   return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600; })();
 if (TELEFOON) { document.documentElement.classList.add('telefoon'); inst.tool = 'hand'; }
+const telDwars = () => TELEFOON && window.innerWidth > window.innerHeight;   // telefoon dwars: twee bladen naast elkaar, geen vaste vraag
 
 const KLEUREN = ['#1d1d1f', '#1f5fd1', '#d62f2f', '#1f8a4c', '#f2c200', '#8a3fc4', '#ef7d1a', '#8b5a2b', '#e64c9a', '#18a5c9', '#0f5f35', '#1b2f6b', '#8f1d1d', '#7cc242', '#8a8a8a'];
 const DIKTES = [1.6, 2.5, 4.5, 8, 13];
@@ -6915,7 +6916,7 @@ let vraagVastAan = false, vraagHeel = null;
 function vraagVastBij(opnieuw) {   // bij twee bladen naast elkaar: per kolom een eigen vaste vraag (links vraagLaag, rechts vraagLaag2)
   const lagen = [$('vraagLaag'), $('vraagLaag2')]; if (!lagen[0]) return;
   const weg = laag => { if (!laag) return; laag.style.display = 'none'; laag.innerHTML = ''; laag._bron = null; };
-  if (!inst.vraagVast) { if (vraagVastAan) { lagen.forEach(weg); vraagVastAan = false; } return; }
+  if (!inst.vraagVast || telDwars()) { if (vraagVastAan) { lagen.forEach(weg); vraagVastAan = false; } return; }   // telefoon dwars: te weinig hoogte voor een vaste vraag
   vraagVastAan = true;
   const twee = tweeNu, vragen = [...vel.querySelectorAll('.blok.opgave > .vraag')];
   if (!twee) weg(lagen[1]);
@@ -6948,7 +6949,7 @@ function vraagVastKolom(laag, vragen, opnieuw) {
 // tik met het handje op een vastgezette lange vraag: helemaal laten zien (nog een tik: weer kort)
 { let tik = null;   // de laag laat alle aanrakingen door: daarom een korte tik op die plek meten met pointerdown/-up
   window.addEventListener('pointerdown', e => { tik = null;
-    if (!inst.vraagVast || !document.body.classList.contains('hand-actief')) return;
+    if (!inst.vraagVast || telDwars() || !document.body.classList.contains('hand-actief')) return;
     const laag = [$('vraagLaag'), $('vraagLaag2')].find(l => { if (!l || l.style.display !== 'block') return false; const r = l.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });
     if (!laag) return;
     if (laag.classList.contains('lang') || vraagHeel === laag._bron) tik = { v: laag._bron, x: e.clientX, y: e.clientY, t: performance.now() }; }, true);
@@ -6971,9 +6972,10 @@ function naarVel(e, vanBlok) {   // vanBlok: twee bladen naast elkaar, punt reke
 }
 /* twee bladen naast elkaar (menu •••): blad 1 en 2 naast elkaar, 3 en 4 daaronder, enzovoort. Het vel zelf blijft één kolom
    (zo blijven alle plekken van inkt en figuren gewoon kloppen); elk blad wordt alleen in beeld verschoven (TV: hoeveel). */
-/* niet op een telefoon, en vanzelf weer onder elkaar als het bord te smal is (bijvoorbeeld een iPad rechtop) */
+/* een telefoon dwars: altijd twee bladen naast elkaar (elk blad even breed als één blad rechtop), rechtop altijd één;
+   op iPad en computer zelf te kiezen, en vanzelf weer onder elkaar als het bord te smal is (bijvoorbeeld een iPad rechtop) */
 let tweePauze = false;
-const tweeAan = () => !!inst.twee && !tweePauze && !TELEFOON && !document.documentElement.classList.contains('telefoon') && !document.body.classList.contains('telefoon') && bord.clientWidth >= 900;
+const tweeAan = () => !tweePauze && (TELEFOON ? telDwars() : !!inst.twee && !document.body.classList.contains('telefoon') && bord.clientWidth >= 900);
 var tweeNu = false, tweeLaatst = null, tweeSh = {}, tweeRij = [], tweeH = 0;
 const TGAT = 60;
 const TV = id => (tweeNu && tweeSh[id]) || { x: 0, y: 0 };
