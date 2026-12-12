@@ -6694,6 +6694,7 @@ function schaal(teken = true) {   // teken = false: de inkt pas tekenen als het 
   schaalEl.style.height = Math.max(tweeNu ? tweeH : vel.offsetHeight, bord.clientHeight / s) * s + 'px';
   strookMaat();
   maatCanvas(teken);
+  if (inst.vraagVast) vraagVastBij(true);   // na draaien, Split View of zoomen: de vaste vraag op de nieuwe grootte
 }
 /* soepel schuiven: de inkt staat op een canvas dat een half scherm boven en onder het beeld doorloopt.
    Bij schuiven gaat dat canvas als geheel mee (de grafische kaart doet dat); pas als je bijna aan de rand bent, wordt het opnieuw getekend */
@@ -6842,7 +6843,7 @@ function vraagVastKolom(laag, vragen, opnieuw) {
   }
   if (!kies) { laag.style.display = 'none'; return; }
   const { v, vr, onder } = kies, h = v.offsetHeight, w = v.offsetWidth, heel = vraagHeel === v;
-  const vh = heel ? h : Math.min(h, Math.max(120, br.height / 3 / s));
+  const vh = heel ? h : Math.min(h, Math.max(Math.min(120, br.height * 0.4 / s), br.height / 3 / s));   // ingezoomd: nooit meer dan 40% van het scherm
   const top = Math.min(br.top, onder - (vh + 40) * s - 8);
   if (top + 8 + vh * s <= br.top) { laag.style.display = 'none'; return; }
   if (opnieuw === true || laag._bron !== v || laag._w !== w) {
