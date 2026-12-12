@@ -5037,7 +5037,8 @@ function gelijkvormigSVG(regel) {
       for (let k = 0; k <= gi && k < 3; k++) { const t = [c[0] + k * 9 * u[0], c[1] + k * 9 * u[1]];
         svg += `<path class="vs" style="--d:${r1(lijnen.length * 0.18 + 0.4)}s" d="M${r1(t[0] - 13 * u[0] + 6.5 * n[0])} ${r1(t[1] - 13 * u[1] + 6.5 * n[1])}L${r1(t[0])} ${r1(t[1])}L${r1(t[0] - 13 * u[0] - 6.5 * n[0])} ${r1(t[1] - 13 * u[1] - 6.5 * n[1])}" fill="none" stroke="#d62f2f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`; } } });
   // twee kopieën die naar rechts schuiven
-  const KL = ['#1f5fd1', '#e07b12'], HK = ['#1f8a4c', '#8a3fc4', '#d62f2f'];
+  // de grote driehoek blauw, de kleine oranje (bij het knipperen en bij het uit elkaar schuiven)
+  const KL = Math.abs(kruis(z1)) >= Math.abs(kruis(z2)) ? ['#1f5fd1', '#e07b12'] : ['#e07b12', '#1f5fd1'], HK = ['#1f8a4c', '#8a3fc4', '#d62f2f'];
   const tekstSVG = ([x, y, t, kleur, fs], extra) => `<text ${extra}${/^[•×○]$/.test(t) ? ' data-vast' : ''} x="${r1(x)}" y="${r1(y + fs * .35)}" font-size="${fs}" font-weight="${/^[A-Z](?:'|_\d)?$/.test(t) ? 400 : 800}"${/^[A-Z](?:'|_\d)?$/.test(t) ? ` font-style="italic" font-family='${LETTER_FONT}'` : ''} text-anchor="middle" fill="${kleur}" paint-order="stroke" stroke="#fff" stroke-width="5">${varCursief(svgTekst(String(t).replace(/(\d)\.(\d)/g, '$1,$2')))}</text>`;
   // een variabele (x, y, a) in een maat cursief, zodat x niet lijkt op het hoekteken ×
   function varCursief(h) { return h.split(/(<[^>]*>)/).map(d => d.startsWith('<') ? d : d.replace(/(^|[^A-Za-z&#;])([a-z])(?![A-Za-z;])/g, `$1<tspan font-style="italic" font-family="${LETTER_FONT.replace(/"/g, "'")}" font-weight="700">$2</tspan>`)).join(''); }
