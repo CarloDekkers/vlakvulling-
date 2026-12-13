@@ -64,6 +64,7 @@ body.balk-links .ik.stapk,body.balk-rechts .ik.stapk{margin:2px 0}
 /* ---------- het bord ---------- */
 #bord{position:fixed;left:0;right:0;bottom:0;top:calc(var(--balk) + env(safe-area-inset-top));overflow:auto;touch-action:none;background:#e9e3d6;overscroll-behavior:none}
 #schaal{position:relative;margin:0 auto}
+#huisKnop{position:fixed;z-index:7;width:46px;height:46px;border-radius:50%;border:1px solid #cfc6b4;background:#fffdf8;box-shadow:0 2px 8px #5c544640;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}#huisKnop[hidden]{display:none}#huisKnop svg{width:24px;height:24px}#huisKnop:active{background:#efe9dc}
 #vel{position:absolute;left:0;top:0;width:1200px;transform-origin:0 0;background:#fff;box-shadow:0 2px 18px #5c54462a;min-height:100%}
 .strook{position:absolute;top:0;width:876px;transform-origin:0 0;background:#fff;box-shadow:0 2px 18px #5c54462a;display:none}
 .strook.aan{display:block}
@@ -685,7 +686,7 @@ dialog.pdfdlg{max-width:min(1100px,96vw);display:none;flex-direction:column;heig
   <div class="groep" id="eilandDikte"></div>
 </div>
 
-<div id="bord" class="pen"><div id="schaal"><div class="strook" id="strookL"></div><div class="strook" id="strookR"></div><div id="vel"></div></div></div>
+<button id="huisKnop" hidden title="Terug naar de beginstand" aria-label="Terug naar de beginstand"><svg viewBox="0 0 24 24" fill="none" stroke="#5f6f4a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></svg></button><div id="bord" class="pen"><div id="schaal"><div class="strook" id="strookL"></div><div class="strook" id="strookR"></div><div id="vel"></div></div></div>
 <div id="inktRaam"><canvas class="inkt" id="inkt"></canvas></div><div id="vraagLaag" class="vraagLaag"></div>
 <canvas class="inkt" id="live"></canvas>
 <canvas class="inkt" id="laser"></canvas>
@@ -5536,6 +5537,17 @@ $('grPad').addEventListener('click', e => { const b = e.target.closest('[data-g]
   if (v && v.k === b.dataset.g) { grStop(); grStap(1); } else { b.classList.remove('mis'); void b.offsetWidth; b.classList.add('mis'); } });
 
 /* ================= schaal en tekenlagen ================= */
+/* ingezoomd of uitgezoomd: om de bladen heen extra ruimte, zodat je ze vrij kunt verschuiven (ze springen bij loslaten niet terug);
+   er blijft altijd een stuk van het blad in beeld. Het huisje zet alles terug op de gewone grootte, in het midden */
+const vrij = { x: 0, y: 0 };
+function zetVrij(W) {
+  const aan = !afdrukS && Math.abs(inst.zoom - 1) > 0.002, h = $('huisKnop');
+  vrij.x = aan ? Math.max(0, Math.round(bord.clientWidth - Math.min(160, W * 0.4))) : 0;
+  vrij.y = aan ? Math.max(0, Math.round(bord.clientHeight - 160)) : 0;
+  schaalEl.style.margin = aan ? `${vrij.y}px ${vrij.x}px 0` : '';
+  h.hidden = !aan;
+  if (aan) { const r = bord.getBoundingClientRect(); h.style.left = r.right - 62 + 'px'; h.style.top = r.bottom - 62 + 'px'; }
+}
 let s = 1, dpr = 1, afdrukS = null;   // afdrukS: tijdens het maken van de afdruk/pdf staat het bord op één vaste maat (die van A4), op elk apparaat gelijk
 function schaal(teken = true) {   // teken = false: de inkt pas tekenen als het bord ook op zijn nieuwe plek geschoven is (anders trilt het bij zoomen)
   const beschikbaar = bord.clientWidth - (bord.clientWidth > 900 ? 40 : 12);
@@ -5545,6 +5557,7 @@ function schaal(teken = true) {   // teken = false: de inkt pas tekenen als het 
   vel.style.minHeight = (bord.clientHeight / s) + 'px';
   vel.style.setProperty('--schermH', (bord.clientHeight / s) + 'px');   // het lege vel onderaan is minstens een scherm hoog: zo kun je het helemaal in beeld schuiven
   schaalEl.style.width = breed * s + 'px';
+  zetVrij(breed * s);
   naTerug(); rijIndeling(); naFiguur(); lvPas(vel); wortelPas(vel); ketenPas(); vglPas(); lijnUit(); kaderOnder();
   schaalEl.style.height = Math.max(vel.offsetHeight, bord.clientHeight / s) * s + 'px';
   strookMaat();
@@ -5624,9 +5637,10 @@ function zetStroken(w, gevraagd) {   // gevraagd: de lijnen die al bevestigd weg
   tekenAlles();
 }
 /* strook rechts: alles naar links uitlijnen; strook links: naar rechts; allebei of geen: in het midden */
+function naarBegin() { bord.scrollTop = vrij.y; lijnStrokenUit(); }
 function lijnStrokenUit() {
-  const w = bordData.stroken || '', max = bord.scrollWidth - bord.clientWidth;
-  bord.scrollLeft = w === 'r' ? 0 : w === 'l' ? max : max / 2;
+  const w = bordData.stroken || '', max = bord.scrollWidth - bord.clientWidth, mid = schaalEl.offsetWidth <= bord.clientWidth;
+  bord.scrollLeft = mid || !w || w === 'lr' ? max / 2 : w === 'r' ? vrij.x : max - vrij.x;
 }
 /* zoomen met knoppen: het midden van wat je ziet blijft in het midden */
 function zoomStap(f) {
@@ -5637,6 +5651,7 @@ function zoomStap(f) {
   else lijnStrokenUit();
   bewaarInst(); toonZoomKeuze(); tekenAlles(); toonZoomStand();
 }
+$('huisKnop').addEventListener('click', () => { stopGlijden(); zoomStap(0); });
 function toonZoomStand() { const el = $('spZoomNu'); if (el) el.textContent = Math.round(inst.zoom * 100) + '%'; }
 const SP_IC = { l: '<svg viewBox="0 0 60 40"><rect x="21" y="4" width="18" height="32" rx="2.5" fill="#fff" stroke="#8f8571" stroke-width="1.5"/><path d="M25 12h10M25 17h10M25 22h7" stroke="#d3c9b6" stroke-width="1.5" stroke-linecap="round"/><rect x="5" y="4" width="12" height="32" rx="2.5" style="fill:var(--acc);opacity:.22"/><rect x="5" y="4" width="12" height="32" rx="2.5" fill="none" style="stroke:var(--acc)" stroke-width="1.5"/><rect x="43" y="4" width="12" height="32" rx="2.5" fill="none" stroke="#d8cfbd" stroke-width="1.2" stroke-dasharray="3 3"/></svg>', r: '<svg viewBox="0 0 60 40"><rect x="21" y="4" width="18" height="32" rx="2.5" fill="#fff" stroke="#8f8571" stroke-width="1.5"/><path d="M25 12h10M25 17h10M25 22h7" stroke="#d3c9b6" stroke-width="1.5" stroke-linecap="round"/><rect x="5" y="4" width="12" height="32" rx="2.5" fill="none" stroke="#d8cfbd" stroke-width="1.2" stroke-dasharray="3 3"/><rect x="43" y="4" width="12" height="32" rx="2.5" style="fill:var(--acc);opacity:.22"/><rect x="43" y="4" width="12" height="32" rx="2.5" fill="none" style="stroke:var(--acc)" stroke-width="1.5"/></svg>', lr: '<svg viewBox="0 0 60 40"><rect x="21" y="4" width="18" height="32" rx="2.5" fill="#fff" stroke="#8f8571" stroke-width="1.5"/><path d="M25 12h10M25 17h10M25 22h7" stroke="#d3c9b6" stroke-width="1.5" stroke-linecap="round"/><rect x="5" y="4" width="12" height="32" rx="2.5" style="fill:var(--acc);opacity:.22"/><rect x="5" y="4" width="12" height="32" rx="2.5" fill="none" style="stroke:var(--acc)" stroke-width="1.5"/><rect x="43" y="4" width="12" height="32" rx="2.5" style="fill:var(--acc);opacity:.22"/><rect x="43" y="4" width="12" height="32" rx="2.5" fill="none" style="stroke:var(--acc)" stroke-width="1.5"/></svg>', '': '<svg viewBox="0 0 60 40"><rect x="21" y="4" width="18" height="32" rx="2.5" fill="#fff" stroke="#8f8571" stroke-width="1.5"/><path d="M25 12h10M25 17h10M25 22h7" stroke="#d3c9b6" stroke-width="1.5" stroke-linecap="round"/><path d="M7 14l8 12M15 14l-8 12M45 14l8 12M53 14l-8 12" stroke="#b5532f" stroke-width="1.8" stroke-linecap="round"/></svg>' };
 let spTab = 'erbij';   // Ruimte erbij: tabbladen Erbij, Papier, Zoom
@@ -6188,7 +6203,7 @@ async function pdfOpStrook(nrs, k) {
   if (!lijnen.length) { melding('De pagina\'s konden niet gemaakt worden.'); return; }
   doe({ t: 'erbij', lijnen }); strookMaat(); tekenAlles();
   const top = blokTops()[blok] || 0, el = $(k === 'l' ? 'strookL' : 'strookR');
-  bord.scrollTo({ top: schaalEl.offsetTop + (top + lijnen[0].param.y - 30) * s, left: k === 'l' ? 0 : bord.scrollWidth, behavior: 'smooth' });
+  bord.scrollTo({ top: schaalEl.offsetTop + (top + lijnen[0].param.y - 30) * s, left: k === 'l' ? vrij.x : bord.scrollWidth - bord.clientWidth - vrij.x, behavior: 'smooth' });
   melding((lijnen.length === 1 ? 'De pagina staat' : `${lijnen.length} pagina's staan`) + ` op de strook ${k === 'l' ? 'links' : 'rechts'}: je kunt erop schrijven.`);
 }
 /* een bestand (afbeelding of PDF) uit het keuzevenster, van plakken of van slepen */
@@ -6482,7 +6497,7 @@ function lesOpenen(tekst, id) {
   if (id) bordData.lesId = id; else delete bordData.lesId;   // geopend uit de bibliotheek: opslaan vervangt die les
   for (const l of bordData.lijnen) grenzen(l);
   geschiedenis.length = toekomst.length = 0; knoppenBij();
-  tekenBlokken(); schaal(); bewaarBord(); bord.scrollTo(0, 0);
+  tekenBlokken(); schaal(); bewaarBord(); naarBegin();
   $('terugTekst').textContent = `"${les.naam || 'Les'}" geopend`;
   $('terugBalk').hidden = false; clearTimeout(terugT); terugT = setTimeout(() => { $('terugBalk').hidden = true; terugData = null; }, 10000);
   return true;
@@ -8545,7 +8560,7 @@ function maakSchoon(wat) {
   if (wat === 'inkt') bordData.lijnen = [];
   else bordData = { blokken: [{ id: nieuwId(), soort: 'leeg' }], lijnen: [] };
   geschiedenis.length = toekomst.length = 0; geschiedenis.push({ t: 'schoon', voor: JSON.parse(JSON.stringify(terugData)) }); knoppenBij();   // ook met ↶ terug te zetten
-  tekenBlokken(); bewaarBord(); if (wat === 'alles') bord.scrollTo(0, 0);
+  tekenBlokken(); bewaarBord(); if (wat === 'alles') naarBegin();
   $('terugTekst').textContent = wat === 'inkt' ? 'Tekeningen gewist' : 'Bord is leeg';
   $('terugBalk').hidden = false; clearTimeout(terugT); terugT = setTimeout(() => { $('terugBalk').hidden = true; terugData = null; }, 10000);
 }
