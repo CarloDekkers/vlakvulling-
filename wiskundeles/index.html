@@ -1568,6 +1568,7 @@ const opslag = {
   schrijf(k, v) { try { localStorage.setItem('wiskundeles-' + k, JSON.stringify(v)); return true; } catch (e) { melding('Opslaan lukt niet: het geheugen is vol'); return false; } }
 };
 const inst = Object.assign({ tool: 'pen', kleur: 0, dikte: 1, achtergrond: '', zoom: 1, alleenPen: false, stippel: false, graden: false, naast: true }, opslag.lees('instellingen', {}));
+inst.zoom = 1;   // bij het opstarten staat het bord altijd passend in beeld (ingezoomd of verschoven is maar voor even)
 const bewaarInst = () => opslag.schrijf('instellingen', inst);
 // op een telefoon schrijf je niet: geen pen, vormen, markeerstift, gum, laser of kleuren; alleen aanwijzen, schuiven en toevoegen
 const TELEFOON = (() => { const ua = navigator.userAgent;
@@ -8132,7 +8133,8 @@ async function bordOpenen(id) {
   zetBord(l.les, id); sluitBegin(); melding(l.naam);
   if (!l.duim) setTimeout(duimBij, 1500);
 }
-function sluitBegin() { $('begin').hidden = $('bgWaas').hidden = true; document.body.classList.remove('begin-open'); }
+function sluitBegin() { $('begin').hidden = $('bgWaas').hidden = true; document.body.classList.remove('begin-open');
+  if (vrij.aan || Math.abs(inst.zoom - 1) > 0.002) zoomStap(0); }   // vanuit het beginmenu naar het bord: passend en in het midden
 async function naarBegin() {
   sluitPenPaneel(); sluitAssenPaneel(); bewaarBordNu();
   await bordInBieb(); await lesAutoBewaar();
