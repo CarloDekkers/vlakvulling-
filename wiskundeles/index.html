@@ -6852,7 +6852,9 @@ function plaatsHuis() {   // rechtsonder in het bord; staat de knoppenbalk of he
 let s = 1, dpr = 1, afdrukS = null;   // afdrukS: tijdens het maken van de afdruk/pdf staat het bord op één vaste maat (die van A4), op elk apparaat gelijk
 function schaal(teken = true) {   // teken = false: de inkt pas tekenen als het bord ook op zijn nieuwe plek geschoven is (anders trilt het bij zoomen)
   const beschikbaar = bord.clientWidth - (bord.clientWidth > 900 ? 40 : 12);
-  const L = strookL(), R = strookR(), breed = tweeAan() ? 2 * VELB + TGAT : VELB + (L + R) * STROOK;
+  const L = strookL(), R = strookR(), tw = tweeAan(), breed = tw ? 2 * VELB + TGAT : VELB + (L + R) * STROOK;
+  // gaan de bladen net naast of onder elkaar (bijvoorbeeld omdat er een tweede blad bij komt): het blad waar je bent, blijft op zijn plek
+  const wissel = !afdrukS && tw !== tweeNu && bordData.blokken.length > 1, bl0 = wissel && bladInBeeld(), el0 = bl0 && blokEl(bl0.id), voor0 = el0 ? el0.getBoundingClientRect().top - bord.getBoundingClientRect().top : 0;
   s = afdrukS || Math.max(0.12, beschikbaar / breed * inst.zoom);
   vel.style.transform = `scale(${s})`; vel.style.left = L * STROOK * s + 'px';
   passerLaag.style.transform = vel.style.transform; passerLaag.style.left = vel.style.left;
@@ -6863,6 +6865,7 @@ function schaal(teken = true) {   // teken = false: de inkt pas tekenen als het 
   naTerug(); rijIndeling(); naFiguur(); lvPas(vel); wortelPas(vel); ketenPas(); vglPas(); lijnUit(); kaderOnder();
   tweeIndeling();
   schaalEl.style.height = Math.max(tweeNu ? tweeH : vel.offsetHeight, bord.clientHeight / s) * s + 'px';
+  if (el0) bord.scrollTop = Math.max(0, visTop(el0) * s + schaalEl.offsetTop - voor0);
   strookMaat();
   maatCanvas(teken);
   if (inst.vraagVast) vraagVastBij(true);   // na draaien, Split View of zoomen: de vaste vraag op de nieuwe grootte
@@ -6940,7 +6943,7 @@ function zetStroken(w, gevraagd) {   // gevraagd: de lijnen die al bevestigd weg
   tekenAlles();
 }
 /* strook rechts: alles naar links uitlijnen; strook links: naar rechts; allebei of geen: in het midden */
-function naarBegin() { bord.scrollTop = vrij.y; lijnStrokenUit(); }
+function bordBovenaan() { bord.scrollTop = vrij.y; lijnStrokenUit(); }   // het bord bovenaan en in het midden (niet: naarBegin, dat opent het beginmenu)
 function lijnStrokenUit() {
   const w = bordData.stroken || '', max = bord.scrollWidth - bord.clientWidth, mid = schaalEl.offsetWidth <= bord.clientWidth;
   bord.scrollLeft = mid || !w || w === 'lr' ? max / 2 : w === 'r' ? vrij.x : max - vrij.x;
@@ -7069,7 +7072,9 @@ function naarVel(e, vanBlok) {   // vanBlok: twee bladen naast elkaar, punt reke
 /* een telefoon dwars: altijd twee bladen naast elkaar (elk blad even breed als één blad rechtop), rechtop altijd één;
    op iPad en computer zelf te kiezen, en vanzelf weer onder elkaar als het bord te smal is (bijvoorbeeld een iPad rechtop) */
 let tweePauze = false;
-const tweeAan = () => !tweePauze && (TELEFOON ? telDwars() : !!inst.twee && !document.body.classList.contains('telefoon') && bord.clientWidth >= 900);
+/* naast elkaar pas vanaf twee bladen: met één blad vult dat blad de hele breedte (het lege blad dat vanzelf onderaan komt, telt pas mee als erop geschreven is) */
+const tweeGenoeg = () => { let n = 0; for (const b of bordData.blokken) { if (b.soort === 'leeg' && b.auto && !bordData.lijnen.some(l => l.blok === b.id)) continue; if (++n > 1) return true; } return false; };
+const tweeAan = () => !tweePauze && (TELEFOON ? telDwars() : !!inst.twee && !document.body.classList.contains('telefoon') && bord.clientWidth >= 900) && tweeGenoeg();
 var tweeNu = false, tweeLaatst = null, tweeSh = {}, tweeRij = [], tweeH = 0;
 const TGAT = 60;
 const TV = id => (tweeNu && tweeSh[id]) || { x: 0, y: 0 };
@@ -7098,7 +7103,8 @@ function tweeBlokBij(x, y) { if (!tweeRij.length) return null;
   return x > VELB + TGAT / 2 && r.b ? r.b : r.a; }
 function zetTwee(aan) {
   const bl = bladInBeeld(); inst.twee = aan; bewaarInst(); toonPen(); schaal(false);
-  if (aan && !tweeAan()) melding('Het scherm is nu te smal: de bladen blijven onder elkaar tot het scherm breder is (bijvoorbeeld de iPad dwars)');
+  if (aan && !tweeAan() && !tweeGenoeg()) melding('Zodra er een tweede blad bij komt, staan de bladen naast elkaar');
+  else if (aan && !tweeAan()) melding('Het scherm is nu te smal: de bladen blijven onder elkaar tot het scherm breder is (bijvoorbeeld de iPad dwars)');
   const el = bl && blokEl(bl.id); bord.scrollTop = el ? Math.max(0, visTop(el) * s + schaalEl.offsetTop - 10) : vrij.y;
   if (aan) bord.scrollLeft = vrij.x; else lijnStrokenUit();
   tekenAlles(); vraagVastBij();
@@ -7858,7 +7864,7 @@ function lesOpenen(tekst, id) {
   if (id) bordData.lesId = id; else delete bordData.lesId;   // geopend uit de bibliotheek: opslaan vervangt die les
   for (const l of bordData.lijnen) grenzen(l);
   geschiedenis.length = toekomst.length = 0; knoppenBij();
-  tekenBlokken(); schaal(); bewaarBord(); naarBegin();
+  tekenBlokken(); schaal(); bewaarBord(); bordBovenaan();
   $('terugTekst').textContent = `"${les.naam || 'Les'}" geopend`;
   $('terugBalk').hidden = false; clearTimeout(terugT); terugT = setTimeout(() => { $('terugBalk').hidden = true; terugData = null; }, 10000);
   return true;
@@ -8124,7 +8130,7 @@ function zetBord(les, id) {   // een bord uit de bibliotheek op het scherm zette
   bordData.lesId = id; bordData.lesNaam = les.naam;
   for (const l of bordData.lijnen) grenzen(l);
   geschiedenis.length = toekomst.length = 0; knoppenBij(); terugData = null; $('terugBalk').hidden = true;
-  tekenBlokken(); schaal(); opslag.schrijf('bord', bordData); naarBegin();
+  tekenBlokken(); schaal(); opslag.schrijf('bord', bordData); bordBovenaan();
 }
 async function bordOpenen(id) {
   if (id === bordData.lesId) return sluitBegin();
@@ -11025,7 +11031,7 @@ function maakSchoon(wat) {
   if (wat === 'inkt') bordData.lijnen = [];
   else { bordData = { blokken: [{ id: nieuwId(), soort: 'leeg' }], lijnen: [] }; if (terugData.lesId) { bordData.lesId = terugData.lesId; bordData.lesNaam = terugData.lesNaam; } }   // het bord blijft hetzelfde bord in de bibliotheek, alleen leeg
   geschiedenis.length = toekomst.length = 0; geschiedenis.push({ t: 'schoon', voor: JSON.parse(JSON.stringify(terugData)) }); knoppenBij();   // ook met ↶ terug te zetten
-  tekenBlokken(); bewaarBord(); if (wat === 'alles') naarBegin();
+  tekenBlokken(); bewaarBord(); if (wat === 'alles') bordBovenaan();
   $('terugTekst').textContent = wat === 'inkt' ? 'Tekeningen gewist' : 'Bord is leeg';
   $('terugBalk').hidden = false; clearTimeout(terugT); terugT = setTimeout(() => { $('terugBalk').hidden = true; terugData = null; }, 10000);
 }
