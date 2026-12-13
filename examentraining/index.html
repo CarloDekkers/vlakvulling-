@@ -82,7 +82,7 @@ html,body{touch-action:manipulation}
 #balk.k6 .ik{width:32px}#balk.k6 .ik svg{width:23px;height:23px}#balk.k6 .kleur{width:24px;height:24px}#balk.k6 .groep{padding:0 2px}#balk.k6{gap:2px;padding-left:4px;padding-right:4px}
 #balk.k7 .ik{width:30px}#balk.k7 .ik svg{width:22px;height:22px}#balk.k7 .kleur{width:22px;height:22px}#balk.k7{gap:1px}#balk.k7 #balkGreep{width:12px}
 /* telefoon: de balk staat altijd boven; staand eerst één kleur (tik erop voor de andere), en past het dan nog niet: twee rijen */
-body.telefoon #balkGreep,body.telefoon [data-actie="balkPlek"]{display:none!important}
+body.telefoon #balkGreep,body.telefoon:not(.tel1) [data-actie="balkPlek"]{display:none!important}
 #balk.een .kleur:not(.aan){display:none}#balk.een .kleur.aan{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--ink)}
 body.balk2 #balk{flex-wrap:wrap;align-content:center;row-gap:4px;column-gap:0;height:auto;padding-bottom:4px;padding-top:calc(env(safe-area-inset-top) + 4px)}
 body.balk2 #balk .groep{border:0;padding:0}body.balk2 #balk .ruimte{flex:1 1 0;min-width:4px}
@@ -545,9 +545,11 @@ dialog.lessen .dkop h2{flex:0 1 auto;white-space:nowrap;overflow:hidden;text-ove
 #afdruk *{animation:none!important;transition:none!important}
 #afdruk .wegknop,#afdruk .blokknoppen,#afdruk button.wegknop{visibility:hidden!important}
 #afdruk .blok{background:transparent!important;box-shadow:none!important}#afdruk .blok+.blok{margin-top:0!important;border-top:2px dashed #e5dccb!important}   /* de afdruk: bladen aansluitend, hoe het bord ook staat */
-html.telefoon #leegKnop,html.telefoon #assenKnop{display:none!important}   /* alleen op een echte telefoon; een smal iPad-venster houdt ze */
+html.telefoon #leegKnop,html.telefoon #assenKnop,html.telefoon #meer [data-actie=glad]{display:none!important}
+html.telefoon #meer :is([data-actie=nieuwBord],[data-actie=inktWeg],[data-actie=lesBewaar],[data-actie=timer],[data-actie=huiswerk],[data-actie=volscherm]){display:none!important}   /* op de telefoon lees je alleen */
+body.tel1 #balkKeuze [data-b=links],body.tel1 #balkKeuze [data-b=rechts]{display:none}body.tel1.balk-onder #bord{top:env(safe-area-inset-top)}body.tel1.balk-onder #balk{padding-left:calc(env(safe-area-inset-left) + 14px);padding-right:calc(env(safe-area-inset-right) + 14px)}@media (max-width:345px){body.tel1.balk-onder #balk{padding-left:calc(env(safe-area-inset-left) + 10px);padding-right:calc(env(safe-area-inset-right) + 10px)}}   /* telefoon: de balk boven of onder */   /* alleen op een echte telefoon; een smal iPad-venster houdt ze */
 html.telefoon #paneel:not(.open){transform:translateX(calc(-100% - 48px))}
-.telefoon #balkGreep,.telefoon #meer [data-actie=balkPlek],.telefoon #gereedschap,.telefoon #kleuren,.telefoon #dikteKnop,.telefoon #stippelKnop,.telefoon #penPaneel,
+.telefoon #balkGreep,body.telefoon:not(.tel1) #meer [data-actie=balkPlek],.telefoon #gereedschap,.telefoon #kleuren,.telefoon #dikteKnop,.telefoon #stippelKnop,.telefoon #penPaneel,
 .telefoon #meer [data-actie=graden],.telefoon #meer [data-actie=penVorm],.telefoon #meer [data-actie=alleenPen],.telefoon #meer [data-actie=inktWeg]{display:none!important}
 body.tel1 #balk{justify-content:space-between;gap:0;overflow:hidden}body.tel1 #balk .groep{display:contents}body.tel1 #balk .naam,body.tel1 #balk .ruimte{display:none}
 body.tel1 #balk .ik{flex:0 1 52px;width:auto;min-width:22px}body.tel1 #balk .ik svg{width:min(24px,72%);height:auto}
@@ -8332,6 +8334,7 @@ function pasBalkAan() {
   };
   if (TELEFOON) {   // telefoon (zonder tekengereedschap): altijd één rij bovenaan, staand en liggend, met ruimte tot de randen
     bd.classList.add('telefoon', 'tel1'); metAantal(0);
+    if (inst.balk === 'onder') bd.classList.add('balk-onder');   // onderaan is fijn voor je duim
     return;
   }
   if (tel && innerWidth > innerHeight) {   // iPhone liggend: de balk links, de knoppen in kolommen (weinig hoogte, breedte genoeg)
