@@ -659,7 +659,34 @@ dialog.lessen .dkop h2{flex:0 1 auto;white-space:nowrap;overflow:hidden;text-ove
 #assenPaneel #apKwad .ap-breed{display:flex;gap:12px;padding:0 18px 0 12px;text-align:left}
 @media (max-width:500px){#assenPaneel .ap-seg{flex-wrap:nowrap}#assenPaneel .ap-seg .pp-keuze{padding:0 9px;font-size:14px}}
 #assenPaneel .ap-breed span{display:flex;flex-direction:column;color:var(--ink);line-height:1.2}#assenPaneel .ap-breed small{color:var(--soft);font-weight:600;font-size:12px}
-#strookPaneel .pp-keuze{height:62px;min-width:66px}#spKeuze .pp-keuze:disabled{opacity:.35;cursor:not-allowed}.sp-tweeuit{display:none;font-size:13px;color:var(--soft);margin:6px 2px 0}body.twee .sp-tweeuit{display:block}
+#strookPaneel .pp-keuze{height:62px;min-width:66px}
+#strookPaneel{width:360px;max-width:calc(100vw - 16px);box-sizing:border-box;padding:14px 16px 16px}
+.sp-tabs{display:flex;gap:2px;background:#e9e1d1;border-radius:12px;padding:4px;margin-bottom:12px}
+.sp-tabs button{flex:1;border:0;background:none;padding:8px 4px;border-radius:9px;font:800 15px Nunito,system-ui,sans-serif;color:var(--soft)}
+.sp-tabs button.aan{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0002}
+.sp-tab[hidden]{display:none!important}
+.sp-kaarten{display:grid;gap:8px}
+.sp-kaart{display:flex;align-items:center;gap:14px;width:100%;padding:10px 14px;border:0;border-radius:14px;background:#fff;box-shadow:0 0 0 1px var(--line);text-align:left;font:inherit;color:var(--ink)}
+.sp-kaart.aan{box-shadow:0 0 0 2px var(--acc);background:#f6f8f2}
+.sp-kaart:disabled{opacity:.4;cursor:not-allowed}
+.sp-kaart b{display:block;font:800 16px Nunito,system-ui,sans-serif}.sp-kaart small{display:block;font-size:13px;color:var(--soft);margin-top:1px;font-weight:500}
+.sp-ib{width:62px;height:42px;border-radius:11px;background:#eef1e8;display:grid;place-items:center;flex:none}.sp-ib svg{width:54px;height:36px}
+.sp-papnu{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:6px 4px;border:0;background:none;font:inherit;font-size:13px;color:var(--soft);text-align:left}
+.sp-papnu b{color:var(--ink)}.sp-papnu u{margin-left:auto;color:var(--acc);font-weight:800;text-decoration:none}
+.sp-papnu .pv{width:40px;height:28px;margin:0;flex:none}
+#strookPaneel .pp-kop{margin:14px 2px 8px}#strookPaneel .sp-tab>.pp-kop:first-child{margin-top:2px}
+#strookPaneel #spPapier{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#strookPaneel #spPapier .pp-keuze{height:auto;min-width:0;padding:8px 4px;border:1.5px solid #eae2d2;border-radius:14px;background:#fff;color:var(--ink)}
+#strookPaneel #spPapier .pp-keuze.aan{border-color:var(--acc);background:#f1f4ec;box-shadow:0 0 0 2px #5f6f4a33}
+#strookPaneel #spPapier .pv{width:84px;height:58px;border-radius:5px;border-color:#b9ae98}
+#strookPaneel #spPapier .pv>span{width:110px;height:76px;transform:scale(.8)}
+#strookPaneel #spPapier small{font-size:12px;max-width:none;margin-top:5px;font-weight:700}
+#strookPaneel #spLijn{gap:6px}#strookPaneel #spLijn .pp-keuze{padding:7px 11px;border-radius:12px}
+#strookPaneel #spLijn .pp-keuze.aan{background:var(--acc);border-color:var(--acc);color:#fff}
+#strookPaneel #spKleur{display:flex;gap:6px}#strookPaneel #spKleur .pp-keuze{padding:3px;border-radius:50%;height:auto;min-width:0}
+#strookPaneel #spKleur .pp-keuze.aan{background:var(--acc);border-color:var(--acc)}#strookPaneel #spKleur .pk-bol{width:28px;height:28px}
+#strookPaneel #spZoom{display:flex;gap:8px;max-width:none}#strookPaneel #spZoom .pp-keuze{flex:1;height:52px}
+#strookPaneel .sp-zoomuitleg{font-size:13px;color:var(--soft);margin:10px 2px 0}.sp-tweeuit{display:none;font-size:13px;color:var(--soft);margin:8px 2px 0}body.twee .sp-tweeuit{display:block}
 #spZoom .pp-keuze{height:46px;font-size:22px;font-weight:800}#spZoom .pp-keuze span{font-size:14px}#spZoom small{color:var(--soft)}
 #assenPaneel #apKwad svg{width:40px;height:40px}
 @media (max-width:700px){#assenBalk .ab-t,#beeldBalk .ab-t{display:none}#assenBalk button{padding:0 8px;font-size:13px}#assenBalk input{width:48px}#assenBalk .ab-rij{justify-content:center;gap:6px}}
@@ -1287,14 +1314,21 @@ Controleer: kloppen berekeningen en figuren, staat alles (ook svg) in één code
 </dialog>
 
 <div id="strookPaneel" class="popup" hidden>
-  <div class="pp-kop">Soort papier</div><div class="pp-rij" id="spPapier"></div>
-  <div class="pp-kop">Lijnen</div><div class="pp-rij" id="spLijn"></div>
-  <div class="pp-kop">Kleur</div><div class="pp-rij" id="spKleur"></div>
-  <div class="pp-kop sp-leeg">Blad onderaan</div><div class="pp-rij sp-leeg"><button class="pp-keuze" id="spLeeg" style="width:auto;padding:6px 14px"><svg viewBox="0 0 44 28" style="width:44px;height:28px"><rect x="14" y="2" width="16" height="24" rx="1.5" fill="#fff" stroke="currentColor" stroke-width="1.6"/><path d="M22 9v10M17 14h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><small style="display:block;font-size:12px">blad erbij</small></button></div>
-  <div class="pp-kop">Strook naast dit blad</div><div class="pp-rij" id="spKeuze"></div><div class="sp-tweeuit">Kan niet bij twee bladen naast elkaar</div>
-  <div class="pp-kop">Inzoomen en uitzoomen</div>
-  <div class="pp-rij" id="spZoom"><button class="pp-keuze" data-zm="0.8" title="Kleiner">−</button><button class="pp-keuze" data-zm="0" title="Alles past precies"><span>passend <small id="spZoomNu"></small></span></button><button class="pp-keuze" data-zm="1.25" title="Groter">+</button></div>
-  <div class="hulp" style="max-width:320px">Kies het papier, de lijnen en de kleur, en dan een blad erbij of een strook. Een strook die er al staat krijgt het gekozen papier als je zijn knop nog eens aantikt. Inzoomen kan ook met twee vingers.</div>
+  <div class="sp-tabs"><button data-sptab="erbij" class="aan">Erbij</button><button data-sptab="papier">Papier</button><button data-sptab="zoom">Zoom</button></div>
+  <div class="sp-tab" data-sptab="erbij">
+    <div class="sp-kaarten"><button class="sp-kaart" id="spLeeg"><span class="sp-ib"><svg viewBox="0 0 60 40"><rect x="21" y="1" width="18" height="17" rx="2.5" fill="#fff" stroke="#8f8571" stroke-width="1.5"/><path d="M25 7h10M25 12h7" stroke="#d3c9b6" stroke-width="1.5" stroke-linecap="round"/><rect x="21" y="22" width="18" height="17" rx="2.5" style="fill:var(--acc);opacity:.22"/><rect x="21" y="22" width="18" height="17" rx="2.5" fill="none" style="stroke:var(--acc)" stroke-width="1.5"/><path d="M30 26.5v8M26 30.5h8" style="stroke:var(--acc)" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><b>Blad eronder</b><small>Een nieuw blad onder het laatste</small></span></button><div class="sp-kaarten" id="spKeuze"></div></div>
+    <div class="sp-tweeuit">Kan niet bij twee bladen naast elkaar</div>
+    <button class="sp-papnu" data-sptab-ga="papier" id="spPapNu"></button>
+  </div>
+  <div class="sp-tab" data-sptab="papier" hidden>
+    <div class="pp-kop">Soort papier</div><div class="pp-rij" id="spPapier"></div>
+    <div class="pp-kop">Lijnen</div><div class="pp-rij" id="spLijn"></div>
+    <div class="pp-kop">Kleur</div><div class="pp-rij" id="spKleur"></div>
+  </div>
+  <div class="sp-tab" data-sptab="zoom" hidden>
+    <div class="pp-rij" id="spZoom"><button class="pp-keuze" data-zm="0.8" title="Kleiner">−</button><button class="pp-keuze" data-zm="0" title="Alles past precies"><span>passend <small id="spZoomNu"></small></span></button><button class="pp-keuze" data-zm="1.25" title="Groter">+</button></div>
+    <div class="sp-zoomuitleg">Inzoomen kan ook met twee vingers.</div>
+  </div>
 </div>
 <div id="assenPaneel" class="popup" hidden>
   <div class="pp-kop">Papier</div><div class="pp-rij ap-seg" id="apPapier"></div>
@@ -6899,21 +6933,30 @@ function zoomStap(f) {
   bewaarInst(); toonZoomKeuze(); tekenAlles(); toonZoomStand();
 }
 function toonZoomStand() { const el = $('spZoomNu'); if (el) el.textContent = Math.round(inst.zoom * 100) + '%'; }
-function openStrookPaneel() {
+const SP_IC = { l: '<svg viewBox="0 0 60 40"><rect x="21" y="4" width="18" height="32" rx="2.5" fill="#fff" stroke="#8f8571" stroke-width="1.5"/><path d="M25 12h10M25 17h10M25 22h7" stroke="#d3c9b6" stroke-width="1.5" stroke-linecap="round"/><rect x="5" y="4" width="12" height="32" rx="2.5" style="fill:var(--acc);opacity:.22"/><rect x="5" y="4" width="12" height="32" rx="2.5" fill="none" style="stroke:var(--acc)" stroke-width="1.5"/><rect x="43" y="4" width="12" height="32" rx="2.5" fill="none" stroke="#d8cfbd" stroke-width="1.2" stroke-dasharray="3 3"/></svg>', r: '<svg viewBox="0 0 60 40"><rect x="21" y="4" width="18" height="32" rx="2.5" fill="#fff" stroke="#8f8571" stroke-width="1.5"/><path d="M25 12h10M25 17h10M25 22h7" stroke="#d3c9b6" stroke-width="1.5" stroke-linecap="round"/><rect x="5" y="4" width="12" height="32" rx="2.5" fill="none" stroke="#d8cfbd" stroke-width="1.2" stroke-dasharray="3 3"/><rect x="43" y="4" width="12" height="32" rx="2.5" style="fill:var(--acc);opacity:.22"/><rect x="43" y="4" width="12" height="32" rx="2.5" fill="none" style="stroke:var(--acc)" stroke-width="1.5"/></svg>', lr: '<svg viewBox="0 0 60 40"><rect x="21" y="4" width="18" height="32" rx="2.5" fill="#fff" stroke="#8f8571" stroke-width="1.5"/><path d="M25 12h10M25 17h10M25 22h7" stroke="#d3c9b6" stroke-width="1.5" stroke-linecap="round"/><rect x="5" y="4" width="12" height="32" rx="2.5" style="fill:var(--acc);opacity:.22"/><rect x="5" y="4" width="12" height="32" rx="2.5" fill="none" style="stroke:var(--acc)" stroke-width="1.5"/><rect x="43" y="4" width="12" height="32" rx="2.5" style="fill:var(--acc);opacity:.22"/><rect x="43" y="4" width="12" height="32" rx="2.5" fill="none" style="stroke:var(--acc)" stroke-width="1.5"/></svg>', '': '<svg viewBox="0 0 60 40"><rect x="21" y="4" width="18" height="32" rx="2.5" fill="#fff" stroke="#8f8571" stroke-width="1.5"/><path d="M25 12h10M25 17h10M25 22h7" stroke="#d3c9b6" stroke-width="1.5" stroke-linecap="round"/><path d="M7 14l8 12M15 14l-8 12M45 14l8 12M53 14l-8 12" stroke="#b5532f" stroke-width="1.8" stroke-linecap="round"/></svg>' };
+let spTab = 'erbij';   // Ruimte erbij: tabbladen Erbij, Papier, Zoom
+function toonSpTab(t) { spTab = t; document.querySelectorAll('#strookPaneel [data-sptab]').forEach(el => el.tagName === 'BUTTON' ? el.classList.toggle('aan', el.dataset.sptab === t) : (el.hidden = el.dataset.sptab !== t)); }
+function openStrookPaneel(tab) {
+  if (tab) toonSpTab(tab);
   const pp = $('strookPaneel'), bl0 = bladInBeeld(), nu = ['l', 'r'].filter(k => (bordData.stroken || '').includes(k) && (!strookStuk(k) || (bl0 && bl0.zijStrook && bl0.zijStrook[k]))).join(''), ps = inst.papierSoort || '', pl = inst.papierLijn || 'licht', pkl = inst.papierKleur || 'wit';
-  $('spPapier').innerHTML = PAPIER_SOORT.map(([k, t]) => `<button class="pp-keuze${ps === k ? ' aan' : ''}" data-pap="${k}" title="${t.replace(/­/g, '')}"><span class="pv"><span class="${(papierKlasse(k === '' ? (pkl === 'wit' ? '' : `|licht|${pkl}`) : `${k}|${pl === 'stip' && !stipKan(k) ? 'licht' : pl}|${pkl}`) || ' ').trim()}"></span></span><small>${t}</small></button>`).join('');
+  $('spPapier').innerHTML = PAPIER_SOORT.map(([k, t]) => `<button class="pp-keuze${ps === k ? ' aan' : ''}" data-pap="${k}" title="${t.replace(/­/g, '')}"><span class="pv"><span class="${(papierKlasse(k === '' ? (pkl === 'wit' ? '' : `|licht|${pkl}`) : `${k}|${pl === 'stip' && !stipKan(k) ? 'donker' : pl === 'licht' ? 'donker' : pl}|${pkl}`) || ' ').trim()}"></span></span><small>${t.replace(/­/g, '')}</small></button>`).join('');
+  const pnu = papierNu();   // onder de kaarten: op welk papier het komt
+  $('spPapNu').innerHTML = `<span class="pv"><span class="${(papierKlasse(pnu) || ' ').trim()}"></span></span>Op papier: <b>${papierNaam(pnu)}</b><u>wijzig</u>`;
   $('spLijn').innerHTML = PAPIER_LIJN.map(([k, t]) => { const uit = ps === '' || (k === 'stip' && !stipKan(ps));
     return `<button class="pp-keuze${!uit && pl === k ? ' aan' : ''}" data-pst="${k}"${uit ? ' disabled title="Kan niet bij dit papier"' : ''}>${t}</button>`; }).join('');
   $('spKleur').innerHTML = PAPIER_KLEUR.map(([k, t, bg]) => `<button class="pp-keuze${pkl === k ? ' aan' : ''}" data-pkl="${k}" title="${t}"><span class="pk-bol" style="background:${bg}"></span></button>`).join('');
   const tweeUit = tweeNu;   // twee bladen naast elkaar: geen strook ernaast (dan wordt alles te klein)
-  $('spKeuze').innerHTML = [['', nu ? 'weghalen' : 'geen'], ['l', 'links'], ['r', 'rechts'], ['lr', 'allebei']].map(([w, t]) => `<button class="pp-keuze${nu === w && !tweeUit ? ' aan' : ''}" data-sw="${w}"${tweeUit && w ? ' disabled' : ''}><svg viewBox="0 0 44 28" style="width:44px;height:28px"><rect x="14" y="3" width="16" height="22" rx="1.5" fill="#fff" stroke="currentColor" stroke-width="1.6"/>${/l/.test(w) ? '<rect x="3" y="3" width="8" height="22" rx="1" fill="#1f5fd133" stroke="currentColor" stroke-width="1.4"/>' : ''}${/r/.test(w) ? '<rect x="33" y="3" width="8" height="22" rx="1" fill="#1f5fd133" stroke="currentColor" stroke-width="1.4"/>' : ''}</svg><small style="display:block;font-size:12px">${t}</small></button>`).join('');
+  const SK = { l: ['Strook links', 'Extra ruimte links naast dit blad'], r: ['Strook rechts', 'Extra ruimte rechts naast dit blad'], lr: ['Allebei', 'Links én rechts een strook'], '': ['Stroken weghalen', 'De stroken naast dit blad weg'] };
+  $('spKeuze').innerHTML = ['l', 'r', 'lr', ...(nu ? [''] : [])].map(w => `<button class="sp-kaart${nu === w && !tweeUit ? ' aan' : ''}" data-sw="${w}"${tweeUit && w ? ' disabled' : ''}><span class="sp-ib">${SP_IC[w]}</span><span><b>${SK[w][0]}</b><small>${SK[w][1]}</small></span></button>`).join('');
   toonZoomStand(); pp.hidden = false; plaatsPopup(pp, $('leegKnop').offsetWidth ? $('leegKnop') : $('meerKnop'));
 }
 function sluitStrookPaneel() { $('strookPaneel').hidden = true; }
 $('spLeeg').addEventListener('click', e => { e.stopPropagation(); sluitStrookPaneel(); const pk = papierNu(); voegBlokToe(Object.assign({ id: nieuwId(), soort: 'leeg' }, pk ? { papier: pk } : {}));
   melding('Blad onderaan toegevoegd (' + papierNaam(pk) + ')'); });
-$('leegKnop').addEventListener('click', e => { e.stopPropagation(); sluitPenPaneel(); sluitAssenPaneel(); $('strookPaneel').hidden ? openStrookPaneel() : sluitStrookPaneel(); });
-$('strookPaneel').addEventListener('click', e => { e.stopPropagation(); const z = e.target.closest('[data-zm]'); if (z) { zoomStap(+z.dataset.zm); return; }
+$('leegKnop').addEventListener('click', e => { e.stopPropagation(); sluitPenPaneel(); sluitAssenPaneel(); $('strookPaneel').hidden ? openStrookPaneel('erbij') : sluitStrookPaneel(); });
+$('strookPaneel').addEventListener('click', e => { e.stopPropagation();
+  const tb = e.target.closest('.sp-tabs [data-sptab], [data-sptab-ga]'); if (tb) { toonSpTab(tb.dataset.sptab || tb.dataset.sptabGa); plaatsPopup($('strookPaneel'), $('leegKnop').offsetWidth ? $('leegKnop') : $('meerKnop')); return; }
+  const z = e.target.closest('[data-zm]'); if (z) { zoomStap(+z.dataset.zm); return; }
   const be = e.target.closest('[data-ber]'); if (be) { inst.strookBereik = be.dataset.ber; bewaarInst(); openStrookPaneel(); return; }
   const pa = e.target.closest('[data-pap],[data-pst],[data-pkl]');
   if (pa) { if (pa.disabled) return; const d = pa.dataset; if (d.pap != null) inst.papierSoort = d.pap; if (d.pst) inst.papierLijn = d.pst; if (d.pkl) inst.papierKleur = d.pkl; bewaarInst(); openStrookPaneel(); return; }
@@ -10658,7 +10701,7 @@ $('meer').addEventListener('click', e => {
   else if (a === 'lesBewaar') lesOpslaan();
   else if (a === 'lesOpen') $('lesOpen').click();
   else if (a === 'beeld') openBeeldKeuze();
-  else if (a === 'strook') { if (tweeAan()) melding('Zet eerst "Twee bladen naast elkaar" uit: dan kun je weer stroken opzij gebruiken'); else openStrookPaneel(); }
+  else if (a === 'strook') { if (tweeAan()) melding('Zet eerst "Twee bladen naast elkaar" uit: dan kun je weer stroken opzij gebruiken'); else openStrookPaneel('erbij'); }
   else if (a === 'volscherm') {
     const d = document.documentElement;
     if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
