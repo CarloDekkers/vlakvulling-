@@ -5541,12 +5541,13 @@ $('grPad').addEventListener('click', e => { const b = e.target.closest('[data-g]
 /* ingezoomd of uitgezoomd: om de bladen heen extra ruimte, zodat je ze vrij kunt verschuiven (ze springen bij loslaten niet terug);
    er blijft altijd een stuk van het blad in beeld. Het huisje zet alles terug op de gewone grootte, in het midden */
 const vrij = { x: 0, y: 0, aan: false };   // aan: na knijpen of zoomen, tot je op het huisje tikt (ook als het weer precies 100% is)
-function zetVrij(W) {
+function zetVrij(W, P = W) {   // P: de breedte die passend in beeld moet (blad met zijn eigen stroken)
   if (Math.abs(inst.zoom - 1) > 0.002) vrij.aan = true;
   const aan = !afdrukS && vrij.aan, h = $('huisKnop');
   vrij.x = aan ? Math.max(0, Math.round(bord.clientWidth - Math.min(160, W * 0.4))) : 0;
   vrij.y = aan ? Math.max(0, Math.round(bord.clientHeight - 160)) : 0;
-  schaalEl.style.margin = aan ? `${vrij.y}px ${vrij.x}px 0` : '';
+  const mz = !aan && P < W - 1 ? Math.max(0, Math.round((bord.clientWidth - P) / 2)) : 0;   // een strook steekt erbuiten: ook dan kan het blad in het midden
+  schaalEl.style.margin = aan ? `${vrij.y}px ${vrij.x}px 0` : mz ? `0 ${mz}px` : '';
   h.hidden = !aan;
   if (aan) plaatsHuis();
 }
@@ -5556,16 +5557,22 @@ function plaatsHuis() {   // rechtsonder in het bord; staat de knoppenbalk of he
     if (b.width && b.left < x + 50 && b.right > x - 4 && b.top < y + 50 && b.bottom > y - 4) x = b.left - 58; }
   h.style.left = x + 'px'; h.style.top = r.bottom >= innerHeight - 1 ? `calc(${y}px - env(safe-area-inset-bottom))` : y + 'px';
 }
+/* passend (opstarten, les openen, huisje, strook erbij): het blad waar je bent vult de breedte, met alleen de stroken die naast dát blad staan
+   (een strook naast een ander blad steekt er dan buiten en is met opzij schuiven te zien). null: alle stroken */
+let pasZij = null;
+function bepaalPas(bl) { bl = bl || bladInBeeld();
+  pasZij = ['l', 'r'].map(k => (bordData.stroken || '').includes(k) && (!strookStuk(k) || !!(bl && bl.zijStrook && bl.zijStrook[k])) ? 1 : 0); }
+function pasHerzien() { const my = bord.clientHeight / 2, vy = (my - oorsprong().y) / s; bepaalPas(); schaal(false); lijnStrokenUit(); bord.scrollTop = schaalEl.offsetTop + vy * s - my; tekenAlles(); }
 let s = 1, dpr = 1, afdrukS = null;   // afdrukS: tijdens het maken van de afdruk/pdf staat het bord op één vaste maat (die van A4), op elk apparaat gelijk
 function schaal(teken = true) {   // teken = false: de inkt pas tekenen als het bord ook op zijn nieuwe plek geschoven is (anders trilt het bij zoomen)
   const beschikbaar = bord.clientWidth - (bord.clientWidth > 900 ? 40 : 12);
-  const L = strookL(), R = strookR(), breed = VELB + (L + R) * STROOK;
-  s = afdrukS || Math.max(0.12, beschikbaar / breed * inst.zoom);
+  const L = strookL(), R = strookR(), breed = VELB + (L + R) * STROOK, pasB = VELB + (pasZij ? Math.min(L, pasZij[0]) + Math.min(R, pasZij[1]) : L + R) * STROOK;
+  s = afdrukS || Math.max(0.12, beschikbaar / pasB * inst.zoom);   // passend: het blad met de stroken die ernaast staan (pasZij)
   vel.style.transform = `scale(${s})`; vel.style.left = L * STROOK * s + 'px';
   vel.style.minHeight = (bord.clientHeight / s) + 'px';
   vel.style.setProperty('--schermH', (bord.clientHeight / s) + 'px');   // het lege vel onderaan is minstens een scherm hoog: zo kun je het helemaal in beeld schuiven
   schaalEl.style.width = breed * s + 'px';
-  zetVrij(breed * s);
+  zetVrij(breed * s, pasB * s);
   naTerug(); rijIndeling(); naFiguur(); lvPas(vel); wortelPas(vel); ketenPas(); vglPas(); lijnUit(); kaderOnder();
   schaalEl.style.height = Math.max(vel.offsetHeight, bord.clientHeight / s) * s + 'px';
   strookMaat();
@@ -5624,7 +5631,7 @@ function haalStrookWeg(ks, bl) {
   const nw = ['l', 'r'].filter(k => oud.includes(k) && !plan.some(p => p.alles && p.k === k)).join('');
   if (nw !== oud) { zetStroken(nw, weg); return; }
   if (weg.length) doe({ t: 'weg', lijnen: weg }); else bewaarBord();
-  strookMaat(); tekenAlles();
+  strookMaat(); pasHerzien();
 }
 /* het blad (opgave of pagina) midden in beeld */
 function bladInBeeld() { const m = bord.getBoundingClientRect().top + bord.clientHeight / 2; let best = null, d = Infinity;
@@ -5640,20 +5647,22 @@ function zetStroken(w, gevraagd) {   // gevraagd: de lijnen die al bevestigd weg
   // het stuk van het blad dat je nu ziet, moet in beeld blijven (het blad wordt kleiner of groter)
   const my = bord.clientHeight / 2, vy = (my - oorsprong().y) / s;
   bordData.stroken = w; if (weg.length) doe({ t: 'weg', lijnen: weg }); else bewaarBord();
-  schaal(false); lijnStrokenUit();
+  bepaalPas(); schaal(false); lijnStrokenUit();
   bord.scrollTop = Math.max(0, Math.min(bord.scrollHeight - bord.clientHeight, schaalEl.offsetTop + vy * s - my));
   tekenAlles();
 }
 /* strook rechts: alles naar links uitlijnen; strook links: naar rechts; allebei of geen: in het midden */
-function bordBovenaan() { bord.scrollTop = vrij.y; lijnStrokenUit(); }   // het bord bovenaan en in het midden (niet: naarBegin, dat opent het beginmenu)
-function lijnStrokenUit() {
-  const w = bordData.stroken || '', max = bord.scrollWidth - bord.clientWidth, mid = schaalEl.offsetWidth <= bord.clientWidth;
-  bord.scrollLeft = mid || !w || w === 'lr' ? max / 2 : w === 'r' ? vrij.x : max - vrij.x;
+function bordBovenaan() { bepaalPas(bordData.blokken[0]); schaal(false); bord.scrollTop = vrij.y; lijnStrokenUit(); }   // het bord bovenaan en in het midden (niet: naarBegin, dat opent het beginmenu)
+function lijnStrokenUit() {   // het blad met de stroken die erbij in beeld horen, in het midden; past het niet, dan de kant waar het blad staat
+  const L = strookL(), R = strookR(), pl = pasZij ? Math.min(L, pasZij[0]) : L, pr = pasZij ? Math.min(R, pasZij[1]) : R, cw = bord.clientWidth, o = schaalEl.offsetLeft;
+  let x0 = (L - pl) * STROOK * s, w = (VELB + (pl + pr) * STROOK) * s;
+  if (typeof tweeNu !== 'undefined' && tweeNu) { x0 = 0; w = schaalEl.offsetWidth; }
+  bord.scrollLeft = w <= cw ? o + x0 + w / 2 - cw / 2 : pl && !pr ? o + x0 + w - cw : o + x0;
 }
 /* zoomen met knoppen: het midden van wat je ziet blijft in het midden */
 function zoomStap(f) {
   const mx = bord.clientWidth / 2, my = bord.clientHeight / 2, o = oorsprong(), vp = [(mx - o.x) / s, (my - o.y) / s];
-  inst.zoom = f ? Math.max(0.3, Math.min(4, inst.zoom * f)) : 1; vrij.aan = !!f; schaal(false);
+  inst.zoom = f ? Math.max(0.3, Math.min(4, inst.zoom * f)) : 1; vrij.aan = !!f; if (!f) bepaalPas(); schaal(false);
   bord.scrollTop = schaalEl.offsetTop + vp[1] * s - my;   // ook terug naar normaal: hetzelfde stuk blijft in beeld
   if (f) bord.scrollLeft = schaalEl.offsetLeft + strookL() * STROOK * s + vp[0] * s - mx;
   else lijnStrokenUit();
@@ -5697,7 +5706,7 @@ $('strookPaneel').addEventListener('click', e => { e.stopPropagation();
     if (oud.includes(k) && !strookStuk(k)) { bordData.strookPapier[k] = pk; continue; }   // een strook van vroeger langs het hele bord: ander papier
     bl.zijStrook = Object.assign({}, bl.zijStrook, { [k]: true }); bl.zijPapier = Object.assign({}, bl.zijPapier, { [k]: pk }); }
   const nw = ['l', 'r'].filter(k => oud.includes(k) || w.includes(k)).join('');
-  if (nw === oud) { bewaarBord(); strookMaat(); } else zetStroken(nw); });
+  zetStroken(nw); });   // ook als er al een strook was: het blad met zijn nieuwe strook passend in beeld
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#strookPaneel, #leegKnop')) sluitStrookPaneel(); });
 bord.addEventListener('scroll', () => {
   if (inst.vraagVast || vraagVastAan) vraagVastBij();
@@ -8587,7 +8596,7 @@ for (const l of bordData.lijnen) if (l.y0 == null) grenzen(l);
 document.body.classList.toggle('streep', !!inst.streep); zetTool(inst.tool); toonPenKnop(); zetAchtergrond(inst.achtergrond); zetBalkPlek(inst.balk); zetZoom(inst.zoom);
 zetTool('hand');   // de app begint altijd met het handje (aanwijzen en schuiven)
 knoppenBij();
-laadEigen().then(() => { tekenBlokken(); vulBoeken(); });
+laadEigen().then(() => { tekenBlokken(); vulBoeken(); requestAnimationFrame(bordBovenaan); });
 document.fonts && document.fonts.ready.then(schaal);
 if (!opslag.lees('uitlegGezien', false)) { opslag.schrijf('uitlegGezien', true); $('uitleg').showModal(); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
