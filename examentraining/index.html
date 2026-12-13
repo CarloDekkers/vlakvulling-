@@ -5539,14 +5539,21 @@ $('grPad').addEventListener('click', e => { const b = e.target.closest('[data-g]
 /* ================= schaal en tekenlagen ================= */
 /* ingezoomd of uitgezoomd: om de bladen heen extra ruimte, zodat je ze vrij kunt verschuiven (ze springen bij loslaten niet terug);
    er blijft altijd een stuk van het blad in beeld. Het huisje zet alles terug op de gewone grootte, in het midden */
-const vrij = { x: 0, y: 0 };
+const vrij = { x: 0, y: 0, aan: false };   // aan: na knijpen of zoomen, tot je op het huisje tikt (ook als het weer precies 100% is)
 function zetVrij(W) {
-  const aan = !afdrukS && Math.abs(inst.zoom - 1) > 0.002, h = $('huisKnop');
+  if (Math.abs(inst.zoom - 1) > 0.002) vrij.aan = true;
+  const aan = !afdrukS && vrij.aan, h = $('huisKnop');
   vrij.x = aan ? Math.max(0, Math.round(bord.clientWidth - Math.min(160, W * 0.4))) : 0;
   vrij.y = aan ? Math.max(0, Math.round(bord.clientHeight - 160)) : 0;
   schaalEl.style.margin = aan ? `${vrij.y}px ${vrij.x}px 0` : '';
   h.hidden = !aan;
-  if (aan) { const r = bord.getBoundingClientRect(); h.style.left = r.right - 62 + 'px'; h.style.top = r.bottom - 62 + 'px'; }
+  if (aan) plaatsHuis();
+}
+function plaatsHuis() {   // rechtsonder in het bord; staat de knoppenbalk of het eiland daar, dan ernaast
+  const h = $('huisKnop'), r = bord.getBoundingClientRect(), y = r.bottom - 62; let x = r.right - 62;
+  for (const id of ['balk', 'eiland']) { const el = $(id); if (!el) continue; const b = el.getBoundingClientRect();
+    if (b.width && b.left < x + 50 && b.right > x - 4 && b.top < y + 50 && b.bottom > y - 4) x = b.left - 58; }
+  h.style.left = x + 'px'; h.style.top = r.bottom >= innerHeight - 1 ? `calc(${y}px - env(safe-area-inset-bottom))` : y + 'px';
 }
 let s = 1, dpr = 1, afdrukS = null;   // afdrukS: tijdens het maken van de afdruk/pdf staat het bord op één vaste maat (die van A4), op elk apparaat gelijk
 function schaal(teken = true) {   // teken = false: de inkt pas tekenen als het bord ook op zijn nieuwe plek geschoven is (anders trilt het bij zoomen)
@@ -5645,13 +5652,14 @@ function lijnStrokenUit() {
 /* zoomen met knoppen: het midden van wat je ziet blijft in het midden */
 function zoomStap(f) {
   const mx = bord.clientWidth / 2, my = bord.clientHeight / 2, o = oorsprong(), vp = [(mx - o.x) / s, (my - o.y) / s];
-  inst.zoom = f ? Math.max(0.3, Math.min(4, inst.zoom * f)) : 1; schaal(false);
+  inst.zoom = f ? Math.max(0.3, Math.min(4, inst.zoom * f)) : 1; vrij.aan = !!f; schaal(false);
   bord.scrollTop = schaalEl.offsetTop + vp[1] * s - my;   // ook terug naar normaal: hetzelfde stuk blijft in beeld
   if (f) bord.scrollLeft = schaalEl.offsetLeft + strookL() * STROOK * s + vp[0] * s - mx;
   else lijnStrokenUit();
   bewaarInst(); toonZoomKeuze(); tekenAlles(); toonZoomStand();
 }
 $('huisKnop').addEventListener('click', () => { stopGlijden(); zoomStap(0); });
+window.addEventListener('pointerup', () => { if (!$('huisKnop').hidden) requestAnimationFrame(plaatsHuis); });   // na het verslepen van het eiland
 function toonZoomStand() { const el = $('spZoomNu'); if (el) el.textContent = Math.round(inst.zoom * 100) + '%'; }
 const SP_IC = { l: '<svg viewBox="0 0 60 40"><rect x="21" y="4" width="18" height="32" rx="2.5" fill="#fff" stroke="#8f8571" stroke-width="1.5"/><path d="M25 12h10M25 17h10M25 22h7" stroke="#d3c9b6" stroke-width="1.5" stroke-linecap="round"/><rect x="5" y="4" width="12" height="32" rx="2.5" style="fill:var(--acc);opacity:.22"/><rect x="5" y="4" width="12" height="32" rx="2.5" fill="none" style="stroke:var(--acc)" stroke-width="1.5"/><rect x="43" y="4" width="12" height="32" rx="2.5" fill="none" stroke="#d8cfbd" stroke-width="1.2" stroke-dasharray="3 3"/></svg>', r: '<svg viewBox="0 0 60 40"><rect x="21" y="4" width="18" height="32" rx="2.5" fill="#fff" stroke="#8f8571" stroke-width="1.5"/><path d="M25 12h10M25 17h10M25 22h7" stroke="#d3c9b6" stroke-width="1.5" stroke-linecap="round"/><rect x="5" y="4" width="12" height="32" rx="2.5" fill="none" stroke="#d8cfbd" stroke-width="1.2" stroke-dasharray="3 3"/><rect x="43" y="4" width="12" height="32" rx="2.5" style="fill:var(--acc);opacity:.22"/><rect x="43" y="4" width="12" height="32" rx="2.5" fill="none" style="stroke:var(--acc)" stroke-width="1.5"/></svg>', lr: '<svg viewBox="0 0 60 40"><rect x="21" y="4" width="18" height="32" rx="2.5" fill="#fff" stroke="#8f8571" stroke-width="1.5"/><path d="M25 12h10M25 17h10M25 22h7" stroke="#d3c9b6" stroke-width="1.5" stroke-linecap="round"/><rect x="5" y="4" width="12" height="32" rx="2.5" style="fill:var(--acc);opacity:.22"/><rect x="5" y="4" width="12" height="32" rx="2.5" fill="none" style="stroke:var(--acc)" stroke-width="1.5"/><rect x="43" y="4" width="12" height="32" rx="2.5" style="fill:var(--acc);opacity:.22"/><rect x="43" y="4" width="12" height="32" rx="2.5" fill="none" style="stroke:var(--acc)" stroke-width="1.5"/></svg>', '': '<svg viewBox="0 0 60 40"><rect x="21" y="4" width="18" height="32" rx="2.5" fill="#fff" stroke="#8f8571" stroke-width="1.5"/><path d="M25 12h10M25 17h10M25 22h7" stroke="#d3c9b6" stroke-width="1.5" stroke-linecap="round"/><path d="M7 14l8 12M15 14l-8 12M45 14l8 12M53 14l-8 12" stroke="#b5532f" stroke-width="1.8" stroke-linecap="round"/></svg>' };
 let spTab = 'erbij';   // Ruimte erbij: tabbladen Erbij, Papier, Zoom
@@ -7212,7 +7220,7 @@ function knijpKlaar(p = pan) {
   inktKnijpt = false;
   for (const el of KNIJP_ELS()) { el.style.transform = ''; el.style.transformOrigin = ''; el.style.willChange = el === inkt ? 'transform' : ''; }
   for (const [l] of p.lagen || []) { l.style.transform = ''; l.style.transformOrigin = ''; }
-  if (Math.abs(p.z - inst.zoom) > 0.002) { inst.zoom = p.z; schaal(false); }
+  if (Math.abs(p.z - inst.zoom) > 0.002 || (p.gezoomd && !vrij.aan)) { vrij.aan = true; inst.zoom = p.z; schaal(false); }
   bord.scrollLeft = schaalEl.offsetLeft + strookL() * STROOK * s + p.vp[0] * s - m.x;
   bord.scrollTop = schaalEl.offsetTop + p.vp[1] * s - m.y;
   tekenAlles(); bewaarInst(); toonZoomKeuze();
@@ -7225,6 +7233,7 @@ function knijp() {
   const m = midden(pan.ids, pan.rect);
   let z = pan.z0 * m.d / pan.d0; if (Math.abs(z - 1) < 0.025) z = 1;   // klikt zacht vast op de gewone grootte
   z = Math.max(0.3, Math.min(4, z));
+  if (Math.abs(z - pan.z0) > 0.03) pan.gezoomd = true;   // echt geknepen (niet alleen met twee vingers geschoven)
   volgSpoor(pan, m.x, m.y); pan.z = z; pan.mNu = m; zetKnijpBeeld(m, z / pan.z0);
 }
 // computer: Ctrl + scrollwiel of knijpen op het touchpad
@@ -7233,7 +7242,7 @@ bord.addEventListener('wheel', e => {
   stopGlijden(); if (!e.ctrlKey) return; e.preventDefault();
   if (!wiel) { const r = bord.getBoundingClientRect(), o = oorsprong(), m = { x: e.clientX - r.left, y: e.clientY - r.top };
     wiel = { m0: m, mNu: m, vp: [(m.x - o.x) / s, (m.y - o.y) / s], z0: inst.zoom, z: inst.zoom, raf: 0 }; for (const el of KNIJP_ELS()) el.style.willChange = 'transform'; }
-  const w = wiel; w.z = Math.max(0.3, Math.min(4, w.z * Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * 0.01)));
+  const w = wiel; w.gezoomd = true; w.z = Math.max(0.3, Math.min(4, w.z * Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * 0.01)));
   if (!w.raf) w.raf = requestAnimationFrame(() => { w.raf = 0; if (wiel === w) zetKnijpBeeld(w.m0, w.z / w.z0, w); });
   clearTimeout(wielTijd); wielTijd = setTimeout(() => { wiel = null; if (w.raf) cancelAnimationFrame(w.raf); knijpKlaar(w); }, 180);
 }, { passive: false });
@@ -8500,7 +8509,7 @@ function plaatsPopup(pp, knop) {
   }
 }
 function zetAchtergrond(a) { inst.achtergrond = a; bewaarInst(); vel.className = ''; strookMaat(); }   // papier staat nu per leeg blad en per strook (knop Ruimte erbij)
-function zetZoom(z) { inst.zoom = z; bewaarInst(); document.querySelectorAll('#zoomKeuze span').forEach(x => x.classList.toggle('aan', +x.dataset.z === z)); schaal(); }
+function zetZoom(z) { inst.zoom = z; vrij.aan = z !== 1; bewaarInst(); document.querySelectorAll('#zoomKeuze span').forEach(x => x.classList.toggle('aan', +x.dataset.z === z)); schaal(); }
 function toonPen() { $('alleenPenSchakel').classList.toggle('aan', inst.alleenPen || penGezien); $('gradenSchakel').classList.toggle('aan', !!inst.graden); $('penVormSchakel').classList.toggle('aan', !!inst.penVorm); $('naastSchakel').classList.toggle('aan', inst.naast !== false); $('streepSchakel').classList.toggle('aan', !!inst.streep); $('vraagVastSchakel').classList.toggle('aan', !!inst.vraagVast); }
 let meerTab = 'bord';   // het Bord-menu: tabbladen; onthoudt het laatste tabblad
 function toonMeerTab(t) {
