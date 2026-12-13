@@ -9068,6 +9068,9 @@ const KNIJP_ELS = () => [bord, inkt, live, $('laser')];
 function zetKnijpBeeld(m, k, p = pan) {
   if (!inktKnijpt && (Math.abs(bord.scrollTop - inktB.y) > 0.5 || Math.abs(bord.scrollLeft - inktB.x) > 0.5)) tekenAlles();   // eerst de inkt weer recht onder het beeld
   inktKnijpt = true;
+  if (!p.lagen) { const r = p.rect || bord.getBoundingClientRect();   // de vastgezette vraag (een losse laag erboven) vergroot mee, om hetzelfde punt
+    p.lagen = [$('vraagLaag'), $('vraagLaag2')].filter(l => l && l.style.display === 'block').map(l => [l, r.left + p.m0.x - parseFloat(l.style.left), r.top + p.m0.y - parseFloat(l.style.top)]); }
+  for (const [l, ox, oy] of p.lagen) { l.style.transformOrigin = `${ox}px ${oy}px`; l.style.transform = `translate(${m.x - p.m0.x}px, ${m.y - p.m0.y}px) scale(${k})`; }
   for (const el of KNIJP_ELS()) { const oy = el === inkt ? inktM : 0; el.style.transformOrigin = `${p.m0.x}px ${p.m0.y + oy}px`; el.style.transform = `translate(${m.x - p.m0.x}px, ${m.y - p.m0.y}px) scale(${k})`; }
 }
 function knijpKlaar(p = pan) {
@@ -9075,10 +9078,12 @@ function knijpKlaar(p = pan) {
   const m = p.mNu || p.m0;
   inktKnijpt = false;
   for (const el of KNIJP_ELS()) { el.style.transform = ''; el.style.transformOrigin = ''; el.style.willChange = el === inkt ? 'transform' : ''; }
+  for (const [l] of p.lagen || []) { l.style.transform = ''; l.style.transformOrigin = ''; }
   if (Math.abs(p.z - inst.zoom) > 0.002) { inst.zoom = p.z; schaal(false); }
   bord.scrollLeft = schaalEl.offsetLeft + strookL() * STROOK * s + p.vp[0] * s - m.x;
   bord.scrollTop = schaalEl.offsetTop + p.vp[1] * s - m.y;
   tekenAlles(); bewaarInst(); toonZoomKeuze();
+  if (inst.vraagVast) vraagVastBij(true);   // de vaste vraag meteen op de nieuwe grootte
 }
 let knijpVraag = 0;
 function vraagKnijp() { if (!knijpVraag) knijpVraag = requestAnimationFrame(knijp); }
