@@ -6943,7 +6943,9 @@ function zetStroken(w, gevraagd) {   // gevraagd: de lijnen die al bevestigd weg
   tekenAlles();
 }
 /* strook rechts: alles naar links uitlijnen; strook links: naar rechts; allebei of geen: in het midden */
-function bordBovenaan() { bord.scrollTop = vrij.y; lijnStrokenUit(); }   // het bord bovenaan en in het midden (niet: naarBegin, dat opent het beginmenu)
+function bordBovenaan() {   // lege bladen bovenaan (nog niets op geschreven) overslaan: meteen het eerste blad met inhoud in beeld
+  const b = bordData.blokken.find(b => !(b.soort === 'leeg' && !bordData.lijnen.some(l => l.blok === b.id))), el = b && b !== bordData.blokken[0] && blokEl(b.id);
+  bord.scrollTop = el ? Math.max(0, visTop(el) * s + schaalEl.offsetTop - 10) : vrij.y; lijnStrokenUit(); }   // het bord bovenaan en in het midden (niet: naarBegin, dat opent het beginmenu)
 function lijnStrokenUit() {
   const w = bordData.stroken || '', max = bord.scrollWidth - bord.clientWidth, mid = schaalEl.offsetWidth <= bord.clientWidth;
   bord.scrollLeft = mid || !w || w === 'lr' ? max / 2 : w === 'r' ? vrij.x : max - vrij.x;
@@ -11048,7 +11050,7 @@ for (const l of bordData.lijnen) if (l.y0 == null) grenzen(l);
 document.body.classList.toggle('streep', !!inst.streep); zetTool(inst.tool); toonPenKnop(); zetAchtergrond(inst.achtergrond); zetBalkPlek(inst.balk); zetZoom(inst.zoom);
 zetTool('hand');   // de app begint altijd met het handje (aanwijzen en schuiven)
 knoppenBij();
-laadEigen().then(() => { tekenBlokken(); vulBoeken(); naarBegin(); wolkZetStatus(wolkStatus); if (wolk.soort) wolkNu(); });   // de app begint altijd met het beginscherm
+laadEigen().then(() => { tekenBlokken(); vulBoeken(); requestAnimationFrame(bordBovenaan); naarBegin(); wolkZetStatus(wolkStatus); if (wolk.soort) wolkNu(); });   // de app begint altijd met het beginscherm
 document.fonts && document.fonts.ready.then(schaal);
 if (!opslag.lees('uitlegGezien', false)) { opslag.schrijf('uitlegGezien', true); $('uitleg').showModal(); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
