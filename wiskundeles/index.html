@@ -7072,8 +7072,8 @@ function naarVel(e, vanBlok) {   // vanBlok: twee bladen naast elkaar, punt reke
 /* een telefoon dwars: altijd twee bladen naast elkaar (elk blad even breed als één blad rechtop), rechtop altijd één;
    op iPad en computer zelf te kiezen, en vanzelf weer onder elkaar als het bord te smal is (bijvoorbeeld een iPad rechtop) */
 let tweePauze = false;
-/* naast elkaar pas vanaf twee bladen: met één blad vult dat blad de hele breedte (het lege blad dat vanzelf onderaan komt, telt pas mee als erop geschreven is) */
-const tweeGenoeg = () => { let n = 0; for (const b of bordData.blokken) { if (b.soort === 'leeg' && b.auto && !bordData.lijnen.some(l => l.blok === b.id)) continue; if (++n > 1) return true; } return false; };
+/* naast elkaar pas vanaf twee bladen: met één blad vult dat blad de hele breedte (een leeg blad telt pas mee als erop geschreven is) */
+const tweeGenoeg = () => { let n = 0; for (const b of bordData.blokken) { if (b.soort === 'leeg' && !bordData.lijnen.some(l => l.blok === b.id)) continue; if (++n > 1) return true; } return false; };
 const tweeAan = () => !tweePauze && (TELEFOON ? telDwars() : !!inst.twee && !document.body.classList.contains('telefoon') && bord.clientWidth >= 900) && tweeGenoeg();
 var tweeNu = false, tweeLaatst = null, tweeSh = {}, tweeRij = [], tweeH = 0;
 const TGAT = 60;
