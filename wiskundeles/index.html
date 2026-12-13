@@ -6850,9 +6850,10 @@ function plaatsHuis() {   // rechtsonder in het bord; staat de knoppenbalk of he
     if (b.width && b.left < x + 50 && b.right > x - 4 && b.top < y + 50 && b.bottom > y - 4) x = b.left - 58; }
   h.style.left = x + 'px'; h.style.top = r.bottom >= innerHeight - 1 ? `calc(${y}px - env(safe-area-inset-bottom))` : y + 'px';
 }
-/* passend (opstarten, les openen, huisje, strook erbij): het blad waar je bent vult de breedte, met alleen de stroken die naast dát blad staan
-   (een strook naast een ander blad steekt er dan buiten en is met opzij schuiven te zien). null: alle stroken */
+/* passend: bij opstarten, les openen en het huisje vult alleen het blad de breedte; een strook steekt erbuiten (opzij schuiven of uitzoomen).
+   Zet je zelf een strook erbij of haal je er een weg, dan komen het blad en zijn eigen stroken samen in beeld. null: alle stroken */
 let pasZij = null;
+const alleenBlad = () => { pasZij = [0, 0]; };
 function bepaalPas(bl) { bl = bl || bladInBeeld();
   pasZij = ['l', 'r'].map(k => (bordData.stroken || '').includes(k) && (!strookStuk(k) || !!(bl && bl.zijStrook && bl.zijStrook[k])) ? 1 : 0); }
 function pasHerzien() { const my = bord.clientHeight / 2, vy = (my - oorsprong().y) / s; bepaalPas(); schaal(false); lijnStrokenUit(); bord.scrollTop = schaalEl.offsetTop + vy * s - my; tekenAlles(); }
@@ -6952,7 +6953,7 @@ function zetStroken(w, gevraagd) {   // gevraagd: de lijnen die al bevestigd weg
 /* strook rechts: alles naar links uitlijnen; strook links: naar rechts; allebei of geen: in het midden */
 function bordBovenaan() {   // lege bladen bovenaan (nog niets op geschreven) overslaan: meteen het eerste blad met inhoud in beeld
   const b = bordData.blokken.find(b => !(b.soort === 'leeg' && !bordData.lijnen.some(l => l.blok === b.id))), el = b && b !== bordData.blokken[0] && blokEl(b.id);
-  bepaalPas(b || bordData.blokken[0]); schaal(false);
+  alleenBlad(); schaal(false);
   bord.scrollTop = el ? Math.max(0, visTop(el) * s + schaalEl.offsetTop - 10) : vrij.y; lijnStrokenUit(); }   // het bord bovenaan en in het midden (niet: naarBegin, dat opent het beginmenu)
 function lijnStrokenUit() {   // het blad met de stroken die erbij in beeld horen, in het midden; past het niet, dan de kant waar het blad staat
   const L = strookL(), R = strookR(), pl = pasZij ? Math.min(L, pasZij[0]) : L, pr = pasZij ? Math.min(R, pasZij[1]) : R, cw = bord.clientWidth, o = schaalEl.offsetLeft;
@@ -6963,7 +6964,7 @@ function lijnStrokenUit() {   // het blad met de stroken die erbij in beeld hore
 /* zoomen met knoppen: het midden van wat je ziet blijft in het midden */
 function zoomStap(f) {
   const mx = bord.clientWidth / 2, my = bord.clientHeight / 2, o = oorsprong(), vp = [(mx - o.x) / s, (my - o.y) / s];
-  inst.zoom = f ? Math.max(0.3, Math.min(4, inst.zoom * f)) : 1; vrij.aan = !!f; if (!f) bepaalPas(); schaal(false);
+  inst.zoom = f ? Math.max(0.3, Math.min(4, inst.zoom * f)) : 1; vrij.aan = !!f; if (!f) alleenBlad(); schaal(false);
   bord.scrollTop = schaalEl.offsetTop + vp[1] * s - my;   // ook terug naar normaal: hetzelfde stuk blijft in beeld
   if (f) bord.scrollLeft = schaalEl.offsetLeft + strookL() * STROOK * s + vp[0] * s - mx;
   else lijnStrokenUit();
