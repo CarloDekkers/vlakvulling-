@@ -8199,7 +8199,25 @@ function icsAfspraken(tekst) {
   uit.forEach((e, i) => { e.u = e.u || 'a' + i + '-' + e.s; e.t = e.t || 'Afspraak'; e.e = e.e || e.s; });
   return uit.sort((a, b) => a.s - b.s);
 }
+async function roosterGoogleHaal() {   // het rooster via Google Agenda: Google haalt de Somtoday-link op, de app leest die agenda
+  const van = new Date(Date.now() - 120 * 864e5).toISOString(), tot = new Date(Date.now() + 240 * 864e5).toISOString(), uit = []; let pt = '';
+  do { const r = await wolkFetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(rooster.cal)}/events?` + new URLSearchParams({ timeMin: van, timeMax: tot, singleEvents: 'true', showDeleted: 'false', maxResults: '2500', fields: 'nextPageToken,items(id,iCalUID,summary,location,status,start,end)', ...(pt ? { pageToken: pt } : {}) }));
+    if (!r.ok) throw new Error(r.status === 403 ? 'g403' : r.status === 404 ? 'g404' : 'status');
+    const j = await r.json(); pt = j.nextPageToken;
+    for (const e of j.items || []) { const s = Date.parse(e.start && (e.start.dateTime || e.start.date + 'T00:00')), en = Date.parse(e.end && (e.end.dateTime || e.end.date + 'T00:00'));
+      if (isFinite(s)) uit.push({ u: e.iCalUID || e.id, s, e: isFinite(en) ? en : s, t: e.summary || 'Afspraak', p: e.location || '', ...(e.status === 'cancelled' ? { x: 1 } : {}) }); }
+  } while (pt);
+  return uit.sort((a, b) => a.s - b.s);
+}
 async function roosterHaal(stil) {
+  if (rooster.bron === 'google') {
+    if (wolk.soort !== 'google') { rooster.fout = 'Het rooster komt uit Google Agenda: log in bij Google (het wolkje).'; bewaarRooster(); return false; }
+    try { rooster.ev = await roosterGoogleHaal(); rooster.t = Date.now(); rooster.fout = ''; bewaarRooster(); return true; }
+    catch (e) { rooster.fout = e.inloggen ? 'Tik op het wolkje en log opnieuw in bij Google om het rooster bij te werken.'
+        : e.message === 'g403' ? 'Google Agenda geeft geen toegang. Koppel het rooster opnieuw (drie puntjes, Rooster koppelen).'
+        : e.message === 'g404' ? 'Deze agenda staat niet (meer) in je Google Agenda.' : !navigator.onLine ? 'Geen internet: het rooster van de vorige keer staat er nog.' : 'Het rooster ophalen uit Google Agenda lukt niet.';
+      bewaarRooster(); if (!stil && !e.inloggen) melding(rooster.fout); return false; }
+  }
   if (!rooster.url) return false;
   const ctl = new AbortController(), wacht = setTimeout(() => ctl.abort(), 15000);
   try {
@@ -8218,7 +8236,7 @@ async function roosterHaal(stil) {
 }
 let roosterBezig = null;
 function roosterBij() {   // bij het openen van het beginscherm: hooguit eens per 10 minuten opnieuw ophalen
-  if (!rooster.url || roosterBezig || Date.now() - rooster.t < 6e5 && !rooster.fout) return;
+  if (!rooster.url && rooster.bron !== 'google' || roosterBezig || Date.now() - rooster.t < 6e5 && !rooster.fout) return;
   roosterBezig = roosterHaal(true).then(ok => { roosterBezig = null; if (!$('begin').hidden && (ok || rooster.fout)) bgToon(true); });
 }
 async function roosterKoppel() {
@@ -8226,15 +8244,30 @@ async function roosterKoppel() {
   if (u == null) return; const url = u.trim().replace(/^webcal:\/\//i, 'https://');
   if (!url) return roosterLos();
   if (!/^https:\/\/\S+$/i.test(url)) return melding('Dit is geen link. Hij begint met https:// of webcal://');
-  rooster.url = url; rooster.t = 0; bewaarRooster(); melding('Rooster ophalen…');
+  rooster.url = url; rooster.bron = ''; rooster.t = 0; bewaarRooster(); melding('Rooster ophalen…');
   if (await roosterHaal()) melding(`Rooster gekoppeld: ${rooster.ev.length} afspraken`);
   bgToon(true);
 }
-function roosterLos() { if (!confirm('Het rooster loskoppelen? Je borden blijven gewoon staan.')) return; rooster = { url: '', ev: [], t: 0, fout: '', klas: rooster.klas || {} }; bewaarRooster(); bgToon(true); }
+async function roosterGoogle() {
+  if (wolk.soort !== 'google') return melding('Koppel eerst Google Drive (het wolkje), dan kan het rooster via Google Agenda', 4500);
+  let lijst = null;
+  const vraag = async () => { const r = await wolkFetch('https://www.googleapis.com/calendar/v3/users/me/calendarList?fields=items(id,summary,summaryOverride)&maxResults=250'); return r.ok ? (await r.json()).items || [] : r.status; };
+  try { if (wolk.agenda) lijst = await vraag(); } catch (e) { lijst = null; }
+  if (!Array.isArray(lijst)) {   // nog geen toestemming voor de agenda: opnieuw inloggen, nu met de agenda erbij
+    wolk.agenda = true; bewaarWolk(); if (!(await wolkInlog('google'))) return;
+    try { lijst = await vraag(); } catch (e) { lijst = 0; }
+    if (!Array.isArray(lijst)) return melding(lijst === 403 ? 'Google geeft geen toegang tot je agenda. Zet in Google Cloud de Google Calendar API aan (zie de uitleg).' : 'Je agenda\'s ophalen lukt niet', 6000);
+  }
+  if (!lijst.length) return melding('Er staan geen agenda\'s in je Google Agenda');
+  tegelMenu('Welke agenda is je rooster?', lijst.map(c => ({ ik: 'datum', t: c.summaryOverride || c.summary || c.id, f: async () => {
+    Object.assign(rooster, { bron: 'google', cal: c.id, url: '', t: 0, fout: '' }); bewaarRooster(); melding('Rooster ophalen…');
+    if (await roosterHaal()) melding(`Rooster gekoppeld: ${rooster.ev.length} afspraken`); bgToon(true); } })));
+}
+function roosterLos() { if (!confirm('Het rooster loskoppelen? Je borden blijven gewoon staan.')) return; rooster = { url: '', ev: [], t: 0, fout: '', klas: rooster.klas || {} }; bewaarRooster(); if (wolk.agenda) { wolk.agenda = false; bewaarWolk(); } bgToon(true); }
 $('roosterBestand').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   const tekst = await f.text(); if (!/BEGIN:VCALENDAR/.test(tekst)) return melding('Dit is geen agendabestand (.ics)');
-  rooster.ev = icsAfspraken(tekst); rooster.t = Date.now(); rooster.fout = ''; rooster.url = ''; bewaarRooster(); bgToon(true);
+  rooster.ev = icsAfspraken(tekst); rooster.t = Date.now(); rooster.fout = ''; rooster.url = ''; rooster.bron = ''; bewaarRooster(); bgToon(true);
   melding(`Rooster ingelezen: ${rooster.ev.length} afspraken`);
 });
 /* welke klas hoort bij een afspraak: 'v6wib1', '6vwo-WiB' en 'Vwo 6 WiB' worden allemaal v6wib; wat je zelf koos, onthoudt de app */
@@ -8246,7 +8279,9 @@ function roosterKlas(ev, mappen) {
   const k = klasSleutel(ev.t); if (!k) return null;
   const zelfde = mappen.filter(m => klasSleutel(m.naam) === k); if (zelfde.length === 1) return zelfde[0];
   const kaal = s => s.replace(/\d+$/, ''), bijna = mappen.filter(m => klasSleutel(m.naam) && kaal(klasSleutel(m.naam)) === kaal(k));
-  return bijna.length === 1 ? bijna[0] : null;
+  if (bijna.length === 1) return bijna[0];
+  const begin = mappen.filter(m => { const s = klasSleutel(m.naam); return s && k.startsWith(s); }).sort((a, b) => klasSleutel(b.naam).length - klasSleutel(a.naam).length);   // 'V3 Wi TW2' (v3witw2) bij 'Vwo 3' (v3)
+  return begin.length && (begin.length === 1 || klasSleutel(begin[0].naam).length > klasSleutel(begin[1].naam).length) ? begin[0] : null;
 }
 const uurMin = ms => { const d = new Date(ms); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
 const roosterOpDag = s => rooster.ev.filter(e => ymd(new Date(e.s)) === s);
@@ -8404,9 +8439,10 @@ $('bgMeer').addEventListener('click', () => tegelMenu('Wiskundeles', [
   { ik: 'open', t: 'Uit bestand', k: 'Een les of reservekopie terughalen', f: () => { lsMap = bgTab !== 'week' ? bgTab : ''; $('lsBestand').click(); } },
   { ik: 'bestand', t: 'Reservekopie', k: 'Alle borden in één bestand', f: () => $('lsExport').click() },
   { ik: 'map', t: 'Nieuwe klas', f: async () => { const m = await nieuweMap(prompt('Naam van de klas (bijvoorbeeld Havo 4a)', '')); if (m) { bgTab = m.id; opslag.schrijf('beginTab', bgTab); bgToon(); } } }, '-',
-  { ik: 'datum', t: rooster.url ? 'Roosterlink wijzigen' : 'Rooster koppelen', k: rooster.url ? `Gekoppeld · ${rooster.ev.length} afspraken` : 'Je lessen uit Somtoday in het weekoverzicht', f: roosterKoppel },
+  { ik: 'datum', t: 'Rooster via Google Agenda', k: rooster.bron === 'google' ? `Gekoppeld · ${rooster.ev.length} afspraken` : 'Automatisch bijwerken: de Somtoday-link staat in Google Agenda', f: roosterGoogle },
+  { ik: 'datum', t: rooster.url ? 'Roosterlink wijzigen' : 'Rooster met een link', k: rooster.url ? `Gekoppeld · ${rooster.ev.length} afspraken` : 'Rechtstreeks uit Somtoday (lukt niet altijd)', f: roosterKoppel },
   { ik: 'open', t: 'Rooster uit bestand', k: 'Een .ics-bestand uit Somtoday', f: () => $('roosterBestand').click() }]
-  .concat(rooster.url || rooster.ev.length ? [{ ik: 'weg', t: 'Rooster loskoppelen', rood: true, f: roosterLos }] : [])));
+  .concat(rooster.url || rooster.bron || rooster.ev.length ? [{ ik: 'weg', t: 'Rooster loskoppelen', rood: true, f: roosterLos }] : [])));
 function bgKlasMenu(id) { mapMenu(id); }   // kleur, naam, verwijderen (toonLessen tekent dan het beginscherm opnieuw)
 /* ---------- het menu bij een bord ---------- */
 const BG_IK = { kopie: '<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>',
@@ -8549,7 +8585,7 @@ const WOLKEN = {
   google: {
     ids: null,
     authUrl: (state) => 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: WOLK_ID.google, response_type: 'token', redirect_uri: inlogAdres(),
-      scope: 'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email', state, include_granted_scopes: 'true', ...(wolk.wie ? { login_hint: wolk.wie } : { prompt: 'select_account' }) }),
+      scope: 'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email' + (wolk.agenda ? ' https://www.googleapis.com/auth/calendar.readonly' : ''), state, include_granted_scopes: 'true', ...(wolk.wie ? { login_hint: wolk.wie } : { prompt: 'select_account' }) }),
     async klaar(antw) { const p = new URLSearchParams(antw.hash.replace(/^#/, '')); if (!p.get('access_token')) throw new Error(p.get('error') || 'inloggen afgebroken');
       wolk.token = p.get('access_token'); wolk.verloopt = Date.now() + (+p.get('expires_in') - 120) * 1000; this.ids = null; bewaarWolk();
       try { const j = await (await wolkFetch('https://www.googleapis.com/oauth2/v3/userinfo')).json(); wolk.wie = j.email || ''; } catch (er) {} },
