@@ -7998,7 +7998,8 @@ $('bwNaam').addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComp
 $('bwBestand').addEventListener('click', () => { const naam = $('bwNaam').value.trim().replace(/[\\/:*?"<>|]+/g, '-') || standaardNaam(); lesBestandOpslaan(naam + '.les', lesObject(naam)); });
 /* kleuren van de mappen: [naam, sterk, licht, vulling] */
 const MAP_KLEUREN = [['groen', '#56703f', '#e4ebd8', '#bccba6'], ['blauw', '#2c5fa3', '#dde7f5', '#a9c1e4'], ['rood', '#b3362d', '#f7dfdb', '#e8aba4'], ['oranje', '#c2661a', '#f9e6d2', '#efbf8f'],
-  ['geel', '#a8820a', '#f6efcc', '#e6d27a'], ['paars', '#74449c', '#ece1f4', '#c8afde'], ['roze', '#b2457a', '#f7e0eb', '#e5abc7'], ['grijs', '#5f5f5f', '#e9e7e2', '#c4c1b9']];
+  ['geel', '#a8820a', '#f6efcc', '#e6d27a'], ['paars', '#74449c', '#ece1f4', '#c8afde'], ['roze', '#b2457a', '#f7e0eb', '#e5abc7'],
+  ['turkoois', '#1f7f7a', '#d9efed', '#9fd0cc'], ['indigo', '#4048a3', '#e2e4f6', '#b2b7e4'], ['bruin', '#7d5534', '#f0e5d8', '#d2b89c'], ['olijf', '#6d6b1e', '#ecebd2', '#cac790'], ['grijs', '#5f5f5f', '#e9e7e2', '#c4c1b9']];
 const mapKleur = m => MAP_KLEUREN.find(k => k[0] === (m && m.kleur));
 async function nieuweMap(naam) {
   naam = (naam != null ? naam : prompt('Naam van de nieuwe map (bijvoorbeeld een klas)', '')); if (naam == null || !naam.trim()) return null;
@@ -8281,10 +8282,6 @@ $('roosterBestand').addEventListener('change', async e => {
   rooster.ev = icsAfspraken(tekst); rooster.t = Date.now(); rooster.fout = ''; rooster.url = ''; rooster.bron = ''; roosterGewijzigd(); await roosterKlassenBij(); bgToon(true);
   melding(`Rooster ingelezen: ${rooster.ev.length} afspraken`);
 });
-/* welke klas hoort bij een afspraak: 'v6wib1', '6vwo-WiB' en 'Vwo 6 WiB' worden allemaal v6wib; wat je zelf koos, onthoudt de app */
-const klasSleutel = t => { const s = String(t || '').toLowerCase().replace(/vwo|atheneum|gymnasium/g, 'v').replace(/havo/g, 'h').replace(/mavo|vmbo/g, 'm').replace(/[^a-z0-9]+/g, '').replace(/wis([abcd])/g, 'wi$1');
-  const m = s.match(/([vhm])(\d)([a-z]*\d*)/) || s.match(/(\d)([vhm])([a-z]*\d*)/); if (!m) return '';
-  return (/\d/.test(m[1]) ? m[2] + m[1] : m[1] + m[2]) + m[3]; };
 /* de lesgroep uit een afspraak van Somtoday: '172 - V3cwi - Dk' (lokaal - groep - docent) wordt V3cwi; een toets of vergadering heeft er geen */
 function roosterGroep(ev) {
   let d = String(ev.t || '').split(/\s+-\s+/).map(x => x.trim()).filter(Boolean);
@@ -8294,21 +8291,12 @@ function roosterGroep(ev) {
   if (!g || /toets|surveil|vergader|overleg|studiedag|bijeenkomst/i.test(g)) return null;
   return { naam: g, key: g.toLowerCase().replace(/\s+/g, ' ') };
 }
-function klasVoorGroep(g, mappen) {   // een klas die je al had: 'V3cwi' bij 'Vwo 3', 'h4.wisb1' bij 'Havo 4 WiB'
-  const k = klasSleutel(g.naam); if (!k) return mappen.find(m => m.naam.toLowerCase().replace(/\s+/g, ' ') === g.key) || null;
-  const zelfde = mappen.filter(m => klasSleutel(m.naam) === k); if (zelfde.length === 1) return zelfde[0];
-  const kaal = s => s.replace(/\d+$/, ''), bijna = mappen.filter(m => klasSleutel(m.naam) && kaal(klasSleutel(m.naam)) === kaal(k));
-  if (bijna.length === 1) return bijna[0];
-  const begin = mappen.filter(m => { const s = klasSleutel(m.naam); return s && k.startsWith(s); }).sort((a, b) => klasSleutel(b.naam).length - klasSleutel(a.naam).length);
-  return begin.length && (begin.length === 1 || klasSleutel(begin[0].naam).length > klasSleutel(begin[1].naam).length) ? begin[0] : null;
-}
 function roosterKlas(ev, mappen) {
   const g = roosterGroep(ev); if (!g) return null;
   if (g.key in rooster.klas) return mappen.find(x => x.id === rooster.klas[g.key]) || null;   // gekozen of automatisch gemaakt (weggehaald: geen klas)
-  const oud = rooster.klas[ev.t.toLowerCase()]; if (oud) { const m = mappen.find(x => x.id === oud); if (m) return m; }
-  return klasVoorGroep(g, mappen);
+  const oud = rooster.klas[ev.t.toLowerCase()]; return oud && mappen.find(x => x.id === oud) || null;
 }
-/* elke lesgroep in het rooster wordt een klas bovenin, met een eigen kleur (een klas die er al was, blijft hoe hij is) */
+/* elke lesgroep in het rooster (V3cwi, h4.wisb1, arw3code, ...) wordt een eigen klas bovenin, met een eigen kleur; naam en kleur pas je zelf aan */
 const VAK_NAAM = { wi: 'wiskunde', wia: 'WiA', wib: 'WiB', wic: 'WiC', wid: 'WiD', wisa: 'WiA', wisb: 'WiB', wisc: 'WiC', wisd: 'WiD', mtu: 'mentoruur', mt: 'mentoruur', mentor: 'mentoruur' };
 function mooieKlasNaam(g) {
   const m = g.replace(/\./g, ' ').trim().match(/^([vhm])\s*(\d)([a-z])?\s*([a-z]*)(\d*)$/i);
@@ -8321,7 +8309,7 @@ async function roosterKlassenBij() {
   const van = Date.now() - 7 * 864e5, tot = Date.now() + 150 * 864e5; let anders = false;
   for (const ev of rooster.ev) { if (ev.x || ev.s < van || ev.s > tot) continue;
     const g = roosterGroep(ev); if (!g || g.key in rooster.klas) continue;
-    let m = klasVoorGroep(g, mappen);
+    const oud = rooster.klas[ev.t.toLowerCase()]; let m = oud && mappen.find(x => x.id === oud);   // bij een bord al eens zelf gekozen
     if (!m) { const bezet = new Set(mappen.map(x => x.kleur)), vrij = MAP_KLEUREN.filter(k => k[0] !== 'grijs' && !bezet.has(k[0]));
       m = { id: 'r' + wolkHash(g.key), naam: mooieKlasNaam(g.naam), kleur: (vrij[0] || MAP_KLEUREN[mappen.length % (MAP_KLEUREN.length - 1)])[0] };   // hetzelfde id op elk apparaat: geen dubbele klassen
       if (!mappen.some(x => x.id === m.id)) { await lsDoe('mappen', 'zet', m); mappen.push(m); } }
