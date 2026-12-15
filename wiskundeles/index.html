@@ -8286,7 +8286,7 @@ $('roosterBestand').addEventListener('change', async e => {
 function roosterGroep(ev) {
   let d = String(ev.t || '').split(/\s+-\s+/).map(x => x.trim()).filter(Boolean);
   if (d.length > 1 && (d[0] === ev.p || /^\d+[a-z]?$/i.test(d[0]))) d.shift();
-  if (d.length > 1 && /^[a-z]{2,3}\.*$/i.test(d[d.length - 1])) d.pop();
+  while (d.length > 1 && /^[a-z]{2,3}(\s*[,/&+]\s*[a-z]{2,3})*\.*$/i.test(d[d.length - 1])) d.pop();   // de docenten erachter: '- dk', '- dk - hx', '- hx/dk'
   const g = d.join(' - ').replace(/\.{2,}$/, '').trim();
   if (!g || /toets|surveil|vergader|overleg|studiedag|bijeenkomst/i.test(g)) return null;
   return { naam: g, key: g.toLowerCase().replace(/\s+/g, ' ') };
@@ -8314,6 +8314,12 @@ async function roosterKlassenBij() {
       m = { id: 'r' + wolkHash(g.key), naam: mooieKlasNaam(g.naam), kleur: (vrij[0] || MAP_KLEUREN[mappen.length % (MAP_KLEUREN.length - 1)])[0] };   // hetzelfde id op elk apparaat: geen dubbele klassen
       if (!mappen.some(x => x.id === m.id)) { await lsDoe('mappen', 'zet', m); mappen.push(m); } }
     rooster.klas[g.key] = m.id; anders = true; }
+  // een automatisch gemaakte klas waarvan de groep niet meer in het rooster staat en die geen borden heeft, gaat weer weg (zoals 'arw3code - dk - hx' naast 'arw3code')
+  const nog = new Set(rooster.ev.map(e => (roosterGroep(e) || {}).key).filter(Boolean)), lessen = await lsDoe('lessen', 'alle').catch(() => null);
+  if (lessen) for (const [k, id] of Object.entries(rooster.klas)) {
+    if (nog.has(k) || id !== 'r' + wolkHash(k) || lessen.some(l => l.map === id) || Object.entries(rooster.klas).some(([k2, id2]) => k2 !== k && id2 === id && nog.has(k2))) continue;
+    if (mappen.some(m => m.id === id)) await lsDoe('mappen', 'weg', id);
+    delete rooster.klas[k]; anders = true; }
   if (anders) roosterGewijzigd();
   return anders;
 }
