@@ -951,8 +951,12 @@ html:not(.telefoon) .bg-tabs{flex-wrap:wrap;overflow-x:visible}
 #bgInh [data-les]:focus,#bgInh [data-slot]:focus{outline:2px solid var(--ink);outline-offset:2px}
 .bg-slot.eigen .sdn{flex-direction:column;align-items:flex-end;flex-wrap:nowrap}.bg-slot .bg-meer{width:28px;height:22px;margin:-3px -4px 0 0}.bg-slot .bg-meer svg{width:17px;height:17px}
 .bg-slot.eigen{border-style:solid;border-color:#ddd5c5;border-left-color:#9a8f7c;background:#fbf8f1}
-.bg-slot.eigen{color:var(--ink)}.bg-slot.eigen .sn{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-#afVenster .rij2{margin-top:14px;display:flex;gap:10px}#afVenster .rij2>*{flex:1;min-width:0}
+.bg-slot.eigen{color:var(--ink)}.bg-slot.eigen .sn{white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+#afVenster .rij2{margin-top:4px;display:flex;gap:10px}#afVenster .rij2>*{flex:1 1 0;min-width:0}
+#afVenster .rij2 input,#afVenster .rij2 select{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:100%;min-width:0;max-width:100%;height:46px;line-height:24px;text-align:left}
+#afVenster .rij2 select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5' fill='none' stroke='%23776d5c' stroke-width='2.2'/%3E%3C/svg%3E") right 10px center/18px no-repeat;padding-right:34px}
+#afVenster input::-webkit-date-and-time-value{text-align:left}
+#afVenster #afDatum[hidden],#afVenster .veldkop[hidden]{display:none}
 .bg-tabs .plus.afspraak{border-style:solid}
 .bg-slot.doel{box-shadow:0 0 0 2px var(--acc);background:color-mix(in srgb,var(--kl,#f6f0e4) 75%,var(--kk,#cfc6b4))}
 .bg-slot.vervallen .sn{text-decoration:line-through}
@@ -1550,7 +1554,7 @@ Controleer: kloppen berekeningen en figuren, staat alles (ook svg) in één code
   <div class="dkop"><h2 id="afTitel">Nieuwe afspraak</h2><button class="ik" data-sluit title="Annuleren"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="dinh">
     <label class="veld">Naam<input id="afNaam" autocomplete="off" enterkeyhint="done" placeholder="Bijvoorbeeld Gesprek met ouders"></label>
-    <span class="veldkop">Datum</span>
+    <span class="veldkop" id="afDatumKop">Datum</span>
     <div class="chips" id="afDatum"><button data-d="0">Vandaag</button><button data-d="1">Morgen</button><button data-d="ander">Andere dag</button><input type="date" id="afAnder" hidden></div>
     <div class="rij2">
       <label class="veld">Begint om<input type="time" id="afTijd" step="300"></label>
@@ -8416,11 +8420,11 @@ async function bgToon(stil) {
     h += `<div class="bg-weeknav"><button class="bg-pijl" data-week="-1" title="Vorige week">${PIJL_L}</button><b>Week ${weekNr(ma)} · ${bereik}</b><button class="bg-pijl" data-week="1" title="Volgende week">${PIJL_R}</button>${ymd(ma) !== ymd(maandagVan(new Date())) ? '<button class="bg-klein" data-week="0">Vandaag</button>' : ''}</div>`;
     if (rooster.fout && (rooster.url || rooster.ev.length)) h += `<div class="bg-roosterfout">${lsEsc(rooster.fout)}</div>`;
     h += `<div class="bg-week" style="--dagen:${n}">` + Array.from({ length: n }, (_, i) => { const d = plusDagen(ma, i), s = ymd(d), lijst = opDag(d);
-      return `<div class="bg-dag${s === vandaag ? ' vandaag' : ''}${lijst.length || roosterOpDag(s).length ? '' : ' leeg'}" data-dag="${s}"><h3>${DAG_KORT[d.getDay()]} ${d.getDate()} ${MAAND_KORT[d.getMonth()]}${s === vandaag ? ' <small>· vandaag</small>' : ''}</h3>${dagInhoud(s, lijst)}<button class="bg-plus" data-plus="${s}">+ bord</button></div>`; }).join('') + '</div>';
+      return `<div class="bg-dag${s === vandaag ? ' vandaag' : ''}${lijst.length || roosterOpDag(s).length ? '' : ' leeg'}" data-dag="${s}"><h3>${DAG_KORT[d.getDay()]} ${d.getDate()} ${MAAND_KORT[d.getMonth()]}${s === vandaag ? ' <small>· vandaag</small>' : ''}</h3>${dagInhoud(s, lijst)}<button class="bg-plus" data-plus="${s}">+ afspraak</button></div>`; }).join('') + '</div>';
     const zonder = lessen.filter(l => !l.datum).sort((a, b) => b.gewijzigd - a.gewijzigd);
     h += zonder.length ? `<div class="bg-zonder" data-dag=""><div class="bg-sectie"><h2>Zonder datum</h2><span>nog niet ingepland</span></div><div class="bg-zlijst">${zonder.map(l => bgKaart(l, mapVan(l.map))).join('')}</div></div>`
       : (lessen.length ? '<div class="bg-zonder alleen" data-dag="">Hierheen slepen: zonder datum</div>' : '');
-    if (!lessen.length && !rooster.ev.length) h += '<div class="bg-leeg">Nog geen borden. Tik op <b>+ Nieuw bord</b> of op <b>+ bord</b> bij een dag.<br>Met <b>+ Afspraak</b> zet je zelf iets in je rooster.</div>';
+    if (!lessen.length && !rooster.ev.length) h += '<div class="bg-leeg">Nog geen borden. Tik op <b>+ Nieuw bord</b>, of op <b>+ afspraak</b> bij een dag.<br>Met <b>+ Afspraak</b> zet je zelf iets in je rooster.</div>';
   } else {
     const hier = lessen.filter(l => l.map === bgTab);
     const sorteer = bgSort === 'naam' ? (a, b) => a.naam.localeCompare(b.naam, 'nl', { numeric: true }) : (a, b) => (b.datum || '9').localeCompare(a.datum || '9') || b.gewijzigd - a.gewijzigd;
@@ -8451,7 +8455,7 @@ $('bgInh').addEventListener('click', e => {
   const meer = e.target.closest('[data-meer]'); if (meer) { e.stopPropagation(); return bgMenu(meer.dataset.meer); }
   const af = e.target.closest('[data-afspraak]'); if (af) { e.stopPropagation(); return afspraakMenu(af.dataset.afspraak); }
   const w = e.target.closest('[data-week]'); if (w) { bgMaandag = +w.dataset.week ? plusDagen(bgMaandag, 7 * w.dataset.week) : maandagVan(new Date()); return bgToon(); }
-  const p = e.target.closest('[data-plus]'); if (p) return bordVenster('nieuw', { datum: p.dataset.plus });
+  const p = e.target.closest('[data-plus]'); if (p) return afspraakVenster(null, p.dataset.plus);
   const sl = e.target.closest('[data-slot]'); if (sl) { const bij = e.target.closest('[data-les]') || (sl.dataset.open && sl); if (bij) return bordOpenen(bij.dataset.les || bij.dataset.open);
     const ev = roosterEv(sl.dataset.slot); if (ev) bordBijLes(ev); return; }
   if (e.target.closest('[data-sort]')) { bgSort = bgSort === 'naam' ? 'datum' : 'naam'; opslag.schrijf('beginSort', bgSort); return bgToon(); }
@@ -8520,7 +8524,7 @@ $('bgInh').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.
   inh.addEventListener('contextmenu', e => { const kk = e.target.closest('[data-les]'); if (!kk) return; e.preventDefault(); reset(); bgMenu(kk.dataset.les); });
 })();
 $('bgZoek').addEventListener('input', () => bgToon());
-$('bgNieuw').addEventListener('click', () => bordVenster('nieuw', { datum: vandaagYmd(), map: bgTab !== 'week' ? bgTab : '' }));
+$('bgNieuw').addEventListener('click', () => bordVenster('nieuw', { datum: '', map: bgTab !== 'week' ? bgTab : '' }));
 $('bgTerug').addEventListener('click', sluitBegin);
 $('bgWaas').addEventListener('click', () => { if (bordData.lesId) sluitBegin(); });   // naast het venster tikken: terug naar het bord
 $('bgWolk').addEventListener('click', () => toonSync());
@@ -8605,11 +8609,12 @@ $('afDatum').addEventListener('click', e => { const b = e.target.closest('button
   if (d === 'ander') { afZetDatum(afDag !== vandaagYmd() && afDag !== ymd(plusDagen(new Date(), 1)) ? afDag : ymd(plusDagen(new Date(), 2))); try { $('afAnder').showPicker(); } catch (er) { $('afAnder').focus(); } }
   else afZetDatum(ymd(plusDagen(new Date(), +d))); });
 $('afAnder').addEventListener('change', () => { if ($('afAnder').value) afZetDatum($('afAnder').value); });
-function afspraakVenster(ev) {
+function afspraakVenster(ev, vast) {   // vast: de dag staat al vast (+ afspraak onder een dag), dan geen datumknoppen
   afU = ev ? ev.u : '';
   const nu = new Date(), kwart = Math.ceil((nu.getHours() * 60 + nu.getMinutes()) / 15) * 15, tijd = ev ? new Date(ev.s) : null;
-  const dag = ev ? ymd(tijd) : bgTab === 'week' && ymd(bgMaandag) !== ymd(maandagVan(nu)) ? ymd(bgMaandag) : vandaagYmd();
-  $('afTitel').textContent = ev ? 'Afspraak wijzigen' : 'Nieuwe afspraak'; $('afOk').textContent = ev ? 'Opslaan' : 'Inplannen';
+  const dag = ev ? ymd(tijd) : vast ? vast : bgTab === 'week' && ymd(bgMaandag) !== ymd(maandagVan(nu)) ? ymd(bgMaandag) : vandaagYmd();
+  $('afTitel').textContent = ev ? 'Afspraak wijzigen' : vast ? 'Nieuwe afspraak · ' + datumKort(vast) : 'Nieuwe afspraak';
+  $('afDatum').hidden = $('afDatumKop').hidden = !!vast; $('afOk').textContent = ev ? 'Opslaan' : 'Inplannen';
   $('afNaam').value = ev ? ev.t : '';
   $('afTijd').value = ev ? uurMin(ev.s).padStart(5, '0') : String(Math.min(23, Math.floor(kwart / 60))).padStart(2, '0') + ':' + String(kwart % 60).padStart(2, '0');
   const duur = ev ? Math.round((ev.e - ev.s) / 6e4) : 30;
