@@ -8180,6 +8180,9 @@ async function naarBegin() {
 /* ---------- rooster uit Somtoday (iCalendar-link of .ics-bestand): alleen op dit apparaat bewaard, nooit in een bord of in de cloud ---------- */
 let rooster = Object.assign({ url: '', ev: [], t: 0, fout: '', klas: {} }, opslag.lees('rooster', {}));
 const bewaarRooster = () => opslag.schrijf('rooster', rooster);
+/* de link, waar het rooster vandaan komt en de klaskeuzes gaan mee naar je andere apparaten (via je eigen cloud); de afspraken haalt elk apparaat zelf op */
+const roosterDeel = () => ({ url: rooster.url || '', bron: rooster.bron || '', cal: rooster.cal || '', klas: rooster.klas || {} });
+function roosterGewijzigd() { rooster.gewijzigd = Date.now(); bewaarRooster(); if (typeof wolkLater === 'function') wolkLater(3000); }
 function icsAfspraken(tekst) {
   const regels = tekst.replace(/\r?\n[ \t]/g, '').split(/\r?\n/), uit = [], van = Date.now() - 120 * 864e5, tot = Date.now() + 240 * 864e5;
   const ont = v => v.replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1').trim();
@@ -8250,7 +8253,7 @@ async function roosterKoppel() {
   if (u == null) return; const url = pakUit(u.trim()).replace(/^webcal:\/\//i, 'https://');
   if (!url) return roosterLos();
   if (!/^https:\/\/\S+$/i.test(url)) return melding('Dit is geen link. Hij begint met https:// of webcal://');
-  rooster.url = url; rooster.bron = ''; rooster.t = 0; bewaarRooster(); melding('Rooster ophalen…');
+  rooster.url = url; rooster.bron = ''; rooster.t = 0; roosterGewijzigd(); melding('Rooster ophalen…');
   if (await roosterHaal()) melding(`Rooster gekoppeld: ${rooster.ev.length} afspraken`);
   bgToon(true);
 }
@@ -8266,14 +8269,14 @@ async function roosterGoogle() {
   }
   if (!lijst.length) return melding('Er staan geen agenda\'s in je Google Agenda');
   tegelMenu('Welke agenda is je rooster?', lijst.map(c => ({ ik: 'datum', t: c.summaryOverride || c.summary || c.id, f: async () => {
-    Object.assign(rooster, { bron: 'google', cal: c.id, url: '', t: 0, fout: '' }); bewaarRooster(); melding('Rooster ophalen…');
+    Object.assign(rooster, { bron: 'google', cal: c.id, url: '', t: 0, fout: '' }); roosterGewijzigd(); melding('Rooster ophalen…');
     if (await roosterHaal()) melding(`Rooster gekoppeld: ${rooster.ev.length} afspraken`); bgToon(true); } })));
 }
-function roosterLos() { if (!confirm('Het rooster loskoppelen? Je borden blijven gewoon staan.')) return; rooster = { url: '', ev: [], t: 0, fout: '', klas: rooster.klas || {} }; bewaarRooster(); if (wolk.agenda) { wolk.agenda = false; bewaarWolk(); } bgToon(true); }
+function roosterLos() { if (!confirm('Het rooster loskoppelen? Je borden blijven gewoon staan.')) return; rooster = { url: '', ev: [], t: 0, fout: '', klas: rooster.klas || {} }; roosterGewijzigd(); if (wolk.agenda) { wolk.agenda = false; bewaarWolk(); } bgToon(true); }
 $('roosterBestand').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   const tekst = await f.text(); if (!/BEGIN:VCALENDAR/.test(tekst)) return melding('Dit is geen agendabestand (.ics)');
-  rooster.ev = icsAfspraken(tekst); rooster.t = Date.now(); rooster.fout = ''; rooster.url = ''; rooster.bron = ''; bewaarRooster(); bgToon(true);
+  rooster.ev = icsAfspraken(tekst); rooster.t = Date.now(); rooster.fout = ''; rooster.url = ''; rooster.bron = ''; roosterGewijzigd(); bgToon(true);
   melding(`Rooster ingelezen: ${rooster.ev.length} afspraken`);
 });
 /* welke klas hoort bij een afspraak: 'v6wib1', '6vwo-WiB' en 'Vwo 6 WiB' worden allemaal v6wib; wat je zelf koos, onthoudt de app */
@@ -8545,7 +8548,7 @@ $('bvOk').addEventListener('click', async () => {
   const n = naam || standaardNaam(), leeg = { blokken: [{ id: nieuwId(), soort: 'leeg' }], lijnen: [], lesNaam: n };
   const les = { soort: LES_SOORT, versie: 1, naam: n, gemaakt: new Date(nu).toISOString(), bord: leeg };
   const rEv = bvRooster && rooster.ev.find(x => x.u === bvRooster);
-  if (rEv && map) { rooster.klas[rEv.t.toLowerCase()] = map; bewaarRooster(); }   // deze afspraak hoort voortaan bij deze klas
+  if (rEv && map && rooster.klas[rEv.t.toLowerCase()] !== map) { rooster.klas[rEv.t.toLowerCase()] = map; roosterGewijzigd(); }   // deze afspraak hoort voortaan bij deze klas
   await lsDoe('lessen', 'zet', Object.assign({ id, naam: n, map, verdeler, datum, gewijzigd: nu, gemaakt: nu, duim: '', duimOud: true, les }, rEv ? { rooster: rEv.u } : {}));
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   zetBord(les, id); sluitBegin();
@@ -8645,6 +8648,8 @@ async function wolkLokaal() {
     const [lessen, mappen] = await Promise.all([lsDoe('lessen', 'alle'), lsDoe('mappen', 'alle')]);
     for (const l of lessen) { const d = Object.assign({}, l); delete d.duimOud; const t = JSON.stringify(d); uit.set('les:' + l.id, { soort: 'les', tekst: t, h: wolkHash(t), t0: l.gewijzigd || 0, naam: l.naam }); }
     for (const m of mappen) { const t = JSON.stringify(m); uit.set('klas:' + m.id, { soort: 'klas', tekst: t, h: wolkHash(t), t0: 0, naam: m.naam }); }
+    const rd = roosterDeel();
+    if (rd.url || rd.bron || Object.keys(rd.klas).length) { const t = JSON.stringify(rd); uit.set('rooster:instellingen', { soort: 'rooster', tekst: t, h: wolkHash(t), t0: rooster.gewijzigd || 0, naam: 'Rooster' }); }
   }
   if (wolk.cats.opg) {
     const groepen = new Map(); for (const o of eigen) { const k = opgGroep(o); if (!groepen.has(k)) groepen.set(k, []); groepen.get(k).push(o); }
@@ -8662,6 +8667,12 @@ async function wolkZetHier(id, tekst, wijz) {
     const l = JSON.parse(tekst); if (!l.duim) l.duimOud = true; await lsDoe('lessen', 'zet', l); if (bordData.lesId === l.id) wijz.bord = l; return;
   }
   if (soort === 'klas') { if (tekst == null) await lsDoe('mappen', 'weg', sleutelId); else await lsDoe('mappen', 'zet', JSON.parse(tekst)); return; }
+  if (soort === 'rooster') {
+    const d = tekst == null ? { url: '', bron: '', cal: '', klas: {} } : JSON.parse(tekst), oud = roosterDeel();
+    const andereBron = d.url !== oud.url || d.bron !== oud.bron || d.cal !== oud.cal;
+    Object.assign(rooster, d); if (andereBron) { rooster.t = 0; rooster.fout = ''; if (!d.url && !d.bron) rooster.ev = []; }
+    bewaarRooster(); wijz.rooster = true; return;
+  }
   eigen = eigen.filter(o => opgGroep(o) !== sleutelId); if (tekst != null) eigen.push(...JSON.parse(tekst)); wijz.opg = true;
 }
 /* ---------- bijwerken: per onderdeel wint de nieuwste versie ---------- */
@@ -8712,6 +8723,7 @@ async function wolkRonde(opties) {
     if (wijz.opg) { await bewaarEigen(true); if (typeof vulBoeken === 'function') vulBoeken(); if (typeof vulLijst === 'function') vulLijst(); }
     if (wijz.bord && !(bezig || performance.now() - penTijd < 3000)) { zetBord(wijz.bord.les, wijz.bord.id); if ($('begin').hidden) melding('Dit bord is bijgewerkt vanaf een ander apparaat', 3000); }
     if (wijz.bordWeg) { bordData = { blokken: [{ id: nieuwId(), soort: 'leeg' }], lijnen: [] }; tekenBlokken(); opslag.schrijf('bord', bordData); }
+    if (wijz.rooster) roosterBij();
     wolk.laatst = Date.now(); bewaarWolk(); wolkZetStatus('ok');
     if (!$('begin').hidden) bgToon(true);
   } catch (er) { wolkFout = er.message; wolkZetStatus(er.inloggen ? 'inloggen' : navigator.onLine ? 'fout' : 'offline'); }
