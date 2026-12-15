@@ -6552,13 +6552,19 @@ function volgendeStap(richting = 1, id = null) {
   if (!b) { melding(richting > 0 ? 'Alle stappen staan op het bord' : 'Er is geen stap om terug te gaan'); return; }
   actief = b.id;
   zetStap(b, (b.stap || 0) + richting);
-  if (richting > 0) { const st = [...blokEl(b.id).querySelectorAll(`.stap[data-i="${b.stap - 1}"]`)].pop(); if (st) inBeeldScrollen(st); }
+  if (richting > 0) {   // een tik zonder eigen regel (alleen de figuur verandert): kijk naar de laatste zichtbare regel ervoor, meestal die figuur
+    const alle = [...blokEl(b.id).querySelectorAll('.stap')], heeftMaat = e => e.getBoundingClientRect().height > 0;
+    let st = alle.filter(e => +e.dataset.i === b.stap - 1 && heeftMaat(e)).pop();
+    if (!st) { const k = alle.findIndex(e => +e.dataset.i === b.stap - 1); st = alle.slice(0, Math.max(0, k)).filter(e => e.classList.contains('zien') && heeftMaat(e)).pop(); }
+    if (st) inBeeldScrollen(st); }
 }
-function inBeeldScrollen(el) {
-  const r = el.getBoundingClientRect(), br = bord.getBoundingClientRect();
-  const marge = 60;
-  if (r.bottom > br.bottom - marge) bord.scrollBy({ top: Math.min(r.bottom - br.bottom + marge + 120, r.top - br.top - marge), behavior: 'smooth' });
-  else if (r.top < br.top + marge) bord.scrollBy({ top: r.top - br.top - marge, behavior: 'smooth' });
+function inBeeldScrollen(el) {   // rustig meeschuiven: alleen als de nieuwe stap van het scherm af valt, en dan net genoeg; nooit terug omhoog, behalve als de stap er helemaal boven staat
+  const r = el.getBoundingClientRect(), br = bord.getBoundingClientRect(), marge = 16;
+  let onder = br.bottom;   // een knoppenbalk of eiland onderin over de stap heen telt als rand
+  for (const id of ['balk', 'eiland']) { const e = $(id); if (!e) continue; const b = e.getBoundingClientRect();
+    if (b.width && b.top > br.top + br.height / 2 && b.top < onder && b.left < r.right && b.right > r.left) onder = b.top; }
+  if (r.bottom > onder - marge) { const d = Math.min(r.bottom - onder + marge, r.top - br.top - marge); if (d >= 1) bord.scrollBy({ top: d, behavior: 'smooth' }); }
+  else if (r.bottom < br.top) bord.scrollBy({ top: r.top - br.top - marge, behavior: 'smooth' });
 }
 function blokPos(id) { const el = blokEl(id); return el ? { boven: el.offsetTop, onder: el.offsetTop + el.offsetHeight } : null; }
 function voegBlokToe(b, scroll = true) {
