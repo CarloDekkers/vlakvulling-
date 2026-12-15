@@ -8239,9 +8239,15 @@ function roosterBij() {   // bij het openen van het beginscherm: hooguit eens pe
   if (!rooster.url && rooster.bron !== 'google' || roosterBezig || Date.now() - rooster.t < 6e5 && !rooster.fout) return;
   roosterBezig = roosterHaal(true).then(ok => { roosterBezig = null; if (!$('begin').hidden && (ok || rooster.fout)) bgToon(true); });
 }
+function pakUit(u) {   // een link uit een mail van Outlook ('safelinks') of Google: de echte link zit erin na url= (of q=)
+  for (let i = 0; i < 3; i++) { try { const a = new URL(u.replace(/^webcal:/i, 'https:'));
+    const binnen = /safelinks\.protection\.outlook\.com$/i.test(a.hostname) ? a.searchParams.get('url') : /^(www\.)?google\.[a-z.]+$/i.test(a.hostname) && a.pathname === '/url' ? a.searchParams.get('q') || a.searchParams.get('url') : null;
+    if (!binnen) break; u = binnen.trim(); } catch (e) { break; } }
+  return u;
+}
 async function roosterKoppel() {
   const u = prompt('Plak hier je roosterlink uit Somtoday (Genereer iCalendar token).\nDe link blijft alleen op dit apparaat.', rooster.url || '');
-  if (u == null) return; const url = u.trim().replace(/^webcal:\/\//i, 'https://');
+  if (u == null) return; const url = pakUit(u.trim()).replace(/^webcal:\/\//i, 'https://');
   if (!url) return roosterLos();
   if (!/^https:\/\/\S+$/i.test(url)) return melding('Dit is geen link. Hij begint met https:// of webcal://');
   rooster.url = url; rooster.bron = ''; rooster.t = 0; bewaarRooster(); melding('Rooster ophalen…');
