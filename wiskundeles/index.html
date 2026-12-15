@@ -8302,7 +8302,8 @@ function roosterKlas(ev, mappen) {
 }
 /* elke lesgroep in het rooster (V3cwi, h4.wisb1, arw3code, ...) wordt een eigen klas bovenin, met een eigen kleur; naam en kleur pas je zelf aan */
 const VAK_NAAM = { wi: 'wiskunde', wia: 'WiA', wib: 'WiB', wic: 'WiC', wid: 'WiD', wisa: 'WiA', wisb: 'WiB', wisc: 'WiC', wisd: 'WiD', mtu: 'mentoruur', mt: 'mentoruur', mentor: 'mentoruur' };
-function mooieKlasNaam(g) {
+const klasNaam = g => g.charAt(0).toUpperCase() + g.slice(1);   // de code zoals in het rooster: V3cwi, H4.wisb1, Arw3code
+function mooieKlasNaam(g) {   // zo heetten de klassen eerst ('Vwo 3C wiskunde'): alleen nog om die te herkennen
   const m = g.replace(/\./g, ' ').trim().match(/^([vhm])\s*(\d)([a-z])?\s*([a-z]*)(\d*)$/i);
   if (!m) return g.charAt(0).toUpperCase() + g.slice(1);
   const vak = m[4] ? (VAK_NAAM[m[4].toLowerCase()] || m[4]) : '';
@@ -8318,11 +8319,15 @@ async function roosterKlassenBij() {
       const lessen0 = await lsDoe('lessen', 'alle').catch(() => []);
       const kand = Object.entries(rooster.klas).filter(([k, id]) => k !== g.key && id && (roosterGroep({ t: k }) || {}).key === g.key).map(([k, id]) => ({ k, m: mappen.find(x => x.id === id) })).filter(x => x.m);
       const keus = kand.find(x => lessen0.some(l => l.map === x.m.id)) || kand[0];
-      if (keus) { m = keus.m; if (m.naam === mooieKlasNaam(keus.k)) { m.naam = mooieKlasNaam(g.naam); await lsDoe('mappen', 'zet', m); } } }
+      if (keus) { m = keus.m; if ([mooieKlasNaam(keus.k), klasNaam(keus.k)].includes(m.naam)) { m.naam = klasNaam(g.naam); await lsDoe('mappen', 'zet', m); } } }
     if (!m) { const bezet = new Set(mappen.map(x => x.kleur)), vrij = MAP_KLEUREN.filter(k => k[0] !== 'grijs' && !bezet.has(k[0]));
-      m = { id: 'r' + wolkHash(g.key), naam: mooieKlasNaam(g.naam), kleur: (vrij[0] || MAP_KLEUREN[mappen.length % (MAP_KLEUREN.length - 1)])[0] };   // hetzelfde id op elk apparaat: geen dubbele klassen
+      m = { id: 'r' + wolkHash(g.key), naam: klasNaam(g.naam), kleur: (vrij[0] || MAP_KLEUREN[mappen.length % (MAP_KLEUREN.length - 1)])[0] };   // hetzelfde id op elk apparaat: geen dubbele klassen
       if (!mappen.some(x => x.id === m.id)) { await lsDoe('mappen', 'zet', m); mappen.push(m); } }
     rooster.klas[g.key] = m.id; anders = true; }
+  // klassen met de oude, lange naam ('Vwo 3C wiskunde') krijgen de code uit het rooster (V3cwi); een naam die je zelf gaf, blijft
+  const code = new Map(); for (const ev of rooster.ev) { const g = roosterGroep(ev); if (g && !code.has(g.key)) code.set(g.key, g.naam); }
+  for (const [k, id] of Object.entries(rooster.klas)) { const n = code.get(k), m = id && mappen.find(x => x.id === id);
+    if (n && m && m.naam === mooieKlasNaam(n) && m.naam !== klasNaam(n)) { m.naam = klasNaam(n); await lsDoe('mappen', 'zet', m); anders = true; } }
   // een automatisch gemaakte klas waarvan de groep niet meer in het rooster staat en die geen borden heeft, gaat weer weg (zoals 'arw3code - dk - hx' naast 'arw3code')
   const nog = new Set(rooster.ev.map(e => (roosterGroep(e) || {}).key).filter(Boolean)), lessen = await lsDoe('lessen', 'alle').catch(() => null);
   if (lessen) for (const [k, id] of Object.entries(rooster.klas)) {
