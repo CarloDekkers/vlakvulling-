@@ -933,6 +933,16 @@ body.begin-open #melding{z-index:970}
 .bg-kaart .kn{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-weight:800;font-size:14px;line-height:1.25;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
 .bg-kaart .kk{display:block;font-size:12.5px;color:var(--soft);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bg-plus{height:34px;border-radius:9px;border:1.5px dashed #d3c6ac;background:none;color:var(--soft);font:inherit;font-weight:800;font-size:14px;margin-top:auto}
+.bg-slot{display:flex;flex-direction:column;align-items:stretch;gap:1px;text-align:left;font:inherit;color:var(--ink);background:none;border:1.5px dashed var(--kk,#cfc6b4);border-left:6px solid var(--kk,#cfc6b4);border-radius:10px;padding:5px 8px 6px 7px;cursor:pointer;min-width:0}
+.bg-slot:not(.klas){color:var(--soft);border-color:#ddd5c5}
+.bg-slot .st,.bg-tijd{font-size:12px;font-weight:800;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bg-slot .sn{font-size:13.5px;font-weight:800;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bg-slot .sp{font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bg-slot .splus{font-size:12px;font-weight:800;color:var(--soft);margin-top:2px}
+.bg-slot.vervallen .sn{text-decoration:line-through}
+.bg-slot:hover{background:#f6f0e4}
+.bg-tijd{margin:2px 0 -4px 2px}
+.bg-roosterfout{font-size:13px;color:#a33;margin:-4px 0 8px 2px}
 .bg-sectie{display:flex;align-items:baseline;gap:10px;margin:26px 0 12px}.bg-sectie h2{margin:0;font-size:20px;font-weight:900}.bg-sectie span{color:var(--soft);font-size:14px;font-weight:700}
 .bg-verdeler{display:flex;align-items:center;gap:12px;margin:18px 0 6px;color:var(--acc);font-family:"Times New Roman",Times,serif;font-size:19px;font-weight:700}
 .bg-verdeler::after{content:'';flex:1;height:1px;background:var(--line)}
@@ -1501,6 +1511,7 @@ Controleer: kloppen berekeningen en figuren, staat alles (ook svg) in één code
   <div class="dinh menu-lijst" id="tgLijst"></div>
 </dialog>
 <input type="file" id="lsBestand" accept=".json,application/json" hidden>
+<input type="file" id="roosterBestand" accept=".ics,text/calendar" hidden>
 
 <div id="bgWaas" hidden></div>
 <div id="begin" hidden>
@@ -8164,7 +8175,84 @@ async function naarBegin() {
   sluitPenPaneel(); sluitAssenPaneel(); bewaarBordNu();
   await bordInBieb(); await lesAutoBewaar();
   $('begin').hidden = $('bgWaas').hidden = false; document.body.classList.add('begin-open'); $('bgZoek').value = '';
-  await bgToon(); duimBij();
+  await bgToon(); duimBij(); roosterBij();
+}
+/* ---------- rooster uit Somtoday (iCalendar-link of .ics-bestand): alleen op dit apparaat bewaard, nooit in een bord of in de cloud ---------- */
+let rooster = Object.assign({ url: '', ev: [], t: 0, fout: '', klas: {} }, opslag.lees('rooster', {}));
+const bewaarRooster = () => opslag.schrijf('rooster', rooster);
+function icsAfspraken(tekst) {
+  const regels = tekst.replace(/\r?\n[ \t]/g, '').split(/\r?\n/), uit = [], van = Date.now() - 120 * 864e5, tot = Date.now() + 240 * 864e5;
+  const ont = v => v.replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1').trim();
+  const tijd = v => { const m = String(v).match(/^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)(\d\d)?(Z)?)?/); if (!m) return null;
+    const a = [+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)];
+    return m[7] ? Date.UTC(...a) : new Date(...a).getTime(); };   // met TZID of zonder tijdzone: de tijd van dit apparaat (Nederland)
+  let e = null;
+  for (const r of regels) {
+    if (r === 'BEGIN:VEVENT') { e = {}; continue; }
+    if (r === 'END:VEVENT') { if (e && e.s && e.s < tot && (e.e || e.s) > van) uit.push(e); e = null; continue; }
+    if (!e) continue;
+    const i = r.indexOf(':'); if (i < 0) continue;
+    const naam = r.slice(0, i).split(';')[0].toUpperCase(), w = r.slice(i + 1);
+    if (naam === 'UID') e.u = w.trim(); else if (naam === 'SUMMARY') e.t = ont(w); else if (naam === 'LOCATION') e.p = ont(w);
+    else if (naam === 'DTSTART') e.s = tijd(w); else if (naam === 'DTEND') e.e = tijd(w); else if (naam === 'STATUS' && /CANCEL/i.test(w)) e.x = 1;
+  }
+  uit.forEach((e, i) => { e.u = e.u || 'a' + i + '-' + e.s; e.t = e.t || 'Afspraak'; e.e = e.e || e.s; });
+  return uit.sort((a, b) => a.s - b.s);
+}
+async function roosterHaal(stil) {
+  if (!rooster.url) return false;
+  const ctl = new AbortController(), wacht = setTimeout(() => ctl.abort(), 15000);
+  try {
+    const r = await fetch(rooster.url, { signal: ctl.signal, cache: 'no-store', credentials: 'omit' });
+    if (!r.ok) throw new Error(r.status === 404 || r.status === 401 || r.status === 403 ? 'link' : 'status');
+    const tekst = await r.text(); if (!/BEGIN:VCALENDAR/.test(tekst)) throw new Error('geen');
+    rooster.ev = icsAfspraken(tekst); rooster.t = Date.now(); rooster.fout = ''; bewaarRooster(); return true;
+  } catch (e) {
+    rooster.fout = e.name === 'AbortError' ? 'Somtoday reageert niet. Het rooster van de vorige keer staat er nog.'
+      : e.message === 'link' ? 'De roosterlink werkt niet meer. Maak in Somtoday een nieuwe en koppel opnieuw.'
+      : e.message === 'geen' ? 'Achter deze link staat geen rooster.'
+      : !navigator.onLine ? 'Geen internet: het rooster van de vorige keer staat er nog.'
+      : 'Het rooster ophalen lukt niet. Gebruik dan Rooster uit bestand (een .ics-bestand uit Somtoday).';
+    bewaarRooster(); if (!stil) melding(rooster.fout); return false;
+  } finally { clearTimeout(wacht); }
+}
+let roosterBezig = null;
+function roosterBij() {   // bij het openen van het beginscherm: hooguit eens per 10 minuten opnieuw ophalen
+  if (!rooster.url || roosterBezig || Date.now() - rooster.t < 6e5 && !rooster.fout) return;
+  roosterBezig = roosterHaal(true).then(ok => { roosterBezig = null; if (!$('begin').hidden && (ok || rooster.fout)) bgToon(true); });
+}
+async function roosterKoppel() {
+  const u = prompt('Plak hier je roosterlink uit Somtoday (Genereer iCalendar token).\nDe link blijft alleen op dit apparaat.', rooster.url || '');
+  if (u == null) return; const url = u.trim().replace(/^webcal:\/\//i, 'https://');
+  if (!url) return roosterLos();
+  if (!/^https:\/\/\S+$/i.test(url)) return melding('Dit is geen link. Hij begint met https:// of webcal://');
+  rooster.url = url; rooster.t = 0; bewaarRooster(); melding('Rooster ophalen…');
+  if (await roosterHaal()) melding(`Rooster gekoppeld: ${rooster.ev.length} afspraken`);
+  bgToon(true);
+}
+function roosterLos() { if (!confirm('Het rooster loskoppelen? Je borden blijven gewoon staan.')) return; rooster = { url: '', ev: [], t: 0, fout: '', klas: rooster.klas || {} }; bewaarRooster(); bgToon(true); }
+$('roosterBestand').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const tekst = await f.text(); if (!/BEGIN:VCALENDAR/.test(tekst)) return melding('Dit is geen agendabestand (.ics)');
+  rooster.ev = icsAfspraken(tekst); rooster.t = Date.now(); rooster.fout = ''; rooster.url = ''; bewaarRooster(); bgToon(true);
+  melding(`Rooster ingelezen: ${rooster.ev.length} afspraken`);
+});
+/* welke klas hoort bij een afspraak: 'v6wib1', '6vwo-WiB' en 'Vwo 6 WiB' worden allemaal v6wib; wat je zelf koos, onthoudt de app */
+const klasSleutel = t => { const s = String(t || '').toLowerCase().replace(/vwo|atheneum|gymnasium/g, 'v').replace(/havo/g, 'h').replace(/mavo|vmbo/g, 'm').replace(/[^a-z0-9]+/g, '');
+  const m = s.match(/([vhm])(\d)([a-z]*\d*)/) || s.match(/(\d)([vhm])([a-z]*\d*)/); if (!m) return '';
+  return (/\d/.test(m[1]) ? m[2] + m[1] : m[1] + m[2]) + m[3]; };
+function roosterKlas(ev, mappen) {
+  const eigen = rooster.klas[ev.t.toLowerCase()]; if (eigen) { const m = mappen.find(x => x.id === eigen); if (m) return m; }
+  const k = klasSleutel(ev.t); if (!k) return null;
+  const zelfde = mappen.filter(m => klasSleutel(m.naam) === k); if (zelfde.length === 1) return zelfde[0];
+  const kaal = s => s.replace(/\d+$/, ''), bijna = mappen.filter(m => klasSleutel(m.naam) && kaal(klasSleutel(m.naam)) === kaal(k));
+  return bijna.length === 1 ? bijna[0] : null;
+}
+const uurMin = ms => { const d = new Date(ms); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const roosterOpDag = s => rooster.ev.filter(e => ymd(new Date(e.s)) === s);
+function bgSlot(ev, m) {
+  const k = kKleur(m);
+  return `<button class="bg-slot${m ? ' klas' : ''}${ev.x ? ' vervallen' : ''}" data-slot="${lsEsc(ev.u)}"${k ? ` style="--kk:${k}"` : ''} title="Bord maken voor deze les"><span class="st">${uurMin(ev.s)}–${uurMin(ev.e)}${ev.x ? ' · vervalt' : ''}</span><span class="sn">${lsEsc(ev.t)}</span>${ev.p ? `<span class="sp">${lsEsc(ev.p)}</span>` : ''}<span class="splus">+ bord</span></button>`;
 }
 /* ---------- tekenen ---------- */
 let bgTab = opslag.lees('beginTab', 'week'), bgMaandag = maandagVan(new Date()), bgRaster = opslag.lees('beginRaster', false), bgSort = opslag.lees('beginSort', 'datum');
@@ -8199,16 +8287,22 @@ async function bgToon(stil) {
   } else if (bgTab === 'week') {
     const ma = bgMaandag, vr = plusDagen(ma, 4), zo = plusDagen(ma, 6), vandaag = vandaagYmd();
     const opDag = d => lessen.filter(l => l.datum === ymd(d)).sort((a, b) => a.gemaakt - b.gemaakt);
-    const weekend = opDag(plusDagen(ma, 5)).length || opDag(zo).length || [5, 6].some(i => ymd(plusDagen(ma, i)) === vandaag);
+    const weekend = opDag(plusDagen(ma, 5)).length || opDag(zo).length || roosterOpDag(ymd(plusDagen(ma, 5))).length || roosterOpDag(ymd(zo)).length || [5, 6].some(i => ymd(plusDagen(ma, i)) === vandaag);
+    const dagInhoud = (s, lijst) => {   // eerst het rooster van die dag (met het bord dat erbij hoort), daarna de andere borden
+      const evs = roosterOpDag(s), los = lijst.filter(l => !l.rooster || !evs.some(e => e.u === l.rooster));
+      return evs.map(ev => { const bij = lijst.filter(l => l.rooster === ev.u), m = roosterKlas(ev, mappen);
+        return bij.length ? `<div class="bg-tijd">${uurMin(ev.s)}–${uurMin(ev.e)}${ev.p ? ' · ' + lsEsc(ev.p) : ''}</div>` + bij.map(l => bgKaart(l, mapVan(l.map))).join('') : bgSlot(ev, m); }).join('')
+        + los.map(l => bgKaart(l, mapVan(l.map))).join(''); };
     const n = weekend ? 7 : 5, eind = weekend ? zo : vr;
     const bereik = ma.getMonth() === eind.getMonth() ? `${ma.getDate()} – ${eind.getDate()} ${MAAND_LANG[ma.getMonth()]}` : `${ma.getDate()} ${MAAND_KORT[ma.getMonth()]} – ${eind.getDate()} ${MAAND_KORT[eind.getMonth()]}`;
     h += `<div class="bg-weeknav"><button class="bg-pijl" data-week="-1" title="Vorige week">${PIJL_L}</button><b>Week ${weekNr(ma)} · ${bereik}</b><button class="bg-pijl" data-week="1" title="Volgende week">${PIJL_R}</button>${ymd(ma) !== ymd(maandagVan(new Date())) ? '<button class="bg-klein" data-week="0">Vandaag</button>' : ''}</div>`;
+    if (rooster.fout && (rooster.url || rooster.ev.length)) h += `<div class="bg-roosterfout">${lsEsc(rooster.fout)}</div>`;
     h += `<div class="bg-week" style="--dagen:${n}">` + Array.from({ length: n }, (_, i) => { const d = plusDagen(ma, i), s = ymd(d), lijst = opDag(d);
-      return `<div class="bg-dag${s === vandaag ? ' vandaag' : ''}${lijst.length ? '' : ' leeg'}" data-dag="${s}"><h3>${DAG_KORT[d.getDay()]} ${d.getDate()} ${MAAND_KORT[d.getMonth()]}${s === vandaag ? ' <small>· vandaag</small>' : ''}</h3>${lijst.map(l => bgKaart(l, mapVan(l.map))).join('')}<button class="bg-plus" data-plus="${s}">+ bord</button></div>`; }).join('') + '</div>';
+      return `<div class="bg-dag${s === vandaag ? ' vandaag' : ''}${lijst.length || roosterOpDag(s).length ? '' : ' leeg'}" data-dag="${s}"><h3>${DAG_KORT[d.getDay()]} ${d.getDate()} ${MAAND_KORT[d.getMonth()]}${s === vandaag ? ' <small>· vandaag</small>' : ''}</h3>${dagInhoud(s, lijst)}<button class="bg-plus" data-plus="${s}">+ bord</button></div>`; }).join('') + '</div>';
     const zonder = lessen.filter(l => !l.datum).sort((a, b) => b.gewijzigd - a.gewijzigd);
     h += zonder.length ? `<div class="bg-zonder" data-dag=""><div class="bg-sectie"><h2>Zonder datum</h2><span>nog niet ingepland</span></div><div class="bg-zlijst">${zonder.map(l => bgKaart(l, mapVan(l.map))).join('')}</div></div>`
       : (lessen.length ? '<div class="bg-zonder alleen" data-dag="">Hierheen slepen: zonder datum</div>' : '');
-    if (!lessen.length) h += '<div class="bg-leeg">Nog geen borden. Tik op <b>+ Nieuw bord</b> of op <b>+ bord</b> bij een dag.<br>Met <b>+ Klas</b> maak je een tabblad per klas.</div>';
+    if (!lessen.length && !rooster.ev.length) h += '<div class="bg-leeg">Nog geen borden. Tik op <b>+ Nieuw bord</b> of op <b>+ bord</b> bij een dag.<br>Met <b>+ Klas</b> maak je een tabblad per klas.</div>';
   } else {
     const hier = lessen.filter(l => l.map === bgTab);
     const sorteer = bgSort === 'naam' ? (a, b) => a.naam.localeCompare(b.naam, 'nl', { numeric: true }) : (a, b) => (b.datum || '9').localeCompare(a.datum || '9') || b.gewijzigd - a.gewijzigd;
@@ -8239,6 +8333,8 @@ $('bgInh').addEventListener('click', e => {
   const meer = e.target.closest('[data-meer]'); if (meer) { e.stopPropagation(); return bgMenu(meer.dataset.meer); }
   const w = e.target.closest('[data-week]'); if (w) { bgMaandag = +w.dataset.week ? plusDagen(bgMaandag, 7 * w.dataset.week) : maandagVan(new Date()); return bgToon(); }
   const p = e.target.closest('[data-plus]'); if (p) return bordVenster('nieuw', { datum: p.dataset.plus });
+  const sl = e.target.closest('[data-slot]'); if (sl) { const ev = rooster.ev.find(x => x.u === sl.dataset.slot); if (!ev) return;
+    return lsDoe('mappen', 'alle').catch(() => []).then(mappen => { const m = roosterKlas(ev, mappen); bordVenster('nieuw', { datum: ymd(new Date(ev.s)), map: m ? m.id : '', rooster: ev.u }); }); }
   if (e.target.closest('[data-sort]')) { bgSort = bgSort === 'naam' ? 'datum' : 'naam'; opslag.schrijf('beginSort', bgSort); return bgToon(); }
   if (e.target.closest('[data-raster]')) { bgRaster = !bgRaster; opslag.schrijf('beginRaster', bgRaster); return bgToon(); }
   if (e.target.closest('[data-klasmenu]')) return bgKlasMenu(bgTab);
@@ -8307,7 +8403,10 @@ $('bgWolk').addEventListener('click', () => toonSync());
 $('bgMeer').addEventListener('click', () => tegelMenu('Wiskundeles', [
   { ik: 'open', t: 'Uit bestand', k: 'Een les of reservekopie terughalen', f: () => { lsMap = bgTab !== 'week' ? bgTab : ''; $('lsBestand').click(); } },
   { ik: 'bestand', t: 'Reservekopie', k: 'Alle borden in één bestand', f: () => $('lsExport').click() },
-  { ik: 'map', t: 'Nieuwe klas', f: async () => { const m = await nieuweMap(prompt('Naam van de klas (bijvoorbeeld Havo 4a)', '')); if (m) { bgTab = m.id; opslag.schrijf('beginTab', bgTab); bgToon(); } } }]));
+  { ik: 'map', t: 'Nieuwe klas', f: async () => { const m = await nieuweMap(prompt('Naam van de klas (bijvoorbeeld Havo 4a)', '')); if (m) { bgTab = m.id; opslag.schrijf('beginTab', bgTab); bgToon(); } } }, '-',
+  { ik: 'datum', t: rooster.url ? 'Roosterlink wijzigen' : 'Rooster koppelen', k: rooster.url ? `Gekoppeld · ${rooster.ev.length} afspraken` : 'Je lessen uit Somtoday in het weekoverzicht', f: roosterKoppel },
+  { ik: 'open', t: 'Rooster uit bestand', k: 'Een .ics-bestand uit Somtoday', f: () => $('roosterBestand').click() }]
+  .concat(rooster.url || rooster.ev.length ? [{ ik: 'weg', t: 'Rooster loskoppelen', rood: true, f: roosterLos }] : [])));
 function bgKlasMenu(id) { mapMenu(id); }   // kleur, naam, verwijderen (toonLessen tekent dan het beginscherm opnieuw)
 /* ---------- het menu bij een bord ---------- */
 const BG_IK = { kopie: '<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>',
@@ -8331,7 +8430,7 @@ async function bgMenu(id) {
       bgToon(); melding('Verwijderd'); } }]);
 }
 /* ---------- het venster: nieuw bord, naam/datum/klas wijzigen, kopie ---------- */
-let bvSoort = 'nieuw', bvLes = null, bvDag = '';
+let bvSoort = 'nieuw', bvLes = null, bvDag = '', bvRooster = '';
 function bvZetDatum(s) {
   bvDag = s; const v = vandaagYmd(), m = ymd(plusDagen(new Date(), 1)), ander = s && s !== v && s !== m;
   for (const b of $('bvDatum').querySelectorAll('button')) b.classList.toggle('aan', b.dataset.d === '0' ? s === v : b.dataset.d === '1' ? s === m : b.dataset.d === 'geen' ? !s : ander);
@@ -8366,11 +8465,12 @@ $('bvKlas').addEventListener('change', async () => {
   bvVerdelers(); bvLesNaam();
 });
 async function bordVenster(soort, l, focus) {
-  bvSoort = soort; bvLes = soort === 'nieuw' ? null : l;
+  bvSoort = soort; bvLes = soort === 'nieuw' ? null : l; bvRooster = soort === 'nieuw' && l && l.rooster || '';
   const mappen = (await lsDoe('mappen', 'alle').catch(() => [])).sort((a, b) => a.naam.localeCompare(b.naam, 'nl', { numeric: true }));
   const kies = (l && l.map) || (soort === 'nieuw' && bgTab !== 'week' ? bgTab : '');
+  const rEv = bvRooster && rooster.ev.find(x => x.u === bvRooster);
   $('bvKlas').innerHTML = '<option value="">Geen klas</option>' + mappen.map(m => `<option value="${m.id}"${m.id === kies ? ' selected' : ''}>${lsEsc(m.naam)}</option>`).join('') + '<option value="+">Nieuwe klas…</option>';
-  $('bvTitel').textContent = soort === 'nieuw' ? 'Nieuw bord' : soort === 'kopie' ? 'Kopie maken' : 'Bord wijzigen';
+  $('bvTitel').textContent = rEv ? `Nieuw bord · ${uurMin(rEv.s)} ${rEv.t}` : soort === 'nieuw' ? 'Nieuw bord' : soort === 'kopie' ? 'Kopie maken' : 'Bord wijzigen';
   $('bvOk').textContent = soort === 'nieuw' ? 'Maken' : soort === 'kopie' ? 'Kopie maken' : 'Opslaan';
   $('bvNaam').value = soort === 'nieuw' ? '' : l.naam; $('bvVerdeler').value = (l && l.verdeler) || '';
   bvZetDatum(soort === 'kopie' ? vandaagYmd() : l && l.datum !== undefined ? l.datum : vandaagYmd());
@@ -8402,7 +8502,9 @@ $('bvOk').addEventListener('click', async () => {
   }
   const n = naam || standaardNaam(), leeg = { blokken: [{ id: nieuwId(), soort: 'leeg' }], lijnen: [], lesNaam: n };
   const les = { soort: LES_SOORT, versie: 1, naam: n, gemaakt: new Date(nu).toISOString(), bord: leeg };
-  await lsDoe('lessen', 'zet', { id, naam: n, map, verdeler, datum, gewijzigd: nu, gemaakt: nu, duim: '', duimOud: true, les });
+  const rEv = bvRooster && rooster.ev.find(x => x.u === bvRooster);
+  if (rEv && map) { rooster.klas[rEv.t.toLowerCase()] = map; bewaarRooster(); }   // deze afspraak hoort voortaan bij deze klas
+  await lsDoe('lessen', 'zet', Object.assign({ id, naam: n, map, verdeler, datum, gewijzigd: nu, gemaakt: nu, duim: '', duimOud: true, les }, rEv ? { rooster: rEv.u } : {}));
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   zetBord(les, id); sluitBegin();
 });
