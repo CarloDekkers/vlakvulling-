@@ -8078,7 +8078,9 @@ async function mapMenu(id) {
     { ik: 'naam', t: 'Naam wijzigen', f: async () => { const n = prompt('Nieuwe naam van de map', m.naam); if (n == null || !n.trim()) return; m.naam = n.trim(); await lsDoe('mappen', 'zet', m); toonLessen(); } }, '-',
     { ik: 'weg', t: 'Map verwijderen', k: 'De lessen erin blijven bewaard en komen los bij Lessen te staan', rood: true, f: async () => { if (!confirm(`Map "${m.naam}" verwijderen? De lessen erin blijven bewaard.`)) return;
       for (const l of (await lsDoe('lessen', 'alle')).filter(l => l.map === id)) { l.map = ''; await lsDoe('lessen', 'zet', l); }
-      await lsDoe('mappen', 'weg', id); toonLessen(); } }]);
+      await lsDoe('mappen', 'weg', id);
+      if (typeof rooster !== 'undefined' && Object.values(rooster.klas).includes(id)) { for (const k in rooster.klas) if (rooster.klas[k] === id) rooster.klas[k] = ''; roosterGewijzigd(); }   // een klas uit het rooster: niet opnieuw maken
+      toonLessen(); } }]);
 }
 /* reservekopie: alle lessen en mappen in één bestand; terugzetten met "Uit bestand" */
 $('lsExport').addEventListener('click', async () => {
@@ -8293,7 +8295,8 @@ function roosterGroep(ev) {
 }
 function roosterKlas(ev, mappen) {
   const g = roosterGroep(ev); if (!g) return null;
-  if (g.key in rooster.klas) return mappen.find(x => x.id === rooster.klas[g.key]) || null;   // gekozen of automatisch gemaakt (weggehaald: geen klas)
+  if (rooster.klas[g.key] === '') return null;   // de klas zelf weggehaald: geen klas
+  const eigen = rooster.klas[g.key] && mappen.find(x => x.id === rooster.klas[g.key]); if (eigen) return eigen;
   const oud = rooster.klas[ev.t.toLowerCase()]; return oud && mappen.find(x => x.id === oud) || null;
 }
 /* elke lesgroep in het rooster (V3cwi, h4.wisb1, arw3code, ...) wordt een eigen klas bovenin, met een eigen kleur; naam en kleur pas je zelf aan */
@@ -8308,8 +8311,13 @@ async function roosterKlassenBij() {
   const mappen = await lsDoe('mappen', 'alle').catch(() => null); if (!mappen) return false;
   const van = Date.now() - 7 * 864e5, tot = Date.now() + 150 * 864e5; let anders = false;
   for (const ev of rooster.ev) { if (ev.x || ev.s < van || ev.s > tot) continue;
-    const g = roosterGroep(ev); if (!g || g.key in rooster.klas) continue;
+    const g = roosterGroep(ev); if (!g || rooster.klas[g.key] === '' || rooster.klas[g.key] && mappen.some(x => x.id === rooster.klas[g.key])) continue;
     const oud = rooster.klas[ev.t.toLowerCase()]; let m = oud && mappen.find(x => x.id === oud);   // bij een bord al eens zelf gekozen
+    if (!m) {   // dezelfde groep onder een oude naam ('arw3code - dk - hx'): die klas, met zijn kleur, blijft
+      const lessen0 = await lsDoe('lessen', 'alle').catch(() => []);
+      const kand = Object.entries(rooster.klas).filter(([k, id]) => k !== g.key && id && (roosterGroep({ t: k }) || {}).key === g.key).map(([k, id]) => ({ k, m: mappen.find(x => x.id === id) })).filter(x => x.m);
+      const keus = kand.find(x => lessen0.some(l => l.map === x.m.id)) || kand[0];
+      if (keus) { m = keus.m; if (m.naam === mooieKlasNaam(keus.k)) { m.naam = mooieKlasNaam(g.naam); await lsDoe('mappen', 'zet', m); } } }
     if (!m) { const bezet = new Set(mappen.map(x => x.kleur)), vrij = MAP_KLEUREN.filter(k => k[0] !== 'grijs' && !bezet.has(k[0]));
       m = { id: 'r' + wolkHash(g.key), naam: mooieKlasNaam(g.naam), kleur: (vrij[0] || MAP_KLEUREN[mappen.length % (MAP_KLEUREN.length - 1)])[0] };   // hetzelfde id op elk apparaat: geen dubbele klassen
       if (!mappen.some(x => x.id === m.id)) { await lsDoe('mappen', 'zet', m); mappen.push(m); } }
