@@ -934,7 +934,7 @@ html:not(.telefoon) .bg-tabs{flex-wrap:wrap;overflow-x:visible}
 .bg-kaart .kn{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-weight:800;font-size:14px;line-height:1.25;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
 .bg-kaart .kk{display:block;font-size:12.5px;color:var(--soft);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bg-plus{height:34px;border-radius:9px;border:1.5px dashed #d3c6ac;background:none;color:var(--soft);font:inherit;font-weight:800;font-size:14px;margin-top:auto}
-.bg-slot{display:flex;flex-direction:column;align-items:stretch;gap:1px;text-align:left;font:inherit;color:var(--ink);background:none;border:1.5px dashed var(--kk,#cfc6b4);border-left:6px solid var(--kk,#cfc6b4);border-radius:10px;padding:5px 8px 6px 7px;cursor:pointer;min-width:0}
+.bg-slot{display:flex;align-items:flex-start;gap:8px;text-align:left;font:inherit;color:var(--ink);background:none;border:1.5px dashed var(--kk,#cfc6b4);border-left:6px solid var(--kk,#cfc6b4);border-radius:10px;padding:5px 8px 6px 7px;cursor:pointer;min-width:0}
 .bg-slot:not(.klas){color:var(--soft);border-color:#ddd5c5}
 .bg-slot.klas{background:var(--kl);border-color:color-mix(in srgb,var(--kk) 45%,transparent);border-left-color:var(--kk)}
 .bg-slot.klas:hover{background:color-mix(in srgb,var(--kl) 80%,var(--kk))}
@@ -942,6 +942,12 @@ html:not(.telefoon) .bg-tabs{flex-wrap:wrap;overflow-x:visible}
 .bg-slot .sn{font-size:13.5px;font-weight:800;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bg-slot .sp{font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bg-slot .splus{font-size:12px;font-weight:800;color:var(--soft);margin-top:2px}
+.bg-slot .stk{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.bg-slot .sb{font-size:12px;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bg-slot .sdn{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;flex:none;max-width:64px}
+.bg-slot .sd{width:30px;aspect-ratio:3/4;border-radius:4px;border:1px solid #e3d9c6;background:#fff center top/cover no-repeat;cursor:pointer}
+.bg-slot .sd.nu{box-shadow:0 0 0 2px var(--acc)}
+.bg-slot.doel{box-shadow:0 0 0 2px var(--acc);background:color-mix(in srgb,var(--kl,#f6f0e4) 75%,var(--kk,#cfc6b4))}
 .bg-slot.vervallen .sn{text-decoration:line-through}
 .bg-slot:hover{background:#f6f0e4}
 .bg-tijd{margin:2px 0 -4px 2px}
@@ -8302,7 +8308,8 @@ function roosterKlas(ev, mappen) {
 }
 /* elke lesgroep in het rooster (V3cwi, h4.wisb1, arw3code, ...) wordt een eigen klas bovenin, met een eigen kleur; naam en kleur pas je zelf aan */
 const VAK_NAAM = { wi: 'wiskunde', wia: 'WiA', wib: 'WiB', wic: 'WiC', wid: 'WiD', wisa: 'WiA', wisb: 'WiB', wisc: 'WiC', wisd: 'WiD', mtu: 'mentoruur', mt: 'mentoruur', mentor: 'mentoruur' };
-function mooieKlasNaam(g) {
+const klasNaam = g => g.charAt(0).toUpperCase() + g.slice(1);   // de code zoals in het rooster: V3cwi, H4.wisb1, Arw3code
+function mooieKlasNaam(g) {   // zo heetten de klassen eerst ('Vwo 3C wiskunde'): alleen nog om die te herkennen
   const m = g.replace(/\./g, ' ').trim().match(/^([vhm])\s*(\d)([a-z])?\s*([a-z]*)(\d*)$/i);
   if (!m) return g.charAt(0).toUpperCase() + g.slice(1);
   const vak = m[4] ? (VAK_NAAM[m[4].toLowerCase()] || m[4]) : '';
@@ -8318,11 +8325,15 @@ async function roosterKlassenBij() {
       const lessen0 = await lsDoe('lessen', 'alle').catch(() => []);
       const kand = Object.entries(rooster.klas).filter(([k, id]) => k !== g.key && id && (roosterGroep({ t: k }) || {}).key === g.key).map(([k, id]) => ({ k, m: mappen.find(x => x.id === id) })).filter(x => x.m);
       const keus = kand.find(x => lessen0.some(l => l.map === x.m.id)) || kand[0];
-      if (keus) { m = keus.m; if (m.naam === mooieKlasNaam(keus.k)) { m.naam = mooieKlasNaam(g.naam); await lsDoe('mappen', 'zet', m); } } }
+      if (keus) { m = keus.m; if ([mooieKlasNaam(keus.k), klasNaam(keus.k)].includes(m.naam)) { m.naam = klasNaam(g.naam); await lsDoe('mappen', 'zet', m); } } }
     if (!m) { const bezet = new Set(mappen.map(x => x.kleur)), vrij = MAP_KLEUREN.filter(k => k[0] !== 'grijs' && !bezet.has(k[0]));
-      m = { id: 'r' + wolkHash(g.key), naam: mooieKlasNaam(g.naam), kleur: (vrij[0] || MAP_KLEUREN[mappen.length % (MAP_KLEUREN.length - 1)])[0] };   // hetzelfde id op elk apparaat: geen dubbele klassen
+      m = { id: 'r' + wolkHash(g.key), naam: klasNaam(g.naam), kleur: (vrij[0] || MAP_KLEUREN[mappen.length % (MAP_KLEUREN.length - 1)])[0] };   // hetzelfde id op elk apparaat: geen dubbele klassen
       if (!mappen.some(x => x.id === m.id)) { await lsDoe('mappen', 'zet', m); mappen.push(m); } }
     rooster.klas[g.key] = m.id; anders = true; }
+  // klassen met de oude, lange naam ('Vwo 3C wiskunde') krijgen de code uit het rooster (V3cwi); een naam die je zelf gaf, blijft
+  const code = new Map(); for (const ev of rooster.ev) { const g = roosterGroep(ev); if (g && !code.has(g.key)) code.set(g.key, g.naam); }
+  for (const [k, id] of Object.entries(rooster.klas)) { const n = code.get(k), m = id && mappen.find(x => x.id === id);
+    if (n && m && m.naam === mooieKlasNaam(n) && m.naam !== klasNaam(n)) { m.naam = klasNaam(n); await lsDoe('mappen', 'zet', m); anders = true; } }
   // een automatisch gemaakte klas waarvan de groep niet meer in het rooster staat en die geen borden heeft, gaat weer weg (zoals 'arw3code - dk - hx' naast 'arw3code')
   const nog = new Set(rooster.ev.map(e => (roosterGroep(e) || {}).key).filter(Boolean)), lessen = await lsDoe('lessen', 'alle').catch(() => null);
   if (lessen) for (const [k, id] of Object.entries(rooster.klas)) {
@@ -8334,9 +8345,10 @@ async function roosterKlassenBij() {
 }
 const uurMin = ms => { const d = new Date(ms); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
 const roosterOpDag = s => rooster.ev.filter(e => ymd(new Date(e.s)) === s);
-function bgSlot(ev, m) {
+function bgSlot(ev, m, bij = []) {   // een les uit het rooster; de borden die erbij horen staan rechts als kleine plaatjes
   const k = kKleur(m), kl = (mapKleur(m) || [])[2];
-  return `<button class="bg-slot${m ? ' klas' : ''}${ev.x ? ' vervallen' : ''}" data-slot="${lsEsc(ev.u)}"${k ? ` style="--kk:${k};--kl:${kl}"` : ''} title="Bord maken voor deze les"><span class="st">${uurMin(ev.s)}–${uurMin(ev.e)}${ev.x ? ' · vervalt' : ''}</span><span class="sn">${lsEsc((roosterGroep(ev) || {}).naam || ev.t)}</span>${ev.p ? `<span class="sp">${lsEsc(ev.p)}</span>` : ''}<span class="splus">+ bord</span></button>`;
+  const duimen = bij.map(l => `<span class="sd${l.id === bordData.lesId ? ' nu' : ''}" role="button" tabindex="0" data-les="${l.id}" title="${lsEsc(l.naam)}"${l.duim ? ` style="background-image:url(${l.duim})"` : ''}></span>`).join('');
+  return `<div class="bg-slot${m ? ' klas' : ''}${ev.x ? ' vervallen' : ''}${bij.length ? ' met' : ''}" role="button" tabindex="0" data-slot="${lsEsc(ev.u)}"${bij.length ? ` data-open="${bij[0].id}"` : ''}${k ? ` style="--kk:${k};--kl:${kl}"` : ''} title="${bij.length ? 'Bord openen' : 'Bord maken voor deze les'}"><span class="stk"><span class="st">${uurMin(ev.s)}–${uurMin(ev.e)}${ev.x ? ' · vervalt' : ''}</span><span class="sn">${lsEsc(roosterGroep(ev) ? klasNaam(roosterGroep(ev).naam) : ev.t)}</span>${ev.p ? `<span class="sp">${lsEsc(ev.p)}</span>` : ''}${bij.length ? `<span class="sb">${lsEsc(bij.map(l => l.naam).join(' · '))}</span>` : '<span class="splus">+ bord</span>'}</span>${duimen ? `<span class="sdn">${duimen}</span>` : ''}</div>`;
 }
 /* ---------- tekenen ---------- */
 let bgTab = opslag.lees('beginTab', 'week'), bgMaandag = maandagVan(new Date()), bgRaster = opslag.lees('beginRaster', false), bgSort = opslag.lees('beginSort', 'datum');
@@ -8374,8 +8386,7 @@ async function bgToon(stil) {
     const weekend = opDag(plusDagen(ma, 5)).length || opDag(zo).length || roosterOpDag(ymd(plusDagen(ma, 5))).length || roosterOpDag(ymd(zo)).length || [5, 6].some(i => ymd(plusDagen(ma, i)) === vandaag);
     const dagInhoud = (s, lijst) => {   // eerst het rooster van die dag (met het bord dat erbij hoort), daarna de andere borden
       const evs = roosterOpDag(s), los = lijst.filter(l => !l.rooster || !evs.some(e => e.u === l.rooster));
-      return evs.map(ev => { const bij = lijst.filter(l => l.rooster === ev.u), m = roosterKlas(ev, mappen);
-        return bij.length ? `<div class="bg-tijd">${uurMin(ev.s)}–${uurMin(ev.e)}${ev.p ? ' · ' + lsEsc(ev.p) : ''}</div>` + bij.map(l => bgKaart(l, mapVan(l.map))).join('') : bgSlot(ev, m); }).join('')
+      return evs.map(ev => bgSlot(ev, roosterKlas(ev, mappen), lijst.filter(l => l.rooster === ev.u))).join('')
         + los.map(l => bgKaart(l, mapVan(l.map))).join(''); };
     const n = weekend ? 7 : 5, eind = weekend ? zo : vr;
     const bereik = ma.getMonth() === eind.getMonth() ? `${ma.getDate()} – ${eind.getDate()} ${MAAND_LANG[ma.getMonth()]}` : `${ma.getDate()} ${MAAND_KORT[ma.getMonth()]} – ${eind.getDate()} ${MAAND_KORT[eind.getMonth()]}`;
@@ -8417,17 +8428,18 @@ $('bgInh').addEventListener('click', e => {
   const meer = e.target.closest('[data-meer]'); if (meer) { e.stopPropagation(); return bgMenu(meer.dataset.meer); }
   const w = e.target.closest('[data-week]'); if (w) { bgMaandag = +w.dataset.week ? plusDagen(bgMaandag, 7 * w.dataset.week) : maandagVan(new Date()); return bgToon(); }
   const p = e.target.closest('[data-plus]'); if (p) return bordVenster('nieuw', { datum: p.dataset.plus });
-  const sl = e.target.closest('[data-slot]'); if (sl) { const ev = rooster.ev.find(x => x.u === sl.dataset.slot); if (!ev) return;
+  const sl = e.target.closest('[data-slot]'); if (sl) { const bij = e.target.closest('[data-les]') || (sl.dataset.open && sl); if (bij) return bordOpenen(bij.dataset.les || bij.dataset.open);
+    const ev = rooster.ev.find(x => x.u === sl.dataset.slot); if (!ev) return;
     return lsDoe('mappen', 'alle').catch(() => []).then(mappen => { const m = roosterKlas(ev, mappen); bordVenster('nieuw', { datum: ymd(new Date(ev.s)), map: m ? m.id : '', rooster: ev.u }); }); }
   if (e.target.closest('[data-sort]')) { bgSort = bgSort === 'naam' ? 'datum' : 'naam'; opslag.schrijf('beginSort', bgSort); return bgToon(); }
   if (e.target.closest('[data-raster]')) { bgRaster = !bgRaster; opslag.schrijf('beginRaster', bgRaster); return bgToon(); }
   if (e.target.closest('[data-klasmenu]')) return bgKlasMenu(bgTab);
   const l = e.target.closest('[data-les]'); if (l) bordOpenen(l.dataset.les);
 });
-$('bgInh').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.les) e.target.click(); });
+$('bgInh').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && (e.target.dataset.les || e.target.dataset.slot)) e.target.click(); });
 /* lang indrukken (of rechts klikken) op een bord: het menu.
    In het weekoverzicht: even vasthouden en dan schuiven = het bord naar een andere dag slepen
-   (of naar een pijl voor een andere week, of naar 'Zonder datum'). Met de muis kun je meteen slepen. */
+   (of naar een les uit het rooster, naar een pijl voor een andere week, of naar 'Zonder datum'). Met de muis kun je meteen slepen. */
 (() => { const inh = $('bgInh');
   let fase = '', t = 0, x = 0, y = 0, lang = false, k = null, muis = false, sleepbaar = false, spook = null, dx = 0, dy = 0, doel = null, pijlT = 0, rol = 0, px = 0, py = 0;
   const reset = () => { clearTimeout(t); clearTimeout(pijlT); cancelAnimationFrame(rol); if (k) k.classList.remove('opgetild', 'bgweg'); if (spook) spook.remove(); if (doel) doel.classList.remove('doel');
@@ -8443,7 +8455,7 @@ $('bgInh').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.
   };
   const beweeg = () => { if (spook) spook.style.transform = `translate(${px - dx}px,${py - dy}px) rotate(-2deg) scale(1.04)`; kies(); };
   const kies = () => {
-    const el = document.elementFromPoint(px, py), d = el && el.closest('#bgInh [data-dag], #bgInh .bg-pijl');
+    const el = document.elementFromPoint(px, py), d = el && el.closest('#bgInh [data-slot], #bgInh [data-dag], #bgInh .bg-pijl');
     if (d === doel) return; if (doel) doel.classList.remove('doel'); clearTimeout(pijlT); doel = d; if (!d) return; d.classList.add('doel');
     if (d.classList.contains('bg-pijl')) pijlT = setTimeout(async () => {   // even boven een pijl blijven: naar de vorige of volgende week
       bgMaandag = plusDagen(bgMaandag, 7 * d.dataset.week); doel = null; await bgToon(true); kies(); }, 600);
@@ -8451,7 +8463,7 @@ $('bgInh').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.
   inh.addEventListener('pointerdown', e => {
     const kk = e.target.closest('[data-les]'); if (!kk || e.target.closest('button') || e.button > 0 || fase) return;
     k = kk; x = px = e.clientX; y = py = e.clientY; lang = false; muis = e.pointerType === 'mouse';
-    sleepbaar = bgTab === 'week' && !$('bgZoek').value.trim() && kk.matches('.bg-kaart, .tegel');
+    sleepbaar = bgTab === 'week' && !$('bgZoek').value.trim() && kk.matches('.bg-kaart, .tegel, .sd');
     fase = 'druk';
     t = setTimeout(() => { lang = true;
       if (sleepbaar && !muis) { fase = 'klaar'; k.classList.add('opgetild'); }   // opgetild: loslaten = menu, schuiven = slepen
@@ -8467,10 +8479,15 @@ $('bgInh').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.
   addEventListener('pointerup', async () => {
     if (fase === 'klaar') { const id = k.dataset.les; reset(); return bgMenu(id); }
     if (fase !== 'sleep') return reset();
-    const id = k.dataset.les, d = doel && doel.dataset.dag; reset();
+    const id = k.dataset.les, slot = doel && doel.dataset.slot, d = doel && doel.dataset.dag; reset();
+    if (slot) {   // op een les uit het rooster: het bord hoort nu bij die les (en krijgt de klas ervan als het nog geen klas had)
+      const ev = rooster.ev.find(x => x.u === slot), l = await lsDoe('lessen', 'een', id); if (!ev || !l || l.rooster === slot) return;
+      const m = l.map ? null : roosterKlas(ev, await lsDoe('mappen', 'alle').catch(() => []));
+      l.datum = ymd(new Date(ev.s)); l.rooster = slot; if (m) l.map = m.id; await lsDoe('lessen', 'zet', l); await bgToon();
+      return melding(`"${l.naam}" staat nu bij ${roosterGroep(ev) ? klasNaam(roosterGroep(ev).naam) : ev.t}, ${datumKort(l.datum)} ${uurMin(ev.s)}`); }
     if (d === undefined) return;
-    const l = await lsDoe('lessen', 'een', id); if (!l || (l.datum || '') === d) return;
-    l.datum = d; await lsDoe('lessen', 'zet', l); await bgToon();
+    const l = await lsDoe('lessen', 'een', id); if (!l || ((l.datum || '') === d && !l.rooster)) return;
+    l.datum = d; delete l.rooster; await lsDoe('lessen', 'zet', l); await bgToon();
     melding(d ? `"${l.naam}" staat nu op ${datumKort(d)}` : `"${l.naam}" heeft nu geen datum`);
   });
   addEventListener('pointercancel', () => { if (fase !== 'sleep') reset(); });   // bij slepen met een vinger kan Safari 'cancel' sturen; pointerup volgt dan niet altijd
