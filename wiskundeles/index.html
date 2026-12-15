@@ -901,6 +901,7 @@ body.begin-open #melding{z-index:970}
 .bg-terug svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .bg-tabs{display:flex;gap:8px;padding:8px calc(env(safe-area-inset-right) + 26px) 10px calc(env(safe-area-inset-left) + 26px);overflow-x:auto;scrollbar-width:none;flex:none}
 .bg-tabs::-webkit-scrollbar{display:none}
+html:not(.telefoon) .bg-tabs{flex-wrap:wrap;overflow-x:visible}
 .bg-tabs button{height:40px;border-radius:20px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:800;font-size:16px;color:var(--ink);padding:0 16px;white-space:nowrap;flex:none;display:flex;align-items:center;gap:8px}
 .bg-tabs button .mstip{width:10px;height:10px;border-radius:50%}
 .bg-tabs button.aan{background:var(--ink);border-color:var(--ink);color:#fff}
@@ -8290,7 +8291,7 @@ function roosterGroep(ev) {
   if (d.length > 1 && (d[0] === ev.p || /^\d+[a-z]?$/i.test(d[0]))) d.shift();
   while (d.length > 1 && /^[a-z]{2,3}(\s*[,/&+]\s*[a-z]{2,3})*\.*$/i.test(d[d.length - 1])) d.pop();   // de docenten erachter: '- dk', '- dk - hx', '- hx/dk'
   const g = d.join(' - ').replace(/\.{2,}$/, '').trim();
-  if (!g || /toets|surveil|vergader|overleg|studiedag|bijeenkomst/i.test(g)) return null;
+  if (!g || /toets|surveil|vergader|overleg|studiedag|bijeenkomst/i.test(g) || /(^|[^a-z])tw\s*\d/i.test(g)) return null;   // TW1..TW4: de stof voor de toetsweek, geen klas
   return { naam: g, key: g.toLowerCase().replace(/\s+/g, ' ') };
 }
 function roosterKlas(ev, mappen) {
