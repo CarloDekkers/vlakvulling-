@@ -946,10 +946,11 @@ html:not(.telefoon) .bg-tabs{flex-wrap:wrap;overflow-x:visible}
 .bg-slot .sp{font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bg-slot .splus{font-size:12px;font-weight:800;color:var(--soft);margin-top:2px}
 .bg-slot .stk{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.bg-slot .sdn .bg-hw{order:2}   /* het boekje rechts: onder het bord, of rechtsboven als er (nog) geen bord is */
 .bg-slot .sb{font-size:12px;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bg-slot .sdn{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;flex:none;max-width:93px}
-.bg-slot .sd{width:44px;aspect-ratio:3/4;border-radius:4px;border:1px solid #e3d9c6;background:#fff center top/cover no-repeat;cursor:pointer}
-.bg-slot .sd.nu{box-shadow:0 0 0 2px var(--kk,var(--ink))}   /* het bord dat open staat: een rand in de donkere kleur van de klas */
+.bg-slot .sdn{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+.bg-slot .sd{width:44px;aspect-ratio:3/4;border-radius:5px;border:2px solid var(--kk,#b9ae99);background:#fff center top/cover no-repeat;cursor:pointer}
+.bg-slot .sd.nu{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--kk,var(--ink))}   /* het bord dat open staat: een rand in de donkere kleur van de klas */
 /* huiswerk in de week: een boekje; aantikken = een wolkje met de tekst */
 .bg-hw{width:28px;height:28px;flex:none;border-radius:8px;border:1px solid color-mix(in srgb,var(--kk,#9a8f7c) 50%,#fff);background:#fff;color:var(--kk,#6f6656);display:grid;place-items:center;padding:0;cursor:pointer}
 .bg-hw svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -1026,7 +1027,7 @@ html:not(.telefoon) .bg-tabs{flex-wrap:wrap;overflow-x:visible}
 #bordVenster .vink{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:700;font-size:16px}#bordVenster .vink input{width:22px;height:22px;accent-color:var(--acc)}
 #bordVenster .vink[hidden]{display:none}
 #bordVenster .rij2{display:flex;gap:10px}#bordVenster .rij2>*{flex:1;min-width:0}
-@media (max-width:760px){.bg-week{grid-template-columns:1fr;gap:4px}.bg-slot .sd{width:60px}.bg-slot .sdn{max-width:125px}.bg-dag{background:none;border:0;padding:4px 0;min-height:0;gap:8px}.bg-dag.vandaag{border:0;padding:4px 0}.bg-dag.vandaag h3{color:var(--acc)}
+@media (max-width:760px){.bg-week{grid-template-columns:1fr;gap:4px}.bg-slot .sd{width:60px}.bg-dag{background:none;border:0;padding:4px 0;min-height:0;gap:8px}.bg-dag.vandaag{border:0;padding:4px 0}.bg-dag.vandaag h3{color:var(--acc)}
   .bg-dag h3{font-size:15px;color:var(--soft);margin:8px 0 0}.bg-dag .bg-plus{margin-top:0}.bg-dag.leeg .bg-plus{display:none}.bg-dag.leeg{display:none}.bg-dag.vandaag.leeg{display:flex}.bg-dag.vandaag.leeg .bg-plus{display:block}
   .bg-kaart{background:var(--kl,#fffdf8);border:1px solid var(--line);border-left:6px solid var(--kk,#c9bda6);padding:9px 10px}.bg-kaart .kd{width:54px}.bg-kaart .kn{font-size:15.5px}
   #begin.sleept .bg-dag.leeg{display:flex;border:1px dashed var(--line);border-radius:12px;padding:8px 10px}#begin.sleept .bg-dag.leeg .bg-plus{display:none}#begin.sleept .bg-dag.doel{padding:8px 10px;border-radius:12px}}
@@ -8391,7 +8392,7 @@ const bgHwKnop = h => `<button class="bg-hw" data-hw="${h.id}" title="Huiswerk">
 function bgSlot(ev, m, bij = [], hw = []) {   // een les uit het rooster; de borden die erbij horen staan rechts als kleine plaatjes, het huiswerk als boekje
   const k = kKleur(m), kl = (mapKleur(m) || [])[2];
   const duimen = bij.map(l => `<span class="sd${l.id === bordData.lesId ? ' nu' : ''}" role="button" tabindex="0" data-les="${l.id}" title="${lsEsc(l.naam)}"${l.duim ? ` style="background-image:url(${l.duim})"` : ''}></span>`).join('');
-  const meer = (ev.eigen ? `<button class="bg-meer" data-afspraak="${lsEsc(ev.u)}" title="Afspraak wijzigen of verwijderen">${MEER_SVG}</button>` : '') + hw.map(bgHwKnop).join('');
+  const meer = hw.map(bgHwKnop).join('') + (ev.eigen ? `<button class="bg-meer" data-afspraak="${lsEsc(ev.u)}" title="Afspraak wijzigen of verwijderen">${MEER_SVG}</button>` : '');
   return `<div class="bg-slot${m ? ' klas' : ''}${ev.eigen ? ' eigen' : ''}${ev.x ? ' vervallen' : ''}${bij.length ? ' met' : ''}" role="button" tabindex="0" data-slot="${lsEsc(ev.u)}"${bij.length ? ` data-open="${bij[0].id}"` : ''}${k ? ` style="--kk:${k};--kl:${kl}"` : ''} title="${bij.length ? 'Bord openen' : ev.eigen ? 'Bord maken voor deze afspraak' : 'Bord maken voor deze les'}"><span class="stk"><span class="st">${uurMin(ev.s)}–${uurMin(ev.e)}${ev.x ? ' · vervalt' : ''}</span><span class="sn">${lsEsc(roosterGroep(ev) ? klasNaam(roosterGroep(ev).naam) : ev.t)}</span>${ev.p ? `<span class="sp">${lsEsc(ev.p)}</span>` : ''}${bij.length ? (bij.some(l => l.naam !== ev.t) ? `<span class="sb">${lsEsc(bij.map(l => l.naam).join(' · '))}</span>` : '') : '<span class="splus">+ bord</span>'}</span>${duimen || meer ? `<span class="sdn">${meer}${duimen}</span>` : ''}</div>`;
 }
 /* ---------- tekenen ---------- */
