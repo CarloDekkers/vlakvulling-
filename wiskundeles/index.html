@@ -8593,7 +8593,8 @@ async function wlWidgetMain(DATA) {   // dit draait in Scriptable, niet in de ap
       vak.backgroundColor = C(tt ? '#f7dfdb' : k ? k.l : '#ffffff'); vak.setPadding(3, 0, 3, 6);
       const streep = vak.addStack(); streep.size = new Size(4, 16); streep.backgroundColor = C(tt ? '#b3362d' : k ? k.k : '#c9bda6'); streep.cornerRadius = 2; vak.addSpacer(6);
       const a = vak.addText(uur(e.s)); a.font = Font.semiboldSystemFont(12); a.textColor = C(SOFT); a.lineLimit = 1; vak.addSpacer(5);
-      const nm = naam(e), rest = tt ? nm.replace(/^toets\s*(-\s*)?/i, '') : '', b = vak.addText(tt ? 'Toets' : nm); b.font = Font.boldSystemFont(12.5); b.textColor = C(tt ? '#b3362d' : INK); b.lineLimit = 1; b.minimumScaleFactor = 0.75;
+      // bij een toets: het vak (gs) wel, de docent (dk) niet
+      const nm = naam(e), rest = tt ? nm.replace(/^toets\s*(-\s*)?/i, '').split(/\s+-\s+/).filter((x, i) => !i || !/^[a-z]{2,3}$/i.test(x)).join(' - ') : '', b = vak.addText(tt ? 'Toets' : nm); b.font = Font.boldSystemFont(12.5); b.textColor = C(tt ? '#b3362d' : INK); b.lineLimit = 1; b.minimumScaleFactor = 0.75;
       if (e.p) { vak.addSpacer(5); const c = vak.addText(e.p); c.font = Font.systemFont(11.5); c.textColor = C(SOFT); c.lineLimit = 1; }
       vak.addSpacer();
       if (e.x) { const x = vak.addText('vervalt'); x.font = Font.italicSystemFont(10.5); x.textColor = C('#b3362d'); }
