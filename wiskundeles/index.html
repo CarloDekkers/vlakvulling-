@@ -8635,7 +8635,7 @@ async function wlWidgetMain(DATA) {   // dit draait in Scriptable, niet in de ap
     if (!toets(e)) while (d.length > 1 && /^[a-z]{2,3}$/i.test(d[d.length - 1])) d.pop(); return d.join(' - ') || 'Afspraak'; };   // bij een toets alles: welk vak, welke toets
   const kleur = e => { const g = roosterGroep(e); return (g && DATA.kleur[g.key]) || null; };
   const fam = config.widgetFamily || 'large', nu = new Date(), dagen = fam === 'small' ? [0] : [0, 1];
-  const max = fam === 'large' ? 9 : 4, W = fam === 'small' ? 130 : 146;   // breedte van een kolom (punten)
+  const twee = fam === 'large', max = twee ? 8 : 4, W = fam === 'small' ? 130 : 146;   // groot: twee regels per les (de tijd met eindtijd en het lokaal, daaronder de klas); middel: één regel   // breedte van een kolom (punten)
   const w = new ListWidget(); w.backgroundColor = C('#f3eee3'); w.setPadding(12, 12, 10, 12); w.url = DATA.app; w.refreshAfterDate = new Date(Date.now() + 30 * 6e4);
   const rij = w.addStack(); rij.layoutHorizontally(); rij.topAlignContent();
   dagen.forEach((n, i) => {
@@ -8649,11 +8649,11 @@ async function wlWidgetMain(DATA) {   // dit draait in Scriptable, niet in de ap
     lijst.slice(0, lijst.length > max ? max - 1 : max).forEach(e => {
       const k = kleur(e), tt = toets(e), vak = kol.addStack(); vak.layoutHorizontally(); vak.centerAlignContent(); vak.cornerRadius = 6; vak.size = new Size(W, 0);
       vak.backgroundColor = C(tt ? '#f7dfdb' : k ? k.l : '#ffffff'); vak.setPadding(3, 0, 3, 6);
-      const streep = vak.addStack(); streep.size = new Size(4, 16); streep.backgroundColor = C(tt ? '#b3362d' : k ? k.k : '#c9bda6'); streep.cornerRadius = 2; vak.addSpacer(6);
-      const a = vak.addText(uur(e.s)); a.font = Font.semiboldSystemFont(12); a.textColor = C(SOFT); a.lineLimit = 1; vak.addSpacer(5);
+      const streep = vak.addStack(); streep.size = new Size(4, twee ? 26 : 16); streep.backgroundColor = C(tt ? '#b3362d' : k ? k.k : '#c9bda6'); streep.cornerRadius = 2; vak.addSpacer(6);
+      const tk = vak.addStack(); if (twee) tk.layoutVertically(); else { tk.layoutHorizontally(); tk.centerAlignContent(); }
+      const a = tk.addText(uur(e.s) + '–' + uur(e.e) + (twee && e.p ? ' · ' + e.p : '')); if (!twee) tk.addSpacer(5); a.font = Font.semiboldSystemFont(twee ? 10.5 : 11); a.textColor = C(SOFT); a.lineLimit = 1;
       // bij een toets: het vak (gs) wel, de docent (dk) niet
-      const nm = naam(e), rest = tt ? nm.replace(/^toets\s*(-\s*)?/i, '').split(/\s+-\s+/).filter((x, i) => !i || !/^[a-z]{2,3}$/i.test(x)).join(' - ') : '', b = vak.addText(tt ? 'Toets' + (rest ? ' ' + rest : '') : nm); b.font = Font.boldSystemFont(12.5); b.textColor = C(tt ? '#b3362d' : INK); b.lineLimit = 1;   // alle regels even groot
-      if (e.p) { vak.addSpacer(5); const c = vak.addText(e.p); c.font = Font.systemFont(11.5); c.textColor = C(SOFT); c.lineLimit = 1; }
+      const nm = naam(e), rest = tt ? nm.replace(/^toets\s*(-\s*)?/i, '').split(/\s+-\s+/).filter((x, i) => !i || !/^[a-z]{2,3}$/i.test(x)).join(' - ') : '', b = tk.addText(tt ? 'Toets' + (rest ? ' ' + rest : '') : nm); b.font = Font.boldSystemFont(12.5); b.textColor = C(tt ? '#b3362d' : INK); b.lineLimit = 1;
       vak.addSpacer();
       if (e.x) { const x = vak.addText('vervalt'); x.font = Font.italicSystemFont(10.5); x.textColor = C('#b3362d'); }
       if (!n && e.e < Date.now()) [a, b].forEach(t => { t.textOpacity = 0.45; });
