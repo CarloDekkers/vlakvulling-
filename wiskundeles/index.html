@@ -8182,6 +8182,7 @@ const bordGemaakt = l => 'gemaakt ' + datumKort(ymd(new Date(l.gemaakt || l.gewi
 const bordNaam = (l, m) => l.naam || ((m = m || bgMappenLijst.find(x => x.id === l.map)) ? m.naam + ' · ' : '') + (l.datum ? datumKort(l.datum) : bordGemaakt(l));
 let bgMappenLijst = [];
 const datumKort = s => { if (!s) return 'geen datum'; const d = uitYmd(s); return DAG_KORT[d.getDay()] + ' ' + d.getDate() + ' ' + MAAND_KORT[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''); };
+const lesLeeg = l => { const b = l.les && l.les.bord; return !b || (!(b.lijnen || []).length && (b.blokken || []).every(x => x.soort === 'leeg')); };   // een bewaard bord waar nog niets op staat
 const bordLeeg = () => bordData.lijnen.length === 0 && bordData.blokken.every(b => b.soort === 'leeg');
 /* alle borden; een les van vroeger zonder datum krijgt de dag waarop hij is opgeslagen */
 async function bgAlle() {
@@ -8399,10 +8400,11 @@ const roosterOpDag = s => rooster.ev.concat(rooster.eigen || []).filter(e => ymd
 const HW_BOEK = '<svg viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H18v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H18v-3"/><path d="M8.5 7.5h6M8.5 11h4"/></svg>';
 const bgHwKnop = h => `<button class="bg-hw" data-hw="${h.id}" title="Huiswerk">${HW_BOEK}</button>`;
 function bgSlot(ev, m, bij = [], hw = []) {   // een les uit het rooster; de borden die erbij horen staan rechts als kleine plaatjes, het huiswerk als boekje
-  const k = kKleur(m), kl = (mapKleur(m) || [])[2];
+  const k = kKleur(m), kl = (mapKleur(m) || [])[2], alle = bij;
+  bij = bij.filter(l => !lesLeeg(l));   // een leeg bord komt niet als plaatje in de agenda (tikken op de les opent het wel)
   const duimen = bij.map(l => `<span class="sd${l.id === bordData.lesId ? ' nu' : ''}" role="button" tabindex="0" data-les="${l.id}" title="${lsEsc(bordNaam(l, m))}"${l.duim ? ` style="background-image:url(${l.duim})"` : ''}></span>`).join('');
   const hwk = hw.map(bgHwKnop).join(''), meer = (ev.eigen ? `<button class="bg-meer" data-afspraak="${lsEsc(ev.u)}" title="Afspraak wijzigen of verwijderen">${MEER_SVG}</button>` : '');
-  return `<div class="bg-slot${m ? ' klas' : ''}${ev.eigen ? ' eigen' : ''}${ev.x ? ' vervallen' : ''}${bij.length ? ' met' : ''}" role="button" tabindex="0" data-slot="${lsEsc(ev.u)}"${bij.length ? ` data-open="${bij[0].id}"` : ''}${k ? ` style="--kk:${k};--kl:${kl}"` : ''} title="${bij.length ? 'Bord openen' : ev.eigen ? 'Bord maken voor deze afspraak' : 'Bord maken voor deze les'}"><span class="stk"><span class="st">${uurMin(ev.s)}–${uurMin(ev.e)}${ev.x ? ' · vervalt' : ''}</span><span class="sn">${lsEsc(roosterGroep(ev) ? klasNaam(roosterGroep(ev).naam) : ev.t)}</span>${ev.p || hwk ? `<span class="srij">${ev.p ? `<span class="sp">${lsEsc(ev.p)}</span>` : ''}${hwk}</span>` : ''}${bij.length ? (bij.some(l => l.naam && l.naam !== ev.t) ? `<span class="sb">${lsEsc(bij.map(l => l.naam).filter(Boolean).join(' · '))}</span>` : '') : '<span class="splus">+ bord</span>'}</span>${duimen || meer ? `<span class="sdn">${meer}${duimen}</span>` : ''}</div>`;
+  return `<div class="bg-slot${m ? ' klas' : ''}${ev.eigen ? ' eigen' : ''}${ev.x ? ' vervallen' : ''}${bij.length ? ' met' : ''}" role="button" tabindex="0" data-slot="${lsEsc(ev.u)}"${alle.length ? ` data-open="${(bij[0] || alle[0]).id}"` : ''}${k ? ` style="--kk:${k};--kl:${kl}"` : ''} title="${alle.length ? 'Bord openen' : ev.eigen ? 'Bord maken voor deze afspraak' : 'Bord maken voor deze les'}"><span class="stk"><span class="st">${uurMin(ev.s)}–${uurMin(ev.e)}${ev.x ? ' · vervalt' : ''}</span><span class="sn">${lsEsc(roosterGroep(ev) ? klasNaam(roosterGroep(ev).naam) : ev.t)}</span>${ev.p || hwk ? `<span class="srij">${ev.p ? `<span class="sp">${lsEsc(ev.p)}</span>` : ''}${hwk}</span>` : ''}${bij.length ? (bij.some(l => l.naam && l.naam !== ev.t) ? `<span class="sb">${lsEsc(bij.map(l => l.naam).filter(Boolean).join(' · '))}</span>` : '') : '<span class="splus">+ bord</span>'}</span>${duimen || meer ? `<span class="sdn">${meer}${duimen}</span>` : ''}</div>`;
 }
 /* ---------- tekenen ---------- */
 let bgTab = opslag.lees('beginTab', 'week'), bgMaandag = maandagVan(new Date()), bgRaster = opslag.lees('beginRaster', false), bgSort = opslag.lees('beginSort', 'datum');
