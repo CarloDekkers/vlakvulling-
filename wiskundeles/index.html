@@ -555,7 +555,7 @@ dialog.klein{max-width:min(460px,94vw)}
 .hw-dag{position:relative;height:60px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:Nunito,system-ui,sans-serif;box-sizing:border-box;overflow:hidden}
 .hw-dag small{font:700 12px/1 Nunito,system-ui,sans-serif;color:var(--soft)}.hw-dag b{font:800 21px/1 Nunito,system-ui,sans-serif}
 .hw-dag.aan{background:var(--ink);border-color:var(--ink);color:#fff}.hw-dag.aan small{color:#ffffffc0}
-#hwAndersTekst{display:contents}#hwAnders svg{width:22px;height:22px;fill:none;stroke:var(--soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#hwAndersTekst{display:contents}#hwAnders[hidden]{display:none}.hw-meer small{font-size:11px;letter-spacing:-.2px}#hwAnders svg{width:22px;height:22px;fill:none;stroke:var(--soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #hwDatum{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;font-size:16px}
 .hw-knoppen{display:flex;gap:10px;margin-top:18px}
 #hwLeeg{height:50px;padding:0 18px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:700 16px Nunito,system-ui,sans-serif;cursor:pointer}
@@ -956,7 +956,10 @@ html:not(.telefoon) .bg-tabs{flex-wrap:wrap;overflow-x:visible}
 .bg-hw{width:28px;height:28px;flex:none;border-radius:8px;border:1px solid color-mix(in srgb,var(--kk,#9a8f7c) 50%,#fff);background:#fff;color:var(--kk,#6f6656);display:grid;place-items:center;padding:0;cursor:pointer}
 .bg-hw svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .bg-hw.aan{background:var(--ink);border-color:var(--ink);color:#fff}
-.bg-dag h3 .bg-hw{display:inline-grid;vertical-align:middle;margin-left:6px;width:26px;height:26px}
+.bg-daghw{display:flex;flex-wrap:wrap;gap:6px}
+.bg-hwrij{display:inline-flex;align-items:center;justify-content:flex-start;gap:6px;height:30px;width:auto;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px 0 7px;border-radius:9px;border:1px solid color-mix(in srgb,var(--kk,#9a8f7c) 50%,#fff);border-left:4px solid var(--kk,#9a8f7c);background:#fff;color:var(--ink);font:800 13px Nunito,system-ui,sans-serif;cursor:pointer}
+.bg-hwrij svg{width:16px;height:16px;fill:none;stroke:var(--kk,#6f6656);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bg-hwrij.aan{background:var(--ink);color:#fff}.bg-hwrij.aan svg{stroke:#fff}
 #bgHwWolk{position:fixed;z-index:995;width:min(320px,calc(100vw - 24px));background:#fffdf8;border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 34px #0003;padding:12px 14px 12px;font-family:Nunito,system-ui,sans-serif;color:var(--ink)}
 #bgHwWolk[hidden]{display:none}
 #bgHwWolk .wk{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 6px}#bgHwWolk .wk b{font-size:16px;font-weight:800}#bgHwWolk .wk span{font-size:13px;font-weight:700;color:var(--soft)}
@@ -8398,6 +8401,8 @@ async function roosterKlassenBij() {
 const uurMin = ms => { const d = new Date(ms); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
 const roosterOpDag = s => rooster.ev.concat(rooster.eigen || []).filter(e => ymd(new Date(e.s)) === s).sort((a, b) => a.s - b.s);
 const HW_BOEK = '<svg viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H18v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H18v-3"/><path d="M8.5 7.5h6M8.5 11h4"/></svg>';
+// huiswerk op een dag zonder les van die klas: een regel met de klas erbij (niet los naast de datum)
+const bgHwRij = (h, mappen) => { const m = h.kid && mappen.find(x => x.id === h.kid), k = kKleur(m); return `<button class="bg-hwrij" data-hw="${h.id}"${k ? ` style="--kk:${k}"` : ''}>${HW_BOEK}<span>Huiswerk ${lsEsc(m ? m.naam : h.klas || '')}</span></button>`; };
 const bgHwKnop = h => `<button class="bg-hw" data-hw="${h.id}" title="Huiswerk">${HW_BOEK}</button>`;
 function bgSlot(ev, m, bij = [], hw = []) {   // een les uit het rooster; de borden die erbij horen staan rechts als kleine plaatjes, het huiswerk als boekje
   const k = kKleur(m), kl = (mapKleur(m) || [])[2], alle = bij;
@@ -8453,7 +8458,7 @@ async function bgToon(stil) {
     h += `<div class="bg-weeknav"><button class="bg-pijl" data-week="-1" title="Vorige week">${PIJL_L}</button><b>Week ${weekNr(ma)} · ${bereik}</b><button class="bg-pijl" data-week="1" title="Volgende week">${PIJL_R}</button>${ymd(ma) !== ymd(maandagVan(new Date())) ? '<button class="bg-klein" data-week="0">Vandaag</button>' : ''}</div>`;
     if (rooster.fout && (rooster.url || rooster.ev.length)) h += `<div class="bg-roosterfout">${lsEsc(rooster.fout)}</div>`;
     h += `<div class="bg-week" style="--dagen:${n}">` + Array.from({ length: n }, (_, i) => { const d = plusDagen(ma, i), s = ymd(d), lijst = opDag(d);
-      return `<div class="bg-dag${s === vandaag ? ' vandaag' : ''}${lijst.length || roosterOpDag(s).length ? '' : ' leeg'}" data-dag="${s}">${(() => { const inh = dagInhoud(s, lijst); return `<h3>${DAG_KORT[d.getDay()]} ${d.getDate()} ${MAAND_KORT[d.getMonth()]}${s === vandaag ? ' <small>· vandaag</small>' : ''}${dagHw.map(bgHwKnop).join('')}</h3>` + (inh || dagHw.length ? inh : '<div class="bg-geen">Geen lessen</div>'); })()}<button class="bg-plus" data-plus="${s}">+ afspraak</button></div>`; }).join('') + '</div>';
+      return `<div class="bg-dag${s === vandaag ? ' vandaag' : ''}${lijst.length || roosterOpDag(s).length ? '' : ' leeg'}" data-dag="${s}">${(() => { const inh = dagInhoud(s, lijst); return `<h3>${DAG_KORT[d.getDay()]} ${d.getDate()} ${MAAND_KORT[d.getMonth()]}${s === vandaag ? ' <small>· vandaag</small>' : ''}</h3>` + (dagHw.length ? `<div class="bg-daghw">${dagHw.map(h => bgHwRij(h, mappen)).join('')}</div>` : '') + (inh || dagHw.length ? inh : '<div class="bg-geen">Geen lessen</div>'); })()}<button class="bg-plus" data-plus="${s}">+ afspraak</button></div>`; }).join('') + '</div>';
     const zonder = lessen.filter(l => !l.datum).sort((a, b) => b.gewijzigd - a.gewijzigd);
     h += zonder.length ? `<div class="bg-zonder" data-dag=""><div class="bg-sectie"><h2>Zonder datum</h2><span>nog niet ingepland</span></div><div class="bg-zlijst">${zonder.map(l => bgKaart(l, mapVan(l.map))).join('')}</div></div>`
       : (lessen.length ? '<div class="bg-zonder alleen" data-dag="">Hierheen slepen: zonder datum</div>' : '');
@@ -8653,7 +8658,7 @@ async function bgMenu(id) {
     { ik: 'naam', t: 'Naam wijzigen', f: () => bordVenster('wijzig', l, 'bvNaam') },
     { ik: 'datum', t: 'Datum', k: datumKort(l.datum) + ' · tik om te wijzigen of weg te halen', f: () => bordVenster('wijzig', l, 'bvDatum') },
     { ik: 'map', t: 'Klas en datum', k: (m ? m.naam : 'geen klas'), f: () => bordVenster('wijzig', l, 'bvKlas') }]
-    .concat(m ? [{ ik: 'boek', t: 'Huiswerk opgeven', k: 'Voor ' + m.naam + ', voor een van de volgende lessen', f: () => huiswerkKeuze(null, id) }] : []).concat(['-',
+    .concat(m ? [{ ik: 'boek', t: 'Huiswerk opgeven', k: 'Voor ' + m.naam + ', voor een van de volgende lessen', f: () => huiswerkKeuze(null, id, true) }] : []).concat(['-',
     { ik: 'kopie', t: 'Kopie maken', k: 'Voor een andere klas of datum, zonder tekeningen of met', f: () => bordVenster('kopie', l) },
     { ik: 'pdf', t: 'Delen als pdf', f: async () => { await bordOpenen(id); setTimeout(deelPdf, 300); } },
     { ik: 'bestand', t: 'Bewaren als bestand', k: 'Om door te sturen of op een ander apparaat te openen', f: () => lesBestandOpslaan(bordNaam(l) + '.les', l.les) }, '-',
@@ -11378,16 +11383,19 @@ function hwTegel(iso, boven, onder) {   // dag als tegeltje: 'ma' / 14 / 'dec' (
   return `<small>${boven || dag}</small><b>${d}</b><small>${onder || HW_MAAND[m - 1].slice(0, 3)}</small>`;
 }
 let hwNa = 0;   // de lessen ná dit moment (de les van het bord) komen als dagen in het venster
-function hwLesmomenten(kid) {   // de eerste zes lessen van deze klas in het rooster na de les van het bord (één per dag)
+let hwMeer = false;   // meer lessen tonen
+function hwLesmomenten(kid, max = 6) {   // de eerste zes lessen van deze klas in het rooster na de les van het bord (één per dag)
   if (!kid || typeof rooster === 'undefined') return [];
   const dagen = new Map(), van = ymd(new Date(hwNa));
   for (const ev of rooster.ev.slice().sort((a, b) => a.s - b.s)) { const d = ymd(new Date(ev.s));
-    if (ev.x || ev.s <= hwNa || d === van || dagen.has(d) || (roosterKlas(ev, hwMappen) || {}).id !== kid) continue; dagen.set(d, ev); if (dagen.size >= 6) break; }
+    if (ev.x || ev.s <= hwNa || d === van || dagen.has(d) || (roosterKlas(ev, hwMappen) || {}).id !== kid) continue; dagen.set(d, ev); if (dagen.size >= max) break; }
   return [...dagen].map(([iso, ev]) => ({ iso, tijd: uurMin(ev.s) }));
 }
 function hwDagKnoppen() {   // de volgende lessen van de klas uit het rooster; zonder rooster: morgen en de eerstvolgende schooldagen. En een tegel voor een andere datum
-  const les = hwLesmomenten(HW.kid);
-  if (les.length) { $('hwTegels').innerHTML = les.map(l => `<button class="hw-dag" data-iso="${l.iso}" title="${hwDatumTekst(l.iso)} · les om ${l.tijd}">${hwTegel(l.iso, '', l.tijd)}</button>`).join(''); return hwDagBij(); }
+  const les = hwLesmomenten(HW.kid, 13), toon = les.slice(0, hwMeer ? 12 : 6);
+  $('hwAnders').hidden = !!les.length;   // met een rooster: alleen dagen waarop die klas les heeft
+  if (les.length) { $('hwTegels').innerHTML = toon.map(l => `<button class="hw-dag" data-iso="${l.iso}" title="${hwDatumTekst(l.iso)} · les om ${l.tijd}">${hwTegel(l.iso, '', l.tijd)}</button>`).join('')
+    + (les.length > 6 ? `<button class="hw-dag hw-meer" data-meer title="${hwMeer ? 'Minder lessen' : 'Meer lessen van deze klas'}"><small>${hwMeer ? 'minder' : 'meer'}</small><b>${hwMeer ? '‹' : '›'}</b><small>lessen</small></button>` : ''); return hwDagBij(); }
   const k = [], d0 = new Date(Math.max(hwNa, Date.now())); for (let n = 1; k.length < 6 && n < 14; n++) { const d = new Date(d0); d.setDate(d.getDate() + n); if (d.getDay() > 0 && d.getDay() < 6) k.push(ymd(d)); }
   $('hwTegels').innerHTML = k.map(iso => `<button class="hw-dag" data-iso="${iso}" title="${hwDatumTekst(iso).replace(/^morgen \((.*)\)$/, '$1')}">${hwTegel(iso, iso === hwISO(1) ? 'morgen' : '')}</button>`).join('');
   hwDagBij();
@@ -11404,13 +11412,15 @@ function hwKlassenBij() {
   const m = hwMappen.find(x => x.id === HW.kid), k = m && kKleur(m);
   $('hwKlassen').innerHTML = m ? `<span class="hw-klas">${k ? `<span class="mstip" style="background:${k}"></span>` : ''}${hwEsc(m.naam)}</span>` : '<span class="hw-geen">Dit bord hoort niet bij een klas.</span>';
   $('hwKlasNieuw').hidden = true;
-  const eerder = $('begin').hidden ? hwVan(HW.kid).filter(h => h.id !== hwBewerkId).slice(0, 1) : [];   // op het bord: het laatst opgegeven huiswerk (vanuit de agenda niet: daar komt niets op een bord)
+  const eerder = !hwUitAgenda ? hwVan(HW.kid).filter(h => h.id !== hwBewerkId).slice(0, 1) : [];   // op het bord: het laatst opgegeven huiswerk (vanuit de agenda niet: daar komt niets op een bord)
   $('hwEerderKop').hidden = !eerder.length;
   $('hwEerder').innerHTML = eerder.map(h => { const r = hwRegels(h.tekst), d = hwDatumTekst(h.datum, true);
     return `<div class="hw-oud${h.datum === hwISO(0) ? ' nu' : ''}"><div><b>${d ? 'voor ' + d : 'zonder datum'}</b><span>${hwEsc(r.join(' · ') || '(leeg)')}</span></div>
       <button data-bewerk="${h.id}" title="Aanpassen"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button><button data-toon="${h.id}" class="hw-toon">Op het bord</button></div>`; }).join('');
 }
-async function huiswerkKeuze(id, lesId) {   // lesId: huiswerk bij een ander bord dan dat open staat (uit het menu in het weekoverzicht)
+let hwUitAgenda = false;   // het venster is vanuit de agenda geopend: dan komt er niets op een bord
+async function huiswerkKeuze(id, lesId, agenda) {
+  hwUitAgenda = !!agenda || !$('begin').hidden;   // lesId: huiswerk bij een ander bord dan dat open staat (uit het menu in het weekoverzicht)
   sluitPenPaneel(); sluitAssenPaneel();
   hwMappen = (await lsDoe('mappen', 'alle').catch(() => [])).sort((a, b) => a.naam.localeCompare(b.naam, 'nl', { numeric: true }));
   const h = id ? HW.lijst.find(x => x.id === id) : null; hwBewerkId = h ? h.id : null;
@@ -11423,8 +11433,8 @@ async function huiswerkKeuze(id, lesId) {   // lesId: huiswerk bij een ander bor
   if (h) hwNa = Math.min(Date.now(), h.datum ? +uitYmd(h.datum) - 1 : Date.now());
   $('hsAdres').value = HW.som || ''; $('hwTekst').value = h ? h.tekst : ''; $('hwDatum').value = h ? h.datum : '';
   $('hwNieuwKop').textContent = h ? 'Huiswerk aanpassen' : 'Nieuw huiswerk';
-  $('hwZet').textContent = $('begin').hidden ? 'Op het bord' : 'Opslaan';   // vanuit de agenda komt het huiswerk niet op een bord
-  hwKlassenBij(); hwDagKnoppen();
+  $('hwZet').textContent = hwUitAgenda ? 'Opslaan' : 'Op het bord';   // vanuit de agenda komt het huiswerk niet op een bord
+  hwMeer = false; hwKlassenBij(); hwDagKnoppen();
   $('hwKeuze').showModal(); setTimeout(() => { const t = $('hwTekst'); if (!t.value) t.focus(); }, 30);
 }
 function hwKlasErbij() {
@@ -11450,18 +11460,19 @@ $('hwEerder').addEventListener('click', e => {
   const b = e.target.closest('[data-bewerk]'); if (b) { $('hwKeuze').close(); huiswerkKeuze(b.dataset.bewerk); }
 });
 $('hwAnders').addEventListener('click', e => { const d = $('hwDatum'); if (e.target === d && d.showPicker) { try { d.showPicker(); } catch (_) {} } });
-$('hwTegels').addEventListener('click', e => { const b = e.target.closest('[data-iso]'); if (!b) return; $('hwDatum').value = $('hwDatum').value === b.dataset.iso ? '' : b.dataset.iso; hwDagBij(); });
+$('hwTegels').addEventListener('click', e => { if (e.target.closest('[data-meer]')) { hwMeer = !hwMeer; return hwDagKnoppen(); } const b = e.target.closest('[data-iso]'); if (!b) return; $('hwDatum').value = $('hwDatum').value === b.dataset.iso ? '' : b.dataset.iso; hwDagBij(); });
 $('hwDatum').addEventListener('input', hwDagBij); $('hwDatum').addEventListener('change', hwDagBij);
 $('hwLeeg').addEventListener('click', () => { $('hwTekst').value = ''; $('hwDatum').value = ''; hwDagBij(); $('hwTekst').focus(); });
 $('hwZet').addEventListener('click', () => {
   const tekst = $('hwTekst').value, datum = /^\d{4}-\d\d-\d\d$/.test($('hwDatum').value) ? $('hwDatum').value : '';
   if (!tekst.trim()) { $('hwTekst').focus(); return; }
-  if (!datum) { $('hwDatumTekst').classList.add('mis'); return melding('Kies eerst voor welke dag het huiswerk is'); }   // nooit zonder datum: anders is het onduidelijk
+  if (!datum) { $('hwDatumTekst').classList.add('mis'); return melding('Kies eerst voor welke dag het huiswerk is'); }
+  if (!$('hwAnders').hidden ? false : !rooster.ev.some(e => !e.x && ymd(new Date(e.s)) === datum && (roosterKlas(e, hwMappen) || {}).id === HW.kid)) { $('hwDatumTekst').classList.add('mis'); return melding('Kies een les van deze klas'); }   // niet op een dag zonder les van die klas   // nooit zonder datum: anders is het onduidelijk
   let h = hwBewerkId && HW.lijst.find(x => x.id === hwBewerkId);
   const m = hwMappen.find(x => x.id === HW.kid), klas = m ? m.naam : '', kid = m ? m.id : '';
   if (h) Object.assign(h, { klas, kid, tekst, datum, t: Date.now() }); else { h = { id: 'h' + Date.now(), klas, kid, tekst, datum, op: hwISO(0), t: Date.now() }; HW.lijst.push(h); }
   hwBewerkId = null; hwOpruimen(); $('hwKeuze').close(); if (typeof wolkLater === 'function') wolkLater(3000);   // ook op je andere apparaten
-  if (!$('begin').hidden) { hwBewaar(); bgToon(true); melding(`Huiswerk${h.klas ? ' voor ' + h.klas : ''}${h.datum ? ', ' + hwDatumTekst(h.datum, true) : ''}`); }   // vanuit het weekoverzicht: daar meteen zien
+  if (hwUitAgenda || !$('begin').hidden) { hwBewaar(); if (!$('begin').hidden) bgToon(true); melding(`Huiswerk${h.klas ? ' voor ' + h.klas : ''}${h.datum ? ', ' + hwDatumTekst(h.datum, true) : ''}`); }   // vanuit het weekoverzicht: daar meteen zien
   else hwToon(h.id);
 });
 // het wolkje in het weekoverzicht
@@ -11478,10 +11489,10 @@ function hwWolk(knop) {
   if (y + wh > innerHeight - 12) y = Math.max(12, b.top - wh - 8);
   w.style.left = x + 'px'; w.style.top = y + 'px';
 }
-function hwWolkDicht() { const w = $('bgHwWolk'); w.hidden = true; document.querySelectorAll('.bg-hw.aan').forEach(b => b.classList.remove('aan')); }
+function hwWolkDicht() { const w = $('bgHwWolk'); w.hidden = true; document.querySelectorAll('.bg-hw.aan, .bg-hwrij.aan').forEach(b => b.classList.remove('aan')); }
 $('bgHwWolk').addEventListener('click', e => { const b = e.target.closest('[data-wk]'); if (!b) return; const id = $('bgHwWolk').dataset.id; hwWolkDicht();
-  huiswerkKeuze(id); });
-document.addEventListener('pointerdown', e => { if (!$('bgHwWolk').hidden && !e.target.closest('#bgHwWolk, .bg-hw')) hwWolkDicht(); }, true);
+  huiswerkKeuze(id, null, true); });
+document.addEventListener('pointerdown', e => { if (!$('bgHwWolk').hidden && !e.target.closest('#bgHwWolk, .bg-hw, .bg-hwrij')) hwWolkDicht(); }, true);
 $('bgInh').addEventListener('scroll', hwWolkDicht, { passive: true });
 // naar Somtoday: koppelen kan niet (alleen voor bedrijven met een contract), dus via het klembord
 const HW_SOM = 'https://inloggen.somtoday.nl';
