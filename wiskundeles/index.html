@@ -8558,7 +8558,74 @@ $('bgMeer').addEventListener('click', () => tegelMenu('Wiskundeles', [
   { ik: 'datum', t: 'Rooster via Google Agenda', k: rooster.bron === 'google' ? `Gekoppeld · ${rooster.ev.length} afspraken` : 'Automatisch bijwerken: de Somtoday-link staat in Google Agenda', f: roosterGoogle },
   { ik: 'datum', t: rooster.url ? 'Roosterlink wijzigen' : 'Rooster met een link', k: rooster.url ? `Gekoppeld · ${rooster.ev.length} afspraken` : 'Rechtstreeks uit Somtoday (lukt niet altijd)', f: roosterKoppel },
   { ik: 'open', t: 'Rooster uit bestand', k: 'Een .ics-bestand uit Somtoday', f: () => $('roosterBestand').click() }]
+  .concat(rooster.url || rooster.ev.length ? [{ ik: 'datum', t: 'Widget voor je beginscherm', k: 'Je rooster van vandaag en morgen op je iPhone of iPad (met de gratis app Scriptable)', f: widgetMaken }] : [])
   .concat(rooster.url || rooster.bron || rooster.ev.length ? [{ ik: 'weg', t: 'Rooster loskoppelen', rood: true, f: roosterLos }] : [])));
+/* ---------- widget voor het beginscherm van iPhone en iPad (met de app Scriptable): het rooster van vandaag en morgen ----------
+   De knop kopieert een script met de roosterlink en de klassen met hun kleuren. De widget haalt daarna zelf het rooster op. */
+async function wlWidgetMain(DATA) {   // dit draait in Scriptable, niet in de app (alleen wat hierin staat, plus roosterGroep en icsAfspraken)
+  const fm = FileManager.local(), cache = fm.joinPath(fm.documentsDirectory(), 'wiskundeles-rooster.json');
+  let ev = DATA.ev || [];
+  if (DATA.url) {
+    try { const rq = new Request(DATA.url); rq.timeoutInterval = 20; const e = icsAfspraken(await rq.loadString()); if (e.length) { ev = e; fm.writeString(cache, JSON.stringify(e)); } }
+    catch (er) { if (fm.fileExists(cache)) ev = JSON.parse(fm.readString(cache)); }
+  }
+  ev = ev.concat(DATA.eigen || []);
+  const C = h => new Color(h), INK = '#2f2a24', SOFT = '#7a705f', DAG = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'], MND = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+  const ymd = d => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(), uur = ms => { const d = new Date(ms); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  const toets = e => /toets|proefwerk|tentamen/i.test(e.t || '');
+  const naam = e => { const g = roosterGroep(e), k = g && DATA.kleur[g.key]; if (k) return k.n; if (g) return g.naam.charAt(0).toUpperCase() + g.naam.slice(1);
+    let d = String(e.t || '').split(/\s+-\s+/).map(x => x.trim()).filter(Boolean); if (d.length > 1 && (d[0] === e.p || /^\d+[a-z]?$/i.test(d[0]))) d.shift();
+    while (d.length > 1 && /^[a-z]{2,3}$/i.test(d[d.length - 1])) d.pop(); return d.join(' - ') || 'Afspraak'; };
+  const kleur = e => { const g = roosterGroep(e); return (g && DATA.kleur[g.key]) || null; };
+  const fam = config.widgetFamily || 'large', nu = new Date(), dagen = fam === 'small' ? [0] : [0, 1];
+  const max = fam === 'large' ? 9 : 4, W = fam === 'small' ? 130 : 146;   // breedte van een kolom (punten)
+  const w = new ListWidget(); w.backgroundColor = C('#f3eee3'); w.setPadding(12, 12, 10, 12); w.url = DATA.app; w.refreshAfterDate = new Date(Date.now() + 30 * 6e4);
+  const rij = w.addStack(); rij.layoutHorizontally(); rij.topAlignContent();
+  dagen.forEach((n, i) => {
+    if (i) rij.addSpacer(10);
+    const d = new Date(nu); d.setDate(d.getDate() + n);
+    const kol = rij.addStack(); kol.layoutVertically(); kol.size = new Size(W, 0);
+    const kop = kol.addText((n ? 'Morgen' : 'Vandaag') + ' · ' + DAG[d.getDay()] + ' ' + d.getDate() + ' ' + MND[d.getMonth()]); kop.font = Font.boldSystemFont(12); kop.textColor = C(n ? SOFT : '#56703f');
+    kol.addSpacer(5);
+    const lijst = ev.filter(e => ymd(new Date(e.s)) === ymd(d)).sort((a, b) => a.s - b.s);
+    if (!lijst.length) { const t = kol.addText('Geen lessen'); t.font = Font.systemFont(12); t.textColor = C(SOFT); }
+    lijst.slice(0, lijst.length > max ? max - 1 : max).forEach(e => {
+      const k = kleur(e), tt = toets(e), vak = kol.addStack(); vak.layoutHorizontally(); vak.centerAlignContent(); vak.cornerRadius = 6; vak.size = new Size(W, 0);
+      vak.backgroundColor = C(tt ? '#f7dfdb' : k ? k.l : '#ffffff'); vak.setPadding(3, 0, 3, 6);
+      const streep = vak.addStack(); streep.size = new Size(4, 16); streep.backgroundColor = C(tt ? '#b3362d' : k ? k.k : '#c9bda6'); streep.cornerRadius = 2; vak.addSpacer(6);
+      const a = vak.addText(uur(e.s)); a.font = Font.semiboldSystemFont(12); a.textColor = C(SOFT); a.lineLimit = 1; vak.addSpacer(5);
+      const nm = naam(e), b = vak.addText(tt && !/toets/i.test(nm) ? 'Toets · ' + nm : nm); b.font = Font.boldSystemFont(12.5); b.textColor = C(tt ? '#b3362d' : INK); b.lineLimit = 1; b.minimumScaleFactor = 0.75;
+      if (e.p) { vak.addSpacer(5); const c = vak.addText(e.p); c.font = Font.systemFont(11.5); c.textColor = C(SOFT); c.lineLimit = 1; }
+      vak.addSpacer();
+      if (e.x) { const x = vak.addText('vervalt'); x.font = Font.italicSystemFont(10.5); x.textColor = C('#b3362d'); }
+      if (!n && e.e < Date.now()) [a, b].forEach(t => { t.textOpacity = 0.45; });
+      kol.addSpacer(3);
+    });
+    if (lijst.length > max) { const t = kol.addText('+ ' + (lijst.length - max + 1) + ' meer'); t.font = Font.systemFont(11); t.textColor = C(SOFT); }
+  });
+  w.addSpacer();
+  if (config.runsInWidget) Script.setWidget(w); else if (fam === 'small') await w.presentSmall(); else await w.presentLarge();
+  Script.complete();
+}
+async function widgetScript() {
+  const mappen = await lsDoe('mappen', 'alle').catch(() => []), kleur = {};
+  for (const [k, id] of Object.entries(rooster.klas || {})) { const m = id && mappen.find(x => x.id === id), c = mapKleur(m); if (m) kleur[k] = { n: m.naam, k: c ? c[1] : '#c9bda6', l: c ? c[2] : '#ffffff' }; }
+  const nu = Date.now(), kort = e => ({ s: e.s, e: e.e, t: e.t, p: e.p || '', x: e.x || 0 });
+  const data = { url: rooster.url || '', app: location.href.split('#')[0], kleur,
+    eigen: (rooster.eigen || []).filter(e => e.e > nu - 864e5).map(e => Object.assign(kort(e), { eigen: 1 })),
+    ev: rooster.url ? [] : rooster.ev.filter(e => e.s > nu - 864e5 && e.s < nu + 42 * 864e5).map(kort) };
+  return '// Rooster van vandaag en morgen, uit Wiskundeles (' + new Date().toLocaleDateString('nl-NL') + ').\n// Opnieuw maken (in Wiskundeles: ... > Widget voor je beginscherm) als je de kleur van een klas verandert.\n'
+    + 'const DATA = ' + JSON.stringify(data) + ';\n' + roosterGroep.toString() + '\n' + icsAfspraken.toString() + '\n' + '(' + wlWidgetMain.toString() + ')(DATA);\n';
+}
+async function widgetMaken() {
+  if (!rooster.url && !rooster.ev.length) return melding('Koppel eerst je rooster (Rooster met een link)');
+  const ok = hwKopieer(await widgetScript());
+  alert((ok ? 'Het script voor de widget staat op het klembord.' : 'Kopiëren lukte niet.') + '\n\n'
+    + '1. Installeer de gratis app Scriptable (App Store).\n2. Open Scriptable, tik op + en plak het script. Geef het als naam bijvoorbeeld Rooster.\n'
+    + '3. Houd je beginscherm ingedrukt, tik op + (of Wijzig > Voeg widget toe), kies Scriptable en een middelgrote of grote widget.\n'
+    + '4. Houd de widget ingedrukt, kies Wijzig widget en bij Script: Rooster.\n\n'
+    + (rooster.url ? 'De widget haalt het rooster daarna zelf op. Alleen als je de kleur van een klas verandert, doe je dit opnieuw.' : 'Let op: je rooster komt nu niet via een link, dus de widget kent alleen de komende zes weken. Maak hem daarna opnieuw.'));
+}
 function bgKlasMenu(id) { mapMenu(id); }   // kleur, naam, verwijderen (toonLessen tekent dan het beginscherm opnieuw)
 /* ---------- het menu bij een bord ---------- */
 const BG_IK = { kopie: '<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>',
