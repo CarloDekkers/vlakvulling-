@@ -961,7 +961,7 @@ html:not(.telefoon) .bg-tabs{flex-wrap:wrap;overflow-x:visible}
 #bgHwWolk[hidden]{display:none}
 #bgHwWolk .wk{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 6px}#bgHwWolk .wk b{font-size:16px;font-weight:800}#bgHwWolk .wk span{font-size:13px;font-weight:700;color:var(--soft)}
 #bgHwWolk ul{margin:0;padding:0 0 0 20px;max-height:40vh;overflow:auto;font-size:15.5px;line-height:1.4}#bgHwWolk li{margin:2px 0;overflow-wrap:break-word}
-#bgHwWolk .wknop{display:flex;gap:8px;margin-top:10px}#bgHwWolk .wknop button{flex:1;height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;font:800 14px Nunito,system-ui,sans-serif;color:var(--ink);cursor:pointer}
+#bgHwWolk .wknop{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#bgHwWolk .wknop button{flex:1 1 40%;padding:0 10px;white-space:nowrap;height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;font:800 14px Nunito,system-ui,sans-serif;color:var(--ink);cursor:pointer}
 #bgHwWolk .wknop button.hoofd{background:var(--acc);border-color:var(--acc);color:#fff}
 /* aangetikt of met Tab gekozen: een zwarte rand in plaats van de lichtblauwe van de browser */
 #bgInh [data-les]:focus,#bgInh [data-slot]:focus{outline:2px solid var(--ink);outline-offset:2px}
@@ -11144,7 +11144,7 @@ $('meer').addEventListener('click', e => {
   if (a === 'streep') { zetStreep(!inst.streep); return; }
   if (a === 'vraagVast') { inst.vraagVast = !inst.vraagVast; bewaarInst(); toonPen(); vraagVastBij(); return; }
   if (a === 'timer') { inst.timer = !inst.timer; bewaarInst(); toonPen(); timerKnopBij(); return; }
-  if (a === 'huiswerk') { inst.huiswerk = !inst.huiswerk; bewaarInst(); toonPen(); huiswerkKnopBij(); return; }
+  if (a === 'huiswerk') { inst.huiswerk = !inst.huiswerk; bewaarInst(); if (!inst.huiswerk) huiswerkDicht(); toonPen(); huiswerkKnopBij(); return; }
   if (a === 'penVorm') { inst.penVorm = !inst.penVorm; bewaarInst(); toonPen(); return; }
   if (a === 'alleenPen') { const aan = !(inst.alleenPen || penGezien); inst.alleenPen = aan; penGezien = aan && penGezien; opslag.schrijf('penGezien', penGezien); bewaarInst(); toonPen(); return; }
   $('meer').close();
@@ -11320,7 +11320,9 @@ let hwBordLes = null;   // het bord dat open staat (met klas, datum en les uit h
 async function huiswerkKnopBij() {   // de knop alleen bij een bord dat bij een klas hoort
   hwBordLes = bordData.lesId ? await lsDoe('lessen', 'een', bordData.lesId).catch(() => null) : null;
   $('huiswerkKnop').style.display = (inst.huiswerk || TELEFOON) && hwBordLes && hwBordLes.map ? '' : 'none';   // op de telefoon altijd (daar is geen instelling voor)
-  if (!inst.huiswerk) $('hwRaam').hidden = true; else if (HW.open && HW.toon) hwToon(HW.toon);
+  // het briefje alleen bij een bord van dezelfde klas; bij een bord van een andere klas gaat het weg
+  const h = HW.open && HW.toon && HW.lijst.find(x => x.id === HW.toon);
+  if (h && hwBordLes && (h.kid || '') === (hwBordLes.map || '')) hwToon(h.id); else $('hwRaam').hidden = true;
 }
 // het briefje
 function hwTeken() {
@@ -11436,16 +11438,28 @@ function hwWolk(knop) {
   hwWolkDicht(); w.dataset.id = h.id; knop.classList.add('aan');
   const r = hwRegels(h.tekst);
   w.innerHTML = `<div class="wk"><b>Huiswerk${h.klas ? ' · ' + hwEsc(h.klas) : ''}</b><span>voor ${hwEsc(hwDatumTekst(h.datum, true))}</span></div><ul>${r.map(t => `<li>${hwEsc(t)}</li>`).join('') || '<li>(leeg)</li>'}</ul>`
-    + `<div class="wknop"><button data-wk="bewerk">Aanpassen</button><button data-wk="bord" class="hoofd">Op het bord</button></div>`;
+    + `<div class="wknop">${hwWolkKnoppen(knop, h)}<button data-wk="bewerk">Aanpassen</button></div>`;
   w.hidden = false;
   const b = knop.getBoundingClientRect(), ww = w.offsetWidth, wh = w.offsetHeight;
   let x = Math.min(innerWidth - ww - 12, Math.max(12, b.left + b.width / 2 - ww / 2)), y = b.bottom + 8;
   if (y + wh > innerHeight - 12) y = Math.max(12, b.top - wh - 8);
   w.style.left = x + 'px'; w.style.top = y + 'px';
 }
+function hwWolkKnoppen(knop, h) {   // op welk bord: dat van de les in de agenda, het bord dat open staat (zelfde klas), of een nieuw bord bij die les
+  const sl = knop.closest('[data-slot]'), lesBord = sl && sl.querySelector('.sd[data-les]'), lid = lesBord && lesBord.dataset.les;
+  const open = bordData.lesId && hwBordLes && hwBordLes.id === bordData.lesId && (hwBordLes.map || '') === (h.kid || '');
+  let k = '';
+  if (lid) k += `<button data-wk="les" data-id="${lid}" class="hoofd" title="${lsEsc(lesBord.title || '')}">${lid === bordData.lesId ? 'Op het bord' : 'Op het bord van de les'}</button>`;
+  else if (sl) k += `<button data-wk="maak" data-u="${lsEsc(sl.dataset.slot)}" class="hoofd">Bord maken bij de les</button>`;
+  if (open && lid !== bordData.lesId) k += `<button data-wk="bord"${lid || sl ? '' : ' class="hoofd"'}>Op het open bord</button>`;
+  return k;
+}
 function hwWolkDicht() { const w = $('bgHwWolk'); w.hidden = true; document.querySelectorAll('.bg-hw.aan').forEach(b => b.classList.remove('aan')); }
 $('bgHwWolk').addEventListener('click', e => { const b = e.target.closest('[data-wk]'); if (!b) return; const id = $('bgHwWolk').dataset.id; hwWolkDicht();
-  if (b.dataset.wk === 'bord') { sluitBegin(); hwToon(id); } else huiswerkKeuze(id); });
+  if (b.dataset.wk === 'bord') { sluitBegin(); hwToon(id); }
+  else if (b.dataset.wk === 'les') bordOpenen(b.dataset.id).then(() => hwToon(id));
+  else if (b.dataset.wk === 'maak') { const ev = roosterEv(b.dataset.u); if (ev) bordBijLes(ev).then(() => hwToon(id)); }
+  else huiswerkKeuze(id); });
 document.addEventListener('pointerdown', e => { if (!$('bgHwWolk').hidden && !e.target.closest('#bgHwWolk, .bg-hw')) hwWolkDicht(); }, true);
 $('bgInh').addEventListener('scroll', hwWolkDicht, { passive: true });
 // naar Somtoday: koppelen kan niet (alleen voor bedrijven met een contract), dus via het klembord
