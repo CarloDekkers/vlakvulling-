@@ -915,10 +915,10 @@ html:not(.telefoon) .bg-tabs{flex-wrap:wrap;overflow-x:visible}
 .bg-weeknav b{font-size:19px;font-weight:900;margin:0 4px}
 .bg-pijl,.bg-klein{height:38px;min-width:38px;border-radius:11px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:800;font-size:15px;color:var(--ink);padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .bg-pijl{padding:0}.bg-pijl svg,.bg-klein svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.bg-week{display:grid;grid-template-columns:repeat(var(--dagen,5),minmax(0,1fr));gap:12px;align-items:start}
+.bg-week{display:grid;grid-template-columns:repeat(var(--dagen,5),minmax(0,1fr));gap:12px;align-items:stretch}   /* alle dagen even hoog: een rustig raster */
 .bg-dag{background:#fffdf8;border:1px solid var(--line);border-radius:14px;padding:10px 10px 12px;min-height:140px;display:flex;flex-direction:column;gap:8px}
-.bg-dag.vandaag{border:2px solid var(--ink);padding:9px 9px 11px}
-.bg-dag h3{margin:0 0 2px 2px;font-size:15px;font-weight:900}.bg-dag h3 small{font-weight:700;color:var(--soft);font-size:14px}
+.bg-dag.vandaag{border:2px solid var(--acc);padding:9px 9px 11px}.bg-dag.vandaag h3{color:var(--acc)}
+.bg-dag h3{margin:0 0 2px 2px;font-size:15px;font-weight:900;display:flex;align-items:center;gap:4px;min-height:26px}.bg-dag h3>span{flex:1;min-width:0}.bg-dag h3 small{font-weight:700;color:var(--soft);font-size:14px}
 .bg-kaart{display:flex;gap:9px;align-items:flex-start;background:var(--kl,#f6f0e4);border-radius:10px;padding:7px 8px 7px 7px;border-left:6px solid var(--kk,#c9bda6);cursor:pointer;position:relative;min-width:0;text-align:left}
 .bg-kaart.nu{box-shadow:0 0 0 2px var(--acc)}
 /* slepen naar een andere dag */
@@ -936,15 +936,17 @@ html:not(.telefoon) .bg-tabs{flex-wrap:wrap;overflow-x:visible}
 .bg-kaart .kt{min-width:0;flex:1}
 .bg-kaart .kn{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-weight:800;font-size:14px;line-height:1.25;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
 .bg-kaart .kk{display:block;font-size:12.5px;color:var(--soft);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bg-plus{height:34px;border-radius:9px;border:1.5px dashed #d3c6ac;background:none;color:var(--soft);font:inherit;font-weight:800;font-size:14px;margin-top:auto}
-.bg-slot{display:flex;align-items:flex-start;gap:8px;text-align:left;font:inherit;color:var(--ink);background:none;border:1.5px dashed var(--kk,#cfc6b4);border-left:6px solid var(--kk,#cfc6b4);border-radius:10px;padding:5px 8px 6px 7px;cursor:pointer;min-width:0}
+.bg-plus{flex:none;width:28px;height:28px;padding:0;border-radius:8px;border:1.5px dashed #d3c6ac;background:none;color:var(--soft);font:inherit;font-weight:800;font-size:18px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.bg-plus:hover{background:#f6f0e4;color:var(--ink)}   /* + afspraak: klein, naast de dag */
+.bg-slot{display:flex;align-items:flex-start;gap:8px;text-align:left;font:inherit;color:var(--ink);background:none;border:1px solid var(--kk,#cfc6b4);border-left:6px solid var(--kk,#cfc6b4);border-radius:10px;padding:5px 8px 6px 7px;cursor:pointer;min-width:0}
 .bg-slot:not(.klas){color:var(--soft);border-color:#ddd5c5}
-.bg-slot.klas{background:var(--kl);border-color:color-mix(in srgb,var(--kk) 45%,transparent);border-left-color:var(--kk)}
+.bg-slot.klas{background:var(--kl);border-color:color-mix(in srgb,var(--kk) 35%,transparent);border-left-color:var(--kk)}
 .bg-slot.klas:hover{background:color-mix(in srgb,var(--kl) 80%,var(--kk))}
 .bg-slot .st,.bg-tijd{font-size:12px;font-weight:800;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bg-slot .sn{font-size:13.5px;font-weight:800;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bg-slot .sp{font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bg-slot .splus{font-size:12px;font-weight:800;color:var(--soft);margin-top:2px}
+.bg-slot .splus{width:24px;height:24px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--kk,#b9ae99) 45%,transparent);color:color-mix(in srgb,var(--kk,#8a7f6c) 80%,#000);font-size:17px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;opacity:.45}
+@media (hover:hover){.bg-slot .splus{opacity:0;transition:opacity .15s}.bg-slot:hover .splus{opacity:.9}}   /* met een muis: het plusje pas bij aanwijzen */   /* een bord maken: tik op de les */
+.bg-slot .sp1{font-weight:700}.bg-slot .sp2{display:none}
 .bg-slot .stk{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
 .bg-slot .srij{display:flex;align-items:center;gap:6px;min-width:0}   /* het lokaal met het huiswerk (klein boekje) ernaast */
 .bg-slot .srij .bg-hw{width:22px;height:22px;border-radius:6px;margin:-2px 0}.bg-slot .srij .bg-hw svg{width:14px;height:14px}
@@ -979,13 +981,13 @@ html:not(.telefoon) .bg-tabs{flex-wrap:wrap;overflow-x:visible}
 .bg-tabs .plus.afspraak{border-style:solid}
 .bg-slot.doel{box-shadow:0 0 0 2px var(--acc);background:color-mix(in srgb,var(--kl,#f6f0e4) 75%,var(--kk,#cfc6b4))}
 .bg-slot.vervallen .sn{text-decoration:line-through}
-.bg-slot.toets{border-left-color:#b3362d}.bg-slot.toets .sn{color:#b3362d}
+.bg-slot.toetsles{border-color:#ecc6c1;border-left-color:#b3362d;background:#fcefed}.bg-slot.toetsles .sn{color:#b3362d}
 .bg-schuif{align-self:stretch;margin-top:4px;min-height:30px;padding:4px 10px;max-width:100%;box-sizing:border-box;text-align:left;line-height:1.2;border-radius:9px;border:1px solid #e3b3ad;background:#fbe9e6;color:#b3362d;font:800 13px Nunito,system-ui,sans-serif;cursor:pointer}
 .bg-slot:hover{background:#f6f0e4}
 .bg-tijd{margin:2px 0 -4px 2px}
 .bg-roosterfout{font-size:13px;color:#a33;margin:-4px 0 8px 2px}
 .bg-sectie{display:flex;align-items:baseline;gap:10px;margin:26px 0 12px}.bg-sectie h2{margin:0;font-size:20px;font-weight:900}.bg-sectie span{color:var(--soft);font-size:14px;font-weight:700}
-.bg-verdeler{display:flex;align-items:center;gap:12px;margin:18px 0 6px;color:var(--acc);font-family:"Times New Roman",Times,serif;font-size:19px;font-weight:700}
+.bg-verdeler{display:flex;align-items:center;gap:12px;margin:18px 0 6px;color:var(--acc);font-size:16px;font-weight:900}
 .bg-verdeler::after{content:'';flex:1;height:1px;background:var(--line)}
 .bg-verdeler:first-child{margin-top:4px}
 .bg-rij{display:flex;align-items:center;gap:16px;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer;min-width:0}
@@ -1016,7 +1018,7 @@ html:not(.telefoon) .bg-tabs{flex-wrap:wrap;overflow-x:visible}
   .bg-kaart{gap:7px;padding:5px 6px 5px 5px;border-radius:8px;border-left-width:5px}
   .bg-kaart .kd{width:32px;border-radius:4px}
   .bg-kaart .kn{font-size:12.5px;-webkit-line-clamp:2}.bg-kaart .kk{font-size:11.5px;margin-top:1px}
-  .bg-plus{height:28px;font-size:12.5px;border-radius:8px}
+  .bg-plus{width:26px;height:26px;font-size:16px}
   .bg-zlijst{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
   .bg-sectie{margin:16px 0 8px}.bg-sectie h2{font-size:17px}.bg-sectie span{font-size:13px}
   .bg-inh .tegels{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 12px}.bg-inh .tegel .tnaam{font-size:13px;margin-top:6px}
@@ -1035,8 +1037,10 @@ html:not(.telefoon) .bg-tabs{flex-wrap:wrap;overflow-x:visible}
 #bordVenster .vink[hidden],#bvNaamRij[hidden]{display:none}
 .bg-geen{display:none}
 #bordVenster .rij2{display:flex;gap:10px}#bordVenster .rij2>*{flex:1;min-width:0}
-@media (max-width:760px){.bg-week{grid-template-columns:1fr;gap:4px}.bg-slot .sd{width:60px}.bg-dag{background:none;border:0;padding:4px 0;min-height:0;gap:8px}.bg-dag.vandaag{border:0;padding:4px 0}.bg-dag.vandaag h3{color:var(--acc)}
-  .bg-dag h3{font-size:15px;color:var(--soft);margin:8px 0 0}.bg-dag .bg-plus{margin-top:0}.bg-geen{display:block;color:var(--soft);font-size:15px;padding:2px 0 0}
+@media (max-width:760px){.bg-week{grid-template-columns:1fr;gap:4px}.bg-dag{background:none;border:0;padding:4px 0;min-height:0;gap:8px}.bg-dag.vandaag{border:0;padding:4px 0}.bg-dag.vandaag h3{color:var(--acc)}
+  .bg-dag h3{font-size:15px;color:var(--soft);margin:8px 0 0}.bg-plus{width:30px;height:30px}
+  .bg-slot .stk{display:grid;grid-template-columns:98px minmax(0,1fr);column-gap:10px;align-items:baseline}.bg-slot .stk>*{grid-column:2}   /* telefoon: de tijd links, klas en lokaal rechts op één regel */
+  .bg-slot .stk>.st{grid-column:1;grid-row:1/span 3;font-size:14px;white-space:normal;align-self:start;padding-top:1px}.bg-slot .stk>.srij{grid-row:1}.bg-slot .sp1{display:none}.bg-slot .sp2{display:inline;font-size:14px;font-weight:600}.bg-slot .sn{font-size:15.5px}.bg-slot{padding:9px 10px 9px 9px;align-items:center}.bg-slot .sdn{align-self:center}.bg-slot .sd{width:46px}.bg-geen{display:block;color:var(--soft);font-size:15px;padding:2px 0 0}
   .bg-kaart{background:var(--kl,#fffdf8);border:1px solid var(--line);border-left:6px solid var(--kk,#c9bda6);padding:9px 10px}.bg-kaart .kd{width:54px}.bg-kaart .kn{font-size:15.5px}
   #begin.sleept .bg-dag.leeg{border:1px dashed var(--line);border-radius:12px;padding:8px 10px}#begin.sleept .bg-dag.leeg .bg-plus,#begin.sleept .bg-geen{display:none}#begin.sleept .bg-dag.doel{padding:8px 10px;border-radius:12px}}
 @media (max-width:600px){.bg-kop{padding:calc(env(safe-area-inset-top) + 12px) 14px 4px 16px;gap:6px;flex-wrap:wrap}.bg-kop h1{font-size:24px}.bg-zoek{order:5;flex:1 1 100%}.bg-nieuw{padding:0 12px;font-size:15px;height:40px}.bg-nieuw span,.bg-terug span{display:none}.bg-nieuw{font-size:24px;font-weight:700;width:44px;padding:0}.bg-terug{padding:0 8px;height:40px}
@@ -1590,7 +1594,6 @@ Controleer: kloppen berekeningen en figuren, staat alles (ook svg) in één code
 <dialog id="bordVenster" class="klein">
   <div class="dkop"><h2 id="bvTitel">Nieuw bord</h2><button class="ik" data-sluit title="Annuleren"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="dinh">
-    <label class="veld" id="bvNaamRij"><span id="bvNaamKop">Naam</span><input id="bvNaam" autocomplete="off" enterkeyhint="done" placeholder="Onderwerp, bijvoorbeeld §4.1 De top van een parabool"></label>
     <div class="rij2">
       <label class="veld">Klas<select id="bvKlas"></select></label>
       <label class="veld" hidden>Verdeler<input id="bvVerdeler" list="bvVerdelers" autocomplete="off" enterkeyhint="done" placeholder="Bijvoorbeeld H4 Werken met formules"></label>
@@ -1600,6 +1603,7 @@ Controleer: kloppen berekeningen en figuren, staat alles (ook svg) in één code
     <div class="chips" id="bvLessen" hidden></div>
     <div class="chips bv-meer" id="bvMeer" hidden></div>
     <div class="chips" id="bvDatum"><button data-d="0">Vandaag</button><button data-d="1">Morgen</button><button data-d="ander">Andere dag</button><input type="date" id="bvAnder" hidden><button data-d="geen">Geen datum</button></div>
+    <label class="veld" id="bvNaamRij"><span id="bvNaamKop">Onderwerp (mag leeg)</span><input id="bvNaam" autocomplete="off" enterkeyhint="done" placeholder="Onderwerp, bijvoorbeeld §4.1 De top van een parabool"></label>
     <label class="vink" id="bvInktRij" hidden><input type="checkbox" id="bvInkt"> Met de tekeningen</label>
   </div>
   <div class="dvoet"><button class="knop" data-sluit>Annuleren</button><button class="knop hoofd" id="bvOk">Maken</button></div>
@@ -8423,7 +8427,7 @@ function bgSlot(ev, m, bij = [], hw = []) {   // een les uit het rooster; de bor
   bij = bij.filter(l => !lesLeeg(l));   // een leeg bord komt niet als plaatje in de agenda (tikken op de les opent het wel)
   const duimen = bij.map(l => `<span class="sd${l.id === bordData.lesId ? ' nu' : ''}" role="button" tabindex="0" data-les="${l.id}" title="${lsEsc(bordNaam(l, m))}"${l.duim ? ` style="background-image:url(${l.duim})"` : ''}></span>`).join('');
   const hwk = hw.map(bgHwKnop).join(''), meer = (ev.eigen ? `<button class="bg-meer" data-afspraak="${lsEsc(ev.u)}" title="Afspraak wijzigen of verwijderen">${MEER_SVG}</button>` : '');
-  return `<div class="bg-slot${m ? ' klas' : ''}${ev.eigen ? ' eigen' : ''}${ev.x ? ' vervallen' : ''}${tn ? ' toets' : ''}${bij.length ? ' met' : ''}" role="button" tabindex="0" data-slot="${lsEsc(ev.u)}"${alle.length ? ` data-open="${(bij[0] || alle[0]).id}"` : ''}${k ? ` style="--kk:${k};--kl:${kl}"` : ''} title="${alle.length ? 'Bord openen' : ev.eigen ? 'Bord maken voor deze afspraak' : 'Bord maken voor deze les'}"><span class="stk"><span class="st">${uurMin(ev.s)}–${uurMin(ev.e)}${ev.x ? ' · vervalt' : ''}</span><span class="sn">${lsEsc(roosterGroep(ev) ? klasNaam(roosterGroep(ev).naam) : tn || ev.t)}</span>${ev.p || hwk ? `<span class="srij">${ev.p ? `<span class="sp">${lsEsc(ev.p)}</span>` : ''}${hwk}</span>` : ''}${bij.length ? (bij.some(l => l.naam && l.naam !== ev.t) ? `<span class="sb">${lsEsc(bij.map(l => l.naam).filter(Boolean).join(' · '))}</span>` : '') : '<span class="splus">+ bord</span>'}${ev.x && m && (alle.length || hw.length) ? `<button class="bg-schuif" data-schuif="${lsEsc(ev.u)}">Vervalt · naar volgende les</button>` : ''}</span>${duimen || meer ? `<span class="sdn">${meer}${duimen}</span>` : ''}</div>`;
+  return `<div class="bg-slot${m ? ' klas' : ''}${ev.eigen ? ' eigen' : ''}${ev.x ? ' vervallen' : ''}${tn ? ' toetsles' : ''}${bij.length ? ' met' : ''}" role="button" tabindex="0" data-slot="${lsEsc(ev.u)}"${alle.length ? ` data-open="${(bij[0] || alle[0]).id}"` : ''}${k ? ` style="--kk:${k};--kl:${kl}"` : ''} title="${alle.length ? 'Bord openen' : ev.eigen ? 'Bord maken voor deze afspraak' : 'Bord maken voor deze les'}"><span class="stk"><span class="st">${uurMin(ev.s)}–${uurMin(ev.e)}${ev.p ? `<span class="sp1"> · ${lsEsc(ev.p)}</span>` : ''}${ev.x ? ' · vervalt' : ''}</span><span class="srij"><span class="sn">${lsEsc(roosterGroep(ev) ? klasNaam(roosterGroep(ev).naam) : tn || ev.t)}${ev.p ? `<span class="sp2"> · ${lsEsc(ev.p)}</span>` : ''}</span>${hwk}</span>${bij.length ? (bij.some(l => l.naam && l.naam !== ev.t) ? `<span class="sb">${lsEsc(bij.map(l => l.naam).filter(Boolean).join(' · '))}</span>` : '') : ''}${ev.x && m && (alle.length || hw.length) ? `<button class="bg-schuif" data-schuif="${lsEsc(ev.u)}">Vervalt · naar volgende les</button>` : ''}</span>${duimen || meer || !alle.length ? `<span class="sdn">${meer}${duimen || (alle.length ? '' : '<span class="splus" aria-hidden="true">+</span>')}</span>` : ''}</div>`;
 }
 async function lesSchuif(u) {   // een les vervalt: het bord en het huiswerk naar de volgende les van die klas
   const ev = roosterEv(u); if (!ev) return; const mappen = await lsDoe('mappen', 'alle').catch(() => []), m = roosterKlas(ev, mappen); if (!m) return;
@@ -8442,13 +8446,20 @@ function bgKaart(l, m) {
   const k = kKleur(m), kl = (mapKleur(m) || [])[2];   // de streep in de klaskleur, de kaart in een lichte tint ervan
   return `<div class="bg-kaart${l.id === bordData.lesId ? ' nu' : ''}" role="button" tabindex="0" data-les="${l.id}"${k ? ` style="--kk:${k};--kl:${kl}"` : ''}><span class="kd"${l.duim ? ` style="background-image:url(${l.duim})"` : ''}></span><span class="kt"><span class="kn">${lsEsc(l.naam || bordGemaakt(l))}</span><span class="kk">${m ? lsEsc(m.naam) : 'Geen klas'}</span></span></div>`;
 }
+function bgLesInfo(l) {   // bij een klas: het lesuur en of er huiswerk is (de klas en de datum staan er al)
+  const ev = l.rooster && roosterEv(l.rooster), uit = [];
+  if (ev) uit.push(uurMin(ev.s) + '–' + uurMin(ev.e)); else if (!l.datum) uit.push(bordGemaakt(l));
+  if (l.datum && typeof HW !== 'undefined' && HW.lijst.some(h => h.kid === l.map && h.datum === l.datum)) uit.push('huiswerk');
+  return uit;
+}
 function bgRij(l, m, metKlas) {
-  const k = kKleur(m), info = [datumKort(l.datum)]; if (metKlas) info.push(m ? m.naam : 'geen klas'); if (l.verdeler && metKlas) info.push(l.verdeler);
-  return `<div class="bg-rij${l.id === bordData.lesId ? ' nu' : ''}" role="button" tabindex="0" data-les="${l.id}"><span class="kd"${l.duim ? ` style="background-image:url(${l.duim})"` : ''}></span><span class="kt"><div class="kn">${lsEsc(bordNaam(l, m))}</div><div class="kk">${lsEsc(info.join(' · '))}</div></span><button class="bg-meer" data-meer="${l.id}" title="Naam, datum, klas, kopie, verwijderen">${MEER_SVG}</button></div>`;
+  const k = kKleur(m), info = metKlas ? [datumKort(l.datum)] : l.naam && l.datum ? [datumKort(l.datum)] : []; if (metKlas) info.push(m ? m.naam : 'geen klas'); if (l.verdeler && metKlas) info.push(l.verdeler); if (!metKlas) info.push(...bgLesInfo(l));
+  const kop = metKlas ? bordNaam(l, m) : l.naam || (l.datum ? datumKort(l.datum) : 'Zonder datum');
+  return `<div class="bg-rij${l.id === bordData.lesId ? ' nu' : ''}" role="button" tabindex="0" data-les="${l.id}"><span class="kd"${l.duim ? ` style="background-image:url(${l.duim})"` : ''}></span><span class="kt"><div class="kn">${lsEsc(kop)}</div>${info.length ? `<div class="kk">${lsEsc(info.join(' · '))}</div>` : ''}</span><button class="bg-meer" data-meer="${l.id}" title="Naam, datum, klas, kopie, verwijderen">${MEER_SVG}</button></div>`;
 }
 function bgTegel(l, m) {
   const k = kKleur(m);
-  return `<div class="tegel${l.id === bordData.lesId ? ' nu' : ''}" role="button" tabindex="0" data-les="${l.id}"${k ? ` style="--kk:${k}"` : ''}><span class="duim"${l.duim ? ` style="background-image:url(${l.duim})"` : ''}></span><span class="tnaam">${lsEsc(bordNaam(l, m))}</span><span class="tdatum">${lsEsc(datumKort(l.datum) + (m ? ' · ' + m.naam : ''))}</span><button class="tmeer" data-meer="${l.id}" title="Naam, datum, klas, kopie, verwijderen">${MEER_SVG}</button></div>`;
+  return `<div class="tegel${l.id === bordData.lesId ? ' nu' : ''}" role="button" tabindex="0" data-les="${l.id}"${k ? ` style="--kk:${k}"` : ''}><span class="duim"${l.duim ? ` style="background-image:url(${l.duim})"` : ''}></span><span class="tnaam">${lsEsc(l.naam || (l.datum ? datumKort(l.datum) : 'Zonder datum'))}</span><span class="tdatum">${lsEsc((l.naam && l.datum ? [datumKort(l.datum)] : []).concat(bgLesInfo(l)).join(' · '))}</span><button class="tmeer" data-meer="${l.id}" title="Naam, datum, klas, kopie, verwijderen">${MEER_SVG}</button></div>`;
 }
 const PIJL_L = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>', PIJL_R = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
 async function bgToon(stil) {
@@ -8482,11 +8493,11 @@ async function bgToon(stil) {
     h += `<div class="bg-weeknav"><button class="bg-pijl" data-week="-1" title="Vorige week">${PIJL_L}</button><b>Week ${weekNr(ma)} · ${bereik}</b><button class="bg-pijl" data-week="1" title="Volgende week">${PIJL_R}</button>${ymd(ma) !== ymd(maandagVan(new Date())) ? '<button class="bg-klein" data-week="0">Vandaag</button>' : ''}</div>`;
     if (rooster.fout && (rooster.url || rooster.ev.length)) h += `<div class="bg-roosterfout">${lsEsc(rooster.fout)}</div>`;
     h += `<div class="bg-week" style="--dagen:${n}">` + Array.from({ length: n }, (_, i) => { const d = plusDagen(ma, i), s = ymd(d), lijst = opDag(d);
-      return `<div class="bg-dag${s === vandaag ? ' vandaag' : ''}${lijst.length || roosterOpDag(s).length ? '' : ' leeg'}" data-dag="${s}">${(() => { const inh = dagInhoud(s, lijst); return `<h3>${DAG_KORT[d.getDay()]} ${d.getDate()} ${MAAND_KORT[d.getMonth()]}${s === vandaag ? ' <small>· vandaag</small>' : ''}</h3>` + (dagHw.length ? `<div class="bg-daghw">${dagHw.map(h => bgHwRij(h, mappen)).join('')}</div>` : '') + (inh || dagHw.length ? inh : '<div class="bg-geen">Geen lessen</div>'); })()}<button class="bg-plus" data-plus="${s}">+ afspraak</button></div>`; }).join('') + '</div>';
+      return `<div class="bg-dag${s === vandaag ? ' vandaag' : ''}${lijst.length || roosterOpDag(s).length ? '' : ' leeg'}" data-dag="${s}">${(() => { const inh = dagInhoud(s, lijst); return `<h3><span>${DAG_KORT[d.getDay()]} ${d.getDate()} ${MAAND_KORT[d.getMonth()]}${s === vandaag ? ' <small>· vandaag</small>' : ''}</span><button class="bg-plus" data-plus="${s}" title="Afspraak toevoegen" aria-label="Afspraak toevoegen">+</button></h3>` + (dagHw.length ? `<div class="bg-daghw">${dagHw.map(h => bgHwRij(h, mappen)).join('')}</div>` : '') + (inh || dagHw.length ? inh : '<div class="bg-geen">Geen lessen</div>'); })()}</div>`; }).join('') + '</div>';
     const zonder = lessen.filter(l => !l.datum).sort((a, b) => b.gewijzigd - a.gewijzigd);
     h += zonder.length ? `<div class="bg-zonder" data-dag=""><div class="bg-sectie"><h2>Zonder datum</h2><span>nog niet ingepland</span></div><div class="bg-zlijst">${zonder.map(l => bgKaart(l, mapVan(l.map))).join('')}</div></div>`
       : (lessen.length ? '<div class="bg-zonder alleen" data-dag="">Hierheen slepen: zonder datum</div>' : '');
-    if (!lessen.length && !rooster.ev.length) h += '<div class="bg-leeg">Nog geen borden. Tik op <b>+ Nieuw bord</b>, of op <b>+ afspraak</b> bij een dag.<br>Met <b>+ Afspraak</b> zet je zelf iets in je rooster.</div>';
+    if (!lessen.length && !rooster.ev.length) h += '<div class="bg-leeg">Nog geen borden. Tik op <b>+ Nieuw bord</b>, of op <b>+</b> bij een dag.<br>Met <b>+ Afspraak</b> zet je zelf iets in je rooster.</div>';
   } else {
     const hier = lessen.filter(l => l.map === bgTab);
     const sorteer = bgSort === 'naam' ? (a, b) => a.naam.localeCompare(b.naam, 'nl', { numeric: true }) : (a, b) => (b.datum || '9').localeCompare(a.datum || '9') || b.gewijzigd - a.gewijzigd;
@@ -8823,14 +8834,14 @@ async function bordVenster(soort, l, focus) {
   $('bvKlas').innerHTML = (!bvRooster && !bvVrij ? (kies ? '' : '<option value="" disabled selected>Kies een klas…</option>') : '<option value="">Geen klas</option>') + mappen.map(m => `<option value="${m.id}"${m.id === kies ? ' selected' : ''}>${lsEsc(m.naam)}</option>`).join('') + '<option value="+">Nieuwe klas…</option>';
   $('bvTitel').textContent = rEv ? `Nieuw bord · ${uurMin(rEv.s)} ${rEv.t}` : soort === 'nieuw' ? 'Nieuw bord' : soort === 'kopie' ? 'Kopie maken' : 'Bord wijzigen';
   $('bvOk').textContent = soort === 'nieuw' ? 'Maken' : soort === 'kopie' ? 'Kopie maken' : 'Opslaan';
-  $('bvNaamRij').hidden = false; $('bvNaamKop').textContent = soort === 'nieuw' && !bvRooster ? 'Waar gaat dit bord over? (mag leeg)' : 'Naam';
+  $('bvNaamRij').hidden = false; $('bvNaamKop').textContent = soort === 'nieuw' && !bvRooster ? 'Waar gaat dit bord over? (mag leeg)' : 'Onderwerp (mag leeg)';
   $('bvNaam').placeholder = 'Onderwerp, bijvoorbeeld §4.1 De top van een parabool';
   $('bvNaam').value = soort === 'nieuw' ? '' : l.naam; $('bvVerdeler').value = (l && l.verdeler) || '';
   bvZetDatum(soort === 'kopie' ? vandaagYmd() : l && l.datum !== undefined ? l.datum : vandaagYmd());
   $('bvInktRij').hidden = soort !== 'kopie'; $('bvInkt').checked = false;
   if (bvVrij) { bvLesKnoppen(); bvLesU = l.rooster; bvZetDatum(bvDag); } else bvLesKnoppen(soort === 'wijzig' ? l.rooster || '' : undefined);
   bvVerdelers(); $('bordVenster').showModal();
-  const f = $(focus || 'bvNaam'); if (!TELEFOON && f && f.focus) { f.focus(); if (soort === 'nieuw' && f.setSelectionRange) f.setSelectionRange(f.value.length, f.value.length); else if (f.select) f.select(); }   // nieuw: de cursor achter 'P2 · Les 5 · ', meteen een onderwerp typen
+  const f = focus && $(focus); if (!TELEFOON && f && f.focus) { f.focus(); if (soort === 'nieuw' && f.setSelectionRange) f.setSelectionRange(f.value.length, f.value.length); else if (f.select) f.select(); }   // nieuw: de cursor achter 'P2 · Les 5 · ', meteen een onderwerp typen
 }
 // het vinkje (Enter) op het schermtoetsenbord van een tablet of telefoon: alleen het toetsenbord dicht, je blijft in het venster; op een computer maakt Enter het bord
 ['bvNaam', 'bvVerdeler'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault();
@@ -8841,7 +8852,7 @@ $('bvOk').addEventListener('click', async () => {
   $('bordVenster').close();
   if (bvSoort === 'wijzig') {
     const l = await lsDoe('lessen', 'een', bvLes.id); if (!l) return;
-    Object.assign(l, { naam: naam || l.naam, map, verdeler, datum }); if (bvLesU) l.rooster = bvLesU; else delete l.rooster;   // een andere datum: niet meer aan de oude les
+    Object.assign(l, { naam, map, verdeler, datum }); if (bvLesU) l.rooster = bvLesU; else delete l.rooster;   // een andere datum: niet meer aan de oude les
     l.les.naam = l.naam; await lsDoe('lessen', 'zet', l);
     if (bordData.lesId === l.id) { bordData.lesNaam = l.naam; opslag.schrijf('bord', bordData); }
     return bgToon();
