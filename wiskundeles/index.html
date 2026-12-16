@@ -8640,7 +8640,7 @@ async function wlWidgetMain(DATA) {   // dit draait in Scriptable, niet in de ap
   const kleur = e => { const g = roosterGroep(e); return (g && DATA.kleur[g.key]) || null; };
   const fam = config.widgetFamily || 'large', nu = Date.now(), dagen = [0], aantal = fam === 'small' ? 1 : fam === 'large' ? 4 : 2;
   for (let n = 1; dagen.length < aantal && n < 10; n++) { const d = new Date(nu); d.setDate(d.getDate() + n); if (d.getDay() % 6 || ev.some(e => ymd(new Date(e.s)) === ymd(d))) dagen.push(n); }   // vandaag en de volgende dagen (groot: vier); het weekend alleen als er iets is
-  const groot = fam === 'large', max = groot ? 6 : 5, W = fam === 'small' ? 130 : 152, H = 20;   // W: breedte van een kolom, H: hoogte van een les (punten)
+  const groot = fam === 'large', max = groot ? 7 : 6, W = fam === 'small' ? 130 : 152;   // W: breedte van een kolom (punten); max: zoveel lessen passen per dag
   const w = new ListWidget(); w.backgroundColor = D('#fbf8f2', '#1c1b1f'); w.setPadding(12, 12, 10, 12); w.url = DATA.app; w.refreshAfterDate = new Date(nu + 15 * 6e4);
   let rij;   // twee dagen naast elkaar; groot: nog twee eronder
   dagen.forEach((n, i) => {
@@ -8655,23 +8655,23 @@ async function wlWidgetMain(DATA) {   // dit draait in Scriptable, niet in de ap
     let lijst = ev.filter(e => ymd(new Date(e.s)) === ymd(d)).sort((a, b) => a.s - b.s);
     const eerder = !n && lijst.some(e => e.e <= nu); if (eerder) lijst = lijst.filter(e => e.e > nu);   // vandaag: wat voorbij is valt weg
     if (!lijst.length) { const t = kol.addText(eerder ? 'Geen lessen meer' : 'Geen lessen'); t.font = Font.systemFont(11); t.textColor = SOFT; }
-    const toon = lijst.slice(0, lijst.length > max ? max - 1 : max);
+    const toon = lijst.slice(0, lijst.length > max ? max - 1 : max), H = lijst.length > max - 1 ? 17 : 20;   // hoogte van een les: iets lager als het vol is
     toon.forEach((e, j) => {
       const k = kleur(e), tt = toets(e), kk = tt ? '#b3362d' : k ? k.k : '#a89d88', voorbij = !n && e.e <= nu, bezig = !n && e.s <= nu && e.e > nu, laatste = j === toon.length - 1;
       const r = kol.addStack(); r.layoutHorizontally(); r.centerAlignContent(); r.size = new Size(W, H);
       // het bolletje aan de tijdlijn; de les van nu met een ring
-      const bol = r.addStack(); bol.layoutVertically(); bol.centerAlignContent(); bol.size = new Size(12, H);
+      const bol = r.addStack(); bol.layoutVertically(); bol.centerAlignContent(); bol.size = new Size(10, H);
       const lijn = (h, zicht) => { const s = bol.addStack(); s.size = new Size(1, h); s.backgroundColor = zicht ? LIJN : GEEN; };
       const bh = bezig ? 12 : 8; lijn((H - bh) / 2, j > 0);
       const b = bol.addStack(); b.size = new Size(bh, bh); b.cornerRadius = bh / 2;
       if (bezig) { b.backgroundColor = A(kk, 0.3); b.setPadding(2, 2, 2, 2); const bi = b.addStack(); bi.size = new Size(8, 8); bi.cornerRadius = 4; bi.backgroundColor = new Color(kk); }
       else b.backgroundColor = voorbij ? A(kk, 0.35) : new Color(kk);
       lijn((H - bh) / 2, !laatste || bezig);
-      r.addSpacer(5);
-      const a = r.addText(uur(e.s) + '–' + uur(e.e)); a.font = Font.semiboldSystemFont(10); a.textColor = bezig ? INK : SOFT; a.lineLimit = 1; r.addSpacer(5);
+      r.addSpacer(4);
+      const a = r.addText(uur(e.s) + '–' + uur(e.e)); a.font = Font.semiboldSystemFont(9.5); a.textColor = bezig ? INK : SOFT; a.lineLimit = 1; r.addSpacer(4);
       // bij een toets: het vak (gs) wel, de docent (dk) niet
       const nm = naam(e), rest = tt ? nm.replace(/^toets\s*(-\s*)?/i, '').split(/\s+-\s+/).filter((x, i) => !i || !/^[a-z]{2,3}$/i.test(x))[0] || '' : '';   // bij een toets alleen het vak
-      let tn = tt ? 'Toets' + (rest ? ' ' + rest : '') : nm; if (tn.length > 11) tn = tn.slice(0, 10).trim() + '…';   // een lange naam inkorten: de tijd en het lokaal blijven heel
+      let tn = tt ? 'Toets' + (rest ? ' ' + rest : '') : nm; if (tn.length > 10) tn = tn.slice(0, 9).trim() + '…';   // een lange naam inkorten: de tijd en het lokaal blijven heel
       const t = r.addText(tn); t.font = Font.boldSystemFont(11); t.lineLimit = 1; t.minimumScaleFactor = 0.8;
       t.textColor = tt ? ROOD : bezig && k ? D(kk, meng(kk, 0.45)) : INK;
       r.addSpacer();
@@ -8680,10 +8680,10 @@ async function wlWidgetMain(DATA) {   // dit draait in Scriptable, niet in de ap
       else if (e.p) { c = r.addText(e.p); c.font = Font.systemFont(10); c.textColor = SOFT; c.lineLimit = 1; }
       if (voorbij) [a, t, c].forEach(x => { if (x) x.textOpacity = 0.4; });
       if (bezig) {   // een dun balkje onder de les van nu: hoe ver de les al is
-        const p = Math.max(0.04, Math.min(1, (nu - e.s) / (e.e - e.s))), bw = W - 17;
+        const p = Math.max(0.04, Math.min(1, (nu - e.s) / (e.e - e.s))), bw = W - 14;
         const bar = kol.addStack(); bar.layoutHorizontally(); bar.size = new Size(W, 3);
-        const bl = bar.addStack(); bl.layoutVertically(); bl.centerAlignContent(); bl.size = new Size(12, 3); const bs = bl.addStack(); bs.size = new Size(1, 3); bs.backgroundColor = laatste ? GEEN : LIJN;
-        bar.addSpacer(5); const bg = bar.addStack(); bg.layoutHorizontally(); bg.size = new Size(bw, 2); bg.cornerRadius = 1; bg.backgroundColor = A(kk, 0.25);
+        const bl = bar.addStack(); bl.layoutVertically(); bl.centerAlignContent(); bl.size = new Size(10, 3); const bs = bl.addStack(); bs.size = new Size(1, 3); bs.backgroundColor = laatste ? GEEN : LIJN;
+        bar.addSpacer(4); const bg = bar.addStack(); bg.layoutHorizontally(); bg.size = new Size(bw, 2); bg.cornerRadius = 1; bg.backgroundColor = A(kk, 0.25);
         const vol = bg.addStack(); vol.size = new Size(Math.round(bw * p), 2); vol.cornerRadius = 1; vol.backgroundColor = new Color(kk); bg.addSpacer();
       }
       const extra = groot && tt && toon.length < max - 1 && e.o || '';   // groot, als er plek is: bij een toets de omschrijving uit Somtoday eronder
