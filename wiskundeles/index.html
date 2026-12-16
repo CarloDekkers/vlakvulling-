@@ -8706,12 +8706,15 @@ async function widgetScript() {
   const data = { url: rooster.url || '', app: location.href.split('#')[0], kleur,
     eigen: (rooster.eigen || []).filter(e => e.e > nu - 864e5).map(e => Object.assign(kort(e), { eigen: 1 })),
     ev: rooster.url ? [] : rooster.ev.filter(e => e.s > nu - 864e5 && e.s < nu + 42 * 864e5).map(kort) };
-  return '// Rooster van vandaag en morgen, uit Wiskundeles (' + new Date().toLocaleDateString('nl-NL') + ').\n// Opnieuw maken (in Wiskundeles: ... > Widget voor je beginscherm) als je de kleur van een klas verandert.\n'
+  return '// Rooster uit Wiskundeles · widget met tijdlijn (gemaakt ' + new Date().toLocaleDateString('nl-NL') + ').\n// Opnieuw maken (in Wiskundeles: ... > Widget voor je beginscherm) als je de kleur van een klas verandert.\n'
     + 'const DATA = ' + JSON.stringify(data) + ';\n' + roosterGroep.toString() + '\n' + icsAfspraken.toString() + '\n' + '(' + wlWidgetMain.toString() + ')(DATA);\n';
 }
 async function widgetMaken() {
   if (!rooster.url && !rooster.ev.length) return melding('Koppel eerst je rooster (Rooster met een link)');
-  const ok = hwKopieer(await widgetScript());
+  // Safari kopieert alleen meteen bij het tikken: daarom een ClipboardItem met een belofte (het script wordt intussen gemaakt)
+  const tekst = widgetScript(); let ok = false;
+  try { if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) { await navigator.clipboard.write([new ClipboardItem({ 'text/plain': tekst.then(t => new Blob([t], { type: 'text/plain' })) })]); ok = true; } } catch (e) { ok = false; }
+  if (!ok) ok = hwKopieer(await tekst);
   alert((ok ? 'Het script voor de widget staat op het klembord.' : 'Kopiëren lukte niet.') + '\n\n'
     + '1. Installeer de gratis app Scriptable (App Store).\n2. Open Scriptable, tik op + en plak het script. Geef het als naam bijvoorbeeld Rooster.\n'
     + '3. Houd je beginscherm ingedrukt, tik op + (of Wijzig > Voeg widget toe), kies Scriptable en een middelgrote of grote widget.\n'
