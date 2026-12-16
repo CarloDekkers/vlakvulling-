@@ -8594,12 +8594,12 @@ async function wlWidgetMain(DATA) {   // dit draait in Scriptable, niet in de ap
       const streep = vak.addStack(); streep.size = new Size(4, 16); streep.backgroundColor = C(tt ? '#b3362d' : k ? k.k : '#c9bda6'); streep.cornerRadius = 2; vak.addSpacer(6);
       const a = vak.addText(uur(e.s)); a.font = Font.semiboldSystemFont(12); a.textColor = C(SOFT); a.lineLimit = 1; vak.addSpacer(5);
       // bij een toets: het vak (gs) wel, de docent (dk) niet
-      const nm = naam(e), rest = tt ? nm.replace(/^toets\s*(-\s*)?/i, '').split(/\s+-\s+/).filter((x, i) => !i || !/^[a-z]{2,3}$/i.test(x)).join(' - ') : '', b = vak.addText(tt ? 'Toets' : nm); b.font = Font.boldSystemFont(12.5); b.textColor = C(tt ? '#b3362d' : INK); b.lineLimit = 1; b.minimumScaleFactor = 0.75;
+      const nm = naam(e), rest = tt ? nm.replace(/^toets\s*(-\s*)?/i, '').split(/\s+-\s+/).filter((x, i) => !i || !/^[a-z]{2,3}$/i.test(x)).join(' - ') : '', b = vak.addText(tt ? 'Toets' + (rest ? ' ' + rest : '') : nm); b.font = Font.boldSystemFont(12.5); b.textColor = C(tt ? '#b3362d' : INK); b.lineLimit = 1;   // alle regels even groot
       if (e.p) { vak.addSpacer(5); const c = vak.addText(e.p); c.font = Font.systemFont(11.5); c.textColor = C(SOFT); c.lineLimit = 1; }
       vak.addSpacer();
       if (e.x) { const x = vak.addText('vervalt'); x.font = Font.italicSystemFont(10.5); x.textColor = C('#b3362d'); }
       if (!n && e.e < Date.now()) [a, b].forEach(t => { t.textOpacity = 0.45; });
-      const extra = [rest, e.o].filter(Boolean).join(' · ');
+      const extra = e.o || '';   // de omschrijving uit Somtoday (als die er is) op een eigen regel
       if (tt && extra) { const ob = kol.addStack(); ob.size = new Size(W, 0); ob.setPadding(1, 10, 0, 4); const o = ob.addText(extra); o.font = Font.systemFont(11); o.textColor = C('#b3362d'); o.lineLimit = 2; ob.addSpacer(); }   // bij een toets: de omschrijving uit Somtoday eronder
       kol.addSpacer(3);
     });
