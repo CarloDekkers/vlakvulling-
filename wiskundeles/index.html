@@ -8638,12 +8638,13 @@ async function wlWidgetMain(DATA) {   // dit draait in Scriptable, niet in de ap
     let d = String(e.t || '').split(/\s+-\s+/).map(x => x.trim()).filter(Boolean); if (d.length > 1 && (d[0] === e.p || /^\d+[a-z]?$/i.test(d[0]))) d.shift();
     if (!toets(e)) while (d.length > 1 && /^[a-z]{2,3}$/i.test(d[d.length - 1])) d.pop(); return d.join(' - ') || 'Afspraak'; };   // bij een toets alles: welk vak, welke toets
   const kleur = e => { const g = roosterGroep(e); return (g && DATA.kleur[g.key]) || null; };
-  const fam = config.widgetFamily || 'large', nu = Date.now(), dagen = fam === 'small' ? [0] : [0, 1];
-  const groot = fam === 'large', max = groot ? 14 : 5, W = fam === 'small' ? 130 : 152, H = 20;   // W: breedte van een kolom, H: hoogte van een les (punten)
+  const fam = config.widgetFamily || 'large', nu = Date.now(), dagen = [0], aantal = fam === 'small' ? 1 : fam === 'large' ? 4 : 2;
+  for (let n = 1; dagen.length < aantal && n < 10; n++) { const d = new Date(nu); d.setDate(d.getDate() + n); if (d.getDay() % 6 || ev.some(e => ymd(new Date(e.s)) === ymd(d))) dagen.push(n); }   // vandaag en de volgende dagen (groot: vier); het weekend alleen als er iets is
+  const groot = fam === 'large', max = groot ? 6 : 5, W = fam === 'small' ? 130 : 152, H = 20;   // W: breedte van een kolom, H: hoogte van een les (punten)
   const w = new ListWidget(); w.backgroundColor = D('#fbf8f2', '#1c1b1f'); w.setPadding(12, 12, 10, 12); w.url = DATA.app; w.refreshAfterDate = new Date(nu + 15 * 6e4);
-  const rij = w.addStack(); rij.layoutHorizontally(); rij.topAlignContent();
+  let rij;   // twee dagen naast elkaar; groot: nog twee eronder
   dagen.forEach((n, i) => {
-    if (i) rij.addSpacer(9);
+    if (i % 2 === 0) { if (i) w.addSpacer(10); rij = w.addStack(); rij.layoutHorizontally(); rij.topAlignContent(); } else rij.addSpacer(9);
     const d = new Date(nu); d.setDate(d.getDate() + n);
     const kol = rij.addStack(); kol.layoutVertically(); kol.size = new Size(W, 0);
     // de kop: een groot dagnummer met de dag ernaast
@@ -8652,7 +8653,7 @@ async function wlWidgetMain(DATA) {   // dit draait in Scriptable, niet in de ap
     const dw = kop.addStack(); dw.setPadding(0, 0, 3, 0); const dg = dw.addText(DAG[d.getDay()].toUpperCase()); dg.font = Font.boldSystemFont(10.5); dg.textColor = n ? SOFT : GROEN; dg.lineLimit = 1;
     kol.addSpacer(4);
     let lijst = ev.filter(e => ymd(new Date(e.s)) === ymd(d)).sort((a, b) => a.s - b.s);
-    const eerder = !groot && !n && lijst.some(e => e.e <= nu); if (eerder) lijst = lijst.filter(e => e.e > nu);   // middelgroot: wat voorbij is valt weg
+    const eerder = !n && lijst.some(e => e.e <= nu); if (eerder) lijst = lijst.filter(e => e.e > nu);   // vandaag: wat voorbij is valt weg
     if (!lijst.length) { const t = kol.addText(eerder ? 'Geen lessen meer' : 'Geen lessen'); t.font = Font.systemFont(11); t.textColor = SOFT; }
     const toon = lijst.slice(0, lijst.length > max ? max - 1 : max);
     toon.forEach((e, j) => {
@@ -8669,8 +8670,9 @@ async function wlWidgetMain(DATA) {   // dit draait in Scriptable, niet in de ap
       r.addSpacer(5);
       const a = r.addText(uur(e.s) + '–' + uur(e.e)); a.font = Font.semiboldSystemFont(10); a.textColor = bezig ? INK : SOFT; a.lineLimit = 1; r.addSpacer(5);
       // bij een toets: het vak (gs) wel, de docent (dk) niet
-      const nm = naam(e), rest = tt ? nm.replace(/^toets\s*(-\s*)?/i, '').split(/\s+-\s+/).filter((x, i) => !i || !/^[a-z]{2,3}$/i.test(x)).join(' - ') : '';
-      const t = r.addText(tt ? 'Toets' + (rest ? ' ' + rest : '') : nm); t.font = Font.boldSystemFont(11); t.lineLimit = 1; t.minimumScaleFactor = 0.8;
+      const nm = naam(e), rest = tt ? nm.replace(/^toets\s*(-\s*)?/i, '').split(/\s+-\s+/).filter((x, i) => !i || !/^[a-z]{2,3}$/i.test(x))[0] || '' : '';   // bij een toets alleen het vak
+      let tn = tt ? 'Toets' + (rest ? ' ' + rest : '') : nm; if (tn.length > 11) tn = tn.slice(0, 10).trim() + '…';   // een lange naam inkorten: de tijd en het lokaal blijven heel
+      const t = r.addText(tn); t.font = Font.boldSystemFont(11); t.lineLimit = 1; t.minimumScaleFactor = 0.8;
       t.textColor = tt ? ROOD : bezig && k ? D(kk, meng(kk, 0.45)) : INK;
       r.addSpacer();
       let c = null;
@@ -8684,8 +8686,8 @@ async function wlWidgetMain(DATA) {   // dit draait in Scriptable, niet in de ap
         bar.addSpacer(5); const bg = bar.addStack(); bg.layoutHorizontally(); bg.size = new Size(bw, 2); bg.cornerRadius = 1; bg.backgroundColor = A(kk, 0.25);
         const vol = bg.addStack(); vol.size = new Size(Math.round(bw * p), 2); vol.cornerRadius = 1; vol.backgroundColor = new Color(kk); bg.addSpacer();
       }
-      const extra = groot && tt && e.o || '';   // groot: bij een toets de omschrijving uit Somtoday eronder
-      if (extra) { const ob = kol.addStack(); ob.size = new Size(W, 0); ob.setPadding(0, 22, 2, 4); const o = ob.addText(extra); o.font = Font.systemFont(10); o.textColor = ROOD; o.lineLimit = 2; ob.addSpacer(); }
+      const extra = groot && tt && toon.length < max - 1 && e.o || '';   // groot, als er plek is: bij een toets de omschrijving uit Somtoday eronder
+      if (extra) { const ob = kol.addStack(); ob.size = new Size(W, 0); ob.setPadding(0, 22, 2, 4); const o = ob.addText(extra); o.font = Font.systemFont(10); o.textColor = ROOD; o.lineLimit = 1; ob.addSpacer(); }
     });
     if (lijst.length > max) { kol.addSpacer(1); const t = kol.addText('+ ' + (lijst.length - max + 1) + ' meer'); t.font = Font.systemFont(10.5); t.textColor = SOFT; }
   });
