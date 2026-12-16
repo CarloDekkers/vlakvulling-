@@ -1027,7 +1027,7 @@ html:not(.telefoon) .bg-tabs{flex-wrap:wrap;overflow-x:visible}
 #bordVenster .chips input[hidden],#afVenster .chips input[hidden],#bordVenster .chips button[hidden],#bordVenster .chips[hidden],#bordVenster .bv-meer[hidden]{display:none}
 #bordVenster .veldkop,#afVenster .veldkop{display:block;margin:14px 0 0;font-weight:800;font-size:14px;color:var(--soft)}
 #bordVenster .vink{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:700;font-size:16px}#bordVenster .vink input{width:22px;height:22px;accent-color:var(--acc)}
-#bordVenster .vink[hidden]{display:none}
+#bordVenster .vink[hidden],#bvNaamRij[hidden]{display:none}
 .bg-geen{display:none}
 #bordVenster .rij2{display:flex;gap:10px}#bordVenster .rij2>*{flex:1;min-width:0}
 @media (max-width:760px){.bg-week{grid-template-columns:1fr;gap:4px}.bg-slot .sd{width:60px}.bg-dag{background:none;border:0;padding:4px 0;min-height:0;gap:8px}.bg-dag.vandaag{border:0;padding:4px 0}.bg-dag.vandaag h3{color:var(--acc)}
@@ -1585,7 +1585,7 @@ Controleer: kloppen berekeningen en figuren, staat alles (ook svg) in één code
 <dialog id="bordVenster" class="klein">
   <div class="dkop"><h2 id="bvTitel">Nieuw bord</h2><button class="ik" data-sluit title="Annuleren"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="dinh">
-    <label class="veld">Naam<input id="bvNaam" autocomplete="off" enterkeyhint="done" placeholder="Onderwerp, bijvoorbeeld §4.1 De top van een parabool"></label>
+    <label class="veld" id="bvNaamRij"><span id="bvNaamKop">Naam</span><input id="bvNaam" autocomplete="off" enterkeyhint="done" placeholder="Onderwerp, bijvoorbeeld §4.1 De top van een parabool"></label>
     <div class="rij2">
       <label class="veld">Klas<select id="bvKlas"></select></label>
       <label class="veld" hidden>Verdeler<input id="bvVerdeler" list="bvVerdelers" autocomplete="off" enterkeyhint="done" placeholder="Bijvoorbeeld H4 Werken met formules"></label>
@@ -8078,7 +8078,7 @@ async function toonLessen(map) {
   if (!lsMap) hier.push(...lessen.filter(l => l.map && !mappen.some(m => m.id === l.map)));
   const mapTegels = lsMap ? '' : mappen.sort((a, b) => a.naam.localeCompare(b.naam, 'nl')).map(m => { const n = lessen.filter(l => l.map === m.id).length;
     const k = mapKleur(m); return `<div class="tegel map" role="button" tabindex="0" data-map="${m.id}"${k ? ` style="--mk:${k[1]};--ml:${k[2]};--mf:${k[3]}"` : ''}><span class="duim">${MAP_SVG}</span><span class="tnaam">${lsEsc(m.naam)}</span><span class="tdatum">${n === 1 ? '1 les' : n + ' lessen'}</span><button class="tmeer" data-mmeer="${m.id}" title="Map: naam wijzigen of verwijderen">${MEER_SVG}</button></div>`; }).join('');
-  const lesTegels = hier.map(l => `<div class="tegel${l.id === bordData.lesId ? ' nu' : ''}" role="button" tabindex="0" data-les="${l.id}"><span class="duim"${l.duim ? ` style="background-image:url(${l.duim})"` : ''}></span><span class="tnaam">${lsEsc(l.naam)}</span><span class="tdatum">${lsDatum(l.gewijzigd)}</span><button class="tmeer" data-lmeer="${l.id}" title="Les: naam wijzigen, verplaatsen, verwijderen">${MEER_SVG}</button></div>`).join('');
+  const lesTegels = hier.map(l => `<div class="tegel${l.id === bordData.lesId ? ' nu' : ''}" role="button" tabindex="0" data-les="${l.id}"><span class="duim"${l.duim ? ` style="background-image:url(${l.duim})"` : ''}></span><span class="tnaam">${lsEsc(bordNaam(l))}</span><span class="tdatum">${lsDatum(l.gewijzigd)}</span><button class="tmeer" data-lmeer="${l.id}" title="Les: naam wijzigen, verplaatsen, verwijderen">${MEER_SVG}</button></div>`).join('');
   $('lsTegels').innerHTML = mapTegels + lesTegels;
   const leeg = !mapTegels && !lesTegels; $('lsLeeg').hidden = !leeg;
   if (leeg) $('lsLeeg').innerHTML = lsMap ? 'Deze map is nog leeg.<br>Kies bij <b>Les opslaan</b> deze map om hier een les te bewaren.' : 'Nog geen lessen opgeslagen.<br>Kies <b>Les opslaan</b> om het bord hier te bewaren. Met <b>Nieuwe map</b> maak je bijvoorbeeld een map per klas.';
@@ -8120,9 +8120,9 @@ async function lesMenu(id) {
     if (dub) { if (!confirm(`In "${m.naam}" staat al een les "${dub.naam}". Die vervangen door deze les?`)) return; await lsDoe('lessen', 'weg', dub.id); }
     l.map = m.id; await lsDoe('lessen', 'zet', l); toonLessen(); melding(`Verplaatst naar ${m.id ? '"' + m.naam + '"' : 'Lessen'}`); } }))) });
   items.push({ ik: 'map', t: 'Nieuwe map en daarheen verplaatsen', f: async () => { const m = await nieuweMap(); if (!m) return; l.map = m.id; await lsDoe('lessen', 'zet', l); toonLessen(); } });
-  items.push({ ik: 'bestand', t: 'Bewaren als bestand', k: 'Om door te sturen of op een andere iPad te openen', f: () => lesBestandOpslaan(l.naam + '.les', l.les) }, '-');
-  items.push({ ik: 'weg', t: 'Verwijderen', rood: true, f: async () => { if (!confirm(`"${l.naam}" verwijderen? Dit kun je niet ongedaan maken.`)) return; await lsDoe('lessen', 'weg', id); if (bordData.lesId === id) { delete bordData.lesId; bewaarBord(); } toonLessen(); } });
-  tegelMenu(l.naam, items);
+  items.push({ ik: 'bestand', t: 'Bewaren als bestand', k: 'Om door te sturen of op een andere iPad te openen', f: () => lesBestandOpslaan(bordNaam(l) + '.les', l.les) }, '-');
+  items.push({ ik: 'weg', t: 'Verwijderen', rood: true, f: async () => { if (!confirm(`"${bordNaam(l)}" verwijderen? Dit kun je niet ongedaan maken.`)) return; await lsDoe('lessen', 'weg', id); if (bordData.lesId === id) { delete bordData.lesId; bewaarBord(); } toonLessen(); } });
+  tegelMenu(bordNaam(l), items);
 }
 async function mapMenu(id) {
   const m = await lsDoe('mappen', 'een', id); if (!m) return;
@@ -8177,6 +8177,10 @@ const schooljaarVan = s => { const d = uitYmd(s); return d.getMonth() >= 7 ? d.g
 const periodeVan = s => { if (!s) return 0; const j = schooljaarVan(s), g = PERIODE_START[j] || [j + '-10-26', (j + 1) + '-01-05', (j + 1) + '-03-29']; return 1 + g.filter(x => s >= x).length; };
 const maandagVan = d => plusDagen(d, -((d.getDay() + 6) % 7));
 function weekNr(d) { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7)); const j = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - j) / 864e5 + 1) / 7); }
+const bordGemaakt = l => 'gemaakt ' + datumKort(ymd(new Date(l.gemaakt || l.gewijzigd || Date.now())));
+// een bord zonder naam: de klas met de datum (of wanneer het gemaakt is)
+const bordNaam = (l, m) => l.naam || ((m = m || bgMappenLijst.find(x => x.id === l.map)) ? m.naam + ' · ' : '') + (l.datum ? datumKort(l.datum) : bordGemaakt(l));
+let bgMappenLijst = [];
 const datumKort = s => { if (!s) return 'geen datum'; const d = uitYmd(s); return DAG_KORT[d.getDay()] + ' ' + d.getDate() + ' ' + MAAND_KORT[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''); };
 const bordLeeg = () => bordData.lijnen.length === 0 && bordData.blokken.every(b => b.soort === 'leeg');
 /* alle borden; een les van vroeger zonder datum krijgt de dag waarop hij is opgeslagen */
@@ -8223,7 +8227,7 @@ async function bordOpenen(id) {
   if (id === bordData.lesId) return sluitBegin();
   const l = await lsDoe('lessen', 'een', id); if (!l) return;
   bewaarBordNu(); await bordInBieb(); await lesAutoBewaar();
-  zetBord(l.les, id); sluitBegin(); melding(l.naam);
+  zetBord(l.les, id); sluitBegin(); melding(bordNaam(l));
   if (!l.duim) setTimeout(duimBij, 1500);
 }
 function sluitBegin() { $('begin').hidden = $('bgWaas').hidden = true; document.body.classList.remove('begin-open'); huiswerkKnopBij();
@@ -8396,29 +8400,29 @@ const HW_BOEK = '<svg viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H18
 const bgHwKnop = h => `<button class="bg-hw" data-hw="${h.id}" title="Huiswerk">${HW_BOEK}</button>`;
 function bgSlot(ev, m, bij = [], hw = []) {   // een les uit het rooster; de borden die erbij horen staan rechts als kleine plaatjes, het huiswerk als boekje
   const k = kKleur(m), kl = (mapKleur(m) || [])[2];
-  const duimen = bij.map(l => `<span class="sd${l.id === bordData.lesId ? ' nu' : ''}" role="button" tabindex="0" data-les="${l.id}" title="${lsEsc(l.naam)}"${l.duim ? ` style="background-image:url(${l.duim})"` : ''}></span>`).join('');
+  const duimen = bij.map(l => `<span class="sd${l.id === bordData.lesId ? ' nu' : ''}" role="button" tabindex="0" data-les="${l.id}" title="${lsEsc(bordNaam(l, m))}"${l.duim ? ` style="background-image:url(${l.duim})"` : ''}></span>`).join('');
   const hwk = hw.map(bgHwKnop).join(''), meer = (ev.eigen ? `<button class="bg-meer" data-afspraak="${lsEsc(ev.u)}" title="Afspraak wijzigen of verwijderen">${MEER_SVG}</button>` : '');
-  return `<div class="bg-slot${m ? ' klas' : ''}${ev.eigen ? ' eigen' : ''}${ev.x ? ' vervallen' : ''}${bij.length ? ' met' : ''}" role="button" tabindex="0" data-slot="${lsEsc(ev.u)}"${bij.length ? ` data-open="${bij[0].id}"` : ''}${k ? ` style="--kk:${k};--kl:${kl}"` : ''} title="${bij.length ? 'Bord openen' : ev.eigen ? 'Bord maken voor deze afspraak' : 'Bord maken voor deze les'}"><span class="stk"><span class="st">${uurMin(ev.s)}–${uurMin(ev.e)}${ev.x ? ' · vervalt' : ''}</span><span class="sn">${lsEsc(roosterGroep(ev) ? klasNaam(roosterGroep(ev).naam) : ev.t)}</span>${ev.p || hwk ? `<span class="srij">${ev.p ? `<span class="sp">${lsEsc(ev.p)}</span>` : ''}${hwk}</span>` : ''}${bij.length ? (bij.some(l => l.naam !== ev.t) ? `<span class="sb">${lsEsc(bij.map(l => l.naam).join(' · '))}</span>` : '') : '<span class="splus">+ bord</span>'}</span>${duimen || meer ? `<span class="sdn">${meer}${duimen}</span>` : ''}</div>`;
+  return `<div class="bg-slot${m ? ' klas' : ''}${ev.eigen ? ' eigen' : ''}${ev.x ? ' vervallen' : ''}${bij.length ? ' met' : ''}" role="button" tabindex="0" data-slot="${lsEsc(ev.u)}"${bij.length ? ` data-open="${bij[0].id}"` : ''}${k ? ` style="--kk:${k};--kl:${kl}"` : ''} title="${bij.length ? 'Bord openen' : ev.eigen ? 'Bord maken voor deze afspraak' : 'Bord maken voor deze les'}"><span class="stk"><span class="st">${uurMin(ev.s)}–${uurMin(ev.e)}${ev.x ? ' · vervalt' : ''}</span><span class="sn">${lsEsc(roosterGroep(ev) ? klasNaam(roosterGroep(ev).naam) : ev.t)}</span>${ev.p || hwk ? `<span class="srij">${ev.p ? `<span class="sp">${lsEsc(ev.p)}</span>` : ''}${hwk}</span>` : ''}${bij.length ? (bij.some(l => l.naam && l.naam !== ev.t) ? `<span class="sb">${lsEsc(bij.map(l => l.naam).filter(Boolean).join(' · '))}</span>` : '') : '<span class="splus">+ bord</span>'}</span>${duimen || meer ? `<span class="sdn">${meer}${duimen}</span>` : ''}</div>`;
 }
 /* ---------- tekenen ---------- */
 let bgTab = opslag.lees('beginTab', 'week'), bgMaandag = maandagVan(new Date()), bgRaster = opslag.lees('beginRaster', false), bgSort = opslag.lees('beginSort', 'datum');
 const kKleur = (m) => { const k = mapKleur(m); return k ? k[1] : ''; };
 function bgKaart(l, m) {
   const k = kKleur(m), kl = (mapKleur(m) || [])[2];   // de streep in de klaskleur, de kaart in een lichte tint ervan
-  return `<div class="bg-kaart${l.id === bordData.lesId ? ' nu' : ''}" role="button" tabindex="0" data-les="${l.id}"${k ? ` style="--kk:${k};--kl:${kl}"` : ''}><span class="kd"${l.duim ? ` style="background-image:url(${l.duim})"` : ''}></span><span class="kt"><span class="kn">${lsEsc(l.naam)}</span><span class="kk">${m ? lsEsc(m.naam) : 'Geen klas'}</span></span></div>`;
+  return `<div class="bg-kaart${l.id === bordData.lesId ? ' nu' : ''}" role="button" tabindex="0" data-les="${l.id}"${k ? ` style="--kk:${k};--kl:${kl}"` : ''}><span class="kd"${l.duim ? ` style="background-image:url(${l.duim})"` : ''}></span><span class="kt"><span class="kn">${lsEsc(l.naam || bordGemaakt(l))}</span><span class="kk">${m ? lsEsc(m.naam) : 'Geen klas'}</span></span></div>`;
 }
 function bgRij(l, m, metKlas) {
   const k = kKleur(m), info = [datumKort(l.datum)]; if (metKlas) info.push(m ? m.naam : 'geen klas'); if (l.verdeler && metKlas) info.push(l.verdeler);
-  return `<div class="bg-rij${l.id === bordData.lesId ? ' nu' : ''}" role="button" tabindex="0" data-les="${l.id}"><span class="kd"${l.duim ? ` style="background-image:url(${l.duim})"` : ''}></span><span class="kt"><div class="kn">${lsEsc(l.naam)}</div><div class="kk">${lsEsc(info.join(' · '))}</div></span><button class="bg-meer" data-meer="${l.id}" title="Naam, datum, klas, kopie, verwijderen">${MEER_SVG}</button></div>`;
+  return `<div class="bg-rij${l.id === bordData.lesId ? ' nu' : ''}" role="button" tabindex="0" data-les="${l.id}"><span class="kd"${l.duim ? ` style="background-image:url(${l.duim})"` : ''}></span><span class="kt"><div class="kn">${lsEsc(bordNaam(l, m))}</div><div class="kk">${lsEsc(info.join(' · '))}</div></span><button class="bg-meer" data-meer="${l.id}" title="Naam, datum, klas, kopie, verwijderen">${MEER_SVG}</button></div>`;
 }
 function bgTegel(l, m) {
   const k = kKleur(m);
-  return `<div class="tegel${l.id === bordData.lesId ? ' nu' : ''}" role="button" tabindex="0" data-les="${l.id}"${k ? ` style="--kk:${k}"` : ''}><span class="duim"${l.duim ? ` style="background-image:url(${l.duim})"` : ''}></span><span class="tnaam">${lsEsc(l.naam)}</span><span class="tdatum">${lsEsc(datumKort(l.datum) + (m ? ' · ' + m.naam : ''))}</span><button class="tmeer" data-meer="${l.id}" title="Naam, datum, klas, kopie, verwijderen">${MEER_SVG}</button></div>`;
+  return `<div class="tegel${l.id === bordData.lesId ? ' nu' : ''}" role="button" tabindex="0" data-les="${l.id}"${k ? ` style="--kk:${k}"` : ''}><span class="duim"${l.duim ? ` style="background-image:url(${l.duim})"` : ''}></span><span class="tnaam">${lsEsc(bordNaam(l, m))}</span><span class="tdatum">${lsEsc(datumKort(l.datum) + (m ? ' · ' + m.naam : ''))}</span><button class="tmeer" data-meer="${l.id}" title="Naam, datum, klas, kopie, verwijderen">${MEER_SVG}</button></div>`;
 }
 const PIJL_L = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>', PIJL_R = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
 async function bgToon(stil) {
   if (!stil && typeof wolkLater === 'function') wolkLater(5000);   // na een wijziging in het overzicht: zo meteen bijwerken in de cloud
-  const { lessen, mappen } = await bgAlle(), mapVan = id => mappen.find(m => m.id === id);
+  const { lessen, mappen } = await bgAlle(), mapVan = id => mappen.find(m => m.id === id); bgMappenLijst = mappen;
   if (bgTab !== 'week' && !mapVan(bgTab)) bgTab = 'week';
   $('bgTerug').hidden = !bordData.lesId;
   $('bgTabs').innerHTML = `<button data-tab="week" class="${bgTab === 'week' ? 'aan' : ''}">Deze week</button>` + mappen.map(m => { const k = kKleur(m);
@@ -8428,7 +8432,7 @@ async function bgToon(stil) {
   $('bgTitel').innerHTML = zoek ? 'Zoeken' : dezeKlas ? (kKleur(dezeKlas) ? `<span class="mstip" style="background:${kKleur(dezeKlas)}"></span>` : '') + lsEsc(dezeKlas.naam) : 'Wiskundeles';
   let h = '';
   if (zoek) {
-    const gevonden = lessen.filter(l => lsZelfdeNaam(l.naam + ' ' + (l.verdeler || '') + ' ' + ((mapVan(l.map) || {}).naam || '')).includes(zoek)).sort((a, b) => (b.datum || '').localeCompare(a.datum || '') || b.gewijzigd - a.gewijzigd);
+    const gevonden = lessen.filter(l => lsZelfdeNaam(bordNaam(l) + ' ' + (l.verdeler || '') + ' ' + ((mapVan(l.map) || {}).naam || '')).includes(zoek)).sort((a, b) => (b.datum || '').localeCompare(a.datum || '') || b.gewijzigd - a.gewijzigd);
     h = gevonden.length ? gevonden.map(l => bgRij(l, mapVan(l.map), true)).join('') : '<div class="bg-leeg">Geen borden gevonden.</div>';
   } else if (bgTab === 'week') {
     const ma = bgMaandag, vr = plusDagen(ma, 4), zo = plusDagen(ma, 6), vandaag = vandaagYmd();
@@ -8539,11 +8543,11 @@ $('bgInh').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.
       const ev = roosterEv(slot), l = await lsDoe('lessen', 'een', id); if (!ev || !l || l.rooster === slot) return;
       const m = l.map ? null : roosterKlas(ev, await lsDoe('mappen', 'alle').catch(() => []));
       l.datum = ymd(new Date(ev.s)); l.rooster = slot; if (m) l.map = m.id; await lsDoe('lessen', 'zet', l); await bgToon();
-      return melding(`"${l.naam}" staat nu bij ${roosterGroep(ev) ? klasNaam(roosterGroep(ev).naam) : ev.t}, ${datumKort(l.datum)} ${uurMin(ev.s)}`); }
+      return melding(`"${bordNaam(l)}" staat nu bij ${roosterGroep(ev) ? klasNaam(roosterGroep(ev).naam) : ev.t}, ${datumKort(l.datum)} ${uurMin(ev.s)}`); }
     if (d === undefined) return;
     const l = await lsDoe('lessen', 'een', id); if (!l || ((l.datum || '') === d && !l.rooster)) return;
     l.datum = d; delete l.rooster; await lsDoe('lessen', 'zet', l); await bgToon();
-    melding(d ? `"${l.naam}" staat nu op ${datumKort(d)}` : `"${l.naam}" heeft nu geen datum`);
+    melding(d ? `"${bordNaam(l)}" staat nu op ${datumKort(d)}` : `"${bordNaam(l)}" heeft nu geen datum`);
   });
   addEventListener('pointercancel', () => { if (fase !== 'sleep') reset(); });   // bij slepen met een vinger kan Safari 'cancel' sturen; pointerup volgt dan niet altijd
   inh.addEventListener('touchmove', e => { if (fase === 'klaar' || fase === 'sleep') { e.preventDefault(); const p = e.touches[0]; if (p) zet(p.clientX, p.clientY); } }, { passive: false });
@@ -8642,7 +8646,7 @@ Object.assign(TG, BG_IK, { boek: HW_BOEK });
 async function bgMenu(id) {
   const l = await lsDoe('lessen', 'een', id); if (!l) return;
   const m = l.map ? await lsDoe('mappen', 'een', l.map).catch(() => null) : null;
-  tegelMenu(l.naam, [
+  tegelMenu(bordNaam(l), [
     { ik: 'open', t: 'Openen', f: () => bordOpenen(id) },
     { ik: 'naam', t: 'Naam wijzigen', f: () => bordVenster('wijzig', l, 'bvNaam') },
     { ik: 'datum', t: 'Datum', k: datumKort(l.datum) + ' · tik om te wijzigen of weg te halen', f: () => bordVenster('wijzig', l, 'bvDatum') },
@@ -8650,8 +8654,8 @@ async function bgMenu(id) {
     .concat(m ? [{ ik: 'boek', t: 'Huiswerk opgeven', k: 'Voor ' + m.naam + ', voor een van de volgende lessen', f: () => huiswerkKeuze(null, id) }] : []).concat(['-',
     { ik: 'kopie', t: 'Kopie maken', k: 'Voor een andere klas of datum, zonder tekeningen of met', f: () => bordVenster('kopie', l) },
     { ik: 'pdf', t: 'Delen als pdf', f: async () => { await bordOpenen(id); setTimeout(deelPdf, 300); } },
-    { ik: 'bestand', t: 'Bewaren als bestand', k: 'Om door te sturen of op een ander apparaat te openen', f: () => lesBestandOpslaan(l.naam + '.les', l.les) }, '-',
-    { ik: 'weg', t: 'Verwijderen', rood: true, f: async () => { if (!confirm(`"${l.naam}" verwijderen? Dit kun je niet ongedaan maken.`)) return;
+    { ik: 'bestand', t: 'Bewaren als bestand', k: 'Om door te sturen of op een ander apparaat te openen', f: () => lesBestandOpslaan(bordNaam(l) + '.les', l.les) }, '-',
+    { ik: 'weg', t: 'Verwijderen', rood: true, f: async () => { if (!confirm(`"${bordNaam(l)}" verwijderen? Dit kun je niet ongedaan maken.`)) return;
       await lsDoe('lessen', 'weg', id);
       if (bordData.lesId === id) { bordData = { blokken: [{ id: nieuwId(), soort: 'leeg' }], lijnen: [] }; geschiedenis.length = toekomst.length = 0; knoppenBij(); tekenBlokken(); opslag.schrijf('bord', bordData); }
       bgToon(); melding('Verwijderd'); } }]));
@@ -8695,6 +8699,10 @@ const LES_KOP = /^P\d · Les \d+(?: · ?)?/;
 let bvNaamTel = 0;
 async function bvLesNaam() {
   if (bvSoort !== 'nieuw') return;
+  if (!bvRooster) {   // nieuw bord: geen naam nodig; alleen zonder datum een onderwerp (mag leeg)
+    const zonder = !bvDag; $('bvNaamRij').hidden = !zonder; $('bvNaam').value = $('bvNaam').value.replace(LES_KOP, '');
+    $('bvNaam').placeholder = 'Bijvoorbeeld §4.1 De top of Herhaling toets'; return;
+  }
   const tel = ++bvNaamTel, k = $('bvKlas').value, p = periodeVan(bvDag), alle = k && k !== '+' && p ? await lsDoe('lessen', 'alle').catch(() => []) : [];
   if (tel !== bvNaamTel) return;   // intussen een andere klas of datum gekozen
   const inp = $('bvNaam'), rest = inp.value.replace(LES_KOP, '');
@@ -8711,7 +8719,7 @@ function lesKop(alle, k, dag) {   // 'P3 · Les 4': de periode en het volgende l
 async function bordBijLes(ev) {
   const [mappen, alle] = await Promise.all([lsDoe('mappen', 'alle').catch(() => []), lsDoe('lessen', 'alle').catch(() => [])]);
   const m = roosterKlas(ev, mappen), datum = ymd(new Date(ev.s)), g = roosterGroep(ev);
-  const naam = (m && periodeVan(datum) ? lesKop(alle, m.id, datum) : ev.eigen ? ev.t : (g ? klasNaam(g.naam) : ev.t) + ' · ' + datumKort(datum)).replace(/[\\/:*?"<>|]+/g, '-');
+  const naam = '';   // een bord bij een les heeft geen naam nodig: je herkent het aan de klas, de les en het plaatje
   bewaarBordNu(); await bordInBieb(); await lesAutoBewaar();
   const id = lsId(), nu = Date.now(), les = { soort: LES_SOORT, versie: 1, naam, gemaakt: new Date(nu).toISOString(), bord: { blokken: [{ id: nieuwId(), soort: 'leeg' }], lijnen: [], lesNaam: naam } };
   await lsDoe('lessen', 'zet', { id, naam, map: m ? m.id : '', verdeler: '', datum, gewijzigd: nu, gemaakt: nu, duim: '', duimOud: true, les, rooster: ev.u });
@@ -8776,6 +8784,8 @@ async function bordVenster(soort, l, focus) {
   $('bvKlas').innerHTML = (soort === 'nieuw' && !bvRooster ? (kies ? '' : '<option value="" disabled selected>Kies een klas…</option>') : '<option value="">Geen klas</option>') + mappen.map(m => `<option value="${m.id}"${m.id === kies ? ' selected' : ''}>${lsEsc(m.naam)}</option>`).join('') + '<option value="+">Nieuwe klas…</option>';
   $('bvTitel').textContent = rEv ? `Nieuw bord · ${uurMin(rEv.s)} ${rEv.t}` : soort === 'nieuw' ? 'Nieuw bord' : soort === 'kopie' ? 'Kopie maken' : 'Bord wijzigen';
   $('bvOk').textContent = soort === 'nieuw' ? 'Maken' : soort === 'kopie' ? 'Kopie maken' : 'Opslaan';
+  $('bvNaamRij').hidden = false; $('bvNaamKop').textContent = soort === 'nieuw' && !bvRooster ? 'Waar gaat dit bord over? (mag leeg)' : 'Naam';
+  $('bvNaam').placeholder = 'Onderwerp, bijvoorbeeld §4.1 De top van een parabool';
   $('bvNaam').value = soort === 'nieuw' ? '' : l.naam; $('bvVerdeler').value = (l && l.verdeler) || '';
   bvZetDatum(soort === 'kopie' ? vandaagYmd() : l && l.datum !== undefined ? l.datum : vandaagYmd());
   $('bvInktRij').hidden = soort !== 'kopie'; $('bvInkt').checked = false; bvLesKnoppen();
@@ -8805,7 +8815,7 @@ $('bvOk').addEventListener('click', async () => {
     bgToon(); melding(`Kopie "${n}" gemaakt`);
     return;
   }
-  const n = naam || standaardNaam(), leeg = { blokken: [{ id: nieuwId(), soort: 'leeg' }], lijnen: [], lesNaam: n };
+  const n = !bvRooster ? (datum ? '' : naam) : naam || standaardNaam(), leeg = { blokken: [{ id: nieuwId(), soort: 'leeg' }], lijnen: [], lesNaam: n };
   const les = { soort: LES_SOORT, versie: 1, naam: n, gemaakt: new Date(nu).toISOString(), bord: leeg };
   const rEv = bvRooster && roosterEv(bvRooster) || bvLesU && roosterEv(bvLesU);
   const rG = rEv && roosterGroep(rEv); if (rG && map && rooster.klas[rG.key] !== map) { rooster.klas[rG.key] = map; roosterGewijzigd(); }   // deze afspraak hoort voortaan bij deze klas
