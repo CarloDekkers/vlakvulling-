@@ -1354,7 +1354,7 @@ Controleer: kloppen berekeningen en figuren, staat alles (ook svg) in één code
       <li><b>meer kleuren en diktes</b>: tik op het rondje naast de kleuren, of tik nog eens op de pen, markeerstift of gum. Daar kies je ook de breedte en kleur van de markeerstift, een rechte markeerstreep en de grootte van de gum</li>
     </ul>
     <p><b>Timer.</b> Zet bij <b>Meer</b> (de drie puntjes) "Timer op de knoppenbalk" aan; dan staat de knop met het klokje naast de prullenbak. Kies een klok (twee digitale en een analoge) en hoe lang, en tik op <b>Start</b>. Het klokje zweeft over het bord: sleep het waarheen je wilt en trek aan het hoekje rechtsonder om het groter of kleiner te maken. Met de knoppen erboven pauzeer je, begin je opnieuw of doe je er een minuut bij. Is de tijd om, dan hoor je drie zachte tonen.</p>
-    <p><b>Huiswerk.</b> Zet bij <b>Meer</b> (de drie puntjes) "Huiswerk op de knoppenbalk" aan; dan staat de knop met het schriftje naast de prullenbak (op de telefoon staat hij er altijd). De knop is er alleen bij een bord dat bij een klas hoort; het huiswerk is dan voor die klas. Typ het huiswerk (elke regel wordt een punt), kies een van de volgende lessen van die klas uit je rooster en tik op <b>Op het bord</b>. In het weekoverzicht kan het ook: houd een bord vast en kies <b>Huiswerk opgeven</b>. Daar staat het huiswerk als boekje bij de les waarvoor het is; tik erop om het te lezen. Per klas onthoudt de app de laatste drie keer huiswerk; onder <b>Eerder opgegeven</b> zie je wat ze moesten doen. Het briefje blijft over het bord staan: sleep het waarheen je wilt en trek aan het hoekje rechtsonder om het groter of kleiner te maken. Met het potloodje (of dubbeltikken) pas je het aan, met het kruisje haal je het van het bord. Met het Somtoday-knopje (naast het potloodje) zet je het huiswerk op het klembord en gaat Somtoday open; daar plak je het bij de les. Logt je school via een eigen pagina in, zet dat adres dan onderaan in het huiswerkvenster bij <b>Adres van Somtoday</b>.</p>
+    <p><b>Huiswerk.</b> Zet bij <b>Meer</b> (de drie puntjes) "Huiswerk op de knoppenbalk" aan; dan staat de knop met het schriftje naast de prullenbak (op de telefoon staat hij er altijd). De knop is er alleen bij een bord dat bij een klas hoort; het huiswerk is dan voor die klas. Typ het huiswerk (elke regel wordt een punt), kies een van de volgende lessen van die klas uit je rooster en tik op <b>Op het bord</b>. In het weekoverzicht kan het ook: houd een bord vast en kies <b>Huiswerk opgeven</b>. Daar staat het huiswerk als boekje bij de les waarvoor het is; tik erop om het te lezen. Per klas onthoudt de app de laatste dertig keer huiswerk (ongeveer een periode); onder <b>Eerder opgegeven</b> zie je de laatste vijf. Met de cloud gekoppeld staat het huiswerk ook op je andere apparaten. Het briefje blijft over het bord staan: sleep het waarheen je wilt en trek aan het hoekje rechtsonder om het groter of kleiner te maken. Met het potloodje (of dubbeltikken) pas je het aan, met het kruisje haal je het van het bord. Met het Somtoday-knopje (naast het potloodje) zet je het huiswerk op het klembord en gaat Somtoday open; daar plak je het bij de les. Logt je school via een eigen pagina in, zet dat adres dan onderaan in het huiswerkvenster bij <b>Adres van Somtoday</b>.</p>
     <p><b>Schuiven.</b> Met twee vingers, met het handje, met het muiswiel of de schuifbalk.</p>
     <p><b>Inzoomen.</b> Knijp met twee vingers (uit elkaar is groter). Op de computer: Ctrl + muiswiel of knijpen op het touchpad. Terug naar normaal via ••• → Grootte.</p>
     <p><b>Eigen opgaven.</b> Bij <b>+ Nieuwe opgave</b> typ je de opgave en de uitwerking (elke regel is een stap), eventueel met een foto van een figuur. Ze worden op dit apparaat bewaard. Met <b>Exporteren</b> en <b>Importeren</b> zet je ze over van de iPad naar de computer bij het digibord.</p>
@@ -8910,6 +8910,7 @@ async function wolkLokaal() {
     for (const m of mappen) { const t = JSON.stringify(m); uit.set('klas:' + m.id, { soort: 'klas', tekst: t, h: wolkHash(t), t0: 0, naam: m.naam }); }
     const rd = roosterDeel();
     if (rd.url || rd.bron || Object.keys(rd.klas).length || rd.eigen.length) { const t = JSON.stringify(rd); uit.set('rooster:instellingen', { soort: 'rooster', tekst: t, h: wolkHash(t), t0: rooster.gewijzigd || 0, naam: 'Rooster' }); }
+    for (const h of HW.lijst) { const t = JSON.stringify(h); uit.set('hw:' + h.id, { soort: 'hw', tekst: t, h: wolkHash(t), t0: h.t || 0, naam: 'Huiswerk ' + (h.klas || '') }); }   // elk huiswerk apart
   }
   if (wolk.cats.opg) {
     const groepen = new Map(); for (const o of eigen) { const k = opgGroep(o); if (!groepen.has(k)) groepen.set(k, []); groepen.get(k).push(o); }
@@ -8932,6 +8933,10 @@ async function wolkZetHier(id, tekst, wijz) {
     const andereBron = d.url !== oud.url || d.bron !== oud.bron || d.cal !== oud.cal;
     Object.assign(rooster, d); if (andereBron) { rooster.t = 0; rooster.fout = ''; if (!d.url && !d.bron) rooster.ev = []; }
     bewaarRooster(); wijz.rooster = true; return;
+  }
+  if (soort === 'hw') {
+    HW.lijst = HW.lijst.filter(h => h.id !== sleutelId); if (tekst != null) HW.lijst.push(JSON.parse(tekst));
+    hwBewaar(); wijz.hw = true; return;
   }
   eigen = eigen.filter(o => opgGroep(o) !== sleutelId); if (tekst != null) eigen.push(...JSON.parse(tekst)); wijz.opg = true;
 }
@@ -8984,6 +8989,7 @@ async function wolkRonde(opties) {
     if (wijz.bord && !(bezig || performance.now() - penTijd < 3000)) { zetBord(wijz.bord.les, wijz.bord.id); if ($('begin').hidden) melding('Dit bord is bijgewerkt vanaf een ander apparaat', 3000); }
     if (wijz.bordWeg) { bordData = { blokken: [{ id: nieuwId(), soort: 'leeg' }], lijnen: [] }; tekenBlokken(); opslag.schrijf('bord', bordData); }
     if (wijz.rooster) roosterBij();
+    if (wijz.hw && HW.toon) { if (HW.lijst.some(h => h.id === HW.toon)) hwTeken(); else huiswerkDicht(); }
     wolk.laatst = Date.now(); bewaarWolk(); wolkZetStatus('ok');
     if (!$('begin').hidden) bgToon(true);
   } catch (er) { wolkFout = er.message; wolkZetStatus(er.inloggen ? 'inloggen' : navigator.onLine ? 'fout' : 'offline'); }
@@ -11301,7 +11307,7 @@ document.addEventListener('visibilitychange', () => { if (!$('timerRaam').hidden
 timerKnopBij();
 
 /* ---------- huiswerk: een briefje dat over het bord zweeft. De knop staat standaard uit; aanzetten bij Meer.
-   Per klas worden de laatste drie keer huiswerk onthouden, met de datum waarvoor het is. ---------- */
+   Per klas worden de laatste dertig keer huiswerk onthouden (en via de cloud gedeeld), met de datum waarvoor het is. ---------- */
 const HW = Object.assign({ open: false, x: null, y: null, s: 1, klas: '', kid: '', klassen: [], lijst: [], toon: null }, opslag.lees('huiswerk', {}));
 let hwMappen = [];   // de klassen van de app (uit het rooster of zelf gemaakt)
 function hwAgenda() { try { return HW.lijst.filter(h => h.datum); } catch (er) { return []; } }   // voor het weekoverzicht (dat kan eerder getekend worden dan dit deel geladen is)
@@ -11309,7 +11315,7 @@ if (HW.tekst != null) {   // oude vorm: één briefje zonder klas en datum
   if (HW.tekst.trim()) { const id = 'h' + Date.now(); HW.lijst.push({ id, klas: '', tekst: HW.tekst, datum: '', op: hwISO(0) }); HW.toon = id; }
   delete HW.tekst; delete HW.voor;
 }
-const HW_BREED = 330, HW_BEWAAR = 3, HW_MAX_KLAS = 10, HW_DAG = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'];
+const HW_BREED = 330, HW_BEWAAR = 30, HW_MAX_KLAS = 10, HW_DAG = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'];
 const HW_MAAND = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
 let hwBewerkId = null;
 const hwBewaar = () => opslag.schrijf('huiswerk', HW);
@@ -11323,7 +11329,7 @@ function hwDatumTekst(iso, kort) {
 }
 const hwSleutel = h => h.kid || 'naam:' + h.klas;
 const hwVan = k => HW.lijst.filter(h => (h.kid || '') === k && (k || !h.klas)).sort((a, b) => ((b.datum || b.op) + b.id).localeCompare((a.datum || a.op) + a.id));
-function hwOpruimen() {   // per klas alleen de laatste drie
+function hwOpruimen() {   // per klas de laatste dertig (ongeveer een periode)
   const houd = new Set(), groep = new Map(); for (const h of HW.lijst) { const k = hwSleutel(h); if (!groep.has(k)) groep.set(k, []); groep.get(k).push(h); }
   for (const lijst of groep.values()) lijst.sort((a, b) => ((b.datum || b.op) + b.id).localeCompare((a.datum || a.op) + a.id)).slice(0, HW_BEWAAR).forEach(h => houd.add(h.id));
   HW.lijst = HW.lijst.filter(h => houd.has(h.id)); if (HW.toon && !houd.has(HW.toon)) { HW.toon = null; HW.open = false; }
@@ -11386,7 +11392,7 @@ function hwKlassenBij() {
   const m = hwMappen.find(x => x.id === HW.kid), k = m && kKleur(m);
   $('hwKlassen').innerHTML = m ? `<span class="hw-klas">${k ? `<span class="mstip" style="background:${k}"></span>` : ''}${hwEsc(m.naam)}</span>` : '<span class="hw-geen">Dit bord hoort niet bij een klas.</span>';
   $('hwKlasNieuw').hidden = true;
-  const eerder = hwVan(HW.kid).filter(h => h.id !== hwBewerkId);
+  const eerder = hwVan(HW.kid).filter(h => h.id !== hwBewerkId).slice(0, 5);   // de laatste vijf
   $('hwEerderKop').hidden = !eerder.length;
   $('hwEerder').innerHTML = eerder.map(h => { const r = hwRegels(h.tekst), d = hwDatumTekst(h.datum, true);
     return `<div class="hw-oud${h.datum === hwISO(0) ? ' nu' : ''}"><div><b>${d ? 'voor ' + d : 'zonder datum'}</b><span>${hwEsc(r.join(' · ') || '(leeg)')}</span></div>
@@ -11439,8 +11445,8 @@ $('hwZet').addEventListener('click', () => {
   if (!tekst.trim()) { $('hwTekst').focus(); return; }
   let h = hwBewerkId && HW.lijst.find(x => x.id === hwBewerkId);
   const m = hwMappen.find(x => x.id === HW.kid), klas = m ? m.naam : '', kid = m ? m.id : '';
-  if (h) Object.assign(h, { klas, kid, tekst, datum }); else { h = { id: 'h' + Date.now(), klas, kid, tekst, datum, op: hwISO(0) }; HW.lijst.push(h); }
-  hwBewerkId = null; hwOpruimen(); $('hwKeuze').close();
+  if (h) Object.assign(h, { klas, kid, tekst, datum, t: Date.now() }); else { h = { id: 'h' + Date.now(), klas, kid, tekst, datum, op: hwISO(0), t: Date.now() }; HW.lijst.push(h); }
+  hwBewerkId = null; hwOpruimen(); $('hwKeuze').close(); if (typeof wolkLater === 'function') wolkLater(3000);   // ook op je andere apparaten
   if (!$('begin').hidden) { hwBewaar(); bgToon(true); melding(`Huiswerk${h.klas ? ' voor ' + h.klas : ''}${h.datum ? ', ' + hwDatumTekst(h.datum, true) : ''}`); }   // vanuit het weekoverzicht: daar meteen zien
   else hwToon(h.id);
 });
