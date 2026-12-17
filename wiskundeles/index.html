@@ -138,6 +138,15 @@ body.eiland.eiland-weg #eilandTerug{display:flex}#eilandTerug.stil{opacity:0;poi
 body.duo #eiland{padding:0 3px 4px;border-radius:15px}body.duo #eiland .ik{width:38px;height:36px;border-radius:10px}body.duo #eiland .ik svg{width:23px;height:23px}
 body.duo #eiland .groep{padding:3px 0;gap:1px}body.duo #eiland #kleuren{gap:5px;padding:6px 0}body.duo #eiland .kleur,body.duo #eiland .kleur[data-extra]{width:26px;height:26px}
 body.duo #eilandGreep{width:36px;height:20px}
+/* slank: niet te dik (ook op de iPad en de computer) */
+body.eiland #eiland{padding:0 3px 4px;border-radius:15px}body.eiland #eiland .ik{width:36px;height:34px;border-radius:10px}body.eiland #eiland .ik svg{width:21px;height:21px}
+body.eiland #eiland .groep{padding:3px 0;gap:1px}body.eiland #eiland #kleuren{gap:5px;padding:6px 0}body.eiland #eiland .kleur,body.eiland #eiland .kleur[data-extra]{width:24px;height:24px}
+body.eiland #eiland.twee #kleuren{column-gap:8px}body.eiland #eilandGreep{height:20px}
+/* tegen de onderrand: een liggende balk */
+body.eiland #eiland.onder{flex-direction:row;align-items:center;padding:2px 6px 2px 2px}
+body.eiland #eiland.onder .groep{display:flex;flex-direction:row;align-items:center;border-top:0;border-left:1px solid var(--line);padding:0 5px;gap:1px}
+body.eiland #eiland.onder .groep#gereedschap{border-left:0;padding-top:0}body.eiland #eiland.onder #kleuren{gap:5px;padding:0 6px}
+body.eiland #eiland.onder #eilandKop{flex-direction:column;align-self:center}body.eiland #eiland.onder #eilandGreep{width:22px;height:28px;flex:none;margin:0}body.eiland #eiland.onder #eilandGreep svg,body.eiland #eiland.onder #eilandWeg svg{transform:rotate(90deg)}body.eiland #eiland.onder #eilandWeg{height:18px;margin:0}
 body.duo.bschaal #balk{width:calc((100vw - var(--duoL)) / var(--bs))}
 body.duo:not(.duo-dicht) #balk :is(#balkGreep,#lesBewaar,#deelKnop,#printKnop){display:none}   /* naast de kolom: één regel; opslaan, delen en afdrukken staan bij Meer; de prullenbak blijft */
 body.eiland #balkKeuze [data-b="links"],body.eiland #balkKeuze [data-b="rechts"]{display:none}
@@ -11274,29 +11283,41 @@ function zetEiland(aan) {
   if (aan) { $('eilandKop').after($('gereedschap'), $('kleuren')); $('eilandDikte').append($('dikteKnop'), $('stippelKnop')); plaatsEiland(); }
   else { eilandAnker[0].after($('gereedschap'), $('kleuren')); eilandAnker[1].after($('dikteKnop'), $('stippelKnop')); $('bord').style.marginLeft = $('bord').style.marginRight = ''; }
 }
-function plaatsEiland() {   // het eiland staat altijd tegen de linker- of rechterkant van het bord (zoals Slide Over op de iPad); het bord schuift opzij en houdt dezelfde breedte
-  const e = $('eiland'), bd = $('bord'), ml = parseFloat(bd.style.marginLeft) || 0, mr = parseFloat(bd.style.marginRight) || 0, q = bd.getBoundingClientRect();
-  const r = { left: q.left - ml, right: q.right + mr, top: q.top, bottom: q.bottom, height: q.height };
+/* het eiland zweeft over het bord (het bord houdt de hele breedte). Waar je het neerzet bepaalt de vorm:
+   tegen de linker- of rechterrand een staande balk, tegen de onderrand een liggende balk, ergens anders (ook bovenaan) een eilandje */
+function eilandModus() { const p = inst.eiland || {}; return p.modus || (p.rechts || document.body.classList.contains('duo') ? 'rechts' : 'links'); }
+function plaatsEiland() {
+  const e = $('eiland'), bd = $('bord');
+  if (bd.style.marginLeft || bd.style.marginRight) { bd.style.marginLeft = bd.style.marginRight = ''; requestAnimationFrame(() => schaal()); }
+  const r = bd.getBoundingClientRect(), p = inst.eiland || {}; let m = eilandModus();
   document.body.classList.toggle('eiland-weg', !!inst.eilandWeg);
-  if (inst.eilandWeg) {   // verborgen: geen ruimte opzij; het knopje zweeft bovenaan aan de kant waar de tekenbalk stond
-    if (ml) bd.style.marginLeft = ''; if (mr) bd.style.marginRight = '';
-    const p = inst.eiland || {}, rechts = document.body.classList.contains('duo') || !!p.rechts, t = $('eilandTerug');
-    t.style.left = Math.round(rechts ? r.right - 56 : r.left + 12) + 'px'; t.style.top = r.bottom >= innerHeight - 1 ? `calc(${Math.round(r.bottom - 56)}px - env(safe-area-inset-bottom))` : Math.round(r.bottom - 56) + 'px'; eilandTerugWekken(); return; }
-  e.classList.remove('twee');
-  const smal = document.body.classList.contains('duo');   // opengevouwen iPhone Duo: altijd één kolom rechts; past het niet, dan minder kleuren
+  if (inst.eilandWeg) {   // verborgen: het knopje zweeft onderaan, rechts als de balk rechts stond, anders links
+    const t = $('eilandTerug');
+    t.style.left = Math.round(m === 'rechts' ? r.right - 56 : r.left + 12) + 'px'; t.style.top = r.bottom >= innerHeight - 1 ? `calc(${Math.round(r.bottom - 56)}px - env(safe-area-inset-bottom))` : Math.round(r.bottom - 56) + 'px'; eilandTerugWekken(); return; }
+  e.classList.remove('twee', 'onder', 'vrij', 'links');
+  if (m === 'onder') { e.classList.add('onder'); if (e.offsetWidth > r.width - 16) { e.classList.remove('onder'); m = 'rechts'; } }   // past de liggende balk niet, dan staand rechts
+  if (m === 'vrij') e.classList.add('vrij', 'twee');
+  const smal = document.body.classList.contains('duo');   // opengevouwen iPhone Duo: past het niet, dan minder kleuren
   if (smal) for (const n of [0, 4, 3, 2, 1]) { if (balkKleurAantal !== n) { balkKleurAantal = n; $('kleuren').innerHTML = kleurenHTML(); } if (e.offsetHeight <= r.height - 16) break; }
-  else if (e.offsetHeight > r.height - 16) e.classList.add('twee');
-  const w = e.offsetWidth, h = e.offsetHeight, p = inst.eiland || {}, rechts = smal || !!p.rechts; e.classList.toggle('links', !rechts);
-  e.style.left = Math.round(rechts ? r.right - w - 8 : r.left + 8) + 'px';
-  e.style.top = Math.round(Math.max(r.top + 8, Math.min(r.bottom - h - 8, p.y == null ? r.top + 8 : p.y))) + 'px';
-  const nl = rechts ? 0 : w + 16, nr = rechts ? w + 16 : 0;
-  if (nl !== ml) bd.style.marginLeft = nl ? nl + 'px' : ''; if (nr !== mr) bd.style.marginRight = nr ? nr + 'px' : '';
+  else if (m !== 'onder' && e.offsetHeight > r.height - 16) e.classList.add('twee');
+  e.classList.toggle('links', m === 'links');
+  const w = e.offsetWidth, h = e.offsetHeight, kl = (x, a, b) => Math.round(Math.max(a, Math.min(b, x)));
+  const Y = kl(p.y == null ? r.top + 8 : p.y, r.top + 8, r.bottom - h - 8);
+  const [L, T] = m === 'links' ? [r.left + 8, Y] : m === 'rechts' ? [r.right - w - 8, Y]
+    : m === 'onder' ? [kl((r.left + r.right - w) / 2, r.left + 8, r.right - w - 8), r.bottom - h - 8]
+    : [kl(p.x == null ? r.left + 8 : p.x, r.left + 8, r.right - w - 8), Y];
+  e.style.left = Math.round(L) + 'px'; e.style.top = Math.round(T) + 'px';
 }
 /* slepen: aan het greepje of aan elke plek van het eiland die geen knop is; bij loslaten klikt het tegen de dichtstbijzijnde kant */
 { let sl = null; const e = $('eiland');
-  const kant = x => { const b = $('bord').getBoundingClientRect(); return x > (b.left + b.right) / 2; };
-  const toonDoel = (rechts, y) => { const el = $('balkDoel'), r = e.getBoundingClientRect(), b = $('bord').getBoundingClientRect(), ml = parseFloat($('bord').style.marginLeft) || 0, mr = parseFloat($('bord').style.marginRight) || 0;
-    const L = rechts ? b.right + mr - r.width - 8 : b.left - ml + 8; el.hidden = false; Object.assign(el.style, { left: L + 'px', top: Math.max(b.top + 8, Math.min(b.bottom - r.height - 8, y)) + 'px', width: r.width + 'px', height: r.height + 'px' }); };
+  // de plek van de vinger bij loslaten: dicht bij een rand een balk, anders een eilandje
+  const zone = (x, y) => { const b = $('bord').getBoundingClientRect(), G = 56, d = [['links', x - b.left], ['rechts', b.right - x], ['onder', b.bottom - y]].sort((p, q) => p[1] - q[1])[0]; return d[1] < G ? d[0] : 'vrij'; };
+  const toonDoel = (m, T) => { const el = $('balkDoel'), r = e.getBoundingClientRect(), b = $('bord').getBoundingClientRect();
+    if (m === 'vrij') { el.hidden = true; return; } el.hidden = false;
+    const st = m === 'onder' ? { width: Math.min(b.width - 16, 640), height: 54 } : { width: Math.min(r.width, 60), height: Math.min(b.height - 16, Math.max(r.height, 300)) };
+    st.left = m === 'links' ? b.left + 8 : m === 'rechts' ? b.right - st.width - 8 : b.left + (b.width - st.width) / 2;
+    st.top = m === 'onder' ? b.bottom - st.height - 8 : Math.max(b.top + 8, Math.min(b.bottom - st.height - 8, T));
+    for (const k in st) el.style[k] = Math.round(st[k]) + 'px'; };
   e.addEventListener('pointerdown', ev => {
     if (ev.button > 0 || sl) return;
     const greep = ev.target.closest('#eilandGreep'); if (!greep && ev.target.closest('button, .kleur')) return;
@@ -11304,10 +11325,11 @@ function plaatsEiland() {   // het eiland staat altijd tegen de linker- of recht
     try { e.setPointerCapture(ev.pointerId); } catch (z) {} });
   e.addEventListener('pointermove', ev => { if (!sl || ev.pointerId !== sl.id) return;
     if (!sl.bezig) { if (Math.hypot(ev.clientX - sl.x, ev.clientY - sl.y) < 6) return; sl.bezig = true; e.classList.remove('zweeft'); e.classList.add('sleept'); sluitPenPaneel(); sluitAssenPaneel(); }
-    const L = ev.clientX - sl.dx, T = ev.clientY - sl.dy; e.style.left = L + 'px'; e.style.top = T + 'px'; toonDoel(kant(L + e.offsetWidth / 2), T); });
+    const L = ev.clientX - sl.dx, T = ev.clientY - sl.dy; e.style.left = L + 'px'; e.style.top = T + 'px'; sl.px = ev.clientX; sl.py = ev.clientY; toonDoel(zone(ev.clientX, ev.clientY), T); });
   const einde = ev => { if (!sl || ev.pointerId !== sl.id) return; const was = sl; sl = null; $('balkDoel').hidden = true; e.classList.remove('sleept');
     if (!was.bezig) return;
-    const r = e.getBoundingClientRect(); inst.eiland = { y: Math.round(r.top), rechts: kant(r.left + r.width / 2) }; bewaarInst();
+    const r = e.getBoundingClientRect(), m = zone(was.px == null ? r.left + r.width / 2 : was.px, was.py == null ? r.top + r.height / 2 : was.py);
+    inst.eiland = { modus: m, x: Math.round(r.left), y: Math.round(r.top) }; bewaarInst();
     e.classList.add('zweeft'); plaatsEiland(); setTimeout(() => e.classList.remove('zweeft'), 260); };
   e.addEventListener('pointerup', einde); e.addEventListener('pointercancel', einde);
   e.addEventListener('lostpointercapture', einde);
