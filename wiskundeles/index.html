@@ -148,7 +148,7 @@ body.eiland #eiland.liggend .groep{display:flex;flex-direction:row;align-items:c
 body.eiland #eiland.liggend .groep#gereedschap{border-left:0;padding-top:0}body.eiland #eiland.liggend #kleuren{gap:5px;padding:0 6px}
 body.eiland #eiland.liggend #eilandKop{flex-direction:column;align-self:center}body.eiland #eiland.liggend #eilandGreep{width:22px;height:28px;flex:none;margin:0}body.eiland #eiland.liggend #eilandGreep svg,body.eiland #eiland.liggend #eilandWeg svg{transform:rotate(90deg)}body.eiland #eiland.liggend #eilandWeg{height:18px;margin:0}
 body.duo.bschaal #balk{width:calc((100vw - var(--duoL)) / var(--bs))}
-body.duo:not(.duo-dicht) #balk :is(#balkGreep,#lesBewaar,#deelKnop,#printKnop){display:none}   /* naast de kolom: één regel; opslaan, delen en afdrukken staan bij Meer; de prullenbak blijft */
+body.duo:not(.duo-dicht) #balk :is(#balkGreep,#lesBewaar,#deelKnop,#printKnop),body.duo-staand #balk :is(#balkGreep,#lesBewaar,#deelKnop,#printKnop){display:none}   /* naast de kolom: één regel; opslaan, delen en afdrukken staan bij Meer; de prullenbak blijft */
 body.eiland #balkKeuze [data-b="links"],body.eiland #balkKeuze [data-b="rechts"]{display:none}
 #balkDoel{position:fixed;background:#1f5fd133;border:3px dashed #1f5fd1;border-radius:14px;z-index:19;pointer-events:none}
 #balkDoel[hidden]{display:none}
@@ -11349,7 +11349,9 @@ $('bord').addEventListener('pointerdown', () => { if (inst.eilandWeg && document
 function pasBalkAan() {
   const b = $('balk'), bd = document.body, tel = isTelefoon();
   const breedte = innerWidth - (document.body.classList.contains('duo') && !document.body.classList.contains('duo-dicht') ? innerWidth / 2 : 0), duoNu = duoAan();
-  if (TELEFOON || tel || innerWidth < 600 && !duoNu) zetEiland(false);
+  const groot = duoNu || UA_IPHONE && !tel;   // opengevouwen iPhone, ook staand: één regel knoppen en het eiland
+  bd.classList.toggle('duo-staand', UA_IPHONE && !tel && !duoNu);
+  if (TELEFOON || tel || innerWidth < 600 && !groot) zetEiland(false);
   b.classList.remove('smal', 'smal2', 'k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8', 'v1', 'v2', 'v3', 'v4', 'een');
   bd.classList.remove('tel1', 'balk2', 'bschaal', 'zijbalk', 'balk-onder', 'balk-links', 'balk-rechts');
   for (const v of ['--balk', '--bs', '--bzij', '--zk', '--zh', '--tk']) bd.style.removeProperty(v);
@@ -11384,7 +11386,7 @@ function pasBalkAan() {
     bd.style.setProperty('--bzij', b.offsetWidth + 'px');
     return;
   }
-  if (tel || breedte < 600 && !duoNu) { tweeRijen(); return; }
+  if (tel || breedte < 600 && !groot) { tweeRijen(); return; }
   bd.classList.remove('telefoon');
   const plek = (IPAD || duoNu) && (inst.balk === 'links' || inst.balk === 'rechts') ? '' : inst.balk;   // naast het eiland staat de balk alleen boven of onder
   if (plek) bd.classList.add('balk-' + plek);
@@ -11401,7 +11403,7 @@ function pasBalkAan() {
   if (!breedTeVeel()) return;
   let z = b.clientWidth / b.scrollWidth;
   if (z < 0.8) { metAantal(2); b.classList.add('smal'); z = b.clientWidth / b.scrollWidth; }   // nog smaller: twee kleuren, leeg vel en strook via Meer
-  if (z >= BALK_MIN || duoNu) { bd.style.setProperty('--balk', 58 * schaalBalk(z) + 'px'); return; }   // opengevouwen iPhone Duo: altijd één regel
+  if (z >= BALK_MIN || groot) { bd.style.setProperty('--balk', 58 * schaalBalk(z) + 'px'); return; }   // opengevouwen iPhone Duo: altijd één regel
   b.classList.remove('smal', 'k1', 'k2', 'k3'); bd.classList.remove('balk-onder'); tweeRijen();   // de grens: dan twee rijen bovenaan
   if (duoNu) { bd.classList.remove('telefoon'); metAantal(0); zetEiland(true); }   // opengevouwen: de pennen en kleuren in het eiland naast het bord
 }
