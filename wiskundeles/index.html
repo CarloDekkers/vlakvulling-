@@ -8716,11 +8716,16 @@ async function wlWidgetMain(DATA) {   // dit draait in Scriptable, niet in de ap
   const kleur = e => { const g = roosterGroep(e); return (g && DATA.kleur[g.key]) || null; };
   const fam = config.widgetFamily || 'large', nu = Date.now(), dagen = [0], aantal = fam === 'small' ? 1 : fam === 'large' ? 4 : 2;
   for (let n = 1; dagen.length < aantal && n < 10; n++) { const d = new Date(nu); d.setDate(d.getDate() + n); if (d.getDay() % 6 || ev.some(e => ymd(new Date(e.s)) === ymd(d))) dagen.push(n); }   // vandaag en de volgende dagen (groot: vier); het weekend alleen als er iets is
-  const groot = fam === 'large', max = groot ? 7 : 6, W = fam === 'small' ? 130 : 152;   // W: breedte van een kolom (punten); max: zoveel lessen passen per dag
-  const w = new ListWidget(); w.backgroundColor = D('#fbf8f2', '#1c1b1f'); w.setPadding(12, 12, 10, 12); w.url = DATA.app; w.refreshAfterDate = new Date(nu + 15 * 6e4);
+  // de echte maat van de widget (breedte, hoogte van middelgroot) bij de schermmaat van de iPhone; iOS houdt er zelf nog ongeveer 16 punten rand binnen
+  // (die rand zie je niet in de voorvertoning in Scriptable: daar past alles, op het beginscherm niet)
+  const sch = Device.screenSize(), sw = Math.round(Math.min(sch.width, sch.height)), sh = Math.round(Math.max(sch.width, sch.height));
+  const MAAT = Device.isPad() ? [330, 155] : sw >= 428 ? [364, 170] : sw === 414 ? (sh < 800 ? [348, 157] : [360, 169]) : sw >= 390 ? [338, 158] : sw === 375 && sh < 700 ? [321, 148] : sw >= 360 ? [329, 155] : sw >= 320 ? [292, 141] : [Math.round(sw * 0.86), Math.round(sw * 0.4)];
+  const RAND = 16 + 2, TUSSEN = 6;   // rand van iOS plus onze eigen 2 punten; ruimte tussen de twee dagen
+  const groot = fam === 'large', max = groot ? 7 : 6, W = fam === 'small' ? MAAT[1] - 2 * RAND : Math.floor((MAAT[0] - 2 * RAND - TUSSEN) / 2);   // W: breedte van een kolom (punten); max: zoveel lessen passen per dag
+  const w = new ListWidget(); w.backgroundColor = D('#fbf8f2', '#1c1b1f'); w.setPadding(4, 2, 2, 2); w.url = DATA.app; w.refreshAfterDate = new Date(nu + 15 * 6e4);
   let rij;   // twee dagen naast elkaar; groot: nog twee eronder
   dagen.forEach((n, i) => {
-    if (i % 2 === 0) { if (i) w.addSpacer(10); rij = w.addStack(); rij.layoutHorizontally(); rij.topAlignContent(); } else rij.addSpacer(9);
+    if (i % 2 === 0) { if (i) w.addSpacer(10); rij = w.addStack(); rij.layoutHorizontally(); rij.topAlignContent(); } else rij.addSpacer(TUSSEN);
     const d = new Date(nu); d.setDate(d.getDate() + n);
     const kol = rij.addStack(); kol.layoutVertically(); kol.size = new Size(W, 0);
     // de kop: een groot dagnummer met de dag ernaast
@@ -8747,15 +8752,15 @@ async function wlWidgetMain(DATA) {   // dit draait in Scriptable, niet in de ap
       if (bezig) { b.backgroundColor = A(kk, 0.3); b.setPadding(2, 2, 2, 2); const bi = b.addStack(); bi.size = new Size(8, 8); bi.cornerRadius = 4; bi.backgroundColor = new Color(kk); }
       else b.backgroundColor = voorbij ? A(kk, 0.35) : new Color(kk);
       lijn((H - bh) / 2, !laatste || bezig);
-      r.addSpacer(3);
+      r.addSpacer(2);
       // de tijd zonder vaste kolom: met cijfers die even breed zijn is elke tijd even lang, dus de namen staan vanzelf onder elkaar
       // (geen rekbare ruimte in een vaste kolom: op de iPhone is die minstens 8 punten en drukt dan de tijd weg)
-      const a = r.addText(uur(e.s) + '–' + uur(e.e)); a.font = TIJDLETTER; a.textColor = bezig ? INK : SOFT; a.lineLimit = 1; a.minimumScaleFactor = 0.8; r.addSpacer(5);
+      const a = r.addText(uur(e.s) + '–' + uur(e.e)); a.font = TIJDLETTER; a.textColor = bezig ? INK : SOFT; a.lineLimit = 1; a.minimumScaleFactor = 0.8; r.addSpacer(4);
       // bij een toets: het vak (gs) wel, de docent (dk) niet
       const nm = naam(e), rest = tt ? nm.replace(/^toets\s*(-\s*)?/i, '').split(/\s+-\s+/).filter((x, i) => !i || !/^[a-z]{2,3}$/i.test(x))[0] || '' : '';   // bij een toets alleen het vak
       let tn = tt ? 'Toets' + (rest ? ' ' + rest : '') : nm;
       // de naam krijgt wat er overblijft (geschat in punten): een lange naam wordt ingekort, de tijd en het lokaal blijven heel
-      const lt = e.x ? 'vervalt' : e.p ? lok(e) : '', ruimte = W - 10 - 3 - 53 - 5 - 8 - (lt ? lt.length * 6 + 1 : 0) - 3;   // stip, tijd, ruimtes, lokaal en 3 punten speling
+      const lt = e.x ? 'vervalt' : e.p ? lok(e) : '', ruimte = W - 10 - 2 - 53 - 4 - 8 - (lt ? lt.length * 6 + 1 : 0) - 3;   // stip, tijd, ruimtes, lokaal en 3 punten speling
       if (breed(tn) > ruimte) { while (tn.length > 1 && breed(tn.trim() + '…') > ruimte) tn = tn.slice(0, -1); tn = tn.trim() + '…'; }
       const t = r.addText(tn); t.font = Font.boldSystemFont(11); t.lineLimit = 1; t.minimumScaleFactor = 0.8;
       t.textColor = tt ? ROOD : bezig && k ? D(kk, meng(kk, 0.45)) : INK;
@@ -8766,10 +8771,10 @@ async function wlWidgetMain(DATA) {   // dit draait in Scriptable, niet in de ap
       else if (e.p) { c = r.addText(lt); c.font = LOKAALLETTER; c.textColor = SOFT; c.lineLimit = 1; c.minimumScaleFactor = 0.8; }
       if (voorbij) [a, t, c].forEach(x => { if (x) x.textOpacity = 0.4; });
       if (bezig) {   // een dun balkje onder de les van nu: hoe ver de les al is
-        const p = Math.max(0.04, Math.min(1, (nu - e.s) / (e.e - e.s))), bw = W - 14;
+        const p = Math.max(0.04, Math.min(1, (nu - e.s) / (e.e - e.s))), bw = W - 12;
         const bar = kol.addStack(); bar.layoutHorizontally(); bar.size = new Size(W, 3);
         const bl = bar.addStack(); bl.layoutVertically(); bl.centerAlignContent(); bl.size = new Size(10, 3); const bs = bl.addStack(); bs.size = new Size(1, 3); bs.backgroundColor = laatste ? GEEN : LIJN;
-        bar.addSpacer(4); const bg = bar.addStack(); bg.layoutHorizontally(); bg.size = new Size(bw, 2); bg.cornerRadius = 1; bg.backgroundColor = A(kk, 0.25);
+        bar.addSpacer(2); const bg = bar.addStack(); bg.layoutHorizontally(); bg.size = new Size(bw, 2); bg.cornerRadius = 1; bg.backgroundColor = A(kk, 0.25);
         const vol = bg.addStack(); vol.size = new Size(Math.round(bw * p), 2); vol.cornerRadius = 1; vol.backgroundColor = new Color(kk); bg.addSpacer();
       }
       const extra = groot && tt && toon.length < max - 1 && e.o || '';   // groot, als er plek is: bij een toets de omschrijving uit Somtoday eronder
