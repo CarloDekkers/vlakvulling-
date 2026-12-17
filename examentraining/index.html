@@ -101,6 +101,11 @@ body.telefoon #balk button{position:relative}body.telefoon #balk button::after{c
 /* zwevend gereedschapseiland (iPad en computer): pennen, kleuren, dikte en lijnsoort; overal neer te zetten */
 #eiland{position:fixed;left:12px;top:72px;z-index:21;display:none;flex-direction:column;align-items:center;padding:2px 5px 6px;background:#fffdf7;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 28px #3b312022,0 1px 3px #3b31201a}
 body.eiland #eiland{display:flex}
+body.eiland.eiland-weg #eiland{display:none}   /* tekenbalk verborgen: het bord krijgt de hele breedte */
+#eilandWeg{display:flex;align-items:center;justify-content:center;align-self:stretch;height:22px;margin:3px 0 -6px;padding:0;border:0;background:none;color:var(--soft);cursor:pointer}#eilandWeg svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#eiland.links #eilandWeg svg{transform:scaleX(-1)}   /* het pijltje wijst naar de rand waar hij heen gaat */
+#eilandTerug{position:fixed;z-index:7;width:44px;height:44px;border-radius:50%;border:1px solid #cfc6b4;background:#fffdf8;box-shadow:0 2px 8px #5c544633;display:none;align-items:center;justify-content:center;padding:0;cursor:pointer;opacity:.7;transition:opacity .25s}
+#eilandTerug svg{width:21px;height:21px;fill:none;stroke:#5f6f4a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body.eiland.eiland-weg #eilandTerug{display:flex}#eilandTerug.stil{opacity:0;pointer-events:none;transition:opacity 1.2s}   /* zwevend en licht; na even niets doen verdwijnt hij, een tik op het bord haalt hem terug */
 #eiland .groep{flex-direction:column;border-right:0;border-top:1px solid var(--line);padding:5px 0;gap:2px}
 #eiland .groep#gereedschap{border-top:0;padding-top:0}
 #eiland #kleuren{gap:6px;padding:8px 0}
@@ -690,9 +695,11 @@ dialog.pdfdlg{max-width:min(1100px,96vw);display:none;flex-direction:column;heig
 </div>
 
 <div id="eiland" aria-label="Gereedschap">
+  <button id="eilandWeg" title="Tekenbalk verbergen" aria-label="Tekenbalk verbergen"><svg viewBox="0 0 24 24"><path d="M10 7l5 5-5 5"/></svg></button>
   <button id="eilandGreep" title="Sleep om het gereedschap naar links of rechts te zetten" aria-label="Gereedschap verplaatsen"><svg viewBox="0 0 24 12"><circle cx="6" cy="3" r="1.6"/><circle cx="12" cy="3" r="1.6"/><circle cx="18" cy="3" r="1.6"/><circle cx="6" cy="9" r="1.6"/><circle cx="12" cy="9" r="1.6"/><circle cx="18" cy="9" r="1.6"/></svg></button>
   <div class="groep" id="eilandDikte"></div>
 </div>
+<button id="eilandTerug" title="Tekenbalk terughalen" aria-label="Tekenbalk terughalen"><svg viewBox="0 0 24 24"><path d="M4 20h4L18.5 9.5a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
 
 <button id="huisKnop" hidden title="Terug naar de beginstand" aria-label="Terug naar de beginstand"><svg viewBox="0 0 24 24" fill="none" stroke="#5f6f4a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></svg></button><div id="bord" class="pen"><div id="schaal"><div class="strook" id="strookL"></div><div class="strook" id="strookR"></div><div id="vel"></div></div></div>
 <div id="inktRaam"><canvas class="inkt" id="inkt"></canvas></div><div id="vraagLaag" class="vraagLaag"></div>
@@ -5581,7 +5588,7 @@ function zetVrij(W, P = W) {   // P: de breedte die passend in beeld moet (blad 
 }
 function plaatsHuis() {   // rechtsonder in het bord; staat de knoppenbalk of het eiland daar, dan ernaast
   const h = $('huisKnop'), r = bord.getBoundingClientRect(), y = r.bottom - 62; let x = r.right - 62;
-  for (const id of ['balk', 'eiland']) { const el = $(id); if (!el) continue; const b = el.getBoundingClientRect();
+  for (const id of ['balk', 'eiland', 'eilandTerug']) { const el = $(id); if (!el) continue; const b = el.getBoundingClientRect();
     if (b.width && b.left < x + 50 && b.right > x - 4 && b.top < y + 50 && b.bottom > y - 4) x = b.left - 58; }
   h.style.left = x + 'px'; h.style.top = r.bottom >= innerHeight - 1 ? `calc(${y}px - env(safe-area-inset-bottom))` : y + 'px';
 }
@@ -8442,8 +8449,13 @@ function zetEiland(aan) {
 function plaatsEiland() {   // het eiland staat altijd tegen de linker- of rechterkant van het bord (zoals Slide Over op de iPad); het bord schuift opzij en houdt dezelfde breedte
   const e = $('eiland'), bd = $('bord'), ml = parseFloat(bd.style.marginLeft) || 0, mr = parseFloat(bd.style.marginRight) || 0, q = bd.getBoundingClientRect();
   const r = { left: q.left - ml, right: q.right + mr, top: q.top, bottom: q.bottom, height: q.height };
+  document.body.classList.toggle('eiland-weg', !!inst.eilandWeg);
+  if (inst.eilandWeg) {   // verborgen: geen ruimte opzij; het knopje zweeft onderaan aan de kant waar de tekenbalk stond
+    if (ml) bd.style.marginLeft = ''; if (mr) bd.style.marginRight = '';
+    const p = inst.eiland || {}, rechts = !!p.rechts, t = $('eilandTerug');
+    t.style.left = Math.round(rechts ? r.right - 56 : r.left + 12) + 'px'; t.style.top = r.bottom >= innerHeight - 1 ? `calc(${Math.round(r.bottom - 56)}px - env(safe-area-inset-bottom))` : Math.round(r.bottom - 56) + 'px'; eilandTerugWekken(); return; }
   e.classList.remove('twee'); if (e.offsetHeight > r.height - 16) e.classList.add('twee');
-  const w = e.offsetWidth, h = e.offsetHeight, p = inst.eiland || {}, rechts = !!p.rechts;
+  const w = e.offsetWidth, h = e.offsetHeight, p = inst.eiland || {}, rechts = !!p.rechts; e.classList.toggle('links', !rechts);
   e.style.left = Math.round(rechts ? r.right - w - 8 : r.left + 8) + 'px';
   e.style.top = Math.round(Math.max(r.top + 8, Math.min(r.bottom - h - 8, p.y == null ? r.top + 8 : p.y))) + 'px';
   const nl = rechts ? 0 : w + 16, nr = rechts ? w + 16 : 0;
@@ -8471,6 +8483,13 @@ function plaatsEiland() {   // het eiland staat altijd tegen de linker- of recht
   // een tik op het greepje is geen knop: niets doen
   $('eilandGreep').addEventListener('click', ev => ev.preventDefault());
 }
+/* tekenbalk verbergen en terughalen; het knopje om hem terug te halen verdwijnt na een paar tellen en komt even terug bij een tik op het bord */
+let eilandT = 0;
+function eilandTerugWekken() { const t = $('eilandTerug'); t.classList.remove('stil'); clearTimeout(eilandT); eilandT = setTimeout(() => t.classList.add('stil'), 3500); }
+function eilandVerbergen(weg) { inst.eilandWeg = weg; bewaarInst(); sluitPenPaneel(); sluitAssenPaneel(); plaatsEiland(); schaal(); if (!weg) plaatsEiland(); }
+$('eilandWeg').addEventListener('click', () => eilandVerbergen(true));
+$('eilandTerug').addEventListener('click', () => eilandVerbergen(false));
+$('bord').addEventListener('pointerdown', () => { if (inst.eilandWeg && document.body.classList.contains('eiland')) eilandTerugWekken(); }, true);
 function pasBalkAan() {
   const b = $('balk'), bd = document.body, tel = isTelefoon();
   if (TELEFOON || tel || innerWidth < 600) zetEiland(false);
