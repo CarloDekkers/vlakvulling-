@@ -1698,9 +1698,8 @@ const bewaarInst = () => opslag.schrijf('instellingen', inst);
 // op een telefoon schrijf je niet: geen pen, vormen, markeerstift, gum, laser of kleuren; alleen aanwijzen, schuiven en toevoegen
 // opvouwbare iPhone (iPhone Duo): dicht het buitenscherm (telefoon), open een groot scherm (zoals een kleine iPad, met tekenen); Safari meldt zich open soms als Mac
 const UA_IPHONE = /iPhone|iPod/.test(navigator.userAgent), UA_MACTOUCH = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
-// elke iPhone is smaller dan 480 punten; een opengevouwen iPhone breder. Op een iPhone kijken we naar het venster zelf:
-// een opvouwbare iPhone meldt bij screen soms de maat van het buitenscherm, ook als hij open is
-const kleinScherm = () => UA_IPHONE ? Math.min(innerWidth, innerHeight) < 480 : Math.min(screen.width, screen.height) < 480;
+// elke gewone iPhone is aan de korte kant hoogstens 440 punten; de opengevouwen iPhone 678 × 466. We nemen het grootste van scherm en venster
+const kleinScherm = () => UA_IPHONE ? Math.max(Math.min(screen.width, screen.height), Math.min(innerWidth, innerHeight)) < 450 : Math.min(screen.width, screen.height) < 480;
 const TELEFOON = (() => { const ua = navigator.userAgent;
   if (UA_IPHONE || UA_MACTOUCH) return kleinScherm();   // iPhone (ook opengevouwen met een groot scherm: dan geen telefoon) en iPad
   if ( /Android/.test(ua) && /Mobile/.test(ua) || /Windows Phone|IEMobile|BlackBerry|Opera Mini/i.test(ua)) return true;
@@ -7249,7 +7248,7 @@ function naarVel(e, vanBlok) {   // vanBlok: twee bladen naast elkaar, punt reke
 let tweePauze = false;
 /* naast elkaar pas vanaf twee bladen: met één blad vult dat blad de hele breedte (een leeg blad telt pas mee als erop geschreven is) */
 const tweeGenoeg = () => { let n = 0; for (const b of bordData.blokken) { if (b.soort === 'leeg' && !bordData.lijnen.some(l => l.blok === b.id)) continue; if (++n > 1) return true; } return false; };
-const tweeAan = () => !tweePauze && (TELEFOON ? telDwars() : !!inst.twee && !document.body.classList.contains('telefoon') && bord.clientWidth >= 760) && tweeGenoeg();
+const tweeAan = () => !tweePauze && (TELEFOON ? telDwars() : !!inst.twee && !document.body.classList.contains('telefoon') && bord.clientWidth >= (UA_IPHONE ? 500 : 760)) && tweeGenoeg();
 var tweeNu = false, tweeLaatst = null, tweeSh = {}, tweeRij = [], tweeH = 0;
 const TGAT = 60;
 const TV = id => (tweeNu && tweeSh[id]) || { x: 0, y: 0 };
