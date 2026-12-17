@@ -128,6 +128,10 @@ body.eiland #eiland{display:flex}
 #eilandGreep{width:44px;height:26px;margin-top:2px;border:0;border-radius:9px;background:transparent;padding:0;display:grid;place-items:center;cursor:grab!important;touch-action:none;color:#b3a993}#eilandGreep:active{background:#5f6f4a14}
 #eilandGreep svg{width:22px;height:11px;fill:currentColor}
 #eiland.sleept{opacity:.9;box-shadow:0 16px 44px #0005}
+/* opengevouwen iPhone Duo: een smal eiland rechts naast het bord, alles onder elkaar */
+body.duo #eiland{padding:0 3px 4px;border-radius:15px}body.duo #eiland .ik{width:38px;height:36px;border-radius:10px}body.duo #eiland .ik svg{width:23px;height:23px}
+body.duo #eiland .groep{padding:3px 0;gap:1px}body.duo #eiland #kleuren{gap:5px;padding:6px 0}body.duo #eiland .kleur,body.duo #eiland .kleur[data-extra]{width:26px;height:26px}
+body.duo #eilandGreep{width:36px;height:20px}
 body.eiland #balkKeuze [data-b="links"],body.eiland #balkKeuze [data-b="rechts"]{display:none}
 #balkDoel{position:fixed;background:#1f5fd133;border:3px dashed #1f5fd1;border-radius:14px;z-index:19;pointer-events:none}
 #balkDoel[hidden]{display:none}
@@ -11213,8 +11217,11 @@ function zetEiland(aan) {
 function plaatsEiland() {   // het eiland staat altijd tegen de linker- of rechterkant van het bord (zoals Slide Over op de iPad); het bord schuift opzij en houdt dezelfde breedte
   const e = $('eiland'), bd = $('bord'), ml = parseFloat(bd.style.marginLeft) || 0, mr = parseFloat(bd.style.marginRight) || 0, q = bd.getBoundingClientRect();
   const r = { left: q.left - ml, right: q.right + mr, top: q.top, bottom: q.bottom, height: q.height };
-  e.classList.remove('twee'); if (e.offsetHeight > r.height - 16) e.classList.add('twee');
-  const w = e.offsetWidth, h = e.offsetHeight, p = inst.eiland || {}, rechts = !!p.rechts;
+  e.classList.remove('twee');
+  const smal = document.body.classList.contains('duo');   // opengevouwen iPhone Duo: altijd één kolom rechts; past het niet, dan minder kleuren
+  if (smal) for (const n of [4, 3, 2, 1]) { if (e.offsetHeight <= r.height - 16) break; if (!balkKleurAantal || balkKleurAantal > n) { balkKleurAantal = n; $('kleuren').innerHTML = kleurenHTML(); } }
+  else if (e.offsetHeight > r.height - 16) e.classList.add('twee');
+  const w = e.offsetWidth, h = e.offsetHeight, p = inst.eiland || {}, rechts = smal || !!p.rechts;
   e.style.left = Math.round(rechts ? r.right - w - 8 : r.left + 8) + 'px';
   e.style.top = Math.round(Math.max(r.top + 8, Math.min(r.bottom - h - 8, p.y == null ? r.top + 8 : p.y))) + 'px';
   const nl = rechts ? 0 : w + 16, nr = rechts ? w + 16 : 0;
