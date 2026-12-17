@@ -8696,8 +8696,6 @@ $('bgMeer').addEventListener('click', () => tegelMenu('Wiskundeles', [
 async function wlWidgetMain(DATA) {   // dit draait in Scriptable, niet in de app (alleen wat hierin staat, plus roosterGroep en icsAfspraken)
   // tijden vet, lokalen halfvet; Helvetica Neue heeft cijfers die allemaal even breed zijn
   const TIJDLETTER = new Font('HelveticaNeue-Bold', 9.5), LOKAALLETTER = new Font('HelveticaNeue-Medium', 10.5);
-  // tekst die kleiner is dan de naam zakt een fractie, zodat de onderkant van alle tekst op één lijn staat
-  const TIJDZAK = 3, LOKAALZAK = 1;
   const fm = FileManager.local(), cache = fm.joinPath(fm.documentsDirectory(), 'wiskundeles-rooster.json');
   let ev = DATA.ev || [];
   if (DATA.url) {
@@ -8750,7 +8748,7 @@ async function wlWidgetMain(DATA) {   // dit draait in Scriptable, niet in de ap
       lijn((H - bh) / 2, !laatste || bezig);
       r.addSpacer(3);
       // de tijd in een vaste breedte: begin- en eindtijd altijd helemaal zichtbaar; de naam krijgt wat er overblijft
-      const ts = r.addStack(); ts.size = new Size(58, H); ts.centerAlignContent(); ts.setPadding(TIJDZAK, 0, 0, 0);
+      const ts = r.addStack(); ts.size = new Size(58, H); ts.centerAlignContent();
       const a = ts.addText(uur(e.s) + '–' + uur(e.e)); a.font = TIJDLETTER; a.textColor = bezig ? INK : SOFT; a.lineLimit = 1; a.minimumScaleFactor = 0.8; ts.addSpacer(); r.addSpacer(3);
       // bij een toets: het vak (gs) wel, de docent (dk) niet
       const nm = naam(e), rest = tt ? nm.replace(/^toets\s*(-\s*)?/i, '').split(/\s+-\s+/).filter((x, i) => !i || !/^[a-z]{2,3}$/i.test(x))[0] || '' : '';   // bij een toets alleen het vak
@@ -8759,8 +8757,8 @@ async function wlWidgetMain(DATA) {   // dit draait in Scriptable, niet in de ap
       t.textColor = tt ? ROOD : bezig && k ? D(kk, meng(kk, 0.45)) : INK;
       r.addSpacer(); r.addSpacer(3);   // altijd wat ruimte tussen de naam en het lokaal
       let c = null;
-      if (e.x) { const ls = r.addStack(); ls.size = new Size(LW, H); ls.centerAlignContent(); ls.setPadding(LOKAALZAK, 0, 0, 0); c = ls.addText('vervalt'); c.font = Font.italicSystemFont(9.5); c.textColor = ROOD; c.lineLimit = 1; c.minimumScaleFactor = 0.8; ls.addSpacer(); }
-      else if (e.p) { const ls = r.addStack(); ls.size = new Size(LW, H); ls.centerAlignContent(); ls.setPadding(LOKAALZAK, 0, 0, 0);   // het lokaal ook altijd helemaal, alle lokalen onder elkaar
+      if (e.x) { const ls = r.addStack(); ls.size = new Size(LW, H); ls.centerAlignContent(); c = ls.addText('vervalt'); c.font = Font.italicSystemFont(9.5); c.textColor = ROOD; c.lineLimit = 1; c.minimumScaleFactor = 0.8; ls.addSpacer(); }
+      else if (e.p) { const ls = r.addStack(); ls.size = new Size(LW, H); ls.centerAlignContent();   // het lokaal ook altijd helemaal, alle lokalen onder elkaar
         c = ls.addText(lok(e)); c.font = LOKAALLETTER; c.textColor = SOFT; c.lineLimit = 1; c.minimumScaleFactor = 0.8; ls.addSpacer(); }
       else r.addSpacer(LW);
       if (voorbij) [a, t, c].forEach(x => { if (x) x.textOpacity = 0.4; });
