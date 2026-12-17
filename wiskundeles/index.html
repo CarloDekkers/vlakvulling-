@@ -1014,6 +1014,12 @@ body.begin-open #melding{z-index:970}
 #afVenster input::-webkit-date-and-time-value{text-align:left}
 #afVenster #afDatum[hidden],#afVenster .veldkop[hidden]{display:none}
 .bg-tabs .plus.afspraak{border-style:solid}
+/* Nieuw bord en Meer zweven rechtsonder over de agenda */
+.bg-zweef{position:absolute;right:calc(env(safe-area-inset-right) + 18px);bottom:calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-direction:column;align-items:center;gap:12px;z-index:5}
+#begin .bg-zweef .bg-nieuw{width:58px;height:58px;border-radius:50%;padding:0;display:grid;place-items:center;box-shadow:0 6px 18px #0000003a}
+.bg-zweef .bg-nieuw svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round}
+#begin .bg-zweef .bg-ik{width:46px;height:46px;border-radius:50%;background:#fff;border:1px solid var(--line);box-shadow:0 4px 12px #00000024}
+#begin .bg-inh{padding-bottom:calc(env(safe-area-inset-bottom) + 140px)}   /* de laatste dag kan onder de zwevende knoppen vandaan schuiven */
 .bg-tabs .plus.afspraak{position:sticky;right:0;margin-left:auto;z-index:1;background:var(--bg);box-shadow:0 0 0 24px var(--bg),-30px 0 14px 4px var(--bg)}   /* + Afspraak blijft rechts in beeld; de klassen schuiven eronderdoor */
 .bg-slot.doel{box-shadow:0 0 0 2px var(--acc);background:color-mix(in srgb,var(--kl,#f6f0e4) 75%,var(--kk,#cfc6b4))}
 .bg-slot.vervallen .sn{text-decoration:line-through}
@@ -1634,11 +1640,13 @@ Controleer: kloppen berekeningen en figuren, staat alles (ook svg) in één code
     <button class="bg-terug" id="bgTerug" hidden title="Terug naar het bord dat open stond"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Bord</span></button>
     <h1 id="bgTitel">Wiskundeles</h1>
     <button class="bg-ik" id="bgWolk" title="Synchroniseren met OneDrive of Google Drive"><svg viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.1 4.75 4.75 0 0 0 7 18.5z"/><path d="M9.5 13.8l2 2 3.6-3.8"/></svg></button>
-    <button class="bg-ik" id="bgMeer" title="Meer: klas wijzigen, uit bestand, reservekopie"><svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
-    <button class="bg-nieuw" id="bgNieuw" title="Nieuw bord">+<span> Nieuw bord</span></button>
   </div>
   <div class="bg-tabs" id="bgTabs"></div>
   <div class="bg-inh" id="bgInh"></div>
+  <div class="bg-zweef">   <!-- zwevende knoppen rechtsonder, zoals in andere apps: Meer en Nieuw bord -->
+    <button class="bg-ik" id="bgMeer" title="Meer: klas wijzigen, uit bestand, reservekopie"><svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+    <button class="bg-nieuw" id="bgNieuw" title="Nieuw bord" aria-label="Nieuw bord"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
 </div>
 <dialog id="syncVenster" class="klein">
   <div class="dkop"><h2 id="syTitel">Synchroniseren</h2><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
