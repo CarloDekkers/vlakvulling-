@@ -1718,7 +1718,7 @@ const TELEFOON = (() => { const ua = navigator.userAgent;
   return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600; })();
 if (TELEFOON) { document.documentElement.classList.add('telefoon'); inst.tool = 'hand'; }
 // onderaan in Meer: hoe de app dit scherm ziet (handig als de indeling niet klopt)
-addEventListener('DOMContentLoaded', () => { const t = document.getElementById('toestelInfo'); if (t) t.textContent = 'Dit scherm: ' + Math.max(screen.width, screen.height) + ' × ' + Math.min(screen.width, screen.height) + ' punten, venster ' + innerWidth + ' × ' + innerHeight + ' · ' + (TELEFOON ? 'telefoon' : DUO ? 'opvouwbaar, groot scherm' : 'groot scherm'); });
+addEventListener('DOMContentLoaded', () => { const t = document.getElementById('toestelInfo'); if (t) t.textContent = 'Dit scherm: ' + Math.max(screen.width, screen.height) + ' × ' + Math.min(screen.width, screen.height) + ' punten, venster ' + innerWidth + ' × ' + innerHeight + ' · ' + (TELEFOON ? 'telefoon' : DUO ? 'opvouwbaar, groot scherm' : 'groot scherm') + ' · vrij boven ' + Math.round(parseFloat(getComputedStyle(document.getElementById('balk')).paddingTop) || 0) + ' punten'; });
 // opengevouwen iPhone Duo (of ?duo=1): dwars twee helften, links het rooster of de opgaven en rechts het bord; staand gewoon zoals op de iPad
 const DUO = (() => { const q = new URLSearchParams(location.search).get('duo'); if (q) return q === '1';
   if (TELEFOON) return false;
