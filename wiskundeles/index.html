@@ -9165,9 +9165,10 @@ async function wolkRonde(opties) {
     const lees = async () => { const t = await W.lees('index.json'); try { return t ? JSON.parse(t) : null; } catch (er) { return null; } };
     const index = (await lees()) || { soort: 'wiskundeles-wolk', versie: 1, items: {} }, R = index.items;
     const staat = opslag.lees('wolkStaat', {}), L = await wolkLokaal(), nu = Date.now(), wijz = {};
-    let indexAnders = false;
+    let indexAnders = false, mis = 0, misFout = '';
     for (const id of new Set([...L.keys(), ...Object.keys(R), ...Object.keys(staat)])) {
       if (!wolkSoortAan(id)) continue;
+      try {   // lukt één onderdeel niet (even geen verbinding, te veel tegelijk), dan gaan de andere gewoon door; dit onderdeel komt de volgende keer
       const l = L.get(id), s = staat[id], r = R[id];
       const lAnders = l ? !s || s.weg || s.h !== l.h : !!(s && !s.weg);   // hier gewijzigd of hier weggegooid sinds de vorige keer
       const lt = !lAnders ? (s ? s.t : 0) : l && !s ? (l.t0 ?? nu) : nu;   // de eerste keer: een bord telt met zijn eigen datum, een klas of hoofdstuk laat de cloud winnen
@@ -9191,6 +9192,7 @@ async function wolkRonde(opties) {
         if (r.weg) { if (l) await wolkZetHier(id, null, wijz); staat[id] = { weg: true, t: r.t }; }
         else { const t = await W.lees(wolkBestand(id)); if (t == null) continue; const b = JSON.parse(t); await wolkZetHier(id, b.tekst, wijz); staat[id] = { h: r.h, t: r.t }; }
       }
+      } catch (er) { if (er.inloggen) throw er; mis++; misFout = misFout || er.message; }
     }
     if (indexAnders) {   // nog eens lezen vlak voor het schrijven: wat een ander apparaat net deed, blijft staan
       const vers = await lees(); if (vers) for (const [id, v] of Object.entries(vers.items)) if (!R[id] || v.t > R[id].t) R[id] = v;
@@ -9202,7 +9204,9 @@ async function wolkRonde(opties) {
     if (wijz.bordWeg) { bordData = { blokken: [{ id: nieuwId(), soort: 'leeg' }], lijnen: [] }; tekenBlokken(); opslag.schrijf('bord', bordData); }
     if (wijz.rooster) roosterBij();
     if (wijz.hw && HW.toon) { if (HW.lijst.some(h => h.id === HW.toon)) hwTeken(); else huiswerkDicht(); }
-    wolk.laatst = Date.now(); bewaarWolk(); wolkZetStatus('ok');
+    wolk.nOpg = Object.values(R).filter(x => x.soort === 'opg' && !x.weg).length;   // om te laten zien: zoveel hoofdstukken staan er in de cloud
+    if (mis) { wolkFout = mis + (mis === 1 ? ' onderdeel' : ' onderdelen') + ' nog niet: ' + misFout; bewaarWolk(); wolkZetStatus('fout'); wolkLater(60000); }
+    else { wolk.laatst = Date.now(); bewaarWolk(); wolkZetStatus('ok'); }
     if (!$('begin').hidden) bgToon(true);
   } catch (er) { wolkFout = er.message; wolkZetStatus(er.inloggen ? 'inloggen' : navigator.onLine ? 'fout' : 'offline'); }
 }
@@ -9248,6 +9252,7 @@ function syncToon(scherm) {
   } else {
     const st = wolkStatus === 'ok' ? '✓ Bijgewerkt: ' + lsDatum(wolk.laatst) : WOLK_TEKST[wolkStatus] + (wolkStatus === 'fout' && wolkFout ? ` (${lsEsc(wolkFout)})` : '');
     h = `<div class="sy-kaart" data-status="${wolkStatus}">${WOLK_LOGO[wolk.soort]}<span><b>${WOLK_NAAM[wolk.soort]}${wolk.wie ? ' · ' + lsEsc(wolk.wie) : ''}</b><small>${st}</small></span></div>
+      <p class="sy-klein">Hoofdstukken met opgaven: ${new Set(eigen.map(opgGroep)).size} op dit apparaat${wolk.nOpg != null ? `, ${wolk.nOpg} in je ${WOLK_NAAM[wolk.soort]}` : ''}</p>
       <label class="sy-schak"><span><b>Borden en klassen</b><small>De borden met alles erop, en de klassen</small></span><input type="checkbox" data-cat="les"${wolk.cats.les ? ' checked' : ''}><i></i></label>
       <label class="sy-schak"><span><b>Opgaven en hoofdstukken</b><small>Eigen opgaven en geïmporteerde hoofdstukken</small></span><input type="checkbox" data-cat="opg"${wolk.cats.opg ? ' checked' : ''}><i></i></label>
       <div class="dvoet"><button class="knop rood" data-sy="naarUit">Uitloggen</button><button class="knop hoofd" data-sy="${wolkStatus === 'inloggen' ? 'opnieuw' : 'nu'}">${wolkStatus === 'inloggen' ? 'Opnieuw inloggen' : 'Nu bijwerken'}</button></div>`;
