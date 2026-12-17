@@ -1696,7 +1696,9 @@ const bewaarInst = () => opslag.schrijf('instellingen', inst);
 // op een telefoon schrijf je niet: geen pen, vormen, markeerstift, gum, laser of kleuren; alleen aanwijzen, schuiven en toevoegen
 // opvouwbare iPhone (iPhone Duo): dicht het buitenscherm (telefoon), open een groot scherm (zoals een kleine iPad, met tekenen); Safari meldt zich open soms als Mac
 const UA_IPHONE = /iPhone|iPod/.test(navigator.userAgent), UA_MACTOUCH = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
-const kleinScherm = () => Math.min(screen.width, screen.height) < 480;   // elke iPhone is smaller dan 480 punten; een opengevouwen iPhone breder
+// elke iPhone is smaller dan 480 punten; een opengevouwen iPhone breder. Op een iPhone kijken we naar het venster zelf:
+// een opvouwbare iPhone meldt bij screen soms de maat van het buitenscherm, ook als hij open is
+const kleinScherm = () => UA_IPHONE ? Math.min(innerWidth, innerHeight) < 480 : Math.min(screen.width, screen.height) < 480;
 const TELEFOON = (() => { const ua = navigator.userAgent;
   if (UA_IPHONE || UA_MACTOUCH) return kleinScherm();   // iPhone (ook opengevouwen met een groot scherm: dan geen telefoon) en iPad
   if ( /Android/.test(ua) && /Mobile/.test(ua) || /Windows Phone|IEMobile|BlackBerry|Opera Mini/i.test(ua)) return true;
@@ -1704,12 +1706,12 @@ const TELEFOON = (() => { const ua = navigator.userAgent;
   return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600; })();
 if (TELEFOON) { document.documentElement.classList.add('telefoon'); inst.tool = 'hand'; }
 // onderaan in Meer: hoe de app dit scherm ziet (handig als de indeling niet klopt)
-addEventListener('DOMContentLoaded', () => { const t = document.getElementById('toestelInfo'); if (t) t.textContent = 'Dit scherm: ' + Math.max(screen.width, screen.height) + ' × ' + Math.min(screen.width, screen.height) + ' punten · ' + (TELEFOON ? 'telefoon' : 'groot scherm'); });
+addEventListener('DOMContentLoaded', () => { const t = document.getElementById('toestelInfo'); if (t) t.textContent = 'Dit scherm: ' + Math.max(screen.width, screen.height) + ' × ' + Math.min(screen.width, screen.height) + ' punten, venster ' + innerWidth + ' × ' + innerHeight + ' · ' + (TELEFOON ? 'telefoon' : DUO ? 'opvouwbaar, groot scherm' : 'groot scherm'); });
 // opengevouwen iPhone Duo (of ?duo=1): dwars twee helften, links het rooster of de opgaven en rechts het bord; staand gewoon zoals op de iPad
 const DUO = (() => { const q = new URLSearchParams(location.search).get('duo'); if (q) return q === '1';
   if (TELEFOON) return false;
   if (typeof inst.duo === 'boolean') return inst.duo;   // zelf gekozen in Meer: Rooster naast het bord
-  return (UA_IPHONE || UA_MACTOUCH) && !kleinScherm() && Math.max(screen.width, screen.height) < 1000; })();
+  return UA_IPHONE ? !kleinScherm() : UA_MACTOUCH && !kleinScherm() && Math.max(screen.width, screen.height) < 1000; })();
 const duo = { kol: 'rooster' };
 const duoAan = () => DUO && innerWidth > innerHeight;
 // dichtvouwen of openvouwen: het scherm wordt een ander scherm (telefoon of groot); bewaren en opnieuw beginnen met de juiste indeling
@@ -11263,7 +11265,7 @@ function zetBalkPlek(b) {
   };
   $('balk').addEventListener('pointerup', einde); $('balk').addEventListener('pointercancel', einde);
 }
-function isTelefoon() { return Math.min(screen.width, screen.height) < 600; }
+function isTelefoon() { return UA_IPHONE || UA_MACTOUCH ? kleinScherm() : Math.min(screen.width, screen.height) < 600; }   // iPhone en iPad: dezelfde maat als bij TELEFOON (een opengevouwen iPhone is geen telefoon)
 const BALK_MIN = 0.62;   // kleiner dan dit wordt de balk niet: dan liever twee rijen
 /* het eiland en de indeling van de iPad op elk apparaat behalve de telefoon (?eiland=1 of ?eiland=0 om te proberen) */
 const IPAD = (() => { const q = new URLSearchParams(location.search).get('eiland'); if (q) return q === '1';
