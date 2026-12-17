@@ -8683,6 +8683,9 @@ $('bgMeer').addEventListener('click', () => tegelMenu('Wiskundeles', [
 /* ---------- widget voor het beginscherm van iPhone en iPad (met de app Scriptable): het rooster van vandaag en morgen ----------
    De knop kopieert een script met de roosterlink en de klassen met hun kleuren. De widget haalt daarna zelf het rooster op. */
 async function wlWidgetMain(DATA) {   // dit draait in Scriptable, niet in de app (alleen wat hierin staat, plus roosterGroep en icsAfspraken)
+  // tijden en lokalen in een letter met even brede cijfers: alles precies onder elkaar en even lang
+  const CIJFERLETTER = 'mono';
+  const CIJ = (n, vet) => CIJFERLETTER === 'helvetica' ? new Font(vet ? 'HelveticaNeue-Medium' : 'HelveticaNeue', n + 0.5) : vet ? Font.semiboldMonospacedSystemFont(n) : Font.regularMonospacedSystemFont(n);
   const fm = FileManager.local(), cache = fm.joinPath(fm.documentsDirectory(), 'wiskundeles-rooster.json');
   let ev = DATA.ev || [];
   if (DATA.url) {
@@ -8734,7 +8737,7 @@ async function wlWidgetMain(DATA) {   // dit draait in Scriptable, niet in de ap
       r.addSpacer(3);
       // de tijd in een vaste breedte: begin- en eindtijd altijd helemaal zichtbaar; de naam krijgt wat er overblijft
       const ts = r.addStack(); ts.size = new Size(59, H); ts.centerAlignContent();
-      const a = ts.addText(uur(e.s) + '–' + uur(e.e)); a.font = Font.semiboldMonospacedSystemFont(8.5); a.textColor = bezig ? INK : SOFT; a.lineLimit = 1; a.minimumScaleFactor = 0.8; ts.addSpacer(); r.addSpacer(3);
+      const a = ts.addText(uur(e.s) + '–' + uur(e.e)); a.font = CIJ(8.5, true); a.textColor = bezig ? INK : SOFT; a.lineLimit = 1; a.minimumScaleFactor = 0.8; ts.addSpacer(); r.addSpacer(3);
       // bij een toets: het vak (gs) wel, de docent (dk) niet
       const nm = naam(e), rest = tt ? nm.replace(/^toets\s*(-\s*)?/i, '').split(/\s+-\s+/).filter((x, i) => !i || !/^[a-z]{2,3}$/i.test(x))[0] || '' : '';   // bij een toets alleen het vak
       let tn = tt ? 'Toets' + (rest ? ' ' + rest : '') : nm; if (tn.length > 10) tn = tn.slice(0, 9).trim() + '…';   // een lange naam inkorten: de tijd en het lokaal blijven heel
@@ -8744,7 +8747,7 @@ async function wlWidgetMain(DATA) {   // dit draait in Scriptable, niet in de ap
       let c = null;
       if (e.x) { const ls = r.addStack(); ls.size = new Size(LW, H); ls.centerAlignContent(); c = ls.addText('vervalt'); c.font = Font.italicSystemFont(9.5); c.textColor = ROOD; c.lineLimit = 1; c.minimumScaleFactor = 0.8; ls.addSpacer(); }
       else if (e.p) { const ls = r.addStack(); ls.size = new Size(LW, H); ls.centerAlignContent();   // het lokaal ook altijd helemaal, alle lokalen onder elkaar
-        c = ls.addText(e.p); c.font = Font.systemFont(10); c.textColor = SOFT; c.lineLimit = 1; c.minimumScaleFactor = 0.8; ls.addSpacer(); }
+        c = ls.addText(e.p); c.font = CIJ(9.5); c.textColor = SOFT; c.lineLimit = 1; c.minimumScaleFactor = 0.8; ls.addSpacer(); }
       else r.addSpacer(LW);
       if (voorbij) [a, t, c].forEach(x => { if (x) x.textOpacity = 0.4; });
       if (bezig) {   // een dun balkje onder de les van nu: hoe ver de les al is
