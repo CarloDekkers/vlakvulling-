@@ -1013,6 +1013,22 @@ html:not(.telefoon) .bg-tabs{flex-wrap:wrap;overflow-x:visible}
 /* op een groot scherm: het beginscherm als venster boven op het laatst geopende bord */
 .bg-zlijst{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
 #bgWaas{position:fixed;inset:0;z-index:959;background:#2a241833}
+/* opengevouwen iPhone Duo, dwars: de linkerhelft is een kolom (rooster of opgaven), de rechterhelft het bord; de vouw zit precies tussen de twee */
+#duoKop,#duoGreep{display:none}
+body.duo{--duoL:50vw}body.duo.duo-dicht{--duoL:0px}
+body.duo #balk,body.duo #bord{left:var(--duoL)}
+body.duo #duoKop{display:flex;position:fixed;left:0;top:0;width:var(--duoL);height:calc(52px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 8px 0 calc(14px + env(safe-area-inset-left));box-sizing:border-box;align-items:center;gap:8px;background:var(--bg);z-index:962;border-right:1px solid var(--line)}
+.duo-tabs{display:flex;flex:1;background:#e7e0d2;border-radius:11px;padding:3px;gap:2px}
+.duo-tabs button{flex:1;height:34px;border:0;border-radius:9px;background:none;font:700 15px Nunito,sans-serif;color:var(--soft);cursor:pointer}
+.duo-tabs button.aan{background:#fffaf0;color:var(--ink);box-shadow:0 1px 3px #0002}
+#duoKop .ik{width:40px;height:40px;flex:none}
+body.duo #begin{inset:auto;left:0;top:calc(52px + env(safe-area-inset-top));bottom:0;width:var(--duoL);transform:none;max-height:none;border-radius:0;box-shadow:none;border-right:1px solid var(--line);z-index:961}
+body.duo #bgTerug,body.duo #paneelDicht{display:none}
+body.duo #bgWaas,body.duo #scherm{display:none}
+body.duo #paneel{width:var(--duoL);top:calc(52px + env(safe-area-inset-top));transition:none;z-index:961;border-right:1px solid var(--line);box-shadow:none}
+body.duo.duo-dicht #duoKop,body.duo.duo-dicht #begin,body.duo.duo-dicht #paneel{display:none}
+body.duo.duo-dicht #duoGreep{display:flex;align-items:center;justify-content:center;position:fixed;left:env(safe-area-inset-left);bottom:calc(env(safe-area-inset-bottom) + 18px);width:30px;height:72px;border:1px solid var(--line);border-left:0;border-radius:0 14px 14px 0;background:#fffaf0;box-shadow:0 2px 8px #0002;z-index:40;padding:0;cursor:pointer}
+#duoGreep svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #bgWaas[hidden]{display:none}
 @media (min-width:761px){
   #begin{inset:auto;top:calc(env(safe-area-inset-top) + 4vh);left:50%;transform:translateX(-50%);width:min(980px,94vw);max-height:calc(100vh - env(safe-area-inset-top) - 8vh);
@@ -1572,6 +1588,8 @@ Controleer: kloppen berekeningen en figuren, staat alles (ook svg) in één code
 <input type="file" id="roosterBestand" accept=".ics,text/calendar" hidden>
 
 <div id="bgWaas" hidden></div>
+<div id="duoKop"><div class="duo-tabs"><button id="duoRooster" class="aan">Rooster</button><button id="duoOpg">Opgaven</button></div><button class="ik" id="duoIn" title="Inklappen: het bord over het hele scherm"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15M15.5 9.5l-2.5 2.5 2.5 2.5"/></svg></button></div>
+<button id="duoGreep" title="Rooster en opgaven weer naast het bord"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
 <div id="bgHwWolk" hidden></div>
 <div id="begin" hidden>
   <div class="bg-kop">
@@ -1656,11 +1674,22 @@ const inst = Object.assign({ tool: 'pen', kleur: 0, dikte: 1, achtergrond: '', z
 inst.zoom = 1;   // bij het opstarten staat het bord altijd passend in beeld (ingezoomd of verschoven is maar voor even)
 const bewaarInst = () => opslag.schrijf('instellingen', inst);
 // op een telefoon schrijf je niet: geen pen, vormen, markeerstift, gum, laser of kleuren; alleen aanwijzen, schuiven en toevoegen
+// opvouwbare iPhone (iPhone Duo): dicht het buitenscherm (telefoon), open een groot scherm (zoals een kleine iPad, met tekenen); Safari meldt zich open soms als Mac
+const UA_IPHONE = /iPhone|iPod/.test(navigator.userAgent), UA_MACTOUCH = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+const kleinScherm = () => Math.min(screen.width, screen.height) < 600;
 const TELEFOON = (() => { const ua = navigator.userAgent;
-  if (/iPhone|iPod/.test(ua) || /Android/.test(ua) && /Mobile/.test(ua) || /Windows Phone|IEMobile|BlackBerry|Opera Mini/i.test(ua)) return true;
+  if (UA_IPHONE || UA_MACTOUCH) return kleinScherm();   // iPhone (ook opengevouwen met een groot scherm: dan geen telefoon) en iPad
+  if ( /Android/.test(ua) && /Mobile/.test(ua) || /Windows Phone|IEMobile|BlackBerry|Opera Mini/i.test(ua)) return true;
   if (/iPad|Macintosh|Windows NT|CrOS/.test(ua)) return false;   // iPad (ook als Mac), Windows, Chromebook: gewoon tekenen
   return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600; })();
 if (TELEFOON) { document.documentElement.classList.add('telefoon'); inst.tool = 'hand'; }
+// opengevouwen iPhone Duo (of ?duo=1): dwars twee helften, links het rooster of de opgaven en rechts het bord; staand gewoon zoals op de iPad
+const DUO = (() => { const q = new URLSearchParams(location.search).get('duo'); if (q) return q === '1';
+  return (UA_IPHONE || UA_MACTOUCH) && !kleinScherm() && Math.max(screen.width, screen.height) < 1000; })();
+const duo = { kol: 'rooster' };
+const duoAan = () => DUO && innerWidth > innerHeight;
+// dichtvouwen of openvouwen: het scherm wordt een ander scherm (telefoon of groot); bewaren en opnieuw beginnen met de juiste indeling
+if (UA_IPHONE || UA_MACTOUCH) { let was = kleinScherm(); addEventListener('resize', () => { const nu = kleinScherm(); if (nu === was) return; was = nu; try { bewaarBordNu(); } catch (e) {} setTimeout(() => location.reload(), 200); }); }
 const telDwars = () => TELEFOON && window.innerWidth > window.innerHeight;   // telefoon dwars: twee bladen naast elkaar, geen vaste vraag
 
 const KLEUREN = ['#1d1d1f', '#1f5fd1', '#d62f2f', '#1f8a4c', '#f2c200', '#8a3fc4', '#ef7d1a', '#8b5a2b', '#e64c9a', '#18a5c9', '#0f5f35', '#1b2f6b', '#8f1d1d', '#7cc242', '#8a8a8a'];
@@ -8265,12 +8294,14 @@ async function bordOpenen(id) {
   zetBord(l.les, id); sluitBegin(); melding(bordNaam(l));
   if (!l.duim) setTimeout(duimBij, 1500);
 }
-function sluitBegin() { $('begin').hidden = $('bgWaas').hidden = true; document.body.classList.remove('begin-open'); huiswerkKnopBij();
+function sluitBegin() { const blijf = duoAan() && duo.kol === 'rooster';   // opengevouwen: het rooster blijft links naast het bord staan
+  $('begin').hidden = !blijf; $('bgWaas').hidden = true; document.body.classList.remove('begin-open'); huiswerkKnopBij(); if (blijf) bgToon(true);
   if (vrij.aan || Math.abs(inst.zoom - 1) > 0.002) zoomStap(0); }   // vanuit het beginmenu naar het bord: passend en in het midden
 async function naarBegin() {
   sluitPenPaneel(); sluitAssenPaneel(); bewaarBordNu();
   await bordInBieb(); await lesAutoBewaar();
   $('begin').hidden = $('bgWaas').hidden = false; document.body.classList.add('begin-open'); $('bgZoek').value = '';
+  if (duoAan()) { $('bgWaas').hidden = true; duoKol('rooster', true); }
   await bgToon(); duimBij(); roosterBij();
 }
 /* ---------- rooster uit Somtoday (iCalendar-link of .ics-bestand): alleen op dit apparaat bewaard, nooit in een bord of in de cloud ---------- */
@@ -10671,13 +10702,47 @@ document.addEventListener('keydown', e => {
 
 /* ================= paneel met opgaven ================= */
 const gekozen = new Set();
-function openPaneel() { $('paneel').classList.add('open'); $('scherm').classList.add('open'); vulBoeken(); vulLijst(); }
-function sluitPaneel() { $('paneel').classList.remove('open'); $('scherm').classList.remove('open'); }
-let wasSmal = window.innerWidth < 760;   // telefoon gedraaid: het menu wisselt tussen onder elkaar en stroken rechts
-window.addEventListener('resize', () => { const nu = window.innerWidth < 760; if (nu !== wasSmal) { wasSmal = nu; if ($('paneel').classList.contains('open')) vulLijst(); } });
+function openPaneel() { if (duoAan() && duo.kol !== 'opgaven') return duoKol('opgaven'); $('paneel').classList.add('open'); $('scherm').classList.add('open'); vulBoeken(); vulLijst(); }
+function sluitPaneel(echt) { if (duoAan() && echt !== true) return;   // opengevouwen blijven de opgaven links staan, ook na Zet op het bord
+  $('paneel').classList.remove('open'); $('scherm').classList.remove('open'); }
+/* ---------- opengevouwen iPhone Duo: links een kolom (rooster of opgaven), rechts het bord; de kolom klapt in voor een bord over het hele scherm ---------- */
+function duoKol(k, stil) {
+  if (!duoAan()) return;
+  if (k === 'dicht' && duo.kol !== 'dicht') duo.kolWas = duo.kol;
+  duo.kol = k; const bd = document.body;
+  bd.classList.toggle('duo-dicht', k === 'dicht');
+  if (k === 'rooster') { if ($('paneel').classList.contains('open')) sluitPaneel(true); if ($('begin').hidden) { $('begin').hidden = false; if (!stil) bgToon(true); } }
+  if (k === 'opgaven') { $('begin').hidden = true; openPaneel(); }
+  if (k === 'dicht') { $('begin').hidden = true; sluitPaneel(true); }
+  $('duoRooster').classList.toggle('aan', k === 'rooster'); $('duoOpg').classList.toggle('aan', k === 'opgaven');
+  dispatchEvent(new Event('resize'));
+}
+// het beginscherm in de smalle kolom: de indeling van een smal scherm (de mediaregels van het beginscherm gaan dan om)
+const duoMediaOrig = new WeakMap();
+function duoMedia(aan) {
+  for (const sh of document.styleSheets) { let rs; try { rs = sh.cssRules; } catch (e) { continue; }
+    for (const r of rs) { if (!(r instanceof CSSMediaRule) || !r.cssText.includes('.bg-')) continue;
+      if (!duoMediaOrig.has(r)) duoMediaOrig.set(r, r.media.mediaText); const o = duoMediaOrig.get(r);
+      const smal = /max-width:\s*(760|600)px/.test(o), breed = /min-width:\s*761px/.test(o); if (!smal && !breed) continue;
+      r.media.mediaText = !aan ? o : smal ? 'all' : 'not all'; } }
+}
+function duoMaat() {
+  const bd = document.body, aan = duoAan(), was = bd.classList.contains('duo');
+  if (aan === was) return;
+  bd.classList.toggle('duo', aan); duoMedia(aan);
+  if (aan) { $('bgWaas').hidden = true; duoKol(duo.kol === 'dicht' ? 'dicht' : $('paneel').classList.contains('open') ? 'opgaven' : 'rooster'); }
+  else { bd.classList.remove('duo-dicht'); if (!document.body.classList.contains('begin-open')) $('begin').hidden = true; else $('bgWaas').hidden = false; sluitPaneel(true); }
+}
+$('duoRooster').addEventListener('click', () => duoKol('rooster'));
+$('duoOpg').addEventListener('click', () => duoKol('opgaven'));
+$('duoIn').addEventListener('click', () => duoKol('dicht'));
+$('duoGreep').addEventListener('click', () => duoKol(duo.kolWas || 'rooster'));
+addEventListener('resize', duoMaat); duoMaat();
+let wasSmal = window.innerWidth < 760 || duoAan();   // telefoon gedraaid: het menu wisselt tussen onder elkaar en stroken rechts
+window.addEventListener('resize', () => { const nu = window.innerWidth < 760 || duoAan(); if (nu !== wasSmal) { wasSmal = nu; if ($('paneel').classList.contains('open')) vulLijst(); } });
 $('menuKnop').addEventListener('click', openPaneel);
-$('paneelDicht').addEventListener('click', sluitPaneel);
-$('scherm').addEventListener('click', sluitPaneel);
+$('paneelDicht').addEventListener('click', () => duoAan() ? duoKol('dicht') : sluitPaneel(true));
+$('scherm').addEventListener('click', () => sluitPaneel(true));
 const ALLE_EIGEN = '*eigen';
 const zelfGemaakt = o => !!o.zelf || o.boek === 'Eigen opgaven';   // zelf gemaakt (of met AI), geen opgave uit een boek
 function vulBoeken() {
@@ -10709,7 +10774,7 @@ function vulLijst() {
   const kop = [...groepen.values()].sort((a, b) => a.o.boek.localeCompare(b.o.boek, 'nl', { numeric: true }) || nrSort(a.o.hoofdstuk, b.o.hoofdstuk));
   const pijl = open => '<span class="pijl">›</span>', telGek = l => { const n = l.filter(o => gekozen.has(sleutel(o))).length; return n ? `<span class="gek">${n}</span>` : ''; };
   let k2 = '', k3 = '', kop2 = '', kop3 = '', kIn = '';
-  const smal = window.innerWidth < 760;   // smal scherm (telefoon staand): paragrafen en opgaven openen onder elkaar in plaats van in stroken rechts
+  const smal = window.innerWidth < 760 || duoAan();   // smal scherm (telefoon staand): paragrafen en opgaven openen onder elkaar in plaats van in stroken rechts
   const item = o => {
     const th = o.soort === 'theorie', n = stappenVan(o).length;
     return `<div class="opg ${th ? 'th' : ''} ${gekozen.has(sleutel(o)) ? 'kies' : ''}" data-k="${esc(sleutel(o))}">
@@ -11157,7 +11222,7 @@ function plaatsEiland() {   // het eiland staat altijd tegen de linker- of recht
 }
 /* slepen: aan het greepje of aan elke plek van het eiland die geen knop is; bij loslaten klikt het tegen de dichtstbijzijnde kant */
 { let sl = null; const e = $('eiland');
-  const kant = x => x > innerWidth / 2;
+  const kant = x => { const b = $('bord').getBoundingClientRect(); return x > (b.left + b.right) / 2; };
   const toonDoel = (rechts, y) => { const el = $('balkDoel'), r = e.getBoundingClientRect(), b = $('bord').getBoundingClientRect(), ml = parseFloat($('bord').style.marginLeft) || 0, mr = parseFloat($('bord').style.marginRight) || 0;
     const L = rechts ? b.right + mr - r.width - 8 : b.left - ml + 8; el.hidden = false; Object.assign(el.style, { left: L + 'px', top: Math.max(b.top + 8, Math.min(b.bottom - r.height - 8, y)) + 'px', width: r.width + 'px', height: r.height + 'px' }); };
   e.addEventListener('pointerdown', ev => {
@@ -11179,7 +11244,8 @@ function plaatsEiland() {   // het eiland staat altijd tegen de linker- of recht
 }
 function pasBalkAan() {
   const b = $('balk'), bd = document.body, tel = isTelefoon();
-  if (TELEFOON || tel || innerWidth < 600) zetEiland(false);
+  const breedte = innerWidth - (document.body.classList.contains('duo') && !document.body.classList.contains('duo-dicht') ? innerWidth / 2 : 0), duoNu = duoAan();
+  if (TELEFOON || tel || innerWidth < 600 && !duoNu) zetEiland(false);
   b.classList.remove('smal', 'smal2', 'k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8', 'v1', 'v2', 'v3', 'v4', 'een');
   bd.classList.remove('tel1', 'balk2', 'bschaal', 'zijbalk', 'balk-onder', 'balk-links', 'balk-rechts');
   for (const v of ['--balk', '--bs', '--bzij', '--zk', '--zh', '--tk']) bd.style.removeProperty(v);
@@ -11214,9 +11280,9 @@ function pasBalkAan() {
     bd.style.setProperty('--bzij', b.offsetWidth + 'px');
     return;
   }
-  if (tel || innerWidth < 600) { tweeRijen(); return; }
+  if (tel || breedte < 600 && !duoNu) { tweeRijen(); return; }
   bd.classList.remove('telefoon');
-  const plek = IPAD && (inst.balk === 'links' || inst.balk === 'rechts') ? '' : inst.balk;   // naast het eiland staat de balk alleen boven of onder
+  const plek = (IPAD || duoNu) && (inst.balk === 'links' || inst.balk === 'rechts') ? '' : inst.balk;   // naast het eiland staat de balk alleen boven of onder
   if (plek) bd.classList.add('balk-' + plek);
   metAantal(0); zetEiland(IPAD);
   if (plek === 'links' || plek === 'rechts') {   // staand: eerst compacter, dan in zijn geheel kleiner, en anders schuiven
@@ -11233,6 +11299,7 @@ function pasBalkAan() {
   if (z < 0.8) { metAantal(2); b.classList.add('smal'); z = b.clientWidth / b.scrollWidth; }   // nog smaller: twee kleuren, leeg vel en strook via Meer
   if (z >= BALK_MIN) { bd.style.setProperty('--balk', 58 * schaalBalk(z) + 'px'); return; }
   b.classList.remove('smal', 'k1', 'k2', 'k3'); bd.classList.remove('balk-onder'); tweeRijen();   // de grens: dan twee rijen bovenaan
+  if (duoNu) { bd.classList.remove('telefoon'); metAantal(0); zetEiland(true); }   // opengevouwen: de pennen en kleuren in het eiland naast het bord
 }
 { let wacht = 0; const opnieuw = () => { cancelAnimationFrame(wacht); pasBalkAan(); wacht = requestAnimationFrame(() => { pasBalkAan(); schaal(); if (document.body.classList.contains('eiland')) plaatsEiland(); }); };   // ook na het draaien en bij Split View
   window.addEventListener('resize', opnieuw); window.addEventListener('orientationchange', opnieuw); if (window.visualViewport) visualViewport.addEventListener('resize', opnieuw);
