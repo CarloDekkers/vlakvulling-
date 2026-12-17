@@ -1019,12 +1019,11 @@ body.begin-open #melding{z-index:970}
 .bg-tabs .plus.afspraak{border-style:solid}
 /* Nieuw bord en Meer zweven rechtsonder over de agenda */
 .bg-zweef{position:absolute;right:calc(env(safe-area-inset-right) + 18px);bottom:calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-direction:column;align-items:center;gap:12px;z-index:5}
-#begin .bg-zweef .bg-nieuw{width:58px;height:58px;border-radius:50%;padding:0;display:grid;place-items:center;box-shadow:0 6px 18px #0000003a}
-.bg-zweef .bg-nieuw svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round}
+#begin .bg-zweef .bg-nieuw{width:58px;height:58px;border-radius:50%;padding:0;display:grid;place-items:center;background:#fff;border:1px solid var(--line);box-shadow:0 6px 18px #00000024}
+.bg-zweef .bg-nieuw svg{width:28px;height:28px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round}
 #begin .bg-zweef .bg-ik{width:46px;height:46px;border-radius:50%;background:#fff;border:1px solid var(--line);box-shadow:0 4px 12px #00000024}
 .bg-zweef{transition:opacity .5s ease,transform .5s ease}.bg-zweef.stil{opacity:0;transform:translateY(18px);pointer-events:none;transition:opacity 1.2s ease,transform 1.2s ease}   /* na een paar tellen weg, een tik brengt ze rustig terug */
 #begin .bg-inh{padding-bottom:calc(env(safe-area-inset-bottom) + 140px)}   /* de laatste dag kan onder de zwevende knoppen vandaan schuiven */
-.bg-tabs .plus.afspraak{position:sticky;right:0;margin-left:auto;z-index:1;background:var(--bg);box-shadow:0 0 0 24px var(--bg),-30px 0 14px 4px var(--bg)}   /* + Afspraak blijft rechts in beeld; de klassen schuiven eronderdoor */
 .bg-slot.doel{box-shadow:0 0 0 2px var(--acc);background:color-mix(in srgb,var(--kl,#f6f0e4) 75%,var(--kk,#cfc6b4))}
 .bg-slot.vervallen .sn{text-decoration:line-through}
 .bg-slot.toetsles .stk>.st{color:var(--ink)}.bg-slot.toetsles .sn{background:#fbe3df;color:#b3362d}
@@ -8581,8 +8580,8 @@ async function bgToon(stil) {
   const { lessen, mappen } = await bgAlle(), mapVan = id => mappen.find(m => m.id === id); bgMappenLijst = mappen;
   if (bgTab !== 'week' && !mapVan(bgTab)) bgTab = 'week';
   $('bgTerug').hidden = !bordData.lesId;
-  $('bgTabs').innerHTML = `<button data-tab="week" class="${bgTab === 'week' ? 'aan' : ''}">Deze week</button>` + mappen.map(m => { const k = kKleur(m);
-    return `<button data-tab="${m.id}" class="klas${bgTab === m.id ? ' aan' : ''}"${k ? ` style="--kk:${k}"` : ''}>${k ? `<span class="mstip" style="background:${k}"></span>` : ''}${lsEsc(m.naam)}</button>`; }).join('') + '<button class="plus afspraak" data-tab="+">+ Afspraak</button>';
+  $('bgTabs').innerHTML = `<button data-tab="week" class="${bgTab === 'week' ? 'aan' : ''}">Deze week</button><button class="plus afspraak" data-tab="+">+ Afspraak</button>` + mappen.map(m => { const k = kKleur(m);
+    return `<button data-tab="${m.id}" class="klas${bgTab === m.id ? ' aan' : ''}"${k ? ` style="--kk:${k}"` : ''}>${k ? `<span class="mstip" style="background:${k}"></span>` : ''}${lsEsc(m.naam)}</button>`; }).join('');
   const dezeKlas = mapVan(bgTab);
   $('bgTitel').innerHTML = dezeKlas ? (kKleur(dezeKlas) ? `<span class="mstip" style="background:${kKleur(dezeKlas)}"></span>` : '') + lsEsc(dezeKlas.naam) : 'Wiskundeles';
   let h = '';
