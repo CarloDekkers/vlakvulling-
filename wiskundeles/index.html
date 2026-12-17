@@ -922,8 +922,8 @@ html:not(.telefoon) .bg-tabs{flex-wrap:wrap;overflow-x:visible}
 .bg-tabs button.aan.klas{background:var(--kk,var(--acc));border-color:var(--kk,var(--acc))}.bg-tabs button.aan .mstip{background:#fff!important}
 .bg-tabs button.plus{background:none;border-style:dashed;color:var(--soft)}
 .bg-inh{flex:1;overflow:auto;padding:4px calc(env(safe-area-inset-right) + 26px) calc(env(safe-area-inset-bottom) + 30px) calc(env(safe-area-inset-left) + 26px);-webkit-overflow-scrolling:touch}
-.bg-weeknav{display:flex;align-items:center;gap:8px;margin:2px 0 14px;flex-wrap:wrap}
-.bg-weeknav b{font-size:19px;font-weight:900;margin:0 4px}
+.bg-weeknav{display:flex;align-items:center;gap:8px;margin:2px 0 14px;flex-wrap:nowrap}   /* de pijlen altijd op één regel met de week */
+.bg-weeknav b{font-size:19px;font-weight:900;margin:0 4px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bg-weeknav button{flex:none}
 .bg-pijl,.bg-klein{height:38px;min-width:38px;border-radius:11px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:800;font-size:15px;color:var(--ink);padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .bg-pijl{padding:0}.bg-pijl svg,.bg-klein svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .bg-week{display:grid;grid-template-columns:repeat(var(--dagen,5),minmax(0,1fr));gap:12px;align-items:stretch}   /* alle dagen even hoog: een rustig raster */
@@ -8520,6 +8520,10 @@ function bgTegel(l, m) {
   return `<div class="tegel${l.id === bordData.lesId ? ' nu' : ''}" role="button" tabindex="0" data-les="${l.id}"${k ? ` style="--kk:${k}"` : ''}><span class="duim"${l.duim ? ` style="background-image:url(${l.duim})"` : ''}></span><span class="tnaam">${lsEsc(l.naam || (l.datum ? datumKort(l.datum) : 'Zonder datum'))}</span><span class="tdatum">${lsEsc((l.naam && l.datum ? [datumKort(l.datum)] : []).concat(bgLesInfo(l)).join(' · '))}</span><button class="tmeer" data-meer="${l.id}" title="Naam, datum, klas, kopie, verwijderen">${MEER_SVG}</button></div>`;
 }
 const PIJL_L = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>', PIJL_R = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
+// past de week niet naast de pijlen (smalle kolom), dan een kortere tekst: Wk 52 · 21–25 dec
+function bgWeekKort() { const b = document.querySelector('.bg-weeknav b[data-kort]'); if (!b) return;
+  if (!b.dataset.lang) b.dataset.lang = b.textContent; b.textContent = b.dataset.lang; if (b.scrollWidth > b.clientWidth + 1) b.textContent = b.dataset.kort; }
+addEventListener('resize', () => bgWeekKort());
 async function bgToon(stil) {
   if (!stil && typeof wolkLater === 'function') wolkLater(5000);   // na een wijziging in het overzicht: zo meteen bijwerken in de cloud
   const { lessen, mappen } = await bgAlle(), mapVan = id => mappen.find(m => m.id === id); bgMappenLijst = mappen;
@@ -8548,7 +8552,7 @@ async function bgToon(stil) {
         + los.map(l => bgKaart(l, mapVan(l.map))).join(''); };
     const n = weekend ? 7 : 5, eind = weekend ? zo : vr;
     const bereik = ma.getMonth() === eind.getMonth() ? `${ma.getDate()} – ${eind.getDate()} ${MAAND_LANG[ma.getMonth()]}` : `${ma.getDate()} ${MAAND_KORT[ma.getMonth()]} – ${eind.getDate()} ${MAAND_KORT[eind.getMonth()]}`;
-    h += `<div class="bg-weeknav"><button class="bg-pijl" data-week="-1" title="Vorige week">${PIJL_L}</button><b>Week ${weekNr(ma)} · ${bereik}</b><button class="bg-pijl" data-week="1" title="Volgende week">${PIJL_R}</button>${ymd(ma) !== ymd(maandagVan(new Date())) ? '<button class="bg-klein" data-week="0">Vandaag</button>' : ''}</div>`;
+    h += `<div class="bg-weeknav"><button class="bg-pijl" data-week="-1" title="Vorige week">${PIJL_L}</button><b data-kort="Wk ${weekNr(ma)} · ${ma.getDate()}${ma.getMonth() === eind.getMonth() ? '' : ' ' + MAAND_KORT[ma.getMonth()]}–${eind.getDate()} ${MAAND_KORT[eind.getMonth()]}">Week ${weekNr(ma)} · ${bereik}</b><button class="bg-pijl" data-week="1" title="Volgende week">${PIJL_R}</button>${ymd(ma) !== ymd(maandagVan(new Date())) ? '<button class="bg-klein" data-week="0">Vandaag</button>' : ''}</div>`;
     if (rooster.fout && (rooster.url || rooster.ev.length)) h += `<div class="bg-roosterfout">${lsEsc(rooster.fout)}</div>`;
     h += `<div class="bg-week" style="--dagen:${n}">` + Array.from({ length: n }, (_, i) => { const d = plusDagen(ma, i), s = ymd(d), lijst = opDag(d);
       return `<div class="bg-dag${s === vandaag ? ' vandaag' : ''}${lijst.length || roosterOpDag(s).length ? '' : ' leeg'}" data-dag="${s}">${(() => { const inh = dagInhoud(s, lijst); return `<h3><span>${DAG_KORT[d.getDay()]} ${d.getDate()} ${MAAND_KORT[d.getMonth()]}${s === vandaag ? ' <small>· vandaag</small>' : ''}</span><button class="bg-plus" data-plus="${s}" title="Afspraak toevoegen" aria-label="Afspraak toevoegen">+</button></h3>` + (dagHw.length ? `<div class="bg-daghw">${dagHw.map(h => bgHwRij(h, mappen)).join('')}</div>` : '') + (inh || dagHw.length ? inh : '<div class="bg-geen">Geen lessen</div>'); })()}</div>`; }).join('') + '</div>';
@@ -8573,6 +8577,7 @@ async function bgToon(stil) {
     if (!hier.length) h += '<div class="bg-leeg">Deze klas heeft nog geen borden.<br>Tik op <b>+ Nieuw bord</b> om er een te maken.</div>';
   }
   $('bgInh').innerHTML = h;
+  bgWeekKort();
 }
 $('bgTabs').addEventListener('click', async e => {
   const b = e.target.closest('[data-tab]'); if (!b) return;
@@ -9138,9 +9143,10 @@ async function wolkRonde(opties) {
     const lees = async () => { const t = await W.lees('index.json'); try { return t ? JSON.parse(t) : null; } catch (er) { return null; } };
     const index = (await lees()) || { soort: 'wiskundeles-wolk', versie: 1, items: {} }, R = index.items;
     const staat = opslag.lees('wolkStaat', {}), L = await wolkLokaal(), nu = Date.now(), wijz = {};
-    let indexAnders = false;
+    let indexAnders = false, mis = 0, misFout = '';
     for (const id of new Set([...L.keys(), ...Object.keys(R), ...Object.keys(staat)])) {
       if (!wolkSoortAan(id)) continue;
+      try {   // lukt één onderdeel niet (even geen verbinding, te veel tegelijk), dan gaan de andere gewoon door; dit onderdeel komt de volgende keer
       const l = L.get(id), s = staat[id], r = R[id];
       const lAnders = l ? !s || s.weg || s.h !== l.h : !!(s && !s.weg);   // hier gewijzigd of hier weggegooid sinds de vorige keer
       const lt = !lAnders ? (s ? s.t : 0) : l && !s ? (l.t0 ?? nu) : nu;   // de eerste keer: een bord telt met zijn eigen datum, een klas of hoofdstuk laat de cloud winnen
@@ -9164,6 +9170,7 @@ async function wolkRonde(opties) {
         if (r.weg) { if (l) await wolkZetHier(id, null, wijz); staat[id] = { weg: true, t: r.t }; }
         else { const t = await W.lees(wolkBestand(id)); if (t == null) continue; const b = JSON.parse(t); await wolkZetHier(id, b.tekst, wijz); staat[id] = { h: r.h, t: r.t }; }
       }
+      } catch (er) { if (er.inloggen) throw er; mis++; misFout = misFout || er.message; }
     }
     if (indexAnders) {   // nog eens lezen vlak voor het schrijven: wat een ander apparaat net deed, blijft staan
       const vers = await lees(); if (vers) for (const [id, v] of Object.entries(vers.items)) if (!R[id] || v.t > R[id].t) R[id] = v;
@@ -9175,7 +9182,9 @@ async function wolkRonde(opties) {
     if (wijz.bordWeg) { bordData = { blokken: [{ id: nieuwId(), soort: 'leeg' }], lijnen: [] }; tekenBlokken(); opslag.schrijf('bord', bordData); }
     if (wijz.rooster) roosterBij();
     if (wijz.hw && HW.toon) { if (HW.lijst.some(h => h.id === HW.toon)) hwTeken(); else huiswerkDicht(); }
-    wolk.laatst = Date.now(); bewaarWolk(); wolkZetStatus('ok');
+    wolk.nOpg = Object.values(R).filter(x => x.soort === 'opg' && !x.weg).length;   // om te laten zien: zoveel hoofdstukken staan er in de cloud
+    if (mis) { wolkFout = mis + (mis === 1 ? ' onderdeel' : ' onderdelen') + ' nog niet: ' + misFout; bewaarWolk(); wolkZetStatus('fout'); wolkLater(60000); }
+    else { wolk.laatst = Date.now(); bewaarWolk(); wolkZetStatus('ok'); }
     if (!$('begin').hidden) bgToon(true);
   } catch (er) { wolkFout = er.message; wolkZetStatus(er.inloggen ? 'inloggen' : navigator.onLine ? 'fout' : 'offline'); }
 }
@@ -9221,6 +9230,7 @@ function syncToon(scherm) {
   } else {
     const st = wolkStatus === 'ok' ? '✓ Bijgewerkt: ' + lsDatum(wolk.laatst) : WOLK_TEKST[wolkStatus] + (wolkStatus === 'fout' && wolkFout ? ` (${lsEsc(wolkFout)})` : '');
     h = `<div class="sy-kaart" data-status="${wolkStatus}">${WOLK_LOGO[wolk.soort]}<span><b>${WOLK_NAAM[wolk.soort]}${wolk.wie ? ' · ' + lsEsc(wolk.wie) : ''}</b><small>${st}</small></span></div>
+      <p class="sy-klein">Hoofdstukken met opgaven: ${new Set(eigen.map(opgGroep)).size} op dit apparaat${wolk.nOpg != null ? `, ${wolk.nOpg} in je ${WOLK_NAAM[wolk.soort]}` : ''}</p>
       <label class="sy-schak"><span><b>Borden en klassen</b><small>De borden met alles erop, en de klassen</small></span><input type="checkbox" data-cat="les"${wolk.cats.les ? ' checked' : ''}><i></i></label>
       <label class="sy-schak"><span><b>Opgaven en hoofdstukken</b><small>Eigen opgaven en geïmporteerde hoofdstukken</small></span><input type="checkbox" data-cat="opg"${wolk.cats.opg ? ' checked' : ''}><i></i></label>
       <div class="dvoet"><button class="knop rood" data-sy="naarUit">Uitloggen</button><button class="knop hoofd" data-sy="${wolkStatus === 'inloggen' ? 'opnieuw' : 'nu'}">${wolkStatus === 'inloggen' ? 'Opnieuw inloggen' : 'Nu bijwerken'}</button></div>`;
