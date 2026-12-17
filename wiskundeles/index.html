@@ -11286,17 +11286,20 @@ function zetEiland(aan) {
 /* het eiland zweeft over het bord (het bord houdt de hele breedte). Waar je het neerzet bepaalt de vorm:
    tegen de linker- of rechterrand een staande balk, tegen de onderrand een liggende balk, ergens anders (ook bovenaan) een eilandje */
 function eilandModus() { const p = inst.eiland || {}; return p.modus || (p.rechts || document.body.classList.contains('duo') ? 'rechts' : 'links'); }
+// opengevouwen iPhone Duo: altijd een eilandje (geen balk tegen een rand), standaard rechts in het midden, ver van de klok en wifi van iOS
+const duoEiland = () => UA_IPHONE && !kleinScherm();
 function plaatsEiland() {
   const e = $('eiland'), bd = $('bord');
   if (bd.style.marginLeft || bd.style.marginRight) { bd.style.marginLeft = bd.style.marginRight = ''; requestAnimationFrame(() => schaal()); }
   const r = bd.getBoundingClientRect(), p = inst.eiland || {}; let m = eilandModus();
+  const duoStd = duoEiland() && m !== 'vrij'; if (duoEiland()) m = inst.eilandWeg ? 'rechts' : 'vrij';
   document.body.classList.toggle('eiland-weg', !!inst.eilandWeg);
   if (inst.eilandWeg) {   // verborgen: het knopje zweeft onderaan, rechts als de balk rechts stond, anders links
     const t = $('eilandTerug');
     t.style.left = Math.round(m === 'rechts' ? r.right - 56 : r.left + 12) + 'px'; t.style.top = r.bottom >= innerHeight - 1 ? `calc(${Math.round(r.bottom - 56)}px - env(safe-area-inset-bottom))` : Math.round(r.bottom - 56) + 'px'; eilandTerugWekken(); return; }
   e.classList.remove('twee', 'liggend', 'vrij', 'links');
   if (m === 'onder') { e.classList.add('liggend'); if (e.offsetWidth > r.width - 16) { e.classList.remove('liggend'); m = 'rechts'; } }   // past de liggende balk niet, dan staand rechts
-  if (m === 'vrij') { e.classList.add('vrij'); if (p.vorm === 'liggend') { e.classList.add('liggend'); if (e.offsetWidth > r.width - 16) e.classList.remove('liggend'); } }   // eilandje: dicht bij boven- of onderkant breed en laag, anders smal en hoog
+  if (m === 'vrij') { e.classList.add('vrij'); if (!duoStd && p.vorm === 'liggend') { e.classList.add('liggend'); if (e.offsetWidth > r.width - 16) { e.classList.remove('liggend'); if (performance.now() < 8000) setTimeout(() => { if (document.body.classList.contains('eiland')) plaatsEiland(); }, 400); } } }   // bij het opstarten is de maat soms nog niet goed: zo nog eens   // eilandje: dicht bij boven- of onderkant breed en laag, anders smal en hoog
   const smal = document.body.classList.contains('duo');   // opengevouwen iPhone Duo: past het niet, dan minder kleuren
   if (smal) for (const n of [0, 4, 3, 2, 1]) { if (balkKleurAantal !== n) { balkKleurAantal = n; $('kleuren').innerHTML = kleurenHTML(); } if (e.offsetHeight <= r.height - 16) break; }
   else if (!e.classList.contains('liggend') && e.offsetHeight > r.height - 16) e.classList.add('twee');
@@ -11305,6 +11308,7 @@ function plaatsEiland() {
   const Y = kl(p.y == null ? r.top + 8 : p.y, r.top + 8, r.bottom - h - 8);
   const [L, T] = m === 'links' ? [r.left + 8, Y] : m === 'rechts' ? [r.right - w - 8, Y]
     : m === 'onder' ? [kl((r.left + r.right - w) / 2, r.left + 8, r.right - w - 8), r.bottom - h - 8]
+    : duoStd ? [r.right - w - 8, kl((r.top + r.bottom - h) / 2, r.top + 8, r.bottom - h - 8)]
     : p.mx != null ? [kl(p.mx - w / 2, r.left + 8, r.right - w - 8), kl(p.my - h / 2, r.top + 8, r.bottom - h - 8)]
     : [kl(p.x == null ? r.left + 8 : p.x, r.left + 8, r.right - w - 8), Y];
   e.style.left = Math.round(L) + 'px'; e.style.top = Math.round(T) + 'px';
@@ -11312,7 +11316,7 @@ function plaatsEiland() {
 /* slepen: aan het greepje of aan elke plek van het eiland die geen knop is; bij loslaten klikt het tegen de dichtstbijzijnde kant */
 { let sl = null; const e = $('eiland');
   // de plek van de vinger bij loslaten: dicht bij een rand een balk, anders een eilandje
-  const zone = (x, y) => { const b = $('bord').getBoundingClientRect(), G = 56, d = [['links', x - b.left], ['rechts', b.right - x], ['onder', b.bottom - y]].sort((p, q) => p[1] - q[1])[0]; return d[1] < G ? d[0] : 'vrij'; };
+  const zone = (x, y) => { if (duoEiland()) return 'vrij'; const b = $('bord').getBoundingClientRect(), G = 56, d = [['links', x - b.left], ['rechts', b.right - x], ['onder', b.bottom - y]].sort((p, q) => p[1] - q[1])[0]; return d[1] < G ? d[0] : 'vrij'; };
   const toonDoel = (m, T) => { const el = $('balkDoel'), r = e.getBoundingClientRect(), b = $('bord').getBoundingClientRect();
     if (m === 'vrij') { el.hidden = true; return; } el.hidden = false;
     const st = m === 'onder' ? { width: Math.min(b.width - 16, 640), height: 54 } : { width: Math.min(r.width, 60), height: Math.min(b.height - 16, Math.max(r.height, 300)) };
@@ -11326,6 +11330,12 @@ function plaatsEiland() {
     try { e.setPointerCapture(ev.pointerId); } catch (z) {} });
   e.addEventListener('pointermove', ev => { if (!sl || ev.pointerId !== sl.id) return;
     if (!sl.bezig) { if (Math.hypot(ev.clientX - sl.x, ev.clientY - sl.y) < 6) return; sl.bezig = true; e.classList.remove('zweeft'); e.classList.add('sleept'); sluitPenPaneel(); sluitAssenPaneel(); }
+    if (duoEiland()) {   // Duo: het eilandje draait al tijdens het slepen mee, dicht bij boven- of onderkant breed en laag, bij een zijkant smal en hoog
+      const b = $('bord').getBoundingClientRect(), x = ev.clientX, y = ev.clientY;
+      const lig = Math.min(y - b.top, b.bottom - y) / b.height < Math.min(x - b.left, b.right - x) / b.width;
+      if (lig !== e.classList.contains('liggend')) { e.classList.add('vrij'); e.classList.remove('twee', 'links'); e.classList.toggle('liggend', lig);
+        if (lig && e.offsetWidth > b.width - 16) e.classList.remove('liggend');
+        sl.dx = e.offsetWidth / 2; sl.dy = e.offsetHeight / 2; } }
     const L = ev.clientX - sl.dx, T = ev.clientY - sl.dy; e.style.left = L + 'px'; e.style.top = T + 'px'; sl.px = ev.clientX; sl.py = ev.clientY; toonDoel(zone(ev.clientX, ev.clientY), T); });
   const einde = ev => { if (!sl || ev.pointerId !== sl.id) return; const was = sl; sl = null; $('balkDoel').hidden = true; e.classList.remove('sleept');
     if (!was.bezig) return;
