@@ -8695,7 +8695,7 @@ async function wlWidgetMain(DATA) {   // dit draait in Scriptable, niet in de ap
   const meng = (h, f) => { const n = parseInt(h.slice(1), 16); return '#' + [n >> 16, n >> 8 & 255, n & 255].map(x => Math.round(x + (255 - x) * f).toString(16).padStart(2, '0')).join(''); };   // lichter, voor op de donkere achtergrond
   const INK = D('#2f2a24', '#f2eee6'), SOFT = D('#857a68', '#9b958b'), ROOD = D('#b3362d', '#ff8a80'), GROEN = D('#56703f', '#9cc27a'), LIJN = D('#e0d8c8', '#3a383f'), GEEN = A('#000000', 0);
   const DAG = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'];
-  const ymd = d => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(), uur = ms => { const d = new Date(ms); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  const ymd = d => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(), uur = ms => { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };   // 08:30: de tijden mooi onder elkaar
   const toets = e => /toets|proefwerk|tentamen/i.test(e.t || '');
   const naam = e => { const g = roosterGroep(e), k = g && DATA.kleur[g.key]; if (k) return k.n; if (g) return g.naam.charAt(0).toUpperCase() + g.naam.slice(1);
     let d = String(e.t || '').split(/\s+-\s+/).map(x => x.trim()).filter(Boolean); if (d.length > 1 && (d[0] === e.p || /^\d+[a-z]?$/i.test(d[0]))) d.shift();
@@ -8719,6 +8719,7 @@ async function wlWidgetMain(DATA) {   // dit draait in Scriptable, niet in de ap
     const eerder = !n && lijst.some(e => e.e <= nu); if (eerder) lijst = lijst.filter(e => e.e > nu);   // vandaag: wat voorbij is valt weg
     if (!lijst.length) { const t = kol.addText(eerder ? 'Geen lessen meer' : 'Geen lessen'); t.font = Font.systemFont(11); t.textColor = SOFT; }
     const toon = lijst.slice(0, lijst.length > max ? max - 1 : max), H = lijst.length > max - 1 ? 17 : 20;   // hoogte van een les: iets lager als het vol is
+    const LW = Math.max(18, ...toon.map(e => e.x ? 34 : e.p ? String(e.p).length * 6.2 + 2 : 0));   // de lokalen van een dag in één kolom, links uitgelijnd
     toon.forEach((e, j) => {
       const k = kleur(e), tt = toets(e), kk = tt ? '#b3362d' : k ? k.k : '#a89d88', voorbij = !n && e.e <= nu, bezig = !n && e.s <= nu && e.e > nu, laatste = j === toon.length - 1;
       const r = kol.addStack(); r.layoutHorizontally(); r.centerAlignContent(); r.size = new Size(W, H);
@@ -8730,20 +8731,21 @@ async function wlWidgetMain(DATA) {   // dit draait in Scriptable, niet in de ap
       if (bezig) { b.backgroundColor = A(kk, 0.3); b.setPadding(2, 2, 2, 2); const bi = b.addStack(); bi.size = new Size(8, 8); bi.cornerRadius = 4; bi.backgroundColor = new Color(kk); }
       else b.backgroundColor = voorbij ? A(kk, 0.35) : new Color(kk);
       lijn((H - bh) / 2, !laatste || bezig);
-      r.addSpacer(4);
+      r.addSpacer(3);
       // de tijd in een vaste breedte: begin- en eindtijd altijd helemaal zichtbaar; de naam krijgt wat er overblijft
-      const ts = r.addStack(); ts.size = new Size(62, H); ts.centerAlignContent();
-      const a = ts.addText(uur(e.s) + '–' + uur(e.e)); a.font = Font.semiboldSystemFont(9.5); a.textColor = bezig ? INK : SOFT; a.lineLimit = 1; a.minimumScaleFactor = 0.8; ts.addSpacer(); r.addSpacer(3);
+      const ts = r.addStack(); ts.size = new Size(59, H); ts.centerAlignContent();
+      const a = ts.addText(uur(e.s) + '–' + uur(e.e)); a.font = Font.semiboldSystemFont(9); a.textColor = bezig ? INK : SOFT; a.lineLimit = 1; a.minimumScaleFactor = 0.8; ts.addSpacer(); r.addSpacer(3);
       // bij een toets: het vak (gs) wel, de docent (dk) niet
       const nm = naam(e), rest = tt ? nm.replace(/^toets\s*(-\s*)?/i, '').split(/\s+-\s+/).filter((x, i) => !i || !/^[a-z]{2,3}$/i.test(x))[0] || '' : '';   // bij een toets alleen het vak
       let tn = tt ? 'Toets' + (rest ? ' ' + rest : '') : nm; if (tn.length > 10) tn = tn.slice(0, 9).trim() + '…';   // een lange naam inkorten: de tijd en het lokaal blijven heel
       const t = r.addText(tn); t.font = Font.boldSystemFont(11); t.lineLimit = 1; t.minimumScaleFactor = 0.8;
       t.textColor = tt ? ROOD : bezig && k ? D(kk, meng(kk, 0.45)) : INK;
-      r.addSpacer();
+      r.addSpacer(); r.addSpacer(3);   // altijd wat ruimte tussen de naam en het lokaal
       let c = null;
-      if (e.x) { c = r.addText('vervalt'); c.font = Font.italicSystemFont(9.5); c.textColor = ROOD; }
-      else if (e.p) { const ls = r.addStack(); ls.size = new Size(Math.max(18, String(e.p).length * 6.2 + 2), H); ls.centerAlignContent(); ls.addSpacer();   // het lokaal ook altijd helemaal
-        c = ls.addText(e.p); c.font = Font.systemFont(10); c.textColor = SOFT; c.lineLimit = 1; c.minimumScaleFactor = 0.8; }
+      if (e.x) { const ls = r.addStack(); ls.size = new Size(LW, H); ls.centerAlignContent(); c = ls.addText('vervalt'); c.font = Font.italicSystemFont(9.5); c.textColor = ROOD; c.lineLimit = 1; c.minimumScaleFactor = 0.8; ls.addSpacer(); }
+      else if (e.p) { const ls = r.addStack(); ls.size = new Size(LW, H); ls.centerAlignContent();   // het lokaal ook altijd helemaal, alle lokalen onder elkaar
+        c = ls.addText(e.p); c.font = Font.systemFont(10); c.textColor = SOFT; c.lineLimit = 1; c.minimumScaleFactor = 0.8; ls.addSpacer(); }
+      else r.addSpacer(LW);
       if (voorbij) [a, t, c].forEach(x => { if (x) x.textOpacity = 0.4; });
       if (bezig) {   // een dun balkje onder de les van nu: hoe ver de les al is
         const p = Math.max(0.04, Math.min(1, (nu - e.s) / (e.e - e.s))), bw = W - 14;
