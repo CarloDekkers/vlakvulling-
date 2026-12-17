@@ -11298,8 +11298,8 @@ function zetEiland(aan) {
 /* het eiland zweeft over het bord (het bord houdt de hele breedte). Waar je het neerzet bepaalt de vorm:
    tegen de linker- of rechterrand een staande balk, tegen de onderrand een liggende balk, ergens anders (ook bovenaan) een eilandje */
 function eilandModus() { const p = inst.eiland || {}; return p.modus || (p.rechts || document.body.classList.contains('duo') ? 'rechts' : 'links'); }
-// opengevouwen iPhone Duo: altijd een eilandje (geen balk tegen een rand), standaard rechts in het midden, ver van de klok en wifi van iOS
-const duoEiland = () => UA_IPHONE && !kleinScherm();
+// overal (iPad, computer, opengevouwen iPhone): altijd een eilandje, geen balk tegen een rand; standaard rechts in het midden (op de Duo ver van de klok en wifi van iOS)
+const duoEiland = () => true;
 function plaatsEiland() {
   const e = $('eiland'), bd = $('bord');
   if (bd.style.marginLeft || bd.style.marginRight) { bd.style.marginLeft = bd.style.marginRight = ''; requestAnimationFrame(() => schaal()); }
