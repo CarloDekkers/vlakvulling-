@@ -497,6 +497,7 @@ label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:va
 #terugBalk[hidden]{display:none}
 #terugBalk button{height:40px;border:0;border-radius:10px;background:var(--acc);color:#fff;font:inherit;font-weight:800;padding:0 16px}
 dialog.klein{max-width:min(460px,94vw)}
+#toestelInfo{margin:0;padding:10px 16px 12px;font:600 12px/1.4 Nunito,system-ui,sans-serif;color:var(--soft)}
 #widgetVenster .dinh{display:flex;flex-direction:column;gap:12px;padding:16px 20px 20px}#widgetVenster p{margin:0;font:600 15px/1.45 Nunito,system-ui,sans-serif}#widgetVenster #wvNoot{font-size:13px;color:var(--soft,#6b6357)}
 #widgetVenster ol{margin:0;padding-left:22px;font:600 14px/1.45 Nunito,system-ui,sans-serif;color:var(--ink)}#widgetVenster li+li{margin-top:4px}
 #widgetVenster .rij{display:flex;gap:10px;flex-wrap:wrap}#widgetVenster .rij button{flex:1 1 auto}#wvDeel{height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:800;font-size:16px;color:var(--ink);cursor:pointer}#wvDeel:disabled{opacity:.5}
@@ -1194,6 +1195,7 @@ body.duo.duo-dicht #duoGreep{display:flex;align-items:center;justify-content:cen
       <button data-actie="vraagVast"><span class="mt">Vraag blijft bovenaan staan<small>Scrol je door de uitwerking, dan blijft de opgave in het beige vak bovenaan in beeld. Is de vraag lang, tik er dan op met het handje om hem helemaal te zien. Bij twee bladen naast elkaar blijft boven elk blad zijn eigen opgave staan</small></span><span class="schakel" id="vraagVastSchakel"></span></button>
       <button data-actie="duo" class="nietTel"><span class="mt">Rooster naast het bord<small>Liggend: links het rooster of de opgaven (in te klappen), rechts het bord. Handig op een opengevouwen iPhone of een iPad. Staand blijft alles zoals het was</small></span><span class="schakel" id="duoSchakel"></span></button>
       <button data-actie="volscherm"><span class="mt">Volledig scherm<small>Op de iPad: deel, "Zet op beginscherm" voor een app zonder balken</small></span></button>
+      <p id="toestelInfo"></p>
     </div>
     <div class="mtab mkaart" data-tab="schrijven" hidden>
       <button data-actie="graden"><span class="mt">Graden bij hoekboogjes<small>Teken je een boogje in een hoek tussen twee lijnen, dan zet de app het aantal graden erbij</small></span><span class="schakel" id="gradenSchakel"></span></button>
@@ -1694,13 +1696,15 @@ const bewaarInst = () => opslag.schrijf('instellingen', inst);
 // op een telefoon schrijf je niet: geen pen, vormen, markeerstift, gum, laser of kleuren; alleen aanwijzen, schuiven en toevoegen
 // opvouwbare iPhone (iPhone Duo): dicht het buitenscherm (telefoon), open een groot scherm (zoals een kleine iPad, met tekenen); Safari meldt zich open soms als Mac
 const UA_IPHONE = /iPhone|iPod/.test(navigator.userAgent), UA_MACTOUCH = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
-const kleinScherm = () => Math.min(screen.width, screen.height) < 600;
+const kleinScherm = () => Math.min(screen.width, screen.height) < 480;   // elke iPhone is smaller dan 480 punten; een opengevouwen iPhone breder
 const TELEFOON = (() => { const ua = navigator.userAgent;
   if (UA_IPHONE || UA_MACTOUCH) return kleinScherm();   // iPhone (ook opengevouwen met een groot scherm: dan geen telefoon) en iPad
   if ( /Android/.test(ua) && /Mobile/.test(ua) || /Windows Phone|IEMobile|BlackBerry|Opera Mini/i.test(ua)) return true;
   if (/iPad|Macintosh|Windows NT|CrOS/.test(ua)) return false;   // iPad (ook als Mac), Windows, Chromebook: gewoon tekenen
   return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600; })();
 if (TELEFOON) { document.documentElement.classList.add('telefoon'); inst.tool = 'hand'; }
+// onderaan in Meer: hoe de app dit scherm ziet (handig als de indeling niet klopt)
+addEventListener('DOMContentLoaded', () => { const t = document.getElementById('toestelInfo'); if (t) t.textContent = 'Dit scherm: ' + Math.max(screen.width, screen.height) + ' × ' + Math.min(screen.width, screen.height) + ' punten · ' + (TELEFOON ? 'telefoon' : 'groot scherm'); });
 // opengevouwen iPhone Duo (of ?duo=1): dwars twee helften, links het rooster of de opgaven en rechts het bord; staand gewoon zoals op de iPad
 const DUO = (() => { const q = new URLSearchParams(location.search).get('duo'); if (q) return q === '1';
   if (TELEFOON) return false;
