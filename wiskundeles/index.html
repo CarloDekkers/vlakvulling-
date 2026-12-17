@@ -8731,7 +8731,9 @@ async function wlWidgetMain(DATA) {   // dit draait in Scriptable, niet in de ap
       else b.backgroundColor = voorbij ? A(kk, 0.35) : new Color(kk);
       lijn((H - bh) / 2, !laatste || bezig);
       r.addSpacer(4);
-      const a = r.addText(uur(e.s) + '–' + uur(e.e)); a.font = Font.semiboldSystemFont(9.5); a.textColor = bezig ? INK : SOFT; a.lineLimit = 1; r.addSpacer(4);
+      // de tijd in een vaste breedte: begin- en eindtijd altijd helemaal zichtbaar; de naam krijgt wat er overblijft
+      const ts = r.addStack(); ts.size = new Size(62, H); ts.centerAlignContent();
+      const a = ts.addText(uur(e.s) + '–' + uur(e.e)); a.font = Font.semiboldSystemFont(9.5); a.textColor = bezig ? INK : SOFT; a.lineLimit = 1; a.minimumScaleFactor = 0.8; ts.addSpacer(); r.addSpacer(3);
       // bij een toets: het vak (gs) wel, de docent (dk) niet
       const nm = naam(e), rest = tt ? nm.replace(/^toets\s*(-\s*)?/i, '').split(/\s+-\s+/).filter((x, i) => !i || !/^[a-z]{2,3}$/i.test(x))[0] || '' : '';   // bij een toets alleen het vak
       let tn = tt ? 'Toets' + (rest ? ' ' + rest : '') : nm; if (tn.length > 10) tn = tn.slice(0, 9).trim() + '…';   // een lange naam inkorten: de tijd en het lokaal blijven heel
@@ -8740,7 +8742,8 @@ async function wlWidgetMain(DATA) {   // dit draait in Scriptable, niet in de ap
       r.addSpacer();
       let c = null;
       if (e.x) { c = r.addText('vervalt'); c.font = Font.italicSystemFont(9.5); c.textColor = ROOD; }
-      else if (e.p) { c = r.addText(e.p); c.font = Font.systemFont(10); c.textColor = SOFT; c.lineLimit = 1; }
+      else if (e.p) { const ls = r.addStack(); ls.size = new Size(Math.max(18, String(e.p).length * 6.2 + 2), H); ls.centerAlignContent(); ls.addSpacer();   // het lokaal ook altijd helemaal
+        c = ls.addText(e.p); c.font = Font.systemFont(10); c.textColor = SOFT; c.lineLimit = 1; c.minimumScaleFactor = 0.8; }
       if (voorbij) [a, t, c].forEach(x => { if (x) x.textOpacity = 0.4; });
       if (bezig) {   // een dun balkje onder de les van nu: hoe ver de les al is
         const p = Math.max(0.04, Math.min(1, (nu - e.s) / (e.e - e.s))), bw = W - 14;
