@@ -11329,7 +11329,7 @@ function plaatsEiland() {
   const e = $('eiland'), bd = $('bord');
   if (bd.style.marginLeft || bd.style.marginRight) { bd.style.marginLeft = bd.style.marginRight = ''; requestAnimationFrame(() => schaal()); }
   const r = bd.getBoundingClientRect(), p = inst.eiland || {}; let m = eilandModus();
-  const duoStd = duoEiland() && m !== 'vrij'; if (duoEiland()) m = inst.eilandWeg ? 'links' : 'vrij';   // verborgen: het potloodje linksonder (rechtsonder staan de stappijltjes)
+  const duoStd = duoEiland() && (m !== 'vrij' || p.v !== 2);   // een plek van vóór het blokje (een lange strook): opnieuw beginnen met het blokje rechts in het midden if (duoEiland()) m = inst.eilandWeg ? 'links' : 'vrij';   // verborgen: het potloodje linksonder (rechtsonder staan de stappijltjes)
   document.body.classList.toggle('eiland-weg', !!inst.eilandWeg);
   if (inst.eilandWeg) {   // verborgen: het knopje zweeft onderaan, rechts als de balk rechts stond, anders links
     const t = $('eilandTerug');
@@ -11380,7 +11380,7 @@ function plaatsEiland() {
     const r = e.getBoundingClientRect(), m = zone(was.px == null ? r.left + r.width / 2 : was.px, was.py == null ? r.top + r.height / 2 : was.py);
     const b = $('bord').getBoundingClientRect(), cx = was.px == null ? r.left + r.width / 2 : was.px, cy = was.py == null ? r.top + r.height / 2 : was.py;   // waar je vinger loslaat
     const vorm = eilandVorm(cx, cy);   // de dichtstbijzijnde rand bepaalt hoe het eilandje ligt
-    inst.eiland = { modus: m, vorm, x: Math.round(r.left), y: Math.round(r.top), mx: Math.round(cx), my: Math.round(cy) }; bewaarInst();   // mx, my: het midden van het eilandje
+    inst.eiland = { v: 2, modus: m, vorm, x: Math.round(r.left), y: Math.round(r.top), mx: Math.round(cx), my: Math.round(cy) }; bewaarInst();   // mx, my: het midden van het eilandje
     e.classList.add('zweeft'); plaatsEiland(); setTimeout(() => e.classList.remove('zweeft'), 260); };
   e.addEventListener('pointerup', einde); e.addEventListener('pointercancel', einde);
   e.addEventListener('lostpointercapture', einde);
