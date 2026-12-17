@@ -497,6 +497,9 @@ label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:va
 #terugBalk[hidden]{display:none}
 #terugBalk button{height:40px;border:0;border-radius:10px;background:var(--acc);color:#fff;font:inherit;font-weight:800;padding:0 16px}
 dialog.klein{max-width:min(460px,94vw)}
+#widgetVenster .dinh{display:flex;flex-direction:column;gap:12px;padding:16px 20px 20px}#widgetVenster p{margin:0;font:600 15px/1.45 Nunito,system-ui,sans-serif}#widgetVenster #wvNoot{font-size:13px;color:var(--soft,#6b6357)}
+#widgetVenster ol{margin:0;padding-left:22px;font:600 14px/1.45 Nunito,system-ui,sans-serif;color:var(--ink)}#widgetVenster li+li{margin-top:4px}
+#widgetVenster button.hoofd{height:48px;padding:0 20px;border-radius:12px;border:1px solid var(--acc);background:var(--acc);font:inherit;font-weight:800;font-size:16px;color:#fff;cursor:pointer}#widgetVenster button.hoofd:disabled{opacity:.5;cursor:default}#widgetVenster button.klaar{background:#fff;color:var(--acc)}
 #timerRaam{position:fixed;z-index:40;transform-origin:0 0;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 14px 40px #0003,0 2px 6px #0002;padding:6px 12px 14px;box-sizing:border-box;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}
 #timerRaam[hidden]{display:none}#timerRaam.sleept{cursor:grabbing}
 #timerRaam.klaar{animation:tmPuls 1.2s ease-in-out infinite}
@@ -1544,6 +1547,13 @@ Controleer: kloppen berekeningen en figuren, staat alles (ook svg) in één code
     <div id="grKiesLijst"></div>
     <button id="grKiesMet" class="hoofd-keuze"><span>Met deze formules<small>Ze staan meteen in Y=; druk op graph voor de grafiek</small></span></button>
   </div>
+</dialog>
+<dialog id="widgetVenster" class="klein">
+  <div class="dkop"><h2>Widget voor je beginscherm</h2><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dinh"><p id="wvStatus">Het script wordt gemaakt…</p>
+    <div class="rij"><button class="hoofd" id="wvKopieer" disabled>Kopieer het script</button></div>
+    <ol id="wvStappen"><li>Installeer de gratis app Scriptable (App Store).</li><li>Open in Scriptable je script (of tik op + voor een nieuw script), selecteer alles en plak het nieuwe script eroverheen. Geef het als naam bijvoorbeeld Rooster.</li><li>Houd je beginscherm ingedrukt, tik op + (of Wijzig &gt; Voeg widget toe), kies Scriptable en een middelgrote of grote widget.</li><li>Houd de widget ingedrukt, kies Wijzig widget en bij Script: Rooster.</li></ol>
+    <p id="wvNoot"></p></div>
 </dialog>
 <dialog id="maxVenster" class="klein">
   <div class="dkop"><h2>Dit bord is vol</h2><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -8752,21 +8762,28 @@ async function widgetScript() {
   const data = { url: rooster.url || '', app: location.href.split('#')[0], kleur,
     eigen: (rooster.eigen || []).filter(e => e.e > nu - 864e5).map(e => Object.assign(kort(e), { eigen: 1 })),
     ev: rooster.url ? [] : rooster.ev.filter(e => e.s > nu - 864e5 && e.s < nu + 42 * 864e5).map(kort) };
-  return '// Rooster uit Wiskundeles · widget met tijdlijn (gemaakt ' + new Date().toLocaleDateString('nl-NL') + ').\n// Opnieuw maken (in Wiskundeles: ... > Widget voor je beginscherm) als je de kleur van een klas verandert.\n'
+  return '// Rooster uit Wiskundeles · widget met tijdlijn (gemaakt ' + widgetStempel() + ').\n// Opnieuw maken (in Wiskundeles: ... > Widget voor je beginscherm) als je de kleur van een klas verandert.\n'
     + 'const DATA = ' + JSON.stringify(data) + ';\n' + roosterGroep.toString() + '\n' + icsAfspraken.toString() + '\n' + '(' + wlWidgetMain.toString() + ')(DATA);\n';
 }
+const widgetStempel = (d = new Date()) => d.toLocaleDateString('nl-NL') + ' om ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+let wvTekst = '';
 async function widgetMaken() {
   if (!rooster.url && !rooster.ev.length) return melding('Koppel eerst je rooster (Rooster met een link)');
-  // Safari kopieert alleen meteen bij het tikken: daarom een ClipboardItem met een belofte (het script wordt intussen gemaakt)
-  const tekst = widgetScript(); let ok = false;
-  try { if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) { await navigator.clipboard.write([new ClipboardItem({ 'text/plain': tekst.then(t => new Blob([t], { type: 'text/plain' })) })]); ok = true; } } catch (e) { ok = false; }
-  if (!ok) ok = hwKopieer(await tekst);
-  alert((ok ? 'Het script voor de widget staat op het klembord.' : 'Kopiëren lukte niet.') + '\n\n'
-    + '1. Installeer de gratis app Scriptable (App Store).\n2. Open Scriptable, tik op + en plak het script. Geef het als naam bijvoorbeeld Rooster.\n'
-    + '3. Houd je beginscherm ingedrukt, tik op + (of Wijzig > Voeg widget toe), kies Scriptable en een middelgrote of grote widget.\n'
-    + '4. Houd de widget ingedrukt, kies Wijzig widget en bij Script: Rooster.\n\n'
-    + (rooster.url ? 'De widget haalt het rooster daarna zelf op. Alleen als je de kleur van een klas verandert, doe je dit opnieuw.' : 'Let op: je rooster komt nu niet via een link, dus de widget kent alleen de komende zes weken. Maak hem daarna opnieuw.'));
+  // eerst het script helemaal maken, dan pas kopiëren met een eigen tik: iOS laat kopiëren alleen betrouwbaar toe direct na een tik
+  const k = $('wvKopieer'); wvTekst = ''; k.disabled = true; k.classList.remove('klaar'); k.textContent = 'Kopieer het script';
+  $('wvStatus').textContent = 'Het script wordt gemaakt…';
+  $('wvNoot').textContent = rooster.url ? 'De widget haalt het rooster daarna zelf op. Alleen als je de kleur van een klas verandert, doe je dit opnieuw.' : 'Let op: je rooster komt nu niet via een link, dus de widget kent alleen de komende zes weken. Maak hem daarna opnieuw.';
+  $('widgetVenster').showModal(); if (document.activeElement) document.activeElement.blur();   // geen focusrand om het kruisje
+  try { wvTekst = await widgetScript(); } catch (e) { $('wvStatus').textContent = 'Het script maken lukte niet. Probeer het opnieuw.'; return; }
+  const stempel = (wvTekst.match(/\(gemaakt ([^)]*)\)/) || [])[1] || '';
+  $('wvStatus').textContent = 'Het script is klaar. Bovenaan staat: gemaakt ' + stempel + '. Zo zie je in Scriptable dat je het nieuwe script hebt.';
+  k.disabled = false;
 }
+$('wvKopieer').addEventListener('click', () => {   // de tekst is al klaar: meteen kopiëren binnen deze tik
+  if (!wvTekst) return;
+  const k = $('wvKopieer'), ok = hwKopieer(wvTekst);
+  k.textContent = ok ? 'Gekopieerd ✓ (nog eens kopiëren)' : 'Kopiëren lukte niet, probeer opnieuw'; k.classList.toggle('klaar', ok);
+});
 function bgKlasMenu(id) { mapMenu(id); }   // kleur, naam, verwijderen (toonLessen tekent dan het beginscherm opnieuw)
 /* ---------- het menu bij een bord ---------- */
 const BG_IK = { kopie: '<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>',
