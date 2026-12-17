@@ -8314,8 +8314,8 @@ function sluitBegin() { const blijf = duoAan() && duo.kol === 'rooster';   // op
   $('begin').hidden = !blijf; $('bgWaas').hidden = true; document.body.classList.remove('begin-open'); huiswerkKnopBij(); if (blijf) bgToon(true);
   if (vrij.aan || Math.abs(inst.zoom - 1) > 0.002) zoomStap(0); }   // vanuit het beginmenu naar het bord: passend en in het midden
 async function naarBegin() {
-  sluitPenPaneel(); sluitAssenPaneel(); bewaarBordNu();
-  await bordInBieb(); await lesAutoBewaar();
+  sluitPenPaneel(); sluitAssenPaneel(); duoMaat();   // net gedraaid: eerst de juiste indeling (staand geen kolom)
+  try { bewaarBordNu(); await bordInBieb(); await lesAutoBewaar(); } catch (e) { console.warn(e); }   // lukt bewaren niet, dan toch naar het overzicht
   $('begin').hidden = $('bgWaas').hidden = false; document.body.classList.add('begin-open'); $('bgZoek').value = '';
   if (duoAan()) { $('bgWaas').hidden = true; duoKol('rooster', true); }
   await bgToon(); duimBij(); roosterBij();
@@ -10766,7 +10766,7 @@ function sluitPaneel(echt) { if (duoAan() && echt !== true) return;   // opengev
   $('paneel').classList.remove('open'); $('scherm').classList.remove('open'); }
 /* ---------- opengevouwen iPhone Duo: links een kolom (rooster of opgaven), rechts het bord; de kolom klapt in voor een bord over het hele scherm ---------- */
 function duoKol(k, stil) {
-  if (!duoAan()) return;
+  if (typeof duoMaat === 'function') duoMaat(); if (!duoAan()) return;
   if (k === 'dicht' && duo.kol !== 'dicht') duo.kolWas = duo.kol;
   duo.kol = k; const bd = document.body;
   bd.classList.toggle('duo-dicht', k === 'dicht');
@@ -10795,8 +10795,11 @@ function duoMaat() {
 $('duoRooster').addEventListener('click', () => duoKol('rooster'));
 $('duoOpg').addEventListener('click', () => duoKol('opgaven'));
 $('duoIn').addEventListener('click', () => duoKol('dicht'));
-$('duoGreep').addEventListener('click', () => duoKol(duo.kolWas || 'rooster'));
+$('duoGreep').addEventListener('click', () => { duoMaat(); if (!duoAan()) return duo.kolWas === 'opgaven' ? openPaneel() : naarBegin(); duoKol(duo.kolWas || 'rooster'); });   // staand (net gedraaid): gewoon het overzicht of de opgaven
 addEventListener('resize', duoMaat); duoMaat();
+// na draaien meldt iOS de nieuwe maat soms pas na de resize: nog eens kijken
+addEventListener('orientationchange', () => { for (const t of [150, 500, 1000]) setTimeout(() => { duoMaat(); dispatchEvent(new Event('resize')); }, t); });
+try { matchMedia('(orientation: landscape)').addEventListener('change', () => setTimeout(duoMaat, 50)); } catch (e) {}
 let wasSmal = window.innerWidth < 760 || duoAan();   // telefoon gedraaid: het menu wisselt tussen onder elkaar en stroken rechts
 window.addEventListener('resize', () => { const nu = window.innerWidth < 760 || duoAan(); if (nu !== wasSmal) { wasSmal = nu; if ($('paneel').classList.contains('open')) vulLijst(); } });
 $('menuKnop').addEventListener('click', openPaneel);
