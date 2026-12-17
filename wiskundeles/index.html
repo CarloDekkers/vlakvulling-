@@ -969,7 +969,7 @@ html:not(.telefoon) .bg-tabs{flex-wrap:wrap;overflow-x:visible}
 .bg-slot .splus{width:24px;height:24px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--kk,#b9ae99) 45%,transparent);color:color-mix(in srgb,var(--kk,#8a7f6c) 80%,#000);font-size:17px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;opacity:.45}
 @media (hover:hover){.bg-slot .splus{opacity:0;transition:opacity .15s}.bg-slot:hover .splus{opacity:.9}}   /* met een muis: het plusje pas bij aanwijzen */   /* een bord maken: tik op de les */
 .bg-slot .sp1{font-weight:700}.bg-slot .sp2{display:none;font-size:14px;font-weight:600;color:var(--soft);white-space:nowrap}
-.bg-slot .stk{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.bg-slot .stk{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}.bg-slot .st{font-variant-numeric:tabular-nums}   /* cijfers even breed: de tijden precies onder elkaar */
 .bg-slot .srij{display:flex;align-items:center;gap:6px;min-width:0}   /* het lokaal met het huiswerk (klein boekje) ernaast */
 .bg-slot .srij .bg-hw{width:22px;height:22px;border-radius:6px;margin:-2px 0}.bg-slot .srij .bg-hw svg{width:14px;height:14px}
 .bg-slot .sb{font-size:12px;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -8496,7 +8496,7 @@ async function roosterKlassenBij() {
   if (anders) roosterGewijzigd();
   return anders;
 }
-const uurMin = ms => { const d = new Date(ms); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const uurMin = ms => { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };   // 08:30: alle tijden even lang
 const roosterOpDag = s => rooster.ev.concat(rooster.eigen || []).filter(e => ymd(new Date(e.s)) === s).sort((a, b) => a.s - b.s);
 const HW_BOEK = '<svg viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H18v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H18v-3"/><path d="M8.5 7.5h6M8.5 11h4"/></svg>';
 // huiswerk op een dag zonder les van die klas: een regel met de klas erbij (niet los naast de datum)
