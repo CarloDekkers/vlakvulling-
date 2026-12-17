@@ -8674,8 +8674,6 @@ $('bgMeer').addEventListener('click', () => tegelMenu('Wiskundeles', [
 async function wlWidgetMain(DATA) {   // dit draait in Scriptable, niet in de app (alleen wat hierin staat, plus roosterGroep en icsAfspraken)
   // tijden vet, lokalen halfvet; Helvetica Neue heeft cijfers die allemaal even breed zijn
   const TIJDLETTER = new Font('HelveticaNeue-Bold', 9.5), LOKAALLETTER = new Font('HelveticaNeue-Medium', 10.5);
-  // tekst die kleiner is dan de naam zakt een fractie, zodat de onderkant van alle tekst op één lijn staat
-  const TIJDZAK = 3, LOKAALZAK = 1;
   const fm = FileManager.local(), cache = fm.joinPath(fm.documentsDirectory(), 'wiskundeles-rooster.json');
   let ev = DATA.ev || [];
   if (DATA.url) {
@@ -8712,7 +8710,10 @@ async function wlWidgetMain(DATA) {   // dit draait in Scriptable, niet in de ap
     const eerder = !n && lijst.some(e => e.e <= nu); if (eerder) lijst = lijst.filter(e => e.e > nu);   // vandaag: wat voorbij is valt weg
     if (!lijst.length) { const t = kol.addText(eerder ? 'Geen lessen meer' : 'Geen lessen'); t.font = Font.systemFont(11); t.textColor = SOFT; }
     const toon = lijst.slice(0, lijst.length > max ? max - 1 : max), H = lijst.length > max - 1 ? 17 : 20;   // hoogte van een les: iets lager als het vol is
-    const LW = Math.max(18, ...toon.map(e => e.x ? 34 : e.p ? String(e.p).length * 6.4 + 2 : 0));   // de lokalen van een dag in één kolom, links uitgelijnd
+    // het lokaal kort houden: bij meer lokalen (vaak bij een toets) alleen het eerste met een +, anders drukt een lange lijst de tijd en de naam weg
+    // geschatte breedte van een naam in vet 11 punten (de systeemletter), om te zien of hij past
+    const breed = t => [...t].reduce((x, ch) => x + (/[il.,:;'|!j ]/.test(ch) ? 3.4 : /[frt()\-]/.test(ch) ? 4.4 : /[mwMW]/.test(ch) ? 9.6 : ch === '…' ? 9 : /[0-9]/.test(ch) ? 6.6 : /[A-Z]/.test(ch) ? 7.3 : 6.2), 0);
+    const lok = e => { const d = String(e.p || '').split(/\s*[,;/]\s*/).filter(Boolean); if (!d.length) return ''; const k = d[0].length > 5 ? d[0].slice(0, 4).trim() + '…' : d[0]; return d.length > 1 ? k + '+' : k; };
     toon.forEach((e, j) => {
       const k = kleur(e), tt = toets(e), kk = tt ? '#b3362d' : k ? k.k : '#a89d88', voorbij = !n && e.e <= nu, bezig = !n && e.s <= nu && e.e > nu, laatste = j === toon.length - 1;
       const r = kol.addStack(); r.layoutHorizontally(); r.centerAlignContent(); r.size = new Size(W, H);
@@ -8725,20 +8726,22 @@ async function wlWidgetMain(DATA) {   // dit draait in Scriptable, niet in de ap
       else b.backgroundColor = voorbij ? A(kk, 0.35) : new Color(kk);
       lijn((H - bh) / 2, !laatste || bezig);
       r.addSpacer(3);
-      // de tijd in een vaste breedte: begin- en eindtijd altijd helemaal zichtbaar; de naam krijgt wat er overblijft
-      const ts = r.addStack(); ts.size = new Size(58, H); ts.centerAlignContent(); ts.setPadding(TIJDZAK, 0, 0, 0);
-      const a = ts.addText(uur(e.s) + '–' + uur(e.e)); a.font = TIJDLETTER; a.textColor = bezig ? INK : SOFT; a.lineLimit = 1; a.minimumScaleFactor = 0.8; ts.addSpacer(); r.addSpacer(3);
+      // de tijd zonder vaste kolom: met cijfers die even breed zijn is elke tijd even lang, dus de namen staan vanzelf onder elkaar
+      // (geen rekbare ruimte in een vaste kolom: op de iPhone is die minstens 8 punten en drukt dan de tijd weg)
+      const a = r.addText(uur(e.s) + '–' + uur(e.e)); a.font = TIJDLETTER; a.textColor = bezig ? INK : SOFT; a.lineLimit = 1; a.minimumScaleFactor = 0.8; r.addSpacer(5);
       // bij een toets: het vak (gs) wel, de docent (dk) niet
       const nm = naam(e), rest = tt ? nm.replace(/^toets\s*(-\s*)?/i, '').split(/\s+-\s+/).filter((x, i) => !i || !/^[a-z]{2,3}$/i.test(x))[0] || '' : '';   // bij een toets alleen het vak
-      let tn = tt ? 'Toets' + (rest ? ' ' + rest : '') : nm; if (tn.length > 10) tn = tn.slice(0, 9).trim() + '…';   // een lange naam inkorten: de tijd en het lokaal blijven heel
+      let tn = tt ? 'Toets' + (rest ? ' ' + rest : '') : nm;
+      // de naam krijgt wat er overblijft (geschat in punten): een lange naam wordt ingekort, de tijd en het lokaal blijven heel
+      const lt = e.x ? 'vervalt' : e.p ? lok(e) : '', ruimte = W - 10 - 3 - 53 - 5 - 8 - (lt ? lt.length * 6 + 1 : 0) - 3;   // stip, tijd, ruimtes, lokaal en 3 punten speling
+      if (breed(tn) > ruimte) { while (tn.length > 1 && breed(tn.trim() + '…') > ruimte) tn = tn.slice(0, -1); tn = tn.trim() + '…'; }
       const t = r.addText(tn); t.font = Font.boldSystemFont(11); t.lineLimit = 1; t.minimumScaleFactor = 0.8;
       t.textColor = tt ? ROOD : bezig && k ? D(kk, meng(kk, 0.45)) : INK;
-      r.addSpacer(); r.addSpacer(3);   // altijd wat ruimte tussen de naam en het lokaal
+      r.addSpacer();   // rekbaar, en op de iPhone altijd minstens 8 punten tussen de naam en het lokaal
       let c = null;
-      if (e.x) { const ls = r.addStack(); ls.size = new Size(LW, H); ls.centerAlignContent(); ls.setPadding(LOKAALZAK, 0, 0, 0); c = ls.addText('vervalt'); c.font = Font.italicSystemFont(9.5); c.textColor = ROOD; c.lineLimit = 1; c.minimumScaleFactor = 0.8; ls.addSpacer(); }
-      else if (e.p) { const ls = r.addStack(); ls.size = new Size(LW, H); ls.centerAlignContent(); ls.setPadding(LOKAALZAK, 0, 0, 0);   // het lokaal ook altijd helemaal, alle lokalen onder elkaar
-        c = ls.addText(e.p); c.font = LOKAALLETTER; c.textColor = SOFT; c.lineLimit = 1; c.minimumScaleFactor = 0.8; ls.addSpacer(); }
-      else r.addSpacer(LW);
+      // het lokaal rechts in de kolom: korte lokaalnummers staan zo netjes onder elkaar
+      if (e.x) { c = r.addText('vervalt'); c.font = Font.italicSystemFont(9.5); c.textColor = ROOD; c.lineLimit = 1; c.minimumScaleFactor = 0.8; }
+      else if (e.p) { c = r.addText(lt); c.font = LOKAALLETTER; c.textColor = SOFT; c.lineLimit = 1; c.minimumScaleFactor = 0.8; }
       if (voorbij) [a, t, c].forEach(x => { if (x) x.textOpacity = 0.4; });
       if (bezig) {   // een dun balkje onder de les van nu: hoe ver de les al is
         const p = Math.max(0.04, Math.min(1, (nu - e.s) / (e.e - e.s))), bw = W - 14;
