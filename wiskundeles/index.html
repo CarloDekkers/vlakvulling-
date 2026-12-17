@@ -117,7 +117,8 @@ body.telefoon #balk button{position:relative}body.telefoon #balk button::after{c
 #eiland{position:fixed;left:12px;top:72px;z-index:21;display:none;flex-direction:column;align-items:center;padding:2px 5px 6px;background:#fffdf7;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 28px #3b312022,0 1px 3px #3b31201a}
 body.eiland #eiland{display:flex}
 body.eiland.eiland-weg #eiland{display:none}   /* tekenbalk verborgen: het bord krijgt de hele breedte */
-#eilandWeg{display:flex;align-items:center;justify-content:center;align-self:stretch;height:22px;margin:3px 0 -6px;padding:0;border:0;background:none;color:var(--soft);cursor:pointer}#eilandWeg svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#eiland.links #eilandWeg svg{transform:scaleX(-1)}   /* het pijltje wijst naar de rand waar hij heen gaat */
+#eilandKop{display:flex;align-items:center;justify-content:center;align-self:stretch}#eilandKop #eilandGreep{width:auto;flex:1}#eiland.links #eilandWeg{order:-1}   /* pijltje en greep op één regel; het pijltje aan de kant van de rand */
+#eilandWeg{display:flex;align-items:center;justify-content:center;flex:none;width:20px;height:26px;margin:2px 0 0;padding:0;border:0;background:none;color:var(--soft);cursor:pointer}#eilandWeg svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#eiland.links #eilandWeg svg{transform:scaleX(-1)}   /* het pijltje wijst naar de rand waar hij heen gaat */
 #eilandTerug{position:fixed;z-index:7;width:44px;height:44px;border-radius:50%;border:1px solid #cfc6b4;background:#fffdf8;box-shadow:0 2px 8px #5c544633;display:none;align-items:center;justify-content:center;padding:0;cursor:pointer;opacity:.7;transition:opacity .25s}
 #eilandTerug svg{width:21px;height:21px;fill:none;stroke:#5f6f4a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 body.eiland.eiland-weg #eilandTerug{display:flex}#eilandTerug.stil{opacity:0;pointer-events:none;transition:opacity 1.2s}   /* zwevend en licht; na even niets doen verdwijnt hij, een tik op het bord haalt hem terug */
@@ -1150,8 +1151,10 @@ body.duo.duo-dicht #duoGreep{display:flex;align-items:center;justify-content:cen
 </div>
 
 <div id="eiland" aria-label="Gereedschap">
-  <button id="eilandWeg" title="Tekenbalk verbergen" aria-label="Tekenbalk verbergen"><svg viewBox="0 0 24 24"><path d="M10 7l5 5-5 5"/></svg></button>
-  <button id="eilandGreep" title="Sleep om het gereedschap naar links of rechts te zetten" aria-label="Gereedschap verplaatsen"><svg viewBox="0 0 24 12"><circle cx="6" cy="3" r="1.6"/><circle cx="12" cy="3" r="1.6"/><circle cx="18" cy="3" r="1.6"/><circle cx="6" cy="9" r="1.6"/><circle cx="12" cy="9" r="1.6"/><circle cx="18" cy="9" r="1.6"/></svg></button>
+  <div id="eilandKop">
+    <button id="eilandGreep" title="Sleep om het gereedschap naar links of rechts te zetten" aria-label="Gereedschap verplaatsen"><svg viewBox="0 0 24 12"><circle cx="6" cy="3" r="1.6"/><circle cx="12" cy="3" r="1.6"/><circle cx="18" cy="3" r="1.6"/><circle cx="6" cy="9" r="1.6"/><circle cx="12" cy="9" r="1.6"/><circle cx="18" cy="9" r="1.6"/></svg></button>
+    <button id="eilandWeg" title="Tekenbalk verbergen" aria-label="Tekenbalk verbergen"><svg viewBox="0 0 24 24"><path d="M10 7l5 5-5 5"/></svg></button>
+  </div>
   <div class="groep" id="eilandDikte"></div>
 </div>
 <button id="eilandTerug" title="Tekenbalk terughalen" aria-label="Tekenbalk terughalen"><svg viewBox="0 0 24 24"><path d="M4 20h4L18.5 9.5a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
@@ -11263,7 +11266,7 @@ function zetEiland(aan) {
   const e = $('eiland'), bd = document.body;
   if (aan === bd.classList.contains('eiland')) { if (aan) plaatsEiland(); return; }
   bd.classList.toggle('eiland', aan);
-  if (aan) { $('eilandGreep').after($('gereedschap'), $('kleuren')); $('eilandDikte').append($('dikteKnop'), $('stippelKnop')); plaatsEiland(); }
+  if (aan) { $('eilandKop').after($('gereedschap'), $('kleuren')); $('eilandDikte').append($('dikteKnop'), $('stippelKnop')); plaatsEiland(); }
   else { eilandAnker[0].after($('gereedschap'), $('kleuren')); eilandAnker[1].after($('dikteKnop'), $('stippelKnop')); $('bord').style.marginLeft = $('bord').style.marginRight = ''; }
 }
 function plaatsEiland() {   // het eiland staat altijd tegen de linker- of rechterkant van het bord (zoals Slide Over op de iPad); het bord schuift opzij en houdt dezelfde breedte
