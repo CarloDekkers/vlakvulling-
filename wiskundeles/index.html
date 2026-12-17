@@ -121,6 +121,11 @@ body.eiland.eiland-weg #eiland{display:none}   /* tekenbalk verborgen: het bord 
 #eilandWeg{display:flex;align-items:center;justify-content:center;flex:none;width:20px;height:26px;margin:2px 0 0;padding:0;border:0;background:none;color:var(--soft);cursor:pointer}#eilandWeg svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#eiland.links #eilandWeg svg{transform:scaleX(-1)}   /* het pijltje wijst naar de rand waar hij heen gaat */
 #eilandTerug{position:fixed;z-index:7;width:44px;height:44px;border-radius:50%;border:1px solid #cfc6b4;background:#fffdf8;box-shadow:0 2px 8px #5c544633;display:none;align-items:center;justify-content:center;padding:0;cursor:pointer;opacity:.7;transition:opacity .25s}
 #eilandTerug svg{width:21px;height:21px;fill:none;stroke:#5f6f4a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* de stappijltjes zweven rechtsonder over het bord (wit, zwarte pijltjes); na een paar tellen weg, een tik op het bord brengt ze terug */
+#stapZweef{position:fixed;z-index:7;display:none;gap:10px;transition:opacity .5s ease,transform .5s ease}body.eiland #stapZweef{display:flex}
+#stapZweef.stil{opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity 1.2s ease,transform 1.2s ease}
+#stapZweef .ik.stapk{width:50px;height:50px;border-radius:50%;margin:0;padding:0;display:flex;align-items:center;justify-content:center;background:#fffdf8;border:1px solid #cfc6b4;box-shadow:0 2px 10px #5c544640}
+#stapZweef .ik.stapk svg{width:22px;height:22px;fill:var(--ink);stroke:var(--ink)}
 body.eiland.eiland-weg #eilandTerug{display:flex}#eilandTerug.stil{opacity:0;pointer-events:none;transition:opacity 1.2s}   /* zwevend en licht; na even niets doen verdwijnt hij, een tik op het bord haalt hem terug */
 #eiland .groep{flex-direction:column;border-right:0;border-top:1px solid var(--line);padding:5px 0;gap:2px}
 #eiland .groep#gereedschap{border-top:0;padding-top:0}
@@ -1181,6 +1186,7 @@ body.duo.duo-dicht #duoGreep{display:flex;align-items:center;justify-content:cen
 </div>
 <button id="eilandTerug" title="Tekenbalk terughalen" aria-label="Tekenbalk terughalen"><svg viewBox="0 0 24 24"><path d="M4 20h4L18.5 9.5a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
 
+<div id="stapZweef"></div>
 <button id="huisKnop" hidden title="Terug naar de beginstand" aria-label="Terug naar de beginstand"><svg viewBox="0 0 24 24" fill="none" stroke="#5f6f4a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></svg></button><div id="bord" class="pen"><div id="schaal"><div id="tweeVellen"></div><div class="strook" id="strookL"></div><div class="strook" id="strookR"></div><div id="vel"></div><div id="passerLaag"></div></div></div>
 <div id="inktRaam"><canvas class="inkt" id="inkt"></canvas></div><div id="vraagLaag" class="vraagLaag"></div><div id="vraagLaag2" class="vraagLaag"></div>
 <canvas class="inkt" id="live"></canvas>
@@ -7033,7 +7039,7 @@ function zetVrij(W, P = W) {   // P: de breedte die passend in beeld moet (blad 
 }
 function plaatsHuis() {   // rechtsonder in het bord; staat de knoppenbalk of het eiland daar, dan ernaast
   const h = $('huisKnop'), r = bord.getBoundingClientRect(), y = r.bottom - 62; let x = r.right - 62;
-  for (const id of ['balk', 'eiland', 'eilandTerug']) { const el = $(id); if (!el) continue; const b = el.getBoundingClientRect();
+  for (const id of ['balk', 'eiland', 'eilandTerug', 'stapZweef']) { const el = $(id); if (!el) continue; const b = el.getBoundingClientRect();
     if (b.width && b.left < x + 50 && b.right > x - 4 && b.top < y + 50 && b.bottom > y - 4) x = b.left - 58; }
   h.style.left = x + 'px'; h.style.top = r.bottom >= innerHeight - 1 ? `calc(${y}px - env(safe-area-inset-bottom))` : y + 'px';
 }
@@ -11298,13 +11304,14 @@ const BALK_MIN = 0.62;   // kleiner dan dit wordt de balk niet: dan liever twee 
 const IPAD = (() => { const q = new URLSearchParams(location.search).get('eiland'); if (q) return q === '1';
   return !TELEFOON; })();   // overal behalve op de telefoon: iPad, Windows, Mac en Chromebook krijgen dezelfde indeling
 /* het gereedschapseiland: op de iPad staan pennen, kleuren, dikte en lijnsoort in een los, versleepbaar eiland */
+const stapAnker = (() => { const a = document.createComment('stap'); $('stapTerug').before(a); return a; })();
 const eilandAnker = (() => { const a = document.createComment('gereedschap'), b = document.createComment('dikte'); $('gereedschap').before(a); $('dikteKnop').before(b); return [a, b]; })();
 function zetEiland(aan) {
   const e = $('eiland'), bd = document.body;
   if (aan === bd.classList.contains('eiland')) { if (aan) plaatsEiland(); return; }
   bd.classList.toggle('eiland', aan);
-  if (aan) { $('eilandKop').after($('gereedschap'), $('kleuren')); $('eilandDikte').append($('dikteKnop'), $('stippelKnop')); plaatsEiland(); }
-  else { eilandAnker[0].after($('gereedschap'), $('kleuren')); eilandAnker[1].after($('dikteKnop'), $('stippelKnop')); $('bord').style.marginLeft = $('bord').style.marginRight = ''; }
+  if (aan) { $('eilandKop').after($('gereedschap'), $('kleuren')); $('eilandDikte').append($('dikteKnop'), $('stippelKnop')); $('stapZweef').append($('stapTerug'), $('stapKnop')); plaatsEiland(); stapWek(); }
+  else { stapAnker.after($('stapTerug'), $('stapKnop')); eilandAnker[0].after($('gereedschap'), $('kleuren')); eilandAnker[1].after($('dikteKnop'), $('stippelKnop')); $('bord').style.marginLeft = $('bord').style.marginRight = ''; }
 }
 /* het eiland zweeft over het bord (het bord houdt de hele breedte). Waar je het neerzet bepaalt de vorm:
    tegen de linker- of rechterrand een staande balk, tegen de onderrand een liggende balk, ergens anders (ook bovenaan) een eilandje */
@@ -11314,11 +11321,15 @@ const duoEiland = () => true;
 // de vorm bij een plek op het bord: dicht bij boven- of onderkant breed en laag, dicht bij een zijkant smal en hoog, verder van de randen een klein blokje
 const eilandVorm = (x, y) => { const b = $('bord').getBoundingClientRect(), dy = Math.min(y - b.top, b.bottom - y) / b.height, dx = Math.min(x - b.left, b.right - x) / b.width;
   return Math.min(dx, dy) > 0.16 ? 'blok' : dy < dx ? 'liggend' : 'staand'; };
+function plaatsStap() { const z = $('stapZweef'), r = $('bord').getBoundingClientRect(); if (!z.offsetWidth) return;
+  z.style.left = Math.round(r.right - z.offsetWidth - 14) + 'px'; const y = Math.round(r.bottom - z.offsetHeight - 14); z.style.top = r.bottom >= innerHeight - 1 ? `calc(${y}px - env(safe-area-inset-bottom))` : y + 'px'; }
+let stapT = 0; function stapWek() { const z = $('stapZweef'); z.classList.remove('stil'); clearTimeout(stapT); stapT = setTimeout(() => z.classList.add('stil'), 3500); }
 function plaatsEiland() {
+  plaatsStap();
   const e = $('eiland'), bd = $('bord');
   if (bd.style.marginLeft || bd.style.marginRight) { bd.style.marginLeft = bd.style.marginRight = ''; requestAnimationFrame(() => schaal()); }
   const r = bd.getBoundingClientRect(), p = inst.eiland || {}; let m = eilandModus();
-  const duoStd = duoEiland() && m !== 'vrij'; if (duoEiland()) m = inst.eilandWeg ? 'rechts' : 'vrij';
+  const duoStd = duoEiland() && m !== 'vrij'; if (duoEiland()) m = inst.eilandWeg ? 'links' : 'vrij';   // verborgen: het potloodje linksonder (rechtsonder staan de stappijltjes)
   document.body.classList.toggle('eiland-weg', !!inst.eilandWeg);
   if (inst.eilandWeg) {   // verborgen: het knopje zweeft onderaan, rechts als de balk rechts stond, anders links
     const t = $('eilandTerug');
@@ -11326,7 +11337,7 @@ function plaatsEiland() {
   e.classList.remove('twee', 'liggend', 'vrij', 'links', 'blok');
   if (m === 'onder') { e.classList.add('liggend'); if (e.offsetWidth > r.width - 16) { e.classList.remove('liggend'); m = 'rechts'; } }   // past de liggende balk niet, dan staand rechts
   if (m === 'vrij' && (duoStd || p.vorm === 'blok')) e.classList.add('vrij', 'blok');   // standaard: een klein blokje rechts in het midden
-  else if (m === 'vrij') { e.classList.add('vrij'); if (p.vorm === 'liggend') { e.classList.add('liggend'); if (e.offsetWidth > r.width - 16) { e.classList.remove('liggend'); if (performance.now() < 8000) setTimeout(() => { if (document.body.classList.contains('eiland')) plaatsEiland(); }, 400); } } }   // bij het opstarten is de maat soms nog niet goed: zo nog eens   // eilandje: dicht bij boven- of onderkant breed en laag, anders smal en hoog
+  else if (m === 'vrij') { e.classList.add('vrij'); if (p.vorm === 'liggend') { e.classList.add('liggend'); if (e.offsetWidth > r.width - 16) { e.classList.remove('liggend'); e.classList.add('blok'); if (performance.now() < 8000) setTimeout(() => { if (document.body.classList.contains('eiland')) plaatsEiland(); }, 400); } } }   // bij het opstarten is de maat soms nog niet goed: zo nog eens   // eilandje: dicht bij boven- of onderkant breed en laag, anders smal en hoog
   const smal = document.body.classList.contains('duo');   // opengevouwen iPhone Duo: past het niet, dan minder kleuren
   if (smal) for (const n of [0, 4, 3, 2, 1]) { if (balkKleurAantal !== n) { balkKleurAantal = n; $('kleuren').innerHTML = kleurenHTML(); } if (e.offsetHeight <= r.height - 16) break; }
   else if (!e.classList.contains('liggend') && !e.classList.contains('blok') && e.offsetHeight > r.height - 16) e.classList.add('twee');
@@ -11361,7 +11372,7 @@ function plaatsEiland() {
       const b = $('bord').getBoundingClientRect(), vorm = eilandVorm(ev.clientX, ev.clientY);
       const nu = e.classList.contains('blok') ? 'blok' : e.classList.contains('liggend') ? 'liggend' : 'staand';
       if (vorm !== nu) { e.classList.add('vrij'); e.classList.remove('twee', 'links'); e.classList.toggle('liggend', vorm === 'liggend'); e.classList.toggle('blok', vorm === 'blok');
-        if (vorm === 'liggend' && e.offsetWidth > b.width - 16) e.classList.remove('liggend');
+        if (vorm === 'liggend' && e.offsetWidth > b.width - 16) { e.classList.remove('liggend'); e.classList.add('blok'); }   // te smal voor een liggende balk: een blokje
         sl.dx = e.offsetWidth / 2; sl.dy = e.offsetHeight / 2; } }
     const L = ev.clientX - sl.dx, T = ev.clientY - sl.dy; e.style.left = L + 'px'; e.style.top = T + 'px'; sl.px = ev.clientX; sl.py = ev.clientY; toonDoel(zone(ev.clientX, ev.clientY), T); });
   const einde = ev => { if (!sl || ev.pointerId !== sl.id) return; const was = sl; sl = null; $('balkDoel').hidden = true; e.classList.remove('sleept');
@@ -11382,7 +11393,7 @@ function eilandTerugWekken() { const t = $('eilandTerug'); t.classList.remove('s
 function eilandVerbergen(weg) { inst.eilandWeg = weg; bewaarInst(); sluitPenPaneel(); sluitAssenPaneel(); plaatsEiland(); schaal(); if (!weg) plaatsEiland(); }
 $('eilandWeg').addEventListener('click', () => eilandVerbergen(true));
 $('eilandTerug').addEventListener('click', () => eilandVerbergen(false));
-$('bord').addEventListener('pointerdown', () => { if (inst.eilandWeg && document.body.classList.contains('eiland')) eilandTerugWekken(); }, true);
+$('bord').addEventListener('pointerdown', () => { if (!document.body.classList.contains('eiland')) return; stapWek(); if (inst.eilandWeg) eilandTerugWekken(); }, true);
 function pasBalkAan() {
   const b = $('balk'), bd = document.body, tel = isTelefoon();
   const breedte = innerWidth - (document.body.classList.contains('duo') && !document.body.classList.contains('duo-dicht') ? innerWidth / 2 : 0), duoNu = duoAan();
@@ -11449,10 +11460,18 @@ function pasBalkAan() {
   new ResizeObserver(opnieuw).observe(document.documentElement); }
 /* een keuzepaneel naast zijn knop: onder de knop, of erboven / ernaast als de balk onder, links of rechts staat */
 function plaatsPopup(pp, knop) {
+  pp.style.maxHeight = pp.style.overflowY = '';
   if (knop.closest('#eiland')) {   // naast het eiland: rechts ervan, of links als daar geen ruimte is
     const e = $('eiland').getBoundingClientRect(), r = knop.getBoundingClientRect(), w = pp.offsetWidth, h = pp.offsetHeight;
-    pp.style.top = Math.max(8, Math.min(innerHeight - h - 8, r.top + r.height / 2 - h / 2)) + 'px';
-    pp.style.left = (e.right + w + 10 < innerWidth ? e.right + 10 : Math.max(8, e.left - w - 10)) + 'px'; return;
+    const kl = (x, a, b) => Math.max(a, Math.min(b, x));   // naast het eiland als dat past, anders erboven of eronder (desnoods lager en dan te schuiven): nooit eroverheen
+    if (e.right + w + 10 < innerWidth || e.left - w - 10 > 0) {
+      pp.style.top = kl(r.top + r.height / 2 - h / 2, 8, innerHeight - h - 8) + 'px';
+      pp.style.left = (e.right + w + 10 < innerWidth ? e.right + 10 : e.left - w - 10) + 'px'; return; }
+    const boven = e.top - 18, onder = innerHeight - e.bottom - 18;
+    pp.style.left = kl(r.left + r.width / 2 - w / 2, 8, innerWidth - w - 8) + 'px';
+    if (h > Math.max(boven, onder)) { pp.style.maxHeight = Math.max(boven, onder) + 'px'; pp.style.overflowY = 'auto'; }
+    const hh = Math.min(h, Math.max(boven, onder));
+    pp.style.top = (boven >= hh ? e.top - hh - 10 : e.bottom + 10) + 'px'; return;
   }
   const r = knop.getBoundingClientRect(), w = pp.offsetWidth, h = pp.offsetHeight, plek = document.body.classList.contains('zijbalk') ? 'links' : ['links', 'rechts', 'onder'].find(x => document.body.classList.contains('balk-' + x)) || '';
   if (plek === 'links' || plek === 'rechts') {
