@@ -600,6 +600,14 @@ dialog.grdlg.telgr{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh
 .telgr .grrij{gap:10px;align-items:center;justify-content:center}.telgr.staand .grrij{flex-direction:column}.telgr.staand #grScherm{order:-1}
 .telgr:not(.staand) .dkop{position:absolute;top:calc(50% - var(--kolom, 100px));right:calc(env(safe-area-inset-right) + 8px);padding:0;min-height:0;z-index:2}.telgr:not(.staand) .dkop .ik{width:54px;height:54px;border-radius:14px}.telgr:not(.staand) .dkop h2{display:none}
 .telgr:not(.staand) .grbody{padding:10px 76px 8px 10px;height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center}.telgr:not(.staand) #grEmuBalk{top:calc(50% - var(--kolom, 100px) + 62px);right:calc(env(safe-area-inset-right) + 8px)}
+/* uitleg met de GR op een telefoon: dezelfde grote rekenmachine als bij zelf proberen; de uitleg en de knoppen staand eronder, liggend onder het scherm */
+.telgr:not(.emu) #grKeuze{padding:0 10px 6px}.telgr:not(.emu) #grKeuze button{padding:5px 11px;font-size:13px}
+.telgr:not(.emu) #grUitleg{font-size:16px;line-height:1.35;min-height:0;margin:0 0 6px;padding:6px 12px}
+.telgr:not(.emu) .grknoppen{flex-wrap:nowrap;gap:6px}.telgr:not(.emu) .grknoppen button{height:40px;min-width:38px;padding:0 9px;font-size:15px;flex:none}.telgr .grlang,.telgr:not(.staand) #grKeuze{display:none}@media (max-width:359px){.telgr:not(.emu) #grBegin{display:none}.telgr:not(.emu) #grUitleg{font-size:15px}}.telgr:not(.emu) .grknoppen .hoofd{min-width:0}
+.telgr:not(.emu) #grTempo,.telgr:not(.emu) .grknoppen>span:last-child{display:none}.telgr #grTeller{margin:0;font-size:13px;flex:1;min-width:3.4em;text-align:center;white-space:nowrap}
+.telgr.staand:not(.emu) .grrij{margin-bottom:8px}
+.telgr:not(.staand):not(.emu) .grbody{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:10px;row-gap:8px;align-content:center;justify-content:center}
+.telgr:not(.staand):not(.emu) .grknoppen{flex-wrap:wrap}.telgr:not(.staand):not(.emu) #grBegin{display:none}.telgr:not(.staand):not(.emu) .grrij{display:contents}.telgr:not(.staand):not(.emu) #grHuls{grid-row:1/3}.telgr:not(.staand):not(.emu) #grScherm{grid-column:2;align-self:end}.telgr:not(.staand):not(.emu) #grScherm+*{display:none}
 .telgr:not(.staand) #grEmuBalk{flex-direction:column;gap:8px}.telgr:not(.staand) #grEmuBalk button{width:54px;height:54px;padding:0;border-radius:14px;font-size:11px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 #grEmuBalk button svg{display:none}.telgr:not(.staand) #grEmuBalk button svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* afbeelding, PDF of plakken */
@@ -861,7 +869,7 @@ dialog.pdfdlg{max-width:min(1100px,96vw);display:none;flex-direction:column;heig
   <div class="grbody"><div id="grIntro"></div>
     <div class="grrij"><div class="gkhuls" id="grHuls"><div class="gkpad" id="grPad"></div></div><div id="grScherm"></div></div>
     <div><div id="grUitleg"></div>
-      <div class="grknoppen"><button id="grBegin" title="Naar het begin">⏮</button><button id="grTerug" title="Stap terug">◀</button><button id="grSpeel" class="hoofd">▶ Afspelen</button><button id="grVerder" title="Volgende toets">▶|</button><span id="grTeller"></span><button id="grTempo">Tempo: normaal</button><button id="grZelf" class="hoofd" title="Zelf de toetsen indrukken op een werkende rekenmachine">✎ Zelf proberen</button><span style="color:var(--soft);font-size:14px;flex:1;min-width:180px">Of druk zelf op de toets met de rode stippellijn.</span></div>
+      <div class="grknoppen"><button id="grBegin" title="Naar het begin">⏮</button><button id="grTerug" title="Stap terug">◀</button><button id="grSpeel" class="hoofd">▶ Afspelen</button><button id="grVerder" title="Volgende toets">▶|</button><span id="grTeller"></span><button id="grTempo">Tempo: normaal</button><button id="grZelf" class="hoofd" title="Zelf de toetsen indrukken op een werkende rekenmachine">✎ Zelf<span class="grlang"> proberen</span></button><span style="color:var(--soft);font-size:14px;flex:1;min-width:180px">Of druk zelf op de toets met de rode stippellijn.</span></div>
     </div>
     <div id="grEmuBalk"><button id="grEmuTerug">◀ Terug naar de uitleg</button><button id="grEmuReset" title="Y=, venster en geschiedenis leegmaken">Geheugen wissen</button><button id="grEmuBord" class="hoofd" title="Wat nu op het scherm staat als plaatje op het bord zetten (daarna verplaatsen en groter of kleiner maken)">Op het bord</button><button id="grEmuVol" hidden title="Volledig beeld"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Volledig</span></button><div id="grVolUitleg" hidden><b>Volledig beeld op de iPhone</b><p>Safari kan een website niet zelf over het hele scherm laten zien. Zet de app daarom op je beginscherm:</p><ol><li>Tik in Safari op <b>Deel</b> (het vierkantje met het pijltje omhoog).</li><li>Kies <b>Zet op beginscherm</b>.</li></ol><p>Open Examentraining daarna via het icoon op je beginscherm: dan zie je de GR zonder balken.</p><button id="grVolOk" class="hoofd">Oké</button></div><span>Ook met je eigen toetsenbord: cijfers, + − * / ^ ( ), x, Enter, Backspace, pijltjes, Esc = clear.</span></div>
   </div>
@@ -3806,8 +3814,9 @@ function grOpen(regel, titel, hulp) {
 function grMaat() {
   // toetsenbord (geschaald met transform: werkt in Safari en Chrome gelijk) en scherm even hoog naast elkaar, en alles binnen het venster
   const d = $('grDemo'); if (!d.open) return;
-  const tel = TELEFOON && d.classList.contains('emu'); d.classList.toggle('telgr', tel);
+  const tel = TELEFOON; d.classList.toggle('telgr', tel);
   if (tel) return grMaatTel();
+  $('grUitleg').style.minHeight = ''; $('grUitleg').parentElement.style.width = '';
   d.classList.remove('staand'); $('grPad').style.width = ''; $('grHuls').parentElement.classList.remove('onder');
   const pad = $('grPad'), huls = $('grHuls'), sch = $('grScherm'), rij = huls.parentElement, R = 246 / 326;
   const w0 = pad.offsetWidth, h0 = pad.offsetHeight; if (!w0 || !h0) return;
@@ -3839,12 +3848,19 @@ function grMaatTel() {
   const vb = window.visualViewport, vw = vb ? vb.width : innerWidth, vh = vb ? vb.height : innerHeight, staand = vh >= vw;
   d.classList.toggle('staand', staand); rij.classList.remove('onder');
   const cs = getComputedStyle(d), bodyCs = getComputedStyle(rij.parentElement);
+  const demo = !d.classList.contains('emu'), blok = $('grUitleg').parentElement, kz = $('grKeuze');
   const W = vw - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - parseFloat(bodyCs.paddingLeft) - parseFloat(bodyCs.paddingRight) - (staand ? 0 : 66);   // liggend: rechts een kolom met sluiten en wissen
-  const H = vh - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (staand ? d.querySelector('.dkop').offsetHeight : 0) - parseFloat(bodyCs.paddingBottom) - (staand ? 4 : 12);
+  let H = vh - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (staand ? d.querySelector('.dkop').offsetHeight : 0) - parseFloat(bodyCs.paddingBottom) - (staand ? 4 : 12);
+  if (!demo) { $('grUitleg').style.minHeight = ''; blok.style.width = ''; }
+  if (demo && staand) { H -= (kz.hidden ? 0 : kz.offsetHeight) + grUitlegBlok(W) + 8; }   // uitleg en knoppen onder de rekenmachine
   pad.style.width = '340px'; const h0 = pad.offsetHeight, gap = 10;
   let sc, pw, SH;
-  if (staand) {   // scherm boven (zo breed als het kan, hooguit 40% van de hoogte), toetsen eronder over de hele breedte
-    SH = Math.min(W * R, H * 0.42); sc = Math.min((H - SH - gap) / h0, W / 340 * 1.25);
+  if (demo && !staand) {   // toetsen links over de hele hoogte; rechts het scherm met de uitleg en de knoppen eronder
+    sc = H / h0; pw = Math.max(340, Math.min(W * 0.42 / sc, 440)); if (W - pw * sc - gap < 200) sc = Math.min(sc, (W - gap - 200) / pw);
+    const kol = W - pw * sc - gap, onder = grUitlegBlok(kol) + 8;
+    SH = Math.min(H - onder, kol * R);
+  } else if (staand) {   // scherm boven (zo breed als het kan, hooguit 40% van de hoogte), toetsen eronder over de hele breedte
+    SH = Math.min(W * R, H * (demo ? 0.38 : 0.42)); sc = Math.min((H - SH - gap) / h0, W / 340 * 1.25);
     pw = Math.max(340, Math.min(W / sc, 560));
     if (pw * sc > W) sc = W / pw;
   } else {         // toetsen links, scherm rechts er direct naast en precies even hoog als de toetsen
@@ -3853,11 +3869,17 @@ function grMaatTel() {
     else pw = Math.min(pw, 470);
   }
   pad.style.width = pw + 'px'; const h1 = pad.offsetHeight;
-  if (!staand) { if (h1 * sc > H) sc = H / h1; SH = h1 * sc; }
+  if (!staand && !demo) { if (h1 * sc > H) sc = H / h1; SH = h1 * sc; }
   if (!staand) { const n = 1 + [...$('grEmuBalk').querySelectorAll(':scope>button')].filter(b => !b.hidden).length; d.style.setProperty('--kolom', (n * 54 + (n - 1) * 8) / 2 + 'px'); }
   pad.style.transform = `scale(${sc.toFixed(4)})`;
   huls.style.width = pw * sc + 'px'; huls.style.height = h1 * sc + 'px';
   sch.style.height = SH + 'px'; sch.style.width = SH / R + 'px';
+}
+/* de uitleg krijgt de hoogte van de langste stap, zodat de rekenmachine tijdens het afspelen niet verspringt */
+function grUitlegBlok(w) {
+  const el = $('grUitleg'), blok = el.parentElement, was = el.innerHTML; blok.style.width = w + 'px'; el.style.minHeight = '';
+  let m = 0; for (const s of grSpeler.st) { el.innerHTML = s.t ? regelHTML(s.t) : ''; m = Math.max(m, el.offsetHeight); }
+  el.innerHTML = was; el.style.minHeight = m + 'px'; return blok.offsetHeight;
 }
 window.addEventListener('resize', grMaat); if (window.visualViewport) visualViewport.addEventListener('resize', grMaat);
 function grToon(anim) {
