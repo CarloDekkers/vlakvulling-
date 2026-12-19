@@ -437,6 +437,10 @@ label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:va
 .vraagLaag{position:fixed;z-index:6;overflow:hidden;background:#fff;pointer-events:none;display:none;box-shadow:0 10px 14px -8px #5c544655;contain:layout paint}
 .vraagLaag>.vraag{position:absolute;margin:0;transform-origin:0 0}
 .vraagLaag.lang>.vraag{border-radius:14px 14px 0 0}
+/* het lipje: onder de vaste vraag om hem in te klappen, bovenaan (ingeklapt) om hem weer uit te klappen */
+.vraagLip{position:fixed;z-index:6;display:none;width:72px;height:22px;margin:0;padding:0;border:1px solid #e3d8bf;border-top:0;border-radius:0 0 12px 12px;background:#f7f1e2;box-shadow:0 4px 8px -4px #5c544655;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+.vraagLip::before{content:'';position:absolute;inset:-6px -10px -12px}   /* een ruimer vlak om op te tikken */
+.vraagLip svg{width:18px;height:9px;fill:none;stroke:#8a7a5c;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.vraagLip.open svg{transform:rotate(180deg)}
 .vraagLaag.lang>.vraag::after{content:'';position:absolute;left:0;right:0;top:calc(var(--vh) - 44px);height:44px;background:linear-gradient(#f7f1e200,#f7f1e2);pointer-events:none}
 .keuzes span.aan{background:var(--acc);color:#fff;border-color:var(--acc)}
 #meer [data-actie=strook]{display:none}body:has(#balk.smal) #meer [data-actie=strook]{display:flex}html.telefoon #meer [data-actie=strook]{display:none!important}   /* Ruimte erbij staat al op de balk; alleen als die knop in een heel smal venster wegvalt, staat hij hier */
@@ -734,7 +738,7 @@ dialog.pdfdlg{max-width:min(1100px,96vw);display:none;flex-direction:column;heig
       <button data-actie="zoom"><span class="mt">Grootte</span><span class="keuzes" id="zoomKeuze"><span data-z="0.8">klein</span><span data-z="1">normaal</span><span data-z="1.25">groot</span></span></button>
       <button data-actie="naast"><span class="mt">Uitwerking naast de figuur<small>De figuur links en de berekening rechts ernaast. Uit: de berekening komt onder de figuur</small></span><span class="schakel" id="naastSchakel"></span></button>
       <button data-actie="streep"><span class="mt">Stippellijn tussen de bladen<small>Aan: de bladen sluiten op elkaar aan, met een stippellijn ertussen. Uit: tussen de bladen zit een lege ruimte</small></span><span class="schakel" id="streepSchakel"></span></button>
-      <button data-actie="vraagVast"><span class="mt">Vraag blijft bovenaan staan<small>Scrol je door de uitwerking, dan blijft de opgave in het beige vak bovenaan in beeld. Is de vraag lang, tik er dan op met het handje om hem helemaal te zien.</small></span><span class="schakel" id="vraagVastSchakel"></span></button>
+      <button data-actie="vraagVast"><span class="mt">Vraag blijft bovenaan staan<small>Scrol je door de uitwerking, dan blijft de opgave in het beige vak bovenaan in beeld. Tik erop met het handje of op het lipje eronder om hem helemaal in te klappen; met het lipje bovenaan klap je hem weer uit.</small></span><span class="schakel" id="vraagVastSchakel"></span></button>
       <button data-actie="volscherm"><span class="mt">Volledig scherm<small>Op de iPad: deel, "Zet op beginscherm" voor een app zonder balken</small></span></button>
     </div>
     <div class="mtab mkaart" data-tab="schrijven" hidden>
@@ -5736,11 +5740,15 @@ bord.addEventListener('scroll', () => {
 const telDwars = () => TELEFOON && innerWidth > innerHeight;   // telefoon dwars: te weinig hoogte voor een vaste vraag
 /* vraag blijft bovenaan staan (menu •••): een kopie van het beige vak staat vast (position:fixed) net onder de balk,
    zodat hij bij het scrollen niet meebeweegt of trilt. Alleen als de volgende opgave eraan komt, wordt hij weggeduwd.
-   Hooguit een derde van het scherm hoog (tik erop met het handje: helemaal); de laag ligt boven de inkt. */
-let vraagVastAan = false, vraagHeel = null;
+   De hele vraag (hooguit 70% van het scherm); tik erop met het handje of op het lipje eronder: helemaal ingeklapt, met bovenaan een lipje om hem weer uit te klappen.
+   De laag ligt boven de inkt. */
+let vraagVastAan = false, vraagIn = false;
+const lipVan = laag => laag._lip || (laag._lip = (() => { const b = document.createElement('button'); b.type = 'button'; b.className = 'vraagLip';
+  b.innerHTML = '<svg viewBox="0 0 24 12"><path d="M6 3l6 6 6-6"/></svg>'; b.addEventListener('pointerdown', e => e.stopPropagation());
+  b.addEventListener('click', e => { e.stopPropagation(); vraagIn = !vraagIn; vraagVastBij(); }); document.body.appendChild(b); return b; })());
 function vraagVastBij(opnieuw) {
   const lagen = [$('vraagLaag')]; if (!lagen[0]) return;
-  const weg = laag => { if (!laag) return; laag.style.display = 'none'; laag.innerHTML = ''; laag._bron = null; };
+  const weg = laag => { if (!laag) return; laag.style.display = 'none'; laag.innerHTML = ''; laag._bron = null; if (laag._lip) laag._lip.style.display = 'none'; };
   if (!inst.vraagVast || telDwars()) { if (vraagVastAan) { lagen.forEach(weg); vraagVastAan = false; } return; }   // telefoon dwars: te weinig hoogte voor een vaste vraag
   vraagVastAan = true;
   vraagVastKolom(lagen[0], [...vel.querySelectorAll('.blok.opgave > .vraag')], opnieuw);
@@ -5754,11 +5762,17 @@ function vraagVastKolom(laag, vragen, opnieuw) {
     const onder = sr.bottom;
     if (onder > doel) { kies = { v, vr, onder }; }
   }
-  if (!kies) { laag.style.display = 'none'; return; }
-  const { v, vr, onder } = kies, h = v.offsetHeight, w = v.offsetWidth, heel = vraagHeel === v;
-  const vh = heel ? h : Math.min(h, Math.max(Math.min(120, br.height * 0.4 / s), br.height / 3 / s));   // ingezoomd: nooit meer dan 40% van het scherm
+  const lip = lipVan(laag);
+  if (!kies) { laag.style.display = lip.style.display = 'none'; return; }
+  const { v, vr, onder } = kies, h = v.offsetHeight, w = v.offsetWidth;
+  const vh = Math.min(h, br.height * 0.7 / s);   // de hele vraag; alleen een heel lange hooguit 70% van het scherm
   const top = Math.min(br.top, onder - (vh + 40) * s - 8);
-  if (top + 8 + vh * s <= br.top) { laag.style.display = 'none'; return; }
+  const midden = Math.round(vr.left + w * s / 2 - 36);
+  if (vraagIn) {   // ingeklapt: alleen het lipje bovenaan, zolang de opgave nog in beeld is
+    laag.style.display = 'none'; lip.classList.remove('open');
+    if (onder - 40 * s < br.top + 30) { lip.style.display = 'none'; return; }
+    Object.assign(lip.style, { display: 'flex', left: midden + 'px', top: br.top + 'px' }); return; }
+  if (top + 8 + vh * s <= br.top) { laag.style.display = lip.style.display = 'none'; return; }
   if (opnieuw === true || laag._bron !== v || laag._w !== w) {
     const k = v.cloneNode(true); k.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
     laag.innerHTML = ''; laag.appendChild(k); laag._bron = v; laag._w = w; }
@@ -5767,16 +5781,18 @@ function vraagVastKolom(laag, vragen, opnieuw) {
   laag.classList.toggle('lang', vh < h - 1);
   Object.assign(laag.style, { display: 'block', left: vr.left - 60 * s + 'px', top: top + 'px', width: (w + 120) * s + 'px', height: 8 + vh * s + 'px',
     clipPath: top < br.top ? `inset(${br.top - top}px -20px -20px -20px)` : '' });
+  const lt = top + 8 + vh * s - 1; lip.classList.add('open');   // het lipje onder de vraag: inklappen
+  Object.assign(lip.style, { display: lt > br.top ? 'flex' : 'none', left: midden + 'px', top: Math.round(lt) + 'px' });
 }
-// tik met het handje op een vastgezette lange vraag: helemaal laten zien (nog een tik: weer kort)
+// tik met het handje op de vastgezette vraag: helemaal inklappen (het lipje bovenaan klapt hem weer uit)
 { let tik = null;   // de laag laat alle aanrakingen door: daarom een korte tik op die plek meten met pointerdown/-up
   window.addEventListener('pointerdown', e => { tik = null;
     if (!inst.vraagVast || telDwars() || inst.tool !== 'hand') return;
     const laag = [$('vraagLaag')].find(l => { if (!l || l.style.display !== 'block') return false; const r = l.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });
     if (!laag) return;
-    if (laag.classList.contains('lang') || vraagHeel === laag._bron) tik = { v: laag._bron, x: e.clientX, y: e.clientY, t: performance.now() }; }, true);
+    tik = { v: laag._bron, x: e.clientX, y: e.clientY, t: performance.now() }; }, true);
   window.addEventListener('pointerup', e => { if (!tik) return; const t = tik; tik = null;
-    if (Math.hypot(e.clientX - t.x, e.clientY - t.y) < 10 && performance.now() - t.t < 500) { vraagHeel = vraagHeel === t.v ? null : t.v; vraagVastBij(); } }, true); }
+    if (Math.hypot(e.clientX - t.x, e.clientY - t.y) < 10 && performance.now() - t.t < 500) { vraagIn = true; vraagVastBij(); } }, true); }
 window.addEventListener('resize', () => { if (inst.vraagVast) vraagVastBij(); });
 let tekenVraag = 0;
 function vraagTekenen() { if (!tekenVraag) tekenVraag = requestAnimationFrame(() => { tekenVraag = 0; tekenAlles(); }); }
@@ -7237,6 +7253,7 @@ function zetKnijpBeeld(m, k, p = pan) {
   if (!inktKnijpt && (Math.abs(bord.scrollTop - inktB.y) > 0.5 || Math.abs(bord.scrollLeft - inktB.x) > 0.5)) tekenAlles();   // eerst de inkt weer recht onder het beeld
   inktKnijpt = true;
   if (!p.lagen) { const r = p.rect || bord.getBoundingClientRect();   // de vastgezette vraag (een losse laag erboven) vergroot mee, om hetzelfde punt
+    document.querySelectorAll('.vraagLip').forEach(l => { l.style.display = 'none'; });   // tijdens het knijpen geen lipje
     p.lagen = [$('vraagLaag')].filter(l => l && l.style.display === 'block').map(l => [l, r.left + p.m0.x - parseFloat(l.style.left), r.top + p.m0.y - parseFloat(l.style.top)]); }
   for (const [l, ox, oy] of p.lagen) { l.style.transformOrigin = `${ox}px ${oy}px`; l.style.transform = `translate(${m.x - p.m0.x}px, ${m.y - p.m0.y}px) scale(${k})`; }
   for (const el of KNIJP_ELS()) { const oy = el === inkt ? inktM : 0; el.style.transformOrigin = `${p.m0.x}px ${p.m0.y + oy}px`; el.style.transform = `translate(${m.x - p.m0.x}px, ${m.y - p.m0.y}px) scale(${k})`; }
