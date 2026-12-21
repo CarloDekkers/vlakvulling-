@@ -1762,7 +1762,9 @@ function toestelInfoBij() { const t = document.getElementById('toestelInfo'); if
 addEventListener('DOMContentLoaded', toestelInfoBij); addEventListener('resize', () => setTimeout(toestelInfoBij, 300));
 // Duo: na het draaien schuift iOS de pagina soms een stukje omlaag (een lege strook boven); terugzetten
 if (document.documentElement.classList.contains('duo-boven')) { const terug = () => { scrollTo(0, 0); document.documentElement.scrollTop = document.body.scrollTop = 0; };
-  addEventListener('resize', () => { terug(); setTimeout(terug, 250); setTimeout(terug, 700); }); addEventListener('orientationchange', () => setTimeout(terug, 300)); }
+  // iOS laat na het draaien soms de strook voor de klok weer vrij: de instelling voor de statusbalk opnieuw zetten, zodat iOS hem opnieuw leest
+  const sbOpnieuw = () => { const m = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if (!m) return; const n = m.cloneNode(); m.content = 'default'; requestAnimationFrame(() => { m.remove(); n.content = 'black-translucent'; document.head.appendChild(n); }); };
+  addEventListener('resize', () => { terug(); setTimeout(terug, 250); setTimeout(terug, 700); }); addEventListener('orientationchange', () => { setTimeout(terug, 300); setTimeout(sbOpnieuw, 400); }); }
 // opengevouwen iPhone Duo (of ?duo=1): dwars twee helften, links het rooster of de opgaven en rechts het bord; staand gewoon zoals op de iPad
 const DUO = (() => { const q = new URLSearchParams(location.search).get('duo'); if (q) return q === '1';
   if (TELEFOON) return false;
@@ -1774,10 +1776,6 @@ if (DUO) { document.documentElement.classList.add('duo-toestel'); inst.eilandWeg
 const duoAan = () => DUO && innerWidth > innerHeight;
 // dichtvouwen of openvouwen: het scherm wordt een ander scherm (telefoon of groot); bewaren en opnieuw beginnen met de juiste indeling
 if (UA_IPHONE || UA_MACTOUCH) { let was = kleinScherm(); addEventListener('resize', () => { const nu = kleinScherm(); if (nu === was) return; was = nu; try { bewaarBordNu(); } catch (e) {} setTimeout(() => location.reload(), 200); }); }
-// Duo: na het draaien houdt iOS boven een lege strook vrij (buiten de app); opnieuw laden haalt die weg. Wat open stond, komt terug
-if (DUO) { let lig = innerWidth > innerHeight; addEventListener('resize', () => { const nu = innerWidth > innerHeight; if (nu === lig || kleinScherm()) return; lig = nu;
-  try { sessionStorage.setItem('duoDraai', JSON.stringify({ t: Date.now(), begin: !$('begin').hidden, paneel: $('paneel').classList.contains('open'), vol: duo.vol, kol: duo.kol })); bewaarBordNu(); bewaarInst(); } catch (e) {}
-  document.documentElement.style.visibility = 'hidden'; setTimeout(() => location.reload(), 150); }); }
 const telDwars = () => TELEFOON && window.innerWidth > window.innerHeight;   // telefoon dwars: twee bladen naast elkaar, geen vaste vraag
 
 const KLEUREN = ['#1d1d1f', '#1f5fd1', '#d62f2f', '#1f8a4c', '#f2c200', '#8a3fc4', '#ef7d1a', '#8b5a2b', '#e64c9a', '#18a5c9', '#0f5f35', '#1b2f6b', '#8f1d1d', '#7cc242', '#8a8a8a'];
@@ -10886,13 +10884,6 @@ function duoKol(k, stil) {
   duoVolBij(); dispatchEvent(new Event('resize'));
 }
 // Duo: agenda of opgaven over het hele scherm (staand altijd, liggend bij het opstarten) of als kolom van een derde naast het bord
-function duoNaDraai() {   // na opnieuw laden door het draaien: terug naar wat open stond
-  let s = null; try { s = JSON.parse(sessionStorage.getItem('duoDraai') || 'null'); sessionStorage.removeItem('duoDraai'); } catch (e) {}
-  if (!DUO || !s || Date.now() - s.t > 15000) return false;
-  if (s.begin) naarBegin(!!s.vol);
-  else if (s.paneel) { duo.vol = !!s.vol; openPaneel(); }
-  else if (duoAan()) duoKol('dicht');
-  return true; }
 function duoVolBij() { if (!DUO) return; const bd = document.body, open = !$('begin').hidden || $('paneel').classList.contains('open');
   const vol = open && (duo.vol || !duoAan()); bd.classList.toggle('duo-vol', vol); duoMedia(duoAan() && !vol); }
 // het beginscherm in de smalle kolom: de indeling van een smal scherm (de mediaregels van het beginscherm gaan dan om)
@@ -12003,7 +11994,7 @@ for (const l of bordData.lijnen) if (l.y0 == null) grenzen(l);
 document.body.classList.toggle('streep', !!inst.streep); zetTool(inst.tool); toonPenKnop(); zetAchtergrond(inst.achtergrond); zetBalkPlek(inst.balk); zetZoom(inst.zoom);
 zetTool('hand');   // de app begint altijd met het handje (aanwijzen en schuiven)
 knoppenBij();
-laadEigen().then(() => { tekenBlokken(); vulBoeken(); requestAnimationFrame(bordBovenaan); duoNaDraai() || naarBegin(true); wolkZetStatus(wolkStatus); if (wolk.soort) wolkNu(); });   // de app begint altijd met het beginscherm
+laadEigen().then(() => { tekenBlokken(); vulBoeken(); requestAnimationFrame(bordBovenaan); naarBegin(true); wolkZetStatus(wolkStatus); if (wolk.soort) wolkNu(); });   // de app begint altijd met het beginscherm
 document.fonts && document.fonts.ready.then(schaal);
 if (!opslag.lees('uitlegGezien', false)) { opslag.schrijf('uitlegGezien', true); $('uitleg').showModal(); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
