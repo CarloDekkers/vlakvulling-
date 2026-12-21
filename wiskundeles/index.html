@@ -1058,7 +1058,7 @@ body.begin-open #melding{z-index:970}
 /* ===== opengevouwen iPhone Duo (html.duo-toestel) =====
    geen lege ruimte boven de balk (iOS zet de klok en wifi rechtsboven in een los eilandje); rechtsboven blijft vrij voor camera en klok */
 html.duo-boven{--sat:0px}
-html.duo-toestel #balk{padding-right:84px}html.duo-toestel body:not(.duo) .bg-kop,html.duo-toestel body.duo-vol .bg-kop{padding-right:76px}   /* in de smalle kolom links niet: daar staat geen klok */
+html.duo-toestel #balk{padding-right:84px}html.duo-toestel body.duo-staand #balk{padding-right:20vw}html.duo-toestel body.bschaal #balk{padding-right:calc(84px / var(--bs))}html.duo-toestel body.duo-staand.bschaal #balk{padding-right:calc(20vw / var(--bs))}   /* staand liggen de klok en wifi naast elkaar: breder vrijhouden */html.duo-toestel body:not(.duo) .bg-kop,html.duo-toestel body.duo-vol .bg-kop{padding-right:76px}   /* in de smalle kolom links niet: daar staat geen klok */
 html.duo-toestel #menuKnop,html.duo-toestel #duoGreep,html.duo-toestel #stapZweef #stapKnop{display:none!important}   /* de opgaven zitten onder de knop met de vierkantjes; verder tikken = op het bord tikken */
 html.duo-toestel #stapZweef{flex-direction:column}
 /* na het draaien rekent iOS soms met een te laag venster (onderaan blijft een strook leeg): --gat is wat er ontbreekt; bord en kolommen lopen zo ver door */
@@ -11518,7 +11518,9 @@ function pasBalkAan() {
   bd.classList.remove('tel1', 'balk2', 'bschaal', 'zijbalk', 'balk-onder', 'balk-links', 'balk-rechts');
   for (const v of ['--balk', '--bs', '--bzij', '--zk', '--zh', '--tk']) bd.style.removeProperty(v);
   const metAantal = n => { if (balkKleurAantal !== n) { balkKleurAantal = n; $('kleuren').innerHTML = kleurenHTML(); } };
-  const breedTeVeel = () => b.scrollWidth > b.clientWidth + 1, hoogTeVeel = () => b.scrollHeight > b.clientHeight + 1;
+  const inRand = () => { if (!DUO) return false; const pr = parseFloat(getComputedStyle(b).paddingRight) || 0, br = b.getBoundingClientRect(), s = br.width / (b.offsetWidth || 1) || 1; let mx = 0;   // Duo: knoppen mogen ook niet in de vrijgehouden rand bij de klok komen
+    for (const el of b.querySelectorAll('button')) if (el.offsetWidth) mx = Math.max(mx, el.getBoundingClientRect().right); return mx > br.right - pr * s + 1; };
+  const breedTeVeel = () => b.scrollWidth > b.clientWidth + 1 || inRand(), hoogTeVeel = () => b.scrollHeight > b.clientHeight + 1;
   const schaalBalk = z => { z = Math.floor(z * 1000) / 1000; bd.classList.add('bschaal'); bd.style.setProperty('--bs', z); return z; };
   // twee nette rijen (iPhone staand, of een heel smal venster op iPad of computer)
   const tweeRijen = () => {
@@ -11563,8 +11565,10 @@ function pasBalkAan() {
   if (breedTeVeel()) metAantal(4);
   for (let k = 1; k <= 3 && breedTeVeel(); k++) b.classList.add('k' + k);
   if (!breedTeVeel()) return;
-  let z = b.clientWidth / b.scrollWidth;
-  if (z < 0.8) { metAantal(2); b.classList.add('smal'); z = b.clientWidth / b.scrollWidth; }   // nog smaller: twee kleuren, leeg vel en strook via Meer
+  const zNu = () => { if (!DUO) return b.clientWidth / b.scrollWidth; const pr = parseFloat(getComputedStyle(b).paddingRight) || 0, l = b.getBoundingClientRect().left; let mx = 0;   // Duo: tot aan de vrije rand bij de klok
+    for (const el of b.querySelectorAll('button')) if (el.offsetWidth) mx = Math.max(mx, el.getBoundingClientRect().right); return Math.min(b.clientWidth / b.scrollWidth, (b.clientWidth - pr) / Math.max(1, mx - l)); };
+  let z = zNu();
+  if (z < 0.8) { metAantal(2); b.classList.add('smal'); z = zNu(); }   // nog smaller: twee kleuren, leeg vel en strook via Meer
   if (z >= BALK_MIN || groot) { bd.style.setProperty('--balk', 58 * schaalBalk(z) + 'px'); return; }   // opengevouwen iPhone Duo: altijd één regel
   b.classList.remove('smal', 'k1', 'k2', 'k3'); bd.classList.remove('balk-onder'); tweeRijen();   // de grens: dan twee rijen bovenaan
   if (duoNu) { bd.classList.remove('telefoon'); metAantal(0); zetEiland(true); }   // opengevouwen: de pennen en kleuren in het eiland naast het bord
