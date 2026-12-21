@@ -9112,6 +9112,12 @@ const wolkHash = s => { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0; i 
 const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const inlogAdres = () => new URL('inlog.html', location.href).href;
 /* ---------- de clouds: lezen, schrijven en weggooien van een bestand ---------- */
+// Google Drive: een weigering in gewone woorden (de reden staat in het antwoord)
+async function googleFout(r, wat) { let rd = ''; try { const j = await r.json(); rd = (j.error && j.error.errors && j.error.errors[0] && j.error.errors[0].reason) || (j.error && j.error.status) || ''; } catch (e) {}
+  const uitleg = { insufficientPermissions: 'geen toestemming voor Google Drive: log uit en weer in, en vink het vakje voor Google Drive aan', ACCESS_TOKEN_SCOPE_INSUFFICIENT: 'geen toestemming voor Google Drive: log uit en weer in, en vink het vakje voor Google Drive aan',
+    accessNotConfigured: 'de Google Drive-koppeling van de app staat uit (Drive API)', SERVICE_DISABLED: 'de Google Drive-koppeling van de app staat uit (Drive API)', storageQuotaExceeded: 'je Google Drive is vol',
+    userRateLimitExceeded: 'te veel tegelijk; probeer het zo nog eens', rateLimitExceeded: 'te veel tegelijk; probeer het zo nog eens' }[rd];
+  return uitleg || (wat + ' ' + r.status + (rd ? ' ' + rd : '')); }
 async function wolkFetch(url, opt = {}) {
   await wolkTokenGeldig();
   const r = await fetch(url, Object.assign({}, opt, { headers: Object.assign({ Authorization: 'Bearer ' + wolk.token }, opt.headers || {}) }));
@@ -9141,18 +9147,20 @@ const WOLKEN = {
     authUrl: (state) => 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: WOLK_ID.google, response_type: 'token', redirect_uri: inlogAdres(),
       scope: 'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email' + (wolk.agenda ? ' https://www.googleapis.com/auth/calendar.readonly' : ''), state, include_granted_scopes: 'true', ...(wolk.wie ? { login_hint: wolk.wie } : { prompt: 'select_account' }) }),
     async klaar(antw) { const p = new URLSearchParams(antw.hash.replace(/^#/, '')); if (!p.get('access_token')) throw new Error(p.get('error') || 'inloggen afgebroken');
+      if (p.get('scope') && !p.get('scope').includes('drive.appdata')) throw new Error('geen toegang tot Google Drive: log opnieuw in en vink het vakje voor Google Drive aan');
       wolk.token = p.get('access_token'); wolk.verloopt = Date.now() + (+p.get('expires_in') - 120) * 1000; this.ids = null; bewaarWolk();
       try { const j = await (await wolkFetch('https://www.googleapis.com/oauth2/v3/userinfo')).json(); wolk.wie = j.email || ''; } catch (er) {} },
     async verlengen() { return false; },   // Google geeft een web-app geen langdurige sleutel: na een uur even opnieuw tikken
     async lijst() { if (this.ids) return this.ids; const ids = {}; let pt = '';
-      do { const j = await (await wolkFetch('https://www.googleapis.com/drive/v3/files?' + new URLSearchParams({ spaces: 'appDataFolder', fields: 'nextPageToken,files(id,name)', pageSize: '1000', ...(pt ? { pageToken: pt } : {}) }))).json();
+      do { const rl = await wolkFetch('https://www.googleapis.com/drive/v3/files?' + new URLSearchParams({ spaces: 'appDataFolder', fields: 'nextPageToken,files(id,name)', pageSize: '1000', ...(pt ? { pageToken: pt } : {}) }));
+        if (!rl.ok) throw new Error(await googleFout(rl, 'lezen')); const j = await rl.json();
         for (const f of j.files || []) ids[f.name] = f.id; pt = j.nextPageToken; } while (pt);
       return (this.ids = ids); },
     async lees(naam) { const id = (await this.lijst())[naam]; if (!id) return null; const r = await wolkFetch(`https://www.googleapis.com/drive/v3/files/${id}?alt=media`); if (r.status === 404) return null; if (!r.ok) throw new Error('lezen ' + r.status); return r.text(); },
     async schrijf(naam, tekst) { const ids = await this.lijst(), id = ids[naam];
-      if (id) { const r = await wolkFetch(`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=media`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: tekst }); if (!r.ok) throw new Error('schrijven ' + r.status); return; }
+      if (id) { const r = await wolkFetch(`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=media`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: tekst }); if (!r.ok) throw new Error(await googleFout(r, 'schrijven')); return; }
       const fd = new FormData(); fd.append('metadata', new Blob([JSON.stringify({ name: naam, parents: ['appDataFolder'] })], { type: 'application/json' })); fd.append('file', new Blob([tekst], { type: 'application/json' }));
-      const r = await wolkFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', { method: 'POST', body: fd }); if (!r.ok) throw new Error('schrijven ' + r.status); ids[naam] = (await r.json()).id; },
+      const r = await wolkFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', { method: 'POST', body: fd }); if (!r.ok) throw new Error(await googleFout(r, 'schrijven')); ids[naam] = (await r.json()).id; },
     async weg(naam) { const ids = await this.lijst(), id = ids[naam]; if (!id) return; const r = await wolkFetch(`https://www.googleapis.com/drive/v3/files/${id}`, { method: 'DELETE' }); if (!r.ok && r.status !== 404) throw new Error('weggooien ' + r.status); delete ids[naam]; }
   }
 };
