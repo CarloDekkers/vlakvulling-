@@ -1773,8 +1773,11 @@ function toestelInfoBij() { const t = document.getElementById('toestelInfo'); if
 addEventListener('DOMContentLoaded', toestelInfoBij); addEventListener('resize', () => setTimeout(toestelInfoBij, 300));
 /* Duo: na het draaien klopt de hoogte van het venster soms niet (iOS-fout bij web-apps tot bovenaan). Eerst iOS opnieuw laten rekenen; helpt dat niet, dan het ontbrekende stuk (gemeten met 100lvh) erbij tellen */
 if (document.documentElement.classList.contains('duo-boven')) { const el = document.documentElement;
+  const maat = { lang: Math.max(innerWidth, innerHeight), kort: Math.min(innerWidth, innerHeight) };   // de grootste maten die het venster heeft gehad (bij het opstarten kloppen ze)
   const meet = () => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:1px;visibility:hidden;height:100lvh'; document.body.appendChild(d); const h = d.offsetHeight; d.remove();
-    const gat = Math.max(0, Math.min(140, Math.round(h - innerHeight))), oud = parseFloat(el.style.getPropertyValue('--gat')) || 0;
+    maat.lang = Math.max(maat.lang, innerWidth, innerHeight); maat.kort = Math.max(maat.kort, Math.min(innerWidth, innerHeight));
+    const hoort = Math.max(h, innerWidth > innerHeight ? maat.kort : maat.lang);   // zo hoog hoort het venster te zijn
+    const gat = Math.max(0, Math.min(140, Math.round(hoort - innerHeight))), oud = parseFloat(el.style.getPropertyValue('--gat')) || 0;
     if (gat !== oud) { el.style.setProperty('--gat', gat + 'px'); dispatchEvent(new Event('resize')); } };
   const duw = () => { const vp = document.querySelector('meta[name=viewport]'), c = vp.content; vp.content = c.replace(', viewport-fit=cover', ''); setTimeout(() => { vp.content = c; setTimeout(meet, 400); }, 80); };
   let lig = innerWidth > innerHeight, t = 0; addEventListener('resize', () => { const nu = innerWidth > innerHeight; if (nu !== lig) { lig = nu; clearTimeout(t); t = setTimeout(duw, 450); } });
@@ -10920,6 +10923,7 @@ function duoKol(k, stil) {
 }
 // Duo: agenda of opgaven over het hele scherm (staand altijd, liggend bij het opstarten) of als kolom van een derde naast het bord
 function duoVolBij() { if (!DUO) return; const bd = document.body, open = !$('begin').hidden || $('paneel').classList.contains('open');
+  if ($('begin').hidden) { bd.classList.remove('begin-open'); $('bgWaas').hidden = true; }   // nooit een waas over het bord zonder de agenda erbij
   const vol = open && (duo.vol || !duoAan()); bd.classList.toggle('duo-vol', vol); duoMedia(duoAan() && !vol); }
 // het beginscherm in de smalle kolom: de indeling van een smal scherm (de mediaregels van het beginscherm gaan dan om)
 const duoMediaOrig = new WeakMap();
@@ -10935,6 +10939,10 @@ function duoMaat() {
   if (aan === was) return;
   bd.classList.toggle('duo', aan); duoMedia(aan); if (DUO && !aan) duo.vol = true;   // Duo staand: geen kolom, alles over het hele scherm
   if (aan) { $('bgWaas').hidden = true; duoKol(duo.kol === 'dicht' ? 'dicht' : $('paneel').classList.contains('open') ? 'opgaven' : 'rooster'); }
+  else if (DUO) {   // Duo naar staand: wat open stond (agenda of opgaven) blijft open over het hele scherm; stond alleen het bord er, dan alleen het bord
+    const dicht = bd.classList.contains('duo-dicht'); bd.classList.remove('duo-dicht'); $('bgWaas').hidden = true;
+    if (dicht || $('begin').hidden) { $('begin').hidden = true; bd.classList.remove('begin-open'); } else bd.classList.add('begin-open');
+    if (dicht) $('paneel').classList.remove('open'), $('scherm').classList.remove('open'); }
   else { bd.classList.remove('duo-dicht'); if (!document.body.classList.contains('begin-open')) $('begin').hidden = true; else $('bgWaas').hidden = false; sluitPaneel(true); }
   duoVolBij();
 }
