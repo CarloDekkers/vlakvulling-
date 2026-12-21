@@ -7297,6 +7297,7 @@ function vraagKnijp() { if (!knijpVraag) knijpVraag = requestAnimationFrame(knij
 function knijp() {
   knijpVraag = 0; if (!pan || !pan.ids || pan.ids.length < 2) return;
   const m = midden(pan.ids, pan.rect);
+  if (!pan.gezoomd && pan.m0) { const as = schuifAs(pan, m.x - pan.m0.x, m.y - pan.m0.y); if (as === 'y') m.x = pan.m0.x; else if (as === 'x') m.y = pan.m0.y; }   // met twee vingers schuiven: ook in één richting
   let z = pan.z0 * m.d / pan.d0; if (Math.abs(z - 1) < 0.025) z = 1;   // klikt zacht vast op de gewone grootte
   z = Math.max(0.3, Math.min(4, z));
   if (Math.abs(z - pan.z0) > 0.03) pan.gezoomd = true;   // echt geknepen (niet alleen met twee vingers geschoven)
@@ -7304,8 +7305,16 @@ function knijp() {
 }
 // computer: Ctrl + scrollwiel of knijpen op het touchpad
 let wielTijd = 0, wiel = null;   // net als knijpen: eerst als plaatje vergroten, na het draaien scherp opbouwen
+let wielAs = null, wielAsT = 0;
 bord.addEventListener('wheel', e => {
-  stopGlijden(); if (!e.ctrlKey) return; e.preventDefault();
+  stopGlijden();
+  if (!e.ctrlKey) {   // touchpad met twee vingers: ook in één richting schuiven (per veeg; na een korte pauze opnieuw bepalen)
+    if (!e.deltaX || e.deltaMode) return;   // gewoon scrollwiel: alleen omhoog en omlaag, zoals altijd
+    clearTimeout(wielAsT); wielAsT = setTimeout(() => { wielAs = null; }, 220);
+    if (!wielAs) wielAs = { tx: 0, ty: 0 }; wielAs.tx += e.deltaX; wielAs.ty += e.deltaY;
+    const as = schuifAs(wielAs, wielAs.tx, wielAs.ty); e.preventDefault();
+    bord.scrollBy(as === 'y' ? 0 : e.deltaX, as === 'x' ? 0 : e.deltaY); return; }
+  e.preventDefault();
   if (!wiel) { const r = bord.getBoundingClientRect(), o = oorsprong(), m = { x: e.clientX - r.left, y: e.clientY - r.top };
     wiel = { m0: m, mNu: m, vp: [(m.x - o.x) / s, (m.y - o.y) / s], z0: inst.zoom, z: inst.zoom, raf: 0 }; for (const el of KNIJP_ELS()) el.style.willChange = 'transform'; }
   const w = wiel; w.gezoomd = true; w.z = Math.max(0.3, Math.min(4, w.z * Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * 0.01)));
@@ -7322,6 +7331,15 @@ function snelheid(p) {
   if (performance.now() - b[0] > 70 || dt < 10) return [0, 0];   // vinger stilgehouden voor het loslaten: niet doorrollen
   return [(b[1] - a[1]) / dt, (b[2] - a[2]) / dt];
 }
+/* schuiven in één richting: beweeg je vooral omhoog of omlaag, dan alleen recht omhoog of omlaag (en opzij alleen opzij);
+   pas bij een duidelijk schuine beweging vrij schuiven. Zo loopt het bord in de les niet ongemerkt een beetje scheef weg */
+function schuifAs(p, tx, ty) {
+  if (p.as) return p.as;
+  const ax = Math.abs(tx), ay = Math.abs(ty);
+  if (Math.hypot(tx, ty) < 12) return ay >= ax ? 'y' : 'x';   // nog maar net bewogen: alvast de grootste richting
+  return p.as = ax < ay * 0.58 ? 'y' : ay < ax * 0.58 ? 'x' : 'vrij';   // binnen 30 graden van recht: vast op die richting
+}
+const asV = (p, v) => [p && p.as === 'y' ? 0 : v[0], p && p.as === 'x' ? 0 : v[1]];
 function stopGlijden() { if (glij) { cancelAnimationFrame(glij.raf); glij = null; } }
 function startGlijden(vx, vy) {
   stopGlijden();
@@ -7397,7 +7415,8 @@ bord.addEventListener('pointermove', e => {
   if (pan && (pan.ids ? pan.ids.includes(w) : pan.een === e.pointerId)) {
     if (pan.ids) { vraagKnijp(); return; }   // twee vingers: schuiven en knijpen (zoomen)
     {
-      bord.scrollLeft -= e.clientX - vorige.x; bord.scrollTop -= e.clientY - vorige.y; volgSpoor(pan, e.clientX, e.clientY);
+      const as = schuifAs(pan, e.clientX - w.x0, e.clientY - w.y0);
+      if (as !== 'y') bord.scrollLeft -= e.clientX - vorige.x; if (as !== 'x') bord.scrollTop -= e.clientY - vorige.y; volgSpoor(pan, e.clientX, e.clientY);
       if (Math.hypot(e.clientX - w.x0, e.clientY - w.y0) > 10) pan.tik = false;
     }
     return;
@@ -7762,9 +7781,9 @@ function eindeWijzer(e) {
     tekenAlles(); zorgLegeOnder(); return;   // iets naar het laatste vel geschoven: ook dan een leeg vel eronder
   }
   if (pan) {
-    if (pan.ids && pan.ids.length) { if (pan.ids.includes(w)) { const v = snelheid(pan), alleenSchuiven = pan.z0 && Math.abs(pan.z / pan.z0 - 1) < 0.04, al = pan.klaar; knijpKlaar(); if (alleenSchuiven && !al) startGlijden(-v[0], -v[1]); } if (![...wijzers.values()].some(x => x.type === 'touch')) pan = null; else pan.ids = []; return; }
+    if (pan.ids && pan.ids.length) { if (pan.ids.includes(w)) { const v = snelheid(pan), alleenSchuiven = pan.z0 && Math.abs(pan.z / pan.z0 - 1) < 0.04, al = pan.klaar; knijpKlaar(); if (alleenSchuiven && !al) { const u = asV(pan, v); startGlijden(-u[0], -u[1]); } } if (![...wijzers.values()].some(x => x.type === 'touch')) pan = null; else pan.ids = []; return; }
     if (pan.een === e.pointerId) {
-      if (!pan.tik && e.type === 'pointerup') { const v = snelheid(pan); startGlijden(-v[0], -v[1]); }
+      if (!pan.tik && e.type === 'pointerup') { const v = asV(pan, snelheid(pan)); startGlijden(-v[0], -v[1]); }
       if (pan.tik && w && e.type === 'pointerup' && performance.now() - w.t0 < 400) { const g = lijnMetHandvatBij(naarVel(e), 30 / s, true); if (g) kies(g); else tikOpBord(e); }
       pan = null;
     }
