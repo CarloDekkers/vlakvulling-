@@ -1771,7 +1771,16 @@ if (document.documentElement.classList.contains('duo-boven')) { const el = docum
     const hoort = Math.max(h, innerWidth > innerHeight ? maat.kort : maat.lang);   // zo hoog hoort het venster te zijn
     const gat = Math.max(0, Math.min(140, Math.round(hoort - innerHeight))), oud = parseFloat(el.style.getPropertyValue('--gat')) || 0;
     if (gat !== oud) { el.style.setProperty('--gat', gat + 'px'); dispatchEvent(new Event('resize')); } };
-  const duw = () => { const vp = document.querySelector('meta[name=viewport]'), c = vp.content; vp.content = c.replace(', viewport-fit=cover', ''); setTimeout(() => { vp.content = c; setTimeout(meet, 400); }, 80); };
+  const teLaag = () => Math.max(maat.kort, 0) && (innerWidth > innerHeight ? maat.kort : maat.lang) - innerHeight > 8;
+  const duw2 = () => { const vp = document.querySelector('meta[name=viewport]'), c = vp.content; vp.content = c.replace('initial-scale=1,', 'initial-scale=1, minimum-scale=1,'); setTimeout(() => { vp.content = c; setTimeout(() => { meet(); toon(); }, 400); }, 150); };   // tweede duwtje: de schaal vastzetten
+  const duw = () => { const vp = document.querySelector('meta[name=viewport]'), c = vp.content; vp.content = c.replace(', viewport-fit=cover', ''); setTimeout(() => { vp.content = c; setTimeout(() => { meet(); toon(); if (teLaag()) duw2(); }, 400); }, 80); };
+  // tijdelijk: na het draaien staat de meetregel 15 tellen in beeld (zonder tikken), met de plek van je laatste tik en wat de app daar raakt
+  let tik = '', tt = 0; const toon = () => { if (typeof toestelInfoBij !== 'function') return; toestelInfoBij(); let m = document.getElementById('duoMeet');
+    if (!m) { m = document.createElement('div'); m.id = 'duoMeet'; m.style.cssText = 'position:fixed;left:8px;top:70px;max-width:calc(100vw - 16px);box-sizing:border-box;padding:8px 10px;border-radius:10px;background:#fffbe8;border:1px solid #cfc6b4;font:600 11px/1.45 Nunito,system-ui,sans-serif;color:#2e2a23;z-index:2147483647;pointer-events:none'; document.body.appendChild(m); }
+    m.textContent = document.getElementById('toestelInfo').textContent + tik; m.hidden = false; clearTimeout(tt); tt = setTimeout(() => { m.hidden = true; }, 15000); };
+  addEventListener('touchstart', e => { const m = document.getElementById('duoMeet'); if (!m || m.hidden) return; const a = e.touches[0], el = document.elementFromPoint(a.clientX, a.clientY);
+    tik = ' · tik ' + Math.round(a.clientX) + ',' + Math.round(a.clientY) + ' (scherm ' + Math.round(a.screenX) + ',' + Math.round(a.screenY) + ') raakt ' + naam(el) + ' · doel ' + naam(e.target); toon(); }, true);
+  const naam = el => { const m = el && el.closest && el.closest('[id]'); return m ? m.id : el ? el.tagName : 'niets'; };
   let lig = innerWidth > innerHeight, t = 0; addEventListener('resize', () => { const nu = innerWidth > innerHeight; if (nu !== lig) { lig = nu; clearTimeout(t); t = setTimeout(duw, 450); } });
   addEventListener('DOMContentLoaded', () => setTimeout(meet, 600)); }
 /* Duo: extra maten in de meetregel (venster bij het opstarten, schermranden). Een icoon van vóór de instelling 'tot bovenaan' geeft na draaien een lege strook: opnieuw op het beginscherm zetten lost dat op */
