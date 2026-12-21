@@ -1762,7 +1762,9 @@ function toestelInfoBij() { const t = document.getElementById('toestelInfo'); if
 addEventListener('DOMContentLoaded', toestelInfoBij); addEventListener('resize', () => setTimeout(toestelInfoBij, 300));
 // Duo: na het draaien schuift iOS de pagina soms een stukje omlaag (een lege strook boven); terugzetten
 if (document.documentElement.classList.contains('duo-boven')) { const terug = () => { scrollTo(0, 0); document.documentElement.scrollTop = document.body.scrollTop = 0; };
-  addEventListener('resize', () => { terug(); setTimeout(terug, 250); setTimeout(terug, 700); }); addEventListener('orientationchange', () => setTimeout(terug, 300)); }
+  // iOS laat na het draaien soms de strook voor de klok weer vrij: de instelling voor de statusbalk opnieuw zetten, zodat iOS hem opnieuw leest
+  const sbOpnieuw = () => { const m = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if (!m) return; const n = m.cloneNode(); m.content = 'default'; requestAnimationFrame(() => { m.remove(); n.content = 'black-translucent'; document.head.appendChild(n); }); };
+  addEventListener('resize', () => { terug(); setTimeout(terug, 250); setTimeout(terug, 700); }); addEventListener('orientationchange', () => { setTimeout(terug, 300); setTimeout(sbOpnieuw, 400); }); }
 // opengevouwen iPhone Duo (of ?duo=1): dwars twee helften, links het rooster of de opgaven en rechts het bord; staand gewoon zoals op de iPad
 const DUO = (() => { const q = new URLSearchParams(location.search).get('duo'); if (q) return q === '1';
   if (TELEFOON) return false;
