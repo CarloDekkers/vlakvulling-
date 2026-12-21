@@ -7,6 +7,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Wiskundeles">
 <meta name="theme-color" content="#f4efe4">
+<script>/* opengevouwen iPhone Duo: de app tot helemaal bovenaan, zonder lege strook voor de klok (die staat rechtsboven in een los eilandje) */
+(function () { if (!/iPhone|iPod/.test(navigator.userAgent)) return; var q = new URLSearchParams(location.search).get('duo'); if (q === '0') return;
+  if (q !== '1' && Math.max(Math.min(screen.width, screen.height), Math.min(innerWidth, innerHeight)) < 450) return;
+  var m = document.createElement('meta'); m.name = 'apple-mobile-web-app-status-bar-style'; m.content = 'black-translucent'; document.head.appendChild(m);
+  document.documentElement.classList.add('duo-boven'); })();</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -1052,10 +1057,11 @@ body.begin-open #melding{z-index:970}
 #duoKop,#duoGreep{display:none}
 /* ===== opengevouwen iPhone Duo (html.duo-toestel) =====
    geen lege ruimte boven de balk (iOS zet de klok en wifi rechtsboven in een los eilandje); rechtsboven blijft vrij voor camera en klok */
-html.duo-toestel{--sat:0px}
+html.duo-boven{--sat:0px}
 html.duo-toestel #balk{padding-right:84px}html.duo-toestel body:not(.duo) .bg-kop,html.duo-toestel body.duo-vol .bg-kop{padding-right:76px}   /* in de smalle kolom links niet: daar staat geen klok */
 html.duo-toestel #menuKnop,html.duo-toestel #duoGreep,html.duo-toestel #stapZweef #stapKnop{display:none!important}   /* de opgaven zitten onder de knop met de vierkantjes; verder tikken = op het bord tikken */
 html.duo-toestel #stapZweef{flex-direction:column}
+html.duo-toestel #eilandKop{order:99}html.duo-toestel body.eiland #eiland{padding:4px 3px 0}   /* het greepje onderaan: bovenaan zitten de klok en wifi */
 html.duo-toestel #huisKnop{transition:opacity .5s ease}html.duo-toestel #huisKnop.stil{opacity:0;pointer-events:none;transition:opacity 1.2s ease}
 body.duo{--duoL:50vw}html.duo-toestel body.duo:not(.duo-dicht):not(.duo-vol){--duoL:33.333vw}body.duo.duo-dicht{--duoL:0px}body.duo.duo-vol{--duoL:100vw}
 body.duo #balk,body.duo #bord{left:var(--duoL)}
@@ -11367,7 +11373,7 @@ function eilandModus() { const p = inst.eiland || {}; return p.modus || (p.recht
 const duoEiland = () => true;
 // de vorm bij een plek op het bord: dicht bij boven- of onderkant breed en laag, dicht bij een zijkant smal en hoog, verder van de randen een klein blokje
 const eilandVorm = (x, y) => { if (DUO) { const b = $('bord').getBoundingClientRect(), ml = parseFloat($('bord').style.marginLeft) || 0, mr = parseFloat($('bord').style.marginRight) || 0;   // Duo: een blokje, pas vlak bij een rand anders
-    return x - (b.left - ml) < 36 || b.right + mr - x < 36 ? 'staand' : y - b.top < 44 || b.bottom - y < 44 ? 'liggend' : 'blok'; }
+    return b.right + mr - x < 36 ? 'staand' : 'blok'; }
   const b = $('bord').getBoundingClientRect(), dy = Math.min(y - b.top, b.bottom - y) / b.height, dx = Math.min(x - b.left, b.right - x) / b.width;
   return Math.min(dx, dy) > 0.16 ? 'blok' : dy < dx ? 'liggend' : 'staand'; };
 /* Duo: rechts onder elkaar het huisje (bij inzoomen), het potloodje (tekenbalk weg) en het pijltje terug; ze vervagen samen en komen terug bij een tik op het bord */
@@ -11383,7 +11389,7 @@ let stapT = 0; function stapWek() { const z = $('stapZweef'), h = $('huisKnop');
 function plaatsEiland() {
   const e = $('eiland'), bd = $('bord'), p = inst.eiland || {};
   // Duo: tegen de linker- of rechterrand geplakt wordt het een balk naast het bord (het bord schuift op); anders zweeft het eilandje erover
-  const duoBalk = DUO && !inst.eilandWeg && p.v === 2 && (p.modus === 'links' || p.modus === 'rechts') ? p.modus : '';
+  const duoBalk = DUO && !inst.eilandWeg && p.v === 2 && p.modus === 'rechts' ? 'rechts' : '';   // alleen rechts
   const mL = parseFloat(bd.style.marginLeft) || 0, mR = parseFloat(bd.style.marginRight) || 0;
   if (!duoBalk && (mL || mR)) { bd.style.marginLeft = bd.style.marginRight = ''; requestAnimationFrame(() => schaal()); }
   plaatsStap();
@@ -11398,7 +11404,7 @@ function plaatsEiland() {
     t.style.left = Math.round(m === 'rechts' ? r.right - 56 : r.left + 12) + 'px'; t.style.top = r.bottom >= innerHeight - 1 ? `calc(${Math.round(r.bottom - 56)}px - env(safe-area-inset-bottom))` : Math.round(r.bottom - 56) + 'px'; eilandTerugWekken(); return; }
   e.classList.remove('twee', 'liggend', 'vrij', 'links', 'blok');
   if (m === 'onder') { e.classList.add('liggend'); if (e.offsetWidth > r.width - 16) { e.classList.remove('liggend'); m = 'rechts'; } }   // past de liggende balk niet, dan staand rechts
-  if (m === 'vrij' && (duoStd || p.vorm === 'blok')) e.classList.add('vrij', 'blok');   // standaard: een klein blokje rechts in het midden
+  if (m === 'vrij' && (duoStd || p.vorm === 'blok' || DUO)) e.classList.add('vrij', 'blok');   // standaard: een klein blokje rechts in het midden
   else if (m === 'vrij') { e.classList.add('vrij'); if (p.vorm === 'liggend') { e.classList.add('liggend'); if (e.offsetWidth > r.width - 16) { e.classList.remove('liggend'); e.classList.add('blok'); if (performance.now() < 8000) setTimeout(() => { if (document.body.classList.contains('eiland')) plaatsEiland(); }, 400); } } }   // bij het opstarten is de maat soms nog niet goed: zo nog eens   // eilandje: dicht bij boven- of onderkant breed en laag, anders smal en hoog
   const smal = document.body.classList.contains('duo');   // opengevouwen iPhone Duo: past het niet, dan minder kleuren
   if (smal) for (const n of [0, 4, 3, 2, 1]) { if (balkKleurAantal !== n) { balkKleurAantal = n; $('kleuren').innerHTML = kleurenHTML(); } if (e.offsetHeight <= r.height - 16) break; }
@@ -11422,7 +11428,7 @@ function plaatsEiland() {
 { let sl = null; const e = $('eiland');
   // de plek van de vinger bij loslaten: dicht bij een rand een balk, anders een eilandje
   const zone = (x, y) => { if (DUO) { const b = $('bord').getBoundingClientRect(), ml = parseFloat($('bord').style.marginLeft) || 0, mr = parseFloat($('bord').style.marginRight) || 0;
-      return x - (b.left - ml) < 36 ? 'links' : b.right + mr - x < 36 ? 'rechts' : 'vrij'; }   // Duo: alleen echt tegen de zijkant een balk
+      return b.right + mr - x < 36 ? 'rechts' : 'vrij'; }   // Duo: alleen echt tegen de rechterkant een balk
     if (duoEiland()) return 'vrij'; const b = $('bord').getBoundingClientRect(), G = 56, d = [['links', x - b.left], ['rechts', b.right - x], ['onder', b.bottom - y]].sort((p, q) => p[1] - q[1])[0]; return d[1] < G ? d[0] : 'vrij'; };
   const toonDoel = (m, T) => { const el = $('balkDoel'), r = e.getBoundingClientRect(), b = $('bord').getBoundingClientRect();
     if (m === 'vrij') { el.hidden = true; return; } el.hidden = false;
