@@ -1069,6 +1069,9 @@ html.duo-boven{--sat:0px}
 html.duo-toestel #balk{padding-right:84px}html.duo-toestel body:not(.duo) .bg-kop,html.duo-toestel body.duo-vol .bg-kop{padding-right:76px}   /* in de smalle kolom links niet: daar staat geen klok */
 html.duo-toestel #menuKnop,html.duo-toestel #duoGreep,html.duo-toestel #stapZweef #stapKnop{display:none!important}   /* de opgaven zitten onder de knop met de vierkantjes; verder tikken = op het bord tikken */
 html.duo-toestel #stapZweef{flex-direction:column}
+/* na het draaien rekent iOS soms met een te laag venster (onderaan blijft een strook leeg): --gat is wat er ontbreekt; bord en kolommen lopen zo ver door */
+html.duo-toestel #bord,html.duo-toestel #paneel,html.duo-toestel body.duo #begin,html.duo-toestel body.duo-vol.duo-vol #begin{bottom:calc(0px - var(--gat,0px))}
+html.duo-toestel body.duo-vol .pkop{padding-right:76px}
 html.duo-toestel #eilandKop{order:99}html.duo-toestel body.eiland #eiland{padding:4px 3px 0}   /* het greepje onderaan: bovenaan zitten de klok en wifi */
 html.duo-toestel #huisKnop{transition:opacity .5s ease}html.duo-toestel #huisKnop.stil{opacity:0;pointer-events:none;transition:opacity 1.2s ease}
 body.duo{--duoL:50vw}html.duo-toestel body.duo:not(.duo-dicht):not(.duo-vol){--duoL:33.333vw}body.duo.duo-dicht{--duoL:0px}body.duo.duo-vol{--duoL:100vw}
@@ -1768,10 +1771,18 @@ function toestelInfoBij() { const t = document.getElementById('toestelInfo'); if
   t.textContent = 'Dit scherm: ' + Math.max(screen.width, screen.height) + ' × ' + Math.min(screen.width, screen.height) + ' punten, venster ' + innerWidth + ' × ' + innerHeight + ' · ' + (TELEFOON ? 'telefoon' : DUO ? 'opvouwbaar, groot scherm' : 'groot scherm') + ' · vrij boven ' + Math.round(parseFloat(getComputedStyle(document.getElementById('balk')).paddingTop) || 0) + ' punten'
     + ' · iOS boven ' + sat + ' · balk op ' + Math.round(rb.top) + ' · html ' + document.documentElement.clientHeight + (vv ? ' · beeld ' + Math.round(vv.width) + ' × ' + Math.round(vv.height) + ' vanaf ' + Math.round(vv.offsetTop) : '') + ' · geschoven ' + Math.round(scrollY) + '/' + Math.round(document.body.scrollTop) + (document.documentElement.classList.contains('duo-boven') ? duoMeetExtra() : ''); }
 addEventListener('DOMContentLoaded', toestelInfoBij); addEventListener('resize', () => setTimeout(toestelInfoBij, 300));
+/* Duo: na het draaien klopt de hoogte van het venster soms niet (iOS-fout bij web-apps tot bovenaan). Eerst iOS opnieuw laten rekenen; helpt dat niet, dan het ontbrekende stuk (gemeten met 100lvh) erbij tellen */
+if (document.documentElement.classList.contains('duo-boven')) { const el = document.documentElement;
+  const meet = () => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:1px;visibility:hidden;height:100lvh'; document.body.appendChild(d); const h = d.offsetHeight; d.remove();
+    const gat = Math.max(0, Math.min(140, Math.round(h - innerHeight))), oud = parseFloat(el.style.getPropertyValue('--gat')) || 0;
+    if (gat !== oud) { el.style.setProperty('--gat', gat + 'px'); dispatchEvent(new Event('resize')); } };
+  const duw = () => { const vp = document.querySelector('meta[name=viewport]'), c = vp.content; vp.content = c.replace(', viewport-fit=cover', ''); setTimeout(() => { vp.content = c; setTimeout(meet, 400); }, 80); };
+  let lig = innerWidth > innerHeight, t = 0; addEventListener('resize', () => { const nu = innerWidth > innerHeight; if (nu !== lig) { lig = nu; clearTimeout(t); t = setTimeout(duw, 450); } });
+  addEventListener('DOMContentLoaded', () => setTimeout(meet, 600)); }
 /* Duo: extra maten in de meetregel (venster bij het opstarten, schermranden). Een icoon van vóór de instelling 'tot bovenaan' geeft na draaien een lege strook: opnieuw op het beginscherm zetten lost dat op */
 function duoMeetExtra() { const m = (css) => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:1px;visibility:hidden;height:' + css; document.body.appendChild(d); const h = Math.round(d.offsetHeight); d.remove(); return h; };
   return ' · bij start ' + (window.duoStart || '?') + ' · vh ' + m('100vh') + ' lvh ' + m('100lvh') + ' svh ' + m('100svh') + ' dvh ' + m('100dvh') + ' · randen ' + ['top', 'right', 'bottom', 'left'].map(k => m('env(safe-area-inset-' + k + ')')).join('/')
-    + ' · buiten ' + outerWidth + ' × ' + outerHeight + ' · vrij ' + screen.availWidth + ' × ' + screen.availHeight + ' · ' + (navigator.standalone ? 'app' : 'Safari') + ' · hoek ' + ((screen.orientation && screen.orientation.angle) ?? '?'); }
+    + ' · gat ' + (document.documentElement.style.getPropertyValue('--gat') || '0') + ' · buiten ' + outerWidth + ' × ' + outerHeight + ' · vrij ' + screen.availWidth + ' × ' + screen.availHeight + ' · ' + (navigator.standalone ? 'app' : 'Safari') + ' · hoek ' + ((screen.orientation && screen.orientation.angle) ?? '?'); }
 // Duo: na het draaien schuift iOS de pagina soms een stukje omlaag (een lege strook boven); terugzetten
 if (document.documentElement.classList.contains('duo-boven')) { const terug = () => { scrollTo(0, 0); document.documentElement.scrollTop = document.body.scrollTop = 0; };
   addEventListener('resize', () => { terug(); setTimeout(terug, 250); setTimeout(terug, 700); }); addEventListener('orientationchange', () => setTimeout(terug, 300)); }
