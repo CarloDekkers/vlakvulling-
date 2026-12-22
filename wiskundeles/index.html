@@ -11680,7 +11680,8 @@ function plaatsEiland() {
 /* tekenbalk verbergen en terughalen; het knopje om hem terug te halen verdwijnt na een paar tellen en komt even terug bij een tik op het bord */
 let eilandT = 0;
 function eilandTerugWekken() { const t = $('eilandTerug'); t.classList.remove('stil'); clearTimeout(eilandT); eilandT = setTimeout(() => t.classList.add('stil'), 3500); }
-function eilandVerbergen(weg) { inst.eilandWeg = weg; bewaarInst(); sluitPenPaneel(); sluitAssenPaneel(); plaatsEiland(); schaal(); if (!weg) plaatsEiland(); }
+function eilandVerbergen(weg) { if (weg && inst.tool !== 'hand') zetTool('hand');   /* tekenbalk weg: meteen het handje, anders teken of gum je per ongeluk verder */
+  inst.eilandWeg = weg; bewaarInst(); sluitPenPaneel(); sluitAssenPaneel(); plaatsEiland(); schaal(); if (!weg) plaatsEiland(); }
 $('eilandWeg').addEventListener('click', () => eilandVerbergen(true));
 $('eilandTerug').addEventListener('click', () => eilandVerbergen(false));
 $('bord').addEventListener('pointerdown', () => { if (!document.body.classList.contains('eiland')) return; stapWek(); if (inst.eilandWeg) eilandTerugWekken(); }, true);
