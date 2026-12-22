@@ -1085,7 +1085,7 @@ html.duo-toestel #begin .bg-slot .sb{display:none}   /* een les heeft geen eigen
 html.duo-toestel #begin .bg-slot .sd{width:26px;border-width:1.5px;border-radius:4px}html.duo-toestel body.duo:not(.duo-vol) #begin .bg-slot.met .sdn{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px;max-width:64px}html.duo-toestel body.duo:not(.duo-vol) #begin .bg-slot.met .sd{width:28px}html.duo-toestel body.duo:not(.duo-vol):not(.duo-half) #begin .bg-slot.met .sdn{max-width:28px}
 html.duo-toestel body.duo:not(.duo-vol):not(.duo-half) #begin .bg-slot .sn{font-size:14.5px;padding:2px 7px}html.duo-toestel body.duo:not(.duo-vol):not(.duo-half) #begin .bg-slot{gap:5px}html.duo-toestel body.duo:not(.duo-vol):not(.duo-half) #begin .bg-slot .srij{gap:5px}
 html.duo-toestel #paneel:not(.k2):not(.k3) #lijst{flex:1 1 auto}   /* één kolom: over de hele breedte */
-html.duo-toestel #begin .bg-zweef{right:10px}html.duo-toestel body.duo-staand #begin .bg-zweef{right:28px;bottom:calc(env(safe-area-inset-bottom) + 96px)}   /* staand: klok en wifi staan verder van de rand, en de knoppen hoger, vrij van de onderrand (zoals op het bord) */   /* recht onder de klok en het wifi-teken (midden op 39 px van de rand), net als de knoppen op het bord */
+html.duo-toestel #begin .bg-zweef{right:10px}html.duo-toestel body.duo-staand #begin .bg-zweef{right:17px;bottom:calc(env(safe-area-inset-bottom) + 96px)}   /* staand: klok en wifi staan verder van de rand, en de knoppen hoger, vrij van de onderrand (zoals op het bord) */   /* recht onder de klok en het wifi-teken (midden op 39 px van de rand), net als de knoppen op het bord */
 html.duo-toestel body.duo:not(.duo-vol) #begin .bg-inh{overflow-x:hidden;touch-action:pan-y}html.duo-toestel #kolommen>div{overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain}   /* scrollen gaat recht omlaag, zonder zijwaarts wiebelen */
 html:not(.duo-toestel) #meer .duoAlleen{display:none}
 /* Duo: de borden op een eigen rij onder de les, zodat de tijd en de klas de hele breedte houden; in de smalste stand alleen de begintijd */
@@ -11041,9 +11041,10 @@ function duoMaat() {
   bd.classList.toggle('duo', aan); duoMedia(aan); if (DUO && !aan) { duo.ligVol = duo.vol; duo.vol = true; }   // Duo staand: geen kolom, alles over het hele scherm (de stand van liggend onthouden)
   if (DUO && aan) { duo.vol = duo.ligVol !== false; if (!duo.vol) bd.classList.remove('begin-open'); }
   if (DUO && !$('begin').hidden) setTimeout(() => bgToon(true), 0);   // het rooster in de vorm van deze stand   // terug naar liggend: weer een derde, de helft of heel, zoals het stond
-  if (aan) { $('bgWaas').hidden = true; duoKol(duo.kol === 'dicht' ? 'dicht' : $('paneel').classList.contains('open') ? 'opgaven' : 'rooster'); }
+  if (aan) { $('bgWaas').hidden = true; const terug = DUO && duo.ligKol && $('begin').hidden && !$('paneel').classList.contains('open') ? duo.ligKol : null; duo.ligKol = null; duoKol(terug || (duo.kol === 'dicht' ? 'dicht' : $('paneel').classList.contains('open') ? 'opgaven' : 'rooster')); }
   else if (DUO) {   // Duo naar staand: wat open stond (agenda of opgaven) blijft open over het hele scherm; stond alleen het bord er, dan alleen het bord
-    const dicht = bd.classList.contains('duo-dicht'); bd.classList.remove('duo-dicht'); $('bgWaas').hidden = true;
+    const deel = duo.ligVol === false && !bd.classList.contains('duo-dicht'); duo.ligKol = deel ? ($('paneel').classList.contains('open') ? 'opgaven' : 'rooster') : null;   /* stond het rooster of de opgaven op een derde of de helft naast het bord: dichtgeklapt alleen het bord (en bij openklappen weer zoals het stond) */
+    const dicht = bd.classList.contains('duo-dicht') || deel; bd.classList.remove('duo-dicht'); $('bgWaas').hidden = true;
     if (dicht || $('begin').hidden) { $('begin').hidden = true; bd.classList.remove('begin-open'); } else bd.classList.add('begin-open');
     if (dicht) $('paneel').classList.remove('open'), $('scherm').classList.remove('open'); }
   else { bd.classList.remove('duo-dicht'); if (!document.body.classList.contains('begin-open')) $('begin').hidden = true; else $('bgWaas').hidden = false; sluitPaneel(true); }
