@@ -1075,7 +1075,8 @@ html.duo-toestel body.duo #duoSleep{display:flex;align-items:center;justify-cont
 html.duo-toestel body.duo #duoSleep.stil{opacity:.3;transition:opacity 1.2s ease}
 /* het hele scherm of alleen het bord: de greep rechts boven de zwevende knoppen, of aan de linkerrand */
 html.duo-toestel body.duo.duo-vol #duoSleep{left:auto;right:calc(env(safe-area-inset-right) + 22px);top:auto;bottom:calc(env(safe-area-inset-bottom) + 150px);margin-top:0}
-html.duo-toestel body.duo.duo-dicht #duoSleep{left:calc(env(safe-area-inset-left) + 4px);top:auto;bottom:calc(env(safe-area-inset-bottom) + 150px);margin-top:0}
+html.duo-toestel body.duo.duo-dicht #duoSleep{left:var(--grX,calc(100vw - 52px));top:var(--grY,calc(100% - 200px));margin-top:0}   /* alleen het bord: in het rijtje rechts, boven de knoppen die vervagen (duoStapel) */
+body.duo-sleept #paneel{overflow:hidden}body.duo-sleept #kolommen>div{min-width:0!important}
 body.duo-sleept #duoSleep{opacity:1!important}
 body.duo-sleept.duo-vol.duo-vol #duoKop,body.duo-sleept.duo-vol.duo-vol #begin,body.duo-sleept.duo-vol.duo-vol #paneel{width:var(--duoL)}body.duo-sleept #begin,body.duo-sleept #paneel{box-shadow:6px 0 18px #0000001f!important}
 html.duo-toestel body.duo:not(.duo-dicht) #beginKnop,html.duo-toestel body.duo #duoIn{display:none}html.duo-toestel body.duo.duo-dicht #beginKnop svg+svg{display:none}html.duo-toestel body.duo.duo-dicht #beginKnop{padding:0 6px}   /* alleen het bord: een pijltje terug naar rooster en opgaven */
@@ -10992,12 +10993,14 @@ $('duoOpg').addEventListener('click', () => duoKol('opgaven'));
 $('duoIn').addEventListener('click', () => duoKol('dicht'));
 $('duoGreep').addEventListener('click', () => { duoMaat(); if (!duoAan()) return duo.kolWas === 'opgaven' ? openPaneel() : naarBegin(); duoKol(duo.kolWas || 'rooster'); });   // staand (net gedraaid): gewoon het overzicht of de opgaven
 if (DUO) { duo.half = !!opslag.lees('duoHalf', false); document.body.classList.toggle('duo-half', duo.half);
-  const g = $('duoSleep'), bd = document.body; let x0 = null, sleept = false, xNu = 0, gT = 0;   // de greep: het paneel schuift mee met je vinger en springt bij loslaten naar een derde, de helft of het hele scherm; tikken = de volgende stand
+  const g = $('duoSleep'), bd = document.body; let x0 = null, sleept = false, xNu = 0, gT = 0, band = '';   // de greep: het paneel schuift mee met je vinger en springt bij loslaten naar een derde, de helft of het hele scherm; tikken = de volgende stand
   const wek = () => { g.classList.remove('stil'); clearTimeout(gT); gT = setTimeout(() => g.classList.add('stil'), 3500); }; addEventListener('pointerdown', wek, true); wek();
   g.addEventListener('pointerdown', e => { if (!duoAan()) return; x0 = e.clientX; sleept = false; try { g.setPointerCapture(e.pointerId); } catch (er) {} e.preventDefault(); });
   g.addEventListener('pointermove', e => { if (x0 === null || (!sleept && Math.abs(e.clientX - x0) < 8)) return;
-    if (!sleept) { sleept = true; if (duoStandNu() === 'dicht') duoKol(duo.kolWas || 'rooster'); bd.classList.add('duo-sleept'); }
-    xNu = Math.max(0, Math.min(innerWidth, e.clientX)); bd.style.setProperty('--duoL', xNu + 'px'); g.style.cssText = 'left:' + Math.max(4, Math.min(innerWidth - 30, xNu - 13)) + 'px;right:auto'; });
+    if (!sleept) { sleept = true; if (duoStandNu() === 'dicht') duoKol(duo.kolWas || 'rooster'); bd.classList.add('duo-sleept'); band = ''; }
+    xNu = Math.max(0, Math.min(innerWidth, e.clientX));
+    const b = xNu > innerWidth * 0.75 ? 'vol' : xNu > innerWidth * 0.42 ? 'helft' : 'derde';   // onderweg krijgt de inhoud al de vorm van de breedte, zodat er niets buiten het paneel valt
+    if (b !== band) { band = b; duo.vol = b === 'vol'; duo.half = b === 'helft'; bd.classList.toggle('duo-half', duo.half); duoVolBij(); if ($('paneel').classList.contains('open')) { wasSmal = lijstVorm(); vulLijst(); } } bd.style.setProperty('--duoL', xNu + 'px'); g.style.cssText = 'left:' + Math.max(4, Math.min(innerWidth - 30, xNu - 13)) + 'px;right:auto'; });
   const los = e => { if (x0 === null) return; const van = x0; x0 = null; bd.classList.remove('duo-sleept'); bd.style.removeProperty('--duoL'); g.style.cssText = '';
     const nu = duoStandNu(); if (e.type === 'pointercancel') { if (sleept) duoStand(nu); return; }
     if (!sleept) return duoStand(nu === 'dicht' ? (duo.half ? 'helft' : 'derde') : nu === 'derde' ? 'helft' : nu === 'helft' ? 'vol' : 'derde');
@@ -11512,6 +11515,7 @@ function duoStapel() {
   let y = z.offsetWidth ? z.offsetTop : r.bottom - 14;   // offsetTop: zonder het wegzakken van het vervagen
   if (document.body.classList.contains('eiland-weg') && t.offsetWidth) { y -= 54; t.style.left = Math.round(mx - 22) + 'px'; t.style.top = Math.round(y) + 'px'; }
   if (!h.hidden) { y -= 56; h.style.left = Math.round(mx - 23) + 'px'; h.style.top = Math.round(y) + 'px'; }
+  y -= 76; document.body.style.setProperty('--grX', Math.round(mx - 13) + 'px'); document.body.style.setProperty('--grY', Math.round(y) + 'px');   // de greep van het paneel in hetzelfde rijtje
 }
 function plaatsStap() { const z = $('stapZweef'), r = $('bord').getBoundingClientRect(); if (!z.offsetWidth) return;
   z.style.left = Math.round(r.right - z.offsetWidth - 14) + 'px'; const y = Math.round(r.bottom - z.offsetHeight - 14); z.style.top = r.bottom >= innerHeight - 1 ? `calc(${y}px - env(safe-area-inset-bottom))` : y + 'px'; if (DUO) duoStapel(); }
