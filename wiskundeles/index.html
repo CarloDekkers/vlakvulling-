@@ -1107,7 +1107,7 @@ html.duo-toestel #eilandKop{order:99}html.duo-toestel body.eiland #eiland{paddin
 html.duo-toestel body.duo-staand :is(#eiland,#eilandTerug){display:none!important}   /* Duo staand: niet tekenen, dus geen tekenbalk en geen potloodje */
 html.duo-toestel .popup{z-index:965}html.duo-toestel dialog:not(.telgr){right:96px;width:min(100%,calc(100vw - 112px))}   /* Duo: vensters blijven links van de klok en het wifi-teken van iOS, zodat het kruisje vrij is */
 html.duo-toestel dialog.grdlg.duodemo{width:calc(100vw - 112px);box-sizing:border-box}.duodemo #grIntro,.duodemo #grKeuze,.duodemo #grBegin,.duodemo .grknoppen>span:last-child{display:none}.duodemo .grbody{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:14px;row-gap:8px}.duodemo .grrij{display:contents}.duodemo #grHuls{grid-column:1;grid-row:1/3}.duodemo #grScherm{grid-column:2;grid-row:1;justify-self:center}.duodemo .grbody>div:not(.grrij):not(#grIntro):not(#grEmuBalk){grid-column:2;grid-row:2;align-self:end}.duodemo #grUitleg{font-size:16px;line-height:1.35;margin-bottom:8px;padding:8px 12px}.duodemo .grknoppen{gap:4px;flex-wrap:nowrap}.duodemo .grknoppen button{height:40px;min-width:36px;padding:0 8px;font-size:14px;flex:none}.duodemo #grTempo{display:none}.duodemo #grZelf{font-size:13px;padding:0 7px;white-space:nowrap}.duodemo #grTeller{flex:1;min-width:0;margin:0;text-align:center;white-space:nowrap;font-size:13px}
-html.duo-vast [data-actie="duo"]{display:none!important}
+[data-actie="duo"]{display:none!important}   /* geen keuze meer: op de opengevouwen iPhone staat het altijd aan */
 .alleen-duo{display:none}html.duo-toestel .alleen-duo{display:block}html.duo-toestel .niet-duo{display:none}
 #balk .duo-uit{display:none!important}#balk.duo-krap{gap:1px;padding-left:3px}#balk.duo-krap .groep{padding:0 2px;gap:0}#balk.duo-krap .ik{width:40px}
 html.duo-toestel #huisKnop{transition:opacity .5s ease}html.duo-toestel #huisKnop.stil{opacity:0;pointer-events:none;transition:opacity 1.2s ease}
@@ -1860,7 +1860,6 @@ const DUO_MAC = UA_MACTOUCH && !kleinScherm() && Math.max(screen.width, screen.h
 const DUO = (() => { const q = new URLSearchParams(location.search).get('duo'); if (q) return q === '1';
   if (TELEFOON) return false;
   if (UA_IPHONE || DUO_MAC) return !kleinScherm();   // opengevouwen iPhone: altijd, geen keuze bij Meer
-  if (typeof inst.duo === 'boolean') return inst.duo;   // iPad: zelf gekozen in Meer: Rooster naast het bord
   return UA_IPHONE ? !kleinScherm() : UA_MACTOUCH && !kleinScherm() && Math.max(screen.width, screen.height) < 1000; })();
 const duo = { kol: 'rooster', vol: false };
 // opengevouwen iPhone Duo: starten met de agenda over het hele scherm; de tekenbalk staat bij het opstarten weg (het potloodje haalt hem terug)
