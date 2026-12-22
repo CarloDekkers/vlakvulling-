@@ -1091,6 +1091,7 @@ html.duo-toestel #beeldKnop,html.duo-toestel #deelKnop,html.duo-toestel #printKn
 html.duo-toestel #begin .bg-slot .sb{display:none}   /* een les heeft geen eigen naam: het is de les van die klas */
 html.duo-toestel #begin .bg-slot .sd{width:26px;border-width:1.5px;border-radius:4px}html.duo-toestel body.duo:not(.duo-vol) #begin .bg-slot.met .sdn{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px;max-width:64px}html.duo-toestel body.duo:not(.duo-vol) #begin .bg-slot.met .sd{width:28px}html.duo-toestel body.duo:not(.duo-vol):not(.duo-half) #begin .bg-slot.met .sdn{max-width:28px}
 html.duo-toestel body.duo:not(.duo-vol):not(.duo-half) #begin .bg-slot .sn{font-size:14.5px;padding:2px 7px}html.duo-toestel body.duo:not(.duo-vol):not(.duo-half) #begin .bg-slot{gap:5px}html.duo-toestel body.duo:not(.duo-vol):not(.duo-half) #begin .bg-slot .srij{gap:5px}
+html.duo-toestel #paneel:not(.k2):not(.k3) #lijst{flex:1 1 auto}   /* één kolom: over de hele breedte */
 html.duo-toestel #begin .bg-zweef{right:calc(env(safe-area-inset-right) + 6px)}
 html.duo-toestel body.duo:not(.duo-vol) #begin .bg-inh{overflow-x:hidden;touch-action:pan-y}html.duo-toestel #kolommen>div{overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain}   /* scrollen gaat recht omlaag, zonder zijwaarts wiebelen */
 html:not(.duo-toestel) #meer .duoAlleen{display:none}
@@ -1829,7 +1830,8 @@ if (document.documentElement.classList.contains('duo-boven')) { const el = docum
   const kleurDuw = () => { const tc = document.querySelector('meta[name=theme-color]'), k = tc && tc.content; if (tc) { tc.content = '#f3eee3'; setTimeout(() => { tc.content = k; }, 120); } setTimeout(() => { meet(); laagBij(); toon(); }, 520); };
   let ht = 0; addEventListener('resize', () => { clearTimeout(ht); if (el.classList.contains('duo-laag')) { gatBij(); return; } ht = setTimeout(() => { if (el.classList.contains('duo-laag')) return; meet(); laagBij(); }, 900); });
   const toon = () => { if (typeof toestelInfoBij === 'function') toestelInfoBij(); };   // de meetregel in Meer bijwerken
-  let lig = innerWidth > innerHeight, t = 0; addEventListener('resize', () => { const nu = innerWidth > innerHeight; if (nu !== lig) { lig = nu; clearTimeout(t); t = setTimeout(duw, 450); } });
+  let lig = innerWidth > innerHeight, t = 0; addEventListener('resize', () => { const nu = innerWidth > innerHeight; if (nu !== lig) { lig = nu; clearTimeout(t); laagUit(); el.style.setProperty('--gat', '0px');   /* meteen bij het draaien: de maten van de vorige stand gelden niet meer (anders staat alles een halve tel scheef) */
+    t = setTimeout(duw, 450); } });
   addEventListener('DOMContentLoaded', () => setTimeout(() => { meet(); laagBij(); }, 600)); }
 /* Duo: extra maten in de meetregel (venster bij het opstarten, schermranden). Een icoon van vóór de instelling 'tot bovenaan' geeft na draaien een lege strook: opnieuw op het beginscherm zetten lost dat op */
 function duoMeetExtra() { const m = (css) => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:1px;visibility:hidden;height:' + css; document.body.appendChild(d); const h = Math.round(d.offsetHeight); d.remove(); return h; };
@@ -10997,7 +10999,8 @@ function duoMedia(aan) {
 function duoMaat() {
   const bd = document.body, aan = duoAan(), was = bd.classList.contains('duo');
   if (aan === was) return;
-  bd.classList.toggle('duo', aan); duoMedia(aan); if (DUO && !aan) duo.vol = true;   // Duo staand: geen kolom, alles over het hele scherm
+  bd.classList.toggle('duo', aan); duoMedia(aan); if (DUO && !aan) { duo.ligVol = duo.vol; duo.vol = true; }   // Duo staand: geen kolom, alles over het hele scherm (de stand van liggend onthouden)
+  if (DUO && aan) { duo.vol = duo.ligVol !== false; if (!duo.vol) bd.classList.remove('begin-open'); }   // terug naar liggend: weer een derde, de helft of heel, zoals het stond
   if (aan) { $('bgWaas').hidden = true; duoKol(duo.kol === 'dicht' ? 'dicht' : $('paneel').classList.contains('open') ? 'opgaven' : 'rooster'); }
   else if (DUO) {   // Duo naar staand: wat open stond (agenda of opgaven) blijft open over het hele scherm; stond alleen het bord er, dan alleen het bord
     const dicht = bd.classList.contains('duo-dicht'); bd.classList.remove('duo-dicht'); $('bgWaas').hidden = true;
@@ -11030,7 +11033,11 @@ if (DUO) { duo.half = !!opslag.lees('duoHalf', false); document.body.classList.t
   bk.addEventListener('click', e => { e.stopPropagation(); tegelMenu('Invoegen en delen', [{ ik: 'dbIn', t: 'Invoegen', k: 'Foto, afbeelding, pdf of een bord uit een bestand', f: () => $('beeldKnop').click() }, { ik: 'dbUit', t: 'Delen en bewaren', k: 'Als pdf of als bord-bestand', f: () => $('deelKnop').click() }, { ik: 'dbPrint', t: 'Afdrukken', k: 'Het hele bord zoals het er staat', f: () => $('printKnop').click() }]); }); }
 addEventListener('resize', duoMaat); duoMaat();
 // na draaien meldt iOS de nieuwe maat soms pas na de resize: nog eens kijken
-addEventListener('orientationchange', () => { for (const t of [150, 500, 1000]) setTimeout(() => { duoMaat(); dispatchEvent(new Event('resize')); }, t); });
+addEventListener('orientationchange', () => { for (const t of [150, 500, 1000, 1800, 2800]) setTimeout(() => { duoMaat(); if (DUO) duoRecht(); dispatchEvent(new Event('resize')); }, t); });
+// Duo, na het draaien: alles weer recht zetten (geen halve kolom, geen verschoven pagina, de lijst in de vorm van deze stand)
+function duoRecht() { const bd = document.body; if (!bd.classList.contains('duo-sleept')) bd.style.removeProperty('--duoL'); const s = $('duoSleep'); if (s && !bd.classList.contains('duo-sleept')) s.style.cssText = '';
+  if (scrollX || document.documentElement.scrollLeft || bd.scrollLeft) { scrollTo(0, scrollY); document.documentElement.scrollLeft = 0; bd.scrollLeft = 0; }
+  duoVolBij(); const f = lijstVorm(); if (f !== wasSmal) { wasSmal = f; if ($('paneel').classList.contains('open')) vulLijst(); } }
 try { matchMedia('(orientation: landscape)').addEventListener('change', () => setTimeout(duoMaat, 50)); } catch (e) {}
 const lijstVorm = () => duoAan() ? duoStandNu() : window.innerWidth < 760 ? 'smal' : 'breed';
 let wasSmal = lijstVorm();   // telefoon gedraaid: het menu wisselt tussen onder elkaar en stroken rechts
