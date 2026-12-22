@@ -867,8 +867,8 @@ function toetsenbord(e) {
 function maat() {
   const d = $('tiDlg'); if (!d.open) return;
   const pad = $('tiPad'), huls = $('tiHuls'), lh = $('tiLcdHuls'), rij = huls.parentElement;
-  const vb = window.visualViewport, vw = vb ? vb.width : innerWidth, vh = vb ? vb.height : innerHeight;
-  const tel = vw < 700 || vh < 500; d.classList.toggle('telti', tel);
+  const vb = window.visualViewport, vw = vb ? vb.width : innerWidth, vh = (vb ? vb.height : innerHeight) - (typeof wcoHoog === 'function' ? wcoHoog() : 0);
+  const tel = vw < 700 || (vb ? vb.height : innerHeight) < 500; d.classList.toggle('telti', tel);
   pad.style.transform = 'none'; huls.style.width = huls.style.height = ''; lh.style.width = lh.style.height = '';
   const w0 = pad.offsetWidth, h0 = pad.offsetHeight;
   const overig = d.querySelector('.dkop').offsetHeight + d.querySelector('.tibalk').offsetHeight + (tel ? 22 : 46);   // kop, balk en marges
