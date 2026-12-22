@@ -1105,7 +1105,7 @@ html.duo-toestel body:is(.duo,.duo-staand) #begin .bg-slot .splus{display:none}h
 html.duo-toestel #stapZweef #stapTerug svg{fill:#5f6f4a;stroke:#5f6f4a}html.duo-toestel #eilandTerug{opacity:1}html.duo-toestel #eilandTerug.stil{opacity:0}html.duo-toestel #duoSleep i{background:#5f6f4a}html.duo-toestel #begin .bg-zweef button{color:#5f6f4a}html.duo-toestel #begin .bg-zweef button:not(.bg-nieuw) svg,html.duo-toestel #begin .bg-zweef button:not(.bg-nieuw) svg *{fill:#5f6f4a!important;stroke:none!important}html.duo-toestel #begin .bg-zweef .bg-nieuw svg{stroke:#5f6f4a}html.duo-toestel body.duo.duo-dicht #beginKnop svg{stroke:#5f6f4a}
 html.duo-toestel #eilandKop{order:99}html.duo-toestel body.eiland #eiland{padding:4px 3px 0}   /* het greepje onderaan: bovenaan zitten de klok en wifi */
 html.duo-toestel body.duo-klein :is(#eiland,#eilandTerug){display:none!important}   /* Duo dichtgeklapt: niet tekenen, dus geen tekenbalk en geen potloodje (opengeklapt staand wel) */
-html.duo-toestel body.duo-staand #passerKop{padding-right:20vw}   /* staand en dichtgeklapt: de knoppen van de passer links van de klok */
+html.duo-toestel body.duo-staand #passerKop{padding-right:20vw}html.duo-toestel #passerVenster.vol{left:var(--pvL,0px)!important;width:calc(100vw - var(--pvL,0px))!important}html.duo-toestel body.duo #passerVenster.vol .pvkop{padding-right:84px}   /* staand en dichtgeklapt: de knoppen van de passer links van de klok */
 html.duo-toestel .blokknoppen button[data-k="weg"]{position:relative}html.duo-toestel .blokknoppen button[data-k="weg"]::after{content:'';position:absolute;inset:-12px}   /* het kruisje blijft klein, het raakvlak is groter */
 html.duo-toestel body.duo-staand #meer .mtabs .lang{display:none}html.duo-toestel body.duo-staand #meer .mtabs .kort{display:inline}
 .bg-raster .rh .bg-hwrij{white-space:normal;height:auto;min-height:26px;line-height:1.15;font-size:12px;padding:3px 7px;text-align:left}
@@ -11029,7 +11029,15 @@ function duoKol(k, stil) {
 // Duo liggend: het paneel links in drie standen (een derde, de helft, het hele scherm) of dicht; rooster en opgaven passen hun indeling aan de breedte aan
 const duoStandNu = () => duo.kol === 'dicht' || document.body.classList.contains('duo-dicht') ? 'dicht' : duo.vol ? 'vol' : duo.half ? 'helft' : 'derde';
 /* Duo: bij elke wissel van stand (dicht, een derde, de helft, heel) gaat een ingezoomd bord terug naar het hele blad in beeld */
-if (DUO) { const s0 = duoStand, k0 = duoKol; let t = 0; const pas = () => { clearTimeout(t); t = setTimeout(() => { if (duoAan() && !document.body.classList.contains('duo-sleept') && !$('huisKnop').hidden) { stopGlijden(); zoomStap(0); } }, 150); };
+/* Duo liggend: het passervenster blijft naast de kolom met het rooster of de opgaven, ook schermvullend; de knoppen links van de klok */
+function duoKolRand() { return 0; }
+if (DUO) { const oud = pvZet, rand = duoKolRand = () => { const bd = document.body; if (!bd.classList.contains('duo') || bd.classList.contains('duo-dicht')) return 0; const k = $('paneel').classList.contains('open') ? $('paneel') : $('begin'), L = k.getBoundingClientRect().right; return L > 0 && L < innerWidth - 200 ? Math.round(L) : 0; };
+  pvZet = function (m) { const L = rand(); $('passerVenster').style.setProperty('--pvL', L + 'px'); if (L) { const w = Math.max(320, Math.min(m.w, innerWidth - L - 16)), x = Math.max(L + 8, Math.min(m.x, innerWidth - w - 8)); m = { x, y: m.y, w, h: m.h }; }
+    if (duoAan() && m.x + m.w > innerWidth - 90 && m.y < 88) m = { x: m.x, y: 88, w: m.w, h: Math.min(m.h, innerHeight - 96) };   /* rechtsboven staan de klok en wifi: het kruisje eronder */
+    oud(m); };
+  window.duoPasser = () => { try { if (!$('timerRaam').hidden) tmPlaats(); if (!$('hwRaam').hidden) hwPlaats(); } catch (e) {} const pv = $('passerVenster'); pv.style.setProperty('--pvL', rand() + 'px'); if (!pv.hidden && !pv.classList.contains('vol')) { const q = pv.getBoundingClientRect(); pvZet({ x: q.left, y: q.top, w: q.width, h: q.height }); } };
+  for (const id of ['passerKnop', 'passerVol']) $(id).addEventListener('click', () => setTimeout(duoPasser, 0)); }
+if (DUO) { const s0 = duoStand, k0 = duoKol; let t = 0; const pas = () => { for (const ms of [0, 200, 500]) setTimeout(duoPasser, ms); clearTimeout(t); t = setTimeout(() => { if (duoAan() && !document.body.classList.contains('duo-sleept') && !$('huisKnop').hidden) { stopGlijden(); zoomStap(0); } }, 150); };
   duoStand = function (s) { const r = s0(s); pas(); return r; }; duoKol = function (k) { const r = k0(k); pas(); return r; }; }
 function duoStand(s) {
   if (!duoAan()) return;
@@ -11907,6 +11915,7 @@ function tmPlaats() {
   const r = $('timerRaam'), w = TM_BREED[TIMER.stijl] * TIMER.s, h = r.offsetHeight * TIMER.s, b = $('balk').getBoundingClientRect();
   if (TIMER.x == null) { TIMER.x = innerWidth - w - 24; TIMER.y = (document.body.classList.contains('balk-onder') ? 24 : b.bottom + 16); }
   TIMER.x = Math.max(8 - w + 80, Math.min(innerWidth - 80, TIMER.x)); TIMER.y = Math.max(4, Math.min(innerHeight - 60, TIMER.y));
+  { const L = duoKolRand(); if (L) TIMER.x = Math.max(L + 8, Math.min(innerWidth - w - 8, TIMER.x)); }   /* Duo: naast de kolom met het rooster of de opgaven */
   r.style.width = TM_BREED[TIMER.stijl] + 'px'; r.style.left = TIMER.x + 'px'; r.style.top = TIMER.y + 'px'; r.style.transform = `scale(${TIMER.s})`;
   void h;
 }
@@ -12018,6 +12027,7 @@ function hwPlaats() {
   const r = $('hwRaam'), w = HW_BREED * HW.s, b = $('balk').getBoundingClientRect();
   if (HW.x == null) { HW.x = Math.max(24, bord.getBoundingClientRect().left + 24); HW.y = (document.body.classList.contains('balk-onder') ? 24 : b.bottom + 16); }
   HW.x = Math.max(80 - w, Math.min(innerWidth - 80, HW.x)); HW.y = Math.max(4, Math.min(innerHeight - 60, HW.y));
+  { const L = duoKolRand(); if (L) HW.x = Math.max(L + 8, Math.min(innerWidth - w - 8, HW.x)); }
   r.style.left = HW.x + 'px'; r.style.top = HW.y + 'px'; r.style.transform = `scale(${HW.s})`;
 }
 function hwToon(id) { HW.toon = id; HW.open = true; hwBewaar(); hwTeken(); $('hwRaam').hidden = false; hwPlaats(); }
