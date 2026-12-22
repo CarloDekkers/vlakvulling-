@@ -1105,6 +1105,8 @@ html.duo-toestel body.duo #begin .bg-slot .splus{display:none}html.duo-toestel b
 html.duo-toestel #stapZweef #stapTerug svg{fill:#5f6f4a;stroke:#5f6f4a}html.duo-toestel #eilandTerug{opacity:1}html.duo-toestel #eilandTerug.stil{opacity:0}html.duo-toestel #duoSleep i{background:#5f6f4a}html.duo-toestel #begin .bg-zweef button{color:#5f6f4a}html.duo-toestel #begin .bg-zweef button:not(.bg-nieuw) svg,html.duo-toestel #begin .bg-zweef button:not(.bg-nieuw) svg *{fill:#5f6f4a!important;stroke:none!important}html.duo-toestel #begin .bg-zweef .bg-nieuw svg{stroke:#5f6f4a}html.duo-toestel body.duo.duo-dicht #beginKnop svg{stroke:#5f6f4a}
 html.duo-toestel #eilandKop{order:99}html.duo-toestel body.eiland #eiland{padding:4px 3px 0}   /* het greepje onderaan: bovenaan zitten de klok en wifi */
 html.duo-toestel body.duo-staand :is(#eiland,#eilandTerug){display:none!important}   /* Duo staand: niet tekenen, dus geen tekenbalk en geen potloodje */
+html.duo-toestel dialog:not(.telgr){right:96px;width:min(100%,calc(100vw - 112px))}   /* Duo: vensters blijven links van de klok en het wifi-teken van iOS, zodat het kruisje vrij is */
+html.duo-toestel dialog.grdlg.duodemo{width:calc(100vw - 112px);box-sizing:border-box}.duodemo #grIntro,.duodemo #grKeuze,.duodemo #grBegin,.duodemo .grknoppen>span:last-child{display:none}.duodemo .grbody{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:14px;row-gap:8px}.duodemo .grrij{display:contents}.duodemo #grHuls{grid-column:1;grid-row:1/3}.duodemo #grScherm{grid-column:2;grid-row:1;justify-self:center}.duodemo .grbody>div:not(.grrij):not(#grIntro):not(#grEmuBalk){grid-column:2;grid-row:2;align-self:end}.duodemo #grUitleg{font-size:16px;line-height:1.35;margin-bottom:8px;padding:8px 12px}.duodemo .grknoppen{gap:4px;flex-wrap:nowrap}.duodemo .grknoppen button{height:40px;min-width:36px;padding:0 8px;font-size:14px;flex:none}.duodemo #grTempo{display:none}.duodemo #grZelf{font-size:13px;padding:0 7px;white-space:nowrap}.duodemo #grTeller{flex:1;min-width:0;margin:0;text-align:center;white-space:nowrap;font-size:13px}
 html.duo-toestel #huisKnop{transition:opacity .5s ease}html.duo-toestel #huisKnop.stil{opacity:0;pointer-events:none;transition:opacity 1.2s ease}
 body.duo{--duoL:50vw}html.duo-toestel body.duo:not(.duo-dicht):not(.duo-vol){--duoL:33.333vw}body.duo.duo-dicht{--duoL:0px}body.duo.duo-vol{--duoL:100vw}
 body.duo #balk,body.duo #bord{left:var(--duoL)}
@@ -1853,7 +1855,8 @@ const duo = { kol: 'rooster', vol: false };
 if (DUO) { document.documentElement.classList.add('duo-toestel'); inst.eilandWeg = true; }
 const duoAan = () => DUO && innerWidth > innerHeight;
 // dichtvouwen of openvouwen: het scherm wordt een ander scherm (telefoon of groot); bewaren en opnieuw beginnen met de juiste indeling
-if (UA_IPHONE || UA_MACTOUCH) { let was = kleinScherm(); addEventListener('resize', () => { const nu = kleinScherm(); if (nu === was) return; was = nu; try { bewaarBordNu(); } catch (e) {} setTimeout(() => location.reload(), 200); }); }
+if (UA_IPHONE || UA_MACTOUCH) { let was = kleinScherm(); const kijk = () => { const nu = kleinScherm(); if (nu === was) return; was = nu; try { bewaarBordNu(); } catch (e) {} setTimeout(() => location.reload(), 200); }; addEventListener('resize', kijk);
+  if (UA_IPHONE) { for (const t of [400, 1200, 3000]) setTimeout(kijk, t); addEventListener('pageshow', kijk); document.addEventListener('visibilitychange', () => { if (!document.hidden) kijk(); }); } }   // iPhone: bij het starten komt de echte schermmaat soms later en zonder resize; dan alsnog de juiste indeling
 const telDwars = () => TELEFOON && window.innerWidth > window.innerHeight;   // telefoon dwars: twee bladen naast elkaar, geen vaste vraag
 
 const KLEUREN = ['#1d1d1f', '#1f5fd1', '#d62f2f', '#1f8a4c', '#f2c200', '#8a3fc4', '#ef7d1a', '#8b5a2b', '#e64c9a', '#18a5c9', '#0f5f35', '#1b2f6b', '#8f1d1d', '#7cc242', '#8a8a8a'];
@@ -4830,6 +4833,7 @@ function grMaat() {
   d.classList.remove('staand'); $('grPad').style.width = ''; $('grHuls').parentElement.classList.remove('onder');
   const pad = $('grPad'), huls = $('grHuls'), sch = $('grScherm'), rij = huls.parentElement, R = 246 / 326;
   const w0 = pad.offsetWidth, h0 = pad.offsetHeight; if (!w0 || !h0) return;
+  d.classList.remove('duodemo'); if (DUO) { $('grUitleg').style.minHeight = ''; $('grUitleg').parentElement.style.width = ''; if (!d.classList.contains('emu') && duoAan()) return grMaatDuo(pad, huls, sch, w0, h0); }
   const zet = (H, onder) => {
     rij.classList.toggle('onder', onder);
     const sc = onder ? Math.min(1, (rij.clientWidth - 4) / w0, H / h0) : H / h0;
@@ -4841,7 +4845,7 @@ function grMaat() {
   // eerst klein zetten, zodat de breedte van het venster niet door de oude maat wordt bepaald
   zet(120, false);
   const vh = (window.visualViewport ? window.visualViewport.height : window.innerHeight);
-  const breed = Math.min(rij.clientWidth, window.innerWidth * 0.98 - 44);
+  const breed = Math.min(rij.clientWidth, window.innerWidth * 0.98 - 44 - (DUO ? 100 : 0));
   const overig = d.scrollHeight - rij.offsetHeight + 6;
   let H = Math.min(vh * 0.94 - overig, (breed - 18) / (w0 / h0 + 1 / R), 680), onder = H < 260;
   if (onder) H = Math.min(vh * 0.94 - overig - 10, 420) / 2;
@@ -4852,6 +4856,21 @@ function grMaat() {
     if (te <= 1 || H <= 120) break;
     H = Math.max(120, H - te * (onder ? 0.5 : 1) - 2); zet(H, onder);
   }
+}
+/* Duo liggend, de uitleg bij een opgave: de toetsen links over de hele hoogte, rechts het scherm met de uitleg en de knoppen eronder (zoals de rekenmachine uit de werkbalk) */
+function grMaatDuo(pad, huls, sch, w0, h0) {
+  const d = $('grDemo'), R = 246 / 326, ui = $('grUitleg'), blok = ui.parentElement, body = d.querySelector('.grbody'), cs = getComputedStyle(body);
+  d.classList.add('duodemo');
+  const zet = (H, SH) => { const sc = H / h0; pad.style.transform = `scale(${sc.toFixed(4)})`; huls.style.width = w0 * sc + 'px'; huls.style.height = H + 'px'; sch.style.height = SH + 'px'; sch.style.width = SH / R + 'px'; };
+  zet(120, 60);
+  const vh = window.visualViewport ? window.visualViewport.height : innerHeight;
+  let H = Math.min(vh * 0.94 - (d.offsetHeight - body.clientHeight) - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 4, 620);
+  const kol = body.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - w0 * H / h0 - 14;
+  blok.style.width = kol + 'px'; const was = ui.innerHTML; let m = 0;   // de uitleg zo hoog als de langste stap: zo verspringt er niets tijdens het afspelen
+  for (const s of grSpeler.st) { ui.innerHTML = s.t ? regelHTML(s.t) : ''; m = Math.max(m, ui.offsetHeight); }
+  ui.innerHTML = was; ui.style.minHeight = m + 'px';
+  let SH = Math.max(90, Math.min(H - blok.offsetHeight - 8, kol * R)); zet(H, SH);
+  for (let n = 0; n < 4; n++) { const te = d.scrollHeight - d.clientHeight; if (te <= 1 || SH <= 90) break; SH = Math.max(90, SH - te - 2); zet(H, SH); }
 }
 function grMaatTel() {
   const d = $('grDemo'), pad = $('grPad'), huls = $('grHuls'), sch = $('grScherm'), rij = huls.parentElement, R = 246 / 326;
@@ -11052,6 +11071,7 @@ if (DUO) { duo.half = !!opslag.lees('duoHalf', false); document.body.classList.t
   Object.assign(TG, { dbIn: '<svg viewBox="0 0 24 24"><path d="M12 3v11M7.5 9.5L12 14l4.5-4.5M4 14.5v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>', dbUit: '<svg viewBox="0 0 24 24"><path d="M12 14V3M7.5 7.5L12 3l4.5 4.5M4 14.5v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>', dbPrint: '<svg viewBox="0 0 24 24"><path d="M7 8V3.5h10V8M7 17H5a1.5 1.5 0 0 1-1.5-1.5v-6A1.5 1.5 0 0 1 5 8h14a1.5 1.5 0 0 1 1.5 1.5v6A1.5 1.5 0 0 1 19 17h-2M7 13.5h10v7H7z"/></svg>' });
   bk.addEventListener('click', e => { e.stopPropagation(); tegelMenu('Invoegen en delen', [{ ik: 'dbIn', t: 'Invoegen', k: 'Foto, afbeelding, pdf of een bord uit een bestand', f: () => $('beeldKnop').click() }, { ik: 'dbUit', t: 'Delen en bewaren', k: 'Als pdf of als bord-bestand', f: () => $('deelKnop').click() }, { ik: 'dbPrint', t: 'Afdrukken', k: 'Het hele bord zoals het er staat', f: () => $('printKnop').click() }]); }); }
 addEventListener('resize', duoMaat); duoMaat();
+if (DUO) { const na = () => { duoMaat(); pasBalkAan(); }; for (const t of [300, 1000, 2500, 5000]) setTimeout(na, t); addEventListener('pageshow', na); document.addEventListener('visibilitychange', () => { if (!document.hidden) na(); }); if (window.visualViewport) visualViewport.addEventListener('resize', na); }   // bij het starten geeft iOS soms eerst de maat van staand en daarna geen resize: de liggende indeling (greep, kolom) alsnog aanzetten
 // na draaien meldt iOS de nieuwe maat soms pas na de resize: nog eens kijken
 addEventListener('orientationchange', () => { for (const t of [150, 500, 1000, 1800, 2800]) setTimeout(() => { duoMaat(); if (DUO) duoRecht(); dispatchEvent(new Event('resize')); }, t); });
 // Duo, na het draaien: alles weer recht zetten (geen halve kolom, geen verschoven pagina, de lijst in de vorm van deze stand)
