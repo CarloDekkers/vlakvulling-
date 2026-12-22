@@ -8772,7 +8772,10 @@ function duoRoosterVorm() {
     const b = nav.querySelector('b[data-kort]'); if (b && !bd.classList.contains('duo-vol')) { b.textContent = b.dataset.kort; b.removeAttribute('data-kort'); } }
   if (nav) { const re = nav.querySelector('[data-week="1"]'); nav.insertBefore($('bgWolk'), re ? re.nextSibling : null); } else if (breed) tabs.insertBefore($('bgWolk'), tabs.firstChild);   /* het wolkje direct na het pijltje naar rechts, voor de eerste klas */
   tabs.scrollLeft = 0;
-  const week = inh.querySelector('.bg-week'); if (!week || !bd.classList.contains('duo-vol')) return;
+  const week = inh.querySelector('.bg-week');
+  if (week && !bd.classList.contains('duo-vol')) { const sn = [...week.querySelectorAll('.bg-slot .sn')], br = sn.map(e => e.offsetWidth), max = Math.max(0, ...br);   /* de lokalen recht onder elkaar, ook bij een kortere klasnaam */
+    sn.forEach((e, i) => { const l = e.parentNode.querySelector('.sp2'); if (l) l.style.marginLeft = (max - br[i]) + 'px'; }); }
+  if (!week || !bd.classList.contains('duo-vol')) return;
   const dagen = [...week.querySelectorAll('.bg-dag')], tijden = [...new Set(dagen.flatMap(d => [...d.querySelectorAll('.bg-slot[data-t]')].map(s => s.dataset.t)))].sort();
   const g = document.createElement('div'); g.className = 'bg-raster'; g.style.setProperty('--dagen', dagen.length);
   const cel = (rij, kol, cls, d) => { const c = document.createElement('div'); c.className = cls; c.style.gridRow = rij; c.style.gridColumn = kol; if (d) { c.dataset.dag = d.dataset.dag; if (d.classList.contains('vandaag')) c.classList.add('vandaag'); } g.appendChild(c); return c; };
