@@ -1085,7 +1085,7 @@ html.duo-toestel #begin .bg-slot .sb{display:none}   /* een les heeft geen eigen
 html.duo-toestel #begin .bg-slot .sd{width:26px;border-width:1.5px;border-radius:4px}html.duo-toestel body.duo:not(.duo-vol) #begin .bg-slot.met .sdn{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px;max-width:64px}html.duo-toestel body.duo:not(.duo-vol) #begin .bg-slot.met .sd{width:28px}html.duo-toestel body.duo:not(.duo-vol):not(.duo-half) #begin .bg-slot.met .sdn{max-width:28px}
 html.duo-toestel body.duo:not(.duo-vol):not(.duo-half) #begin .bg-slot .sn{font-size:14.5px;padding:2px 7px}html.duo-toestel body.duo:not(.duo-vol):not(.duo-half) #begin .bg-slot{gap:5px}html.duo-toestel body.duo:not(.duo-vol):not(.duo-half) #begin .bg-slot .srij{gap:5px}
 html.duo-toestel #paneel:not(.k2):not(.k3) #lijst{flex:1 1 auto}   /* één kolom: over de hele breedte */
-html.duo-toestel #begin .bg-zweef{right:10px}html.duo-toestel body.duo-staand #begin .bg-zweef{right:17px;bottom:calc(env(safe-area-inset-bottom) + 96px)}   /* staand: klok en wifi staan verder van de rand, en de knoppen hoger, vrij van de onderrand (zoals op het bord) */   /* recht onder de klok en het wifi-teken (midden op 39 px van de rand), net als de knoppen op het bord */
+html.duo-toestel #begin .bg-zweef{right:10px}html.duo-toestel body.duo-staand #begin .bg-zweef{right:16px;bottom:calc(env(safe-area-inset-bottom) + 34px)}html.duo-toestel body.duo-staand #begin .bg-zweef .bg-nieuw{width:46px;height:46px;box-shadow:0 4px 12px #00000024}html.duo-toestel body.duo-staand #begin .bg-zweef .bg-nieuw svg{width:22px;height:22px}   /* staand: klok en wifi staan verder van de rand, en de knoppen hoger, vrij van de onderrand (zoals op het bord) */   /* recht onder de klok en het wifi-teken (midden op 39 px van de rand), net als de knoppen op het bord */
 html.duo-toestel body.duo:not(.duo-vol) #begin .bg-inh{overflow-x:hidden;touch-action:pan-y}html.duo-toestel #kolommen>div{overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain}   /* scrollen gaat recht omlaag, zonder zijwaarts wiebelen */
 html:not(.duo-toestel) #meer .duoAlleen{display:none}
 /* Duo: de borden op een eigen rij onder de les, zodat de tijd en de klas de hele breedte houden; in de smalste stand alleen de begintijd */
@@ -1813,6 +1813,7 @@ addEventListener('DOMContentLoaded', toestelInfoBij); addEventListener('resize',
 if (document.documentElement.classList.contains('duo-boven')) { const el = document.documentElement;
   const maat = { lang: Math.max(innerWidth, innerHeight), kort: Math.min(innerWidth, innerHeight) };   // de grootste maten die het venster heeft gehad (bij het opstarten kloppen ze)
   const meet = () => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:1px;visibility:hidden;height:100lvh'; document.body.appendChild(d); const h = d.offsetHeight; d.remove();
+    if (Math.abs(innerWidth - maat.lang) > 2 && Math.abs(innerWidth - maat.kort) > 2) { maat.lang = Math.max(innerWidth, innerHeight); maat.kort = Math.min(innerWidth, innerHeight); }   /* een andere breedte dan bij draaien kan: het andere scherm (dicht- of opengeklapt), dus opnieuw beginnen met meten. Anders telt de hoogte van het grote scherm mee en zakt alles onder de rand */
     maat.lang = Math.max(maat.lang, innerWidth, innerHeight); maat.kort = Math.max(maat.kort, Math.min(innerWidth, innerHeight));
     const hoort = Math.max(h, innerWidth > innerHeight ? maat.kort : maat.lang);   // zo hoog hoort het venster te zijn
     const gat = Math.max(0, Math.min(140, Math.round(hoort - innerHeight))), oud = parseFloat(el.style.getPropertyValue('--gat')) || 0;
@@ -8760,18 +8761,20 @@ async function bgToon(stil) {
   if (DUO) duoRoosterVorm();
   bgWeekKort();
 }
+/* de lokalen recht onder elkaar, ook bij een kortere klasnaam (lijst per dag: liggend op de helft, en dichtgeklapt) */
+function duoLokalen(week) { if (!week) return; const sn = [...week.querySelectorAll('.bg-slot .sn')], br = sn.map(e => e.offsetWidth), max = Math.max(0, ...br);
+  sn.forEach((e, i) => { const l = e.parentNode.querySelector('.sp2'); if (l) l.style.marginLeft = (max - br[i]) + 'px'; }); }
 /* Duo liggend: de kop van het rooster op één regel (weekkeuze en klassen), en over het hele scherm de week als raster met elk lesuur op een eigen rij */
 function duoRoosterVorm() {
   const bd = document.body, tabs = $('bgTabs'), inh = $('bgInh'), nav = inh.querySelector('.bg-weeknav'); document.querySelectorAll('#bgTabs .bg-weeknav, #begin > .bg-weeknav').forEach(n => n.remove());
-  if (!bd.classList.contains('duo')) return;
+  if (!bd.classList.contains('duo')) return duoLokalen(inh.querySelector('.bg-week'));
   const breed = bd.classList.contains('duo-vol') || bd.classList.contains('duo-half');
   if (nav) { if (breed) tabs.insertBefore(nav, tabs.firstChild); else { tabs.parentNode.insertBefore(nav, tabs); nav.onclick = e => { const w = e.target.closest('[data-week]'); if (w) { bgMaandag = +w.dataset.week ? plusDagen(bgMaandag, 7 * w.dataset.week) : maandagVan(new Date()); bgToon(); } }; }   /* op een derde: de week op een eigen regel boven de klassen */
     const b = nav.querySelector('b[data-kort]'); if (b && !bd.classList.contains('duo-vol')) { b.textContent = b.dataset.kort; b.removeAttribute('data-kort'); } }
   if (nav) { const re = nav.querySelector('[data-week="1"]'); nav.insertBefore($('bgWolk'), re ? re.nextSibling : null); } else if (breed) tabs.insertBefore($('bgWolk'), tabs.firstChild);   /* het wolkje direct na het pijltje naar rechts, voor de eerste klas */
   tabs.scrollLeft = 0;
   const week = inh.querySelector('.bg-week');
-  if (week && !bd.classList.contains('duo-vol')) { const sn = [...week.querySelectorAll('.bg-slot .sn')], br = sn.map(e => e.offsetWidth), max = Math.max(0, ...br);   /* de lokalen recht onder elkaar, ook bij een kortere klasnaam */
-    sn.forEach((e, i) => { const l = e.parentNode.querySelector('.sp2'); if (l) l.style.marginLeft = (max - br[i]) + 'px'; }); }
+  if (!bd.classList.contains('duo-vol')) duoLokalen(week);
   if (!week || !bd.classList.contains('duo-vol')) return;
   const dagen = [...week.querySelectorAll('.bg-dag')], tijden = [...new Set(dagen.flatMap(d => [...d.querySelectorAll('.bg-slot[data-t]')].map(s => s.dataset.t)))].sort();
   const g = document.createElement('div'); g.className = 'bg-raster'; g.style.setProperty('--dagen', dagen.length);
@@ -11575,13 +11578,13 @@ const eilandVorm = (x, y) => { if (DUO) { const b = $('bord').getBoundingClientR
 /* Duo: rechts onder elkaar het huisje (bij inzoomen), het potloodje (tekenbalk weg) en het pijltje terug; ze vervagen samen en komen terug bij een tik op het bord */
 function duoStapel() {
   const r = $('bord').getBoundingClientRect(), z = $('stapZweef'), t = $('eilandTerug'), h = $('huisKnop'), mx = r.right - 14 - 25;
-  let y = z.offsetWidth ? z.offsetTop : r.bottom - 14 - (document.body.classList.contains('duo-staand') ? 56 : 0);   // offsetTop: zonder het wegzakken van het vervagen
+  let y = z.offsetWidth ? z.offsetTop : r.bottom - 14 - (document.body.classList.contains('duo-staand') ? 16 : 0);   // offsetTop: zonder het wegzakken van het vervagen
   if (document.body.classList.contains('eiland-weg') && t.offsetWidth) { y -= 54; t.style.left = Math.round(mx - 22) + 'px'; t.style.top = Math.round(y) + 'px'; }
   if (!h.hidden) { y -= 56; h.style.left = Math.round(mx - 23) + 'px'; h.style.top = Math.round(y) + 'px'; }
   y -= 76; document.body.style.setProperty('--grX', Math.round(mx - 13) + 'px'); document.body.style.setProperty('--grY', Math.round(y) + 'px');   // de greep van het paneel in hetzelfde rijtje
 }
 function plaatsStap() { const z = $('stapZweef'), r = $('bord').getBoundingClientRect(); if (!z.offsetWidth) return;
-  z.style.left = Math.round(r.right - z.offsetWidth - 14) + 'px'; const y = Math.round(r.bottom - z.offsetHeight - 14 - (DUO && document.body.classList.contains('duo-staand') ? 56 : 0)); z.style.top = r.bottom >= innerHeight - 1 ? `calc(${y}px - env(safe-area-inset-bottom))` : y + 'px'; if (DUO) duoStapel(); }
+  z.style.left = Math.round(r.right - z.offsetWidth - 14) + 'px'; const y = Math.round(r.bottom - z.offsetHeight - 14 - (DUO && document.body.classList.contains('duo-staand') ? 16 : 0)); z.style.top = r.bottom >= innerHeight - 1 ? `calc(${y}px - env(safe-area-inset-bottom))` : y + 'px'; if (DUO) duoStapel(); }
 let stapT = 0; function stapWek() { const z = $('stapZweef'), h = $('huisKnop'); z.classList.remove('stil'); if (DUO) h.classList.remove('stil'); clearTimeout(stapT); stapT = setTimeout(() => { z.classList.add('stil'); if (DUO) h.classList.add('stil'); }, 3500); }
 function plaatsEiland() {
   const e = $('eiland'), bd = $('bord'), p = inst.eiland || {};
