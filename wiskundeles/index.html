@@ -1107,6 +1107,7 @@ html.duo-toestel #eilandKop{order:99}html.duo-toestel body.eiland #eiland{paddin
 html.duo-toestel body.duo-staand :is(#eiland,#eilandTerug){display:none!important}   /* Duo staand: niet tekenen, dus geen tekenbalk en geen potloodje */
 html.duo-toestel .popup{z-index:965}html.duo-toestel dialog:not(.telgr){right:96px;width:min(100%,calc(100vw - 112px))}   /* Duo: vensters blijven links van de klok en het wifi-teken van iOS, zodat het kruisje vrij is */
 html.duo-toestel dialog.grdlg.duodemo{width:calc(100vw - 112px);box-sizing:border-box}.duodemo #grIntro,.duodemo #grKeuze,.duodemo #grBegin,.duodemo .grknoppen>span:last-child{display:none}.duodemo .grbody{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:14px;row-gap:8px}.duodemo .grrij{display:contents}.duodemo #grHuls{grid-column:1;grid-row:1/3}.duodemo #grScherm{grid-column:2;grid-row:1;justify-self:center}.duodemo .grbody>div:not(.grrij):not(#grIntro):not(#grEmuBalk){grid-column:2;grid-row:2;align-self:end}.duodemo #grUitleg{font-size:16px;line-height:1.35;margin-bottom:8px;padding:8px 12px}.duodemo .grknoppen{gap:4px;flex-wrap:nowrap}.duodemo .grknoppen button{height:40px;min-width:36px;padding:0 8px;font-size:14px;flex:none}.duodemo #grTempo{display:none}.duodemo #grZelf{font-size:13px;padding:0 7px;white-space:nowrap}.duodemo #grTeller{flex:1;min-width:0;margin:0;text-align:center;white-space:nowrap;font-size:13px}
+html.duo-vast [data-actie="duo"]{display:none!important}
 .alleen-duo{display:none}html.duo-toestel .alleen-duo{display:block}html.duo-toestel .niet-duo{display:none}
 #balk .duo-uit{display:none!important}#balk.duo-krap{gap:1px;padding-left:3px}#balk.duo-krap .groep{padding:0 2px;gap:0}#balk.duo-krap .ik{width:40px}
 html.duo-toestel #huisKnop{transition:opacity .5s ease}html.duo-toestel #huisKnop.stil{opacity:0;pointer-events:none;transition:opacity 1.2s ease}
@@ -1855,13 +1856,16 @@ function duoMeetExtra() { const m = (css) => { const d = document.createElement(
 if (document.documentElement.classList.contains('duo-boven')) { const terug = () => { scrollTo(0, 0); document.documentElement.scrollTop = document.body.scrollTop = 0; };
   addEventListener('resize', () => { terug(); setTimeout(terug, 250); setTimeout(terug, 700); }); addEventListener('orientationchange', () => setTimeout(terug, 300)); addEventListener('scroll', () => { if (scrollY || document.documentElement.scrollTop) terug(); }, { passive: true }); }
 // opengevouwen iPhone Duo (of ?duo=1): dwars twee helften, links het rooster of de opgaven en rechts het bord; staand gewoon zoals op de iPad
+const DUO_MAC = UA_MACTOUCH && !kleinScherm() && Math.max(screen.width, screen.height) < 1000;   // de opengevouwen iPhone meldt zich soms als Mac
 const DUO = (() => { const q = new URLSearchParams(location.search).get('duo'); if (q) return q === '1';
   if (TELEFOON) return false;
-  if (typeof inst.duo === 'boolean') return inst.duo;   // zelf gekozen in Meer: Rooster naast het bord
+  if (UA_IPHONE || DUO_MAC) return !kleinScherm();   // opengevouwen iPhone: altijd, geen keuze bij Meer
+  if (typeof inst.duo === 'boolean') return inst.duo;   // iPad: zelf gekozen in Meer: Rooster naast het bord
   return UA_IPHONE ? !kleinScherm() : UA_MACTOUCH && !kleinScherm() && Math.max(screen.width, screen.height) < 1000; })();
 const duo = { kol: 'rooster', vol: false };
 // opengevouwen iPhone Duo: starten met de agenda over het hele scherm; de tekenbalk staat bij het opstarten weg (het potloodje haalt hem terug)
 if (DUO) { document.documentElement.classList.add('duo-toestel'); inst.eilandWeg = true; }
+if (UA_IPHONE || DUO_MAC) document.documentElement.classList.add('duo-vast');
 const duoAan = () => DUO && innerWidth > innerHeight;
 // dichtvouwen of openvouwen: het scherm wordt een ander scherm (telefoon of groot); bewaren en opnieuw beginnen met de juiste indeling
 if (UA_IPHONE || UA_MACTOUCH) { let was = kleinScherm(); const kijk = () => { const nu = kleinScherm(); if (nu === was) return; was = nu; try { bewaarBordNu(); } catch (e) {} setTimeout(() => location.reload(), 200); }; addEventListener('resize', kijk);
