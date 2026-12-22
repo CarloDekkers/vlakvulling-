@@ -1115,7 +1115,7 @@ html.duo-toestel #eilandKop{order:99}html.duo-toestel body.eiland #eiland{paddin
 html.duo-toestel body.duo-staand :is(#eiland,#eilandTerug){display:none!important}   /* Duo staand: niet tekenen, dus geen tekenbalk en geen potloodje */
 html.duo-toestel .popup{z-index:965}html.duo-toestel dialog:not(.telgr){right:96px;width:min(100%,calc(100vw - 112px))}   /* Duo: vensters blijven links van de klok en het wifi-teken van iOS, zodat het kruisje vrij is */
 html.duo-toestel dialog.grdlg.duodemo{width:calc(100vw - 112px);box-sizing:border-box}.duodemo #grIntro,.duodemo #grKeuze,.duodemo #grBegin,.duodemo .grknoppen>span:last-child{display:none}.duodemo .grbody{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:14px;row-gap:8px}.duodemo .grrij{display:contents}.duodemo #grHuls{grid-column:1;grid-row:1/3}.duodemo #grScherm{grid-column:2;grid-row:1;justify-self:center}.duodemo .grbody>div:not(.grrij):not(#grIntro):not(#grEmuBalk){grid-column:2;grid-row:2;align-self:end}.duodemo #grUitleg{font-size:16px;line-height:1.35;margin-bottom:8px;padding:8px 12px}.duodemo .grknoppen{gap:4px;flex-wrap:nowrap}.duodemo .grknoppen button{height:40px;min-width:36px;padding:0 8px;font-size:14px;flex:none}.duodemo #grTempo{display:none}.duodemo #grZelf{font-size:13px;padding:0 7px;white-space:nowrap}.duodemo #grTeller{flex:1;min-width:0;margin:0;text-align:center;white-space:nowrap;font-size:13px}
-#balk .duo-uit{display:none!important}
+#balk .duo-uit{display:none!important}#balk.duo-krap{gap:1px;padding-left:3px}#balk.duo-krap .groep{padding:0 2px;gap:0}#balk.duo-krap .ik{width:40px}
 html.duo-toestel #huisKnop{transition:opacity .5s ease}html.duo-toestel #huisKnop.stil{opacity:0;pointer-events:none;transition:opacity 1.2s ease}
 body.duo{--duoL:50vw}html.duo-toestel body.duo:not(.duo-dicht):not(.duo-vol){--duoL:33.333vw}body.duo.duo-dicht{--duoL:0px}body.duo.duo-vol{--duoL:100vw}
 body.duo #balk,body.duo #bord{left:var(--duoL)}
@@ -11702,7 +11702,7 @@ function pasBalkAan() {
   b.classList.remove('smal', 'smal2', 'k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8', 'v1', 'v2', 'v3', 'v4', 'een');
   bd.classList.remove('tel1', 'balk2', 'bschaal', 'zijbalk', 'balk-onder', 'balk-links', 'balk-rechts');
   for (const v of ['--balk', '--bs', '--bzij', '--zk', '--zh', '--tk']) bd.style.removeProperty(v);
-  if (DUO) b.querySelectorAll('.duo-uit').forEach(k => k.classList.remove('duo-uit'));
+  if (DUO) { b.classList.remove('duo-krap'); b.querySelectorAll('.duo-uit').forEach(k => k.classList.remove('duo-uit')); }
   const metAantal = n => { if (balkKleurAantal !== n) { balkKleurAantal = n; $('kleuren').innerHTML = kleurenHTML(); } };
   const inRand = () => { if (!DUO) return false; const pr = parseFloat(getComputedStyle(b).paddingRight) || 0, br = b.getBoundingClientRect(), s = br.width / (b.offsetWidth || 1) || 1; let mx = 0;   // Duo: knoppen mogen ook niet in de vrijgehouden rand bij de klok komen
     for (const el of b.querySelectorAll('button')) if (el.offsetWidth) mx = Math.max(mx, el.getBoundingClientRect().right); return mx > br.right - pr * s + 1; };
@@ -11752,7 +11752,8 @@ function pasBalkAan() {
   for (let k = 1; k <= 3 && breedTeVeel(); k++) b.classList.add('k' + k);
   if (!breedTeVeel()) return;
   if (DUO && duoNu) { b.classList.add('smal'); metAantal(2);   /* Duo liggend: de balk blijft even hoog als de kop van rooster en opgaven; past het niet, dan vallen er knoppen af (ze staan ook bij Meer) in plaats van dat alles kleiner wordt */
-    for (const id of ['vooruit', 'schoonKnop', 'duoBestand', 'passerKnop', 'assenKnop', 'leegKnop', 'grKnop', 'terug', 'huiswerkKnop', 'timerKnop', 'lesOpen']) { if (!breedTeVeel()) break; const k = $(id); if (k && k.offsetWidth) k.classList.add('duo-uit'); }
+    if (breedTeVeel()) b.classList.add('duo-krap');   /* eerst de knoppen dichter bij elkaar */
+    for (const id of ['vooruit', 'duoBestand', 'schoonKnop', 'passerKnop', 'assenKnop', 'leegKnop', 'grKnop', 'terug', 'huiswerkKnop', 'timerKnop', 'lesOpen']) { if (!breedTeVeel()) break; const k = $(id); if (k && k.offsetWidth) k.classList.add('duo-uit'); }
     return; }
   const zNu = () => { if (!DUO) return b.clientWidth / b.scrollWidth; const pr = parseFloat(getComputedStyle(b).paddingRight) || 0, l = b.getBoundingClientRect().left; let mx = 0;   // Duo: tot aan de vrije rand bij de klok
     for (const el of b.querySelectorAll('button')) if (el.offsetWidth) mx = Math.max(mx, el.getBoundingClientRect().right); return Math.min(b.clientWidth / b.scrollWidth, (b.clientWidth - pr) / Math.max(1, mx - l)); };
