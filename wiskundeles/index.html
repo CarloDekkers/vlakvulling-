@@ -1714,7 +1714,7 @@ Controleer: kloppen berekeningen en figuren, staat alles (ook svg) in één code
 <div id="bgWaas" hidden></div>
 <div id="duoKop"><div class="duo-tabs"><button id="duoRooster" class="aan">Rooster</button><button id="duoOpg">Opgaven</button></div><button class="ik" id="duoIn" title="Inklappen: het bord over het hele scherm"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15M15.5 9.5l-2.5 2.5 2.5 2.5"/></svg></button></div>
 <button id="duoGreep" title="Rooster en opgaven weer naast het bord"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-<button id="duoSleep" title="Slepen: een derde, de helft of het hele scherm. Tikken: de volgende stand"><i></i></button>
+<button id="duoSleep" title="Slepen: een derde, de helft of het hele scherm"><i></i></button>
 <div id="bgHwWolk" hidden></div>
 <div id="begin" hidden>
   <div class="bg-kop">
@@ -11073,7 +11073,7 @@ $('duoOpg').addEventListener('click', () => duoKol('opgaven'));
 $('duoIn').addEventListener('click', () => duoKol('dicht'));
 $('duoGreep').addEventListener('click', () => { duoMaat(); if (!duoAan()) return duo.kolWas === 'opgaven' ? openPaneel() : naarBegin(); duoKol(duo.kolWas || 'rooster'); });   // staand (net gedraaid): gewoon het overzicht of de opgaven
 if (DUO) { duo.half = !!opslag.lees('duoHalf', false); document.body.classList.toggle('duo-half', duo.half);
-  const g = $('duoSleep'), bd = document.body; let x0 = null, sleept = false, xNu = 0, gT = 0, band = '', raf = 0;   // de greep: het paneel schuift mee met je vinger en springt bij loslaten naar een derde, de helft of het hele scherm; tikken = de volgende stand
+  const g = $('duoSleep'), bd = document.body; let x0 = null, sleept = false, xNu = 0, gT = 0, band = '', raf = 0;   // de greep: het paneel schuift mee met je vinger en springt bij loslaten naar een derde, de helft of het hele scherm
   const wek = () => { g.classList.remove('stil'); clearTimeout(gT); gT = setTimeout(() => g.classList.add('stil'), 3500); }; addEventListener('pointerdown', wek, true); wek();
   g.addEventListener('pointerdown', e => { if (!duoAan()) return; x0 = e.clientX; sleept = false; try { g.setPointerCapture(e.pointerId); } catch (er) {} e.preventDefault(); });
   g.addEventListener('pointermove', e => { if (x0 === null || (!sleept && Math.abs(e.clientX - x0) < 8)) return;
@@ -11084,7 +11084,7 @@ if (DUO) { duo.half = !!opslag.lees('duoHalf', false); document.body.classList.t
     if (!raf) raf = requestAnimationFrame(() => { raf = 0; dispatchEvent(new Event('resize')); }); });   // het bord past zich onderweg aan de vrije breedte aan (hoogstens één keer per beeld)
   const los = e => { if (x0 === null) return; x0 = null; bd.classList.remove('duo-sleept'); bd.style.removeProperty('--duoL'); g.style.cssText = '';
     const nu = duoStandNu(); if (e.type === 'pointercancel') { if (sleept) duoStand(nu); return; }
-    if (!sleept) return duoStand(nu === 'dicht' ? (duo.half ? 'helft' : 'derde') : nu === 'derde' ? 'helft' : nu === 'helft' ? 'vol' : 'derde');
+    if (!sleept) return;   // alleen slepen: een tik op de greep doet niets
     const f = xNu / innerWidth; duoStand(f < 1 / 6 ? 'dicht' : f < 5 / 12 ? 'derde' : f < 0.8 ? 'helft' : 'vol'); };   // de dichtstbijzijnde stand; heel pas vanaf vier vijfde, zodat loslaten rond driekwart de helft geeft
   g.addEventListener('pointerup', los); g.addEventListener('pointercancel', los);
   // invoegen, delen en afdrukken onder één knop in de werkbalk
