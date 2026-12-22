@@ -1064,6 +1064,9 @@ html.duo-toestel #stapZweef{flex-direction:column}
 /* na het draaien rekent iOS soms met een te laag venster (onderaan blijft een strook leeg): --gat is wat er ontbreekt; bord en kolommen lopen zo ver door */
 html.duo-toestel #bord,html.duo-toestel #paneel,html.duo-toestel body.duo #begin,html.duo-toestel body.duo-vol.duo-vol #begin{bottom:calc(0px - var(--gat,0px))}
 html.duo-toestel body.duo-vol .pkop{padding-right:76px}
+/* Duo: 'Op het bord' klein bovenin het opgavenpaneel, de rest (nieuw, exporteren, importeren) achter de drie puntjes; geen balk meer onderaan */
+html.duo-toestel #paneel .pvoet,html.duo-toestel #nieuweOpgave{display:none}html.duo-toestel #paneel .pkop{gap:8px}html.duo-toestel #paneel .pkop h2{flex:1;min-width:0}html.duo-toestel body.duo:not(.duo-vol) #paneel .pkop h2{visibility:hidden;height:0;overflow:hidden}
+html.duo-toestel #paneel .pkop #opBord{flex:0 0 auto;height:38px;min-height:0;padding:0 13px;font-size:15px;border-radius:10px;white-space:nowrap;margin:0}html.duo-toestel #opBord .zet{display:none}html.duo-toestel #opBord::first-letter{text-transform:uppercase}html.duo-toestel #pMeer{flex:0 0 auto;width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:#fffdf8}html.duo-toestel #pMeer svg{fill:currentColor;stroke:none;width:20px;height:20px}
 html.duo-toestel #eilandKop{order:99}html.duo-toestel body.eiland #eiland{padding:4px 3px 0}   /* het greepje onderaan: bovenaan zitten de klok en wifi */
 html.duo-toestel #huisKnop{transition:opacity .5s ease}html.duo-toestel #huisKnop.stil{opacity:0;pointer-events:none;transition:opacity 1.2s ease}
 body.duo{--duoL:50vw}html.duo-toestel body.duo:not(.duo-dicht):not(.duo-vol){--duoL:33.333vw}body.duo.duo-dicht{--duoL:0px}body.duo.duo-vol{--duoL:100vw}
@@ -10953,6 +10956,10 @@ let wasSmal = window.innerWidth < 760 || duoAan();   // telefoon gedraaid: het m
 window.addEventListener('resize', () => { const nu = window.innerWidth < 760 || duoAan(); if (nu !== wasSmal) { wasSmal = nu; if ($('paneel').classList.contains('open')) vulLijst(); } });
 $('menuKnop').addEventListener('click', openPaneel);
 $('paneelDicht').addEventListener('click', () => duoAan() ? duoKol('dicht') : sluitPaneel(true));
+if (DUO) { const k = document.querySelector('#paneel .pkop'), d = $('paneelDicht'); k.insertBefore($('opBord'), d);   // Duo: de knop naar de kop, met een menu voor wat je zelden gebruikt
+  const m = document.createElement('button'); m.className = 'ik'; m.id = 'pMeer'; m.title = 'Meer: nieuwe opgave, exporteren, importeren'; m.innerHTML = MEER_SVG; k.insertBefore(m, d);
+  Object.assign(TG, { opgNieuw: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>', opgUit: '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>', opgIn: '<svg viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg>' });
+  m.addEventListener('click', () => tegelMenu('Opgaven', [{ ik: 'opgNieuw', t: 'Nieuwe opgave', k: 'Zelf een opgave maken', f: () => $('nieuweOpgave').click() }, '-', { ik: 'opgUit', t: 'Exporteren', k: 'De opgaven als bestand bewaren', f: () => $('exporteer').click() }, { ik: 'opgIn', t: 'Importeren', k: 'Een bestand met opgaven inlezen', f: () => $('importeer').click() }])); }
 $('scherm').addEventListener('click', () => sluitPaneel(true));
 const ALLE_EIGEN = '*eigen';
 const zelfGemaakt = o => !!o.zelf || o.boek === 'Eigen opgaven';   // zelf gemaakt (of met AI), geen opgave uit een boek
