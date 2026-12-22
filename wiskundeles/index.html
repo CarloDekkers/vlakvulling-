@@ -11019,14 +11019,15 @@ $('duoOpg').addEventListener('click', () => duoKol('opgaven'));
 $('duoIn').addEventListener('click', () => duoKol('dicht'));
 $('duoGreep').addEventListener('click', () => { duoMaat(); if (!duoAan()) return duo.kolWas === 'opgaven' ? openPaneel() : naarBegin(); duoKol(duo.kolWas || 'rooster'); });   // staand (net gedraaid): gewoon het overzicht of de opgaven
 if (DUO) { duo.half = !!opslag.lees('duoHalf', false); document.body.classList.toggle('duo-half', duo.half);
-  const g = $('duoSleep'), bd = document.body; let x0 = null, sleept = false, xNu = 0, gT = 0, band = '';   // de greep: het paneel schuift mee met je vinger en springt bij loslaten naar een derde, de helft of het hele scherm; tikken = de volgende stand
+  const g = $('duoSleep'), bd = document.body; let x0 = null, sleept = false, xNu = 0, gT = 0, band = '', raf = 0;   // de greep: het paneel schuift mee met je vinger en springt bij loslaten naar een derde, de helft of het hele scherm; tikken = de volgende stand
   const wek = () => { g.classList.remove('stil'); clearTimeout(gT); gT = setTimeout(() => g.classList.add('stil'), 3500); }; addEventListener('pointerdown', wek, true); wek();
   g.addEventListener('pointerdown', e => { if (!duoAan()) return; x0 = e.clientX; sleept = false; try { g.setPointerCapture(e.pointerId); } catch (er) {} e.preventDefault(); });
   g.addEventListener('pointermove', e => { if (x0 === null || (!sleept && Math.abs(e.clientX - x0) < 8)) return;
     if (!sleept) { sleept = true; if (duoStandNu() === 'dicht') duoKol(duo.kolWas || 'rooster'); bd.classList.add('duo-sleept'); band = ''; }
     xNu = Math.max(0, Math.min(innerWidth, e.clientX));
     const b = xNu > innerWidth * 0.75 ? 'vol' : xNu > innerWidth * 0.42 ? 'helft' : 'derde';   // onderweg krijgt de inhoud al de vorm van de breedte, zodat er niets buiten het paneel valt
-    if (b !== band) { band = b; duo.vol = b === 'vol'; duo.half = b === 'helft'; bd.classList.toggle('duo-half', duo.half); duoVolBij(); if ($('paneel').classList.contains('open')) { wasSmal = lijstVorm(); vulLijst(); } } bd.style.setProperty('--duoL', xNu + 'px'); g.style.cssText = 'left:' + Math.max(4, Math.min(innerWidth - 30, xNu - 13)) + 'px;right:auto'; });
+    if (b !== band) { band = b; duo.vol = b === 'vol'; duo.half = b === 'helft'; bd.classList.toggle('duo-half', duo.half); duoVolBij(); if ($('paneel').classList.contains('open')) { wasSmal = lijstVorm(); vulLijst(); } } bd.style.setProperty('--duoL', xNu + 'px'); g.style.cssText = 'left:' + Math.max(4, Math.min(innerWidth - 30, xNu - 13)) + 'px;right:auto';
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; dispatchEvent(new Event('resize')); }); });   // het bord past zich onderweg aan de vrije breedte aan (hoogstens één keer per beeld)
   const los = e => { if (x0 === null) return; x0 = null; bd.classList.remove('duo-sleept'); bd.style.removeProperty('--duoL'); g.style.cssText = '';
     const nu = duoStandNu(); if (e.type === 'pointercancel') { if (sleept) duoStand(nu); return; }
     if (!sleept) return duoStand(nu === 'dicht' ? (duo.half ? 'helft' : 'derde') : nu === 'derde' ? 'helft' : nu === 'helft' ? 'vol' : 'derde');
