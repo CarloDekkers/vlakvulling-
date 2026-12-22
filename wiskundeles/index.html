@@ -1786,15 +1786,29 @@ if (document.documentElement.classList.contains('duo-boven')) { const el = docum
   const goed = () => lvh() - innerHeight <= 8;
   const PROEVEN = [['A', 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover'], ['B', 'width=' + kortS + ', initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover'],
     ['C', 'width=' + kortS + ', user-scalable=no, viewport-fit=cover'], ['D', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, shrink-to-fit=no, viewport-fit=cover'], ['E', 'width=device-width, height=device-height, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover']];
-  const reeks = i => { const vp = document.querySelector('meta[name=viewport]'); if (goed()) { proef += ' · GOED'; meet(); toon(); return; } if (i >= PROEVEN.length) { vp.content = VP0; proef += ' · niets hielp'; meet(); toon(); return; }
+  const reeks = i => { const vp = document.querySelector('meta[name=viewport]'); if (goed()) { proef += ' · GOED'; meet(); toon(); return; } if (i >= PROEVEN.length) { vp.content = VP0; proef = ' · A–E hielpen niet'; meet(); tikProef(); return; }
     vp.content = PROEVEN[i][1]; clearTimeout(pt); pt = setTimeout(() => { proef += ' · proef ' + PROEVEN[i][0] + ': ' + innerWidth + '×' + innerHeight + ' lvh ' + lvh(); dispatchEvent(new Event('resize')); toon(); reeks(i + 1); }, 700); };
-  const duw = () => { const vp = document.querySelector('meta[name=viewport]'); clearTimeout(pt); proef = ''; vp.content = VP0.replace(', viewport-fit=cover', ''); setTimeout(() => { vp.content = VP0; setTimeout(() => { meet(); toon(); if (!goed()) reeks(0); }, 400); }, 80); };
+  /* tikproef: twee kruisjes op een bekende plek; waar komt je tik aan? Daarna bij de derde tik het toetsenbord even oproepen en bij de vierde volledig scherm vragen (beide laten iOS het venster opnieuw berekenen) */
+  let stap = -1; const KR = [[100, 300], [400, 600]];
+  const tikProef = () => { stap = 0; document.querySelectorAll('.duoKruis').forEach(x => x.remove());
+    KR.forEach(([x, y], i) => { const k = document.createElement('div'); k.className = 'duoKruis'; k.textContent = '✕ ' + (i + 1); k.style.cssText = 'position:fixed;left:' + (x - 9) + 'px;top:' + (y - 13) + 'px;font:900 22px/26px system-ui;color:#d22;z-index:2147483646;pointer-events:none;white-space:nowrap'; document.body.appendChild(k); });
+    proef += ' · TIK NU op kruisje 1, dan kruisje 2, dan nog twee keer ergens'; toon(60000); };
+  addEventListener('touchend', e => { if (stap < 0) return; const a = e.changedTouches[0], xy = Math.round(a.clientX) + ',' + Math.round(a.clientY);
+    if (stap < 2) { proef += ' · kruis ' + (stap + 1) + ' (' + KR[stap] + ') tik ' + xy; stap++; toon(60000); return; }
+    if (stap === 2) { stap = 3; const i = document.createElement('input'); i.style.cssText = 'position:fixed;left:8px;top:200px;width:80px;font-size:16px;opacity:.05;z-index:2147483645'; document.body.appendChild(i); i.focus();
+      setTimeout(() => { i.blur(); i.remove(); setTimeout(() => { proef += ' · toetsenbord: ' + innerWidth + '×' + innerHeight + (goed() ? ' GOED' : ''); meet(); toon(60000); }, 900); }, 1200); return; }
+    if (stap === 3) { stap = -1; const el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen; let u = 'kan niet';
+      if (f) try { const q = f.call(el); u = 'gevraagd'; if (q && q.catch) q.catch(er => { proef += ' (geweigerd)'; toon(60000); }); } catch (er) { u = 'fout'; }
+      setTimeout(() => { proef += ' · volledig scherm ' + u + ': ' + innerWidth + '×' + innerHeight + (goed() ? ' GOED' : ''); const x = document.exitFullscreen || document.webkitExitFullscreen; if (x && (document.fullscreenElement || document.webkitFullscreenElement)) try { x.call(document); } catch (er) {}
+        document.querySelectorAll('.duoKruis').forEach(k => k.remove()); meet(); toon(60000); }, 1200); } }, true);
+  window.duoTikProef = tikProef;
+  const duw = () => { const vp = document.querySelector('meta[name=viewport]'); clearTimeout(pt); proef = ''; stap = -1; document.querySelectorAll('.duoKruis').forEach(x => x.remove()); vp.content = VP0.replace(', viewport-fit=cover', ''); setTimeout(() => { vp.content = VP0; setTimeout(() => { meet(); toon(); if (!goed()) reeks(0); }, 400); }, 80); };
   // tijdelijk: na het draaien staat de meetregel 15 tellen in beeld (zonder tikken), met de plek van je laatste tik en wat de app daar raakt
-  let tik = '', tt = 0; const toon = () => { if (typeof toestelInfoBij !== 'function') return; toestelInfoBij(); let m = document.getElementById('duoMeet');
+  let tik = '', tt = 0; const toon = (duur) => { if (typeof toestelInfoBij !== 'function') return; toestelInfoBij(); let m = document.getElementById('duoMeet');
     if (!m) { m = document.createElement('div'); m.id = 'duoMeet'; m.style.cssText = 'position:fixed;left:8px;top:70px;max-width:calc(100vw - 16px);box-sizing:border-box;padding:8px 10px;border-radius:10px;background:#fffbe8;border:1px solid #cfc6b4;font:600 11px/1.45 Nunito,system-ui,sans-serif;color:#2e2a23;z-index:2147483647;pointer-events:none'; document.body.appendChild(m); }
-    m.textContent = document.getElementById('toestelInfo').textContent + tik + proef; m.hidden = false; clearTimeout(tt); tt = setTimeout(() => { m.hidden = true; }, 15000); };
+    m.textContent = document.getElementById('toestelInfo').textContent + tik + proef; m.hidden = false; clearTimeout(tt); tt = setTimeout(() => { m.hidden = true; }, duur || 15000); };
   addEventListener('touchstart', e => { const m = document.getElementById('duoMeet'); if (!m || m.hidden) return; const a = e.touches[0], el = document.elementFromPoint(a.clientX, a.clientY);
-    tik = ' · tik ' + Math.round(a.clientX) + ',' + Math.round(a.clientY) + ' (scherm ' + Math.round(a.screenX) + ',' + Math.round(a.screenY) + ') raakt ' + naam(el) + ' · doel ' + naam(e.target); toon(); }, true);
+    tik = ' · tik ' + Math.round(a.clientX) + ',' + Math.round(a.clientY) + ' (scherm ' + Math.round(a.screenX) + ',' + Math.round(a.screenY) + ') raakt ' + naam(el) + ' · doel ' + naam(e.target); toon(stap >= 0 ? 60000 : 0); }, true);
   const naam = el => { const m = el && el.closest && el.closest('[id]'); return m ? m.id : el ? el.tagName : 'niets'; };
   let lig = innerWidth > innerHeight, t = 0; addEventListener('resize', () => { const nu = innerWidth > innerHeight; if (nu !== lig) { lig = nu; clearTimeout(t); t = setTimeout(duw, 450); } });
   addEventListener('DOMContentLoaded', () => setTimeout(meet, 600)); }
