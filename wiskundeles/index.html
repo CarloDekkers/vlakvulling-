@@ -681,6 +681,9 @@ dialog.lessen .dkop h2{flex:0 1 auto;white-space:nowrap;overflow:hidden;text-ove
 #assenBalk .ab-vink::before{content:"";width:18px;height:18px;border-radius:6px;border:2px solid #cfc3ab;background:#fff center/12px no-repeat;box-sizing:border-box;flex:none}
 #assenBalk .ab-vink.aan{background:#e8f0fc;border-color:#b8cdf1;color:var(--blauw)}
 #assenBalk .ab-vink.aan::before{border-color:var(--blauw);background-color:var(--blauw);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.3l2.3 2.3 4.7-5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#assenBalk .ab-toetsen{display:none;grid-template-columns:repeat(7,1fr);gap:6px;padding:5px 0 6px}#assenBalk.typt .ab-toetsen{display:grid}#assenBalk.typt .ab-rij:not(.ab-bereik){display:none}
+#assenBalk .ab-toetsen button{height:44px;min-width:0;padding:0;font-size:19px;touch-action:manipulation;display:flex;align-items:center;justify-content:center}#assenBalk .ab-toetsen button:active{background:#ece4d3}#assenBalk .ab-toetsen .ab-tok{background:var(--blauw);border-color:var(--blauw);color:#fff}#assenBalk .ab-tok svg{width:24px;height:24px;stroke-width:3;stroke-linejoin:round}
+#assenBalk input.typt{border-color:var(--blauw);box-shadow:0 0 0 3px #1f5fd133}#assenBalk input.typt.nieuw{background:#dbe7fb}#assenBalk input:read-only{caret-color:transparent;-webkit-user-select:none;user-select:none}
 #assenBalk .ab-namen i{font-family:"Times New Roman",Times,serif;font-size:18px}
 #assenBalk .ab-vink i{font-family:"Times New Roman",Times,serif;font-size:17px}
 #assenBalk .ab-ok,#beeldBalk .ab-ok{background:var(--acc);border-color:var(--acc);color:#fff;padding:0 18px;font-weight:800}
@@ -1530,7 +1533,7 @@ Controleer: kloppen berekeningen en figuren, staat alles (ook svg) in één code
       <li><b>hoekteken</b>: teken een klein haakje in de hoek tussen twee lijnen; het komt precies in de hoek</li>
       <li><b>hoekboogje</b>: teken een boogje in een hoek tussen twee lijnen; zet bij Meer "Graden bij hoekboogjes" aan om het aantal graden erbij te krijgen</li>
       <li><b>gelijke zijden</b>: een kort streepje dwars over een zijde wordt een net streepje</li>
-      <li><b>assenstelsel met de knop</b>: tik in de bovenste balk op de knop met de assen en kies alle vier de kwadranten, alleen het eerste, of het eerste en tweede of eerste en vierde kwadrant. Papier en raster (lijntjes of puntjes) kies je daar ook. Daarna stel je onderin streepjes, getallen, <i>x</i> en <i>y</i> bij de assen en het bereik in. Sleep het vierkantje om groter of kleiner te maken en tik op het <b>groene vinkje</b>. Weghalen: het rode prullenbakje. Later verplaatsen: kies de <b>hand</b>, tik op een as en sleep het assenstelsel, waar je het ook vastpakt. Met <b>Instellingen</b> pas je de streepjes, getallen, letters en het bereik aan. Met de pen kun je gewoon in het assenstelsel tekenen zonder dat het verschuift.</li>
+      <li><b>assenstelsel met de knop</b>: tik in de bovenste balk op de knop met de assen en kies alle vier de kwadranten, alleen het eerste, of het eerste en tweede of eerste en vierde kwadrant. Papier en raster (lijntjes of puntjes) kies je daar ook. Daarna stel je onderin streepjes, getallen (bij elk streepje, of bij elk 2e, 3e, 4e of 5e), <i>x</i> en <i>y</i> bij de assen en het bereik in. Sleep het vierkantje om groter of kleiner te maken en tik op het <b>groene vinkje</b>. Weghalen: het rode prullenbakje. Later verplaatsen: kies de <b>hand</b>, tik op een as en sleep het assenstelsel, waar je het ook vastpakt. Met <b>Instellingen</b> pas je de streepjes, getallen, letters en het bereik aan. Met de pen kun je gewoon in het assenstelsel tekenen zonder dat het verschuift.</li>
       <li><b>assenstelsel</b>: teken met <b>Vormen</b> een kruis (een lange horizontale en een lange verticale lijn). Het krijgt het raster dat je het laatst bij de knop met de assen koos. Sleep de bolletjes om de assen langer te maken, het vierkantje om alles groter of kleiner te maken, het oranje bolletje om te verschuiven. Met het <b>groene vinkje</b> staat het vast.</li>
       <li><b>hyperbool met asymptoten</b>: teken in een assenstelsel eerst de twee asymptoten (een horizontale en een verticale lijn), dan met <b>Vormen</b> een tak. De asymptoten worden gestippeld; teken daarna de tweede tak.</li>
       <li><b>figuren verplaatsen en groter of kleiner maken</b>: kies de <b>hand</b> (of Vormen) en tik op een lijn, cirkel, ellips, veelhoek, boog of grafiek. Sleep het blauwe rondje met de vier pijltjes om te verplaatsen en het vierkantje om groter of kleiner te maken. Ook parabool, derde- en vierdegraads en sinus hebben dat rondje: daarmee schuif je de hele grafiek omhoog, omlaag, naar links of rechts; de oranje en open bolletjes blijven werken zoals altijd. Bij een lijn sleep je ook de uiteinden. Met de pen tik je er gewoon doorheen.</li>
@@ -1585,11 +1588,13 @@ Controleer: kloppen berekeningen en figuren, staat alles (ook svg) in één code
     <span class="ab-seg ab-namen"><button data-nm="" title="Geen letters bij de assen">geen</button><button data-nm="xy" title="x en y bij de assen"><i>x</i>,&thinsp;<i>y</i></button></span>
     <span class="ab-eind"><button data-r="lijnen" title="Geen assenstelsel: gewoon twee lijnen">twee lijnen</button><button data-r="weg" class="ab-weg" title="Dit assenstelsel weghalen" aria-label="Weghalen"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v5.5M14 11v5.5"/></svg></button><button data-r="klaar" class="ab-ok" title="Klaar" aria-label="Klaar"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.500L19 7.500"/></svg></button></span>
   </div>
-  <div class="ab-rij">
+  <div class="ab-rij" id="abElk"><span class="ab-k">getal bij elk</span><span class="ab-seg"><button data-ge="1">1e</button><button data-ge="2">2e</button><button data-ge="3">3e</button><button data-ge="4">4e</button><button data-ge="5">5e</button></span><span class="ab-k">streepje</span></div>
+  <div class="ab-rij ab-bereik">
     <span class="ab-groep"><span class="ab-k"><i>x</i></span><input id="abXmin" inputmode="decimal" title="x van"><span class="ab-k">t/m</span><input id="abXmax" inputmode="decimal" title="x tot en met"></span>
     <span class="ab-groep"><span class="ab-k"><i>y</i></span><input id="abYmin" inputmode="decimal" title="y van"><span class="ab-k">t/m</span><input id="abYmax" inputmode="decimal" title="y tot en met"></span>
     <span class="ab-groep"><span class="ab-k">per hokje</span><input id="abStap" inputmode="decimal" title="Hoeveel is één hokje"></span>
   </div>
+  <div class="ab-toetsen"><button data-tt="1">1</button><button data-tt="2">2</button><button data-tt="3">3</button><button data-tt="4">4</button><button data-tt="5">5</button><button data-tt="6">6</button><button data-tt="7">7</button><button data-tt="8">8</button><button data-tt="9">9</button><button data-tt="0">0</button><button data-tt="," title="Komma">,</button><button data-tt="-" title="Min of plus">−</button><button data-tt="wis" title="Laatste cijfer weg">⌫</button><button data-tt="ok" class="ab-tok" title="Invullen" aria-label="Invullen"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.500L19 7.500"/></svg></button></div>
 </div>
 <dialog id="grDemo" class="grdlg">
   <div class="dkop"><h2 id="grTitel">Grafische rekenmachine</h2><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -7667,12 +7672,14 @@ function assenBalkBij() {
   if (b.hidden === aan) b.hidden = !aan;
   b.classList.toggle('kort', !assenInstel); b.classList.toggle('sleept', !!sleep);   // aangetikt: een klein balkje, de instellingen pas als je erom vraagt; tijdens het slepen niets in de weg
   schaalEl.style.marginBottom = aan ? b.offsetHeight + 30 + 'px' : '';   // ruimte onderaan: ook iets op het laatste vel kun je boven de balk schuiven
+  if (!aan || !assenInstel) typVeld(null, true);
   if (!aan) { b.dataset.van = ''; return; }
   const q = greep.param;
   b.querySelectorAll('[data-r]').forEach(k => k.classList.toggle('aan', k.dataset.r === 'streep' && q.streep !== false || k.dataset.r === 'getal' && !!q.getal || k.dataset.r === 'pijl' && q.pijl === true));
   b.querySelectorAll('[data-nm]').forEach(k => k.classList.toggle('aan', k.dataset.nm === assenNamen(q)));
   b.dataset.bron = greep.bron ? 'ja' : 'nee';
   b.querySelector('[data-r="pijl"]').hidden = q.pijl !== true;   // alleen nog bij een ouder assenstelsel dat ze al had
+  $('abElk').hidden = !q.getal; $('abElk').querySelectorAll('[data-ge]').forEach(k => k.classList.toggle('aan', +k.dataset.ge === (q.getalElk || 1)));
   const br = assenBereik(q);
   $('abYmin').disabled = $('abYmax').disabled = yNorm(q); $('abStap').disabled = !!xLog(q);
   // de getallen alleen opnieuw invullen als het om een ander assenstelsel gaat of als je er niet in typt
@@ -7680,9 +7687,29 @@ function assenBalkBij() {
   if (xLog(q)) { br.xmin = 10 ** q.xdec[0]; br.xmax = 10 ** q.xdec[1]; }
   const sleutel = JSON.stringify(br) + (q.papier || '');
   if (b.dataset.van !== sleutel) { b.dataset.van = sleutel; const fm = v => String(+v.toPrecision(10)).replace('.', ',');
-    for (const [id, v] of [['abXmin', br.xmin], ['abXmax', br.xmax], ['abYmin', br.ymin], ['abYmax', br.ymax], ['abStap', br.stap]]) if (document.activeElement !== $(id)) $(id).value = q.papier && (id[3] === 'Y' && yLog(q) || id[3] === 'X' && xLog(q)) ? logGetal(v) : fm(v); }
-  for (const k of b.querySelectorAll('input')) k.style.width = k.value.length > 3 ? k.value.length * 9 + 14 + 'px' : '';   // een lang getal moet er helemaal in passen
-  assenBalkPlek();
+    for (const [id, v] of [['abXmin', br.xmin], ['abXmax', br.xmax], ['abYmin', br.ymin], ['abYmax', br.ymax], ['abStap', br.stap]]) if (document.activeElement !== $(id) || $(id).readOnly && typt !== $(id)) $(id).value = q.papier && (id[3] === 'Y' && yLog(q) || id[3] === 'X' && xLog(q)) ? logGetal(v) : fm(v); }
+  assenVakken(); assenBalkPlek();
+}
+function assenVakken() { for (const k of $('assenBalk').querySelectorAll('input')) k.style.width = k.value.length > 3 ? k.value.length * 9 + 14 + 'px' : ''; }   // een lang getal moet er helemaal in passen
+/* cijfertoetsen in de balk zelf: met de vinger of pen komt het toetsenbord van het toestel niet (dat lag over de balk heen en heeft op een iPhone geen min) */
+let typt = null, typtWas = '';
+function typVeld(k, laatStaan) {   // k = vakje dat nu gevuld wordt, null = klaar; laatStaan: niet meer invullen
+  if (k === typt) return;
+  const oud = typt, was = typtWas, b = $('assenBalk'); typt = null;
+  if (oud) {   // eerst het vorige vakje invullen (daarbij wordt het assenstelsel vervangen), dan pas het volgende kiezen
+    oud.classList.remove('typt', 'nieuw'); if (!k) oud.blur();
+    if (!laatStaan && oud.value !== was) { if (oud.value === '' || oud.value === '-') oud.value = was; else oud.dispatchEvent(new Event('change', { bubbles: true })); }
+  }
+  typt = k; if (k) { typtWas = k.value; k.classList.add('typt', 'nieuw'); }
+  b.classList.toggle('typt', !!k); assenVakken(); assenBalkPlek();
+}
+function typToets(t) {
+  if (!typt) return; if (t === 'ok') return typVeld(null);
+  const k = typt, vers = k.classList.contains('nieuw'); let w = k.value.replace('−', '-');
+  if (t === '-') w = vers ? '-' : w[0] === '-' ? w.slice(1) : '-' + w;
+  else if (t === 'wis') w = vers ? '' : w.slice(0, -1);
+  else { if (vers) w = ''; if (t === ',') { if (/[,.]/.test(w)) return; w = (w === '' || w === '-' ? w + '0' : w) + ','; } else if (w.length < 9) w += t; }
+  k.classList.remove('nieuw'); k.value = w; assenVakken(); assenBalkPlek();
 }
 /* bereik van een assenstelsel: hoeveel hokjes elke kant op, maal de waarde van een hokje */
 function assenBereik(q) {
@@ -10417,7 +10444,13 @@ function tekenAssen(ctx, l, dy) {
   // x onder de x-as, y links van de y-as; schuin, in het lettertype van de uitwerkingen
   const nm = assenNamen(q); if (nm) { ctx.font = `italic 30px ${SERIF}`; ctx.fillText(nm[0], bx && q.getal ? X1 + 14 : X1 - 6, oy + 24); ctx.fillText(nm[1], nm[1] === 'N' ? ox - 24 : ox - 20, Y0 + 8); }   // alleen als je het aanvinkt
   ctx.font = `${q.getal ? 22 : 24}px ${SERIF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  if (!q.papier) ctx.fillText(q.getal ? '0' : 'O', ox - 17, oy + 20);   // linksonder, vrij van beide assen
+  if (!q.papier && q.getal) {   // de 0 even groot als de andere getallen, linksonder en vrij van de assen en van de −1; is daar geen plek, dan geen 0
+    const f0 = Math.max(15, Math.min(24, e * 0.48)), st = q.stap || 1; ctx.font = `${f0}px ${SERIF}`; ctx.textAlign = 'right';
+    const w1 = ctx.measureText('−' + String(+st.toPrecision(10)).replace('.', ',')).width, om = q.getalElk || 1, w0 = f0 * 0.5;
+    const vrijX = X0 > ox - e || om > 1 || e < w1 + 8 || ox - e + w1 / 2 + 4 <= ox - 7 - w0, vrijY = Y1 < oy + e || om > 1 || e < f0 * 1.2 || oy + e - f0 * 0.36 - 4 >= oy + k + 4 + f0 * 0.7;
+    if (vrijX && vrijY) { ctx.textBaseline = 'alphabetic'; ctx.fillText('0', ox - 7, oy + k + 4 + f0 * 0.7); }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  } else if (!q.papier) ctx.fillText('O', ox - 17, oy + 20);   // linksonder, vrij van beide assen
   else if (!bx && q.getal) ctx.fillText('0', ox, oy + k + 4 + 11);   // de x-as begint gewoon bij 0; de y-as heeft zijn eigen begin
   if (yNorm(q)) { ctx.font = `${Math.max(15, Math.min(22, e * 0.45))}px ${SERIF}`; ctx.textAlign = 'left'; ctx.fillText('%', ox + 14, Y0 + 8); }
   ctx.restore();
@@ -10623,7 +10656,17 @@ function eindeWijzer(e) {
   tekenLive();
 }
 bord.addEventListener('pointerup', eindeWijzer);
+$('assenBalk').addEventListener('pointerdown', e => {
+  const k = e.target.closest('input'); if (k) { if (k !== typt) k.readOnly = e.pointerType !== 'mouse'; return; }
+  if (e.target.closest('[data-tt]')) e.preventDefault();   // het vakje blijft gekozen
+});
+document.addEventListener('pointerdown', e => { if (typt && !e.target.closest('#assenBalk')) typVeld(null); }, true);
 $('assenBalk').addEventListener('click', e => {
+  const vak = e.target.closest('input'); if (vak) { typVeld(vak.readOnly && !vak.disabled ? vak : null); return; }
+  const tt = e.target.closest('[data-tt]'); if (tt) return typToets(tt.dataset.tt);
+  typVeld(null);
+  const ge = e.target.closest('[data-ge]');
+  if (ge && greep && greep.vorm === 'assen') { wijzigAssen(q => { q.getalElk = +ge.dataset.ge; }); return; }
   const nm = e.target.closest('[data-nm]');
   if (nm && greep && greep.vorm === 'assen') { wijzigAssen(q => { q.namen = nm.dataset.nm || false; }); return; }
   const k = e.target.closest('[data-r]'); if (!k || !greep || greep.vorm !== 'assen') return;
@@ -10663,7 +10706,9 @@ $('assenBalk').addEventListener('change', e => {
   if (b.stap !== oud.stap && b.xmin === oud.xmin && b.xmax === oud.xmax && b.ymin === oud.ymin && b.ymax === oud.ymax) { const f = b.stap / oud.stap; b.xmin *= f; b.xmax *= f; b.ymin *= f; b.ymax *= f; }
   wijzigAssen(q => zetAssenBereik(q, b, false));
 });
-$('assenBalk').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') e.target.blur(); });
+$('assenBalk').addEventListener('keydown', e => { e.stopPropagation();
+  if (typt) { const t = /^[0-9]$/.test(e.key) ? e.key : { ',': ',', '.': ',', '-': '-', Backspace: 'wis', Enter: 'ok' }[e.key]; if (t) { e.preventDefault(); typToets(t); } else if (e.key === 'Tab') typVeld(null); return; }   // een los toetsenbord werkt ook
+  if (e.key === 'Enter') e.target.blur(); });
 $('assenKnop').addEventListener('click', e => { e.stopPropagation(); sluitPenPaneel(); $('assenPaneel').hidden ? openAssenPaneel() : sluitAssenPaneel(); });
 $('assenPaneel').addEventListener('click', e => {
   e.stopPropagation(); const b = e.target.closest('button'); if (!b) return;
