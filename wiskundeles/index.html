@@ -1065,7 +1065,7 @@ body.begin-open #melding{z-index:970}
 #duoKop,#duoGreep{display:none}
 /* ===== opengevouwen iPhone Duo (html.duo-toestel) =====
    geen lege ruimte boven de balk (iOS zet de klok en wifi rechtsboven in een los eilandje); rechtsboven blijft vrij voor camera en klok */
-html.duo-boven{--sat:0px}html.duo-boven.duo-laag{--sat:env(safe-area-inset-top)}
+html.duo-boven{--sat:0px}html.duo-boven.duo-laag{--sat:env(safe-area-inset-top);height:calc(100% + var(--gat,0px))}   /* te laag venster: de pagina zelf wordt zo hoog als het scherm, anders tekent iOS de onderste strook niet */
 html.duo-toestel #balk{padding-right:84px}html.duo-toestel body.duo-staand #balk{padding-right:20vw}html.duo-toestel body.bschaal #balk{padding-right:calc(84px / var(--bs))}html.duo-toestel body.duo-staand.bschaal #balk{padding-right:calc(20vw / var(--bs))}   /* staand liggen de klok en wifi naast elkaar: breder vrijhouden */html.duo-toestel body:not(.duo) .bg-kop,html.duo-toestel body.duo-vol .bg-kop{padding-right:76px}   /* in de smalle kolom links niet: daar staat geen klok */
 html.duo-toestel #menuKnop,html.duo-toestel #duoGreep,html.duo-toestel #stapZweef #stapKnop{display:none!important}   /* de opgaven zitten onder de knop met de vierkantjes; verder tikken = op het bord tikken */
 html.duo-toestel #stapZweef{flex-direction:column}
@@ -1786,17 +1786,20 @@ if (document.documentElement.classList.contains('duo-boven')) { const el = docum
   const goed = () => lvh() - innerHeight <= 8;
   // helpt het duwtje niet, dan blijft iOS staand de bovenste strook als klokbalk zien: tikken daar komen niet bij de app aan. De knoppenbalk schuift dan onder die strook (html.duo-laag), zodat de knoppen werken
   const laagBij = () => { const laag = !goed(); if (el.classList.contains('duo-laag') !== laag) { el.classList.toggle('duo-laag', laag); dispatchEvent(new Event('resize')); } };
-  const duw = () => { const vp = document.querySelector('meta[name=viewport]'); clearTimeout(pt); vp.content = VP0.replace(', viewport-fit=cover', ''); setTimeout(() => { vp.content = VP0; setTimeout(() => { meet(); laagBij(); toon(); }, 400); }, 80); };
+  const duw = () => { const vp = document.querySelector('meta[name=viewport]'); clearTimeout(pt); vp.content = VP0.replace(', viewport-fit=cover', ''); setTimeout(() => { vp.content = VP0; setTimeout(() => { meet(); if (goed()) { laagBij(); toon(); return; } kleurDuw(); }, 400); }, 80); };
+  // tweede duwtje: de themakleur even anders, dan werkt iOS de klokbalk bij en rekent het de randen opnieuw uit
+  const kleurDuw = () => { const tc = document.querySelector('meta[name=theme-color]'), k = tc && tc.content; if (tc) { tc.content = '#f3eee3'; setTimeout(() => { tc.content = k; }, 120); } setTimeout(() => { meet(); laagBij(); toon(); }, 520); };
+  let ht = 0; addEventListener('resize', () => { clearTimeout(ht); ht = setTimeout(() => { meet(); laagBij(); }, 900); });
   const toon = () => { if (typeof toestelInfoBij === 'function') toestelInfoBij(); };   // de meetregel in Meer bijwerken
   let lig = innerWidth > innerHeight, t = 0; addEventListener('resize', () => { const nu = innerWidth > innerHeight; if (nu !== lig) { lig = nu; clearTimeout(t); t = setTimeout(duw, 450); } });
   addEventListener('DOMContentLoaded', () => setTimeout(() => { meet(); laagBij(); }, 600)); }
 /* Duo: extra maten in de meetregel (venster bij het opstarten, schermranden). Een icoon van vóór de instelling 'tot bovenaan' geeft na draaien een lege strook: opnieuw op het beginscherm zetten lost dat op */
 function duoMeetExtra() { const m = (css) => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:1px;visibility:hidden;height:' + css; document.body.appendChild(d); const h = Math.round(d.offsetHeight); d.remove(); return h; };
   return ' · bij start ' + (window.duoStart || '?') + ' · vh ' + m('100vh') + ' lvh ' + m('100lvh') + ' svh ' + m('100svh') + ' dvh ' + m('100dvh') + ' · randen ' + ['top', 'right', 'bottom', 'left'].map(k => m('env(safe-area-inset-' + k + ')')).join('/')
-    + ' · gat ' + (document.documentElement.style.getPropertyValue('--gat') || '0') + ' · buiten ' + outerWidth + ' × ' + outerHeight + ' · vrij ' + screen.availWidth + ' × ' + screen.availHeight + ' · ' + (navigator.standalone ? 'app' : 'Safari') + ' · hoek ' + ((screen.orientation && screen.orientation.angle) ?? '?'); }
+    + ' · gat ' + (document.documentElement.style.getPropertyValue('--gat') || '0') + ' · pagina ' + document.documentElement.scrollHeight + '/' + Math.round(document.documentElement.getBoundingClientRect().height) + ' · buiten ' + outerWidth + ' × ' + outerHeight + ' · vrij ' + screen.availWidth + ' × ' + screen.availHeight + ' · ' + (navigator.standalone ? 'app' : 'Safari') + ' · hoek ' + ((screen.orientation && screen.orientation.angle) ?? '?'); }
 // Duo: na het draaien schuift iOS de pagina soms een stukje omlaag (een lege strook boven); terugzetten
 if (document.documentElement.classList.contains('duo-boven')) { const terug = () => { scrollTo(0, 0); document.documentElement.scrollTop = document.body.scrollTop = 0; };
-  addEventListener('resize', () => { terug(); setTimeout(terug, 250); setTimeout(terug, 700); }); addEventListener('orientationchange', () => setTimeout(terug, 300)); }
+  addEventListener('resize', () => { terug(); setTimeout(terug, 250); setTimeout(terug, 700); }); addEventListener('orientationchange', () => setTimeout(terug, 300)); addEventListener('scroll', () => { if (scrollY || document.documentElement.scrollTop) terug(); }, { passive: true }); }
 // opengevouwen iPhone Duo (of ?duo=1): dwars twee helften, links het rooster of de opgaven en rechts het bord; staand gewoon zoals op de iPad
 const DUO = (() => { const q = new URLSearchParams(location.search).get('duo'); if (q) return q === '1';
   if (TELEFOON) return false;
