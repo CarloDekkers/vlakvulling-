@@ -11031,6 +11031,9 @@ function duoKol(k, stil) {
 }
 // Duo liggend: het paneel links in drie standen (een derde, de helft, het hele scherm) of dicht; rooster en opgaven passen hun indeling aan de breedte aan
 const duoStandNu = () => duo.kol === 'dicht' || document.body.classList.contains('duo-dicht') ? 'dicht' : duo.vol ? 'vol' : duo.half ? 'helft' : 'derde';
+/* Duo: bij elke wissel van stand (dicht, een derde, de helft, heel) gaat een ingezoomd bord terug naar het hele blad in beeld */
+if (DUO) { const s0 = duoStand, k0 = duoKol; let t = 0; const pas = () => { clearTimeout(t); t = setTimeout(() => { if (duoAan() && !document.body.classList.contains('duo-sleept') && !$('huisKnop').hidden) { stopGlijden(); zoomStap(0); } }, 150); };
+  duoStand = function (s) { const r = s0(s); pas(); return r; }; duoKol = function (k) { const r = k0(k); pas(); return r; }; }
 function duoStand(s) {
   if (!duoAan()) return;
   if (s === 'dicht') { duo.vol = false; return duoKol('dicht'); }
