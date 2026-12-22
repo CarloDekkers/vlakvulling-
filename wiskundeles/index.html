@@ -1780,21 +1780,24 @@ if (document.documentElement.classList.contains('duo-boven')) { const el = docum
     const gat = Math.max(0, Math.min(140, Math.round(hoort - innerHeight))), oud = parseFloat(el.style.getPropertyValue('--gat')) || 0;
     if (gat !== oud) { el.style.setProperty('--gat', gat + 'px'); dispatchEvent(new Event('resize')); } };
   const teLaag = () => Math.max(maat.kort, 0) && (innerWidth > innerHeight ? maat.kort : maat.lang) - innerHeight > 8;
-  // helpt geen duwtje (iOS tekent en tikt dan op verschillende plekken): opnieuw laden, zoals bij het opstarten; wat open stond komt terug. Hoogstens één keer per draai
-  const herlaad = () => { try { if (Date.now() - (+sessionStorage.getItem('duoHerlaad') || 0) < 8000) return; sessionStorage.setItem('duoHerlaad', Date.now());
-      sessionStorage.setItem('duoDraai', JSON.stringify({ t: Date.now(), begin: !$('begin').hidden, paneel: $('paneel').classList.contains('open'), vol: duo.vol })); bewaarBordNu(); bewaarInst(); } catch (e) { return; }
-    setTimeout(() => location.reload(), 150); };
-  const duw2 = () => { const vp = document.querySelector('meta[name=viewport]'), c = vp.content; vp.content = c.replace('initial-scale=1,', 'initial-scale=1, minimum-scale=1,'); setTimeout(() => { vp.content = c; setTimeout(() => { meet(); toon(); if (teLaag()) herlaad(); }, 400); }, 150); };   // tweede duwtje: de schaal vastzetten
-  const duw = () => { const vp = document.querySelector('meta[name=viewport]'), c = vp.content; vp.content = c.replace(', viewport-fit=cover', ''); setTimeout(() => { vp.content = c; setTimeout(() => { meet(); toon(); if (teLaag()) duw2(); }, 400); }, 80); };
+  // helpt het duwtje niet (staand rekent iOS met een verkeerde schaal: te laag venster, tikken komen verkeerd aan), dan achter elkaar andere instellingen van het venster proberen tot het klopt
+  const VP0 = document.querySelector('meta[name=viewport]').content, kortS = Math.min(screen.width, screen.height); let proef = '', pt = 0;
+  const lvh = () => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:1px;visibility:hidden;height:100lvh'; document.body.appendChild(d); const h = d.offsetHeight; d.remove(); return h; };
+  const goed = () => lvh() - innerHeight <= 8;
+  const PROEVEN = [['A', 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover'], ['B', 'width=' + kortS + ', initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover'],
+    ['C', 'width=' + kortS + ', user-scalable=no, viewport-fit=cover'], ['D', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, shrink-to-fit=no, viewport-fit=cover'], ['E', 'width=device-width, height=device-height, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover']];
+  const reeks = i => { const vp = document.querySelector('meta[name=viewport]'); if (goed()) { proef += ' · GOED'; meet(); toon(); return; } if (i >= PROEVEN.length) { vp.content = VP0; proef += ' · niets hielp'; meet(); toon(); return; }
+    vp.content = PROEVEN[i][1]; clearTimeout(pt); pt = setTimeout(() => { proef += ' · proef ' + PROEVEN[i][0] + ': ' + innerWidth + '×' + innerHeight + ' lvh ' + lvh(); dispatchEvent(new Event('resize')); toon(); reeks(i + 1); }, 700); };
+  const duw = () => { const vp = document.querySelector('meta[name=viewport]'); clearTimeout(pt); proef = ''; vp.content = VP0.replace(', viewport-fit=cover', ''); setTimeout(() => { vp.content = VP0; setTimeout(() => { meet(); toon(); if (!goed()) reeks(0); }, 400); }, 80); };
   // tijdelijk: na het draaien staat de meetregel 15 tellen in beeld (zonder tikken), met de plek van je laatste tik en wat de app daar raakt
   let tik = '', tt = 0; const toon = () => { if (typeof toestelInfoBij !== 'function') return; toestelInfoBij(); let m = document.getElementById('duoMeet');
     if (!m) { m = document.createElement('div'); m.id = 'duoMeet'; m.style.cssText = 'position:fixed;left:8px;top:70px;max-width:calc(100vw - 16px);box-sizing:border-box;padding:8px 10px;border-radius:10px;background:#fffbe8;border:1px solid #cfc6b4;font:600 11px/1.45 Nunito,system-ui,sans-serif;color:#2e2a23;z-index:2147483647;pointer-events:none'; document.body.appendChild(m); }
-    m.textContent = document.getElementById('toestelInfo').textContent + tik; m.hidden = false; clearTimeout(tt); tt = setTimeout(() => { m.hidden = true; }, 15000); };
+    m.textContent = document.getElementById('toestelInfo').textContent + tik + proef; m.hidden = false; clearTimeout(tt); tt = setTimeout(() => { m.hidden = true; }, 15000); };
   addEventListener('touchstart', e => { const m = document.getElementById('duoMeet'); if (!m || m.hidden) return; const a = e.touches[0], el = document.elementFromPoint(a.clientX, a.clientY);
     tik = ' · tik ' + Math.round(a.clientX) + ',' + Math.round(a.clientY) + ' (scherm ' + Math.round(a.screenX) + ',' + Math.round(a.screenY) + ') raakt ' + naam(el) + ' · doel ' + naam(e.target); toon(); }, true);
   const naam = el => { const m = el && el.closest && el.closest('[id]'); return m ? m.id : el ? el.tagName : 'niets'; };
   let lig = innerWidth > innerHeight, t = 0; addEventListener('resize', () => { const nu = innerWidth > innerHeight; if (nu !== lig) { lig = nu; clearTimeout(t); t = setTimeout(duw, 450); } });
-  addEventListener('DOMContentLoaded', () => setTimeout(() => { meet(); if (Date.now() - (+sessionStorage.getItem('duoHerlaad') || 0) < 8000) { tik = ' · NA HERLADEN'; toon(); } }, 600)); }
+  addEventListener('DOMContentLoaded', () => setTimeout(meet, 600)); }
 /* Duo: extra maten in de meetregel (venster bij het opstarten, schermranden). Een icoon van vóór de instelling 'tot bovenaan' geeft na draaien een lege strook: opnieuw op het beginscherm zetten lost dat op */
 function duoMeetExtra() { const m = (css) => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:1px;visibility:hidden;height:' + css; document.body.appendChild(d); const h = Math.round(d.offsetHeight); d.remove(); return h; };
   return ' · bij start ' + (window.duoStart || '?') + ' · vh ' + m('100vh') + ' lvh ' + m('100lvh') + ' svh ' + m('100svh') + ' dvh ' + m('100dvh') + ' · randen ' + ['top', 'right', 'bottom', 'left'].map(k => m('env(safe-area-inset-' + k + ')')).join('/')
@@ -10935,13 +10938,6 @@ function duoKol(k, stil) {
   duoVolBij(); dispatchEvent(new Event('resize'));
 }
 // Duo: agenda of opgaven over het hele scherm (staand altijd, liggend bij het opstarten) of als kolom van een derde naast het bord
-function duoNaDraai() {   // na opnieuw laden door het draaien: terug naar wat open stond
-  let s = null; try { s = JSON.parse(sessionStorage.getItem('duoDraai') || 'null'); sessionStorage.removeItem('duoDraai'); } catch (e) {}
-  if (!DUO || !s || Date.now() - s.t > 15000) return false;
-  if (s.begin) naarBegin(!!s.vol);
-  else if (s.paneel) { duo.vol = !!s.vol; openPaneel(); }
-  else { duo.kol = 'dicht'; if (duoAan()) duoKol('dicht'); }
-  return true; }
 function duoVolBij() { if (!DUO) return; const bd = document.body, open = !$('begin').hidden || $('paneel').classList.contains('open');
   if ($('begin').hidden) { bd.classList.remove('begin-open'); $('bgWaas').hidden = true; }   // nooit een waas over het bord zonder de agenda erbij
   const vol = open && (duo.vol || !duoAan()); bd.classList.toggle('duo-vol', vol); duoMedia(duoAan() && !vol); }
@@ -12061,7 +12057,7 @@ for (const l of bordData.lijnen) if (l.y0 == null) grenzen(l);
 document.body.classList.toggle('streep', !!inst.streep); zetTool(inst.tool); toonPenKnop(); zetAchtergrond(inst.achtergrond); zetBalkPlek(inst.balk); zetZoom(inst.zoom);
 zetTool('hand');   // de app begint altijd met het handje (aanwijzen en schuiven)
 knoppenBij();
-laadEigen().then(() => { tekenBlokken(); vulBoeken(); requestAnimationFrame(bordBovenaan); duoNaDraai() || naarBegin(true); wolkZetStatus(wolkStatus); if (wolk.soort) wolkNu(); });   // de app begint altijd met het beginscherm
+laadEigen().then(() => { tekenBlokken(); vulBoeken(); requestAnimationFrame(bordBovenaan); naarBegin(true); wolkZetStatus(wolkStatus); if (wolk.soort) wolkNu(); });   // de app begint altijd met het beginscherm
 document.fonts && document.fonts.ready.then(schaal);
 if (!opslag.lees('uitlegGezien', false)) { opslag.schrijf('uitlegGezien', true); $('uitleg').showModal(); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
