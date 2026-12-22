@@ -1112,6 +1112,7 @@ html.duo-toestel body.duo #begin .bg-slot .splus{display:none}html.duo-toestel b
 /* Duo: de zwevende knoppen rechts allemaal in dezelfde zachte kleur als het huisje */
 html.duo-toestel #stapZweef #stapTerug svg{fill:#5f6f4a;stroke:#5f6f4a}html.duo-toestel #eilandTerug{opacity:1}html.duo-toestel #eilandTerug.stil{opacity:0}html.duo-toestel #duoSleep i{background:#5f6f4a}html.duo-toestel #begin .bg-zweef button{color:#5f6f4a}html.duo-toestel #begin .bg-zweef button:not(.bg-nieuw) svg,html.duo-toestel #begin .bg-zweef button:not(.bg-nieuw) svg *{fill:#5f6f4a!important;stroke:none!important}html.duo-toestel #begin .bg-zweef .bg-nieuw svg{stroke:#5f6f4a}html.duo-toestel body.duo.duo-dicht #beginKnop svg{stroke:#5f6f4a}
 html.duo-toestel #eilandKop{order:99}html.duo-toestel body.eiland #eiland{padding:4px 3px 0}   /* het greepje onderaan: bovenaan zitten de klok en wifi */
+html.duo-toestel body.duo-staand :is(#eiland,#eilandTerug){display:none!important}   /* Duo staand: niet tekenen, dus geen tekenbalk en geen potloodje */
 html.duo-toestel #huisKnop{transition:opacity .5s ease}html.duo-toestel #huisKnop.stil{opacity:0;pointer-events:none;transition:opacity 1.2s ease}
 body.duo{--duoL:50vw}html.duo-toestel body.duo:not(.duo-dicht):not(.duo-vol){--duoL:33.333vw}body.duo.duo-dicht{--duoL:0px}body.duo.duo-vol{--duoL:100vw}
 body.duo #balk,body.duo #bord{left:var(--duoL)}
@@ -11568,13 +11569,13 @@ const eilandVorm = (x, y) => { if (DUO) { const b = $('bord').getBoundingClientR
 /* Duo: rechts onder elkaar het huisje (bij inzoomen), het potloodje (tekenbalk weg) en het pijltje terug; ze vervagen samen en komen terug bij een tik op het bord */
 function duoStapel() {
   const r = $('bord').getBoundingClientRect(), z = $('stapZweef'), t = $('eilandTerug'), h = $('huisKnop'), mx = r.right - 14 - 25;
-  let y = z.offsetWidth ? z.offsetTop : r.bottom - 14;   // offsetTop: zonder het wegzakken van het vervagen
+  let y = z.offsetWidth ? z.offsetTop : r.bottom - 14 - (document.body.classList.contains('duo-staand') ? 56 : 0);   // offsetTop: zonder het wegzakken van het vervagen
   if (document.body.classList.contains('eiland-weg') && t.offsetWidth) { y -= 54; t.style.left = Math.round(mx - 22) + 'px'; t.style.top = Math.round(y) + 'px'; }
   if (!h.hidden) { y -= 56; h.style.left = Math.round(mx - 23) + 'px'; h.style.top = Math.round(y) + 'px'; }
   y -= 76; document.body.style.setProperty('--grX', Math.round(mx - 13) + 'px'); document.body.style.setProperty('--grY', Math.round(y) + 'px');   // de greep van het paneel in hetzelfde rijtje
 }
 function plaatsStap() { const z = $('stapZweef'), r = $('bord').getBoundingClientRect(); if (!z.offsetWidth) return;
-  z.style.left = Math.round(r.right - z.offsetWidth - 14) + 'px'; const y = Math.round(r.bottom - z.offsetHeight - 14); z.style.top = r.bottom >= innerHeight - 1 ? `calc(${y}px - env(safe-area-inset-bottom))` : y + 'px'; if (DUO) duoStapel(); }
+  z.style.left = Math.round(r.right - z.offsetWidth - 14) + 'px'; const y = Math.round(r.bottom - z.offsetHeight - 14 - (DUO && document.body.classList.contains('duo-staand') ? 56 : 0)); z.style.top = r.bottom >= innerHeight - 1 ? `calc(${y}px - env(safe-area-inset-bottom))` : y + 'px'; if (DUO) duoStapel(); }
 let stapT = 0; function stapWek() { const z = $('stapZweef'), h = $('huisKnop'); z.classList.remove('stil'); if (DUO) h.classList.remove('stil'); clearTimeout(stapT); stapT = setTimeout(() => { z.classList.add('stil'); if (DUO) h.classList.add('stil'); }, 3500); }
 function plaatsEiland() {
   const e = $('eiland'), bd = $('bord'), p = inst.eiland || {};
