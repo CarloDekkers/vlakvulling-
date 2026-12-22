@@ -1057,7 +1057,7 @@ body.begin-open #melding{z-index:970}
 #duoKop,#duoGreep{display:none}
 /* ===== opengevouwen iPhone Duo (html.duo-toestel) =====
    geen lege ruimte boven de balk (iOS zet de klok en wifi rechtsboven in een los eilandje); rechtsboven blijft vrij voor camera en klok */
-html.duo-boven{--sat:0px}
+html.duo-boven{--sat:0px}html.duo-boven.duo-laag{--sat:env(safe-area-inset-top)}
 html.duo-toestel #balk{padding-right:84px}html.duo-toestel body.duo-staand #balk{padding-right:20vw}html.duo-toestel body.bschaal #balk{padding-right:calc(84px / var(--bs))}html.duo-toestel body.duo-staand.bschaal #balk{padding-right:calc(20vw / var(--bs))}   /* staand liggen de klok en wifi naast elkaar: breder vrijhouden */html.duo-toestel body:not(.duo) .bg-kop,html.duo-toestel body.duo-vol .bg-kop{padding-right:76px}   /* in de smalle kolom links niet: daar staat geen klok */
 html.duo-toestel #menuKnop,html.duo-toestel #duoGreep,html.duo-toestel #stapZweef #stapKnop{display:none!important}   /* de opgaven zitten onder de knop met de vierkantjes; verder tikken = op het bord tikken */
 html.duo-toestel #stapZweef{flex-direction:column}
@@ -1082,9 +1082,9 @@ body.duo.duo-dicht #duoGreep{display:flex;align-items:center;justify-content:cen
 #duoGreep svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 /* agenda of opgaven over het hele scherm (bij het opstarten, en staand altijd), met bovenaan de keuze Rooster | Opgaven */
 body.duo-vol.duo-vol{--duoL:100vw}
-body.duo-vol.duo-vol #duoKop{display:flex;position:fixed;left:0;top:0;width:100vw;height:52px;padding:0 76px 0 calc(14px + env(safe-area-inset-left));box-sizing:border-box;align-items:center;gap:8px;background:var(--bg);z-index:962;border-bottom:1px solid var(--line)}
-body.duo-vol.duo-vol #begin{inset:auto;left:0;top:52px;bottom:0;width:100vw;transform:none;max-height:none;border-radius:0;box-shadow:none;z-index:961}
-body.duo-vol.duo-vol #paneel{left:0;top:52px;width:100vw;transition:none;z-index:961;box-shadow:none}
+body.duo-vol.duo-vol #duoKop{display:flex;position:fixed;left:0;top:0;width:100vw;height:calc(52px + var(--sat));padding:var(--sat) 76px 0 calc(14px + env(safe-area-inset-left));box-sizing:border-box;align-items:center;gap:8px;background:var(--bg);z-index:962;border-bottom:1px solid var(--line)}
+body.duo-vol.duo-vol #begin{inset:auto;left:0;top:calc(52px + var(--sat));bottom:0;width:100vw;transform:none;max-height:none;border-radius:0;box-shadow:none;z-index:961}
+body.duo-vol.duo-vol #paneel{left:0;top:calc(52px + var(--sat));width:100vw;transition:none;z-index:961;box-shadow:none}
 body.duo-vol.duo-vol #bgWaas,body.duo-vol.duo-vol #scherm,body.duo-vol.duo-vol #paneelDicht{display:none}
 #bgWaas[hidden]{display:none}
 @media (min-width:761px){
@@ -1776,34 +1776,18 @@ if (document.documentElement.classList.contains('duo-boven')) { const el = docum
   const VP0 = document.querySelector('meta[name=viewport]').content, kortS = Math.min(screen.width, screen.height); let proef = '', pt = 0;
   const lvh = () => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:1px;visibility:hidden;height:100lvh'; document.body.appendChild(d); const h = d.offsetHeight; d.remove(); return h; };
   const goed = () => lvh() - innerHeight <= 8;
-  const PROEVEN = [['A', 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover'], ['B', 'width=' + kortS + ', initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover'],
-    ['C', 'width=' + kortS + ', user-scalable=no, viewport-fit=cover'], ['D', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, shrink-to-fit=no, viewport-fit=cover'], ['E', 'width=device-width, height=device-height, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover']];
-  const reeks = i => { const vp = document.querySelector('meta[name=viewport]'); if (goed()) { proef += ' · GOED'; meet(); toon(); return; } if (i >= PROEVEN.length) { vp.content = VP0; proef = ' · A–E hielpen niet'; meet(); tikProef(); return; }
-    vp.content = PROEVEN[i][1]; clearTimeout(pt); pt = setTimeout(() => { proef += ' · proef ' + PROEVEN[i][0] + ': ' + innerWidth + '×' + innerHeight + ' lvh ' + lvh(); dispatchEvent(new Event('resize')); toon(); reeks(i + 1); }, 700); };
-  /* tikproef: twee kruisjes op een bekende plek; waar komt je tik aan? Daarna bij de derde tik het toetsenbord even oproepen en bij de vierde volledig scherm vragen (beide laten iOS het venster opnieuw berekenen) */
-  let stap = -1; const KR = [[100, 300], [400, 600]];
-  const tikProef = () => { stap = 0; document.querySelectorAll('.duoKruis').forEach(x => x.remove());
-    KR.forEach(([x, y], i) => { const k = document.createElement('div'); k.className = 'duoKruis'; k.textContent = '✕ ' + (i + 1); k.style.cssText = 'position:fixed;left:' + (x - 9) + 'px;top:' + (y - 13) + 'px;font:900 22px/26px system-ui;color:#d22;z-index:2147483646;pointer-events:none;white-space:nowrap'; document.body.appendChild(k); });
-    proef += ' · TIK NU op kruisje 1, dan kruisje 2, dan nog twee keer ergens'; toon(60000); };
-  addEventListener('touchend', e => { if (stap < 0) return; const a = e.changedTouches[0], xy = Math.round(a.clientX) + ',' + Math.round(a.clientY);
-    if (stap < 2) { proef += ' · kruis ' + (stap + 1) + ' (' + KR[stap] + ') tik ' + xy; stap++; toon(60000); return; }
-    if (stap === 2) { stap = 3; const i = document.createElement('input'); i.style.cssText = 'position:fixed;left:8px;top:200px;width:80px;font-size:16px;opacity:.05;z-index:2147483645'; document.body.appendChild(i); i.focus();
-      setTimeout(() => { i.blur(); i.remove(); setTimeout(() => { proef += ' · toetsenbord: ' + innerWidth + '×' + innerHeight + (goed() ? ' GOED' : ''); meet(); toon(60000); }, 900); }, 1200); return; }
-    if (stap === 3) { stap = -1; const el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen; let u = 'kan niet';
-      if (f) try { const q = f.call(el); u = 'gevraagd'; if (q && q.catch) q.catch(er => { proef += ' (geweigerd)'; toon(60000); }); } catch (er) { u = 'fout'; }
-      setTimeout(() => { proef += ' · volledig scherm ' + u + ': ' + innerWidth + '×' + innerHeight + (goed() ? ' GOED' : ''); const x = document.exitFullscreen || document.webkitExitFullscreen; if (x && (document.fullscreenElement || document.webkitFullscreenElement)) try { x.call(document); } catch (er) {}
-        document.querySelectorAll('.duoKruis').forEach(k => k.remove()); meet(); toon(60000); }, 1200); } }, true);
-  window.duoTikProef = tikProef;
-  const duw = () => { const vp = document.querySelector('meta[name=viewport]'); clearTimeout(pt); proef = ''; stap = -1; document.querySelectorAll('.duoKruis').forEach(x => x.remove()); vp.content = VP0.replace(', viewport-fit=cover', ''); setTimeout(() => { vp.content = VP0; setTimeout(() => { meet(); toon(); if (!goed()) reeks(0); }, 400); }, 80); };
+  // helpt het duwtje niet, dan blijft iOS staand de bovenste strook als klokbalk zien: tikken daar komen niet bij de app aan. De knoppenbalk schuift dan onder die strook (html.duo-laag), zodat de knoppen werken
+  const laagBij = () => { const laag = !goed(); if (el.classList.contains('duo-laag') !== laag) { el.classList.toggle('duo-laag', laag); dispatchEvent(new Event('resize')); } };
+  const duw = () => { const vp = document.querySelector('meta[name=viewport]'); clearTimeout(pt); tik = ''; vp.content = VP0.replace(', viewport-fit=cover', ''); setTimeout(() => { vp.content = VP0; setTimeout(() => { meet(); laagBij(); toon(); }, 400); }, 80); };
   // tijdelijk: na het draaien staat de meetregel 15 tellen in beeld (zonder tikken), met de plek van je laatste tik en wat de app daar raakt
   let tik = '', tt = 0; const toon = (duur) => { if (typeof toestelInfoBij !== 'function') return; toestelInfoBij(); let m = document.getElementById('duoMeet');
     if (!m) { m = document.createElement('div'); m.id = 'duoMeet'; m.style.cssText = 'position:fixed;left:8px;top:70px;max-width:calc(100vw - 16px);box-sizing:border-box;padding:8px 10px;border-radius:10px;background:#fffbe8;border:1px solid #cfc6b4;font:600 11px/1.45 Nunito,system-ui,sans-serif;color:#2e2a23;z-index:2147483647;pointer-events:none'; document.body.appendChild(m); }
-    m.textContent = document.getElementById('toestelInfo').textContent + tik + proef; m.hidden = false; clearTimeout(tt); tt = setTimeout(() => { m.hidden = true; }, duur || 15000); };
+    m.textContent = document.getElementById('toestelInfo').textContent + tik; m.hidden = false; clearTimeout(tt); tt = setTimeout(() => { m.hidden = true; }, duur || 15000); };
   addEventListener('touchstart', e => { const m = document.getElementById('duoMeet'); if (!m || m.hidden) return; const a = e.touches[0], el = document.elementFromPoint(a.clientX, a.clientY);
-    tik = ' · tik ' + Math.round(a.clientX) + ',' + Math.round(a.clientY) + ' (scherm ' + Math.round(a.screenX) + ',' + Math.round(a.screenY) + ') raakt ' + naam(el) + ' · doel ' + naam(e.target); toon(stap >= 0 ? 60000 : 0); }, true);
+    tik = ' · tik ' + Math.round(a.clientX) + ',' + Math.round(a.clientY) + ' (scherm ' + Math.round(a.screenX) + ',' + Math.round(a.screenY) + ') raakt ' + naam(el) + ' · doel ' + naam(e.target); toon(); }, true);
   const naam = el => { const m = el && el.closest && el.closest('[id]'); return m ? m.id : el ? el.tagName : 'niets'; };
   let lig = innerWidth > innerHeight, t = 0; addEventListener('resize', () => { const nu = innerWidth > innerHeight; if (nu !== lig) { lig = nu; clearTimeout(t); t = setTimeout(duw, 450); } });
-  addEventListener('DOMContentLoaded', () => setTimeout(meet, 600)); }
+  addEventListener('DOMContentLoaded', () => setTimeout(() => { meet(); laagBij(); }, 600)); }
 /* Duo: extra maten in de meetregel (venster bij het opstarten, schermranden). Een icoon van vóór de instelling 'tot bovenaan' geeft na draaien een lege strook: opnieuw op het beginscherm zetten lost dat op */
 function duoMeetExtra() { const m = (css) => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:1px;visibility:hidden;height:' + css; document.body.appendChild(d); const h = Math.round(d.offsetHeight); d.remove(); return h; };
   return ' · bij start ' + (window.duoStart || '?') + ' · vh ' + m('100vh') + ' lvh ' + m('100lvh') + ' svh ' + m('100svh') + ' dvh ' + m('100dvh') + ' · randen ' + ['top', 'right', 'bottom', 'left'].map(k => m('env(safe-area-inset-' + k + ')')).join('/')
