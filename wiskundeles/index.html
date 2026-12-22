@@ -1075,6 +1075,25 @@ html.duo-toestel body.duo-vol .pkop{padding-right:76px}
 /* Duo: 'Op het bord' klein bovenin het opgavenpaneel, de rest (nieuw, exporteren, importeren) achter de drie puntjes; geen balk meer onderaan */
 html.duo-toestel #paneel .pvoet,html.duo-toestel #nieuweOpgave{display:none}html.duo-toestel #paneel .pkop{gap:8px}html.duo-toestel #paneel .pkop h2{flex:1;min-width:0}html.duo-toestel body.duo:not(.duo-vol) #paneel .pkop h2{visibility:hidden;height:0;overflow:hidden}
 html.duo-toestel #paneel .pkop #opBord{flex:0 0 auto;height:38px;min-height:0;padding:0 13px;font-size:15px;border-radius:10px;white-space:nowrap;margin:0}html.duo-toestel #opBord .zet{display:none}html.duo-toestel #opBord::first-letter{text-transform:uppercase}html.duo-toestel #pMeer{flex:0 0 auto;width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:#fffdf8}html.duo-toestel #pMeer svg{fill:currentColor;stroke:none;width:20px;height:20px}
+/* Duo liggend: het paneel links in drie standen (een derde, de helft, het hele scherm), te verslepen met de greep op de rand */
+html.duo-toestel body.duo.duo-half:not(.duo-dicht):not(.duo-vol){--duoL:50vw}
+#duoSleep,#duoDoel{display:none}
+html.duo-toestel body.duo:not(.duo-dicht) #duoSleep{display:flex;align-items:center;justify-content:center;position:fixed;left:calc(var(--duoL) - 13px);top:calc(50% + 26px);transform:translateY(-50%);width:26px;height:68px;padding:0;border:1px solid var(--line);border-radius:13px;background:#fffaf0;box-shadow:0 2px 8px #0002;z-index:963;touch-action:none;cursor:ew-resize}
+#duoSleep i{width:4px;height:30px;border-radius:2px;background:#8a7f6c;pointer-events:none}
+html.duo-toestel body.duo.duo-vol #duoSleep{left:calc(100vw - 30px - env(safe-area-inset-right))}
+body.duo-sleept #duoDoel{display:block;position:fixed;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--acc) 14%,transparent);border-right:3px solid var(--acc);z-index:962;pointer-events:none}
+html.duo-toestel body.duo #beginKnop,html.duo-toestel body.duo #duoIn{display:none}   /* de greep en het menu met de drie puntjes nemen dit over */
+html:not(.duo-toestel) #meer .duoAlleen{display:none}
+/* Duo: de borden op een eigen rij onder de les, zodat de tijd en de klas de hele breedte houden; in de smalste stand alleen de begintijd */
+html.duo-toestel #begin .bg-slot.met{flex-wrap:wrap;row-gap:7px}
+html.duo-toestel #begin .bg-slot.met .stk{flex:1 1 100%}
+html.duo-toestel #begin .bg-slot.met .sdn{flex-direction:row;flex-wrap:wrap;flex:1 1 100%;justify-content:flex-start;align-items:flex-start;align-self:auto;gap:8px}
+html.duo-toestel #begin .bg-slot.met .sdn .bg-meer{order:9;margin-left:auto}
+html.duo-toestel body.duo:not(.duo-vol) #begin .bg-slot .stk{grid-template-columns:auto minmax(0,1fr);column-gap:8px}
+html.duo-toestel body.duo:not(.duo-vol):not(.duo-half) #begin .bg-slot .te{display:none}
+/* Duo, de helft: de opgaven in twee kolommen (hoofdstuk met paragrafen | opgaven) */
+html.duo-toestel body.duo.duo-half:not(.duo-vol) #lijst{flex:1 1 46%;min-width:0}html.duo-toestel body.duo.duo-half:not(.duo-vol) #lijst3{flex:1 1 54%;min-width:0}
+html.duo-toestel body.duo.duo-half:not(.duo-vol) #kolommen>div{padding:0 8px 10px}html.duo-toestel body.duo.duo-half:not(.duo-vol) #lijst .par-in{padding-left:0}html.duo-toestel body.duo.duo-half:not(.duo-vol) #lijst .par-k{flex-wrap:wrap;gap:2px 8px;padding:8px 2px 7px 6px;font-size:15px}html.duo-toestel body.duo.duo-half:not(.duo-vol) #lijst .par-k>span:not(.pijl):not(.aantal){flex:1 1 0;min-width:0}html.duo-toestel body.duo.duo-half:not(.duo-vol) #lijst .par-k .aantal{order:4;flex:0 0 auto;margin-right:100%;white-space:nowrap}html.duo-toestel body.duo.duo-half:not(.duo-vol) #lijst .hst-k{font-size:17px;gap:6px}html.duo-toestel body.duo.duo-half:not(.duo-vol) #lijst3 .opg{gap:7px;padding:6px 7px}html.duo-toestel body.duo.duo-half:not(.duo-vol) #lijst3 .opg .nr{font-size:16px;min-width:44px;padding:3px 4px}
 html.duo-toestel #eilandKop{order:99}html.duo-toestel body.eiland #eiland{padding:4px 3px 0}   /* het greepje onderaan: bovenaan zitten de klok en wifi */
 html.duo-toestel #huisKnop{transition:opacity .5s ease}html.duo-toestel #huisKnop.stil{opacity:0;pointer-events:none;transition:opacity 1.2s ease}
 body.duo{--duoL:50vw}html.duo-toestel body.duo:not(.duo-dicht):not(.duo-vol){--duoL:33.333vw}body.duo.duo-dicht{--duoL:0px}body.duo.duo-vol{--duoL:100vw}
@@ -1239,6 +1258,9 @@ body.duo-vol.duo-vol #bgWaas,body.duo-vol.duo-vol #scherm,body.duo-vol.duo-vol #
   <div class="mtabs"><button data-tab="bord" class="aan">Bord</button><button data-tab="weergave">Weergave</button><button data-tab="schrijven">Schrijven</button><button data-tab="balk"><span class="lang">Knoppenbalk</span><span class="kort">Balk</span></button></div>
   <div class="dinh menu-lijst mtab-inh">
     <div class="mtab macties" data-tab="bord">
+      <button data-actie="duoRooster" class="duoAlleen"><span class="mico"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg></span><span class="mt">Rooster<small>Je week en je klassen, naast het bord</small></span></button>
+      <button data-actie="duoOpgaven" class="duoAlleen"><span class="mico"><svg viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11"/><path d="M4.5 7h.01M4.5 12h.01M4.5 17h.01"/></svg></span><span class="mt">Opgaven<small>Opgaven kiezen en op het bord zetten</small></span></button>
+      <button data-actie="duoBord" class="duoAlleen"><span class="mico"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/></svg></span><span class="mt">Alleen het bord<small>Het bord over het hele scherm</small></span></button>
       <button data-actie="lesBewaar"><span class="mico"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg></span><span class="mt">Les opslaan<small>Het hele bord bij je lessen op dit apparaat, in een map naar keuze</small></span></button>
       <button data-actie="lesOpen"><span class="mico"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg></span><span class="mt">Les openen<small>Een les kiezen uit je lessen</small></span></button>
       <button data-actie="delen"><span class="mico"><svg viewBox="0 0 24 24"><path d="M12 15V3.5M8 7.5l4-4 4 4"/><path d="M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5H16"/></svg></span><span class="mt">Delen als pdf<small>Het bord als pdf: mailen, appen, bewaren in Bestanden of downloaden</small></span></button>
@@ -1672,6 +1694,7 @@ Controleer: kloppen berekeningen en figuren, staat alles (ook svg) in één code
 <div id="bgWaas" hidden></div>
 <div id="duoKop"><div class="duo-tabs"><button id="duoRooster" class="aan">Rooster</button><button id="duoOpg">Opgaven</button></div><button class="ik" id="duoIn" title="Inklappen: het bord over het hele scherm"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15M15.5 9.5l-2.5 2.5 2.5 2.5"/></svg></button></div>
 <button id="duoGreep" title="Rooster en opgaven weer naast het bord"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+<button id="duoSleep" title="Slepen: een derde, de helft of het hele scherm. Tikken: de volgende stand"><i></i></button><div id="duoDoel"></div>
 <div id="bgHwWolk" hidden></div>
 <div id="begin" hidden>
   <div class="bg-kop">
@@ -8629,7 +8652,7 @@ function bgSlot(ev, m, bij = [], hw = []) {   // een les uit het rooster; de bor
   bij = bij.filter(l => !lesLeeg(l));   // een leeg bord komt niet als plaatje in de agenda (tikken op de les opent het wel)
   const duimen = bij.map(l => `<span class="sd${l.id === bordData.lesId ? ' nu' : ''}" role="button" tabindex="0" data-les="${l.id}" title="${lsEsc(bordNaam(l, m))}"${l.duim ? ` style="background-image:url(${l.duim})"` : ''}></span>`).join('');
   const hwk = hw.map(bgHwKnop).join(''), meer = (ev.eigen ? `<button class="bg-meer" data-afspraak="${lsEsc(ev.u)}" title="Afspraak wijzigen of verwijderen">${MEER_SVG}</button>` : '');
-  return `<div class="bg-slot${m ? ' klas' : ''}${ev.eigen ? ' eigen' : ''}${ev.x ? ' vervallen' : ''}${tn ? ' toetsles' : ''}${!duimen && !meer && !alle.length ? ' kaal' : ''}${ev.s <= nu && ev.e > nu ? ' nu-les' : ev.e <= nu ? ' voorbij' : ''}${bij.length ? ' met' : ''}" role="button" tabindex="0" data-slot="${lsEsc(ev.u)}"${alle.length ? ` data-open="${(bij[0] || alle[0]).id}"` : ''}${k ? ` style="--kk:${k};--kl:${kl}"` : ''} title="${alle.length ? 'Bord openen' : ev.eigen ? 'Bord maken voor deze afspraak' : 'Bord maken voor deze les'}"><span class="stk"><span class="st">${uurMin(ev.s)}–${uurMin(ev.e)}${ev.p ? `<span class="sp1"> · ${lsEsc(ev.p)}</span>` : ''}${ev.x ? ' · vervalt' : ''}</span><span class="srij"><span class="sn">${lsEsc(roosterGroep(ev) ? klasNaam(roosterGroep(ev).naam) : tn || ev.t)}</span>${ev.p ? `<span class="sp2">${lsEsc(ev.p)}</span>` : ''}${hwk}</span>${bij.length ? (bij.some(l => l.naam && l.naam !== ev.t) ? `<span class="sb">${lsEsc(bij.map(l => l.naam).filter(Boolean).join(' · '))}</span>` : '') : ''}${ev.x && m && (alle.length || hw.length) ? `<button class="bg-schuif" data-schuif="${lsEsc(ev.u)}">Vervalt · naar volgende les</button>` : ''}</span>${duimen || meer || !alle.length ? `<span class="sdn">${meer}${duimen || (alle.length ? '' : '<span class="splus" aria-hidden="true">+</span>')}</span>` : ''}</div>`;
+  return `<div class="bg-slot${m ? ' klas' : ''}${ev.eigen ? ' eigen' : ''}${ev.x ? ' vervallen' : ''}${tn ? ' toetsles' : ''}${!duimen && !meer && !alle.length ? ' kaal' : ''}${ev.s <= nu && ev.e > nu ? ' nu-les' : ev.e <= nu ? ' voorbij' : ''}${bij.length ? ' met' : ''}" role="button" tabindex="0" data-slot="${lsEsc(ev.u)}"${alle.length ? ` data-open="${(bij[0] || alle[0]).id}"` : ''}${k ? ` style="--kk:${k};--kl:${kl}"` : ''} title="${alle.length ? 'Bord openen' : ev.eigen ? 'Bord maken voor deze afspraak' : 'Bord maken voor deze les'}"><span class="stk"><span class="st">${uurMin(ev.s)}<span class="te">–${uurMin(ev.e)}</span>${ev.p ? `<span class="sp1"> · ${lsEsc(ev.p)}</span>` : ''}${ev.x ? ' · vervalt' : ''}</span><span class="srij"><span class="sn">${lsEsc(roosterGroep(ev) ? klasNaam(roosterGroep(ev).naam) : tn || ev.t)}</span>${ev.p ? `<span class="sp2">${lsEsc(ev.p)}</span>` : ''}${hwk}</span>${bij.length ? (bij.some(l => l.naam && l.naam !== ev.t) ? `<span class="sb">${lsEsc(bij.map(l => l.naam).filter(Boolean).join(' · '))}</span>` : '') : ''}${ev.x && m && (alle.length || hw.length) ? `<button class="bg-schuif" data-schuif="${lsEsc(ev.u)}">Vervalt · naar volgende les</button>` : ''}</span>${duimen || meer || !alle.length ? `<span class="sdn">${meer}${duimen || (alle.length ? '' : '<span class="splus" aria-hidden="true">+</span>')}</span>` : ''}</div>`;
 }
 async function lesSchuif(u) {   // een les vervalt: het bord en het huiswerk naar de volgende les van die klas
   const ev = roosterEv(u); if (!ev) return; const mappen = await lsDoe('mappen', 'alle').catch(() => []), m = roosterKlas(ev, mappen); if (!m) return;
@@ -10941,6 +10964,17 @@ function duoKol(k, stil) {
   $('duoRooster').classList.toggle('aan', k === 'rooster'); $('duoOpg').classList.toggle('aan', k === 'opgaven');
   duoVolBij(); dispatchEvent(new Event('resize'));
 }
+// Duo liggend: het paneel links in drie standen (een derde, de helft, het hele scherm) of dicht; rooster en opgaven passen hun indeling aan de breedte aan
+const duoStandNu = () => duo.kol === 'dicht' || document.body.classList.contains('duo-dicht') ? 'dicht' : duo.vol ? 'vol' : duo.half ? 'helft' : 'derde';
+function duoStand(s) {
+  if (!duoAan()) return;
+  if (s === 'dicht') { duo.vol = false; return duoKol('dicht'); }
+  const k = duo.kol === 'dicht' ? (duo.kolWas || 'rooster') : duo.kol, bd = document.body;
+  duo.half = s === 'helft'; if (s !== 'vol') opslag.schrijf('duoHalf', duo.half); bd.classList.toggle('duo-half', duo.half);
+  if (s === 'vol') { if (k === 'rooster') return naarBegin(true); duo.vol = true; duoKol('opgaven'); vulLijst(); return; }
+  duo.vol = false; bd.classList.remove('begin-open'); $('bgWaas').hidden = true;
+  duoKol(k); if (k === 'rooster') bgToon(true); else vulLijst(); huiswerkKnopBij();
+}
 // Duo: agenda of opgaven over het hele scherm (staand altijd, liggend bij het opstarten) of als kolom van een derde naast het bord
 function duoVolBij() { if (!DUO) return; const bd = document.body, open = !$('begin').hidden || $('paneel').classList.contains('open');
   if ($('begin').hidden) { bd.classList.remove('begin-open'); $('bgWaas').hidden = true; }   // nooit een waas over het bord zonder de agenda erbij
@@ -10970,12 +11004,22 @@ $('duoRooster').addEventListener('click', () => duoKol('rooster'));
 $('duoOpg').addEventListener('click', () => duoKol('opgaven'));
 $('duoIn').addEventListener('click', () => duoKol('dicht'));
 $('duoGreep').addEventListener('click', () => { duoMaat(); if (!duoAan()) return duo.kolWas === 'opgaven' ? openPaneel() : naarBegin(); duoKol(duo.kolWas || 'rooster'); });   // staand (net gedraaid): gewoon het overzicht of de opgaven
+if (DUO) { duo.half = !!opslag.lees('duoHalf', false); document.body.classList.toggle('duo-half', duo.half);
+  const g = $('duoSleep'), dl = $('duoDoel'); let x0 = null, sleept = false, doel = null;   // de greep: slepen naar de dichtstbijzijnde stand, tikken voor de volgende
+  const plek = x => [['dicht', 0], ['derde', innerWidth / 3], ['helft', innerWidth / 2], ['vol', innerWidth]].reduce((a, b) => Math.abs(b[1] - x) < Math.abs(a[1] - x) ? b : a);
+  g.addEventListener('pointerdown', e => { x0 = e.clientX; sleept = false; doel = null; try { g.setPointerCapture(e.pointerId); } catch (er) {} e.preventDefault(); });
+  g.addEventListener('pointermove', e => { if (x0 === null || (!sleept && Math.abs(e.clientX - x0) < 8)) return; sleept = true; doel = plek(e.clientX);
+    document.body.classList.add('duo-sleept'); dl.style.width = Math.max(3, doel[1]) + 'px'; g.style.left = (e.clientX - 13) + 'px'; });
+  const los = e => { if (x0 === null) return; x0 = null; document.body.classList.remove('duo-sleept'); g.style.left = ''; if (e.type === 'pointercancel') return;
+    const nu = duoStandNu(); if (sleept) { if (doel && doel[0] !== nu) duoStand(doel[0]); } else duoStand(nu === 'derde' ? 'helft' : nu === 'helft' ? 'vol' : 'derde'); };
+  g.addEventListener('pointerup', los); g.addEventListener('pointercancel', los); }
 addEventListener('resize', duoMaat); duoMaat();
 // na draaien meldt iOS de nieuwe maat soms pas na de resize: nog eens kijken
 addEventListener('orientationchange', () => { for (const t of [150, 500, 1000]) setTimeout(() => { duoMaat(); dispatchEvent(new Event('resize')); }, t); });
 try { matchMedia('(orientation: landscape)').addEventListener('change', () => setTimeout(duoMaat, 50)); } catch (e) {}
-let wasSmal = window.innerWidth < 760 || duoAan();   // telefoon gedraaid: het menu wisselt tussen onder elkaar en stroken rechts
-window.addEventListener('resize', () => { const nu = window.innerWidth < 760 || duoAan(); if (nu !== wasSmal) { wasSmal = nu; if ($('paneel').classList.contains('open')) vulLijst(); } });
+const lijstVorm = () => duoAan() ? duoStandNu() : window.innerWidth < 760 ? 'smal' : 'breed';
+let wasSmal = lijstVorm();   // telefoon gedraaid: het menu wisselt tussen onder elkaar en stroken rechts
+window.addEventListener('resize', () => { const nu = lijstVorm(); if (nu !== wasSmal) { wasSmal = nu; if ($('paneel').classList.contains('open')) vulLijst(); } });
 $('menuKnop').addEventListener('click', openPaneel);
 $('paneelDicht').addEventListener('click', () => duoAan() ? duoKol('dicht') : sluitPaneel(true));
 if (DUO) { const k = document.querySelector('#paneel .pkop'), d = $('paneelDicht'); k.insertBefore($('opBord'), d);   // Duo: de knop naar de kop, met een menu voor wat je zelden gebruikt
@@ -11014,7 +11058,8 @@ function vulLijst() {
   const kop = [...groepen.values()].sort((a, b) => a.o.boek.localeCompare(b.o.boek, 'nl', { numeric: true }) || nrSort(a.o.hoofdstuk, b.o.hoofdstuk));
   const pijl = open => '<span class="pijl">›</span>', telGek = l => { const n = l.filter(o => gekozen.has(sleutel(o))).length; return n ? `<span class="gek">${n}</span>` : ''; };
   let k2 = '', k3 = '', kop2 = '', kop3 = '', kIn = '';
-  const smal = window.innerWidth < 760 || duoAan();   // smal scherm (telefoon staand): paragrafen en opgaven openen onder elkaar in plaats van in stroken rechts
+  const duoL = duoAan(), twee = duoL && duo.half && !duo.vol;   // Duo liggend: een derde onder elkaar, de helft in twee kolommen, het hele scherm in drie
+  const smal = duoL ? !(duo.half || duo.vol) : window.innerWidth < 760;   // smal scherm (telefoon staand): paragrafen en opgaven openen onder elkaar in plaats van in stroken rechts
   const item = o => {
     const th = o.soort === 'theorie', n = stappenVan(o).length;
     return `<div class="opg ${th ? 'th' : ''} ${gekozen.has(sleutel(o)) ? 'kies' : ''}" data-k="${esc(sleutel(o))}">
@@ -11039,10 +11084,10 @@ function vulLijst() {
       if (pOpen) kop3 = p; if (pOpen) k3 = `<div class="par-l">${l.map(item).join('')}</div>`;
       k2 += knop; kIn += knop + (pOpen ? k3 : '');
     }
-    if (smal) h += `<div class="par-in">${kIn}</div>`;
+    if (smal) h += `<div class="par-in">${kIn}</div>`; else if (twee) h += `<div class="par-in">${k2}</div>`;
     return h;
   }).join('') : `<div class="leeg-melding">Geen opgaven gevonden. Maak er een met <b>+ Nieuwe opgave</b>.</div>`;
-  if (smal) k2 = k3 = '';
+  if (smal) k2 = k3 = ''; if (twee) k2 = '';
   $('lijst2').innerHTML = k2 ? `<div class="kolkop">${esc(kop2)}</div>` + k2 : '';
   $('lijst3').innerHTML = k3 ? `<div class="kolkop">${esc(kop3)}</div>` + k3 : '';
   $('paneel').classList.toggle('k2', !!k2); $('paneel').classList.toggle('k3', !!k3);
@@ -11680,6 +11725,9 @@ $('meer').addEventListener('click', e => {
   if (a === 'penVorm') { inst.penVorm = !inst.penVorm; bewaarInst(); toonPen(); return; }
   if (a === 'alleenPen') { const aan = !(inst.alleenPen || penGezien); inst.alleenPen = aan; penGezien = aan && penGezien; opslag.schrijf('penGezien', penGezien); bewaarInst(); toonPen(); return; }
   $('meer').close();
+  if (a === 'duoRooster') { if (duoAan()) { duo.vol = false; duoKol('rooster'); } else naarBegin(); return; }
+  if (a === 'duoOpgaven') { if (duoAan()) { duo.vol = false; duoKol('opgaven'); } else openPaneel(); return; }
+  if (a === 'duoBord') { duoKol('dicht'); return; }
   if (a === 'leeg') voegBlokToe({ id: nieuwId(), soort: 'leeg' });
   else if (a === 'assen') openAssenPaneel();
   else if (a === 'afdrukken') drukAf();
