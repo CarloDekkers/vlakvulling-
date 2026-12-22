@@ -1082,7 +1082,7 @@ html.duo-toestel body.duo #duoSleep{display:flex;align-items:center;justify-cont
 #duoSleep i{width:4px;height:28px;border-radius:2px;background:var(--ink);pointer-events:none}
 html.duo-toestel body.duo #duoSleep.stil{opacity:.3;transition:opacity 1.2s ease}
 /* het hele scherm of alleen het bord: de greep rechts boven de zwevende knoppen, of aan de linkerrand */
-html.duo-toestel body.duo.duo-vol #duoSleep{left:auto;right:calc(env(safe-area-inset-right) + 22px);top:auto;bottom:calc(env(safe-area-inset-bottom) + 150px);margin-top:0}
+html.duo-toestel body.duo.duo-vol #duoSleep{left:auto;right:26px;top:auto;bottom:calc(env(safe-area-inset-bottom) + 150px);margin-top:0}
 html.duo-toestel body.duo.duo-dicht #duoSleep{left:var(--grX,calc(100vw - 52px));top:var(--grY,calc(100% - 200px));margin-top:0}   /* alleen het bord: in het rijtje rechts, boven de knoppen die vervagen (duoStapel) */
 body.duo-sleept #paneel{overflow:hidden}body.duo-sleept #kolommen>div{min-width:0!important}
 body.duo-sleept #duoSleep{opacity:1!important}
@@ -1093,7 +1093,7 @@ html.duo-toestel #begin .bg-slot .sb{display:none}   /* een les heeft geen eigen
 html.duo-toestel #begin .bg-slot .sd{width:26px;border-width:1.5px;border-radius:4px}html.duo-toestel body.duo:not(.duo-vol) #begin .bg-slot.met .sdn{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px;max-width:64px}html.duo-toestel body.duo:not(.duo-vol) #begin .bg-slot.met .sd{width:28px}html.duo-toestel body.duo:not(.duo-vol):not(.duo-half) #begin .bg-slot.met .sdn{max-width:28px}
 html.duo-toestel body.duo:not(.duo-vol):not(.duo-half) #begin .bg-slot .sn{font-size:14.5px;padding:2px 7px}html.duo-toestel body.duo:not(.duo-vol):not(.duo-half) #begin .bg-slot{gap:5px}html.duo-toestel body.duo:not(.duo-vol):not(.duo-half) #begin .bg-slot .srij{gap:5px}
 html.duo-toestel #paneel:not(.k2):not(.k3) #lijst{flex:1 1 auto}   /* één kolom: over de hele breedte */
-html.duo-toestel #begin .bg-zweef{right:calc(env(safe-area-inset-right) + 6px)}
+html.duo-toestel #begin .bg-zweef{right:10px}   /* recht onder de klok en het wifi-teken (midden op 39 px van de rand), net als de knoppen op het bord */
 html.duo-toestel body.duo:not(.duo-vol) #begin .bg-inh{overflow-x:hidden;touch-action:pan-y}html.duo-toestel #kolommen>div{overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain}   /* scrollen gaat recht omlaag, zonder zijwaarts wiebelen */
 html:not(.duo-toestel) #meer .duoAlleen{display:none}
 /* Duo: de borden op een eigen rij onder de les, zodat de tijd en de klas de hele breedte houden; in de smalste stand alleen de begintijd */
@@ -1102,6 +1102,7 @@ html.duo-toestel body.duo:not(.duo-vol):not(.duo-half) #begin .bg-slot .te{displ
 /* Duo, de helft: de opgaven in twee kolommen (hoofdstuk met paragrafen | opgaven) */
 html.duo-toestel body.duo.duo-half:not(.duo-vol) #lijst{flex:1 1 46%;min-width:0}html.duo-toestel body.duo.duo-half:not(.duo-vol) #lijst3{flex:1 1 54%;min-width:0}
 html.duo-toestel body.duo.duo-half:not(.duo-vol) #kolommen>div{padding:0 8px 10px}html.duo-toestel body.duo.duo-half:not(.duo-vol) #lijst .par-in{padding-left:0}html.duo-toestel body.duo.duo-half:not(.duo-vol) #lijst .par-k{flex-wrap:wrap;gap:2px 8px;padding:8px 2px 7px 6px;font-size:15px}html.duo-toestel body.duo.duo-half:not(.duo-vol) #lijst .par-k>span:not(.pijl):not(.aantal){flex:1 1 0;min-width:0}html.duo-toestel body.duo.duo-half:not(.duo-vol) #lijst .par-k .aantal{order:4;flex:0 0 auto;margin-right:100%;white-space:nowrap}html.duo-toestel body.duo.duo-half:not(.duo-vol) #lijst .hst-k{font-size:17px;gap:6px}html.duo-toestel body.duo.duo-half:not(.duo-vol) #lijst3 .opg{gap:7px;padding:6px 7px}html.duo-toestel body.duo.duo-half:not(.duo-vol) #lijst3 .opg .nr{font-size:16px;min-width:44px;padding:3px 4px}
+html.duo-toestel body.duo .bg-kop,html.duo-toestel body.duo-vol .bg-kop{padding-top:12px}   /* het rooster staat al onder de tabs: de vrije strook bovenaan niet nog een keer erbij */
 html.duo-toestel #eilandKop{order:99}html.duo-toestel body.eiland #eiland{padding:4px 3px 0}   /* het greepje onderaan: bovenaan zitten de klok en wifi */
 html.duo-toestel #huisKnop{transition:opacity .5s ease}html.duo-toestel #huisKnop.stil{opacity:0;pointer-events:none;transition:opacity 1.2s ease}
 body.duo{--duoL:50vw}html.duo-toestel body.duo:not(.duo-dicht):not(.duo-vol){--duoL:33.333vw}body.duo.duo-dicht{--duoL:0px}body.duo.duo-vol{--duoL:100vw}
@@ -10987,7 +10988,8 @@ function duoStand(s) {
 // Duo: agenda of opgaven over het hele scherm (staand altijd, liggend bij het opstarten) of als kolom van een derde naast het bord
 function duoVolBij() { if (!DUO) return; const bd = document.body, open = !$('begin').hidden || $('paneel').classList.contains('open');
   if ($('begin').hidden) { bd.classList.remove('begin-open'); $('bgWaas').hidden = true; }   // nooit een waas over het bord zonder de agenda erbij
-  const vol = open && (duo.vol || !duoAan()); bd.classList.toggle('duo-vol', vol); duoMedia(duoAan() && !vol); }
+  const vol = open && (duo.vol || !duoAan()); bd.classList.toggle('duo-vol', vol); duoMedia(duoAan() && !vol);
+  if (open) { const ro = !$('begin').hidden; duo.kol = ro ? 'rooster' : 'opgaven'; $('duoRooster').classList.toggle('aan', ro); $('duoOpg').classList.toggle('aan', !ro); } }   // de tab volgt wat er te zien is (ook staand, na de knop terug naar het rooster)
 // het beginscherm in de smalle kolom: de indeling van een smal scherm (de mediaregels van het beginscherm gaan dan om)
 const duoMediaOrig = new WeakMap();
 function duoMedia(aan) {
