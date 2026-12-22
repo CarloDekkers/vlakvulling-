@@ -1118,10 +1118,20 @@ html.duo-toestel body.duo-staand #meer .mtabs .lang{display:none}html.duo-toeste
 html.duo-toestel .popup{z-index:965}html.duo-toestel.duo-vast dialog:not(.telgr){right:96px;width:min(100%,calc(100vw - 112px))}   /* Duo: vensters blijven links van de klok en het wifi-teken van iOS, zodat het kruisje vrij is */
 html.duo-toestel.duo-vast dialog.grdlg.duodemo{width:calc(100vw - 112px);box-sizing:border-box}.duodemo #grIntro,.duodemo #grKeuze,.duodemo #grBegin,.duodemo .grknoppen>span:last-child{display:none}.duodemo .grbody{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:14px;row-gap:8px}.duodemo .grrij{display:contents}.duodemo #grHuls{grid-column:1;grid-row:1/3}.duodemo #grScherm{grid-column:2;grid-row:1;justify-self:center}.duodemo .grbody>div:not(.grrij):not(#grIntro):not(#grEmuBalk){grid-column:2;grid-row:2;align-self:end}.duodemo #grUitleg{font-size:16px;line-height:1.35;margin-bottom:8px;padding:8px 12px}.duodemo .grknoppen{gap:4px;flex-wrap:nowrap}.duodemo .grknoppen button{height:40px;min-width:36px;padding:0 8px;font-size:14px;flex:none}.duodemo #grTempo{display:none}.duodemo #grZelf{font-size:13px;padding:0 7px;white-space:nowrap}.duodemo #grTeller{flex:1;min-width:0;margin:0;text-align:center;white-space:nowrap;font-size:13px}
 [data-actie="duo"]{display:none!important}   /* geen keuze meer: op de opengevouwen iPhone staat het altijd aan */
+/* geïnstalleerde app op de computer: de werkbalk loopt door in de titelbalk (html.wco); rechts (op een Mac links) blijft plek voor de knoppen van het venster */
+html.wco #balk{padding-right:max(8px,var(--wR))}html.wco body:not(.balk-onder) #balk .ruimte{order:1;align-self:stretch}html.wco #vooruit{display:none!important}
+html.wco body.duo-dicht #balk,html.wco body:not(.duo) #balk{padding-left:max(8px,var(--wL))}html.wco #duoKop.duo-kop{padding-left:max(14px,var(--wL))}
+html.wco body:is(.duo-vol,.duo-staand) #duoKop.duo-kop{padding-right:calc(var(--wR) + 70px)}html.wco #passerVenster.vol .pvkop{padding-right:max(8px,var(--wR))!important}
+html.wco dialog[open]{max-height:calc(100dvh - 2 * var(--wH) - 8px)!important}
+html.wco:has(body.balk-onder){--sat:var(--wH)}html.wco body.balk-onder #bord{top:var(--sat)}
+html.wco body.balk-onder::before{content:'';position:fixed;left:0;right:0;top:0;height:var(--sat);background:var(--bg);z-index:19}
+/* hier versleep je het venster: het lege stuk van de balk en van de tabs; niet als er iets overheen ligt */
+html.wco:not(:has(dialog[open],#passerVenster.vol:not([hidden]))) body:is(.duo:not(.duo-vol),:not(.duo):has(#begin[hidden]):not(:has(#paneel.open))) #balk .ruimte,html.wco:not(:has(dialog[open])) body:is(.duo-vol,.duo-staand) #duoKop,html.wco:not(:has(dialog[open])) body.balk-onder::before{-webkit-app-region:drag;app-region:drag}html.wco #duoKop :is(button,.duo-tabs){-webkit-app-region:no-drag;app-region:no-drag}
+#meerExtra{display:flex;flex-wrap:wrap;gap:8px;margin:2px 20px 10px}#meerExtra:empty{display:none}#meerExtra button{display:flex;align-items:center;gap:7px;height:42px;padding:0 13px 0 9px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:15px;font-weight:700}#meerExtra button:disabled{opacity:.4}#meerExtra svg{width:22px;height:22px;fill:none;stroke:#5f6f4a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* computer: geen brede schuifbalken in de kolom met het rooster of de opgaven (schuiven met het wiel of slepen blijft werken); op het bord een smalle */
 html.duo-toestel :is(#bgInh,#bgTabs,#lijst,#lijst2,#lijst3,#kolommen,#kolommen>div,#paneel .pinh){scrollbar-width:none}html.duo-toestel :is(#bgInh,#bgTabs,#lijst,#lijst2,#lijst3,#kolommen,#kolommen>div,#paneel .pinh)::-webkit-scrollbar{display:none}
 html.duo-toestel #bord,html.duo-toestel dialog .dinh{scrollbar-width:thin;scrollbar-color:#cfc6b4 transparent}
-.alleen-duo{display:none}html.duo-toestel .alleen-duo{display:block}html.duo-toestel .niet-duo{display:none}
+.alleen-duo{display:none}html.duo-toestel .alleen-duo:not([hidden]){display:block}html.duo-toestel .niet-duo{display:none}
 #balk .duo-uit{display:none!important}#balk.duo-krap{gap:1px;padding-left:3px}#balk.duo-krap .groep{padding:0 2px;gap:0}#balk.duo-krap .ik{width:40px}
 html.duo-toestel #huisKnop{transition:opacity .5s ease}html.duo-toestel #huisKnop.stil{opacity:0;pointer-events:none;transition:opacity 1.2s ease}
 body.duo{--duoL:50vw}html.duo-toestel body.duo:not(.duo-dicht):not(.duo-vol){--duoL:33.333vw}body.duo.duo-dicht{--duoL:0px}body.duo.duo-vol{--duoL:100vw}
@@ -1496,7 +1506,8 @@ Controleer: kloppen berekeningen en figuren, staat alles (ook svg) in één code
     <p class="alleen-duo"><b>Rooster en opgaven naast het bord.</b> Sleep de rand tussen de kolom en het bord naar links of rechts (het groene stukje laat zien waar, maar je kunt de hele rand vastpakken): de kolom wordt een derde, de helft of het hele scherm. Sleep je hem helemaal naar links, dan zie je alleen het bord; het groene stukje blijft vaag aan de linkerrand staan om de kolom terug te halen. Verandert de indeling, dan past het blad zich weer aan de vrije breedte aan.</p>
     <p class="alleen-duo"><b>Stap voor stap.</b> Tik met het handje op de opgave voor de volgende stap. Terug gaat met het ronde knopje <b>◀</b> rechtsonder op het bord. Houd je <b>◀</b> even ingedrukt, dan verdwijnen alle stappen van alle opgaven en blijven de opgaven als vraag staan (ook via ••• , <b>Alle stappen verbergen</b>; terug met Ongedaan maken).</p>
     <p class="alleen-duo"><b>Tekenbalk en knopjes op het bord.</b> De pennen en kleuren staan in een losse tekenbalk naast het bord. Met het kruisje haal je hem weg; je staat dan meteen op het handje. Het <b>potloodje</b> rechtsonder haalt hem terug. Het <b>huisje</b> verschijnt als je hebt ingezoomd of geschoven en zet het blad terug. De knopjes rechtsonder vervagen na een paar tellen; tik op het bord en ze zijn er weer.</p>
-    <p class="alleen-duo"><b>Werkbalk boven het bord.</b> Is het bord smal, dan staan er minder knoppen in de balk. Wat er niet bij past, vind je onder de drie puntjes <b>•••</b>.</p>
+    <p class="alleen-duo"><b>Werkbalk boven het bord.</b> Is het bord smal, dan staan er minder knoppen in de balk. Wat er niet bij past, staat bovenaan bij de drie puntjes <b>•••</b>.</p>
+    <p class="alleen-duo" id="wcoUitleg" hidden><b>Balk in de titelbalk.</b> Gebruik je Wiskundeles als app op de computer, klik dan op het pijltje omhoog in de titelbalk, naast de knoppen van het venster. De werkbalk staat dan op dezelfde hoogte als het kruisje en je houdt meer bord over. Het venster versleep je aan het lege stuk van de balk.</p>
     <p class="alleen-duo"><b>Staand of dichtgeklapt.</b> Dan zie je het rooster, de opgaven of het bord over het hele scherm. Naar het bord ga je met de knop rechts naast de tabs <b>Rooster</b> en <b>Opgaven</b>; terug met het pijltje linksboven in de werkbalk.</p>
     <p class="niet-duo"><b>Opgaven op het bord.</b> Tik op <b>Opgaven</b>, kies een hoofdstuk en een paragraaf (ze openen rechts), tik de opgaven aan die je wilt en tik op <b>Zet op het bord</b>. Ze komen onder elkaar te staan.</p>
     <p class="niet-duo"><b>Stap voor stap.</b> Tik op de groene knop <b>▶</b> rechts in de balk voor de volgende stap, of op <b>◀</b> om terug te gaan. Met een presenter of het toetsenbord werkt ook: spatie, pijl rechts of Page Down. Terug: pijl links. Houd je <b>◀</b> even ingedrukt, dan verdwijnen alle stappen van alle opgaven en blijven de opgaven als vraag staan (ook via ••• , <b>Alle stappen verbergen</b>; terug met Ongedaan maken). De stappen gelden voor de opgave waar je het laatst op tikte of schreef. Met het handje kun je ook gewoon op de opgave tikken.</p>
@@ -1726,7 +1737,7 @@ Controleer: kloppen berekeningen en figuren, staat alles (ook svg) in één code
 <input type="file" id="roosterBestand" accept=".ics,text/calendar" hidden>
 
 <div id="bgWaas" hidden></div>
-<div id="duoKop"><div class="duo-tabs"><button id="duoRooster" class="aan">Rooster</button><button id="duoOpg">Opgaven</button></div><button class="ik" id="duoIn" title="Inklappen: het bord over het hele scherm"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15M15.5 9.5l-2.5 2.5 2.5 2.5"/></svg></button></div>
+<div id="duoKop" class="duo-kop"><div class="duo-tabs"><button id="duoRooster" class="aan">Rooster</button><button id="duoOpg">Opgaven</button></div><button class="ik" id="duoIn" title="Inklappen: het bord over het hele scherm"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15M15.5 9.5l-2.5 2.5 2.5 2.5"/></svg></button></div>
 <button id="duoGreep" title="Rooster en opgaven weer naast het bord"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
 <button id="duoSleep" title="Slepen: een derde, de helft of het hele scherm"><i></i></button>
 <div id="bgHwWolk" hidden></div>
@@ -4851,6 +4862,7 @@ function grOpen(regel, titel, hulp) {
   setTimeout(() => grSpeel(), 700);
 }
 /* toetsen en scherm naast elkaar en precies even hoog; alles past in het venster */
+function wcoHoog() { const h = document.documentElement; return h.classList.contains('wco') ? 2 * (parseInt(h.style.getPropertyValue('--wH')) || 0) : 0; }   // de vensterknoppen in de titelbalk vrijhouden
 function grMaat() {
   // toetsenbord (geschaald met transform: werkt in Safari en Chrome gelijk) en scherm even hoog naast elkaar, en alles binnen het venster
   const d = $('grDemo'); if (!d.open) return;
@@ -4870,7 +4882,7 @@ function grMaat() {
   };
   // eerst klein zetten, zodat de breedte van het venster niet door de oude maat wordt bepaald
   zet(120, false);
-  const vh = (window.visualViewport ? window.visualViewport.height : window.innerHeight);
+  const vh = (window.visualViewport ? window.visualViewport.height : window.innerHeight) - wcoHoog();
   const breed = Math.min(rij.clientWidth, window.innerWidth * 0.98 - 44 - (DUO_KLOK ? 100 : 0));
   const overig = d.scrollHeight - rij.offsetHeight + 6;
   let H = Math.min(vh * 0.94 - overig, (breed - 18) / (w0 / h0 + 1 / R), 680), onder = H < 260;
@@ -4889,7 +4901,7 @@ function grMaatDuo(pad, huls, sch, w0, h0) {
   d.classList.add('duodemo');
   const zet = (H, SH) => { const sc = H / h0; pad.style.transform = `scale(${sc.toFixed(4)})`; huls.style.width = w0 * sc + 'px'; huls.style.height = H + 'px'; sch.style.height = SH + 'px'; sch.style.width = SH / R + 'px'; };
   zet(120, 60);
-  const vh = window.visualViewport ? window.visualViewport.height : innerHeight;
+  const vh = (window.visualViewport ? window.visualViewport.height : innerHeight) - wcoHoog();
   let H = Math.min(vh * 0.94 - (d.offsetHeight - body.clientHeight) - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 4, 620);
   const kol = body.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - w0 * H / h0 - 14;
   blok.style.width = kol + 'px'; const was = ui.innerHTML; let m = 0;   // de uitleg zo hoog als de langste stap: zo verspringt er niets tijdens het afspelen
@@ -11785,6 +11797,7 @@ if (DUO) { const oud = plaatsPopup; plaatsPopup = function (pp, knop) { pp.style
   const kol = $('paneel').classList.contains('open') ? $('paneel') : $('begin'), L = kol.getBoundingClientRect().right; if (!(L > 0) || L > innerWidth - 120) return;
   pp.style.maxWidth = (innerWidth - L - 16) + 'px'; pp.style.left = Math.max(L + 8, Math.min(innerWidth - pp.offsetWidth - 8, parseFloat(pp.style.left) || 0)) + 'px'; }; }
 function plaatsPopup(pp, knop) {
+  if (!knop.offsetWidth && !knop.closest('#eiland')) knop = $('meerKnop');   // de knop past niet in de balk: bij de drie puntjes
   pp.style.maxHeight = pp.style.overflowY = '';
   if (knop.closest('#eiland')) {   // naast het eiland: rechts ervan, of links als daar geen ruimte is
     const e = $('eiland').getBoundingClientRect(), r = knop.getBoundingClientRect(), w = pp.offsetWidth, h = pp.offsetHeight;
@@ -11822,7 +11835,17 @@ function toonMeerTab(t) {
   document.querySelector('#meer .mtab-inh').scrollTop = 0;
 }
 document.querySelector('#meer .mtabs').addEventListener('click', e => { const k = e.target.closest('[data-tab]'); if (k) toonMeerTab(k.dataset.tab); });
-$('meerKnop').addEventListener('click', () => { toonPen(); toonMeerTab(meerTab); $('meer').showModal(); });
+/* knoppen die niet in de balk passen, staan bovenaan bij Meer */
+const MEER_EXTRA = { terug: 'Ongedaan maken', vooruit: 'Opnieuw', leegKnop: 'Ruimte erbij', assenKnop: 'Assenstelsel', passerKnop: 'Passer', duoBestand: 'Invoegen en delen', grKnop: 'Rekenmachine', schoonKnop: 'Wissen' };
+{ const d = document.createElement('div'); d.id = 'meerExtra'; document.querySelector('#meer .mtabs').before(d);
+  d.addEventListener('click', e => { const k = e.target.closest('[data-knop]'); if (!k) return; e.stopPropagation(); $('meer').close(); $(k.dataset.knop).click(); }); }
+function meerExtra() { $('meerExtra').innerHTML = !DUO ? '' : Object.keys(MEER_EXTRA).filter(id => $(id) && !$(id).offsetWidth).map(id => `<button data-knop="${id}"${$(id).disabled ? ' disabled' : ''}>${$(id).querySelector('svg').outerHTML}${MEER_EXTRA[id]}</button>`).join(''); }
+/* geïnstalleerde app op de computer: hoeveel plek de knoppen van het venster innemen */
+function titelbalk() { const w = navigator.windowControlsOverlay, h = document.documentElement, aan = !!(DUO && w && w.visible); h.classList.toggle('wco', aan);
+  if (aan) { const q = w.getTitlebarAreaRect(); h.style.setProperty('--wL', Math.round(q.x) + 'px'); h.style.setProperty('--wR', Math.max(0, Math.round(innerWidth - q.x - q.width)) + 'px'); h.style.setProperty('--wH', Math.round(q.y + q.height) + 'px'); }
+  pasBalkAan(); }
+if (DUO && navigator.windowControlsOverlay) { $('wcoUitleg').hidden = false; navigator.windowControlsOverlay.addEventListener('geometrychange', titelbalk); titelbalk(); }
+$('meerKnop').addEventListener('click', () => { meerExtra(); toonPen(); toonMeerTab(meerTab); $('meer').showModal(); });
 $('meer').addEventListener('click', e => {
   const b = e.target.closest('[data-actie]'); if (!b) return;
   const a = b.dataset.actie;
