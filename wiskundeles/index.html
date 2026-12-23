@@ -7328,7 +7328,7 @@ function rijIndeling(root = vel) {
     r.replaceChildren(...delen);
     const hs = delen.map(d => d.offsetHeight), tot = hs.reduce((x, y) => x + y, 0);
     if (tot <= hoog) return;
-    if (r.querySelector('.keten, .vgl')) return;   // berekeningen met de is-tekens onder elkaar: niet in smalle kolommen (leerlijn integreren)
+    if (r.querySelector('.keten, .vgl') || [...r.querySelectorAll('.tp')].some(q => !q.querySelector('.juf'))) return;   // berekeningen met de is-tekens onder elkaar: niet in smalle kolommen (leerlijn integreren)
     // links tot onderaan het scherm, dan rechts bovenaan verder; is dat ook vol, dan een nieuw paar kolommen eronder
     // een onderdeel (a, b, c, ...) blijft bij elkaar in één kolom: de stappen ervan in één blokje
     let st = []; delen.forEach((d, i) => { if (!st.length || d.querySelector(':scope > .dlr')) st.push({ el: [], h: 0 }); st[st.length - 1].el.push(d); st[st.length - 1].h += hs[i]; });
