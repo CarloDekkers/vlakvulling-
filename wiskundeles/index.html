@@ -1518,12 +1518,12 @@ Controleer: kloppen berekeningen en figuren, staat alles (ook svg) in één code
     <p><b>Nette vormen.</b> De <b>pen</b> is om gewoon te schrijven: daar verandert niets aan. Met het gereedschap <b>Vormen</b> (de knop met de lijn en het rondje) wordt alles wat je tekent vanzelf netjes. Wil je dat de pen ook vormen netjes maakt als je hem aan het eind even stilhoudt, zet dat dan aan bij Meer. Een lijn die bijna recht staat, komt precies horizontaal of verticaal.</p>
     <p><b>Laseraanwijzer.</b> Met de knop met het lichtpuntje (of de toets L) wijs je iets aan of omcirkel je het. In de balk staan drie kleuren; tik nog eens op de knop (of op de knop naast de kleuren) voor meer kleuren en een andere dikte. Zolang je aanwijst blijft alles staan; als je de pen optilt, blijft het nog even zichtbaar en vervaagt het dan vanzelf. Er wordt niets bewaard. De aanwijzer blijft aan tot je een ander gereedschap kiest.</p>
     <ul style="margin:-6px 0 12px;padding-left:22px">
-      <li>lijn (ook als hij wat bol uitvalt), cirkel, ellips, boog (als je hem duidelijk rond tekent), driehoek, rechthoek en andere veelhoeken</li>
+      <li>lijn (ook als hij wat bol uitvalt), cirkel, ellips, driehoek, rechthoek en andere veelhoeken</li>
       <li>parabool, derdegraads grafiek (twee toppen), vierdegraads grafiek (drie toppen), sinus/cosinus, hyperbool en exponentiële grafiek</li>
       <li><b>parabool, derde- en vierdegraads en sinus aanpassen</b>: na het tekenen verschijnen bolletjes. Bij de sinus: met de eerste top schuif je de golf, met de tweede maak je hem breder of smaller. Sleep een oranje top hoger, lager of opzij, of sleep een blauw uiteinde om de grafiek breder of langer te maken. Later weer aanpassen: tik met je vinger op de grafiek.</li>
       <li><b>pijl</b>: teken de lijn en aan het eind in dezelfde streek een stukje terug, of teken later een punt (een V'tje) aan het eind van een lijn</li>
       <li><b>hoekteken</b>: teken een klein haakje in de hoek tussen twee lijnen; het komt precies in de hoek</li>
-      <li><b>hoekboogje</b>: teken een boogje in een hoek tussen twee lijnen; zet bij Meer "Graden bij hoekboogjes" aan om het aantal graden erbij te krijgen</li>
+      <li><b>hoekboogje</b>: teken een boogje in een hoek tussen twee lijnen (een losse boog blijft zoals je hem tekent); zet bij Meer "Graden bij hoekboogjes" aan om het aantal graden erbij te krijgen</li>
       <li><b>gelijke zijden</b>: een kort streepje dwars over een zijde wordt een net streepje</li>
       <li><b>assenstelsel met de knop</b>: tik in de bovenste balk op de knop met de assen en kies alle vier de kwadranten, alleen het eerste, of het eerste en tweede of eerste en vierde kwadrant. Papier en raster (lijntjes of puntjes) kies je daar ook. Daarna stel je onderin streepjes, getallen (bij elk streepje, of bij elk 2e, 3e, 4e of 5e), <i>x</i> en <i>y</i> bij de assen en het bereik in. Sleep het vierkantje om groter of kleiner te maken en tik op het <b>groene vinkje</b>. Weghalen: het rode prullenbakje. Later verplaatsen: kies de <b>hand</b>, tik op een as en sleep het assenstelsel, waar je het ook vastpakt. Met <b>Instellingen</b> pas je de streepjes, getallen, letters en het bereik aan. Met de pen kun je gewoon in het assenstelsel tekenen zonder dat het verschuift.</li>
       <li><b>assenstelsel</b>: teken met <b>Vormen</b> een kruis (een lange horizontale en een lange verticale lijn). Het krijgt het raster dat je het laatst bij de knop met de assen koos. Sleep de bolletjes om de assen langer te maken, het vierkantje om alles groter of kleiner te maken, het oranje bolletje om te verschuiven. Met het <b>groene vinkje</b> staat het vast.</li>
@@ -9745,7 +9745,7 @@ function ontdril(ruw, stap = 2.5, rust = 6) {
 const BOOG_GRENS = Math.tan(25 / 4 * Math.PI / 180) / 2;   // boogje van 25°: bolling gedeeld door koorde
 /* hoeveel graden een boogje beslaat, uit de koorde en hoe ver het opbolt */
 function boogGraden(P) { const A = P[0], Z = P[P.length - 1], k = afst(A, Z); let m = 0; for (const q of P) m = Math.max(m, afstTotLijn(q, A, Z)); return k < 1 ? 360 : 4 * Math.atan(2 * m / k) * 180 / Math.PI; }
-const BOOG_VRIJ = 75;   // een losse kromme telt pas als kromme vanaf een sectorhoek van 75°; alles wat flauwer is, is een (bolle) lijn
+const BOLLE_LIJN = 45;   // tot een sectorhoek van 45° is een flauwe bocht een (bolle) lijn
 /* een flauwe bocht naar één kant? Dan het aantal graden, anders 0 (een golf of een knik is geen bolle lijn) */
 function flauweBocht(q, L) {
   const b = q[0], e = q[q.length - 1], k = afst(b, e); if (k < 0.65 * L) return 0;
@@ -9754,9 +9754,16 @@ function flauweBocht(q, L) {
   const c = sff ? Math.abs(sf / sff) : 0, cs = sff ? sf / sff : 0; let e2 = 0; for (const [v, f] of vs) e2 += (v - cs * f) ** 2;
   return Math.sqrt(e2 / vs.length) < Math.max(3, 0.03 * k + 0.3 * c) && m < Math.max(8, 0.12 * k) + 0.6 * c ? Math.max(0.1, 4 * Math.atan(2 * c / k) * 180 / Math.PI) : 0;
 }
-/* de grens op een plek (in het blok): in een assenstelsel teken je grafieken, daar mag een kromme flauwer zijn */
-function boogGrens(blok, x, y) { return bordData.lijnen.some(l => l.blok === blok && l.vorm === 'assen' && l.param && x > l.param.xa && x < l.param.xb && y > l.param.ya && y < l.param.yb) ? 45 : BOOG_VRIJ; }
-function herken(ruw, blok, top) {   // blok en top: om te zien of een boogje in een hoek tussen twee lijnen staat
+/* in een assenstelsel teken je grafieken: daar mag een kromme flauwer zijn */
+function inAssen(blok, x, y) { return bordData.lijnen.some(l => l.blok === blok && l.vorm === 'assen' && l.param && x > l.param.xa && x < l.param.xb && y > l.param.ya && y < l.param.yb); }
+/* een losse boog wordt niet netjes gemaakt: de streek blijft zoals hij getekend is. Alleen als het een hoekboogje tussen twee lijnen
+   of een tak van een hyperbool bij getekende asymptoten wordt, telt hij; dat staat al vast bij het stilhouden, zodat de vorm bij het loslaten niet meer verspringt */
+function herken(ruw, blok, top) {
+  const v = herkenVorm(ruw, blok, top); if (!v || v.vorm !== 'boog') return v;
+  const l = { blok, soort: 'pen', kleur: '#000', vorm: 'boog', pts: v.pts.map(q => [q[0], q[1] - (top || 0)]) }; if (blok != null) verfijn(l);
+  return l.vorm === 'boog' ? null : v;
+}
+function herkenVorm(ruw, blok, top) {   // blok en top: om te zien of een boogje in een hoek tussen twee lijnen staat
   ruw = ontdril(ruw);
   if (ruw.length < 4) { if (ruw.length >= 2 && afst(ruw[0], ruw[ruw.length - 1]) >= 24) return { pts: hoekSnap(ruw[0], ruw[ruw.length - 1]), vorm: 'lijn' }; return null; }
   const L = lengte(ruw); if (L < 24) return null;
@@ -9847,10 +9854,11 @@ function herken(ruw, blok, top) {   // blok en top: om te zien of een boogje in 
   // een bolle lijn is een lijn, welke kromme er ook op zou passen (boog, exponentieel, hyperbool, parabool); alleen in een hoek tussen twee lijnen blijft een klein boogje een boogje
   {
     const g = flauweBocht(p, L) || flauweBocht(p.slice(4, -4), L);
-    if (g && g < boogGrens(blok, p[32][0], p[32][1] - (top || 0))) {
-      const M = p[32], inHoek = blok != null && g >= 25 && D < 200 && hoekpuntBij([M[0], M[1] - (top || 0)], segmenten(blok), 140);
-      const c = inHoek && cirkelFit(p); if (c) return maakBoog(c);
-      return { pts: hoekSnap(a, z), vorm: 'lijn' };
+    if (g && g < 75) {
+      const M = p[32], y = M[1] - (top || 0), inHoek = blok != null && g >= 25 && D < 200 && hoekpuntBij([M[0], y], segmenten(blok), 140), c = inHoek && cirkelFit(p);
+      if (c) { const v = maakBoog(c), l = { blok, soort: 'pen', kleur: '#000', vorm: 'boog', pts: v.pts.map(q => [q[0], q[1] - (top || 0)]) }; verfijn(l); if (l.vorm !== 'boog') return v; }
+      if (g < BOLLE_LIJN) return { pts: hoekSnap(a, z), vorm: 'lijn' };
+      if (!inAssen(blok, M[0], y)) return null;   // duidelijk gebogen, maar geen grafiek: laten zoals getekend
     }
   }
   const kand = [];
@@ -10872,7 +10880,6 @@ function verfijn(l) {
     }
     return gewoon;
   }
-  let bijHoek = false;   // staat het boogje tussen twee lijnen? dan geen rechte lijn van maken
   // 3. hoekboogje: een boogje (of een kort, bijna recht streepje) waarvan de uiteinden op twee lijnen
   //    liggen die in één punt samenkomen
   if (l.vorm === 'boog' && boogGraden(P) >= 25) {   // een lijn blijft een lijn; alleen een echt boogje (meer dan 25°) in een hoek wordt een hoekboogje
@@ -10887,7 +10894,6 @@ function verfijn(l) {
         if (Math.sign(dm) !== Math.sign(d) || Math.abs(dm) > Math.abs(d)) d -= Math.sign(d) * 2 * Math.PI; }   // de andere kant om
       // van uiteinde naar uiteinde van de twee benen: dat is de derde zijde van een driehoek, geen hoekboogje
       const uiteinde = q => segs.some(g => [g.a, g.b].some(w => afst(w, H) > 8 && afst(w, q) < Math.max(8, 0.15 * r0))), derde = uiteinde(A) && uiteinde(Z);
-      bijHoek = !derde && rA != null && rZ != null && rA !== rZ;
       if (!derde && rA != null && rZ != null && rA !== rZ && Math.abs(dA - dZ) < 0.45 * r0 && r0 > 10 && r0 < max && Math.abs(d) > 25 * Math.PI / 180) {   // een hoekboogje alleen in een hoek groter dan 25°
         const pts = []; for (let i = 0; i <= 48; i++) { const h = rA + d * i / 48; pts.push([H[0] + r0 * Math.cos(h), H[1] + r0 * Math.sin(h)]); }
         l.pts = pts; l.vorm = 'hoekboog';
@@ -10898,8 +10904,6 @@ function verfijn(l) {
       }
     }
   }
-  // een losse boog pas vanaf een sectorhoek van 75° (in een assenstelsel 45°); een flauwer boogje wordt een rechte lijn
-  if (l.vorm === 'boog' && boogGraden(P) < (bijHoek ? 45 : 999) && boogGraden(P) < boogGrens(l.blok, ...P[Math.floor(P.length / 2)])) { l.pts = hoekSnap(P[0], P[P.length - 1]); l.vorm = 'lijn'; P = l.pts; }
   if (l.vorm === 'lijn') {
     const len = afst(P[0], P[1]);
     // 4. streepje op een zijde (gelijke zijden): precies loodrecht in het midden van het streepje
