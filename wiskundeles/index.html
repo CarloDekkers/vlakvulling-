@@ -330,7 +330,7 @@ sub{font-size:.62em;vertical-align:-.3em;line-height:0}
 .tp{display:block;margin:.1em 0 .25em}.tpr{display:flex;align-items:center;gap:1.5em}.tpp{display:inline-flex;flex-direction:column-reverse;align-items:center;white-space:nowrap}.tpp b{font-weight:inherit}.tpp small{font:600 .5em/1.2 Nunito,system-ui,sans-serif;margin-bottom:.15em}.tk-rood{color:#d62f2f}.tk-blauw{color:#1f5fd1}.tk-groen{color:#1f8a4c}.tpp[data-stap]:not(.nu){visibility:hidden}
 .mettp{position:relative}.tpd{position:absolute;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border-radius:50%;background:currentColor;box-shadow:0 0 0 2px #fff;pointer-events:none}.tpp.knip b{-webkit-text-stroke:.05em currentColor}.tpp.knip b,.tpd.knip{animation:tpknip .9s steps(1) infinite}@keyframes tpknip{0%{opacity:1}55%{opacity:.08}}@media (prefers-reduced-motion:reduce){.tpp.knip b,.tpd.knip{animation:none}}
 
-.tpj{display:inline-flex;align-items:flex-end;margin-left:auto}.juf{width:2.9em;height:3em;flex:none}.tpw{position:relative;display:inline-flex;flex-direction:column;gap:.15em;margin:0 0 .75em 1.2em;padding:.3em .85em .35em;font-size:.84em;background:#fff;border:2px solid #b9c39a;border-radius:1.15em;white-space:nowrap}.tpt{position:absolute;right:calc(100% - .08em);bottom:.6em;width:1.7em;height:.9em;overflow:visible}.tpz{font-size:.78em;white-space:normal;max-width:17em}
+.tpj{display:inline-flex;align-items:flex-end;margin-left:auto}.rij:not(.breed)>.figs+.reken .tpr{flex-wrap:wrap;row-gap:0}.rij:not(.breed)>.figs+.reken .tpj{margin:.25em 0 0}.juf{width:2.9em;height:3em;flex:none}.tpw{position:relative;display:inline-flex;flex-direction:column;gap:.15em;margin:0 0 .75em 1.2em;padding:.3em .85em .35em;font-size:.84em;background:#fff;border:2px solid #b9c39a;border-radius:1.15em;white-space:nowrap}.tpt{position:absolute;right:calc(100% - .08em);bottom:.6em;width:1.7em;height:.9em;overflow:visible}.tpz{font-size:.78em;white-space:normal;max-width:17em}
 .tpvet{-webkit-text-stroke:.05em currentColor}.tpvet sub{-webkit-text-stroke-width:.03em}.tpa{display:flex;flex-wrap:wrap;align-items:center;gap:0 .3em;min-height:2.4em;margin-top:.25em}.tpg:not(.nu){visibility:hidden}.tp sub{font-size:.55em;font-style:italic}.tp .breuk sub{line-height:1}.tp.af .tpp,.tp.af .k-blauw,.tp.af .k-rood,.tp.af .k-groen{color:inherit;-webkit-text-stroke:0}
 .vhs{display:block;overflow:visible;margin:.2em 0 .3em}.vhs path{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.vhs text{font-family:inherit}.vhl{stroke-dasharray:1 1.2}.vhg.nu .vhl{transition:stroke-dashoffset .45s var(--d)}.vhg.nu .vhi{transition:opacity .3s var(--d)}.vhg:not(.nu) .vhl{stroke-dashoffset:1.1;opacity:0}.vhg:not(.nu) .vhi{opacity:0}.stap.nieuw .vh0 .vhl{animation:vhLijn .45s var(--d) both}.stap.nieuw .vh0 .vhi{animation:vhIn .3s var(--d) both}@keyframes vhLijn{from{stroke-dashoffset:1.1;opacity:0}1%{opacity:1}}@keyframes vhIn{from{opacity:0}}.vhs.knip .vhd{animation:vkKnip .8s .9s infinite}
 .blok.stil svg.grafiek *{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}   /* Animatie uit: meteen het eindbeeld */
@@ -2600,7 +2600,7 @@ function tpFiguur(el, tp, n, knip) {
   let P; if (g) { const [x0, y0, ex, ey] = bron.dataset.asmaat.split(' ').map(Number), vb = bron.viewBox.baseVal, f = br.width / vb.width; P = [L, R].map(e => { const [x, y] = pt(e); return [(x0 + x * ex - vb.x) * f, (y0 - y * ey - vb.y) * f]; }); }
   else { const q = plek.split(/\s+/).map(Number); P = [[q[0] / 100 * br.width, q[1] / 100 * br.height], [q[2] / 100 * br.width, q[3] / 100 * br.height]]; }
   doos.classList.add('mettp');
-  [[L, i], [R, rs]].forEach(([e, k], j) => { if (n <= k) return; const s = document.createElement('span'); s.className = `tpd ${[...e.classList].find(c => /^tk-/.test(c))}${knip && n === k + 1 ? ' knip' : ''}`; s.dataset.nr = nr; s.style.left = (br.left - dr.left + P[j][0]) / sc + 'px'; s.style.top = (br.top - dr.top + P[j][1]) / sc + 'px'; doos.appendChild(s); });
+  [[L, i], [R, rs]].forEach(([e, k], j) => { if (n <= k) return; const s = document.createElement('span'); s.className = `tpd ${[...e.classList].find(c => /^tk-/.test(c))}${knip && n === k + 1 ? ' knip' : ''}`; s.dataset.nr = nr; s.style.left = (br.left - dr.left + P[j][0]) / sc + 'px'; s.style.top = (br.top - dr.top + P[j][1]) / sc + 'px'; if (g && bron.closest('.figs')) { const m = Math.max(10, Math.min(15, 15 * br.width / sc / (parseFloat(bron.getAttribute('width')) || 1))); s.style.width = s.style.height = m + 'px'; s.style.margin = -m / 2 + 'px 0 0 ' + -m / 2 + 'px'; } doos.appendChild(s); });
   if (knip) knipGelijk(el);
 }
 /* de getallen en de stip (ook die in de vastgezette vraag bovenaan) knipperen precies tegelijk */
@@ -2963,6 +2963,7 @@ function opties(regel) {
     else if ((m = deel.match(/^schaal\s*:?\s*(gelijk|los)$/i))) o.schaal = m[1].toLowerCase();
     else if (/^(raster|ruitjes)$/i.test(deel)) o.raster = true;
     else if (/^ruim$/i.test(deel)) o.ruim = true;   // ruim: weinig getallen langs de assen, elk met een streepje
+    else if (/^stip$/i.test(deel)) o.stip = true;   // straks een dikke, knipperende stip op de punten ('twee punten:'): de namen staan wat verder weg
     else if (/^net$/i.test(deel)) o.net = true;   // net: de letters bij de assen onder en naast het eind van de as; punten in de kleur van hun lijn
     else if ((m = deel.match(/^bij\s+(\d+)\s*:\s*(knipper|trap|punten|accent|loop|stappen|lijn)\s+(.+)$/i))) { if (/^lijn/i.test(m[2])) (o.lijnBij = o.lijnBij || {})[m[3] - 1] = +m[1]; else (o.bij = o.bij || []).push({ stap: +m[1], wat: m[2].toLowerCase(), t: m[3] }); }   // komt uit 'grafiek+: knipper (0,3) y' of 'grafiek+: trap 2 3 -{1/2}' (uitwerkingHTML)
     else if ((m = deel.match(/^mee\s*:\s*(trap|punt)\s+(.+)$/i))) (o.bij = o.bij || []).push({ mee: true, wat: m[1].toLowerCase(), t: m[2] });   // schuift mee met een parameter: 'mee: trap -2 -1 {3/4}' en 'mee: punt 0' (het punt op de lijn bij x = 0)
@@ -3268,7 +3269,7 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
   (o.cirkels || []).forEach(c => { if (c.naam) allePt.push([c.cx, c.cy, c.naam]); });
   /* het label bij een punt: zo dicht mogelijk erbij, op de eerste plek zonder lijn, kromme, cirkel of ander label;
      bij een punt op een cirkel liefst aan de buitenkant */
-  const plek = (px, py, tekst) => { const w = 10.8 * tekst.length + 4, h = 20, cx = X(px), cy = Y(py), g = o.net ? 9 : 6;
+  const plek = (px, py, tekst) => { const w = 10.8 * tekst.length + 4, h = 20, cx = X(px), cy = Y(py), g = o.stip ? 15 : o.net ? 9 : 6;
     const opties = [];
     const vlakTrap = fs[0] && (o.bij || []).some(q => q.wat === 'stappen' && +q.t.split(/\s+/)[0] === px && Math.abs(fs[0](px) - fs[0](px + 1)) < 1e-9);   // boven een horizontale lijn komen de stapjes +1 en +0: het label eronder
     for (const [hx, vy] of vlakTrap ? [[1, 1], [-1, 1]] : [[1, -1], [-1, -1], [1, 1], [-1, 1], [1, 0], [-1, 0], [0, -1], [0, 1]]) { const gg = hx && vy ? g - 2 : g;
@@ -7304,7 +7305,7 @@ function rijIndeling(root = vel) {
       // een rekenmachinescherm houdt ook zijn eigen grootte (tot 45% van de breedte), anders worden de letters onleesbaar klein
       if (!alleen && gs.every(g => g.classList.contains('gr'))) ruimte = Math.max(ruimte, Math.min(w, 0.45 * B));
       // een roosterfiguur (raster) die naast de tekst te klein zou worden (getallen onleesbaar): op eigen grootte, de tekst eronder
-      if (!alleen && gs.length === 1 && gs[0].dataset.raster && ruimte < (gs[0].dataset.net && reken.querySelector('.acc') ? 0.58 : 0.8) * w) breed = true;
+      if (!alleen && gs.length === 1 && gs[0].dataset.raster && ruimte < (gs[0].dataset.net && reken.querySelector('.acc, .tp') ? 0.58 : 0.8) * w) breed = true;
       // passen ze naast elkaar, dan samen verkleinen; anders elk apart (ze lopen dan onder elkaar door)
       const wmax = Math.max(0, ...gs.map(g => parseFloat(g.getAttribute('width')) || 0));
       // hoeveel figuren naast elkaar? zoveel dat elk nog minstens 60% van zijn eigen grootte heeft
