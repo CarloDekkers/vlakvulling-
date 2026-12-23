@@ -807,7 +807,7 @@ dialog.pdfdlg{max-width:min(1100px,96vw);display:none;flex-direction:column;heig
       <li><b>assenstelsel met de knop</b>: tik in de bovenste balk op de knop met de assen en kies alle vier de kwadranten, alleen het eerste, of het eerste en tweede of eerste en vierde kwadrant. Onderin kies je het raster (lijntjes of puntjes), streepjes, getallen en van welk getal tot welk getal de assen lopen. Sleep het oranje bolletje om te verschuiven en het vierkantje om groter of kleiner te maken. Tik op <b>✓ Klaar</b>; later aanpassen doe je met de <b>hand</b>: tik op een as. Met de pen kun je gewoon in het assenstelsel tekenen zonder dat het verschuift.</li>
       <li><b>assenstelsel</b>: teken met <b>Vormen</b> een kruis (een lange horizontale en een lange verticale lijn). Kies onderin het raster (geen, licht, ruitjes, donker, puntjes), sleep de bolletjes om de assen langer te maken, het vierkantje om alles groter of kleiner te maken, het oranje bolletje om te verschuiven. Met <b>✓ Vast</b> staat het vast.</li>
       <li><b>hyperbool met asymptoten</b>: teken in een assenstelsel eerst de twee asymptoten (een horizontale en een verticale lijn), dan met <b>Vormen</b> een tak. De asymptoten worden gestippeld; teken daarna de tweede tak.</li>
-      <li><b>figuren verplaatsen en groter of kleiner maken</b>: kies de <b>hand</b> (of Vormen) en tik op een lijn, cirkel, ellips, veelhoek, boog of grafiek. Sleep het blauwe rondje met de vier pijltjes om te verplaatsen en het vierkantje om groter of kleiner te maken. Ook parabool, derde- en vierdegraads en sinus hebben dat rondje: daarmee schuif je de hele grafiek omhoog, omlaag, naar links of rechts; de oranje en open bolletjes blijven werken zoals altijd. Bij een lijn sleep je ook de uiteinden. Met de pen tik je er gewoon doorheen.</li>
+      <li><b>figuren verplaatsen en groter of kleiner maken</b>: kies de <b>hand</b> (of Vormen) en tik op een lijn, cirkel, ellips, veelhoek, boog of grafiek. Sleep het blauwe rondje met de vier pijltjes om te verplaatsen en het vierkantje om groter of kleiner te maken. Ook parabool, derde- en vierdegraads en sinus hebben dat rondje: daarmee schuif je de hele grafiek omhoog, omlaag, naar links of rechts; de oranje en open bolletjes blijven werken zoals altijd. Bij een lijn sleep je ook de uiteinden. Bij een driehoek sleep je de hoeken: met het oranje bolletje in de top maak je hem scherp, recht of stomp. Met de pen tik je er gewoon doorheen.</li>
       <li><b>strook naast het blad</b>: met de knop met het blaadje zet je links, rechts of aan allebei de kanten een strook van driekwart blad breed, zo hoog als het blad waar je bent (weghalen met het kruisje). Daar kun je tekenen, schrijven of een assenstelsel neerzetten. Het hele bord wordt dan iets kleiner, zodat alles in beeld past; bij Meer, Grootte maak je het weer groter.</li>
       <li><b>knoppenbalk verplaatsen</b>: pak de balk met je vinger vast bij het greepje (de puntjes helemaal aan het begin) of een lege plek, en sleep hem naar boven, onder, links of rechts. Hij gaat naar de rand die het dichtstbij is. Het kan ook bij Meer.</li>
       <li><b>soort lijn</b>: de knop met de streepjes wisselt tussen doorgetrokken, streepjes, puntjes en streep-punt (of druk op S)</li>
@@ -6934,14 +6934,24 @@ function ontdril(ruw, stap = 2.5, rust = 6) {
 const BOOG_GRENS = Math.tan(25 / 4 * Math.PI / 180) / 2;   // boogje van 25°: bolling gedeeld door koorde
 /* hoeveel graden een boogje beslaat, uit de koorde en hoe ver het opbolt */
 function boogGraden(P) { const A = P[0], Z = P[P.length - 1], k = afst(A, Z); let m = 0; for (const q of P) m = Math.max(m, afstTotLijn(q, A, Z)); return k < 1 ? 360 : 4 * Math.atan(2 * m / k) * 180 / Math.PI; }
-const BOLLE_LIJN = 45;   // tot een sectorhoek van 45° is een flauwe bocht een (bolle) lijn
+const BOLLE_LIJN = 75, BOLLE_LIJN_ASSEN = 45;   // tot deze sectorhoek is een flauwe bocht een (bolle) lijn; in een assenstelsel eerder een grafiek
+const pxMaat = () => Math.max(1, Math.min(3, 1 / (s || 1)));   // op een klein of uitgezoomd bord telt het trillen van de hand in bordmaten zwaarder: tolerantie in schermpixels
+/* eerst kijken of het een lijn is: de twee punten die het verst uit elkaar liggen zijn de uiteinden; een kort haakje daarbuiten
+   (pen neerzetten, stilhouden, optillen) telt niet mee. Geeft de uiteinden en hoeveel graden de streek bolt, of null */
+function lijnKern(p, L) {
+  const n = p.length; let i = 0, j = n - 1, m = -1;
+  for (let x = 0; x < n; x++) for (let y = x + 1; y < n; y++) { const d = afst(p[x], p[y]); if (d > m) { m = d; i = x; j = y; } }
+  const st = L / (n - 1), max = Math.min(0.3 * L, 22 * pxMaat()); if (i * st > max || (n - 1 - j) * st > max || j - i < n / 3) return null;
+  const q = p.slice(i, j + 1); if (m < 0.8 * (j - i) * st) return null;
+  const g = flauweBocht(q, (j - i) * st); return g ? { a: p[i], z: p[j], g, k: m } : null;
+}
 /* een flauwe bocht naar één kant? Dan het aantal graden, anders 0 (een golf of een knik is geen bolle lijn) */
 function flauweBocht(q, L) {
   const b = q[0], e = q[q.length - 1], k = afst(b, e); if (k < 0.65 * L) return 0;
   const u = [(e[0] - b[0]) / k, (e[1] - b[1]) / k]; let sf = 0, sff = 0, m = 0; const vs = [];
   for (const r of q) { const dx = r[0] - b[0], dy = r[1] - b[1], t = (dx * u[0] + dy * u[1]) / k, v = dx * u[1] - dy * u[0], f = 4 * t * (1 - t); vs.push([v, f]); sf += v * f; sff += f * f; m = Math.max(m, Math.abs(v)); }
   const c = sff ? Math.abs(sf / sff) : 0, cs = sff ? sf / sff : 0; let e2 = 0; for (const [v, f] of vs) e2 += (v - cs * f) ** 2;
-  return Math.sqrt(e2 / vs.length) < Math.max(3, 0.03 * k + 0.3 * c) && m < Math.max(8, 0.12 * k) + 0.6 * c ? Math.max(0.1, 4 * Math.atan(2 * c / k) * 180 / Math.PI) : 0;
+  return Math.sqrt(e2 / vs.length) < Math.max(3 * pxMaat(), 0.03 * k + 0.3 * c) && m < Math.max(8 * pxMaat(), 0.12 * k) + 0.6 * c ? Math.max(0.1, 4 * Math.atan(2 * c / k) * 180 / Math.PI) : 0;
 }
 /* in een assenstelsel teken je grafieken: daar mag een kromme flauwer zijn */
 function inAssen(blok, x, y) { return bordData.lijnen.some(l => l.blok === blok && l.vorm === 'assen' && l.param && x > l.param.xa && x < l.param.xb && y > l.param.ya && y < l.param.yb); }
@@ -6953,13 +6963,24 @@ function herken(ruw, blok, top) {
   return l.vorm === 'boog' ? null : v;
 }
 function herkenVorm(ruw, blok, top) {   // blok en top: om te zien of een boogje in een hoek tussen twee lijnen staat
+  const px = pxMaat(), rl = px > 1 ? ontdril(ruw, 2.5 * px, 6 * px) : null;   // voor de lijn: het trillen gemeten in schermpixels
   ruw = ontdril(ruw);
   if (ruw.length < 4) { if (ruw.length >= 2 && afst(ruw[0], ruw[ruw.length - 1]) >= 24) return { pts: hoekSnap(ruw[0], ruw[ruw.length - 1]), vorm: 'lijn' }; return null; }
-  const L = lengte(ruw); if (L < 24) return null;
+  const L = lengte(ruw); if (L < Math.min(24, 16 / (s || 1))) return null;
   const p = herbemonster(ruw, 64);
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
   for (const [x, y] of p) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
   const D = Math.hypot(x1 - x0, y1 - y0), a = p[0], z = p[p.length - 1];
+  // 0. een lijn gaat voor alles; alleen een boogje in een hoek tussen twee lijnen blijft een hoekboogje
+  {
+    const kn = lijnKern(p, L) || (rl && rl.length > 1 ? lijnKern(herbemonster(rl, 64), lengte(rl)) : null), M = p[32], y = M[1] - (top || 0);
+    if (kn) kn.g = Math.max(kn.g, flauweBocht(p, L));
+    if (kn && kn.g < 75) {
+      const inHoek = blok != null && kn.g >= 25 && D < 200 && hoekpuntBij([M[0], y], segmenten(blok), 140), c = inHoek && cirkelFit(p);
+      if (c) { const v = maakBoog(c), l = { blok, soort: 'pen', kleur: '#000', vorm: 'boog', pts: v.pts.map(q => [q[0], q[1] - (top || 0)]) }; verfijn(l); if (l.vorm !== 'boog') return v; }
+      if (kn.g < (inAssen(blok, M[0], y) ? BOLLE_LIJN_ASSEN : BOLLE_LIJN)) return { pts: hoekSnap(kn.a, kn.z), vorm: 'lijn' };
+    }
+  }
   // pijl in één streek: een lange schacht en daarna een kort stukje terug
   {
     const h = rdp(p, 0.035 * D);
@@ -7038,16 +7059,6 @@ function herkenVorm(ruw, blok, top) {   // blok en top: om te zien of een boogje
         const pts = [hk[0]]; for (let i = 1; i < hk.length; i++) pts.push(hoekSnap(pts[i - 1], hk[i])[1]);
         return { pts, vorm: 'lijnen' };
       }
-    }
-  }
-  // een bolle lijn is een lijn, welke kromme er ook op zou passen (boog, exponentieel, hyperbool, parabool); alleen in een hoek tussen twee lijnen blijft een klein boogje een boogje
-  {
-    const g = flauweBocht(p, L) || flauweBocht(p.slice(4, -4), L);
-    if (g && g < 75) {
-      const M = p[32], y = M[1] - (top || 0), inHoek = blok != null && g >= 25 && D < 200 && hoekpuntBij([M[0], y], segmenten(blok), 140), c = inHoek && cirkelFit(p);
-      if (c) { const v = maakBoog(c), l = { blok, soort: 'pen', kleur: '#000', vorm: 'boog', pts: v.pts.map(q => [q[0], q[1] - (top || 0)]) }; verfijn(l); if (l.vorm !== 'boog') return v; }
-      if (g < BOLLE_LIJN) return { pts: hoekSnap(a, z), vorm: 'lijn' };
-      if (!inAssen(blok, M[0], y)) return null;   // duidelijk gebogen, maar geen grafiek: laten zoals getekend
     }
   }
   const kand = [];
@@ -7385,7 +7396,8 @@ bord.addEventListener('pointerdown', e => {
   const p = naarVel(e);
   if (greep && !bezig && !sleep) {
     const dy = blokTops()[greep.blok], r = (e.pointerType === 'touch' ? 34 : 24) / s;
-    let h = dy == null ? null : handvattenMetSchuif(greep).find(h => afst([h.p[0], h.p[1] + dy], p) < r);
+    const bij = dy == null ? [] : handvattenMetSchuif(greep).map(h => ({ h, d: afst([h.p[0], h.p[1] + dy], p) })).filter(x => x.d < r); if (greep.vorm === 'veelhoek') bij.sort((x, y) => x.d - y.d);   // driehoek: het dichtstbijzijnde bolletje
+    let h = bij.length ? bij[0].h : null;
     if (!h && dy != null && greep.vorm === 'beeld' && inst.tool === 'hand') { const q = greep.param; if (p[0] > q.x && p[0] < q.x + q.w && p[1] > q.y + dy && p[1] < q.y + q.h + dy) { h = { k: 'mv' }; beeldVast = [p[0] - q.x, p[1] - dy - q.y]; } }   // overal in de afbeelding kun je hem pakken
     if (h) {
       const nieuw = JSON.parse(JSON.stringify(greep)), i = bordData.lijnen.indexOf(greep);
@@ -7448,7 +7460,7 @@ bord.addEventListener('pointermove', e => {
 setInterval(() => {
   if (!bezig || bezig.soort === 'gum' || bezig.soort === 'laser' || bezig.vast) return;
   if (!bezig.vormModus && !inst.penVorm) return;   // de gewone pen schrijft alleen; vormen herkennen doet het gereedschap Vormen
-  if (performance.now() - bezig.stil > 480 && bezig.ruw.length > 6) {
+  if (performance.now() - bezig.stil > 480 && bezig.ruw.length > 2) {
     const v = herken(bezig.ruw, bezig.blok, bezig.top);
     if (v) { bezig.vast = true; zetVorm(bezig, v); const r = bezig.ruw[bezig.ruw.length - 1];
       bezig.basis = { pts: bezig.pts.map(q => q.slice()), param: bezig.param ? Object.assign({}, bezig.param) : null, E: [r[0], r[1] - bezig.top], los: false };
@@ -7624,7 +7636,17 @@ function tekenAssen(ctx, l, dy) {
 /* een getekende wiskundefiguur zonder eigen bolletjes (lijn, cirkel, ellips, veelhoek, boog, hyperbool ...) kun je verplaatsen en groter of kleiner maken */
 const vrijeVorm = l => !!(l && !l.param && l.vorm && l.soort === 'pen' && !l.groep && l.pts && l.pts.length > 1);
 function vormKader(pts) { let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (const p of pts) if (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); } return { x0, x1, y0, y1, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 }; }
+/* driehoek: elke hoek heeft een bolletje, de top (tegenover de meest horizontale zijde) is oranje; zo maak je hem stomp, recht of scherp */
+const isDriehoek = l => l.vorm === 'veelhoek' && l.pts.length === 4 && l.pts.every(Boolean) && afst(l.pts[0], l.pts[3]) < 0.5;
+function topVan(P) { let b = 0, bw = Infinity; for (let i = 0; i < 3; i++) { const u = P[(i + 1) % 3], w = P[(i + 2) % 3], h = Math.abs(Math.atan2(w[1] - u[1], w[0] - u[0])), sch = Math.min(h, Math.PI - h); if (sch < bw - 0.01) { bw = sch; b = i; } } return b; }
+const zwaarte = P => [(P[0][0] + P[1][0] + P[2][0]) / 3, (P[0][1] + P[1][1] + P[2][1]) / 3];
 function vrijeHandvatten(l) {
+  if (isDriehoek(l)) {
+    const T = l.pts.slice(0, 3), t = topVan(sleep && sleep.nieuw === l && isDriehoek(sleep.orig) ? sleep.orig.pts : T), b = vormKader(T), m = 14;
+    // het vierkantje (groter en kleiner) op de hoek van het kader die het verst van de drie hoeken ligt
+    const hk = [[b.x1 + m, b.y1 + m], [b.x1 + m, b.y0 - m], [b.x0 - m, b.y0 - m], [b.x0 - m, b.y1 + m]].map(q => [Math.min(...T.map(w => afst(w, q))), q]).sort((x, y) => y[0] - x[0])[0][1];
+    return [{ k: 'mv', p: zwaarte(T), top: 1 }, ...T.map((q, i) => ({ k: 'h' + i, p: q, top: i === t ? 1 : 0 })), { k: 'sc', p: hk, schaal: 1 }];
+  }
   const P = l.pts.filter(Boolean);
   if (l.vorm === 'lijn' && P.length === 2) return [{ k: 'mv', p: [(P[0][0] + P[1][0]) / 2, (P[0][1] + P[1][1]) / 2], top: 1 }, { k: 'p0', p: P[0] }, { k: 'p1', p: P[1] }];
   const b = vormKader(P), m = 14;
@@ -7633,8 +7655,13 @@ function vrijeHandvatten(l) {
 function sleepVrij(l, k, pl, orig) {
   const P0 = orig.pts;
   if (k === 'p0' || k === 'p1') { const i = k === 'p0' ? 0 : 1, a = P0[1 - i]; l.pts = i ? [a.slice(), hoekSnap(a, pl)[1]] : [hoekSnap(a, pl)[1], a.slice()]; return; }
+  if (k[0] === 'h' && isDriehoek(orig)) {
+    const i = +k[1], q = pl.slice(), an = [0, 1, 2].filter(j => j !== i).map(j => P0[j]), d = 6 / s;
+    for (const a of [0, 1]) { const w = an.map(o => o[a]).sort((x, y) => Math.abs(x - q[a]) - Math.abs(y - q[a]))[0]; if (Math.abs(w - q[a]) < d) q[a] = w; }   // bijna recht boven of naast een andere hoek: precies
+    if (an.some(o => afst(o, q) < 14 / s)) return;
+    const n = P0.slice(0, 3).map(o => o.slice()); n[i] = q; l.pts = n.concat([n[0].slice()]); return; }
   const b = vormKader(P0);
-  if (k === 'mv') { const dx = pl[0] - b.cx, dy = pl[1] - b.cy; l.pts = P0.map(p => p ? [p[0] + dx, p[1] + dy] : null); return; }
+  if (k === 'mv') { const c = isDriehoek(orig) ? zwaarte(P0) : [b.cx, b.cy], dx = pl[0] - c[0], dy = pl[1] - c[1]; l.pts = P0.map(p => p ? [p[0] + dx, p[1] + dy] : null); return; }
   if (k === 'sc') {   // vanuit het midden, in alle richtingen even veel: een cirkel blijft een cirkel
     const r0 = Math.hypot(b.x1 + 14 - b.cx, b.y1 + 14 - b.cy) || 1, f = Math.max(0.1, Math.min(8, Math.hypot(pl[0] - b.cx, pl[1] - b.cy) / r0));
     l.pts = P0.map(p => p ? [b.cx + (p[0] - b.cx) * f, b.cy + (p[1] - b.cy) * f] : null);
