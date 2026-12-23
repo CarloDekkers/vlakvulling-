@@ -8097,7 +8097,7 @@ function richtingenVan(H, segs, ruim = 6) {   // de richtingen waarin lijnen van
   return uit;
 }
 /* hoekboogjes, vierkantjes en streepjes die bij een figuur horen: ze gaan mee als je de figuur verplaatst, groter maakt of aan een hoek trekt */
-const RECHT = 6;   // zoveel graden mag een hoek van 90° afwijken voor een vierkantje
+const RECHT = 2;   // zoveel graden mag een hoek van 90° afwijken voor een vierkantje: op het oog recht
 const isRecht = d => { const g = Math.abs(d) * 180 / Math.PI; return inst.graden ? Math.round(g) === 90 : Math.abs(g - 90) <= RECHT; };   // staat het aantal graden erbij, dan alleen bij precies 90°
 const vierkantPts = (H, h1, h2, r) => { const z = Math.max(12, Math.min(28, 0.72 * r)), a = [z * Math.cos(h1), z * Math.sin(h1)], b = [z * Math.cos(h2), z * Math.sin(h2)]; return [[H[0] + a[0], H[1] + a[1]], [H[0] + a[0] + b[0], H[1] + a[1] + b[1]], [H[0] + b[0], H[1] + b[1]]]; };
 const hoekboogPts = (H, h, d, r) => Array.from({ length: 49 }, (_, i) => [H[0] + r * Math.cos(h + d * i / 48), H[1] + r * Math.sin(h + d * i / 48)]);
@@ -8131,7 +8131,7 @@ function meeVan(l) {
         const o = [0, 1].map(b => hoekVan(l, i, b)).find(o => Math.abs(hverschil(o.h + o.d / 2, hm)) < 0.35); if (!o) continue;
         const bij = (p, q) => Math.abs(hverschil(p, o.h)) < 0.25 && Math.abs(hverschil(q, o.h + o.d)) < 0.25; if (!bij(h1, h2) && !bij(h2, h1)) continue;
         const buiten = Math.abs(hoekVan(l, i, 0).d - o.d) > 1e-6;
-        uit.push({ orig: x, i, buiten, r, hr: Math.max(r, x.hr || 0), kort: o.kort, vast: x.vorm === 'hoekteken' && !isRecht(o.d) });
+        uit.push({ orig: x, i, buiten, r, hr: Math.max(r, x.hr || 0), kort: o.kort, vast: x.vorm === 'hoekteken' && Math.abs(Math.abs(o.d) * 180 / Math.PI - 90) > 6 });
         if (x.groep) for (const t of bordData.lijnen) if (t.soort === 'tekst' && t.groep === x.groep) uit.push({ orig: t, bij: uit.length - 1 });
         break;
       }
