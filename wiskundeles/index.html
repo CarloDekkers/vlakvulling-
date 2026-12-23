@@ -1144,8 +1144,11 @@ html.duo-toestel #eiland.vast #huisKnop{position:static;border:0;background:none
 #eiland.vast>*{transition:opacity .5s ease}#eiland.vast.vaag :is(.ik,.kleur,#huisKnop:not([hidden]),#eilandWeg){opacity:.4}#eiland#eiland.vast.vaag :is(.ik,.kleur).aan{opacity:.8}#eiland.vast :is(.ik,.kleur,#eilandWeg){transition:opacity .5s ease}
 @media (min-width:521px) and (min-height:521px){html.duo-toestel.duo-vast body.duo .wegknop,html.duo-toestel.duo-vast body.eiland:not(.eiland-weg):not(.duo-klein) .wegknop{margin-right:calc(68px * var(--inv,1.5) - 14px)}}   /* het kruisje van een leeg blad: links van de klok en de balk */
 html.duo-toestel.duo-vast :is(#balkGreep,#meer [data-actie=balkPlek]){display:none!important}html.duo-toestel.duo-vast body.duo.duo-dicht #balk #beginKnop{margin-left:18px}   /* iPhone Duo: de knoppenbalk blijft boven, dus geen greepje; de agenda blijft vrij van de ronde schermhoek */
-/* met het handje: een tik op de plek van een vervaagd knopje haalt de knopjes alleen terug, en zet niet per ongeluk een stap op het bord */
-html.duo-toestel body.hand-actief :is(#stapZweef,#eilandTerug,#huisKnop).stil{pointer-events:auto}
+/* de losse knopjes vervagen maar blijven staan en doen het altijd meteen; vlak ernaast tikken telt ook, zodat er nooit per ongeluk een stap op het bord komt */
+html.duo-toestel :is(#stapZweef,#eilandTerug,#huisKnop).stil{opacity:.4!important;transform:none;pointer-events:auto}
+html.duo-toestel #stapZweef #stapTerug{position:relative}
+html.duo-toestel :is(#stapZweef #stapTerug,#eilandTerug)::before{content:"";position:absolute;inset:-5px -14px -5px -16px}html.duo-toestel #stapZweef #stapTerug::before{bottom:-24px}html.duo-toestel #eilandTerug::before{top:-12px}
+#stapTerug{touch-action:none}
 html.duo-toestel.duo-vast #vooruit{display:none!important}   /* iPhone Duo: 'opnieuw' staat achter de drie puntjes (meerExtra) */
 html.duo-toestel body.duo-klein :is(#eiland,#eilandTerug){display:none!important}   /* Duo dichtgeklapt: niet tekenen, dus geen tekenbalk en geen potloodje (opengeklapt staand wel) */
 html.duo-toestel.duo-vast body.duo-staand #passerKop{padding-right:20vw}html.duo-toestel #passerVenster.vol{left:var(--pvL,0px)!important;width:calc(100vw - var(--pvL,0px))!important}html.duo-toestel.duo-vast body.duo #passerVenster.vol .pvkop{padding-right:84px}   /* staand en dichtgeklapt: de knoppen van de passer links van de klok */
@@ -1170,7 +1173,7 @@ html.duo-toestel :is(#bgInh,#bgTabs,#lijst,#lijst2,#lijst3,#kolommen,#kolommen>d
 html.duo-toestel #bord,html.duo-toestel dialog .dinh{scrollbar-width:thin;scrollbar-color:#cfc6b4 transparent}
 .alleen-duo{display:none}html.duo-toestel .alleen-duo:not([hidden]){display:block}html.duo-toestel .niet-duo{display:none}
 #balk .duo-uit{display:none!important}#balk.duo-krap{gap:1px;padding-left:3px}#balk.duo-krap .groep{padding:0 2px;gap:0}#balk.duo-krap .ik{width:40px}
-html.duo-toestel #huisKnop{transition:opacity .5s ease}html.duo-toestel #huisKnop.stil{opacity:0;pointer-events:none;transition:opacity 1.2s ease}
+html.duo-toestel #huisKnop{transition:opacity .5s ease}html.duo-toestel #huisKnop.stil{transition:opacity 1.2s ease}
 body.duo{--duoL:50vw}html.duo-toestel body.duo:not(.duo-dicht):not(.duo-vol){--duoL:33.333vw}body.duo.duo-dicht{--duoL:0px}body.duo.duo-vol{--duoL:100vw}
 body.duo #balk,body.duo #bord{left:var(--duoL)}
 body.duo #duoKop{display:flex;position:fixed;left:0;top:0;width:var(--duoL);height:calc(52px + var(--sat));padding:var(--sat) 8px 0 calc(14px + env(safe-area-inset-left));box-sizing:border-box;align-items:center;gap:8px;background:var(--bg);z-index:962;border-right:1px solid var(--line)}
@@ -11376,12 +11379,15 @@ $('terug').addEventListener('click', ongedaan);
 $('vooruit').addEventListener('click', opnieuw);
 $('stapKnop').addEventListener('click', () => volgendeStap(1));
 // ◀ even ingedrukt houden: alle stappen van alle opgaven weg
-{ let lang = null, gedaan = false; const knop = $('stapTerug');
+{ let lang = null, neer = null; const knop = $('stapTerug');   // op het loslaten zelf, niet op 'click': die laat de iPad of iPhone weg als je vinger iets schuift of snel tikt
   const stop = () => { clearTimeout(lang); lang = null; knop.classList.remove('houdt'); };
-  knop.addEventListener('pointerdown', () => { gedaan = false; knop.classList.add('houdt'); lang = setTimeout(() => { lang = null; gedaan = true; knop.classList.remove('houdt'); alleStappenWeg(); }, 650); });
-  ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => knop.addEventListener(t, stop));
+  const wek = () => { if (document.body.classList.contains('eiland')) { stapWek(); if (inst.eilandWeg) eilandTerugWekken(); } };
+  knop.addEventListener('pointerdown', e => { if (e.button > 0) return; stop(); neer = { id: e.pointerId, x: e.clientX, y: e.clientY }; try { knop.setPointerCapture(e.pointerId); } catch (_) {}
+    wek(); knop.classList.add('houdt'); lang = setTimeout(() => { stop(); neer = null; alleStappenWeg(); }, 650); });
+  knop.addEventListener('pointerup', e => { const n = neer; if (!n || n.id !== e.pointerId) return; stop(); neer = null; if (Math.hypot(e.clientX - n.x, e.clientY - n.y) < 40) volgendeStap(-1); });
+  knop.addEventListener('pointercancel', () => { stop(); neer = null; });
   knop.addEventListener('contextmenu', e => e.preventDefault());
-  knop.addEventListener('click', e => { if (gedaan) { gedaan = false; e.preventDefault(); return; } volgendeStap(-1); }); }
+  knop.addEventListener('click', e => { if (!e.detail && !e.pointerType) volgendeStap(-1); }); }   // met het toetsenbord
 
 document.addEventListener('keydown', e => {
   if (e.target.closest('input, textarea, select, dialog[open]')) return;
@@ -12117,12 +12123,9 @@ function plaatsEiland() {
 let eilandT = 0;
 function eilandTerugWekken() { const t = $('eilandTerug'); t.classList.remove('stil'); clearTimeout(eilandT); eilandT = setTimeout(() => t.classList.add('stil'), 3500); }
 function eilandVerbergen(weg) { if (weg && inst.tool !== 'hand') zetTool('hand');   /* tekenbalk weg: meteen het handje, anders teken of gum je per ongeluk verder */
-  inst.eilandWeg = weg; bewaarInst(); sluitPenPaneel(); sluitAssenPaneel(); plaatsEiland(); schaal(); if (!weg) plaatsEiland(); }
+  inst.eilandWeg = weg; bewaarInst(); sluitPenPaneel(); sluitAssenPaneel(); plaatsEiland(); schaal(); if (weg) { stapWek(); eilandTerugWekken(); } else plaatsEiland(); }
 $('eilandWeg').addEventListener('click', () => eilandVerbergen(true));
 $('eilandTerug').addEventListener('click', () => eilandVerbergen(false));
-if (DUO) { let slikken = false;
-  document.addEventListener('pointerdown', e => { slikken = false; const k = e.target.closest && e.target.closest('#stapZweef.stil, #eilandTerug.stil, #huisKnop.stil'); if (!k || k.closest('#eiland')) return; slikken = true; e.stopPropagation(); stapWek(); if (inst.eilandWeg) eilandTerugWekken(); }, true);
-  document.addEventListener('click', e => { if (slikken && e.target.closest('#stapZweef, #eilandTerug, #huisKnop')) { e.stopPropagation(); e.preventDefault(); } slikken = false; }, true); }
 $('bord').addEventListener('pointerdown', () => { if (!document.body.classList.contains('eiland')) return; stapWek(); if (inst.eilandWeg) eilandTerugWekken();
   if (vasteBalk() && inst.tool !== 'hand') { clearTimeout(balkT); $('eiland').classList.add('vaag'); } }, true);   // schrijven: de balk meteen vaag; oplichten doet hij alleen als je de balk zelf aanraakt
 $('eiland').addEventListener('pointerdown', () => { if (vasteBalk()) balkWek(); }, true);
