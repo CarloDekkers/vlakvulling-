@@ -2559,10 +2559,10 @@ const JUF = `<svg class="juf" viewBox="0 0 120 124" aria-hidden="true"><defs><li
 <g fill="none" stroke="#7c3557" stroke-width="2.3"><circle cx="46.5" cy="55" r="10"/><circle cx="73.5" cy="55" r="10"/><path d="M56.5 54Q60 51.5 63.5 54M36.6 53L31 51M83.4 53L90 51"/></g>
 <path fill="none" stroke="#d98f76" stroke-width="2.2" stroke-linecap="round" d="M59 60Q56.5 67 61.5 67.5"/><ellipse cx="40" cy="69" rx="5" ry="3" fill="#f2a08c" opacity=".45"/><ellipse cx="80" cy="69" rx="5" ry="3" fill="#f2a08c" opacity=".45"/>
 <path fill="#c94f5a" d="M49 74Q60 78 71 74Q67 83 60 83Q53 83 49 74Z"/><path fill="#fff" d="M52 75.6Q60 78 68 75.6Q64 79 60 79Q56 79 52 75.6Z"/></svg>`;
-function tweePuntenHTML(naam, L, R, y, x, uit, uitleg, kleur, plek) {
+function tweePuntenHTML(naam, L, R, y, x, uit, uitleg, kleur, plek, docent) {
   const pt = q => q.replace(/[()\s]/g, '').split(','), l = pt(L), g = pt(R), kl = (k, q) => `[${k}]${q}[/]`, KR = kleur || 'blauw', KLI = kleur || 'rood', breuk = (a, b, c, d) => `= {${kl(KR, a)} - ${kl(KLI, b)}/${kl(KR, c)} - ${kl(KLI, d)}}`;
   const punt = (q, k, w) => `<span class="tpp ${k} tk-${k === 'l' ? KLI : KR}"${k === 'r' ? ' data-tp="0"' : ''}><span class="tpc">(<b data-c="x">${fmt(q[0])}</b>, <b data-c="y">${fmt(q[1])}</b>)</span><small>${w}</small></span>`, regel = (a, b) => breuk(`${a}_(rechts)`, `${a}_(links)`, `${b}_(rechts)`, `${b}_(links)`);
-  return `<span class="tp"${plek ? ` data-plek="${esc(plek)}"` : ''}><span class="tpr">${punt(l, 'l', 'links')}${punt(g, 'r', 'rechts')}<span class="tpj">${JUF}<span class="tpw"><svg class="tpt" viewBox="0 0 34 18" aria-hidden="true"><path d="M34 1Q20 8 1 12Q20 15 34 13" fill="#fff" stroke="#b9c39a" stroke-width="1.9" stroke-linejoin="round"/></svg>${uitleg ? '<span class="tpz">Zet het ene punt links en het andere rechts.</span>' : ''}<span>${fmt(`${naam} ${regel(y, x)}`.replace(/\[(?:rood|blauw|groen|\/)\]/g, ''))}</span></span></span></span>`
+  return `<span class="tp"${plek ? ` data-plek="${esc(plek)}"` : ''}><span class="tpr">${punt(l, 'l', 'links')}${punt(g, 'r', 'rechts')}${docent === 'nee' ? '' : `<span class="tpj">${JUF}<span class="tpw"><svg class="tpt" viewBox="0 0 34 18" aria-hidden="true"><path d="M34 1Q20 8 1 12Q20 15 34 13" fill="#fff" stroke="#b9c39a" stroke-width="1.9" stroke-linejoin="round"/></svg>${uitleg ? '<span class="tpz">Zet het ene punt links en het andere rechts.</span>' : ''}<span>${fmt(`${naam} ${regel(y, x)}`.replace(/\[(?:rood|blauw|groen|\/)\]/g, ''))}</span></span></span>`}</span>`   // 'docent: nee': zonder de docente (na de eerste opgaven staat de formule er toch al onder)
     + `<span class="tpa"><span class="tpg" data-tp="1">${fmt(`${naam} ${regel(y, x)}`)}</span> <span class="tpg" data-tp="2">${fmt(breuk(g[1], l[1], g[0], l[0]))}</span> <span class="tpg" data-tp="3">${uit.split('=').map(q => fmt('= ' + q.trim())).join(' ')}</span></span></span>`; }
 /* de vier coördinaten gaan een voor een van het punt naar hun plek in de breuk: y rechts, y links, x rechts, x links; waar er een vandaan komt en waar hij hoort, knippert even */
 function tpSpeel(tp) {
@@ -6537,7 +6537,7 @@ function regelHTML(r) {
   { const b = t.match(/^balans(\s+beweeg)?\s*:\s*(.+)$/i); if (b) { const h = fmt(b[2].replace(/^([+\-−:*])\s*/, (m, c) => (c === '+' ? '+' : c === ':' ? ':' : c === '*' ? '·' : '−') + '\u2009')); return `<span class="balr" data-op="${esc(b[2].trim())}"${b[1] ? ' data-beweeg="1"' : ''}><span class="bl">${h}</span><span class="br">${h}</span></span>`; } }
   { const v = t.match(/^((?:[a-p]\.\s+)?)invul(?:\s+(rood|ab))?\s*:\s*(.+?)\s*;;;\s*(.+)$/i); if (v) return invulHTML(regelHTML(v[1] + v[4]), v[3], v[2]); }
   { const v = t.match(/^verhouding\s*:\s*(\d+)\s+(omlaag|omhoog)\s+(\d+)\s*=\s*(\d+(?:\/\d+)?)$/i); if (v) return verhoudingSVG(+v[1], v[2].toLowerCase(), +v[3], v[4]); }
-  { const v = t.match(/^twee punten\s*:\s*(.+)$/i), q = v && v[1].split(/\s*;\s*/); if (q && q.length >= 6) return tweePuntenHTML(q[0], q[1], q[2], q[3], q[4], q[5], q.slice(6).some(z => /^uitleg/i.test(z)), ...['kleur', 'plek'].map(w => (q.slice(6).map(z => z.match(new RegExp('^' + w + '\\s*:\\s*(.+)$', 'i'))).find(Boolean) || [])[1])); }
+  { const v = t.match(/^twee punten\s*:\s*(.+)$/i), q = v && v[1].split(/\s*;\s*/); if (q && q.length >= 6) return tweePuntenHTML(q[0], q[1], q[2], q[3], q[4], q[5], q.slice(6).some(z => /^uitleg/i.test(z)), ...['kleur', 'plek', 'docent'].map(w => (q.slice(6).map(z => z.match(new RegExp('^' + w + '\\s*:\\s*(.+)$', 'i'))).find(Boolean) || [])[1])); }
   if (/^wit\s*:/i.test(t)) return regelHTML(t.replace(/^wit\s*:\s*/i, '')) + '<span class="witv"></span>';   // 'wit: …': een beetje ruimte boven deze regel
   if (/^beweeg\s*:/i.test(t)) return regelHTML(t.replace(/^beweeg\s*:\s*/i, '')) + '<span class="bwg"></span>';   // deze regel komt voor je ogen uit de regel erboven (herSpeel)
   { const b = t.match(/^bogen(\s+beweeg)?\s*:\s*$/i); if (b) return `<span class="bogr"${b[1] ? ' data-beweeg="1"' : ''}></span>`; if (/^bogen\s+verder\s*:\s*$/i.test(t)) return '<span class="bogv"></span>'; }
@@ -7306,7 +7306,7 @@ function rijIndeling(root = vel) {
     r.replaceChildren(...delen);
     const hs = delen.map(d => d.offsetHeight), tot = hs.reduce((x, y) => x + y, 0);
     if (tot <= hoog) return;
-    if (r.querySelector('.keten, .vgl')) return;   // berekeningen met de is-tekens onder elkaar: niet in smalle kolommen (leerlijn integreren)
+    if (r.querySelector('.keten, .vgl') || [...r.querySelectorAll('.tp')].some(q => !q.querySelector('.juf'))) return;   // berekeningen met de is-tekens onder elkaar: niet in smalle kolommen (leerlijn integreren)
     // links tot onderaan het scherm, dan rechts bovenaan verder; is dat ook vol, dan een nieuw paar kolommen eronder
     // een onderdeel (a, b, c, ...) blijft bij elkaar in één kolom: de stappen ervan in één blokje
     let st = []; delen.forEach((d, i) => { if (!st.length || d.querySelector(':scope > .dlr')) st.push({ el: [], h: 0 }); st[st.length - 1].el.push(d); st[st.length - 1].h += hs[i]; });
