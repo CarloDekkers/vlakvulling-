@@ -322,6 +322,7 @@ sub{font-size:.62em;vertical-align:-.3em;line-height:0}
 .k-rood{color:#d62f2f}.k-blauw{color:#1f5fd1}.k-groen{color:#1f8a4c}.k-oranje{color:#e07b12}.k-paars{color:#8a3fc4}
 .dk-blauw :is(.k-blauw,.k-groen,.k-paars),.vk.aan.dk-blauw{color:#1f5fd1}.dk-rood :is(.k-blauw,.k-groen,.k-paars),.vk.aan.dk-rood{color:#d62f2f}.dk-groen :is(.k-blauw,.k-groen,.k-paars),.vk.aan.dk-groen{color:#1f8a4c}.dk-oranje :is(.k-blauw,.k-groen,.k-paars),.vk.aan.dk-oranje{color:#c9660a}.dk-paars :is(.k-blauw,.k-groen,.k-paars),.vk.aan.dk-paars{color:#8a3fc4}
 .vk.aan,.stap:is(:has(.ivl),[class*="dk-"]) :is(.k-blauw,.k-groen,.k-paars,.k-rood){-webkit-text-stroke:.024em currentColor}.stap .kader :is(.k-blauw,.k-groen,.k-paars,.k-rood){-webkit-text-stroke:0}   /* een beetje vet */
+.stap.dkuit.dkuit :is(.k-blauw,.k-groen,.k-paars,.k-rood){color:inherit;-webkit-text-stroke:0}.vk,.stap[class*="dk"] :is(.k-blauw,.k-groen,.k-paars,.k-rood){transition:color .5s}
 .vhs{display:block;overflow:visible;margin:.2em 0 .3em}.vhs path{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.vhs text{font-family:inherit}.vhl{stroke-dasharray:1 1.2}.vhg.nu .vhl{transition:stroke-dashoffset .45s var(--d)}.vhg.nu .vhi{transition:opacity .3s var(--d)}.vhg:not(.nu) .vhl{stroke-dashoffset:1.1;opacity:0}.vhg:not(.nu) .vhi{opacity:0}.stap.nieuw .vh0 .vhl{animation:vhLijn .45s var(--d) both}.stap.nieuw .vh0 .vhi{animation:vhIn .3s var(--d) both}@keyframes vhLijn{from{stroke-dashoffset:1.1;opacity:0}1%{opacity:1}}@keyframes vhIn{from{opacity:0}}
 .vkknip{animation:vkKnip .7s .5s 4}@keyframes vkKnip{0%,45%,100%{opacity:1}55%,90%{opacity:.08}}
 .weg{text-decoration:line-through;text-decoration-color:#e07b12;text-decoration-thickness:2px}em.c{font-style:italic}
@@ -7407,7 +7408,8 @@ const blokEl = id => vel.querySelector(`.blok[data-id="${id}"]`);
 const telStappen = el => { let n = 0; el.querySelectorAll('.stap').forEach(d => { n = Math.max(n, +d.dataset.i + 1); }); return n; };
 const aantalStappen = b => { const el = b.soort === 'opgave' && blokEl(b.id); return el ? telStappen(el) : 0; };
 /* veld 'kleuren' van een opgave: [{ deel: 'a', kleur: 'blauw', in: 'A(5, 19)', knip: '19' }]. Begint de uitwerking van a, dan krijgt A(5, 19) in de vraag die kleur (vet),
-   en de blauwe en groene getallen in de uitwerking van a ook. Bij de uitkomst knippert de 19 in de vraag samen met de uitkomst. Zonder deel: vanaf stap 'vanaf' (0 is de eerste). 'stuk': alleen dat stukje van 'in' */
+   en de blauwe en groene getallen in de uitwerking van a ook. Bij de uitkomst knippert de 19 in de vraag samen met de uitkomst. Zonder deel: vanaf stap 'vanaf' (0 is de eerste). 'stuk': alleen dat stukje van 'in'.
+   'tot': vanaf die stap is dit klaar en weer gewoon zwart, in de vraag en in de stappen ervoor: de nadruk ligt dan op wat je nu invult */
 function vraagKleuren(el, o) {
   el._vk = []; const vr = el.querySelector(':scope > .vraag'); if (!vr || !o || !Array.isArray(o.kleuren)) return;
   const st = [...el.querySelectorAll('.stap')], nr = s => +s.dataset.i, kop = s => ((s.querySelector('b.dlt') || {}).textContent || '').trim(), kaal = s => String(s || '').replace(/[\s\u2060\u200b]/g, '').replace(/−/g, '-');
@@ -7424,12 +7426,12 @@ function vraagKleuren(el, o) {
     const delen = []; for (const [i, k] of merk) { const c = tk[i], v = delen[delen.length - 1]; if (v && v.n === c.n && v.k === k) v.b = c.i + 1; else delen.push({ n: c.n, a: c.i, b: c.i + 1, k }); }
     const els = delen.reverse().map(d => { const m = d.n.splitText(d.a); m.splitText(d.b - d.a); const e = document.createElement('span'); e.className = 'vk dk-' + q.kleur + (d.k ? ' vkn' : ''); m.replaceWith(e); e.appendChild(m); return e; });
     let kn = null, doel = []; if (knip) { const iv = mijn.map(s => s.querySelector('.ivr[data-stap]')).find(Boolean); if (iv) { kn = +iv.dataset.stap; doel = [...iv.querySelectorAll('.k-groen')]; } else { const l = mijn.filter(s => s.querySelector('.k-groen') && !s.querySelector('.ivl')).pop(); if (l) { kn = nr(l); doel = [...l.querySelectorAll('.k-groen')]; } } }
-    el._vk.push({ van, kn, els, doel });
+    el._vk.push({ van, kn, els, doel, tot: q.tot == null ? Infinity : q.tot, voor: q.tot == null ? [] : st.filter(s => nr(s) >= van && nr(s) < q.tot) });
   }
 }
 function vraagKleurZet(el, o, n, anim) {
   if (!el._vk) vraagKleuren(el, o);
-  for (const q of el._vk) { q.els.forEach(e => e.classList.toggle('aan', n > q.van)); const k = [...q.els.filter(e => e.matches('.vkn')), ...q.doel]; clearTimeout(q.t); k.forEach(e => e.classList.remove('vkknip'));
+  for (const q of el._vk) { q.els.forEach(e => e.classList.toggle('aan', n > q.van && n <= q.tot)); q.voor.forEach(s => s.classList.toggle('dkuit', n > q.tot)); const k = [...q.els.filter(e => e.matches('.vkn')), ...q.doel]; clearTimeout(q.t); k.forEach(e => e.classList.remove('vkknip'));
     if (anim && q.kn != null && n === q.kn + 1 && k.length) { void el.offsetWidth; k.forEach(e => e.classList.add('vkknip')); q.t = setTimeout(() => k.forEach(e => e.classList.remove('vkknip')), 3500); } }
 }
 function zetStap(b, n, anim = true) {
