@@ -576,6 +576,7 @@ dialog.lessen .dkop h2{flex:0 1 auto;white-space:nowrap;overflow:hidden;text-ove
 #spZoom .pp-keuze{height:46px;font-size:22px;font-weight:800}#spZoom .pp-keuze span{font-size:14px}#spZoom small{color:var(--soft)}
 #assenPaneel #apKwad svg{width:40px;height:40px}
 @media (max-width:700px){#assenBalk .ab-t,#beeldBalk .ab-t{display:none}#assenBalk button{padding:0 8px;font-size:13px}#assenBalk input{width:48px}#assenBalk .ab-rij{justify-content:center;gap:6px}}
+#deelStrook{margin:0;padding:10px 12px;border-radius:10px;background:#f6ecd6;font-size:15px;line-height:1.4}#deelStrook[hidden]{display:none}
 #deelVenster .dinh{display:flex;flex-direction:column;gap:10px;padding:18px 20px}#deelVenster .rij{display:flex;gap:10px;flex-wrap:wrap}
 #deelVenster button{height:48px;padding:0 20px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:800;font-size:16px;color:var(--ink)}#deelVenster button.hoofd{background:var(--acc);border-color:var(--acc);color:#fff}
 #afdruk{display:none}
@@ -820,7 +821,7 @@ dialog.pdfdlg{max-width:min(1100px,96vw);display:none;flex-direction:column;heig
       <li><b>assenstelsel</b>: teken met <b>Vormen</b> een kruis (een lange horizontale en een lange verticale lijn). Kies onderin het raster (geen, licht, ruitjes, donker, puntjes), sleep de bolletjes om de assen langer te maken, het vierkantje om alles groter of kleiner te maken, het oranje bolletje om te verschuiven. Met <b>✓ Vast</b> staat het vast.</li>
       <li><b>hyperbool met asymptoten</b>: teken in een assenstelsel eerst de twee asymptoten (een horizontale en een verticale lijn), dan met <b>Vormen</b> een tak. De asymptoten worden gestippeld; teken daarna de tweede tak.</li>
       <li><b>figuren verplaatsen en groter of kleiner maken</b>: kies de <b>hand</b> (of Vormen) en tik op een lijn, cirkel, ellips, veelhoek, boog of grafiek. Sleep het blauwe rondje met de vier pijltjes om te verplaatsen en het vierkantje om groter of kleiner te maken. Ook parabool, derde- en vierdegraads en sinus hebben dat rondje: daarmee schuif je de hele grafiek omhoog, omlaag, naar links of rechts; de oranje en open bolletjes blijven werken zoals altijd. Bij een lijn sleep je ook de uiteinden. Bij een driehoek sleep je de hoeken: met het oranje bolletje in de top maak je hem scherp, recht of stomp. Een <b>vierhoek</b> die op een rechthoek of vierkant lijkt, wordt dat ook. Tik erop: met een wit bolletje maak je hem groter of kleiner, met het oranje trek je één hoek los, en in het balkje kies je zelf vierkant, rechthoek of vrij. Bij een vijf- of zeshoek kies je regelmatig of vrij. Met de pen tik je er gewoon doorheen.</li>
-      <li><b>strook naast het blad</b>: met de knop met het blaadje zet je links, rechts of aan allebei de kanten een strook van driekwart blad breed, zo hoog als het blad waar je bent (weghalen met het kruisje). Daar kun je tekenen, schrijven of een assenstelsel neerzetten. Het hele bord wordt dan iets kleiner, zodat alles in beeld past; bij Meer, Grootte maak je het weer groter.</li>
+      <li><b>strook naast het blad</b>: met de knop met het blaadje zet je links, rechts of aan allebei de kanten een strook van driekwart blad breed, zo hoog als het blad waar je bent (weghalen met het kruisje). Daar kun je tekenen, schrijven of een assenstelsel neerzetten. Het hele bord wordt dan iets kleiner, zodat alles in beeld past; bij Meer, Grootte maak je het weer groter. In een pdf of op papier komen alleen de bladen zelf, zonder de stroken.</li>
       <li><b>knoppenbalk verplaatsen</b>: pak de balk met je vinger vast bij het greepje (de puntjes helemaal aan het begin) of een lege plek, en sleep hem naar boven, onder, links of rechts. Hij gaat naar de rand die het dichtstbij is. Het kan ook bij Meer.</li>
       <li><b>soort lijn</b>: de knop met de streepjes wisselt tussen doorgetrokken, streepjes, puntjes en streep-punt (of druk op S)</li>
       <li><b>meer kleuren en diktes</b>: tik op het rondje naast de kleuren, of tik nog eens op de pen, markeerstift of gum. Daar kies je ook de breedte en kleur van de markeerstift, een rechte markeerstreep en de grootte van de gum</li>
@@ -910,7 +911,7 @@ dialog.pdfdlg{max-width:min(1100px,96vw);display:none;flex-direction:column;heig
   <div class="pdfbalk" id="pdfWaar"></div>
   <div id="pdfRaster"></div>
 </dialog>
-<dialog id="deelVenster" class="klein"><div class="dinh"><b id="deelTekst">De pdf is klaar</b><div class="rij"><button class="hoofd" id="deelNu">Delen</button><button id="deelDownload">Downloaden</button><button id="deelPrint" hidden>Afdrukken of als pdf bewaren</button><button id="deelDicht">Sluiten</button></div></div></dialog>
+<dialog id="deelVenster" class="klein"><div class="dinh"><b id="deelTekst">De pdf is klaar</b><p id="deelStrook" hidden></p><div class="rij"><button class="hoofd" id="deelNu">Delen</button><button id="deelDownload">Downloaden</button><button id="deelPrint" hidden>Afdrukken of als pdf bewaren</button><button id="deelDicht">Sluiten</button></div></div></dialog>
 <dialog id="grKiesVenster" class="klein">
   <div class="dkop"><h2>Rekenmachine</h2><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="dinh menu-lijst">
@@ -6449,7 +6450,8 @@ $('beeldBalk').addEventListener('click', e => {
 });
 /* ---------- afdrukken: het hele bord op A4, precies zoals het er staat ---------- */
 function drukAf() {
-  const { doos, n } = bouwAfdruk();
+  const { doos, n, strook } = bouwAfdruk();
+  if (strook && !confirm(STROOKNIET + '\n\nToch afdrukken?')) { doos.remove(); return; }
   const klaar = () => { window.removeEventListener('afterprint', klaar); setTimeout(() => doos.remove(), 500); };
   window.addEventListener('afterprint', klaar);
   melding(`${n} pagina${n > 1 ? "'s" : ''} afdrukken`);
@@ -6483,13 +6485,18 @@ function bouwAfdruk() {   // op papier geen lege ruimte tussen de bladen, en het
   // zo is de afdruk (en de pdf) op iPhone, iPad en computer precies dezelfde, wat de instellingen ook zijn
   const b = document.body, gat = !b.classList.contains('streep'), top = bord.scrollTop, links = bord.scrollLeft;
   if (gat) b.classList.add('streep');
-  try { afdrukS = 703 / (VELB + (strookL() + strookR()) * STROOK); schaal(false); return bouwAfdruk1(); }
+  try { afdrukS = 703 / VELB; schaal(false); return bouwAfdruk1(); }
   finally { afdrukS = null; if (gat) b.classList.remove('streep'); schaal(); bord.scrollTop = top; bord.scrollLeft = links; }
 }
+function naastBlad(l) {   // staat dit op een strook naast het blad? 2: helemaal, 1: het steekt er een stuk op, 0: nee
+  let a = Infinity, z = -Infinity; const erbij = x => { a = Math.min(a, x); z = Math.max(z, x); }, q = l.param;
+  if (l.soort === 'tekst') erbij(l.x); else if (l.vorm === 'beeld' && q) { erbij(q.x); erbij(q.x + q.w); } else for (const w of l.pts || []) if (w) erbij(w[0]);
+  return z < 0 || a > VELB ? 2 : a < -STROOKGAT || (z > VELB + STROOKGAT && z < Infinity) ? 1 : 0; }
+const STROOKNIET = 'Wat je op de strook naast het bord hebt geschreven, staat er niet bij: alleen de bladen zelf.';
 function bouwAfdruk1() {
   sluitPenPaneel(); sluitAssenPaneel(); greep = null; tekenLive();
   const oud = $('afdruk'); if (oud) oud.remove();
-  const L = strookL(), R = strookR(), x0 = -L * STROOK, W = VELB + (L + R) * STROOK;
+  const x0 = 0, W = VELB;   // alleen de bladen zelf, op volle grootte; de stroken ernaast gaan niet mee (daar komt een melding over)
   const PB = 703, PH = 1015, f = PB / W, Hp = PH / f, k = 2;   // A4 met 12 mm rand: 186 × 273 mm
   const vr = vel.getBoundingClientRect(), vy = el => (el.getBoundingClientRect().top - vr.top) / s, vyb = el => (el.getBoundingClientRect().bottom - vr.top) / s;
   // wat niet doorgesneden mag worden: regels, figuren, tabellen
@@ -6502,7 +6509,7 @@ function bouwAfdruk1() {
     if (isAtoom && (el.tagName === 'svg' || el.tagName === 'IMG' || el.tagName === 'CANVAS' || el.textContent.trim() || el.querySelector('svg, img, canvas'))) { const a = vy(el), b = vyb(el); if (b - a > 1) atomen.push([a, b]); }   // lege vlakken tellen niet
   }
   const tops = blokTops(), streken = [];
-  for (const l of bordData.lijnen) { const dy = tops[l.blok]; if (dy == null || l.y0 == null) continue; streken.push([l.y0 + dy - 4, l.y1 + dy + 4]); }
+  for (const l of bordData.lijnen) { const dy = tops[l.blok]; if (dy == null || l.y0 == null || naastBlad(l) === 2) continue; streken.push([l.y0 + dy - 4, l.y1 + dy + 4]); }
   // elk blad van het bord (opgave, uitleg, voorbeeld) begint op een nieuwe pagina; de lege schrijfruimte onderaan een blad gaat er niet mee in
   const kand = [...new Set(atomen.flat().concat(streken.flat(), Object.values(tops)).map(y => Math.round(y)))].sort((a, b) => a - b);
   const binnen = (y, lijst, max = Infinity) => lijst.some(([a, b]) => a < y - 1 && b > y + 1 && b - a < max);
@@ -6558,7 +6565,7 @@ function bouwAfdruk1() {
     pag.appendChild(img); doos.appendChild(pag);
   }
   document.body.appendChild(doos);
-  return { doos, n: stukken.length };
+  return { doos, n: stukken.length, strook: /[lr]/.test(bordData.stroken || '') && bordData.lijnen.some(l => tops[l.blok] != null && naastBlad(l)) };
 }
 /* delen als pdf: dezelfde pagina's als bij afdrukken, als plaatjes in een pdf */
 function laadScript(src) { return new Promise((ok, mis) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = mis; document.head.appendChild(sc); }); }
@@ -6848,9 +6855,10 @@ async function deelPdf() {
     melding('', 1);
     $('deelNu').hidden = !kan; $('deelDownload').hidden = false; $('deelPrint').hidden = true;
     $('deelTekst').textContent = `De pdf is klaar (${paginas.length} pagina${paginas.length > 1 ? "'s" : ''}).` + (kan ? ' Delen: mailen, appen of bewaren.' : '');
+    $('deelStrook').hidden = !r.strook; $('deelStrook').textContent = STROOKNIET;
     $('deelVenster').showModal();
   } catch (er) {   // dan meteen de uitweg: afdrukken, en in dat scherm kun je ook als pdf bewaren of delen
-    console.error(er); melding('', 1); deelBestand = null;
+    console.error(er); melding('', 1); deelBestand = null; $('deelStrook').hidden = true;
     $('deelNu').hidden = true; $('deelDownload').hidden = true; $('deelPrint').hidden = false;
     $('deelTekst').textContent = `De pdf maken lukte niet op dit apparaat (${er && er.message || er}). Kies Afdrukken: in dat scherm kun je de pagina's ook als pdf bewaren of delen (op de iPad en iPhone met het deelknopje).`;
     $('deelVenster').showModal(); }
