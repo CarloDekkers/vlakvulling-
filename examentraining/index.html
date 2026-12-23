@@ -209,6 +209,8 @@ span.kader{font-weight:700}
 .reken>.kol{column-count:2;column-gap:48px;column-fill:balance;column-rule:2px dotted #efe6d4}
 .reken>.kol+.kol{margin-top:18px;padding-top:18px;border-top:2px dotted #efe6d4}
 .reken>.kol .stap,.reken>.kol .kolblok{break-inside:avoid}
+.balr{position:relative;display:block;height:1.12em;margin:-.16em 0 -.1em;color:#d62f2f;font-size:.84em;font-weight:700;white-space:nowrap}.balr>span{position:absolute;top:0;left:0;line-height:1.12em}.balr>.br{left:5em}   /* "balans: -3x": klein en rood onder de vergelijking, aan beide kanten */
+.stap:has(>div>.balr){break-before:avoid;break-after:avoid;padding-top:0;padding-bottom:0}.bogr{position:relative;display:block;height:0}.bogr svg{position:absolute;overflow:visible;pointer-events:none}.stap:has(>div>.bogr){padding-top:0;padding-bottom:0}.stap>div.metboog{padding-top:.8em}.stap:has(>div>.balr)+.stap:has(.kader){padding-top:9px}   /* "bogen:": pijltjes boven de haakjes van de regel erboven */
 .stap.zien{opacity:1}
 .stap.zien.schrijf{animation:schrijf var(--duur,.9s) linear both}
 @keyframes schrijf{from{clip-path:inset(-10px 100% -10px -10px)}to{clip-path:inset(-10px -10px -10px -10px)}}
@@ -1413,6 +1415,7 @@ function lijnUit(root = vel) {
     for (const l of u.querySelectorAll('.stap > div, :scope > div')) {
       if (l.classList.contains('stap')) continue;
       if (u.classList.contains('uitwerking') && l.closest('.reken')) { klaar(); vorige = null; continue; }   // naast een figuur: per kolom (.reken)
+      if (l.querySelector(':scope > .balr, :scope > .bogr')) continue;   // staat onder of boven de vergelijking: breekt de rij niet
       const is = eigenIs(l), pijp = l.firstElementChild && l.firstElementChild.classList.contains('uitl-m');
       if (pijp && is && (vorige || groep.length)) { if (!groep.length) anker = vorige; groep.push({ l, is }); continue; }
       if (pijp && !is || !is && !l.querySelector('.acc') && l.querySelector('svg, canvas, img')) continue;   // een figuur of GR-scherm ertussen breekt de rij niet
@@ -1420,6 +1423,43 @@ function lijnUit(root = vel) {
     }
     klaar();
   });
+}
+
+/* "balans:" en "bogen:": precies onder de term (of boven de haakjes) van de vergelijking erboven */
+function regelTekens(l) {   // alle tekens van een regel met hun plek in de tekst, zonder het "a." ervoor
+  const w = document.createTreeWalker(l, NodeFilter.SHOW_TEXT), uit = []; let n;
+  while ((n = w.nextNode())) { if (n.parentElement.closest('.dlt')) continue; for (let i = 0; i < n.data.length; i++) uit.push({ c: n.data[i], n, i }); }
+  return uit; }
+function tekenVak(tk, a, b, l) {   // het vak om de tekens a tot b, in eigen eenheden gemeten vanaf de regel
+  const rg = document.createRange(), r0 = l.getBoundingClientRect(); let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (let i = a; i < b; i++) { if (/[\s\u2060\u200b]/.test(tk[i].c)) continue; rg.setStart(tk[i].n, tk[i].i); rg.setEnd(tk[i].n, tk[i].i + 1);
+    for (const q of rg.getClientRects()) if (q.width) { x0 = Math.min(x0, q.left); x1 = Math.max(x1, q.right); y0 = Math.min(y0, q.top); y1 = Math.max(y1, q.bottom); } }
+  return x1 < x0 ? null : { x0: (x0 - r0.left) / s, x1: (x1 - r0.left) / s, y0: (y0 - r0.top) / s, y1: (y1 - r0.top) / s }; }
+const TERM = /[+−-]?[\s\u2060]*(?:\d+(?:,\d+)?[\s\u2060]*[a-z]?|[a-z])/g;
+function onderPas(root = vel) {
+  root.querySelectorAll('.uitwerking').forEach(u => { let eq = null;
+    for (const l of u.querySelectorAll('.stap > div')) {
+      const bal = l.querySelector(':scope > .balr'), bog = l.querySelector(':scope > .bogr');
+      if (!bal && !bog) { if (eigenIs(l)) eq = l; continue; }
+      if (!eq) continue;
+      const tk = regelTekens(eq), str = tk.map(t => t.c).join(''), i0 = str.search(/=/), r0 = l.getBoundingClientRect(), re = eq.getBoundingClientRect(), dx = (re.left - r0.left) / s, dy = (re.top - r0.top) / s;
+      if (bal) {
+        l.style.paddingLeft = '0'; const op = bal.dataset.op, delen = /^\s*:/.test(op), letter = /[a-z]/.test(op);
+        const zoek = (a, b) => { const T = [...str.slice(a, b).matchAll(TERM)].map(m => ({ a: a + m.index, b: a + m.index + m[0].length, x: /[a-z]/.test(m[0]) })); if (!T.length) return null;
+          const t = delen ? T[0] : T.find(q => q.x === letter); if (t) return tekenVak(tk, t.a, t.b, eq);
+          const e = tekenVak(tk, T[T.length - 1].a, T[T.length - 1].b, eq); return e && { x0: e.x1, x1: e.x1, erna: true }; };
+        [[bal.querySelector('.bl'), zoek(0, i0)], [bal.querySelector('.br'), zoek(i0 + 1, str.length)]].forEach(([e, v], k) => { if (!v) return; const w = e.offsetWidth; e.style.left = Math.round((dx + (v.erna ? v.x1 + 12 : k ? Math.max(v.x0, v.x1 - w) : v.x1 - w)) * 10) / 10 + 'px'; });   // rechts nooit over het is-teken heen
+      } else {
+        l.style.paddingLeft = '0'; const fs = parseFloat(getComputedStyle(eq).fontSize), P = []; let nr = 0;
+        for (const m of str.matchAll(/([+−-]?[\s\u2060]*\d+|[a-z]|[+−-])[\s\u2060]*\(([^()]*)\)/g)) {
+          const h = m.index + m[0].indexOf('('), f0 = tekenVak(tk, m.index + m[1].search(/[^\s\u2060+−-]|[+−-](?![\s\S])/), m.index + m[1].length, eq); if (!f0) continue;
+          const xa = (f0.x0 + f0.x1) / 2, top = f0.y0 + 0.07 * fs;
+          [...m[2].matchAll(TERM)].forEach((q, k) => { const v = tekenVak(tk, h + 1 + q.index, h + 1 + q.index + q[0].length, eq); if (!v) return;
+            const xb = (v.x0 + v.x1) / 2, hg = (0.5 + 0.3 * k) * fs, a = xa + (k ? 0 : 0.06 * fs), y = top, pk = 0.15 * fs, cx = xa + (xb - xa) * 0.82, hk = Math.atan2(hg * 1.33, xb - cx), p1 = h2 => [xb - pk * 1.35 * Math.cos(h2), y - pk * 1.35 * Math.sin(h2)].map(z => z.toFixed(1)).join(' ');
+            P.push(`<path d="M${a.toFixed(1)} ${y.toFixed(1)}C${(xa + (xb - xa) * 0.18).toFixed(1)} ${(y - hg * 1.33).toFixed(1)} ${cx.toFixed(1)} ${(y - hg * 1.33).toFixed(1)} ${xb.toFixed(1)} ${y.toFixed(1)}"/><path d="M${p1(hk - 0.5)}L${xb.toFixed(1)} ${y.toFixed(1)}L${p1(hk + 0.5)}"/>`); nr++; }); }
+        bog.innerHTML = nr ? `<svg width="10" height="10" style="left:${dx.toFixed(1)}px;top:${dy.toFixed(1)}px" fill="none" stroke="#d62f2f" stroke-width="${(fs * 0.062).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round">${P.join('')}</svg>` : '';
+      }
+    } });
 }
 
 /* ---------- formules uit een grafiek-regel ---------- */
@@ -4573,6 +4613,9 @@ function figNaast(regels, delen) {
 function regelHTML(r) {
   const gl = geenLabel; geenLabel = false;
   let t = r.trim().replace(/\broot\((\w{1,3}),\s+/g, 'root($1,');
+  // bewerking aan beide kanten, onder de vergelijking: "balans: -3x", "balans: +4", "balans: : 2" (onderPas zet hem onder de goede term); "bogen:" = pijltjes boven de haakjes
+  { const b = t.match(/^balans\s*:\s*(.+)$/i); if (b) { const h = fmt(b[1].replace(/^([+\-−:])\s*/, (m, c) => (c === '+' ? '+' : c === ':' ? ':' : '−') + '\u2009')); return `<span class="balr" data-op="${esc(b[1].trim())}"><span class="bl">${h}</span><span class="br">${h}</span></span>`; } }
+  if (/^bogen\s*:\s*$/i.test(t)) return '<span class="bogr"></span>';
   if (t.startsWith('|')) { regelHTML.pijp = true; vglSt.aan = false; keten.lhs = null; try { return '<span class="uitl-m"></span>' + regelHTML(t.slice(1).trim()); } finally { regelHTML.pijp = false; } }
   // "a ..." in de uitwerking: een deelletter als de vraag die deelvraag heeft en het de volgende is
   if (!gl && !keten.vraag && dlUit.letters.length) { const m = t.match(/^\*\*([a-p])\*\*\s+|^([a-p])(?:[.)]\s*|\s+(?![=<>≈≤≥≠∈+·:;,]|[\-−]\s|(?:even|oneven|negatief|positief|groter|kleiner|is|ligt)\b))/); const l = m && (m[1] || m[2]), j = l ? dlUit.letters.indexOf(l) : -1;
@@ -4767,6 +4810,7 @@ function deelInspring(el) {
       else if (d.querySelector('.kader')) aan = false;
       else if (aan) d.classList.add('dlv');
     } };
+  el.querySelectorAll('.stap > div > .bogr').forEach(b => { const st = b.closest('.stap'), voor = b.parentElement.previousElementSibling || st.previousElementSibling && st.previousElementSibling.lastElementChild; if (voor) voor.classList.add('metboog'); });   // plek voor de pijltjes erboven
   el.querySelectorAll('.vraag').forEach(v => zet(v.querySelectorAll(':scope > div')));
   el.querySelectorAll('.uitwerking').forEach(u => zet(u.querySelectorAll('.stap > div'), true));
 }
@@ -5614,7 +5658,7 @@ function schaal(teken = true) {   // teken = false: de inkt pas tekenen als het 
   vel.style.setProperty('--schermH', (bord.clientHeight / s) + 'px');   // het lege vel onderaan is minstens een scherm hoog: zo kun je het helemaal in beeld schuiven
   schaalEl.style.width = breed * s + 'px';
   zetVrij(breed * s, pasB * s);
-  naTerug(); rijIndeling(); naFiguur(); lvPas(vel); wortelPas(vel); ketenPas(); vglPas(); lijnUit(); kaderOnder();
+  naTerug(); rijIndeling(); naFiguur(); lvPas(vel); wortelPas(vel); ketenPas(); vglPas(); lijnUit(); kaderOnder(); onderPas();
   schaalEl.style.height = Math.max(vel.offsetHeight, bord.clientHeight / s) * s + 'px';
   strookMaat();
   maatCanvas(teken);
