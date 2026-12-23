@@ -243,6 +243,7 @@ body.twee #vel{background:transparent;box-shadow:none}body.twee .blok+.blok{bord
 .vraagLip svg{width:18px;height:9px;fill:none;stroke:#8a7a5c;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.vraagLip.open svg{transform:rotate(180deg)}
 .vraagLaag.lang>.vraag::after{content:'';position:absolute;left:0;right:0;top:calc(var(--vh) - 44px);height:44px;background:linear-gradient(#f7f1e200,#f7f1e2);pointer-events:none}
 /* zoals in het boek: schreefletter, variabelen en punten schuin, ∠ en △ even hoog als een hoofdletter */
+.vraag,.uitwerking,#vel{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* Safari op de iPhone vergroot anders losse regels, maar niet de regels in een accolade */
 .vraag,.uitwerking{font-family:"Times New Roman",Times,"STIX Two Text","Liberation Serif","Noto Serif",serif;font-size:31px}
 i.v{font-style:italic;padding-right:.05em}
 .tk{display:inline-block;width:.72em;height:.72em;vertical-align:-.03em;margin:0 .04em 0 .02em;overflow:visible}
@@ -309,7 +310,7 @@ sub{font-size:.62em;vertical-align:-.3em;line-height:0}
 .stap.zien .vtab>span.gl{animation:glCel 1.1s .5s 2 both}
 @keyframes glCel{50%{background:#ffb259}}
 .acc{display:inline-flex;align-items:stretch;vertical-align:middle;margin:.1em .35em .1em 0}
-.acb{position:relative;display:inline-block}.stap.over{position:relative;transition:none}.stap:has(+.stap.over.zien){opacity:0;transition:none}.stap.smal .acc:has(~.acc){display:none}   /* doorlopende regel met twee accolades: komt precies over de regel met één accolade */
+.acb{position:relative;display:inline-block}.stap.over{position:relative;transition:none}.stap.over .acc:has(~.acc){position:relative}.stap.nieuw:is(.aansluit,.over){background:none}.stap.zien.schrijf.over{animation:none}.stap:has(+.stap.over.zien){opacity:0;transition:none}.stap.smal .acc:has(~.acc){display:none}   /* doorlopende regel met twee accolades: komt precies over de regel met één accolade */
 .acc-r{display:flex;flex-direction:column}
 .acc-h{position:relative;width:.75em;margin-left:.15em}
 .acc-h svg{position:absolute;left:0;top:0;width:100%;height:100%}
@@ -326,6 +327,7 @@ sub{font-size:.62em;vertical-align:-.3em;line-height:0}
 .stap.dk-eigen .k-paars{color:inherit}.stap.dk-eigen .k-paars:not(.kader *){-webkit-text-stroke:.035em currentColor}   /* de uitkomst die niet klopt: zwart en vet */
 .stap.dkuit.dkuit :is(.k-blauw,.k-groen,.k-paars,.k-rood){color:inherit;-webkit-text-stroke:0}.vk,.stap[class*="dk"] :is(.k-blauw,.k-groen,.k-paars,.k-rood){transition:color .5s}
 .vhs{display:block;overflow:visible;margin:.2em 0 .3em}.vhs path{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.vhs text{font-family:inherit}.vhl{stroke-dasharray:1 1.2}.vhg.nu .vhl{transition:stroke-dashoffset .45s var(--d)}.vhg.nu .vhi{transition:opacity .3s var(--d)}.vhg:not(.nu) .vhl{stroke-dashoffset:1.1;opacity:0}.vhg:not(.nu) .vhi{opacity:0}.stap.nieuw .vh0 .vhl{animation:vhLijn .45s var(--d) both}.stap.nieuw .vh0 .vhi{animation:vhIn .3s var(--d) both}@keyframes vhLijn{from{stroke-dashoffset:1.1;opacity:0}1%{opacity:1}}@keyframes vhIn{from{opacity:0}}.vhs.knip .vhd{animation:vkKnip .8s .9s infinite}
+.blok.stil svg.grafiek *{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}   /* Animatie uit: meteen het eindbeeld */
 .vkknip{animation:vkKnip .8s .5s infinite}@keyframes vkKnip{0%,45%,100%{opacity:1}55%,90%{opacity:.08}}
 .weg{text-decoration:line-through;text-decoration-color:#e07b12;text-decoration-thickness:2px}em.c{font-style:italic}
 
@@ -2618,7 +2620,7 @@ function balSpeel(stap) {   // geeft true als deze stap zelf beweegt
     const voor = nieuw.cloneNode(false), a = nieuw.querySelector('.dlt'); voor.innerHTML = (a ? a.outerHTML : '') + iv.dataset.a; nieuw.after(voor); nieuw.style.display = 'none';
     const A = stukken(voor).map(g => ({ kl: g.k && g.k.className, ac: g.ac, s: g.tk.map(q => q.c).join(''), v: maak(g.tk, 0, g.tk.length) })); voor.remove(); nieuw.style.display = '';
     const B0 = stukken(nieuw), losP = g => !g.kk && !g.ac && g.tk.length === 1 && /[·⋅]/.test(g.tk[0].c), B = B0.filter(g => !losP(g)), acc = [...nieuw.querySelectorAll('.acc')].pop(), G = A.findIndex(g => acc ? !g.ac : /geeft/.test(g.s)); if (G < 0 || A.length !== B.length || A.some((g, i) => !g.v || g.kl !== (B[i].k ? B[i].k.className : null))) { laag.remove(); return false; }
-    const bron = A.map((g, i) => i).filter(i => i < G && A[i].kl && A.findIndex(g => g.kl === A[i].kl) === i && A.some((g, j) => j > G && g.kl === A[i].kl)), VL = 1200, T0 = rood ? 2500 : 1100, STAP = 2000, na = rood ? 1500 : 0, sch = T0 + 350, my = v => (v.y0 + v.y1) / 2;
+    const bron = A.map((g, i) => i).filter(i => i < G && A[i].kl && A.findIndex(g => g.kl === A[i].kl) === i && A.some((g, j) => j >= G && g.kl === A[i].kl)).sort((p, q) => { const d = i => A.findIndex((g, j) => j >= G && g.kl === A[i].kl); return d(p) - d(q); }), VL = 1200, T0 = rood ? 2500 : 1100, STAP = 2000, na = rood ? 1500 : 0, sch = T0 + 350, my = v => (v.y0 + v.y1) / 2;
     if (acc) { const na = []; for (let e = acc; e && e !== nieuw; e = e.parentElement) for (let q = e.nextElementSibling; q; q = q.nextElementSibling) na.push(q); sporen.push({ fn: t => { for (const e of na) e.style.visibility = t < 1e8 ? 'hidden' : ''; } }); }   // de accolade staat er gewoon, alleen de vergelijking erachter beweegt
     if (a && !acc) { const n = a.firstChild, v = maak([...n.data].map((c, i) => ({ c, n, i })), 0, n.data.length); if (v) ga(v.el, [0, {}]); }
     B0.filter(losP).forEach(g => { const p = maak(g.tk, 0, 1); if (p) ga(p.el, [0, { o: 0 }], [sch + VL - 250, {}], [sch + VL, { o: 1 }]); });   // de keerpunt na een gekleurd getal
@@ -6727,7 +6729,8 @@ function blokHTML(b) {
   if (b.soort === 'assen') return `<button class="wegknop" title="Weghalen">✕</button>${grafiekSVG('x=-8..8 ; y=-6..6', 1000, 750)}`;
   const o = zoekOpgave(b.ref);
   if (!o) return `<div class="kop"><span class="label">?</span><span class="titel">Deze opgave bestaat niet meer</span><div class="blokknoppen"><button data-k="weg" title="Weghalen">✕</button></div></div><div class="schrijfruimte"></div>`;
-  const st = stappenVan(o, b.anim), kanAnim = (o.stappen || []).some(r => ANIMREGEL.test(r)); huidig = o; keten.lhs = null; keten.voor = null; vglSt.aan = false; keten.vraag = true;
+  const st = stappenVan(o, b.anim), kanAnim = !!o.schakel || (o.stappen || []).some(r => ANIMREGEL.test(r));   // 'schakel': 1: dezelfde tikken met en zonder animatie, maar zonder staat alles er meteen (zie 'stil' in zetStap)
+  huidig = o; keten.lhs = null; keten.voor = null; vglSt.aan = false; keten.vraag = true;
   // de deelvragen (a, b, c, ...) in de vraag: in de uitwerking wordt "a f(3) = 9" dan ook een vet "a." (alleen de eerstvolgende letter)
   dlUit.letters = String(o.vraag || '').split('\n').map(r => (r.trim().match(/^(?:\*\*([a-p])\*\*|([a-p])[.)]\s|([a-p])\s+(?=[A-ZÀ-Ý][a-zà-ÿ]))/) || []).slice(1).find(Boolean)).filter(Boolean); dlUit.i = 0;
   const vraag = (rg => figNaast(rg, rg.map(r => `<div>${regelHTML(r)}</div>`)))(String(o.vraag || '').split('\n'));
@@ -7193,12 +7196,18 @@ function naFiguur(root = vel) {
 function overRegel(root = vel) {
   root.querySelectorAll('.stap').forEach(st => {
     const v = st.previousElementSibling, b = v && v.querySelector('.acb'), ac = st.querySelectorAll('.acc'); if (!b || ac.length < 2) return;
-    st.style.marginTop = b.style.left = b.style.top = ''; st.classList.remove('smal'); st.classList.add('over');
+    st.style.marginTop = b.style.left = b.style.top = ac[0].style.top = ''; st.classList.remove('smal'); st.classList.add('over');
     const d = st.querySelector(':scope > div'), sc = st.getBoundingClientRect().width / st.offsetWidth || 1, k = ac[1].querySelector('.acc-r > span'), eerste = e => { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (n.data.trim()) { const g = document.createRange(); g.setStart(n, 0); g.setEnd(n, 1); return g.getBoundingClientRect(); } };
     if (st.offsetHeight > 1.4 * v.offsetHeight || d.scrollWidth > d.clientWidth + 1 || ac[1].getBoundingClientRect().top > ac[0].getBoundingClientRect().bottom) { st.classList.remove('over'); st.classList.add('smal'); return; }
-    st.style.marginTop = -v.offsetHeight + 'px';
+    const h = k.offsetHeight / 2; ac[0].style.top = -h + 'px'; st.style.marginTop = h - v.offsetHeight + 'px';   // de bovenste regel van de tweede accolade staat naast de punt van de eerste
     const p = eerste(b), q = eerste(k); if (p && q) { b.style.left = (q.left - p.left) / sc + 'px'; b.style.top = (q.top - p.top) / sc + 'px'; }
   });
+  // een berekening naast een accolade: de volgende regel sluit gewoon aan, ook al is de accolade twee regels hoog
+  root.querySelectorAll('.stap').forEach(st => { if (!st.querySelector('.ivl')) return; const ac = [...st.querySelectorAll('.acc')].pop(); if (!ac) return;
+    let v = st.nextElementSibling; while (v && v.matches('.stap') && !v.offsetHeight) v = v.nextElementSibling; if (!v || !v.matches('.stap') || v.querySelector('svg, .acc')) return;
+    v.style.marginTop = ''; v.classList.remove('aansluit'); const d = v.lastElementChild, sc = st.getBoundingClientRect().width / st.offsetWidth || 1, g = document.createRange(); if (!d) return; g.selectNodeContents(d);
+    const r = g.getBoundingClientRect(), a = ac.getBoundingClientRect(), w = v.getBoundingClientRect(), rij = ac.querySelector('.acc-r > span'); if (!r.width || r.left < a.right - 2 * sc) return;
+    const m = (w.top + w.bottom - a.top - a.bottom) / 2 / sc, wil = (v.offsetHeight + rij.offsetHeight) / 2 + (r.left < a.right + 8 * sc ? 11 : 4); if (m > wil + 1) { v.style.marginTop = wil - m + 'px'; v.classList.add('aansluit'); } });
 }
 function rijIndeling(root = vel) {
   const sPas = Math.max(0.12, (bordB() - (bordB() > 900 ? 40 : 12)) / VELB);
@@ -7433,6 +7442,7 @@ const aantalStappen = b => { const el = b.soort === 'opgave' && blokEl(b.id); re
    'tot': vanaf die stap is dit klaar en weer gewoon zwart, in de vraag en in de stappen ervoor: de nadruk ligt dan op wat je nu invult */
 function vraagKleuren(el, o) {
   el._vk = []; const vr = el.querySelector(':scope > .vraag'); if (!vr || !o || !Array.isArray(o.kleuren)) return;
+  vr.querySelectorAll('.vk').forEach(e => e.replaceWith(...e.childNodes)); vr.normalize();   // opnieuw na het omzetten van Animatie
   const st = [...el.querySelectorAll('.stap')], nr = s => +s.dataset.i, kop = s => ((s.querySelector('b.dlt') || {}).textContent || '').trim(), kaal = s => String(s || '').replace(/[\s\u2060\u200b]/g, '').replace(/−/g, '-');
   for (const q of o.kleuren) {
     if (!q || !/^(blauw|rood|groen|oranje|paars|zwart)$/.test(q.kleur)) continue;   // zwart: alleen vet
@@ -7459,7 +7469,7 @@ function zetStap(b, n, anim = true) {
   if (inst.vraagVast) { requestAnimationFrame(() => vraagVastBij(true)); setTimeout(() => vraagVastBij(true), 700); }   // ook de figuur in de vraag kan veranderen
   const el = blokEl(b.id); if (!el) return;
   balKlaar();
-  const st = el.querySelectorAll('.stap'), tot = telStappen(el); n = Math.max(0, Math.min(tot, n)); const vooruit = anim && n > (b.stap || 0); b.stap = n; if (b.soort === 'opgave') vraagKleurZet(el, zoekOpgave(b.ref), n, vooruit);
+  const st = el.querySelectorAll('.stap'), tot = telStappen(el); n = Math.max(0, Math.min(tot, n)); const vooruit = anim && n > (b.stap || 0); b.stap = n; const opg = b.soort === 'opgave' ? zoekOpgave(b.ref) : null, stil = !!(opg && opg.schakel && !b.anim); el.classList.toggle('stil', stil); if (b.soort === 'opgave') vraagKleurZet(el, opg, n, vooruit && !stil);
   const gvNu = [];   // gelijkvormig: welke tik van de figuur (1 getallen, 2 hoeken, 3 schuiven)
   const figs = [...el.querySelectorAll('.stap svg[data-fase]')].map(svg => ({ svg, i: +svg.closest('.stap').dataset.i }));
   figs.forEach(({ svg, i }, k) => {
@@ -7482,7 +7492,7 @@ function zetStap(b, n, anim = true) {
   el.querySelectorAll('.bogr[data-beweeg]').forEach(b => { const l = b.parentElement, i = +b.closest('.stap').dataset.i; if (l._na) l._na.classList.toggle('gedaan', n > i + 2); });   // vóór de beweging: die neemt de kleuren over
   st.forEach(s => {
     const zien = +s.dataset.i < n;
-    if (zien && !s.classList.contains('zien') && anim && n === +s.dataset.i + 1 && balSpeel(s)) s.classList.remove('schrijf');
+    if (zien && !s.classList.contains('zien') && anim && !stil && n === +s.dataset.i + 1 && balSpeel(s)) s.classList.remove('schrijf');
     else if (zien && !s.classList.contains('zien') && anim) {
       const tekst = s.textContent.length, heeftSvg = s.querySelector('svg');
       s.classList.toggle('schrijf', !heeftSvg);
@@ -7491,14 +7501,14 @@ function zetStap(b, n, anim = true) {
     } else if (!anim) s.classList.remove('schrijf');
     const was = s.classList.contains('zien');
     s.classList.toggle('zien', zien);
-    if (zien && (!was || !anim)) startAnims(s, !anim); else if (!zien) stopAnims(s);
+    if (zien && (!was || !anim)) startAnims(s, !anim || stil); else if (!zien) stopAnims(s);
   });
   weegZet(el, n, anim);
   el.querySelectorAll('.bogr[data-beweeg]').forEach(b => { if (b.parentElement._eq) bogStand(b.parentElement); });
   for (const svg of gvNu) if (svg.closest('.stap.zien')) startAnim(svg, !anim);
   el.querySelectorAll('svg.grafiek g[data-stap]').forEach(g => g.classList.toggle('nu', n > +g.dataset.stap));   // pas zichtbaar vanaf die stap
   el.querySelectorAll('.ivr[data-stap],.vhg[data-stap]').forEach(g => g.classList.toggle('nu', n > +g.dataset.stap));
-  el.querySelectorAll('.vhs').forEach(s => { const g = s.querySelector('[data-vh="2"]'), h = s.querySelector('[data-vh="3"]'); s.classList.toggle('knip', !!(anim && g && h && g.dataset.stap && n === +g.dataset.stap + 1 && n <= +h.dataset.stap)); });   // beide ': 5' knipperen tot de volgende tik
+  el.querySelectorAll('.vhs').forEach(s => { const g = s.querySelector('[data-vh="2"]'), h = s.querySelector('[data-vh="3"]'); s.classList.toggle('knip', !!(anim && !stil && g && h && g.dataset.stap && n === +g.dataset.stap + 1 && n <= +h.dataset.stap)); });   // beide ': 5' knipperen tot de volgende tik
   el.querySelectorAll('svg.grafiek g[data-tot]').forEach(g => g.classList.toggle('weg', n > +g.dataset.tot));     // weg zodra die stap er staat
   const t = el.querySelector('.teller'); if (t) t.textContent = `${n}/${tot}`;
   const v = el.querySelector('[data-k="verder"]'); if (v) v.disabled = n >= tot;
@@ -7530,7 +7540,7 @@ function animBij() {   // alleen de uitwerking van deze opgave opnieuw: de rest 
   const b = bordData.blokken.find(x => x.id === id), el = b && blokEl(id); if (!el) return;
   const nw = document.createElement('section'); nw.className = el.className; nw.innerHTML = blokHTML(b); deelInspring(nw); berekendNaStap(nw);
   const oud = el.querySelectorAll(':scope > .uitwerking'), n = nw.querySelectorAll(':scope > .uitwerking'); if (oud.length !== 1 || n.length !== 1) return tekenBlokken();
-  oud[0].replaceWith(n[0]); n[0].querySelectorAll('img').forEach(i => i.addEventListener('load', schaal)); zetStap(b, b.stap || 0, false); schaal(); }
+  oud[0].replaceWith(n[0]); el._vk = null; n[0].querySelectorAll('img').forEach(i => i.addEventListener('load', schaal)); zetStap(b, b.stap || 0, false); schaal(); }
 /* de schakelaar: tikken mag, en het schijfje opzij schuiven ook */
 let animGreep = null, animTik = 0;
 vel.addEventListener('pointerdown', e => { const k = e.target.closest('.animk'); if (!k || e.button > 0) return; animGreep = { id: e.pointerId, x: e.clientX, blok: k.closest('.blok').dataset.id }; try { k.setPointerCapture(e.pointerId); } catch (_) {} });
@@ -7887,11 +7897,25 @@ function bepaalPas(bl) { bl = bl || bladInBeeld();
   pasZij = ['l', 'r'].map(k => (bordData.stroken || '').includes(k) && (!strookStuk(k) || !!(bl && bl.zijStrook && bl.zijStrook[k])) ? 1 : 0); }
 function pasHerzien() { const my = bord.clientHeight / 2, vy = (my - oorsprong().y) / s; bepaalPas(); schaal(false); lijnStrokenUit(); bord.scrollTop = schaalEl.offsetTop + vy * s - my; tekenAlles(); }
 let s = 1, dpr = 1, afdrukS = null;   // afdrukS: tijdens het maken van de afdruk/pdf staat het bord op één vaste maat (die van A4), op elk apparaat gelijk
+/* de plek op het bord: welk blad, en welke regel daarvan bovenaan in beeld staat. Wordt het bord smaller of breder (rooster of opgaven ernaast, draaien, een ander venster), dan blijft die plek staan.
+   Hij wordt pas opnieuw gemeten als je zelf geschoven hebt: heen en weer wisselen eindigt dus altijd precies waar je was */
+let plek = null;
+function plekMeet() {
+  if (afdrukS || !bord.clientHeight || plek && plek.s !== s) return;   // achter het overzicht op de telefoon is het bord er niet: dan blijft de laatste plek gelden
+  const oud = plek && blokEl(plek.id), st = bord.scrollTop;
+  if (oud && (plek.b < 40 || Math.abs(st - plek.st) < 1.5 && Math.abs(visTop(oud) - plek.vt) < 1)) return;   // niet geschoven, of het bord was even helemaal weg
+  const bl = bladInBeeld(), el = bl && blokEl(bl.id); if (!el) { plek = null; return; }
+  const vt = visTop(el), d = st - vt * s - schaalEl.offsetTop, vast = d < 0 && vt < 1;   // vast: de ruimte boven het eerste blad groeit niet mee
+  plek = { id: bl.id, d: vast ? d : d / s, vast, s, vt, st, b: bordB(), o: schaalEl.offsetTop };
+}
+function plekTerug() { const el = plek && blokEl(plek.id); if (el) bord.scrollTop = Math.max(0, visTop(el) * s + schaalEl.offsetTop + plek.d * (plek.vast ? 1 : s)); }
+function plekKlaar() { const el = plek && blokEl(plek.id); if (el) Object.assign(plek, { s, vt: visTop(el), st: bord.scrollTop, b: bordB(), o: schaalEl.offsetTop }); else plek = null; }
+function plekHoud(f) { plekMeet(); const q = plek && { ...plek }; f(); if (q) { plek = q; plekTerug(); plekKlaar(); } }
 function schaal(teken = true) {   // teken = false: de inkt pas tekenen als het bord ook op zijn nieuwe plek geschoven is (anders trilt het bij zoomen)
   const beschikbaar = bordB() - (bordB() > 900 ? 40 : 12);
   const L = strookL(), R = strookR(), tw = tweeAan(), breed = tw ? 2 * VELB + TGAT : VELB + (L + R) * STROOK, pasB = tw ? breed : VELB + (pasZij ? Math.min(L, pasZij[0]) + Math.min(R, pasZij[1]) : L + R) * STROOK;
-  // gaan de bladen net naast of onder elkaar (bijvoorbeeld omdat er een tweede blad bij komt): het blad waar je bent, blijft op zijn plek
-  const wissel = !afdrukS && tw !== tweeNu && bordData.blokken.length > 1, bl0 = wissel && bladInBeeld(), el0 = bl0 && blokEl(bl0.id), voor0 = el0 ? el0.getBoundingClientRect().top - bord.getBoundingClientRect().top : 0;
+  // ook als de bladen net naast of onder elkaar gaan (bijvoorbeeld omdat er een tweede blad bij komt), blijft het blad waar je bent op zijn plek
+  const wissel = tw !== tweeNu, s0 = s; plekMeet();
   s = afdrukS || Math.max(0.12, beschikbaar / pasB * inst.zoom);   // passend: het blad met de stroken die ernaast staan (pasZij)
   vel.style.transform = `scale(${s})`; vel.style.left = L * STROOK * s + 'px';
   passerLaag.style.transform = vel.style.transform; passerLaag.style.left = vel.style.left;
@@ -7902,7 +7926,7 @@ function schaal(teken = true) {   // teken = false: de inkt pas tekenen als het 
   naTerug(); rijIndeling(); naFiguur(); lvPas(vel); wortelPas(vel); ketenPas(); vglPas(); lijnUit(); kaderOnder(); onderPas(); overRegel();
   tweeIndeling();
   schaalEl.style.height = Math.max(tweeNu ? tweeH : vel.offsetHeight, bord.clientHeight / s) * s + 'px';
-  if (el0) bord.scrollTop = Math.max(0, visTop(el0) * s + schaalEl.offsetTop - voor0);
+  if (!afdrukS && plek && bord.clientHeight) { if (wissel || s0 !== s || plek.s !== s || plek.o !== schaalEl.offsetTop) plekTerug(); plekKlaar(); }
   strookMaat();
   maatCanvas(teken);
   if (inst.vraagVast) vraagVastBij(true);   // na draaien, Split View of zoomen: de vaste vraag op de nieuwe grootte
@@ -9260,6 +9284,7 @@ function sluitBegin() { if (DUO && duo.vol) { duo.vol = false; if (duoAan()) duo
   $('begin').hidden = !blijf; $('bgWaas').hidden = true; document.body.classList.remove('begin-open'); huiswerkKnopBij(); if (blijf) bgToon(true);
   duoVolBij(); if (vrij.aan || Math.abs(inst.zoom - 1) > 0.002) zoomStap(0); }   // vanuit het beginmenu naar het bord: passend en in het midden
 async function naarBegin(vol) {
+  plekMeet();
   sluitPenPaneel(); sluitAssenPaneel(); duoMaat();   // net gedraaid: eerst de juiste indeling (staand geen kolom)
   try { bewaarBordNu(); await bordInBieb(); await lesAutoBewaar(); } catch (e) { console.warn(e); }   // lukt bewaren niet, dan toch naar het overzicht
   $('begin').hidden = $('bgWaas').hidden = false; document.body.classList.add('begin-open');
@@ -12070,7 +12095,7 @@ if (DUO) { const oud = pvZet, rand = duoKolRand = () => { const bd = document.bo
     oud(m); };
   window.duoPasser = () => { try { if (!$('timerRaam').hidden) tmPlaats(); if (!$('hwRaam').hidden) hwPlaats(); } catch (e) {} const pv = $('passerVenster'); pv.style.setProperty('--pvL', rand() + 'px'); if (!pv.hidden && !pv.classList.contains('vol')) { const q = pv.getBoundingClientRect(); pvZet({ x: q.left, y: q.top, w: q.width, h: q.height }); } };
   for (const id of ['passerKnop', 'passerVol']) $(id).addEventListener('click', () => setTimeout(duoPasser, 0)); }
-if (DUO) { const s0 = duoStand, k0 = duoKol; let t = 0; const pas = () => { for (const ms of [0, 200, 500]) setTimeout(duoPasser, ms); clearTimeout(t); t = setTimeout(() => { if (duoAan() && !document.body.classList.contains('duo-sleept') && !$('huisKnop').hidden) { stopGlijden(); zoomStap(0); } }, 150); };
+if (DUO) { const s0 = duoStand, k0 = duoKol; let t = 0; const pas = () => { for (const ms of [0, 200, 500]) setTimeout(duoPasser, ms); clearTimeout(t); t = setTimeout(() => { if (duoAan() && !document.body.classList.contains('duo-sleept') && !$('huisKnop').hidden) { stopGlijden(); plekHoud(() => zoomStap(0)); } }, 150); };
   duoStand = function (s) { const r = s0(s); pas(); return r; }; duoKol = function (k) { const r = k0(k); pas(); return r; }; }
 function duoStand(s) {
   if (!duoAan()) return;
