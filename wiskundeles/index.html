@@ -1095,7 +1095,7 @@ body.begin-open #melding{z-index:970}
    geen lege ruimte boven de balk (iOS zet de klok en wifi rechtsboven in een los eilandje); rechtsboven blijft vrij voor camera en klok */
 html.duo-boven{--sat:0px}html.duo-boven.duo-laag{--sat:env(safe-area-inset-top);height:var(--hoog,100%)}html.duo-boven.duo-laag.duo-tikt{--sat:0px}   /* te laag venster: de pagina zelf wordt zo hoog als het scherm, anders tekent iOS de onderste strook niet */
 html.duo-toestel.duo-vast #balk{padding-right:84px}html.duo-toestel.duo-vast body.duo-staand #balk{padding-right:20vw}html.duo-toestel.duo-vast body.bschaal #balk{padding-right:calc(84px / var(--bs))}html.duo-toestel.duo-vast body.duo-staand.bschaal #balk{padding-right:calc(20vw / var(--bs))}   /* staand liggen de klok en wifi naast elkaar: breder vrijhouden */html.duo-toestel.duo-vast body:not(.duo) .bg-kop,html.duo-toestel.duo-vast body.duo-vol .bg-kop{padding-right:76px}   /* in de smalle kolom links niet: daar staat geen klok */
-html.duo-toestel #menuKnop,html.duo-toestel #duoGreep,html.duo-toestel #stapZweef #stapKnop{display:none!important}   /* de opgaven zitten onder de knop met de vierkantjes; verder tikken = op het bord tikken */
+html.duo-toestel body.duo:not(.duo-dicht) #menuKnop,html.duo-toestel #duoGreep,html.duo-toestel #stapZweef #stapKnop{display:none!important}   /* staat het rooster of staan de opgaven ernaast, dan zitten de opgaven onder de tab; verder tikken = op het bord tikken */
 html.duo-toestel #stapZweef{flex-direction:column}
 /* na het draaien rekent iOS soms met een te laag venster (onderaan blijft een strook leeg): --gat is wat er ontbreekt; bord en kolommen lopen zo ver door */
 html.duo-toestel #bord,html.duo-toestel #paneel,html.duo-toestel body.duo #begin,html.duo-toestel body.duo-vol.duo-vol #begin{bottom:calc(0px - var(--gat,0px))}
@@ -1192,7 +1192,9 @@ html.duo-toestel :is(#bgInh,#bgTabs,#lijst,#lijst2,#lijst3,#kolommen,#kolommen>d
 html.duo-toestel #bord,html.duo-toestel dialog .dinh{scrollbar-width:thin;scrollbar-color:#cfc6b4 transparent}
 /* ===== telefoon: dezelfde knoppen als de iPhone Duo ===== */
 html.telefoon #bgTerug,html.telefoon #menuKnop svg:not(.opgik),html.telefoon #stapKnop,html.telefoon #vooruit{display:none!important}
-#menuKnop .opgik{display:none}html.telefoon #menuKnop .opgik{display:block}
+#menuKnop .opgik{display:none}html:is(.telefoon,.duo-toestel) #menuKnop .opgik{display:block}
+/* alleen het bord (Duo, tablet, computer): naast de agenda ook het icoontje van de opgaven, hetzelfde als op de telefoon */
+html.duo-toestel #menuKnop :is(svg:not(.opgik),span){display:none!important}html.duo-toestel #balk #menuKnop{width:44px;height:44px;margin:0 6px 0 0;padding:0;justify-content:center;border:0;background:none;color:var(--acc)}html.duo-toestel #balk #menuKnop .opgik{width:28px;height:28px;stroke:currentColor;stroke-width:1.85}
 html.telefoon #bgNaarBord{display:grid;place-items:center}   /* onder elkaar, alle drie even groot: naar het bord, Meer en Nieuw bord */
 html.telefoon #begin .bg-zweef :is(.bg-ik,.bg-nieuw){width:46px;height:46px;box-shadow:0 4px 12px #00000024;color:#5f6f4a}html.telefoon #begin .bg-zweef .bg-nieuw svg{width:24px;height:24px;stroke:#5f6f4a}
 html.telefoon #begin .bg-zweef #bgNaarBord svg{width:25px;height:25px;fill:none;stroke:#5f6f4a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -1578,7 +1580,7 @@ Controleer: kloppen berekeningen en figuren, staat alles (ook svg) in één code
 <dialog id="uitleg">
   <div class="dkop"><h2>Hoe werkt Wiskundeles?</h2><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="dinh" style="font-size:16.5px;line-height:1.55">
-    <p class="alleen-duo"><b>Opgaven op het bord.</b> Tik linksboven op <b>Opgaven</b> (naast <b>Rooster</b>), kies een hoofdstuk en een paragraaf, tik de opgaven aan die je wilt en tik op <b>Zet op het bord</b>. Ze komen onder elkaar te staan.</p>
+    <p class="alleen-duo"><b>Opgaven op het bord.</b> Tik linksboven op <b>Opgaven</b> (naast <b>Rooster</b>), kies een hoofdstuk en een paragraaf, tik de opgaven aan die je wilt en tik op <b>Zet op het bord</b>. Ze komen onder elkaar te staan. Zie je alleen het bord, tik dan op het icoontje met <b>1, 2 en streepjes</b> naast de agenda.</p>
     <p class="alleen-duo"><b>Rooster en opgaven naast het bord.</b> Sleep de rand tussen de kolom en het bord naar links of rechts (het groene stukje laat zien waar, maar je kunt de hele rand vastpakken): de kolom wordt een derde, de helft of het hele scherm. Sleep je hem helemaal naar links, dan zie je alleen het bord; het groene stukje blijft vaag aan de linkerrand staan om de kolom terug te halen. Verandert de indeling, dan past het blad zich weer aan de vrije breedte aan.</p>
     <p class="alleen-duo"><b>Stap voor stap.</b> Tik met het handje op de opgave voor de volgende stap. Terug gaat met het ronde knopje <b>◀</b> rechtsonder op het bord. Houd je <b>◀</b> even ingedrukt, dan verdwijnen alle stappen van alle opgaven en blijven de opgaven als vraag staan (ook via ••• , <b>Alle stappen verbergen</b>; terug met Ongedaan maken).</p>
     <p class="alleen-duo"><b>Tekenbalk en knopjes op het bord.</b> De pennen en kleuren staan in een tekenbalk. Op de iPhone Duo staat die vast aan de rechterkant over het bord: hij vervaagt een beetje, maar blijft staan. Tik je nog eens op de vierde kleur, dan kies je een andere. Met het pijltje onderaan haal je de balk weg; je staat dan meteen op het handje. Het <b>potloodje</b> rechtsonder haalt hem terug. Het <b>huisje</b> verschijnt als je hebt ingezoomd of geschoven en zet het blad terug. De knopjes rechtsonder vervagen na een paar tellen; tik op het bord en ze zijn er weer.</p>
@@ -10091,7 +10093,7 @@ if (opslag.lees('inlogAntwoord', null) && opslag.lees('inlogVraag', null)) setTi
 $('lesBewaar').addEventListener('click', e => { e.stopPropagation(); lesOpslaan(); });
 $('lesOpen').addEventListener('click', e => { e.stopPropagation(); naarBegin(); });
 $('beginKnop').addEventListener('click', e => { e.stopPropagation();
-  if (DUO && duoAan()) { duo.vol = false; return duoKol(document.body.classList.contains('duo-dicht') ? (duo.kolWas || 'rooster') : 'dicht'); }   // Duo liggend: de kolom (een derde) met rooster en opgaven open of dicht
+  if (DUO && duoAan()) { duo.vol = false; return duoKol(document.body.classList.contains('duo-dicht') ? 'rooster' : 'dicht'); }   // Duo liggend: de kolom (een derde) met rooster en opgaven open of dicht
   naarBegin(); });
 $('lesBestand').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; const r = new FileReader(); r.onload = () => lesOpenen(String(r.result)); r.readAsText(f); });
 let deelBestand = null, deelBezig = false;
@@ -11966,7 +11968,7 @@ try { matchMedia('(orientation: landscape)').addEventListener('change', () => se
 const lijstVorm = () => duoAan() ? duoStandNu() : window.innerWidth < 760 ? 'smal' : 'breed';
 let wasSmal = lijstVorm();   // telefoon gedraaid: het menu wisselt tussen onder elkaar en stroken rechts
 window.addEventListener('resize', () => { const nu = lijstVorm(); if (nu !== wasSmal) { wasSmal = nu; if ($('paneel').classList.contains('open')) vulLijst(); } });
-$('menuKnop').addEventListener('click', openPaneel);
+$('menuKnop').addEventListener('click', () => { if (!duoAan()) return openPaneel(); duo.kolWas = 'opgaven'; duoStand('derde'); });   // liggend naast het bord: de opgaven op een derde
 $('paneelDicht').addEventListener('click', () => duoAan() ? duoKol('dicht') : sluitPaneel(true));
 if (DUO) { const k = document.querySelector('#paneel .pkop'), d = $('paneelDicht'); k.insertBefore($('boekKeuze'), d); k.insertBefore($('opBord'), d); $('opBord').title = 'De gekozen opgaven op het bord zetten'; $('opBord').innerHTML = '<svg viewBox="0 0 24 24"><rect x="10" y="4.5" width="11" height="15" rx="2"/><path d="M2.5 12h10M9 8.5l3.5 3.5L9 15.5"/></svg>';   // Duo: de knop naar de kop, met een menu voor wat je zelden gebruikt
   const m = document.createElement('button'); m.className = 'ik'; m.id = 'pMeer'; m.title = 'Meer: nieuwe opgave, exporteren, importeren'; m.innerHTML = MEER_SVG; k.insertBefore(m, d);
