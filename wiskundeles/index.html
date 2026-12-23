@@ -2469,13 +2469,14 @@ const DUBBEL = /\(([^()]*)\)[\s\u2060]*\(([^()]*)\)|([+−-]?[\s\u2060]*\d+|[a-z
 function bogPijlen(str) { const P = []; let g = 0;
   const T = (s, h) => [...s.matchAll(TERM)].map(m => ({ a: h + m.index, b: h + m.index + m[0].length }));
   for (const m of str.matchAll(DUBBEL)) { const van = m.index, tot = van + m[0].length;
+    if (m[1] == null && /^[a-zA-Z]$/.test(m[3]) && T(m[4], 0).length < 2) continue;   // g(x) of f(-1): dat is geen product
     if (m[1] != null) { const L = T(m[1], van + 1), R = T(m[2], van + m[0].lastIndexOf('(') + 1); let k = 0; L.forEach((f, i) => R.forEach((q, j) => P.push({ a: q.a, b: q.b, fa: f.a, fb: f.b, k: k++, h: j, kl: i % 2, tik: i ? 1 : 0, onder: i > 0, dub: g + '_' + i, g, van, tot }))); }
     else T(m[4], van + m[0].indexOf('(') + 1).forEach((q, k) => P.push({ a: q.a, b: q.b, fa: van, fb: van + m[3].length, k, h: k, kl: k % 2, tik: k ? 1 : 0, g, van, tot }));
     g++; }
   return P; }
 function bogTermen(eq, na) {   // de termen van de regel met haakjes naast die van de regel eronder; null als ze niet één op één passen
   const tk = regelTekens(eq), str = regelStr(tk), nk = regelTekens(na), nstr = regelStr(nk), A = [], los = (a, b) => { for (const m of str.slice(a, b).matchAll(TERM)) A.push({ a: a + m.index, b: a + m.index + m[0].length }); };
-  const P = bogPijlen(str); let p = 0; P.forEach((q, i) => { if (!i || P[i - 1].g !== q.g) { los(p, q.van); p = q.tot; } A.push(q); });
+  const P = bogPijlen(str); let p = /^[\s\u2060\u200b]*=/.test(nstr) ? str.lastIndexOf('=') + 1 : 0; P.forEach((q, i) => { if (!i || P[i - 1].g !== q.g) { los(p, q.van); p = q.tot; } A.push(q); });
   los(p, str.length); const B = [...nstr.matchAll(TERM)].map(m => ({ a: m.index, b: m.index + m[0].length }));
   return P.length && A.length === B.length ? { tk, nk, str, nstr, A, B } : null; }
 function bogKleur(eq, l) {
@@ -2616,15 +2617,16 @@ function knipGelijk(e) { if (e.getAnimations) e.getAnimations({ subtree: true })
    Keer en delen is blauw, plus en min oranje. '; terug': van rechts naar links (terugrekenen). '; namen' of '; namen: km, euro': eronder invoer en uitvoer, die komen bij de 'machine+:' na de laatste uitkomst (is die er niet, dan staan ze er meteen).
    '; letters: A B C': boven de vakjes. '; goed' of '; fout': een vinkje of kruis bij de uitkomst. Breuken: {1/2} en 4{1/2}. 'machine: invoer -> * 6 -> … -> - 9 -> uitvoer': met woorden */
 function machineSVG(t) {
-  const [a, ...opt] = t.split(/\s*;\s*/), d = a.split(/\s*->\s*/), op = w => (opt.map(o => o.match(new RegExp('^' + w + '(?:\\s*:\\s*(.+))?$', 'i'))).find(Boolean) || null), terug = !!op('terug'), nmn = op('namen'), let3 = op('letters'), oordeel = op('goed') ? 'goed' : op('fout') ? 'fout' : ''; if (d.length < 3 || d.length % 2 === 0) return '';
-  const n = (d.length - 1) / 2, G = 92, K = 104, P = 34, rand = oordeel ? 34 : 0, W0 = (n + 1) * G + n * (K + 2 * P), W = W0 + rand, L = let3 ? let3[1].trim().split(/\s+/) : [], Y = L.length ? 66 : 40, X = i => { const x = G / 2 + i * (G + K + 2 * P) / 2; return terug ? W0 - x : x; }, R = terug ? -1 : 1, net = s => s.replace(/^\*\s*/, '× ').replace(/-/g, '−');
+  const [a, ...opt] = t.split(/\s*;\s*/), d = a.split(/\s*->\s*/), op = w => (opt.map(o => o.match(new RegExp('^' + w + '(?:\\s*:\\s*(.+))?$', 'i'))).find(Boolean) || null), terug = !!op('terug'), nmn = op('namen'), let3 = op('letters'), fn = op('functie'), oordeel = op('goed') ? 'goed' : op('fout') ? 'fout' : ''; if (d.length < 3 || d.length % 2 === 0) return '';
+  const n = (d.length - 1) / 2, G = 92, K = 104, P = 34, rand = oordeel ? 34 : 0, W0 = (n + 1) * G + n * (K + 2 * P), W = W0 + rand, L = let3 ? let3[1].trim().split(/\s+/) : [], Y = L.length ? 66 : fn ? 86 : 40, X = i => { const x = G / 2 + i * (G + K + 2 * P) / 2; return terug ? W0 - x : x; }, R = terug ? -1 : 1, net = s => s.replace(/^\*\s*/, '× ').replace(/-/g, '−');
   const IN = '#1f8a4c', UIT = '#8a3fc4', woord = q => /[a-z]{2}/i.test(q), kl = i => i === (terug ? n : 0) ? IN : i === (terug ? 0 : n) ? UIT : '#2e2a23', br = (q, s) => [...q].reduce((w, c) => w + s * (/[\d]/.test(c) ? .5 : /[ ,.]/.test(c) ? .25 : .57), 0);
   // een getal of bewerking, ook met een breuk: 4{1/2}
-  const tekst = (x, y, q, s, k, vet) => { q = net(q); const m = q.match(/^(.*?)\{(\d+)\/(\d+)\}$/), T = (x, y, q, s, an) => `<text x="${x}" y="${y}" font-size="${s}" text-anchor="${an}"${vet ? ' font-weight="700"' : ''} xml:space="preserve" fill="${k}">${esc(q)}</text>`; if (!m) return T(x, y + s * .33, q, s, 'middle');
+  const tekst = (x, y, q, s, k, vet) => { q = net(q); const m = q.match(/^(.*?)\{(\d+)\/(\d+)\}$/), T = (x, y, q, s, an) => `<text x="${x}" y="${y}" font-size="${s}" text-anchor="${an}"${vet ? ' font-weight="700"' : ''} xml:space="preserve" fill="${k}">${/^[\d\s.,+−×:·-]*[a-z]?[\d\s.,+−-]*$/.test(q) ? esc(q).replace(/[a-z]/, l => `<tspan font-style="italic" fill="${IN}">${l}</tspan>`) : esc(q)}</text>`; if (!m) return T(x, y + s * .33, q, s, 'middle');
     const f = s * .68, wb = Math.max(m[2].length, m[3].length) * f * .5 + 4, wa = br(m[1], s) * (vet ? 1.03 : 1), l = x - (wa + wb + 2) / 2, c = l + wa + 2 + wb / 2; return T(l, y + s * .33, m[1], s, 'start') + T(c, y - 4, m[2], f, 'middle') + T(c, y + f * .78 + 1, m[3], f, 'middle') + `<path d="M${c - wb / 2} ${y - .5}h${wb}" stroke="${k}" stroke-width="${vet ? 2.1 : 1.6}"/>`; };
-  const getal = i => tekst(X(2 * i), Y, d[2 * i], woord(d[2 * i]) ? 23 : 30, kl(i), i === 0 || i === n);
+  const getal = i => tekst(X(2 * i), Y, d[2 * i], woord(d[2 * i]) ? 23 : br(net(d[2 * i]), 30) > 72 ? 27 : 30, kl(i), i === 0 || i === n);
   const pijl = (x, b) => `<path d="M${x} ${Y}H${x + R * b}M${x + R * (b - 7)} ${Y - 6}L${x + R * b} ${Y}L${x + R * (b - 7)} ${Y + 6}" fill="none" stroke="#8b8577" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
   let s = '', w = '';
+  if (fn) { const a = Math.min(X(1), X(2 * n - 1)) - K / 2 - 14, b = Math.max(X(1), X(2 * n - 1)) + K / 2 + 14; s += `<rect x="${a}" y="${Y - 46}" width="${b - a}" height="92" rx="18" fill="#f7f3e8" stroke="#cfc4ae" stroke-width="2"/><text x="${(a + b) / 2}" y="${Y - 56}" font-size="22" text-anchor="middle" fill="#2e2a23">functie <tspan font-style="italic" font-weight="700">${esc(fn[1] || 'f')}</tspan></text>`; }   // 'functie: f': de hele machine is de functie f
   for (let i = 0; i < n; i++) { const m = X(2 * i + 1), weg = Math.abs(m - X(2 * i)) * R, maal = /^[*:×]/.test(d[2 * i + 1].trim()), lk = maal ? '#1f5fd1' : '#d9780f', vk = `x="${m - K / 2}" y="${Y - 28}" width="${K}" height="56" rx="13"`;
     s += pijl(m - R * (K / 2 + P - 1), P - 6) + pijl(m + R * (K / 2 + 5), P - 6);
     s += `<g class="mcg" data-mc="${i + 1}"><g class="mcl" style="--dx:${weg}px">${getal(i)}</g><g class="mcu" style="--dx:${-weg}px">${getal(i + 1)}</g></g>`;
@@ -2632,7 +2634,7 @@ function machineSVG(t) {
     if (L[i]) w += `<text x="${m}" y="${Y - 38}" font-size="23" font-weight="700" text-anchor="middle" fill="#2e2a23">${esc(L[i])}</text>`; }
   const [ni, nu] = nmn && nmn[1] ? nmn[1].split(/\s*,\s*/) : ['invoer', 'uitvoer'], nm = (i, q, k) => `<text x="${X(2 * i)}" y="${Y + 40}" font-size="19" text-anchor="middle" fill="${k}">${esc(q || '')}</text>`;
   const ox = X(2 * n) + 50, merk = oordeel ? `<g class="mcg" data-mc="${n}"><path class="mco" d="${oordeel === 'goed' ? `M${ox - 10} ${Y + 1}l7 8l14 -18` : `M${ox - 9} ${Y - 9}l18 18m0 -18l-18 18`}" fill="none" stroke="${oordeel === 'goed' ? IN : '#d62f2f'}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g>` : '';
-  return `<svg class="mc" viewBox="0 0 ${W} ${Y + (nmn ? 50 : 36)}" width="${W}" role="img">${getal(0)}${s}${w}${merk}${nmn ? `<g class="mcg" data-mc="${n + 1}">${nm(terug ? n : 0, ni, IN)}${nm(terug ? 0 : n, nu, UIT)}</g>` : ''}</svg>`;
+  return `<svg class="mc" viewBox="0 0 ${W} ${Y + (nmn || fn ? 50 : 36)}" width="${W}" role="img">${getal(0)}${s}${w}${merk}${nmn ? `<g class="mcg" data-mc="${n + 1}">${nm(terug ? n : 0, ni, IN)}${nm(terug ? 0 : n, nu, UIT)}</g>` : ''}</svg>`;
 }
 /* 'verhouding: 5 omlaag 2 = 2/5': 5 → en 2 ↓, daaronder 1 → en 2/5 ↓. Bij de eerste 'verhouding+:' komt links het boogje ': 5' met de 1, bij de tweede rechts het boogje (beide ': 5' knipperen tot de volgende tik), bij de derde de 2/5 ↓ */
 function verhoudingSVG(n, richting, v, uit) {
