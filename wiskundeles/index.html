@@ -12124,7 +12124,7 @@ function eilandVerbergen(weg) { if (weg && inst.tool !== 'hand') zetTool('hand')
 $('eilandWeg').addEventListener('click', () => eilandVerbergen(true));
 $('eilandTerug').addEventListener('click', () => eilandVerbergen(false));
 $('bord').addEventListener('pointerdown', () => { if (!document.body.classList.contains('eiland')) return; stapWek(); if (inst.eilandWeg) eilandTerugWekken();
-  if (vasteBalk()) { if (inst.tool === 'hand') balkWek(); else { clearTimeout(balkT); $('eiland').classList.add('vaag'); } } }, true);   // schrijven: de balk meteen vaag; met het handje: weer helder
+  if (vasteBalk() && inst.tool !== 'hand') { clearTimeout(balkT); $('eiland').classList.add('vaag'); } }, true);   // schrijven: de balk meteen vaag; oplichten doet hij alleen als je de balk zelf aanraakt
 $('eiland').addEventListener('pointerdown', () => { if (vasteBalk()) balkWek(); }, true);
 function pasBalkAan() {
   const b = $('balk'), bd = document.body, tel = isTelefoon();
