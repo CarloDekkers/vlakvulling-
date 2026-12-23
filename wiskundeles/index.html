@@ -440,11 +440,15 @@ dialog::backdrop{background:#2e2a2366}
 #passerVenster.vol{left:0!important;top:0!important;width:100vw!important;height:100dvh!important;border-radius:0}
 #passerVenster .pvkop{display:flex;align-items:center;gap:6px;padding:5px 6px 5px 14px;border-bottom:1px solid #0000001a;background:#ebe4d4;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
 #passerVenster.vol .pvkop{padding-top:calc(var(--sat) + 5px);cursor:default}
-#passerVenster .pvkop b{font-size:16px}#passerVenster .pvruimte{flex:1}
+#passerVenster .pvruimte{flex:1}
 #passerVenster .pvkop .ik{width:38px;height:38px}
 #passerOpBord{display:flex;align-items:center;gap:7px;height:36px;padding:0 12px;border:0;border-radius:10px;background:var(--acc);color:#fff;font:inherit;font-weight:700;font-size:14px}
 #passerOpBord svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #passerVenster iframe{flex:1;width:100%;border:0;display:block;min-height:0}
+/* schermvullend: de knoppen van het venster in dezelfde rij als de gereedschappen van de passer (pvRij) */
+#passerVenster.vol.rij .pvkop{position:absolute;right:0;top:0;z-index:1;height:calc(48px + var(--sat));box-sizing:border-box;padding-top:var(--sat);padding-bottom:0;padding-left:4px;border:0;background:none;gap:3px;pointer-events:none}#passerVenster.vol.rij .pvkop button{pointer-events:auto}#passerVenster.vol.rij .pvruimte{display:none}
+#passerVenster.vol.rij.krap .ik{width:34px;height:34px}#passerVenster.vol.rij.krap .ik svg{width:21px;height:21px}#passerVenster.vol.rij.krap #passerOpBord{height:34px;padding:0 8px;gap:4px;font-size:13px}#passerVenster.vol.rij.krap #passerOpBord .lang{display:none}#passerVenster.vol.rij.krap #passerOpBord .kort{display:inline-block}#passerVenster.vol.rij.krap #passerOpBord .kort::first-letter{text-transform:uppercase}
+body.duo-dicht:has(#passerVenster.vol:not([hidden])) #duoSleep{display:none!important}   /* de greep van het rooster niet over de passer heen */
 #passerVenster .pvhoek{position:absolute;right:0;bottom:0;width:30px;height:30px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 52%,#0000003a 52%,#0000003a 58%,transparent 58%,transparent 70%,#0000003a 70%,#0000003a 76%,transparent 76%)}
 #passerVenster.vol .pvhoek{display:none}
 #passerVenster.sleept iframe{pointer-events:none}
@@ -1676,7 +1680,7 @@ Controleer: kloppen berekeningen en figuren, staat alles (ook svg) in één code
 </dialog>
 <dialog id="deelVenster" class="klein"><div class="dinh"><b id="deelTekst">De pdf is klaar</b><div class="rij"><button class="hoofd" id="deelNu">Delen</button><button id="deelDownload">Downloaden</button><button id="deelPrint" hidden>Afdrukken of als pdf bewaren</button><button id="deelDicht">Sluiten</button></div></div></dialog>
 <div id="passerVenster" hidden>
-  <div class="pvkop" id="passerKop" title="Sleep om het venster te verplaatsen"><b>Passer</b><span class="pvruimte"></span><button id="passerOpBord" title="De tekening als plaatje op het bord zetten"><svg viewBox="0 0 24 24"><path d="M12 3v11"/><path d="M7.5 9.5L12 14l4.5-4.5"/><path d="M4 14.5v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>Op het bord</span></button><button class="ik" id="passerVol" title="Schermvullend of weer als venster"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button class="ik" id="passerSluit" title="Sluiten (je tekening blijft bewaard)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="pvkop" id="passerKop" title="Sleep om het venster te verplaatsen"><span class="pvruimte"></span><button id="passerOpBord" title="De tekening als plaatje op het bord zetten"><svg viewBox="0 0 24 24"><path d="M12 3v11"/><path d="M7.5 9.5L12 14l4.5-4.5"/><path d="M4 14.5v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span><span class="lang">Op het </span><span class="kort">bord</span></span></button><button class="ik" id="passerVol" title="Schermvullend of weer als venster"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button class="ik" id="passerSluit" title="Sluiten (je tekening blijft bewaard)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <iframe id="passerFrame" title="Passer" allow="fullscreen"></iframe>
   <div class="pvhoek" id="passerHoek" title="Sleep om groter of kleiner te maken"></div>
 </div>
@@ -7041,6 +7045,15 @@ function pvBewaar() { const v = $('passerVenster'); if (v.classList.contains('vo
 $('passerKnop').addEventListener('click', e => { e.stopPropagation(); sluitPenPaneel(); sluitAssenPaneel(); const v = $('passerVenster'), f = $('passerFrame');
   if (!v.hidden) { v.hidden = true; return; }
   if (!f.src) f.src = '../passer/'; pvZet(pvMaat()); v.classList.toggle('vol', innerWidth < 700 || innerHeight < 500); v.hidden = false; });   // op een telefoon meteen schermvullend
+/* schermvullend staat alles in één rij als het past: links de gereedschappen van de passer, rechts Op het bord, schermvullend en sluiten */
+function pvRij() {
+  const v = $('passerVenster'), k = $('passerKop'), vol = v.classList.contains('vol'); if (v.hidden) return;
+  v.classList.remove('rij', 'krap'); const vrij = v.clientWidth - (vol ? parseFloat(getComputedStyle(k).paddingRight) || 0 : 0), rij = vol && vrij >= 725, krap = vol && vrij < 960;
+  v.classList.toggle('rij', rij); v.classList.toggle('krap', krap);
+  try { const b = $('passerFrame').contentDocument.body, z = (n, w) => b.style.setProperty(n, Math.round(w) + 'px'); b.classList.toggle('rij', rij); b.classList.toggle('krap', krap);
+    z('--rr', rij ? k.offsetWidth : vol && DUO_KLOK && !document.body.classList.contains('duo-staand') ? 84 : 0); z('--st', rij ? parseFloat(getComputedStyle(k).paddingTop) || 0 : 0); } catch (e) {}
+}
+new ResizeObserver(pvRij).observe($('passerVenster')); $('passerFrame').addEventListener('load', pvRij); $('passerVol').addEventListener('click', () => setTimeout(pvRij, 0));
 let pvBewerkt = null;
 function passerScherm(l) {   // waar de figuur nu op het scherm staat
   const r = bord.getBoundingClientRect(), o = oorsprong(), t = TV(l.blok), dy = (blokTops()[l.blok] || 0) + t.y, q = l.param;
