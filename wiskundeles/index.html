@@ -327,7 +327,7 @@ sub{font-size:.62em;vertical-align:-.3em;line-height:0}
 .stap.dk-eigen .k-paars{color:inherit}.stap.dk-eigen .k-paars:not(.kader *){-webkit-text-stroke:.035em currentColor}   /* de uitkomst die niet klopt: zwart en vet */
 .stap.dkuit.dkuit :is(.k-blauw,.k-groen,.k-paars,.k-rood){color:inherit;-webkit-text-stroke:0}.vk,.stap[class*="dk"] :is(.k-blauw,.k-groen,.k-paars,.k-rood){transition:color .5s}
 .tp{display:block;margin:.1em 0 .25em}.tpr{display:flex;align-items:center;gap:1.5em}.tpp{display:inline-flex;flex-direction:column-reverse;align-items:center;white-space:nowrap}.tpp b{font-weight:inherit}.tpp small{font:600 .5em/1.2 Nunito,system-ui,sans-serif;margin-bottom:.15em}.tk-rood{color:#d62f2f}.tk-blauw{color:#1f5fd1}.tk-groen{color:#1f8a4c}.tpp[data-stap]:not(.nu){visibility:hidden}
-.mettp{position:relative}.tpd{position:absolute;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border-radius:50%;background:currentColor;box-shadow:0 0 0 2px #fff;pointer-events:none}.tpp.knip,.tpd.knip{animation:tpknip .56s steps(1) 5}@keyframes tpknip{0%{opacity:1}50%{opacity:.08}}@media (prefers-reduced-motion:reduce){.tpp.knip,.tpd.knip{animation:none}}
+.mettp{position:relative}.tpd{position:absolute;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border-radius:50%;background:currentColor;box-shadow:0 0 0 2px #fff;pointer-events:none}.tpp.knip b{-webkit-text-stroke:.05em currentColor}.tpp.knip b,.tpd.knip{animation:tpknip .9s steps(1) infinite}@keyframes tpknip{0%{opacity:1}55%{opacity:.08}}@media (prefers-reduced-motion:reduce){.tpp.knip b,.tpd.knip{animation:none}}
 
 .tpj{display:inline-flex;align-items:flex-end;margin-left:auto}.juf{width:2.9em;height:3em;flex:none}.tpw{position:relative;display:inline-flex;flex-direction:column;gap:.15em;margin:0 0 .75em 1.2em;padding:.3em .85em .35em;font-size:.84em;background:#fff;border:2px solid #b9c39a;border-radius:1.15em;white-space:nowrap}.tpt{position:absolute;right:calc(100% - .08em);bottom:.6em;width:1.7em;height:.9em;overflow:visible}.tpz{font-size:.78em;white-space:normal;max-width:17em}
 .tpa{display:flex;flex-wrap:wrap;align-items:center;gap:0 .3em;min-height:2.4em;margin-top:.25em}.tpg:not(.nu){visibility:hidden}.tp sub{font-size:.55em;font-style:italic}.tp .breuk sub{line-height:1}.tp.af .tpp,.tp.af .k-blauw,.tp.af .k-rood,.tp.af .k-groen{color:inherit;-webkit-text-stroke:0}
@@ -2582,7 +2582,7 @@ function tpSpeel(tp) {
   const nu = { zet, klaar() { if (balNu !== nu) return; balNu = null; clearTimeout(nu.t); cancelAnimationFrame(nu.f); laag.remove(); for (const e of [...D, ...B, ...W]) e.style.opacity = ''; } };
   const t0 = performance.now(), beeld = q => { if (balNu !== nu) return; const t = q - t0; if (t >= duur) return nu.klaar(); zet(Math.max(0, t)); nu.f = requestAnimationFrame(beeld); };
   zet(0); balNu = nu; nu.f = requestAnimationFrame(beeld); nu.t = setTimeout(() => nu.klaar(), duur + 1500); }
-/* de gekozen punten in de figuur: een stip in de kleur van de lijn, die tegelijk met de coördinaten knippert als het punt erbij komt; weg zodra a berekend is */
+/* de gekozen punten in de figuur: een stip in de kleur van de lijn, die tegelijk met de (dan vette) coördinaten knippert tot de volgende tik; weg zodra a berekend is */
 function tpFiguur(el, tp, n, knip) {
   const st = tp.closest('.stap'), i = +st.dataset.i, L = tp.querySelector('.tpp.l'), R = tp.querySelector('.tpp.r'), nr = [...el.querySelectorAll('.tp')].indexOf(tp), rs = R.dataset.stap ? +R.dataset.stap : i, af = tp.classList.contains('af');
   [[L, i], [R, rs]].forEach(([e, k]) => { e.classList.remove('knip'); if (knip && n === k + 1) { void e.offsetWidth; e.classList.add('knip'); } });
@@ -2596,7 +2596,10 @@ function tpFiguur(el, tp, n, knip) {
   else { const q = plek.split(/\s+/).map(Number); P = [[q[0] / 100 * br.width, q[1] / 100 * br.height], [q[2] / 100 * br.width, q[3] / 100 * br.height]]; }
   doos.classList.add('mettp');
   [[L, i], [R, rs]].forEach(([e, k], j) => { if (n <= k) return; const s = document.createElement('span'); s.className = `tpd ${[...e.classList].find(c => /^tk-/.test(c))}${knip && n === k + 1 ? ' knip' : ''}`; s.dataset.nr = nr; s.style.left = (br.left - dr.left + P[j][0]) / sc + 'px'; s.style.top = (br.top - dr.top + P[j][1]) / sc + 'px'; doos.appendChild(s); });
+  if (knip) knipGelijk(el);
 }
+/* de getallen en de stip (ook die in de vastgezette vraag bovenaan) knipperen precies tegelijk */
+function knipGelijk(e) { if (e.getAnimations) e.getAnimations({ subtree: true }).forEach(a => { if (a.animationName === 'tpknip') a.startTime = 0; }); }
 /* 'verhouding: 5 omlaag 2 = 2/5': 5 → en 2 ↓, daaronder 1 → en 2/5 ↓. Bij de eerste 'verhouding+:' komt links het boogje ': 5' met de 1, bij de tweede rechts het boogje (beide ': 5' knipperen tot de volgende tik), bij de derde de 2/5 ↓ */
 function verhoudingSVG(n, richting, v, uit) {
   const Y = [27, 101], op = /hoog/.test(richting), B = '#1f5fd1', R = '#d62f2f', O = '#2e2a23', d = s => `style="--d:${s}s"`;
@@ -8178,12 +8181,13 @@ function vraagVastKolom(laag, vragen, opnieuw) {
   if (top + 8 + vh * s <= br.top) { laag.style.display = lip.style.display = 'none'; return; }
   if (opnieuw === true || laag._bron !== v || laag._w !== w) {
     const k = v.cloneNode(true); k.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
-    laag.innerHTML = ''; laag.appendChild(k); laag._bron = v; laag._w = w; }
+    laag.innerHTML = ''; laag.appendChild(k); laag._bron = v; laag._w = w; laag._knip = true; }
   const k = laag.firstChild;
   k.style.width = w + 'px'; k.style.left = 60 * s + 'px'; k.style.top = '8px'; k.style.transform = `scale(${s})`; k.style.setProperty('--vh', vh + 'px');
   laag.classList.toggle('lang', vh < h - 1);
   Object.assign(laag.style, { display: 'block', left: vr.left - 60 * s + 'px', top: top + 'px', width: (w + 120) * s + 'px', height: 8 + vh * s + 'px',
     clipPath: top < br.top ? `inset(${br.top - top}px -20px -20px -20px)` : '' });
+  if (laag._knip) { laag._knip = false; knipGelijk(laag); }
   const lt = top + 8 + vh * s - 1; lip.classList.add('open');   // het lipje onder de vraag: inklappen
   Object.assign(lip.style, { display: lt > br.top ? 'flex' : 'none', left: midden + 'px', top: Math.round(lt) + 'px' });
 }
