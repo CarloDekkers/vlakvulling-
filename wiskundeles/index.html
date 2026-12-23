@@ -719,6 +719,7 @@ dialog.lessen .dkop h2{flex:0 1 auto;white-space:nowrap;overflow:hidden;text-ove
 .lsvoet{font-size:13px;color:var(--soft);padding:8px 20px 14px;border-top:1px solid var(--line)}
 #bewaarVenster .veld select{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink);font-weight:500}
 #bewaarVenster .dvoet .knop{min-width:110px}
+#pkWat{margin:0 0 10px;color:var(--soft);font-weight:600}#pkLijst{display:grid;gap:10px}#pkLijst button{display:flex;align-items:center;gap:16px;width:100%;min-height:92px;padding:10px 16px 10px 12px;border:1.5px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);font:inherit;text-align:left;cursor:pointer}#pkLijst button:active,#pkLijst button:hover{border-color:var(--acc);background:#f6f7f0}#pkLijst b{display:block;font-size:18px;font-weight:800}#pkLijst small{display:block;margin-top:2px;font-size:14.5px;color:var(--soft);font-weight:600}#pkLijst svg{flex:none;width:92px;height:76px}#pkLijst text{font-weight:800;font-size:10px;text-anchor:middle}
 #tegelVenster .menu-lijst button svg{width:22px;height:22px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 @media (max-width:600px){.tegels{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:16px 12px}.lsknop span{display:none}.lsknop{padding:0 10px}.lsinh{padding:14px 12px 20px}}
 #assenBalk,#beeldBalk,#figuurBalk{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;max-width:96vw;width:max-content;row-gap:8px;align-items:center;gap:6px;background:#fffdf8f2;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid #e6dcc8;border-radius:20px;padding:10px 12px;box-shadow:0 12px 40px #2e2a2322,0 2px 8px #2e2a2314;z-index:40;font-weight:700}
@@ -1834,6 +1835,10 @@ Controleer: kloppen berekeningen en figuren, staat alles (ook svg) in één code
 <dialog id="tegelVenster" class="klein">
   <div class="dkop"><h2 id="tgTitel">Les</h2><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="dinh menu-lijst" id="tgLijst"></div>
+</dialog>
+<dialog id="plekVenster" class="klein">
+  <div class="dkop"><h2>Waar op het bord?</h2><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dinh"><p id="pkWat"></p><div id="pkLijst"></div></div>
 </dialog>
 <input type="file" id="lsBestand" accept=".json,application/json" hidden>
 <input type="file" id="roosterBestand" accept=".ics,text/calendar" hidden>
@@ -12422,14 +12427,54 @@ $('maxNieuw').addEventListener('click', () => { $('maxVenster').close(); gekozen
 $('opBord').addEventListener('click', () => {
   // in de volgorde van hoofdstuk en nummer
   const voor = opgAantal(), lijst = [...gekozen].map(zoekOpgave).filter(Boolean).sort((a, b) => nrSort(a.hoofdstuk, b.hoofdstuk) || opgSort(a, b)).slice(0, Math.max(0, MAX_OPG - voor));
+  const plekken = lijst.length ? plekKeuzes() : [];
+  if (plekken.length > 1) return vraagPlek(lijst, plekken, waar => zetOpBord(lijst, voor, waar));   // staat er al iets op het bord: eerst vragen waar het komt
+  zetOpBord(lijst, voor);
+});
+/* waar komen de gekozen opgaven? Vooraan, na de opgave die je nu op het bord ziet, of achteraan. waar = het blok waar ze vóór komen (null: achteraan) */
+const opgNaam = b => { if (!b || b.soort !== 'opgave') return 'het blad'; const o = zoekOpgave(b.ref), n = o ? String(o.nr) : ''; return /^[A-Z]{0,2}\d+[a-z]?$/.test(n) ? 'opgave ' + n : n ? n.replace(/^[\d.]+ /, '') : 'de opgave'; };
+const opgKort = b => { const o = b && b.soort === 'opgave' && zoekOpgave(b.ref), n = o ? String(o.nr) : ''; return n.length <= 4 ? n : ''; };
+function opgInBeeld() {   // de opgave waar je op het bord het meest van ziet
+  const vol = b => b.soort !== 'leeg' || bordData.lijnen.some(l => l.blok === b.id), R = bord.getBoundingClientRect(); let best = null, m = 0;
+  if (R.height > 60) for (const b of bordData.blokken) { if (!vol(b)) continue; const el = blokEl(b.id); if (!el) continue; const r = el.getBoundingClientRect(), h = Math.min(r.bottom, R.bottom) - Math.max(r.top, R.top); if (h > m + 2) { m = h; best = b; } }
+  return best || (plek && bordData.blokken.find(b => b.id === plek.id && vol(b))) || null;   // het bord is even niet te zien (telefoon): de laatste plek
+}
+function plekKeuzes() {
+  const B = bordData.blokken, vol = B.filter(b => b.soort !== 'leeg' || bordData.lijnen.some(l => l.blok === b.id)); if (!vol.length) return [];
+  const eerste = vol.find(b => b.soort === 'opgave') || vol[0], laatste = vol[vol.length - 1], nu = opgInBeeld(), uit = [{ k: 'voor', t: 'Vooraan', u: 'Vóór ' + opgNaam(eerste), waar: eerste.id, a: null, b: eerste }];
+  if (nu && nu !== laatste) uit.push({ k: 'na', t: 'Na ' + opgNaam(nu), u: 'Die zie je nu op het bord', waar: (B[B.indexOf(nu) + 1] || {}).id || null, a: nu, b: vol[vol.indexOf(nu) + 1] });
+  uit.push({ k: 'eind', t: 'Achteraan', u: 'Na ' + opgNaam(laatste) + (nu === laatste ? ', die je nu op het bord ziet' : ''), waar: null, a: laatste, b: null });
+  return uit;
+}
+function plekPlaatje(q) {   // drie blaadjes onder elkaar; het groene is nieuw
+  const vel = (y, n) => `<rect x="14" y="${y}" width="64" height="20" rx="4" fill="#f6f1e4" stroke="#cfc4ae" stroke-width="1.4"/><text x="46" y="${y + 13.6}" fill="#6f675a">${lsEsc(n)}</text>`, groen = y => `<rect x="14" y="${y}" width="64" height="20" rx="4" fill="#5f6f4a"/><path d="M46 ${y + 5}v10M41 ${y + 10}h10" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>`;
+  const rij = q.k === 'voor' ? [0, q.b, ''] : q.k === 'na' ? [q.a, 0, q.b] : ['', q.a, 0];
+  return `<svg viewBox="0 0 92 76" aria-hidden="true">${rij.map((x, i) => x === 0 ? groen(3 + 25 * i) : vel(3 + 25 * i, x ? opgKort(x) : '')).join('')}</svg>`;
+}
+function vraagPlek(lijst, plekken, f) {
+  const n = lijst.map(o => opgNaam({ soort: 'opgave', ref: sleutel(o) }));
+  $('pkWat').textContent = n.length === 1 ? n[0].charAt(0).toUpperCase() + n[0].slice(1) + ' komt erbij.' : n.length + ' opgaven komen erbij, op volgorde.';
+  $('pkLijst').innerHTML = plekken.map((q, i) => `<button data-i="${i}">${plekPlaatje(q)}<span><b>${lsEsc(q.t)}</b><small>${lsEsc(q.u)}</small></span></button>`).join('');
+  $('pkLijst').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; $('plekVenster').close(); f(plekken[+b.dataset.i].waar); };
+  $('plekVenster').showModal(); document.activeElement && document.activeElement.blur && document.activeElement.blur();
+}
+function zetOpBord(lijst, voor, waar = null) {
   let eerste = null;
-  for (const o of lijst) { const b = { id: nieuwId(), soort: 'opgave', ref: sleutel(o), stap: 0 }; eerste = eerste || b; voegBlokToe(b, false); }
+  if (waar) { const nieuw = lijst.map(o => ({ id: nieuwId(), soort: 'opgave', ref: sleutel(o), stap: 0 })), i = bordData.blokken.findIndex(b => b.id === waar); eerste = nieuw[0]; bordData.blokken.splice(i < 0 ? bordData.blokken.length : i, 0, ...nieuw); tekenBlokken(); bewaarBord(); }
+  else for (const o of lijst) { const b = { id: nieuwId(), soort: 'opgave', ref: sleutel(o), stap: 0 }; eerste = eerste || b; voegBlokToe(b, false); }
   gekozen.clear(); menuSel = { h: null, p: null }; sluitPaneel();
   const na = opgAantal();
   if (na >= MAX_OPG && voor < MAX_OPG) melding(`Er staan nu ${na} opgaven op dit bord: het maximum. Meer opgaven zet je op een nieuw bord.`, 6000);
   else if (na >= MELD_OPG && voor < MELD_OPG) melding(`Er staan nu ${na} opgaven op dit bord. Het maximum is ${MAX_OPG}.`, 6000);
-  if (eerste) { actief = eerste.id; requestAnimationFrame(() => { const el = blokEl(eerste.id); if (el) bord.scrollTo({ top: blokBoven(el), behavior: 'smooth' }); }); }
-});
+  if (eerste) { actief = eerste.id; schuifNaarBlok(eerste.id); }
+}
+function schuifNaarBlok(id) {   // de bladen erboven krijgen soms net iets later hun echte hoogte (plaatjes): dan het doel bijstellen, tenzij je zelf al schuift
+  let doel = null, stop = false; const af = () => { stop = true; }, t0 = performance.now(); for (const g of ['pointerdown', 'wheel']) bord.addEventListener(g, af, { once: true, passive: true });
+  const kijk = () => { const el = blokEl(id); if (!el || stop) return; const d = Math.min(blokBoven(el), bord.scrollHeight - bord.clientHeight), klaar = performance.now() - t0 > 1500;
+    if (doel == null || Math.abs(d - doel) > 1) { doel = d; bord.scrollTo({ top: d, behavior: 'smooth' }); } else if (klaar && Math.abs(bord.scrollTop - d) > 2) bord.scrollTo({ top: d, behavior: 'smooth' });
+    if (!klaar) setTimeout(kijk, 120); else for (const g of ['pointerdown', 'wheel']) bord.removeEventListener(g, af); };
+  requestAnimationFrame(kijk);
+}
 
 /* ---------- eigen opgaven maken ---------- */
 let bewerkt = null, beeldData = null;
