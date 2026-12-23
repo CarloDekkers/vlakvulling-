@@ -1134,6 +1134,16 @@ html.duo-toestel.duo-vast body.duo-vol #begin .bg-zweef button{display:grid;plac
 html.duo-toestel.duo-vast body.duo-vol #begin .bg-zweef #bgNaarBord svg{width:26px;height:26px}html.duo-toestel.duo-vast body.duo-vol #begin .bg-zweef #bgNaarBord svg *{fill:none!important;stroke:#5f6f4a!important;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}html.duo-toestel.duo-vast body.duo.duo-vol #duoSleep{right:29px}
 html.duo-toestel body.duo.duo-dicht #beginKnop svg{stroke:#5f6f4a}
 html.duo-toestel #eilandKop{order:99}html.duo-toestel body.eiland #eiland{padding:4px 3px 0}   /* het greepje onderaan: bovenaan zitten de klok en wifi */
+/* iPhone Duo: een vaste tekenbalk rechts over het bord, recht onder de klok en wifi; hij vervaagt een beetje maar blijft staan tot je hem weghaalt */
+html.duo-toestel body.eiland #eiland.vast{width:48px;padding:3px 0 0;border-radius:24px;background:#fffdf7ee;transition:background .5s ease,border-color .5s ease,box-shadow .5s ease}
+html.duo-toestel body.eiland #eiland.vast .ik,html.duo-toestel body.eiland #eiland.vast #huisKnop{width:40px;height:var(--rij,32px);margin:0;padding:0;border-radius:11px;display:grid;place-items:center}html.duo-toestel body.eiland #eiland.vast .ik svg,html.duo-toestel body.eiland #eiland.vast #huisKnop svg{width:24px;height:24px}
+html.duo-toestel body.eiland #eiland.vast .groep{gap:0;padding:2px 0}html.duo-toestel body.eiland #eiland.vast #kleuren{gap:4px;padding:5px 0}
+#eiland.vast #eilandGreep{display:none}html.duo-toestel body.eiland #eiland.vast #eilandWeg{width:48px;height:27px;margin:0;color:var(--acc)}html.duo-toestel #eiland.vast #eilandWeg svg{width:20px;height:20px}
+#eiland.vast #stapTerug{border:0;background:none;box-shadow:none}#eiland.vast #stapTerug svg{fill:#5f6f4a;stroke:#5f6f4a}
+html.duo-toestel #eiland.vast #huisKnop{position:static;border:0;background:none;box-shadow:none;opacity:1;pointer-events:auto}html.duo-toestel #eiland.vast #huisKnop[hidden]{opacity:.28;pointer-events:none}   /* in de beginstand is het huisje licht: er valt niets terug te zetten */
+#eiland.vast .kleur:last-child{position:relative}#eiland.vast .kleur:last-child::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-5px 0 0 -4.5px;box-sizing:border-box;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);filter:drop-shadow(0 0 1px #0009)}   /* de vierde kleur kies je zelf */
+#eiland.vast>*{transition:opacity .5s ease}html.duo-toestel body.eiland #eiland.vast.vaag{background:#fffdf700;border-color:transparent;box-shadow:none}#eiland.vast.vaag :is(.ik,.kleur,#huisKnop:not([hidden]),#eilandWeg){opacity:.4}#eiland#eiland.vast.vaag :is(.ik,.kleur).aan{opacity:.8}#eiland.vast :is(.ik,.kleur,#eilandWeg){transition:opacity .5s ease}
+@media (min-width:521px) and (min-height:521px){html.duo-toestel.duo-vast body.duo .wegknop,html.duo-toestel.duo-vast body.eiland:not(.eiland-weg):not(.duo-klein) .wegknop{margin-right:86px}html.duo-toestel.duo-vast body.eiland.duo-staand:not(.eiland-weg):not(.duo-klein) .wegknop{margin-right:124px}}   /* het kruisje van een leeg blad: links van de klok en de balk */
 html.duo-toestel body.duo-klein :is(#eiland,#eilandTerug){display:none!important}   /* Duo dichtgeklapt: niet tekenen, dus geen tekenbalk en geen potloodje (opengeklapt staand wel) */
 html.duo-toestel.duo-vast body.duo-staand #passerKop{padding-right:20vw}html.duo-toestel #passerVenster.vol{left:var(--pvL,0px)!important;width:calc(100vw - var(--pvL,0px))!important}html.duo-toestel.duo-vast body.duo #passerVenster.vol .pvkop{padding-right:84px}   /* staand en dichtgeklapt: de knoppen van de passer links van de klok */
 html.duo-toestel .blokknoppen button[data-k="weg"]{position:relative}html.duo-toestel .blokknoppen button[data-k="weg"]::after{content:'';position:absolute;inset:-12px}   /* het kruisje blijft klein, het raakvlak is groter */
@@ -1530,7 +1540,7 @@ Controleer: kloppen berekeningen en figuren, staat alles (ook svg) in één code
     <p class="alleen-duo"><b>Opgaven op het bord.</b> Tik linksboven op <b>Opgaven</b> (naast <b>Rooster</b>), kies een hoofdstuk en een paragraaf, tik de opgaven aan die je wilt en tik op <b>Zet op het bord</b>. Ze komen onder elkaar te staan.</p>
     <p class="alleen-duo"><b>Rooster en opgaven naast het bord.</b> Sleep de rand tussen de kolom en het bord naar links of rechts (het groene stukje laat zien waar, maar je kunt de hele rand vastpakken): de kolom wordt een derde, de helft of het hele scherm. Sleep je hem helemaal naar links, dan zie je alleen het bord; het groene stukje blijft vaag aan de linkerrand staan om de kolom terug te halen. Verandert de indeling, dan past het blad zich weer aan de vrije breedte aan.</p>
     <p class="alleen-duo"><b>Stap voor stap.</b> Tik met het handje op de opgave voor de volgende stap. Terug gaat met het ronde knopje <b>◀</b> rechtsonder op het bord. Houd je <b>◀</b> even ingedrukt, dan verdwijnen alle stappen van alle opgaven en blijven de opgaven als vraag staan (ook via ••• , <b>Alle stappen verbergen</b>; terug met Ongedaan maken).</p>
-    <p class="alleen-duo"><b>Tekenbalk en knopjes op het bord.</b> De pennen en kleuren staan in een losse tekenbalk naast het bord. Met het kruisje haal je hem weg; je staat dan meteen op het handje. Het <b>potloodje</b> rechtsonder haalt hem terug. Het <b>huisje</b> verschijnt als je hebt ingezoomd of geschoven en zet het blad terug. De knopjes rechtsonder vervagen na een paar tellen; tik op het bord en ze zijn er weer.</p>
+    <p class="alleen-duo"><b>Tekenbalk en knopjes op het bord.</b> De pennen en kleuren staan in een tekenbalk. Op de iPhone Duo staat die vast aan de rechterkant over het bord: hij vervaagt een beetje, maar blijft staan. Tik je nog eens op de vierde kleur, dan kies je een andere. Met het pijltje onderaan haal je de balk weg; je staat dan meteen op het handje. Het <b>potloodje</b> rechtsonder haalt hem terug. Het <b>huisje</b> verschijnt als je hebt ingezoomd of geschoven en zet het blad terug. De knopjes rechtsonder vervagen na een paar tellen; tik op het bord en ze zijn er weer.</p>
     <p class="alleen-duo"><b>Werkbalk boven het bord.</b> Is het bord smal, dan staan er minder knoppen in de balk. Wat er niet bij past, staat bovenaan bij de drie puntjes <b>•••</b>.</p>
     <p class="alleen-duo" id="wcoUitleg" hidden><b>Balk in de titelbalk.</b> Gebruik je Wiskundeles als app op de computer, klik dan op het pijltje omhoog in de titelbalk, naast de knoppen van het venster. De werkbalk staat dan op dezelfde hoogte als het kruisje en je houdt meer bord over. Het venster versleep je aan het lege stuk van de balk.</p>
     <p class="alleen-duo"><b>Staand of dichtgeklapt.</b> Dan zie je het rooster, de opgaven of het bord over het hele scherm. Naar het bord ga je met de knop rechts naast de tabs <b>Rooster</b> en <b>Opgaven</b>; terug met het pijltje linksboven in de werkbalk.</p>
@@ -11266,6 +11276,11 @@ document.querySelectorAll('[data-tool]').forEach(k => k.addEventListener('click'
 let balkKleurAantal = 0;   // telefoon met twee rijen: zoveel kleuren als er bovenaan passen
 function kleurenHTML() {
   const mk = inst.tool === 'marker';
+  if (vasteBalk()) {   // iPhone Duo: drie vaste kleuren (zwart, blauw en rood) en een vierde naar keuze, eerst groen
+    const sl = inst.tool === 'laser' ? 'laser' : mk ? 'marker' : 'pen', pal = sl === 'laser' ? LKLEUREN : mk ? MKLEUREN : KLEUREN, nu = sl === 'laser' ? inst.lKleur : mk ? inst.mKleur : inst.kleur;
+    inst.k4 = inst.k4 || {}; if (nu > 2) inst.k4[sl] = nu; const k4 = pal[inst.k4[sl]] ? inst.k4[sl] : 3;
+    return [0, 1, 2, k4].map((i, n) => `<button class="kleur${i === nu ? ' aan' : ''}" data-kleur="${i}" style="background:${pal[i]}" title="${n === 3 ? 'Kleur naar keuze: tik nog eens voor een andere kleur' : 'Kleur'}"></button>`).join('');
+  }
   if (balkKleurAantal) {
     const pal = inst.tool === 'laser' ? LKLEUREN : mk ? MKLEUREN : KLEUREN, nu = inst.tool === 'laser' ? inst.lKleur : mk ? inst.mKleur : inst.kleur;
     let idx;
@@ -11306,6 +11321,9 @@ function zetKleur(i) {
 }
 function zetMKleur(i) { inst.mKleur = i; bewaarInst(); if (inst.tool !== 'marker') zetTool('marker'); else { vulKleuren(); toonPenKnop(); } vulPenPaneel(); }
 $('kleuren').addEventListener('click', e => { const k = e.target.closest('.kleur'); if (!k) return;
+  if (vasteBalk()) {   // iPhone Duo: nog eens op de vierde kleur tikken = een andere kleur kiezen
+    if (k === $('kleuren').lastElementChild && k.classList.contains('aan') && inst.tool !== 'gum' && inst.tool !== 'hand') { e.stopPropagation(); $('penPaneel').hidden ? openPenPaneel() : sluitPenPaneel(); return; }
+    const i = +k.dataset.kleur; inst.tool === 'laser' ? zetLKleur(i) : inst.tool === 'marker' ? zetMKleur(i) : zetKleur(i); return; }
   if (balkKleurAantal && k !== $('kleuren').children[0]) inst.kPlek = [...$('kleuren').children].indexOf(k) - 1;   // welke eigen kleurplek je koos
   if (balkKleurAantal && k !== $('kleuren').children[0] && k.classList.contains('aan') && inst.tool !== 'gum' && inst.tool !== 'hand') { e.stopPropagation(); $('penPaneel').hidden ? openPenPaneel() : sluitPenPaneel(); return; }   /* telefoon: nog eens op de tweede kleur tikken = een andere kleur kiezen */
   if ($('balk').classList.contains('een')) { e.stopPropagation(); if (inst.tool === 'gum' || inst.tool === 'hand') zetTool('pen'); $('penPaneel').hidden ? openPenPaneel() : sluitPenPaneel(); return; }   /* telefoon: de ene kleur opent alle kleuren */ if (inst.tool === 'laser') { zetLKleur(+k.dataset.kleur); return; } inst.tool === 'marker' ? zetMKleur(+k.dataset.kleur) : zetKleur(+k.dataset.kleur); });
@@ -11981,14 +11999,36 @@ function duoStapel() {
   const r = $('bord').getBoundingClientRect(), z = $('stapZweef'), t = $('eilandTerug'), h = $('huisKnop'), mx = r.right - 14 - 25;
   let y = z.offsetWidth ? z.offsetTop : r.bottom - 14 - (document.body.classList.contains('duo-staand') ? 16 : 0);   // offsetTop: zonder het wegzakken van het vervagen
   if (document.body.classList.contains('eiland-weg') && t.offsetWidth) { y -= 54; t.style.left = Math.round(mx - 22) + 'px'; t.style.top = Math.round(y) + 'px'; }
-  if (!h.hidden) { y -= 56; h.style.left = Math.round(mx - 23) + 'px'; h.style.top = Math.round(y) + 'px'; }
+  if (vasteBalk()) y = r.bottom - 14; else if (!h.hidden) { y -= 56; h.style.left = Math.round(mx - 23) + 'px'; h.style.top = Math.round(y) + 'px'; }
   y -= 76; document.body.style.setProperty('--grX', Math.round(mx - 13) + 'px'); document.body.style.setProperty('--grY', Math.round(y) + 'px');   // de greep van het paneel in hetzelfde rijtje
 }
 const onderkant = b => Math.min(b, duoHoogte() || Infinity);   // Duo: nooit onder de rand van het scherm
 function plaatsStap() { const z = $('stapZweef'), r = $('bord').getBoundingClientRect(); if (!z.offsetWidth) return;
   z.style.left = Math.round(r.right - z.offsetWidth - 14) + 'px'; const y = Math.round(onderkant(r.bottom) - z.offsetHeight - 14 - (DUO && document.body.classList.contains('duo-staand') ? 16 : 0)); z.style.top = r.bottom >= innerHeight - 1 ? `calc(${y}px - env(safe-area-inset-bottom))` : y + 'px'; if (DUO) duoStapel(); }
 let stapT = 0; function stapWek() { const z = $('stapZweef'), h = $('huisKnop'); z.classList.remove('stil'); if (DUO) h.classList.remove('stil'); clearTimeout(stapT); stapT = setTimeout(() => { z.classList.add('stil'); if (DUO) h.classList.add('stil'); }, 3500); }
+/* iPhone Duo: de tekenbalk staat altijd rechts over het bord, met het pijltje terug en het huisje erin; niet te verslepen, wel weg te halen */
+const vasteBalk = () => DUO_KLOK && DUO && !inst.eilandWeg && document.body.classList.contains('eiland') && Math.min(innerWidth, innerHeight) > 520;   // dichtgeklapt is er geen balk: pijltje en huisje los op het bord
+let balkT = 0;
+function balkWek() { const e = $('eiland'); e.classList.remove('vaag'); clearTimeout(balkT); balkT = setTimeout(() => $('penPaneel').hidden ? e.classList.add('vaag') : balkWek(), 3500); }
+function balkInhoud(aan) {   // het pijltje en het huisje: in de balk, of los op het bord als de balk weg is
+  const e = $('eiland'), st = $('stapTerug'), h = $('huisKnop'), was = e.contains(st); e.classList.toggle('vast', aan); if (aan === was) return;
+  if (aan) { h.style.left = h.style.top = ''; $('eilandDikte').append(st, h); balkWek(); }
+  else { clearTimeout(balkT); e.classList.remove('vaag'); $('stapZweef').prepend(st); $('bord').before(h); vulKleuren(); }
+}
+function plaatsVast() {
+  const e = $('eiland'), bd = $('bord'), staand = document.body.classList.contains('duo-staand');
+  if (bd.style.marginLeft || bd.style.marginRight) { bd.style.marginLeft = bd.style.marginRight = ''; requestAnimationFrame(() => schaal()); }
+  document.body.classList.remove('eiland-weg'); e.classList.remove('twee', 'liggend', 'vrij', 'links', 'blok', 'onderklok'); balkInhoud(true);
+  if ($('kleuren').children.length !== 4) $('kleuren').innerHTML = kleurenHTML();
+  const rb = bd.getBoundingClientRect(), klok = document.documentElement.classList.contains('duo-vast') && !staand ? 103 : 0, boven = Math.max(rb.top + 8, klok), onder = onderkant(rb.bottom) - (staand ? 20 : 3);
+  if (!e.offsetHeight) return;
+  e.style.setProperty('--rij', '32px'); const rest = e.offsetHeight - 320;   // tien knoppen onder elkaar, zo hoog als past
+  const rij = Math.max(26, Math.min(40, Math.floor((onder - boven - rest) / 10))); e.style.setProperty('--rij', rij + 'px');
+  e.style.left = Math.round(rb.right - 42 - e.offsetWidth / 2) + 'px'; e.style.top = Math.round(staand ? boven + Math.max(0, onder - boven - e.offsetHeight) / 2 : boven) + 'px';   // 42: het midden van de klok
+  duoStapel();
+}
 function plaatsEiland() {
+  if (vasteBalk()) { plaatsVast(); return; } if (DUO_KLOK) balkInhoud(false);
   const e = $('eiland'), bd = $('bord'), p = inst.eiland || {};
   // Duo: tegen de linker- of rechterrand geplakt wordt het een balk naast het bord (het bord schuift op); anders zweeft het eilandje erover
   const duoBalk = DUO && !inst.eilandWeg && p.v === 2 && p.modus === 'rechts' ? 'rechts' : '';   // alleen rechts
@@ -12041,7 +12081,7 @@ function plaatsEiland() {
     st.top = m === 'onder' ? b.bottom - st.height - 8 : Math.max(b.top + 8, Math.min(b.bottom - st.height - 8, T));
     for (const k in st) el.style[k] = Math.round(st[k]) + 'px'; };
   e.addEventListener('pointerdown', ev => {
-    if (ev.button > 0 || sl) return;
+    if (ev.button > 0 || sl || vasteBalk()) return;
     const greep = ev.target.closest('#eilandGreep'); if (!greep && ev.target.closest('button, .kleur')) return;
     ev.preventDefault(); const r = e.getBoundingClientRect(); sl = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, dx: ev.clientX - r.left, dy: ev.clientY - r.top, bezig: false };
     try { e.setPointerCapture(ev.pointerId); } catch (z) {} });
@@ -12073,7 +12113,9 @@ function eilandVerbergen(weg) { if (weg && inst.tool !== 'hand') zetTool('hand')
   inst.eilandWeg = weg; bewaarInst(); sluitPenPaneel(); sluitAssenPaneel(); plaatsEiland(); schaal(); if (!weg) plaatsEiland(); }
 $('eilandWeg').addEventListener('click', () => eilandVerbergen(true));
 $('eilandTerug').addEventListener('click', () => eilandVerbergen(false));
-$('bord').addEventListener('pointerdown', () => { if (!document.body.classList.contains('eiland')) return; stapWek(); if (inst.eilandWeg) eilandTerugWekken(); }, true);
+$('bord').addEventListener('pointerdown', () => { if (!document.body.classList.contains('eiland')) return; stapWek(); if (inst.eilandWeg) eilandTerugWekken();
+  if (vasteBalk()) { if (inst.tool === 'hand') balkWek(); else { clearTimeout(balkT); $('eiland').classList.add('vaag'); } } }, true);   // schrijven: de balk meteen vaag; met het handje: weer helder
+$('eiland').addEventListener('pointerdown', () => { if (vasteBalk()) balkWek(); }, true);
 function pasBalkAan() {
   const b = $('balk'), bd = document.body, tel = isTelefoon();
   const breedte = innerWidth - (document.body.classList.contains('duo') && !document.body.classList.contains('duo-dicht') ? innerWidth / (DUO ? 3 : 2) : 0), duoNu = duoAan();
