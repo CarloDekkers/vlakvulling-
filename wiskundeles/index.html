@@ -306,6 +306,7 @@ sub{font-size:.62em;vertical-align:-.3em;line-height:0}
 .vtab.eenkl>span{border-color:currentColor!important}.vtab.eenkl>span>*{color:inherit}
 .vtab>span.gl{background:#ffe1b8;border-radius:6px}
 .stap.nieuw .vtab>span{animation:celIn .35s both;animation-delay:calc(var(--i) * .09s + .15s)}
+.vtab.tlater[data-stap]:not(.nu)>span.tlc>*{visibility:hidden}.vtab.tlater[data-stap]:not(.nu)>span.tlc.gl{background:none}.vtab .tli{display:inline-block}.vtab.tlater.nu>span.tlc>*{animation:celIn .4s both}   /* de uitgerekende getallen: bij de tik 'tabel+:' */
 @keyframes celIn{from{opacity:0;transform:translateY(-5px)}}
 .stap.zien .vtab>span.gl{animation:glCel 1.1s .5s 2 both}
 @keyframes glCel{50%{background:#ffb259}}
@@ -2074,13 +2075,14 @@ function wortels(h) {
   }
   return h;
 }
+/* een vakje met een vraagteken ervoor, [[x | 0 | 3 // y | ?1 | ?2]], blijft leeg tot de tik 'tabel+:': eerst de gekozen waarden, dan pas wat je uitrekent */
 function tabelHTML(t) {
-  const rijen = t.split('//').map(x => x.split('|').map(c => c.trim()));
+  const later = [], rijen = t.split('//').map((x, i) => x.split('|').map((c, k) => { c = c.trim(); if (!/^\?\S/.test(c)) return c; later[i * 99 + k] = 1; return c.slice(1); }));
   const n = Math.max(...rijen.map(x => x.length));
   const kl = [...new Set(rijen.flat().map(c => (c.match(/^\[(rood|blauw|groen|oranje|paars)\][^\[]*\[\/\]$/) || [])[1]))];   // alles in één kleur: ook de lijntjes
-  let h = `<span class="vtab${kl.length === 1 && kl[0] ? ' eenkl k-' + kl[0] : ''}" style="grid-template-columns:repeat(${n},auto)">`, i = 0;
+  let h = `<span class="vtab${later.length ? ' tlater' : ''}${kl.length === 1 && kl[0] ? ' eenkl k-' + kl[0] : ''}" style="grid-template-columns:repeat(${n},auto)">`, i = 0;
   rijen.forEach((rij, ri) => { for (let k = 0; k < n; k++) { let c = rij[k] ?? ''; const gl = c.startsWith('!'); if (gl) c = c.slice(1).trim();
-    h += `<span class="${ri < rijen.length - 1 ? 'b ' : ''}${k < n - 1 ? 'r ' : ''}${gl ? 'gl' : ''}" style="--i:${i++}">${fmt(c) || '&nbsp;'}</span>`; } });
+    h += `<span class="${ri < rijen.length - 1 ? 'b ' : ''}${k < n - 1 ? 'r ' : ''}${gl ? 'gl' : ''}${later[ri * 99 + k] ? ' tlc' : ''}" style="--i:${i++}">${later[ri * 99 + k] ? `<span class="tli">${fmt(c)}</span>` : fmt(c) || '&nbsp;'}</span>`; } });
   return h + '</span>';
 }
 const TK_HOEK = '<svg class="tk" viewBox="0 0 12 12"><path d="M10.6 .8 1.2 11.2H12" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linejoin="miter"/></svg>';
@@ -6807,7 +6809,7 @@ const FIGREGEL = /^\s*(?:[a-p]\.\s+)?(?:figuur(?:\s+rechts)?\s*:|(?:gr|ti30|graf
      driehoek+: CE=5                     (bij die tik: het uitgerekende getal in de figuur)
    Alleen wat verandert: getallen bij zijden en hoeken per stuk (CE=- haalt het weg), de andere onderdelen (licht:, recht:, lijn:, punt:, ...)
    in hun geheel (licht: - haalt het weg). Begint de regel met de punten (driehoek+: A(0,0) B(4,0) C(0,3) ; ...), dan is dat de hele figuur. Een eigen regel is een eigen tik; met '&' gebeurt het tegelijk met de regel ervoor. */
-const FIGPLUS = /^\s*(?:driehoek|grafiek|invul|verhouding|twee punten)\+\s*:/i;
+const FIGPLUS = /^\s*(?:driehoek|grafiek|invul|verhouding|twee punten|tabel)\+\s*:/i;
 function figSamen(oud, plus) {
   if (/^\s*[A-Z](?:'|_\d)?\s*\(/.test(plus)) return plus.trim();   // begint met de punten: de hele figuur zoals er staat
   const d = x => x.split(';').map(y => y.trim()).filter(Boolean), [kop, ...rest] = d(oud);
@@ -6864,7 +6866,8 @@ function uitwerkingHTML(st) {
     for (let j = i + 1; j < st.length && !st[j].some(q => /^\s*(?:[a-p]\.\s+)?grafiek\s*:/i.test(q)); j++) for (const q of st[j]) if (GRPLUS.test(q)) { const w = q.replace(GRPLUS, '').trim(); if (/^lijn(?:en)?$/i.test(w)) lijn = j; else r += ` ; bij ${j}: ${w}`; }
     const h = regelHTML(r); return lijn ? h.replace(/data-later="1"/g, `data-stap="${lijn}"`) : h; };
   const invulPlus = (i, h) => { const j = st.findIndex((s, k) => k > i && s.some(q => /^\s*invul\+\s*:/i.test(q))); return h.replace('class="ivr"', j < 0 ? 'class="ivr nu"' : `class="ivr" data-stap="${j}"`); };
-  const regel = (i, r) => { if (WEEG.test(r)) return weegSVG(st, i, r);
+  const regel = (i, r) => { const h = regel0(i, r); if (!h.includes('vtab tlater')) return h; const j = st.findIndex((s, k) => k > i && s.some(q => /^\s*tabel\+\s*:/i.test(q))); return j < 0 ? h : h.replace(/class="vtab tlater/g, `data-stap="${j}" $&`); };
+  const regel0 = (i, r) => { if (WEEG.test(r)) return weegSVG(st, i, r);
     if (/^\s*twee punten\s*:/i.test(r)) { const vlg = st.findIndex((s, k) => k > i && s.some(q => /^\s*twee punten\s*:/i.test(q))), js = st.flatMap((s, k) => k > i && (vlg < 0 || k < vlg) && s.some(q => /^\s*twee punten\+\s*:/i.test(q)) ? [k] : []); const v = js.length > 3 ? 0 : 1; return regelHTML(r).replace(/class="(?:tpg|tpp r [^"]*)" data-tp="(\d)"/g, (m, k) => k < v ? m : js[k - v] == null ? m.replace('tpg', 'tpg nu') : `${m} data-stap="${js[k - v]}"`); }
     if (/^\s*verhouding\s*:/i.test(r)) { const js = st.flatMap((s, k) => k > i && s.some(q => /^\s*verhouding\+\s*:/i.test(q)) ? [k] : []); return regelHTML(r).replace(/class="vhg" data-vh="(\d)"/g, (m, k) => js.length ? `class="vhg" data-vh="${k}" data-stap="${js[Math.min(k, js.length) - 1]}"` : 'class="vhg nu"'); } if (/^\s*(?:[a-p]\.\s+)?invul(?:\s+(?:rood|ab))?\s*:/i.test(r)) return invulPlus(i, regelHTML(r)); const h = /^\s*(?:[a-p]\.\s+)?grafiek\s*:/i.test(r) ? grafiekPlus(i, r) : regelHTML(r), c = fvs.get(i + '|' + r); if (!c) return h; const a = h.indexOf('<svg'), b = h.lastIndexOf('</svg>'); return a < 0 || b < 0 ? h : h.slice(0, a) + c + h.slice(b + 6); };
   const deel = (i, regels) => regels.every(verborgen) ? `<div class="stap gvstap" data-i="${i}">${regels.map(mk).join('')}</div>`
@@ -7568,7 +7571,7 @@ function zetStap(b, n, anim = true) {
   el.querySelectorAll('.bogr[data-beweeg]').forEach(b => { if (b.parentElement._eq) bogStand(b.parentElement); });
   for (const svg of gvNu) if (svg.closest('.stap.zien')) startAnim(svg, !anim);
   el.querySelectorAll('svg.grafiek g[data-stap]').forEach(g => g.classList.toggle('nu', n > +g.dataset.stap));   // pas zichtbaar vanaf die stap
-  el.querySelectorAll('.ivr[data-stap],.vhg[data-stap],.tpg[data-stap],.tpp[data-stap]').forEach(g => g.classList.toggle('nu', n > +g.dataset.stap));
+  el.querySelectorAll('.ivr[data-stap],.vhg[data-stap],.tpg[data-stap],.tpp[data-stap],.vtab.tlater[data-stap]').forEach(g => g.classList.toggle('nu', n > +g.dataset.stap));
   el.querySelectorAll('.glr').forEach(g => { const s = g.closest('.stap'), k = +s.dataset.i + 2; g.classList.toggle('wacht', n < k); if (vooruit && !stil && n === k) balSpeel(s); });   // twee formules gelijkstellen: de vergelijking bij de tweede tik
   el.querySelectorAll('.tp').forEach(q => { const g = q.querySelector('[data-tp="2"]'), h = q.querySelector('[data-tp="3"]'); q.classList.toggle('af', !!h.dataset.stap && n > +h.dataset.stap + 1); tpFiguur(el, q, n, vooruit && !stil); if (vooruit && !stil && g.dataset.stap && n === +g.dataset.stap + 1) tpSpeel(q); });   // klaar: de volgende stap maakt de kleuren weer zwart
   el.querySelectorAll('.vhs').forEach(s => { const g = s.querySelector('[data-vh="2"]'), h = s.querySelector('[data-vh="3"]'); s.classList.toggle('knip', !!(anim && !stil && g && h && g.dataset.stap && n === +g.dataset.stap + 1 && n <= +h.dataset.stap)); });   // beide ': 5' knipperen tot de volgende tik
