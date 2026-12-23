@@ -615,45 +615,47 @@ dialog.klein{max-width:min(460px,94vw)}
 #hwLijst li::before{content:"";position:absolute;left:3px;top:15px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
 #hwLijst li.leeg{color:var(--soft);font-weight:600;font-style:italic;padding-left:0}#hwLijst li.leeg::before{display:none}
 #hwGroot{position:absolute;right:3px;bottom:3px;width:20px;height:20px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 52%,#cfc3a9 52% 60%,transparent 60% 70%,#cfc3a9 70% 78%,transparent 78%)}
-#hwKeuze .veld textarea{font-family:inherit;font-size:17px;min-height:104px;line-height:1.45}
+/* één vaste maat, nooit scrollen; op een aanraakscherm bovenaan, zodat het toetsenbord er niet overheen valt */
+#hwKeuze{width:460px;height:290px;overflow:hidden}#hwKeuze[open]{display:flex;flex-direction:column}@media (pointer:coarse){#hwKeuze{margin-top:max(8px,env(safe-area-inset-top))}}
+#hwKeuze .dkop{gap:6px;padding:8px 10px 2px 18px;flex:none}#hwKeuze .dkop h2{flex:none}#hwKeuze .dinh{flex:1;min-height:0;max-height:none;overflow:hidden;display:flex;flex-direction:column;padding:4px 18px 14px}
+#hwKeuze .hw-veld{flex:1;min-height:0;display:flex;margin:0}#hwKeuze .veld textarea{flex:1;height:100%;min-height:0;margin:0;resize:none;font-family:inherit;font-size:17px;line-height:1.35;padding:8px 12px}
+.hw-rij{display:flex;align-items:center;gap:10px;margin:7px 0 6px;flex:none}#hsKnop{margin-left:auto;flex:none;border:0;background:none;padding:4px 0;font:600 13px Nunito,system-ui,sans-serif;color:var(--soft);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#hsVak{height:56px;display:flex;align-items:center;flex:none}#hsVak[hidden],#hwDagen[hidden],#hwEerder[hidden]{display:none!important}#hsVak input{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:500 16px Nunito,system-ui,sans-serif;background:#fff;color:var(--ink)}
+@media (max-width:360px){#hwKeuze .dkop h2{display:none}}@media (max-width:480px){#hwKeuze #hwDagen{gap:4px}#hwKeuze .hw-dag small{font-size:11px;letter-spacing:-.3px}}@media (max-width:360px){#hwKeuze .hw-dag small{font-size:10px}}
 .hw-kop{font-weight:800;margin:14px 0 8px;font-size:14px;color:var(--soft)}
 #hwDagen{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}#hwTegels{display:contents}
-.hw-dag{position:relative;height:60px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:Nunito,system-ui,sans-serif;box-sizing:border-box;overflow:hidden}
+.hw-dag{position:relative;height:56px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:Nunito,system-ui,sans-serif;box-sizing:border-box;overflow:hidden}
 .hw-dag small{font:700 12px/1 Nunito,system-ui,sans-serif;color:var(--soft)}.hw-dag b{font:800 21px/1 Nunito,system-ui,sans-serif}
 .hw-dag.aan{background:var(--ink);border-color:var(--ink);color:#fff}.hw-dag.aan small{color:#ffffffc0}
 #hwAndersTekst{display:contents}#hwAnders[hidden]{display:none}.hw-meer small{font-size:11px;letter-spacing:-.2px}#hwAnders svg{width:22px;height:22px;fill:none;stroke:var(--soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #hwDatum{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;font-size:16px}
-.hw-knoppen{display:flex;gap:10px;margin-top:18px}
-#hwLeeg{height:50px;padding:0 18px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:700 16px Nunito,system-ui,sans-serif;cursor:pointer}
+#hwLeeg svg,#hwZet svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .hw-titel em{display:block;font:800 14px/1.2 Nunito,system-ui,sans-serif;font-style:normal;color:var(--soft);margin-top:3px}.hw-titel em:empty{display:none}
 #hwVoorTekst.nu{color:#b3261e}
-#hwKlassen{display:flex;flex-wrap:wrap;gap:5px}
+#hwKlassen{display:flex;flex:1;min-width:0;gap:5px}
 #hwKlassen button{height:38px;padding:0 11px;border:1px solid var(--line);border-radius:10px;background:#fff;font:700 15px Nunito,system-ui,sans-serif;cursor:pointer;color:var(--ink);display:flex;align-items:center;gap:8px}
 #hwKlassen button.aan{background:var(--ink);color:#fff;border-color:var(--ink)}
 #hwKlassen [data-weg]{font-size:19px;line-height:1;opacity:.7;padding:0 0 0 1px;margin-right:-3px}#hwKlassen [data-weg]:hover{opacity:1}
 #hwKlassen .hw-max{align-self:center;font:600 13px Nunito,system-ui,sans-serif;color:var(--soft);padding:0 4px}
 #hwKlasPlus{border-style:dashed!important;color:var(--soft)!important}
 #hwKlassen .mstip{width:10px;height:10px;border-radius:50%;margin-right:7px;flex:none}#hwKlassen button.aan .mstip{box-shadow:0 0 0 2px #fff}
-#hwKlassen .hw-klas{display:inline-flex;align-items:center;height:38px;padding:0 13px;border-radius:10px;background:var(--ink);color:#fff;font:800 15px Nunito,system-ui,sans-serif}#hwKlassen .hw-klas .mstip{box-shadow:0 0 0 2px #fff}
+#hwKlassen .hw-klas{display:inline-flex;align-items:center;height:30px;padding:0 11px;min-width:0;white-space:nowrap;overflow:hidden;border-radius:10px;background:var(--ink);color:#fff;font:800 15px Nunito,system-ui,sans-serif}#hwKlassen .hw-klas .mstip{box-shadow:0 0 0 2px #fff}
 #hwKlassen .hw-geen{font:600 14px Nunito,system-ui,sans-serif;color:var(--soft);padding:4px 0}
 #hwKlasNieuw{display:flex;gap:8px;margin-top:8px}#hwKlasNieuw[hidden]{display:none}
 #hwKlasNaam{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:500 16px Nunito,system-ui,sans-serif;background:#fff;color:var(--ink)}
 #hwKlasOk{height:42px;padding:0 14px;border:0;border-radius:10px;background:var(--ink);color:#fff;font:700 15px Nunito,system-ui,sans-serif;cursor:pointer}
-#hwEerder{display:flex;flex-direction:column;gap:6px}
-.hw-oud{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:7px 7px 7px 12px}
-.hw-oud>div{flex:1;min-width:0}.hw-oud b{display:block;font:800 14px Nunito,system-ui,sans-serif;color:var(--ink)}
+#hwEerder{flex:none;margin-bottom:8px}
+.hw-oud{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:3px 4px 3px 12px}
+.hw-oud>div{flex:1;min-width:0;display:flex;gap:8px;align-items:baseline}.hw-oud b{flex:none;font:800 14px Nunito,system-ui,sans-serif;color:var(--ink)}
 .hw-oud span{display:block;font:500 14px/1.3 Nunito,system-ui,sans-serif;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hw-oud.nu{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc);background:#f7f9f2}.hw-oud.nu b{color:#b3261e}
 .hw-oud button{flex:none;height:36px;border:1px solid var(--line);border-radius:9px;background:#fff;cursor:pointer;color:var(--ink);display:grid;place-items:center}
 .hw-oud [data-bewerk]{width:36px;padding:0}.hw-oud [data-bewerk] svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.hw-oud .hw-toon{padding:0 12px;color:var(--acc);border-color:var(--acc);font:800 14px Nunito,system-ui,sans-serif}.hw-oud.nu .hw-toon{background:var(--acc);color:#fff}
+.hw-oud button{height:34px}.hw-oud .hw-toon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.hw-oud .hw-toon{width:40px;padding:0;color:var(--acc);border-color:var(--acc);font:800 14px Nunito,system-ui,sans-serif}.hw-oud.nu .hw-toon{background:var(--acc);color:#fff}
 .hw-veld{margin-top:0}
-#hwDatumTekst{font:700 15px Nunito,system-ui,sans-serif;color:var(--soft);margin-top:8px;min-height:20px}#hwDatumTekst.gekozen{color:var(--ink)}#hwDatumTekst.mis{color:#b3362d}
+#hwDatumTekst{font:700 14.5px Nunito,system-ui,sans-serif;color:var(--soft);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hwDatumTekst.gekozen{color:var(--ink)}#hwDatumTekst.mis{color:#b3362d}
 #hwSomKnop svg{width:24px;height:24px}#hwSomKnop svg .vorm{fill:currentColor;stroke:currentColor;stroke-width:.8;stroke-linejoin:round}#hwSomKnop svg .lach{stroke:var(--card);stroke-width:1.3;fill:none;stroke-linecap:round}
-.hs-adres{margin-top:14px;font:600 14px Nunito,system-ui,sans-serif;color:var(--soft)}.hs-adres summary{cursor:pointer}
-.hs-adres input{display:block;width:100%;box-sizing:border-box;margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:500 15px Nunito,system-ui,sans-serif;background:#fff;color:var(--ink)}
-.hs-adres small{display:block;margin-top:6px;font-weight:500}
-#hwZet{flex:1;height:50px;border:0;border-radius:12px;background:var(--acc);color:#fff;font:800 18px Nunito,system-ui,sans-serif;cursor:pointer}
+#hwKeuze #hwZet{background:var(--acc);color:#fff;height:40px;width:48px;margin:0 2px}
 #tkStart{margin-top:18px;width:100%;height:50px;border:0;border-radius:12px;background:var(--acc);color:#fff;font:800 18px Nunito,system-ui,sans-serif;cursor:pointer}
 
 /* lessenbibliotheek: opgeslagen lessen als tegels, in mappen */
@@ -1688,20 +1690,14 @@ Controleer: kloppen berekeningen en figuren, staat alles (ook svg) in één code
   <div id="tmGroot" title="Sleep om de timer groter of kleiner te maken"></div>
 </div>
 <dialog id="hwKeuze" class="klein">
-  <div class="dkop"><h2>Huiswerk</h2><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dkop"><h2>Huiswerk</h2><div id="hwKlassen"></div><button class="ik" id="hwLeeg" title="Leegmaken" aria-label="Leegmaken"><svg viewBox="0 0 24 24"><path d="M9 19.5h11"/><path d="M7.6 19.5L3.9 15.8a1.6 1.6 0 0 1 0-2.3l8.9-8.9a1.6 1.6 0 0 1 2.3 0l4.4 4.4a1.6 1.6 0 0 1 0 2.3l-8.2 8.2z"/><path d="M8.6 8.8l6.7 6.7"/></svg></button><button class="ik" id="hwZet"></button><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="dinh">
-    <div class="hw-kop">Klas</div>
-    <div id="hwKlassen"></div>
     <div id="hwKlasNieuw" hidden><input id="hwKlasNaam" type="text" placeholder="bijvoorbeeld: havo 4 wiB of vwo 3 wi" autocomplete="off"><button id="hwKlasOk">Toevoegen</button></div>
-    <div class="hw-kop" id="hwEerderKop" hidden>Laatst opgegeven</div>
     <div id="hwEerder"></div>
-    <div class="hw-kop" id="hwNieuwKop">Nieuw huiswerk</div>
-    <label class="veld hw-veld"><textarea id="hwTekst" placeholder="Elke regel wordt een punt, bijvoorbeeld:&#10;§ 4.2 opgave 12 t/m 18&#10;Leren: de afgeleide van sin en cos"></textarea></label>
-    <div class="hw-kop">Voor wanneer?</div>
+    <label class="veld hw-veld"><textarea id="hwTekst" placeholder="§ 4.2 opgave 12 t/m 18&#10;Elke regel wordt een punt"></textarea></label>
+    <div class="hw-rij"><div id="hwDatumTekst"></div><button id="hsKnop" title="Het adres van Somtoday instellen">Somtoday-adres</button></div>
     <div id="hwDagen"><span id="hwTegels"></span><label class="hw-dag" id="hwAnders" title="Een andere datum kiezen"><span id="hwAndersTekst"></span><input id="hwDatum" type="date"></label></div>
-    <div id="hwDatumTekst"></div>
-    <div class="hw-knoppen"><button id="hwLeeg">Leegmaken</button><button id="hwZet">Op het bord</button></div>
-    <details class="hs-adres"><summary>Adres van Somtoday</summary><input id="hsAdres" type="url" placeholder="https://inloggen.somtoday.nl" autocomplete="off"><small>Het Somtoday-knopje op het briefje zet het huiswerk op het klembord en opent Somtoday. Logt je school via een eigen pagina in? Zet dat adres hier.</small></details>
+    <div id="hsVak" hidden><input id="hsAdres" type="url" placeholder="https://inloggen.somtoday.nl" autocomplete="off" title="Het Somtoday-knopje op het briefje zet het huiswerk op het klembord en opent dit adres"></div>
   </div>
 </dialog>
 <div id="hwRaam" hidden>
@@ -12862,18 +12858,18 @@ function hwDagBij() {
   let tegel = false; $('hwTegels').querySelectorAll('[data-iso]').forEach(b => { const a = b.dataset.iso === v; b.classList.toggle('aan', a); tegel = tegel || a; });
   const anders = !!v && !tegel; $('hwAnders').classList.toggle('aan', anders);
   $('hwAndersTekst').innerHTML = anders ? hwTegel(v) : '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><small>anders</small>';
-  $('hwDatumTekst').textContent = v ? 'voor ' + hwDatumTekst(v) : 'Kies voor welke dag het huiswerk is';
+  $('hwDatumTekst').textContent = v ? 'voor ' + hwDatumTekst(v).replace(/^\S+ \((.*)\)$/, '$1') : 'Voor welke dag?';
   $('hwDatumTekst').classList.toggle('gekozen', !!v); if (v) $('hwDatumTekst').classList.remove('mis');
 }
 function hwKlassenBij() {
   const m = hwMappen.find(x => x.id === HW.kid), k = m && kKleur(m);
   $('hwKlassen').innerHTML = m ? `<span class="hw-klas">${k ? `<span class="mstip" style="background:${k}"></span>` : ''}${hwEsc(m.naam)}</span>` : '<span class="hw-geen">Dit bord hoort niet bij een klas.</span>';
   $('hwKlasNieuw').hidden = true;
-  const eerder = !hwUitAgenda ? hwVan(HW.kid).filter(h => h.id !== hwBewerkId).slice(0, 1) : [];   // op het bord: het laatst opgegeven huiswerk (vanuit de agenda niet: daar komt niets op een bord)
-  $('hwEerderKop').hidden = !eerder.length;
+  const eerder = !hwUitAgenda && !hwBewerkId ? hwVan(HW.kid).filter(h => h.id !== hwBewerkId).slice(0, 1) : [];   // op het bord: het laatst opgegeven huiswerk (vanuit de agenda niet: daar komt niets op een bord)
+  $('hwEerder').hidden = !eerder.length;
   $('hwEerder').innerHTML = eerder.map(h => { const r = hwRegels(h.tekst), d = hwDatumTekst(h.datum, true);
-    return `<div class="hw-oud${h.datum === hwISO(0) ? ' nu' : ''}"><div><b>${d ? 'voor ' + d : 'zonder datum'}</b><span>${hwEsc(r.join(' · ') || '(leeg)')}</span></div>
-      <button data-bewerk="${h.id}" title="Aanpassen"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button><button data-toon="${h.id}" class="hw-toon">Op het bord</button></div>`; }).join('');
+    return `<div class="hw-oud${h.datum === hwISO(0) ? ' nu' : ''}"><div><b>Laatst${d ? ', voor ' + d : ''}</b><span>${hwEsc(r.join(' · ') || '(leeg)')}</span></div>
+      <button data-bewerk="${h.id}" title="Aanpassen"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button><button data-toon="${h.id}" class="hw-toon" title="Dit op het bord" aria-label="Dit op het bord"><svg viewBox="0 0 24 24"><path d="M3 4.5h18M4.5 4.5v11h15v-11M12 15.5v2M8.5 21l3.5-3.5 3.5 3.5"/></svg></button></div>`; }).join('');
 }
 let hwUitAgenda = false;   // het venster is vanuit de agenda geopend: dan komt er niets op een bord
 async function huiswerkKeuze(id, lesId, agenda) {
@@ -12889,11 +12885,13 @@ async function huiswerkKeuze(id, lesId, agenda) {
   hwNa = ev ? ev.s : l && l.datum ? +uitYmd(l.datum) + 864e5 - 1 : Date.now();
   if (h) hwNa = Math.min(Date.now(), h.datum ? +uitYmd(h.datum) - 1 : Date.now());
   $('hsAdres').value = HW.som || ''; $('hwTekst').value = h ? h.tekst : ''; $('hwDatum').value = h ? h.datum : '';
-  $('hwNieuwKop').textContent = h ? 'Huiswerk aanpassen' : 'Nieuw huiswerk';
-  $('hwZet').textContent = hwUitAgenda ? 'Opslaan' : 'Op het bord';   // vanuit de agenda komt het huiswerk niet op een bord
+  hsWissel(false);
+  { const z = $('hwZet'), w = hwUitAgenda ? 'Opslaan' : 'Op het bord'; z.title = w; z.setAttribute('aria-label', w); z.innerHTML = `<svg viewBox="0 0 24 24"><path d="${hwUitAgenda ? 'M5 12.5l4.5 4.5L19 7.5' : 'M3 4.5h18M4.5 4.5v11h15v-11M12 15.5v2M8.5 21l3.5-3.5 3.5 3.5M8.7 10l2.3 2.3 4.3-4.3'}"/></svg>`; }   // vanuit de agenda komt het huiswerk niet op een bord
   hwMeer = false; hwKlassenBij(); hwDagKnoppen();
   $('hwKeuze').showModal(); setTimeout(() => { const t = $('hwTekst'); if (!t.value) t.focus(); }, 30);
 }
+function hsWissel(aan) { $('hsVak').hidden = !aan; $('hwDagen').hidden = aan; $('hwDatumTekst').hidden = aan; $('hsKnop').textContent = aan ? 'Terug' : 'Somtoday-adres'; }   // op de plek van de dagen, zodat het venster even groot blijft
+$('hsKnop').addEventListener('click', () => { hsWissel($('hsVak').hidden); if (!$('hsVak').hidden) $('hsAdres').focus(); });
 function hwKlasErbij() {
   const v = $('hwKlasNaam').value.trim().replace(/\s+/g, ' '); if (!v) return;
   if (!HW.klassen.includes(v)) { if (HW.klassen.length >= HW_MAX_KLAS) { hwKlassenBij(); return; } HW.klassen.push(v); } HW.klas = v; $('hwKlasNaam').value = ''; hwBewaar(); hwKlassenBij();
