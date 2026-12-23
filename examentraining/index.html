@@ -124,7 +124,7 @@ body.eiland #balkKeuze [data-b="links"],body.eiland #balkKeuze [data-b="rechts"]
 #balkDoel[hidden]{display:none}
 body.balk-onder #balk{top:auto;bottom:0;height:calc(var(--balk) + env(safe-area-inset-bottom));padding:0 8px env(safe-area-inset-bottom);border-bottom:0;border-top:1px solid var(--line)}
 body.balk-onder #bord{top:0;bottom:calc(var(--balk) + env(safe-area-inset-bottom))}
-body.balk-onder #assenBalk,body.balk-onder #beeldBalk,body.balk-onder #melding,body.balk-onder #terugBalk{bottom:calc(var(--balk) + 18px + env(safe-area-inset-bottom))}
+body.balk-onder #assenBalk,body.balk-onder #beeldBalk,body.balk-onder #figuurBalk,body.balk-onder #melding,body.balk-onder #terugBalk{bottom:calc(var(--balk) + 18px + env(safe-area-inset-bottom))}
 body.balk-links #balk,body.balk-rechts #balk{bottom:0;height:auto;width:calc(58px + env(safe-area-inset-left));flex-direction:column;justify-content:flex-start;padding:calc(4px + env(safe-area-inset-top)) 0 6px;gap:2px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;border-bottom:0}
 body.balk-links #balk{right:auto;border-right:1px solid var(--line);padding-left:env(safe-area-inset-left)}
 body.balk-rechts #balk{left:auto;border-left:1px solid var(--line);padding-right:env(safe-area-inset-right)}
@@ -500,12 +500,15 @@ dialog.lessen .dkop h2{flex:0 1 auto;white-space:nowrap;overflow:hidden;text-ove
 #bewaarVenster .dvoet .knop{min-width:110px}
 #tegelVenster .menu-lijst button svg{width:22px;height:22px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 @media (max-width:600px){.tegels{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:16px 12px}.lsknop span{display:none}.lsknop{padding:0 10px}.lsinh{padding:14px 12px 20px}}
-#assenBalk,#beeldBalk{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;max-width:96vw;width:max-content;row-gap:8px;align-items:center;gap:6px;background:#fffdf8f2;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid #e6dcc8;border-radius:20px;padding:10px 12px;box-shadow:0 12px 40px #2e2a2322,0 2px 8px #2e2a2314;z-index:40;font-weight:700}
+#assenBalk,#beeldBalk,#figuurBalk{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;max-width:96vw;width:max-content;row-gap:8px;align-items:center;gap:6px;background:#fffdf8f2;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid #e6dcc8;border-radius:20px;padding:10px 12px;box-shadow:0 12px 40px #2e2a2322,0 2px 8px #2e2a2314;z-index:40;font-weight:700}
 #assenBalk{flex-direction:column;align-items:stretch;gap:0;padding:6px 14px}
 #assenBalk[hidden],#beeldBalk[hidden],#assenBalk [hidden]{display:none!important}#beeldBalk .ab-t{font-size:14px;color:var(--soft);padding:0 6px}
 #assenBalk .ab-t{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);font-weight:800;width:62px;flex:none}
 #assenBalk button,#beeldBalk button{height:40px;min-width:40px;padding:0 13px;border-radius:11px;border:1px solid #e2d8c4;background:#fff;font-weight:700;font-size:15px;color:var(--ink);transition:background .15s,box-shadow .15s,color .15s}
 #beeldBalk button{height:44px}
+#figuurBalk{flex-wrap:nowrap;gap:8px;padding:8px 10px;border-radius:18px}#figuurBalk[hidden]{display:none}#figuurBalk button{height:40px;min-width:40px;padding:0;border-radius:11px;border:1px solid #e2d8c4;background:#fff;font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center}
+#figuurBalk .fb-seg{display:inline-flex;gap:2px;padding:3px;background:#f1ebdf;border-radius:13px}#figuurBalk .fb-seg button{height:36px;border:0;background:transparent;color:var(--soft);padding:0 11px;border-radius:10px}#figuurBalk .fb-seg button.aan{background:#fff;color:var(--acc);box-shadow:0 1px 4px #2e2a2326}
+#figuurBalk svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#figuurBalk .fb-weg{color:#b3261e}#figuurBalk .fb-ok{color:var(--acc)}#figuurBalk .fb-ok svg{stroke-width:3}
 #assenBalk .ab-rij{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 0}
 #assenBalk .ab-rij+.ab-rij{border-top:1px solid #efe7d6}
 #assenBalk .ab-groep{display:inline-flex;align-items:center;gap:6px}
@@ -815,7 +818,7 @@ dialog.pdfdlg{max-width:min(1100px,96vw);display:none;flex-direction:column;heig
       <li><b>assenstelsel met de knop</b>: tik in de bovenste balk op de knop met de assen en kies alle vier de kwadranten, alleen het eerste, of het eerste en tweede of eerste en vierde kwadrant. Onderin kies je het raster (lijntjes of puntjes), streepjes, getallen en van welk getal tot welk getal de assen lopen. Sleep het oranje bolletje om te verschuiven en het vierkantje om groter of kleiner te maken. Tik op <b>✓ Klaar</b>; later aanpassen doe je met de <b>hand</b>: tik op een as. Met de pen kun je gewoon in het assenstelsel tekenen zonder dat het verschuift.</li>
       <li><b>assenstelsel</b>: teken met <b>Vormen</b> een kruis (een lange horizontale en een lange verticale lijn). Kies onderin het raster (geen, licht, ruitjes, donker, puntjes), sleep de bolletjes om de assen langer te maken, het vierkantje om alles groter of kleiner te maken, het oranje bolletje om te verschuiven. Met <b>✓ Vast</b> staat het vast.</li>
       <li><b>hyperbool met asymptoten</b>: teken in een assenstelsel eerst de twee asymptoten (een horizontale en een verticale lijn), dan met <b>Vormen</b> een tak. De asymptoten worden gestippeld; teken daarna de tweede tak.</li>
-      <li><b>figuren verplaatsen en groter of kleiner maken</b>: kies de <b>hand</b> (of Vormen) en tik op een lijn, cirkel, ellips, veelhoek, boog of grafiek. Sleep het blauwe rondje met de vier pijltjes om te verplaatsen en het vierkantje om groter of kleiner te maken. Ook parabool, derde- en vierdegraads en sinus hebben dat rondje: daarmee schuif je de hele grafiek omhoog, omlaag, naar links of rechts; de oranje en open bolletjes blijven werken zoals altijd. Bij een lijn sleep je ook de uiteinden. Bij een driehoek sleep je de hoeken: met het oranje bolletje in de top maak je hem scherp, recht of stomp. Met de pen tik je er gewoon doorheen.</li>
+      <li><b>figuren verplaatsen en groter of kleiner maken</b>: kies de <b>hand</b> (of Vormen) en tik op een lijn, cirkel, ellips, veelhoek, boog of grafiek. Sleep het blauwe rondje met de vier pijltjes om te verplaatsen en het vierkantje om groter of kleiner te maken. Ook parabool, derde- en vierdegraads en sinus hebben dat rondje: daarmee schuif je de hele grafiek omhoog, omlaag, naar links of rechts; de oranje en open bolletjes blijven werken zoals altijd. Bij een lijn sleep je ook de uiteinden. Bij een driehoek sleep je de hoeken: met het oranje bolletje in de top maak je hem scherp, recht of stomp. Een <b>vierhoek</b> die op een rechthoek of vierkant lijkt, wordt dat ook. Tik erop: met een wit bolletje maak je hem groter of kleiner, met het oranje trek je één hoek los, en in het balkje kies je zelf vierkant, rechthoek of vrij. Bij een vijf- of zeshoek kies je regelmatig of vrij. Met de pen tik je er gewoon doorheen.</li>
       <li><b>strook naast het blad</b>: met de knop met het blaadje zet je links, rechts of aan allebei de kanten een strook van driekwart blad breed, zo hoog als het blad waar je bent (weghalen met het kruisje). Daar kun je tekenen, schrijven of een assenstelsel neerzetten. Het hele bord wordt dan iets kleiner, zodat alles in beeld past; bij Meer, Grootte maak je het weer groter.</li>
       <li><b>knoppenbalk verplaatsen</b>: pak de balk met je vinger vast bij het greepje (de puntjes helemaal aan het begin) of een lege plek, en sleep hem naar boven, onder, links of rechts. Hij gaat naar de rand die het dichtstbij is. Het kan ook bij Meer.</li>
       <li><b>soort lijn</b>: de knop met de streepjes wisselt tussen doorgetrokken, streepjes, puntjes en streep-punt (of druk op S)</li>
@@ -850,6 +853,7 @@ dialog.pdfdlg{max-width:min(1100px,96vw);display:none;flex-direction:column;heig
   <div class="pp-kop">Tik om neer te zetten</div><div class="pp-rij" id="apKwad"></div>
   <div class="hulp" style="max-width:330px">Het komt midden op de plek waar je nu kijkt. Verplaatsen: sleep het blauwe rondje met de pijltjes (of het oranje bolletje), ook naar een ander stuk bord of een strook. <b>ertussen</b> maakt eerst ruimte op een nieuw vel. Later aanpassen: kies de <b>hand</b> en tik op een as.</div>
 </div>
+<div id="figuurBalk" hidden><span class="fb-seg"></span><button data-r="weg" class="fb-weg" title="Deze figuur weghalen" aria-label="Weghalen"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v5.5M14 11v5.5"/></svg></button><button data-r="klaar" class="fb-ok" title="Klaar" aria-label="Klaar"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
 <div id="beeldBalk" hidden><span class="ab-t">Afbeelding: sleep hem, of trek aan het vierkantje</span><button data-r="weg" title="Deze afbeelding weghalen">Weghalen</button><button class="ab-ok" data-r="klaar">Klaar</button></div>
 <div id="assenBalk" hidden>
   <div class="ab-rij">
@@ -6098,6 +6102,19 @@ function sleepBeeld(q, k, pl) {
   else if (k === 'z') { const r = q.h / q.w, w = Math.max(40, Math.min(4000, Math.max(pl[0] - q.x, (pl[1] - q.y) / r))); q.w = w; q.h = w * r; }   // de verhouding blijft gelijk
   for (const c of ['x', 'y', 'w', 'h']) q[c] = +q[c].toFixed(1);
 }
+/* balkje bij een gekozen vierhoek, vijfhoek of zeshoek: zelf kiezen wat het is */
+function figuurBalkBij() {
+  const b = $('figuurBalk'), aan = !!(greep && !sleep && bordData.lijnen.includes(greep) && vrijeVorm(greep) && isVeelhoek(greep)); if (b.hidden === aan) b.hidden = !aan; if (!aan) return;
+  const nu = figVan(greep), k = greep.pts.length === 5 ? [['vierkant', 'Vierkant'], ['rechthoek', 'Rechthoek'], ['vrij', 'Vrij']] : [['regelmatig', 'Regelmatig'], ['vrij', 'Vrij']], html = k.map(([f, t]) => `<button data-fig="${f}"${f === nu ? ' class="aan"' : ''}>${t}</button>`).join('');
+  const sg = b.firstElementChild; if (sg.dataset.nu !== html) { sg.dataset.nu = html; sg.innerHTML = html; } }
+$('figuurBalk').addEventListener('click', e => {
+  const f = e.target.closest('[data-fig]'), k = e.target.closest('[data-r]'); if (!greep || !isVeelhoek(greep)) return;
+  if (f) { if (f.dataset.fig === figVan(greep)) return;
+    const oud = greep, n = JSON.parse(JSON.stringify(oud)), nu = oud.pts.slice(0, -1), c = middenVan(nu), r = maatVan(nu, c), H = oud.bron && oud.bron.length === nu.length ? oud.bron.map(q => [c[0] + q[0] * r, c[1] + q[1] * r]) : nu;   // zoals je hem tekende
+    const pts = figuurPts(H, f.dataset.fig); n.fig = f.dataset.fig; n.bron = bronVan(H, pts); n.pts = pts.concat([pts[0]]).map(q => [+q[0].toFixed(1), +q[1].toFixed(1)]); grenzen(n);
+    doe({ t: 'vervang', weg: [oud], erbij: [n] }); greep = n; tekenAlles(); tekenLive(); return; }
+  if (!k) return; if (k.dataset.r === 'weg') { doe({ t: 'weg', lijnen: [greep] }); greep = null; tekenAlles(); } else greep = null; tekenLive();
+});
 function beeldBalkBij() { const b = $('beeldBalk'), aan = !!(greep && greep.vorm === 'beeld' && bordData.lijnen.includes(greep)); if (b.hidden === aan) b.hidden = !aan; }
 function nieuweAfbeelding(bestand, waar = null) {
   if (!bestand || !/^image\//.test(bestand.type || 'image/')) return;
@@ -6852,7 +6869,7 @@ function openAssenPaneel() {
 }
 function sluitAssenPaneel() { $('assenPaneel').hidden = true; }
 function tekenLive() {
-  assenBalkBij(); beeldBalkBij();
+  assenBalkBij(); beeldBalkBij(); figuurBalkBij();
   if (bezig && bezig.soort === 'laser') return;
   if (!bezig && !greep) { if (!liveLeeg) { lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, live.width, live.height); liveLeeg = true; } zichtbaar(live, false); return; }
   lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, live.width, live.height); liveLeeg = false; zichtbaar(live, true);
@@ -7034,26 +7051,16 @@ function herkenVorm(ruw, blok, top) {   // blok en top: om te zien of een boogje
   // totale draaiing (met teken): een gesloten vorm draait ongeveer een hele slag
   let draai = 0; for (let i = 2; i < p.length; i++) { const u = [p[i - 1][0] - p[i - 2][0], p[i - 1][1] - p[i - 2][1]], v = [p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]]; draai += Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1]); }
   draai = Math.abs(draai) * 180 / Math.PI;
-  const kier = afst(a, z), dicht = kier < Math.max(0.06 * L, 14) || (kier < 0.18 * L && draai > 250);
+  const kier = afst(a, z), dicht = kier < Math.max(0.06 * L, 14) || (kier < 0.18 * L && draai > 250) || (kier < 0.12 * L && draai > 200);
   if (dicht) {
-    const c = cirkelFit(p), cf = c ? c.fout / D : 1;
-    const ring = p.concat([p[0]]);
-    const hoeken = rdp(ring, 0.06 * D); hoeken.pop();
-    // veelhoek: fout = gemiddelde afstand tot de randen
-    let pf = 1;
-    if (hoeken.length >= 3 && hoeken.length <= 6) {
-      let e = 0; for (const q of p) { let m = Infinity; for (let i = 0; i < hoeken.length; i++) m = Math.min(m, afstTotLijn(q, hoeken[i], hoeken[(i + 1) % hoeken.length])); e += m * m; }
-      pf = Math.sqrt(e / p.length) / D;
-    }
-    if (c && cf < 0.045 && cf < pf * 1.6) {
-      // cirkel of ellips?
-      const bw = x1 - x0, bh = y1 - y0, ratio = Math.min(bw, bh) / Math.max(bw, bh);
-      if (ratio > 0.8) return { pts: Array.from({ length: 97 }, (_, i) => [c.cx + c.r * Math.cos(i / 96 * 2 * Math.PI), c.cy + c.r * Math.sin(i / 96 * 2 * Math.PI)]), vorm: 'cirkel', dicht: true };
-    }
-    const el = ellipsFit(p, D);
-    if (el && el.fout < 0.03 && (pf > 0.02 || hoeken.length > 4)) return { pts: el.pts, vorm: 'ellips', dicht: true };
-    if (pf < 0.028) return { pts: netteVeelhoek(hoeken), vorm: 'veelhoek', dicht: true };
-    if (c && cf < 0.06) return { pts: Array.from({ length: 97 }, (_, i) => [c.cx + c.r * Math.cos(i / 96 * 2 * Math.PI), c.cy + c.r * Math.sin(i / 96 * 2 * Math.PI)]), vorm: 'cirkel', dicht: true };
+    const c = cirkelFit(p), cf = c ? c.fout / D : 1, el = ellipsFit(p, D), ef = el ? el.fout : 1, vh = besteVeelhoek(p, D);
+    const bw = x1 - x0, bh = y1 - y0, ratio = Math.min(bw, bh) / Math.max(bw, bh), rond = Math.min(ratio > 0.8 ? cf : 1, ef);
+    // hoekig of rond? de veelhoek moet duidelijk beter passen dan de cirkel of ellips; hoe meer hoeken, hoe duidelijker
+    if (vh && vh.fout < 0.035) { const f = netteFiguur(vh.hoeken); if (vh.fout < rond * (vh.n > 4 && f.fig !== 'regelmatig' ? 0.42 : VEEL_BETER[vh.n])) return f; }   // een scheve vijf- of zeshoek lijkt snel op een ellips: die moet nog duidelijker zijn
+    const cirkel = () => ({ pts: Array.from({ length: 97 }, (_, i) => [c.cx + c.r * Math.cos(i / 96 * 2 * Math.PI), c.cy + c.r * Math.sin(i / 96 * 2 * Math.PI)]), vorm: 'cirkel', dicht: true });
+    if (c && cf < 0.045 && ratio > 0.8) return cirkel();
+    if (el && ef < 0.045) return { pts: el.pts, vorm: 'ellips', dicht: true };
+    if (c && cf < 0.06) return cirkel();
     return null;
   }
   // open vormen
@@ -7245,29 +7252,73 @@ function ellipsFit(p, D) {
   const pts = Array.from({ length: 97 }, (_, i) => { const t = i / 96 * 2 * Math.PI, u = ra * Math.cos(t), v = rb * Math.sin(t); return [mx + u * cs - v * sn, my + u * sn + v * cs]; });
   return { pts, fout: Math.sqrt(e / n) / D };
 }
+/* de beste veelhoek met 3 tot 6 hoeken bij een gesloten streek: rechte zijden door de punten (kleinste kwadraten), de hoeken zijn de snijpunten.
+   Zo tellen ronde hoeken en een beetje bolle zijden niet mee */
+function besteVeelhoek(p, D) {
+  const N = p.length - 1, q = i => p[i % N], S = [[0, 0, 0, 0, 0]];
+  for (let i = 0; i < 2 * N + 1; i++) { const [x, y] = q(i), v = S[i]; S.push([v[0] + x, v[1] + y, v[2] + x * x, v[3] + y * y, v[4] + x * y]); }
+  const lijn = (i, j) => { const n = j - i + 1, d = S[j + 1].map((v, k) => v - S[i][k]), mx = d[0] / n, my = d[1] / n, a = d[2] - n * mx * mx, b = d[3] - n * my * my, c = d[4] - n * mx * my, w = Math.sqrt((a - b) ** 2 + 4 * c * c); return { e: Math.max(0, (a + b - w) / 2), mx, my, h: 0.5 * Math.atan2(2 * c, a - b) }; };
+  const kost = Array.from({ length: N }, (_, i) => { const r = new Float64Array(N + 1).fill(Infinity); for (let l = 5; l <= N - 8; l++) r[l] = lijn(i, i + l).e; return r; });
+  const beste = {};
+  for (let st = 0; st < N; st++) {
+    let dp = new Float64Array(N + 1).fill(Infinity); dp[0] = 0; const van = [];
+    for (let n = 1; n <= 6; n++) { const nd = new Float64Array(N + 1).fill(Infinity), vv = new Int16Array(N + 1);
+      for (let e = 5 * n; e <= N; e++) for (let b = 5 * (n - 1); b <= e - 5; b++) { if (dp[b] === Infinity) continue; const k = dp[b] + kost[(st + b) % N][e - b]; if (k < nd[e]) { nd[e] = k; vv[e] = b; } }
+      van.push(vv); dp = nd;
+      if (n >= 3 && nd[N] < (beste[n] ? beste[n].e : Infinity)) { const g = [N]; let e = N; for (let k = n - 1; k >= 0; k--) { e = van[k][e]; g.unshift(e); } beste[n] = { e: nd[N], g: g.map(v => v + st) }; } } }
+  let uit = null;
+  for (let n = 3; n <= 6; n++) { const b = beste[n]; if (!b) continue; const zij = [];
+    for (let k = 0; k < n; k++) { const i = b.g[k], j = b.g[k + 1], m = Math.floor((j - i) * 0.15); zij.push(lijn(i + m, j - m)); }   // de ronde hoeken niet meetellen
+    const H = []; let ok = true;
+    for (let k = 0; k < n; k++) { const A = zij[(k + n - 1) % n], B = zij[k], s1 = Math.sin(B.h - A.h), P0 = q(b.g[k]); if (Math.abs(s1) < 0.3) { ok = false; break; }
+      const t = ((B.mx - A.mx) * Math.sin(B.h) - (B.my - A.my) * Math.cos(B.h)) / s1, P = [A.mx + t * Math.cos(A.h), A.my + t * Math.sin(A.h)]; if (afst(P, P0) > 0.2 * D) { ok = false; break; } H.push(P); }
+    if (!ok) continue;
+    const fout = Math.sqrt(b.e / N) / D, score = Math.sqrt(fout * fout + 0.005 ** 2) * 1.32 ** n;
+    if (!uit || score < uit.score) uit = { hoeken: H, fout, score, n }; }
+  return uit;
+}
+/* een veelhoek netjes maken: lijkt een vierhoek op een rechthoek, dan wordt het er een (of een vierkant); een bijna regelmatige vijf- of zeshoek wordt regelmatig.
+   bron: de hoeken zoals getekend (ten opzichte van midden en grootte), zodat je in het balkje alsnog een andere keuze kunt maken */
+const VEEL_BETER = { 3: 0.95, 4: 0.85, 5: 0.72, 6: 0.62 };
+const middenVan = H => [H.reduce((t, q) => t + q[0], 0) / H.length, H.reduce((t, q) => t + q[1], 0) / H.length];
+const maatVan = (H, c) => H.reduce((t, q) => t + afst(q, c), 0) / H.length || 1;
+function bronVan(H, pts) { const c = middenVan(pts), r = maatVan(pts, c); return H.map(q => [+((q[0] - c[0]) / r).toFixed(4), +((q[1] - c[1]) / r).toFixed(4)]); }
+function hoekenBij(H) { const n = H.length; return H.map((b, i) => { const a = H[(i + n - 1) % n], c = H[(i + 1) % n], u = [a[0] - b[0], a[1] - b[1]], v = [c[0] - b[0], c[1] - b[1]]; return Math.acos(Math.max(-1, Math.min(1, (u[0] * v[0] + u[1] * v[1]) / (Math.hypot(...u) * Math.hypot(...v) || 1)))) * 180 / Math.PI; }); }
+const zijdenBij = H => H.map((a, i) => afst(a, H[(i + 1) % H.length]));
+/* het gemiddelde van hoeken die om de 'per' herhalen */
+function draaiGem(hs, per, gew) { let x = 0, y = 0; hs.forEach((h, i) => { const g = gew ? gew[i] : 1; x += g * Math.cos(h * 2 * Math.PI / per); y += g * Math.sin(h * 2 * Math.PI / per); }); return Math.atan2(y, x) * per / 2 / Math.PI; }
+function maakRechthoek(H, vierkant) {
+  const z = zijdenBij(H), c = middenVan(H), h1 = H.map((a, i) => { const b = H[(i + 1) % 4]; return Math.atan2(b[1] - a[1], b[0] - a[0]); });
+  let h = draaiGem(h1, Math.PI / 2, z); if (Math.abs(h) < 0.13) h = 0;   // bijna recht: precies recht
+  let e = h; { let bd = 9; for (let k = 0; k < 4; k++) { const d = Math.abs(hverschil(h + k * Math.PI / 2, h1[0])); if (d < bd) { bd = d; e = h + k * Math.PI / 2; } } }   // richting van de eerste zijde
+  let b = (z[0] + z[2]) / 2, d = (z[1] + z[3]) / 2; if (vierkant) b = d = (b + d) / 2;
+  const om = (H[1][0] - H[0][0]) * (H[2][1] - H[1][1]) - (H[1][1] - H[0][1]) * (H[2][0] - H[1][0]) > 0 ? 1 : -1, u = [Math.cos(e) * b / 2, Math.sin(e) * b / 2], v = [-Math.sin(e) * om * d / 2, Math.cos(e) * om * d / 2];
+  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([p, q]) => [c[0] + p * u[0] + q * v[0], c[1] + p * u[1] + q * v[1]]);
+}
+function maakRegelmatig(H) {
+  const n = H.length, c = middenVan(H), r = maatVan(H, c), st = 2 * Math.PI / n, hs = H.map(q => Math.atan2(q[1] - c[1], q[0] - c[0])), om = hverschil(hs[1], hs[0]) > 0 ? 1 : -1;
+  let h = draaiGem(hs.map((x, i) => x - om * i * st), 2 * Math.PI);
+  for (const recht of [-Math.PI / 2, -Math.PI / 2 + st / 2]) { const d = hverschil(h, recht), k = d - Math.round(d / st) * st; if (Math.abs(k) < 0.17) { h -= k; break; } }   // bijna op een zijde: precies op een zijde
+  return H.map((_, i) => [c[0] + r * Math.cos(h + om * i * st), c[1] + r * Math.sin(h + om * i * st)]);
+}
+function netteFiguur(H) {
+  const n = H.length, z = zijdenBij(H), hk = hoekenBij(H); let fig = n > 3 ? 'vrij' : '', pts;
+  const gelijk = (a, b) => Math.min(a, b) / Math.max(a, b);
+  if (n === 4 && hk.every(h => Math.abs(h - 90) < 20) && (gelijk(z[0], z[2]) > 0.83 && gelijk(z[1], z[3]) > 0.83 || hk.every(h => Math.abs(h - 90) < 12))) { const b = z[0] + z[2], d = z[1] + z[3]; fig = gelijk(b, d) > 0.87 ? 'vierkant' : 'rechthoek'; }
+  else if (n > 4) { const g = z.reduce((t, v) => t + v, 0) / n; if (hk.every(h => Math.abs(h - 180 + 360 / n) < 18) && z.every(v => Math.abs(v / g - 1) < 0.28)) fig = 'regelmatig'; }
+  pts = figuurPts(H, fig);
+  return { pts: pts.concat([pts[0].slice()]), vorm: 'veelhoek', dicht: true, ...(n > 3 ? { fig, bron: bronVan(H, pts) } : {}) };
+}
+const figuurPts = (H, fig) => fig === 'vierkant' || fig === 'rechthoek' ? maakRechthoek(H, fig === 'vierkant') : fig === 'regelmatig' ? maakRegelmatig(H) : netteVeelhoek(H);
 function netteVeelhoek(h) {
   let pts = h.map(q => q.slice());
-  if (pts.length === 4) {   // bijna een rechthoek: precies recht maken
-    const hoek = i => { const a = pts[(i + 3) % 4], b = pts[i], c = pts[(i + 1) % 4];
-      const v1 = [a[0] - b[0], a[1] - b[1]], v2 = [c[0] - b[0], c[1] - b[1]];
-      return Math.acos((v1[0] * v2[0] + v1[1] * v2[1]) / (Math.hypot(...v1) * Math.hypot(...v2))) * 180 / Math.PI; };
-    if ([0, 1, 2, 3].every(i => Math.abs(hoek(i) - 90) < 14)) {
-      let h0 = Math.atan2(pts[1][1] - pts[0][1], pts[1][0] - pts[0][0]);
-      const st = Math.PI / 2, k = Math.round(h0 / st) * st; if (Math.abs(h0 - k) < 0.12) h0 = k;
-      const cs = Math.cos(h0), sn = Math.sin(h0);
-      const mx = pts.reduce((t, q) => t + q[0], 0) / 4, my = pts.reduce((t, q) => t + q[1], 0) / 4;
-      const loc = pts.map(([x, y]) => [(x - mx) * cs + (y - my) * sn, -(x - mx) * sn + (y - my) * cs]);
-      const w = loc.reduce((t, q) => t + Math.abs(q[0]), 0) / 4, hh = loc.reduce((t, q) => t + Math.abs(q[1]), 0) / 4;
-      pts = loc.map(([u, v]) => { const U = Math.sign(u) * w, V = Math.sign(v) * hh; return [mx + U * cs - V * sn, my + U * sn + V * cs]; });
-    }
-  }
   // zijden die bijna horizontaal of verticaal staan: recht zetten
   for (let i = 0; i < pts.length; i++) {
     const a = pts[i], b = pts[(i + 1) % pts.length];
     if (Math.abs(a[1] - b[1]) < 0.06 * Math.abs(a[0] - b[0])) { const m = (a[1] + b[1]) / 2; a[1] = b[1] = m; }
     else if (Math.abs(a[0] - b[0]) < 0.06 * Math.abs(a[1] - b[1])) { const m = (a[0] + b[0]) / 2; a[0] = b[0] = m; }
   }
-  return pts.concat([pts[0]]);
+  return pts;
 }
 
 /* ================= tekenen met pen, vinger en muis ================= */
@@ -7523,7 +7574,7 @@ function vervormVast(l, P) {
     l.param = q; }
 }
 function zetVorm(l, v) {
-  l.pts = v.pts.map(([x, y]) => [x, y - l.top]); l.vorm = v.vorm; l.dicht = !!v.dicht;
+  l.pts = v.pts.map(([x, y]) => [x, y - l.top]); l.vorm = v.vorm; l.dicht = !!v.dicht; l.fig = v.fig; l.bron = v.bron;
   if (v.param) { const q = Object.assign({}, v.param);   // parameters ook ten opzichte van het blok
     if (v.vorm === 'derdegraads' || v.vorm === 'sinus') { q.y1 -= l.top; q.y2 -= l.top; } else if (v.vorm === 'vierdegraads') q.c -= l.top; else if (q.as) q.tu -= l.top; else q.tv -= l.top;
     l.param = q; }
@@ -7661,13 +7712,23 @@ function vormKader(pts) { let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 =
 /* driehoek: elke hoek heeft een bolletje, de top (tegenover de meest horizontale zijde) is oranje; zo maak je hem stomp, recht of scherp */
 const isDriehoek = l => l.vorm === 'veelhoek' && l.pts.length === 4 && l.pts.every(Boolean) && afst(l.pts[0], l.pts[3]) < 0.5;
 function topVan(P) { let b = 0, bw = Infinity; for (let i = 0; i < 3; i++) { const u = P[(i + 1) % 3], w = P[(i + 2) % 3], h = Math.abs(Math.atan2(w[1] - u[1], w[0] - u[0])), sch = Math.min(h, Math.PI - h); if (sch < bw - 0.01) { bw = sch; b = i; } } return b; }
-const zwaarte = P => [(P[0][0] + P[1][0] + P[2][0]) / 3, (P[0][1] + P[1][1] + P[2][1]) / 3];
+/* het vierkantje (groter en kleiner): op de hoek van het kader die het verst van de hoeken van de figuur ligt; is daar geen plek, dan buiten het midden van een zijde */
+function schaalPlek(T, b, m) {
+  const vrij = q => Math.min(...T.map(w => afst(w, q))), d = 34 / s, best = l => l.map(q => [vrij(q), q]).sort((x, y) => y[0] - x[0])[0];
+  const h = best([[b.x1 + m, b.y1 + m], [b.x1 + m, b.y0 - m], [b.x0 - m, b.y0 - m], [b.x0 - m, b.y1 + m]]);
+  return h[0] >= 40 / s ? h[1] : best([[b.x1 + d, b.cy], [b.cx, b.y1 + d]])[1];
+}
+/* vierhoek, vijfhoek en zeshoek: ook daar een bolletje op elke hoek. fig: vierkant, rechthoek, regelmatig of vrij */
+const isVeelhoek = l => l.vorm === 'veelhoek' && l.pts.length >= 5 && l.pts.length <= 7 && l.pts.every(Boolean) && afst(l.pts[0], l.pts[l.pts.length - 1]) < 0.5;
+const figVan = l => l.fig || 'vrij';
 function vrijeHandvatten(l) {
-  if (isDriehoek(l)) {
-    const T = l.pts.slice(0, 3), t = topVan(sleep && sleep.nieuw === l && isDriehoek(sleep.orig) ? sleep.orig.pts : T), b = vormKader(T), m = 14;
-    // het vierkantje (groter en kleiner) op de hoek van het kader die het verst van de drie hoeken ligt
-    const hk = [[b.x1 + m, b.y1 + m], [b.x1 + m, b.y0 - m], [b.x0 - m, b.y0 - m], [b.x0 - m, b.y1 + m]].map(q => [Math.min(...T.map(w => afst(w, q))), q]).sort((x, y) => y[0] - x[0])[0][1];
-    return [{ k: 'mv', p: zwaarte(T), top: 1 }, ...T.map((q, i) => ({ k: 'h' + i, p: q, top: i === t ? 1 : 0 })), { k: 'sc', p: hk, schaal: 1 }];
+  if (isDriehoek(l) || isVeelhoek(l)) {
+    const T = l.pts.slice(0, -1), n = T.length, or = sleep && sleep.nieuw === l && sleep.orig.pts.length === l.pts.length ? sleep.orig : l, O = or.pts.slice(0, -1), b = vormKader(T), m = 14, c = middenVan(T);
+    // het oranje bolletje: bij een driehoek de top, bij een vierhoek de hoek rechtsboven, anders de bovenste hoek
+    const t = n === 3 ? topVan(O) : O.reduce((k, q, i) => (n === 4 ? q[0] - q[1] > O[k][0] - O[k][1] + 0.5 : q[1] < O[k][1] - 0.5) ? i : k, 0);
+    const uit = [{ k: 'mv', p: c, top: 1 }, ...T.map((q, i) => ({ k: 'h' + i, p: q, top: i === t ? 1 : 0 }))];
+    if (n > 3 && figVan(l) !== 'vrij') return uit;   // de witte hoeken maken hem al groter en kleiner
+    return uit.concat({ k: 'sc', p: schaalPlek(T, b, m), schaal: 1 });
   }
   const P = l.pts.filter(Boolean);
   if (l.vorm === 'lijn' && P.length === 2) return [{ k: 'mv', p: [(P[0][0] + P[1][0]) / 2, (P[0][1] + P[1][1]) / 2], top: 1 }, { k: 'p0', p: P[0] }, { k: 'p1', p: P[1] }];
@@ -7677,15 +7738,23 @@ function vrijeHandvatten(l) {
 function sleepVrij(l, k, pl, orig) {
   const P0 = orig.pts;
   if (k === 'p0' || k === 'p1') { const i = k === 'p0' ? 0 : 1, a = P0[1 - i]; l.pts = i ? [a.slice(), hoekSnap(a, pl)[1]] : [hoekSnap(a, pl)[1], a.slice()]; return; }
-  if (k[0] === 'h' && isDriehoek(orig)) {
-    const i = +k[1], q = pl.slice(), an = [0, 1, 2].filter(j => j !== i).map(j => P0[j]), d = 6 / s;
+  const hoekig = isDriehoek(orig) || isVeelhoek(orig);
+  if (k[0] === 'h' && hoekig) {
+    const n = P0.length - 1, i = +k[1], H = P0.slice(0, n).map(o => o.slice()), fig = n > 3 ? figVan(orig) : 'vrij', sluit = H => H.concat([H[0].slice()]);
+    if (fig !== 'vrij' && !vrijeHandvatten(l).find(h => h.k === k).top) {   // een witte hoek: de figuur blijft een rechthoek, vierkant of regelmatig
+      if (fig === 'regelmatig') { const c = middenVan(H), f = Math.max(14 / s, afst(pl, c)) / (afst(H[i], c) || 1); l.pts = sluit(H.map(q => [c[0] + (q[0] - c[0]) * f, c[1] + (q[1] - c[1]) * f])); return; }
+      const O = H[(i + 2) % 4], A = H[(i + 1) % 4], B = H[(i + 3) % 4], u = eenh([A[0] - O[0], A[1] - O[1]]), w = eenh([B[0] - O[0], B[1] - O[1]]), d = [pl[0] - O[0], pl[1] - O[1]], min = 14 / s;   // de hoek ertegenover blijft staan
+      let a = Math.max(min, d[0] * u[0] + d[1] * u[1]), b = Math.max(min, d[0] * w[0] + d[1] * w[1]); if (fig === 'vierkant') a = b = (a + b) / 2;
+      H[(i + 1) % 4] = [O[0] + u[0] * a, O[1] + u[1] * a]; H[(i + 3) % 4] = [O[0] + w[0] * b, O[1] + w[1] * b]; H[i] = [O[0] + u[0] * a + w[0] * b, O[1] + u[1] * a + w[1] * b];
+      l.pts = sluit(H); if (fig === 'rechthoek') delete l.bron; return; }
+    const q = pl.slice(), an = H.filter((_, j) => j !== i), d = 6 / s;
     for (const a of [0, 1]) { const w = an.map(o => o[a]).sort((x, y) => Math.abs(x - q[a]) - Math.abs(y - q[a]))[0]; if (Math.abs(w - q[a]) < d) q[a] = w; }   // bijna recht boven of naast een andere hoek: precies
     if (an.some(o => afst(o, q) < 14 / s)) return;
-    const n = P0.slice(0, 3).map(o => o.slice()); n[i] = q; l.pts = n.concat([n[0].slice()]); return; }
+    H[i] = q; l.pts = sluit(H); if (n > 3) { l.fig = 'vrij'; delete l.bron; } return; }
   const b = vormKader(P0);
-  if (k === 'mv') { const c = isDriehoek(orig) ? zwaarte(P0) : [b.cx, b.cy], dx = pl[0] - c[0], dy = pl[1] - c[1]; l.pts = P0.map(p => p ? [p[0] + dx, p[1] + dy] : null); return; }
+  if (k === 'mv') { const c = hoekig ? middenVan(P0.slice(0, -1)) : [b.cx, b.cy], dx = pl[0] - c[0], dy = pl[1] - c[1]; l.pts = P0.map(p => p ? [p[0] + dx, p[1] + dy] : null); return; }
   if (k === 'sc') {   // vanuit het midden, in alle richtingen even veel: een cirkel blijft een cirkel
-    const r0 = Math.hypot(b.x1 + 14 - b.cx, b.y1 + 14 - b.cy) || 1, f = Math.max(0.1, Math.min(8, Math.hypot(pl[0] - b.cx, pl[1] - b.cy) / r0));
+    const hp = hoekig && vrijeHandvatten(orig).find(h => h.k === 'sc'), r0 = (hp ? afst(hp.p, [b.cx, b.cy]) : Math.hypot(b.x1 + 14 - b.cx, b.y1 + 14 - b.cy)) || 1, f = Math.max(0.1, Math.min(8, Math.hypot(pl[0] - b.cx, pl[1] - b.cy) / r0));
     l.pts = P0.map(p => p ? [b.cx + (p[0] - b.cx) * f, b.cy + (p[1] - b.cy) * f] : null);
   }
 }
@@ -7856,6 +7925,7 @@ function eindeWijzer(e) {
   if (l.mRecht && l.pts.length > 1) { l.pts = [l.pts[0], l.pts[l.pts.length - 1]]; l.vorm = 'lijn'; }
   const lijn = { blok: l.blok, soort: l.soort, kleur: l.kleur, dikte: l.dikte, pts: l.pts.map(q => [+q[0].toFixed(1), +q[1].toFixed(1)]), vorm: l.vorm || null, dicht: l.dicht || false, tijd: Date.now() };
   if (l.param) lijn.param = l.param;
+  if (l.fig && lijn.vorm === 'veelhoek') { lijn.fig = l.fig; lijn.bron = l.bron; }
   if (l.stippel) lijn.stippel = l.stippel;
   if (l.pijl) lijn.pijl = l.pijl;
   grenzen(lijn);
