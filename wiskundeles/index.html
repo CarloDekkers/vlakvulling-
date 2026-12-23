@@ -1842,24 +1842,26 @@ function toestelInfoBij() { const t = document.getElementById('toestelInfo'); if
   t.textContent = 'Dit scherm: ' + Math.max(screen.width, screen.height) + ' × ' + Math.min(screen.width, screen.height) + ' punten, venster ' + innerWidth + ' × ' + innerHeight + ' · ' + (TELEFOON ? 'telefoon' : DUO ? 'opvouwbaar, groot scherm' : 'groot scherm') + ' · vrij boven ' + Math.round(parseFloat(getComputedStyle(document.getElementById('balk')).paddingTop) || 0) + ' punten'
     + ' · iOS boven ' + sat + ' · balk op ' + Math.round(rb.top) + ' · html ' + document.documentElement.clientHeight + (vv ? ' · beeld ' + Math.round(vv.width) + ' × ' + Math.round(vv.height) + ' vanaf ' + Math.round(vv.offsetTop) : '') + ' · geschoven ' + Math.round(scrollY) + '/' + Math.round(document.body.scrollTop) + (document.documentElement.classList.contains('duo-boven') ? duoMeetExtra() : ''); }
 addEventListener('DOMContentLoaded', toestelInfoBij); addEventListener('resize', () => setTimeout(toestelInfoBij, 300));
+/* de echte hoogte van de iPhone Duo bij deze breedte (open- en dichtgeklapt, liggend en staand); 0: onbekend. iOS geeft tijdens het draaien of open- en dichtklappen soms even een te grote hoogte door; de breedte klopt altijd */
+const duoHoogte = () => { if (!document.documentElement.classList.contains('duo-boven')) return 0; const m = [[827, 582], [582, 827], [667, 458], [458, 667]].find(q => Math.abs(q[0] - innerWidth) <= 2); return m ? m[1] : 0; };
 /* Duo: na het draaien klopt de hoogte van het venster soms niet (iOS-fout bij web-apps tot bovenaan). Eerst iOS opnieuw laten rekenen; helpt dat niet, dan het ontbrekende stuk (gemeten met 100lvh) erbij tellen */
 if (document.documentElement.classList.contains('duo-boven')) { const el = document.documentElement;
   const maat = { lang: Math.max(innerWidth, innerHeight), kort: Math.min(innerWidth, innerHeight) };   // de grootste maten die het venster heeft gehad (bij het opstarten kloppen ze)
   const meet = () => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:1px;visibility:hidden;height:100lvh'; document.body.appendChild(d); const h = d.offsetHeight; d.remove();
     if (Math.abs(innerWidth - maat.lang) > 2 && Math.abs(innerWidth - maat.kort) > 2) { maat.lang = Math.max(innerWidth, innerHeight); maat.kort = Math.min(innerWidth, innerHeight); }   /* een andere breedte dan bij draaien kan: het andere scherm (dicht- of opengeklapt), dus opnieuw beginnen met meten. Anders telt de hoogte van het grote scherm mee en zakt alles onder de rand */
     maat.lang = Math.max(maat.lang, innerWidth, innerHeight); maat.kort = Math.max(maat.kort, Math.min(innerWidth, innerHeight));
-    const hoort = Math.max(h, innerWidth > innerHeight ? maat.kort : maat.lang);   // zo hoog hoort het venster te zijn
-    const gat = Math.max(0, Math.min(140, Math.round(hoort - innerHeight))), oud = parseFloat(el.style.getPropertyValue('--gat')) || 0;
+    const echt = duoHoogte(), hoort = echt || Math.max(h, innerWidth > innerHeight ? maat.kort : maat.lang);   // zo hoog hoort het venster te zijn
+    const gat = Math.max(echt ? -140 : 0, Math.min(140, Math.round(hoort - innerHeight))), oud = parseFloat(el.style.getPropertyValue('--gat')) || 0;
     if (gat !== oud) { el.style.setProperty('--gat', gat + 'px'); dispatchEvent(new Event('resize')); } };
   const teLaag = () => Math.max(maat.kort, 0) && (innerWidth > innerHeight ? maat.kort : maat.lang) - innerHeight > 8;
   // helpt het duwtje niet (staand rekent iOS met een verkeerde schaal: te laag venster, tikken komen verkeerd aan), dan achter elkaar andere instellingen van het venster proberen tot het klopt
   const VP0 = document.querySelector('meta[name=viewport]').content, kortS = Math.min(screen.width, screen.height); let proef = '', pt = 0;
   const lvh = () => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:1px;visibility:hidden;height:100lvh'; document.body.appendChild(d); const h = d.offsetHeight; d.remove(); return h; };
-  const goed = () => lvh() - innerHeight <= 8;
+  const goed = () => (duoHoogte() || lvh()) - innerHeight <= 8;
   // helpt het duwtje niet, dan blijft iOS staand de bovenste strook als klokbalk zien: tikken daar komen niet bij de app aan. De knoppenbalk schuift dan onder die strook (html.duo-laag), zodat de knoppen werken
-  const laagBij = () => { if (el.classList.contains('duo-laag') || goed()) return; hoog = innerHeight + (parseFloat(el.style.getPropertyValue('--gat')) || 0); el.style.setProperty('--hoog', hoog + 'px'); el.classList.add('duo-laag'); dispatchEvent(new Event('resize')); };   // blijft staan tot de volgende draai: de hogere pagina maakt het venster zelf weer hoog, en anders springt het heen en weer
+  const laagBij = () => { if (el.classList.contains('duo-laag') || goed()) return; hoog = duoHoogte() || innerHeight + (parseFloat(el.style.getPropertyValue('--gat')) || 0); el.style.setProperty('--hoog', hoog + 'px'); el.classList.add('duo-laag'); dispatchEvent(new Event('resize')); };   // blijft staan tot de volgende draai: de hogere pagina maakt het venster zelf weer hoog, en anders springt het heen en weer
   const randBoven = () => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:1px;visibility:hidden;height:env(safe-area-inset-top)'; document.body.appendChild(d); const h = d.offsetHeight; d.remove(); return h; };
-  let hoog = 0; const gatBij = () => { const g = Math.max(0, Math.round(hoog - innerHeight)) + 'px'; if (el.style.getPropertyValue('--gat') !== g) el.style.setProperty('--gat', g); };   // groeit het venster door de hogere pagina mee, dan hoeft er minder bijgevuld
+  let hoog = 0; const gatBij = () => { const g = Math.max(duoHoogte() ? -140 : 0, Math.round((duoHoogte() || hoog) - innerHeight)) + 'px'; if (el.style.getPropertyValue('--gat') !== g) el.style.setProperty('--gat', g); };   // groeit het venster door de hogere pagina mee, dan hoeft er minder bijgevuld
   const laagUit = () => { el.classList.remove('duo-tikt'); if (el.classList.contains('duo-laag')) { el.classList.remove('duo-laag'); dispatchEvent(new Event('resize')); } };
   // komen tikken in de bovenste strook toch aan, dan mag de knoppenbalk weer helemaal naar boven
   addEventListener('touchstart', e => { if (!el.classList.contains('duo-laag') || el.classList.contains('duo-tikt')) return; const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:1px;visibility:hidden;height:env(safe-area-inset-top)'; document.body.appendChild(d); const h = d.offsetHeight; d.remove();
@@ -11938,8 +11940,9 @@ function duoStapel() {
   if (!h.hidden) { y -= 56; h.style.left = Math.round(mx - 23) + 'px'; h.style.top = Math.round(y) + 'px'; }
   y -= 76; document.body.style.setProperty('--grX', Math.round(mx - 13) + 'px'); document.body.style.setProperty('--grY', Math.round(y) + 'px');   // de greep van het paneel in hetzelfde rijtje
 }
+const onderkant = b => Math.min(b, duoHoogte() || Infinity);   // Duo: nooit onder de rand van het scherm
 function plaatsStap() { const z = $('stapZweef'), r = $('bord').getBoundingClientRect(); if (!z.offsetWidth) return;
-  z.style.left = Math.round(r.right - z.offsetWidth - 14) + 'px'; const y = Math.round(r.bottom - z.offsetHeight - 14 - (DUO && document.body.classList.contains('duo-staand') ? 16 : 0)); z.style.top = r.bottom >= innerHeight - 1 ? `calc(${y}px - env(safe-area-inset-bottom))` : y + 'px'; if (DUO) duoStapel(); }
+  z.style.left = Math.round(r.right - z.offsetWidth - 14) + 'px'; const y = Math.round(onderkant(r.bottom) - z.offsetHeight - 14 - (DUO && document.body.classList.contains('duo-staand') ? 16 : 0)); z.style.top = r.bottom >= innerHeight - 1 ? `calc(${y}px - env(safe-area-inset-bottom))` : y + 'px'; if (DUO) duoStapel(); }
 let stapT = 0; function stapWek() { const z = $('stapZweef'), h = $('huisKnop'); z.classList.remove('stil'); if (DUO) h.classList.remove('stil'); clearTimeout(stapT); stapT = setTimeout(() => { z.classList.add('stil'); if (DUO) h.classList.add('stil'); }, 3500); }
 function plaatsEiland() {
   const e = $('eiland'), bd = $('bord'), p = inst.eiland || {};
@@ -11948,7 +11951,7 @@ function plaatsEiland() {
   const mL = parseFloat(bd.style.marginLeft) || 0, mR = parseFloat(bd.style.marginRight) || 0;
   if (!duoBalk && (mL || mR)) { bd.style.marginLeft = bd.style.marginRight = ''; requestAnimationFrame(() => schaal()); }
   plaatsStap();
-  const r0 = bd.getBoundingClientRect(), r = duoBalk ? { left: r0.left - mL, right: r0.right + mR, top: r0.top, bottom: r0.bottom, width: r0.width + mL + mR, height: r0.height } : r0;
+  const rb = bd.getBoundingClientRect(), r0 = { left: rb.left, right: rb.right, top: rb.top, bottom: onderkant(rb.bottom), width: rb.width, height: onderkant(rb.bottom) - rb.top }, r = duoBalk ? { left: r0.left - mL, right: r0.right + mR, top: r0.top, bottom: r0.bottom, width: r0.width + mL + mR, height: r0.height } : r0;
   let m = eilandModus();
   const duoStd = duoEiland() && !duoBalk && (m !== 'vrij' || p.v !== 2);   // een plek van vóór het blokje (een lange strook): opnieuw beginnen met het blokje rechts in het midden
   if (duoEiland()) m = duoBalk || (inst.eilandWeg ? 'links' : 'vrij');   // verborgen: het potloodje linksonder (rechtsonder staan de stappijltjes)
