@@ -450,6 +450,12 @@ dialog::backdrop{background:#2e2a2366}
 /* schermvullend: de knoppen van het venster in dezelfde rij als de gereedschappen van de passer (pvRij) */
 #passerVenster.vol.rij .pvkop{position:absolute;right:0;top:0;z-index:1;height:calc(48px + var(--sat));box-sizing:border-box;padding-top:var(--sat);padding-bottom:0;padding-left:4px;border:0;background:none;gap:3px;pointer-events:none}#passerVenster.vol.rij .pvkop button{pointer-events:auto}#passerVenster.vol.rij .pvruimte{display:none}
 #passerVenster.vol.rij.krap .ik{width:34px;height:34px}#passerVenster.vol.rij.krap .ik svg{width:21px;height:21px}html.duo-vast #passerOpBord span{display:none}html.duo-vast #passerVenster .pvkop button{width:36px;height:36px;padding:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:9px;background:#fffaf0}html.duo-vast #passerVenster .pvkop button svg{width:21px;height:21px;stroke:var(--acc)}html.duo-vast #passerVenster.vol.krap .pvkop button{width:33px;height:34px}html.duo-toestel.duo-vast body.duo #passerVenster.vol.rij .pvkop{padding-right:73px}   /* iPhone Duo: alleen icoontjes, groen op crème, tot vlak voor de klok */
+/* iPhone Duo, als los venster of naast het rooster: ook één rij; de drie knoppen blijven rechts staan en de gereedschappen schuiven eronderdoor. Links een greepje om het venster te verslepen */
+#passerVenster .pvgreep{display:none}
+html.duo-vast #passerVenster.eenrij .pvkop{position:absolute;left:0;right:0;top:0;z-index:1;height:calc(48px + var(--pvst,0px));box-sizing:border-box;padding:var(--pvst,0px) calc(7px + var(--pvrr,0px)) 0 0;border:0;background:none;gap:3px;pointer-events:none}
+html.duo-vast #passerVenster.eenrij .pvkop button{width:33px;height:34px;pointer-events:auto}
+html.duo-vast #passerVenster.eenrij .pvkop::after{content:"";position:absolute;z-index:-1;right:0;top:0;bottom:1px;width:calc(119px + var(--pvrr,0px));background:var(--bg);box-shadow:-7px 0 8px -5px #3b312038}
+html.duo-vast #passerVenster.eenrij:not(.vol) .pvgreep{display:grid;place-items:center;align-self:stretch;width:26px;margin-bottom:1px;background:var(--bg);color:#b3a993;pointer-events:auto;cursor:grab;touch-action:none}#passerVenster .pvgreep svg{width:18px;height:18px;fill:currentColor}
 html.duo-vast body.duo-dicht:has(#passerVenster.vol:not([hidden])) #duoSleep{display:none!important}   /* de greep van het rooster niet over de passer heen */
 #passerVenster .pvhoek{position:absolute;right:0;bottom:0;width:30px;height:30px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 52%,#0000003a 52%,#0000003a 58%,transparent 58%,transparent 70%,#0000003a 70%,#0000003a 76%,transparent 76%)}
 #passerVenster.vol .pvhoek{display:none}
@@ -1697,7 +1703,7 @@ Controleer: kloppen berekeningen en figuren, staat alles (ook svg) in één code
 </dialog>
 <dialog id="deelVenster" class="klein"><div class="dinh"><b id="deelTekst">De pdf is klaar</b><div class="rij"><button class="hoofd" id="deelNu">Delen</button><button id="deelDownload">Downloaden</button><button id="deelPrint" hidden>Afdrukken of als pdf bewaren</button><button id="deelDicht">Sluiten</button></div></div></dialog>
 <div id="passerVenster" hidden>
-  <div class="pvkop" id="passerKop" title="Sleep om het venster te verplaatsen"><b>Passer</b><span class="pvruimte"></span><button id="passerOpBord" title="De tekening als plaatje op het bord zetten"><svg viewBox="0 0 24 24"><path d="M12 3v11"/><path d="M7.5 9.5L12 14l4.5-4.5"/><path d="M4 14.5v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>Op het bord</span></button><button class="ik" id="passerVol" title="Schermvullend of weer als venster"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button class="ik" id="passerSluit" title="Sluiten (je tekening blijft bewaard)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="pvkop" id="passerKop" title="Sleep om het venster te verplaatsen"><span class="pvgreep"><svg viewBox="0 0 20 20"><circle cx="7" cy="5" r="1.6"/><circle cx="13" cy="5" r="1.6"/><circle cx="7" cy="10" r="1.6"/><circle cx="13" cy="10" r="1.6"/><circle cx="7" cy="15" r="1.6"/><circle cx="13" cy="15" r="1.6"/></svg></span><b>Passer</b><span class="pvruimte"></span><button id="passerOpBord" title="De tekening als plaatje op het bord zetten"><svg viewBox="0 0 24 24"><path d="M12 3v11"/><path d="M7.5 9.5L12 14l4.5-4.5"/><path d="M4 14.5v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>Op het bord</span></button><button class="ik" id="passerVol" title="Schermvullend of weer als venster"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button class="ik" id="passerSluit" title="Sluiten (je tekening blijft bewaard)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <iframe id="passerFrame" title="Passer" allow="fullscreen"></iframe>
   <div class="pvhoek" id="passerHoek" title="Sleep om groter of kleiner te maken"></div>
 </div>
@@ -7057,19 +7063,22 @@ function grZelfLeeg() { grZelf(null); grTelTitel(); }
 function grTelTitel() { if (TELEFOON) { $('grTitel').textContent = 'Rekenmachine'; $('grEmuReset').textContent = 'Wissen'; $('grEmuBord').textContent = 'Plakken'; } }
 const pvMaat = () => { const W = innerWidth, H = innerHeight; let m = null; try { m = JSON.parse(localStorage.getItem('passerVenster') || 'null'); } catch (e) {}
   if (!m) m = { w: Math.min(980, Math.round(W * 0.62)), h: Math.min(720, Math.round(H * 0.74)) }, m.x = W - m.w - 24, m.y = Math.max(70, Math.round((H - m.h) / 2));
-  m.w = Math.max(320, Math.min(W, m.w)); m.h = Math.max(260, Math.min(H, m.h)); m.x = Math.max(0, Math.min(W - m.w, m.x)); m.y = Math.max(0, Math.min(H - 50, m.y)); return m; };
+  m.w = Math.max(320, Math.min(W, m.w)); m.h = Math.max(260, Math.min(H, m.h)); m.x = Math.max(0, Math.min(W - m.w - (vasteBalk() ? 72 : 0), m.x)); m.y = Math.max(0, Math.min(H - 50, m.y)); return m; };   // iPhone Duo: links van de tekenbalk
 function pvZet(m) { const v = $('passerVenster'); v.style.left = m.x + 'px'; v.style.top = m.y + 'px'; v.style.width = m.w + 'px'; v.style.height = m.h + 'px'; }
 function pvBewaar() { const v = $('passerVenster'); if (v.classList.contains('vol')) return; const r = v.getBoundingClientRect(); localStorage.setItem('passerVenster', JSON.stringify({ x: r.left, y: r.top, w: r.width, h: r.height })); }
 $('passerKnop').addEventListener('click', e => { e.stopPropagation(); sluitPenPaneel(); sluitAssenPaneel(); const v = $('passerVenster'), f = $('passerFrame');
   if (!v.hidden) { v.hidden = true; return; }
   if (!f.src) f.src = '../passer/'; pvZet(pvMaat()); v.classList.toggle('vol', innerWidth < 700 || innerHeight < 500); v.hidden = false; });   // op een telefoon meteen schermvullend
-/* alleen op de iPhone Duo: schermvullend staat alles in één rij als het past: links de gereedschappen van de passer, rechts Op het bord, schermvullend en sluiten */
+/* alleen op de iPhone Duo: alles in één rij, links de gereedschappen van de passer, rechts Op het bord, schermvullend en sluiten.
+   Past het niet (los venster, of naast het rooster), dan blijven die drie staan en schuift de rest eronderdoor (schuif). Rechtop schermvullend: twee rijen, dan staat alles in beeld */
 function pvRij() {
-  const v = $('passerVenster'), k = $('passerKop'), vol = v.classList.contains('vol'); if (!DUO || !DUO_KLOK || v.hidden) return;
-  v.classList.remove('rij', 'krap'); const vrij = v.clientWidth - (vol ? parseFloat(getComputedStyle(k).paddingRight) || 0 : 0), rij = vol && vrij >= 725, krap = vol && vrij < 960;
-  v.classList.toggle('rij', rij); v.classList.toggle('krap', krap);
-  try { const b = $('passerFrame').contentDocument.body, z = (n, w) => b.style.setProperty(n, Math.round(w) + 'px'); b.classList.add('duo'); b.classList.toggle('rij', rij); b.classList.toggle('krap', krap);
-    z('--rr', rij ? k.offsetWidth : vol && !document.body.classList.contains('duo-staand') ? 84 : 0); z('--st', rij ? parseFloat(getComputedStyle(k).paddingTop) || 0 : 0); } catch (e) {}
+  const v = $('passerVenster'), k = $('passerKop'), vol = v.classList.contains('vol'), staand = document.body.classList.contains('duo-staand'); if (!DUO || !DUO_KLOK || v.hidden) return;
+  v.classList.remove('rij', 'krap', 'eenrij'); const cs = getComputedStyle(k), vrij = v.clientWidth - (vol ? parseFloat(cs.paddingRight) || 0 : 0), rij = vol && vrij >= 725, schuif = !vol || !rij && !staand, krap = schuif || vrij < 960;
+  const st = vol ? Math.max(0, (parseFloat(cs.paddingTop) || 0) - 5) : 0, rr = schuif && vol ? 66 : 0;   // 66: de klok en wifi
+  v.style.setProperty('--pvst', st + 'px'); v.style.setProperty('--pvrr', rr + 'px');
+  v.classList.toggle('rij', rij); v.classList.toggle('krap', krap); v.classList.toggle('eenrij', schuif);
+  try { const b = $('passerFrame').contentDocument.body, z = (n, w) => b.style.setProperty(n, Math.round(w) + 'px'); b.classList.add('duo'); b.classList.toggle('rij', rij || schuif); b.classList.toggle('krap', krap); b.classList.toggle('eenrij', schuif);
+    z('--rr', schuif ? 121 + rr : rij ? k.offsetWidth : 0); z('--ll', schuif && !vol ? 28 : 8); z('--st', schuif ? st : rij ? parseFloat(getComputedStyle(k).paddingTop) || 0 : 0); } catch (e) {}
 }
 new ResizeObserver(pvRij).observe($('passerVenster')); $('passerFrame').addEventListener('load', pvRij); $('passerVol').addEventListener('click', () => setTimeout(pvRij, 0));
 let pvBewerkt = null;
