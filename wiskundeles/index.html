@@ -2594,22 +2594,24 @@ function balSpeel(stap) {   // geeft true als deze stap zelf beweegt
     for (const i of I) i.style.left = parseFloat(i.style.left) - nl + 'px'; q.x0 += nl; q.el.style.left = q.x0 + 'px'; q.el.style.width = q.x1 - q.x0 + 'px'; };
   let duur = 0;
   if (iv) {   // invullen: het gekleurde getal gaat naar de letter met dezelfde kleur, de rest van de formule schuift op
-    const stukken = d => { const G = []; for (const q of regelTekens(d)) { if (/[\s\u2060\u200b]/.test(q.c) || q.n.parentElement.closest('.ivr, .ivl')) continue; const k = q.n.parentElement.closest('.k-blauw, .k-groen'); if (!G.length || G[G.length - 1].k !== k) G.push({ k, tk: [] }); G[G.length - 1].tk.push(q); } return G; };
+    const stukken = d => { const G = []; for (const q of regelTekens(d)) { if (/[\s\u2060\u200b]/.test(q.c) || q.n.parentElement.closest('.ivr, .ivl')) continue; const kk = q.n.parentElement.closest('.k-blauw, .k-groen, .k-rood, .k-oranje, .k-paars'), k = kk && kk.matches('.k-blauw, .k-groen') ? kk : null, ac = !!q.n.parentElement.closest('.acc'), v = G[G.length - 1]; if (!v || v.kk !== kk || v.ac !== ac) G.push({ k, kk, ac, tk: [] }); G[G.length - 1].tk.push(q); } return G; };
     const voor = nieuw.cloneNode(false), a = nieuw.querySelector('.dlt'); voor.innerHTML = (a ? a.outerHTML : '') + iv.dataset.a; nieuw.after(voor); nieuw.style.display = 'none';
-    const A = stukken(voor).map(g => ({ kl: g.k && g.k.className, s: g.tk.map(q => q.c).join(''), v: maak(g.tk, 0, g.tk.length) })); voor.remove(); nieuw.style.display = '';
-    const B = stukken(nieuw), G = A.findIndex(g => /geeft/.test(g.s)); if (G < 0 || A.length !== B.length || A.some((g, i) => !g.v || g.kl !== (B[i].k ? B[i].k.className : null))) { laag.remove(); return false; }
+    const A = stukken(voor).map(g => ({ kl: g.k && g.k.className, ac: g.ac, s: g.tk.map(q => q.c).join(''), v: maak(g.tk, 0, g.tk.length) })); voor.remove(); nieuw.style.display = '';
+    const B0 = stukken(nieuw), losP = g => !g.kk && !g.ac && g.tk.length === 1 && /[·⋅]/.test(g.tk[0].c), B = B0.filter(g => !losP(g)), acc = nieuw.querySelector('.acc'), G = A.findIndex(g => acc ? !g.ac : /geeft/.test(g.s)); if (G < 0 || A.length !== B.length || A.some((g, i) => !g.v || g.kl !== (B[i].k ? B[i].k.className : null))) { laag.remove(); return false; }
     const bron = A.map((g, i) => i).filter(i => i < G && A[i].kl), VL = 1200, T0 = 1100, STAP = 2000, sch = T0 + 350, my = v => (v.y0 + v.y1) / 2;
-    if (a) { const n = a.firstChild, v = maak([...n.data].map((c, i) => ({ c, n, i })), 0, n.data.length); if (v) ga(v.el, [0, {}]); }
-    B.forEach((g, i) => { const oud = A[i], punt = !g.k && /[·⋅]$/.test(g.tk[g.tk.length - 1].c) && !/[·⋅]$/.test(oud.s), v = maak(g.tk, 0, g.tk.length - (punt ? 1 : 0)); if (!v) return;
+    if (acc) { const na = []; for (let e = acc; e && e !== nieuw; e = e.parentElement) for (let q = e.nextElementSibling; q; q = q.nextElementSibling) na.push(q); sporen.push({ fn: t => { for (const e of na) e.style.visibility = t < 1e8 ? 'hidden' : ''; } }); }   // de accolade staat er gewoon, alleen de vergelijking erachter beweegt
+    if (a && !acc) { const n = a.firstChild, v = maak([...n.data].map((c, i) => ({ c, n, i })), 0, n.data.length); if (v) ga(v.el, [0, {}]); }
+    B0.filter(losP).forEach(g => { const p = maak(g.tk, 0, 1); if (p) ga(p.el, [0, { o: 0 }], [sch + VL - 250, {}], [sch + VL, { o: 1 }]); });   // de keerpunt na een gekleurd getal
+    B.forEach((g, i) => { const oud = A[i]; if (g.ac) { oud.v.el.remove(); return; } const punt = !g.k && /[·⋅]$/.test(g.tk[g.tk.length - 1].c) && !/[·⋅]$/.test(oud.s), v = maak(g.tk, 0, g.tk.length - (punt ? 1 : 0)); if (!v) return;
       const dx = oud.v.x0 - v.x0, dy = my(oud.v) - my(v);
       if (!g.k) { oud.v.el.remove(); ga(v.el, [0, { o: 0, x: dx, y: dy }], [350, { o: 1 }], [sch, {}], [sch + VL, { x: 0, y: 0 }]); if (punt) { const p = maak(g.tk, g.tk.length - 1, g.tk.length); if (p) ga(p.el, [0, { o: 0 }], [sch + VL - 250, {}], [sch + VL, { o: 1 }]); } return; }
       const j = bron.findIndex(b => A[b].kl === oud.kl), t0 = T0 + STAP * Math.max(0, j);
       if (i < G) { oud.v.el.remove(); ga(v.el, [0, { o: 0 }], [350, { o: 1 }], [t0, {}], [t0 + 180, { m: 1.3 }], [t0 + 350, { m: 1 }]); return; }
       ga(oud.v.el, [0, { o: 0 }], [350, { o: 1 }], [sch, {}], [sch + (j ? VL : VL * .75), { x: -dx, y: -dy, o: j ? 1 : 0 }], ...(j ? [[t0 + 350 + VL * .55, {}], [t0 + 350 + VL * .85, { o: 0 }]] : []));   // de letter maakt plaats
       const b = maak(B[bron[j]].tk, 0, B[bron[j]].tk.length), bx = (b.x0 + b.x1 - v.x0 - v.x1) / 2, by = my(b) - my(v), h = v.y1 - v.y0; b.el.remove(); const baan = [];
-      for (let z = 1; z <= 12; z++) { const e = z / 12, f = e * e * (3 - 2 * e); baan.push([t0 + 350 + VL * e, { x: bx * (1 - f), y: by * (1 - f) - h * 1.1 * 4 * f * (1 - f), m: 1 + .25 * Math.min(1, 4 * f * (1 - f) + (z === 12 ? 1 : 0)), l: 1 }]); }
+      for (let z = 1; z <= 12; z++) { const e = z / 12, f = e * e * (3 - 2 * e); baan.push([t0 + 350 + VL * e, { x: bx * (1 - f), y: by * (1 - f) - h * (acc ? 1.9 : 1.1) * 4 * f * (1 - f), m: 1 + .25 * Math.min(1, 4 * f * (1 - f) + (z === 12 ? 1 : 0)), l: 1 }]); }
       ga(v.el, [0, { o: 0, x: bx, y: by }], [t0 + 340, {}], [t0 + 350, { o: 1 }], ...baan, [t0 + 350 + VL + 200, { l: 0, m: 1 }]); });
-    stap.classList.add('balwacht'); duur = T0 + STAP * (bron.length - 1) + 350 + VL + 300;
+    if (!acc) stap.classList.add('balwacht'); duur = T0 + STAP * (bron.length - 1) + 350 + VL + 300;
   } else if (streep) {
     const kaal = tk => tk.filter(q => !/[\s\u2060\u200b]/.test(q.c)), A = kaal(O.tk), tk = regelTekens(nieuw), B = kaal(tk), mx = v => (v.x0 + v.x1) / 2, my = v => (v.y0 + v.y1) / 2, deel = q => q.n.parentElement.closest('.breuk > span');
     const stuk = (T, i0) => { const K = [[], []]; let d = 0; T.forEach((q, i) => { if (i === i0) return; const L = K[i > i0 ? 1 : 0]; if (!L.length || !d && !deel(q) && /[+−-]/.test(q.c) && !/[·⋅]/.test(T[i - 1].c)) L.push({ a: i, b: i + 1 }); else L[L.length - 1].b = i + 1; d += q.c === '(' ? 1 : q.c === ')' ? -1 : 0; }); return K; };   // de termen links en rechts; niet knippen binnen haakjes of in een breuk
@@ -6446,8 +6448,9 @@ function figNaast(regels, delen) {
   regels.forEach((r, i) => { if (/^figuur\s*:/i.test(String(r).trim())) rij.push(delen[i]); else { klaar(); uit += delen[i]; } });
   klaar(); return uit;
 }
-/* "invul: x = [blauw]5[/] geeft y = 6[blauw]x[/] - 11 ;; x = [blauw]5[/] geeft y = 6 * [blauw]5[/] - 11 = 30 - 11 = 19": eerst staat de formule er met de letters,
-   dan gaat elk gekleurd getal naar de letter met dezelfde kleur (balSpeel). Wat na het tweede =-teken komt, verschijnt bij de tik 'invul+:' */
+/* "invul: x = [blauw]5[/] geeft y = 6[blauw]x[/] - 11 ;;; x = [blauw]5[/] geeft y = 6 * [blauw]5[/] - 11 = 30 - 11 = 19": eerst staat de formule er met de letters,
+   dan gaat elk gekleurd getal naar de letter met dezelfde kleur (balSpeel). Wat na het tweede =-teken komt, verschijnt bij de tik 'invul+:'.
+   Met een accolade kan het ook: {{ y = ax - 4 ;; door F([blauw]2[/], [groen]3[/])}} a[blauw]x[/] - 4 = [groen]y[/] ;;; {{ … }} a * [blauw]2[/] - 4 = [groen]3[/] */
 function invulHTML(h, voor) {
   const v = document.createElement('template'); v.innerHTML = h; const is = [...v.content.querySelectorAll('.is')].pop();
   if (is) for (let n = is.nextSibling; n; n = n.nextSibling) { const i = n.nodeType === 3 ? n.data.indexOf('=') : -1; if (i < 0) continue;
@@ -6461,7 +6464,7 @@ function regelHTML(r) {
   let t = r.trim().replace(/\broot\((\w{1,3}),\s+/g, 'root($1,');
   // bewerking aan beide kanten, onder de vergelijking: "balans: -3x", "balans: +4", "balans: : 2" (onderPas zet hem onder de goede term); "bogen:" = pijltjes boven de haakjes
   { const b = t.match(/^balans(\s+beweeg)?\s*:\s*(.+)$/i); if (b) { const h = fmt(b[2].replace(/^([+\-−:*])\s*/, (m, c) => (c === '+' ? '+' : c === ':' ? ':' : c === '*' ? '·' : '−') + '\u2009')); return `<span class="balr" data-op="${esc(b[2].trim())}"${b[1] ? ' data-beweeg="1"' : ''}><span class="bl">${h}</span><span class="br">${h}</span></span>`; } }
-  { const v = t.match(/^((?:[a-p]\.\s+)?)invul\s*:\s*(.+?)\s*;;\s*(.+)$/i); if (v) return invulHTML(regelHTML(v[1] + v[3]), v[2]); }
+  { const v = t.match(/^((?:[a-p]\.\s+)?)invul\s*:\s*(.+?)\s*;;;\s*(.+)$/i); if (v) return invulHTML(regelHTML(v[1] + v[3]), v[2]); }
   if (/^beweeg\s*:/i.test(t)) return regelHTML(t.replace(/^beweeg\s*:\s*/i, '')) + '<span class="bwg"></span>';   // deze regel komt voor je ogen uit de regel erboven (herSpeel)
   { const b = t.match(/^bogen(\s+beweeg)?\s*:\s*$/i); if (b) return `<span class="bogr"${b[1] ? ' data-beweeg="1"' : ''}></span>`; if (/^bogen\s+verder\s*:\s*$/i.test(t)) return '<span class="bogv"></span>'; }
   { const k = t.match(/^kgv\s*:\s*(\d+(?:\s*,\s*\d+)+)\s*$/i); if (k) return kgvSVG(k[1].split(',').map(Number)); const q = t.match(/^noemers\s*:\s*(\d+(?:\s*,\s*\d+)+)\s*$/i); if (q) return noemersSVG(q[1].split(',').map(Number)); }
