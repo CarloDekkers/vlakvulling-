@@ -219,6 +219,7 @@ canvas.inkt{position:fixed;left:0;top:calc(var(--balk) + var(--sat));pointer-eve
 /* standaard een lege ruimte tussen de bladen (net als bij twee bladen naast elkaar); menu ••• → Stippellijn tussen de bladen */
 body:not(.streep):not(.twee) #vel{background:transparent;box-shadow:none}body:not(.streep):not(.twee) .blok{background:#fff;box-shadow:0 2px 18px #5c54462a}body:not(.streep):not(.twee) .blok+.blok{border-top:0;margin-top:60px}
 .opgave .kop{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.ster{width:.72em;height:.72em;margin-left:.28em;vertical-align:-.02em;fill:none;stroke:currentColor;stroke-width:3.6;stroke-linecap:round}
 .opgave .label{background:var(--acc);color:#fff;font-weight:800;font-size:20px;border-radius:10px;padding:4px 14px;white-space:nowrap}
 .opgave .titel{font-weight:800;font-size:26px;flex:1}
 .blokknoppen{display:flex;gap:8px;position:relative;z-index:1}
@@ -272,7 +273,7 @@ span.kader{font-weight:700}
 .wgs{position:relative;display:inline-block;margin:0 .06em}.wgs::before{content:"";position:absolute;left:-.1em;right:-.1em;top:50%;border-top:.085em solid #d62f2f;transform:rotate(-24deg) scaleX(var(--s,1));margin-top:-.04em}
 .wgs::after{content:attr(data-n);position:absolute;color:#d62f2f;font-size:.68em;font-weight:700;line-height:1;opacity:var(--n,1)}.wgs.bo::after{left:50%;bottom:98%;transform:translateX(-50%)}.wgs.on::after{left:50%;top:100%;transform:translateX(-50%)}
 .stap>div:has(>.strp) .breuk{margin-top:.5em;margin-bottom:.5em}   /* aan de breuk zelf: ook bij een afgebroken regel blijft er plek voor de rode getallen */
-.bogv{display:block;height:0}.stap:has(>div>.bogv){padding-top:0;padding-bottom:0}.stap>div:has(>.bogr[data-beweeg])+div{padding-top:5px;padding-bottom:5px}.bk,.bkf{transition:color .3s}.bogaan .bk.b0,.bogna .bk.b0,.bogaan.half .bkf{color:#1f5fd1}.bogaan:not(.half) .bk.b1,.bogna .bk.b1{color:#d62f2f}.bogna.half .bk.later,.bogna.half .breuk:has(.later){visibility:hidden}.bogaan .breuk:has(.b0),.bogna .breuk:has(.b0),.bogaan.half .breuk:has(.bkf){color:#1f5fd1}.bogaan:not(.half) .breuk:has(.b1),.bogna .breuk:has(.b1){color:#d62f2f}.half>.bogr path[data-k]:not([data-k="0"]){display:none}.bogna.gedaan .bk,.bogna.gedaan .breuk:has(.bk){color:inherit;transition:none}#afdruk .bk{transition:none}.bogr svg{position:absolute;overflow:visible;pointer-events:none}.stap:has(>div>.bogr){padding-top:0;padding-bottom:0}.stap>div.metboog{padding-top:.8em}.stap:has(>div>.balr)+.stap:has(.kader){padding-top:9px}   /* "bogen:": pijltjes boven de haakjes van de regel erboven */
+.bogv{display:block;height:0}.stap:has(>div>.bogv){padding-top:0;padding-bottom:0}.stap>div:has(>.bogr[data-beweeg])+div{padding-top:5px;padding-bottom:5px}.bk,.bkf{transition:color .3s}.bogaan .bk.b0,.bogna .bk.b0,.bogaan.half .bkf{color:#1f5fd1}.bogaan:not(.half) .bk.b1,.bogna .bk.b1{color:#d62f2f}.bogna.half .bk.later,.bogna.half .breuk:has(.later){visibility:hidden}.bogaan .breuk:has(.b0),.bogna .breuk:has(.b0),.bogaan.half .breuk:has(.bkf){color:#1f5fd1}.bogaan:not(.half) .breuk:has(.b1),.bogna .breuk:has(.b1){color:#d62f2f}.half>.bogr path[data-t="1"]{display:none}.bogna.gedaan .bk,.bogna.gedaan .breuk:has(.bk){color:inherit;transition:none}#afdruk .bk{transition:none}.bogr svg{position:absolute;overflow:visible;pointer-events:none}.stap:has(>div>.bogr){padding-top:0;padding-bottom:0}.stap>div.metboog{padding-top:.8em}.stap>div.metboogonder{padding-bottom:.85em}.bwg{display:none}.stap:has(>div>.balr)+.stap:has(.kader){padding-top:9px}   /* "bogen:": pijltjes boven de haakjes van de regel erboven */
 .stap.zien.balwacht{opacity:0;transition:none}.stap.balnu{transition:none}.ballaag{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:3}.ballaag>div,.ballaag i{position:absolute;white-space:pre;line-height:1;font-style:normal}#afdruk .stap.balwacht{opacity:1}#afdruk .ballaag{display:none}   /* "balans beweeg:" de vergelijking verandert voor je ogen */
 .stap.zien{opacity:1}.stap.gvstap,.gvm{display:none}
 svg[data-fase="1"] .gk,svg[data-fase="2"] .gk{opacity:0!important}svg .gkn{opacity:0}svg[data-knip][data-fase="2"] .gkn{animation:gvKnip 4.4s ease-in-out infinite backwards}svg[data-knip][data-fase="2"] .gkn[data-j="1"]{animation-delay:2.2s}@keyframes gvKnip{0%{opacity:0}12%{opacity:1}38%{opacity:1}50%{opacity:0}100%{opacity:0}}svg .gvh,svg .gvr{transition:opacity .5s}svg[data-fase="1"] .gvh,svg[data-fase="1"]:not([data-recht]) .gvr{opacity:0}svg.grafiek .gvb.wacht{opacity:0!important}
@@ -2007,6 +2008,10 @@ function alleOpgaven() {
 const zoekOpgave = k => alleOpgaven().find(o => sleutel(o) === k) || (typeof bordData !== 'undefined' && bordData.lesOpgaven || []).find(o => sleutel(o) === k);   // ook opgaven uit een geopende les
 const hLabel = h => /^\d/.test(String(h)) ? 'H' + h : String(h);   // 'H3', maar een onderwerp als hoofdstuk zonder H
 const opgLabel = o => o.soort === 'theorie' ? String(o.nr) : `${hLabel(o.hoofdstuk)}: ${o.nr}`;
+/* letter en ster uit het boek (O, A, R, E en het sterretje) horen alleen bij wat je ziet: o.nr blijft het kale nummer, want daar hangen importeren, bord en huiswerk aan */
+const STERSVG = '<svg class="ster" viewBox="-10 -10 20 20" role="img" aria-label="ster"><path d="M0-9V9M-7.8-4.5L7.8 4.5M-7.8 4.5L7.8-4.5"/></svg>';
+const nrHTML = (o, voor = '') => `${esc(voor + (o.letter || '') + o.nr)}${o.ster ? STERSVG : ''}`;
+const opgLabelHTML = o => o.soort === 'theorie' ? esc(opgLabel(o)) : nrHTML(o, hLabel(o.hoofdstuk) + ': ');
 const opgSort = (a, b) => ((a.volgorde ?? 1e9) - (b.volgorde ?? 1e9)) || nrSort(a.nr, b.nr);
 const nrSort = (a, b) => (parseFloat(a) - parseFloat(b)) || String(a).localeCompare(String(b), 'nl', { numeric: true });
 
@@ -2398,30 +2403,37 @@ function regelTekens(l) {   // alle tekens van een regel met hun plek in de teks
   const w = document.createTreeWalker(l, NodeFilter.SHOW_TEXT), uit = []; let n;
   while ((n = w.nextNode())) { if (n.parentElement.closest('.dlt')) continue; for (let i = 0; i < n.data.length; i++) uit.push({ c: n.data[i], n, i }); }
   return uit; }
-const regelStr = tk => tk.map(t => t.n.parentElement.closest('.breuk') ? '9' : t.c).join('');   // een breuk telt als één getal
+const regelStr = tk => tk.map(t => t.n.parentElement.closest('.breuk') ? '9' : t.c === '2' && t.n.parentElement.closest('sup') ? '²' : t.c).join('');   // een breuk telt als één getal
 function tekenVak(tk, a, b, l) {   // het vak om de tekens a tot b, in eigen eenheden gemeten vanaf de regel
   const rg = document.createRange(), r0 = l.getBoundingClientRect(); let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
   for (let i = a; i < b; i++) { if (/[\s\u2060\u200b]/.test(tk[i].c)) continue; rg.setStart(tk[i].n, tk[i].i); rg.setEnd(tk[i].n, tk[i].i + 1);
     for (const q of rg.getClientRects()) if (q.width) { x0 = Math.min(x0, q.left); x1 = Math.max(x1, q.right); y0 = Math.min(y0, q.top); y1 = Math.max(y1, q.bottom); } }
   return x1 < x0 ? null : { x0: (x0 - r0.left) / s, x1: (x1 - r0.left) / s, y0: (y0 - r0.top) / s, y1: (y1 - r0.top) / s }; }
-const TERM = /[+−-]?[\s\u2060]*(?:\d+(?:,\d+)?[\s\u2060]*[a-z]?|[a-z])/g;
+const TERM = /[+−-]?[\s\u2060]*(?:\d+(?:,\d+)?[\s\u2060]*(?:[a-z]²?)?|[a-z]²?)/g;
 /* "bogen beweeg:": elke pijl zijn eigen kleur, en de term waar hij heen wijst en het product eronder krijgen diezelfde kleur */
 const BOGK = ['#1f5fd1', '#d62f2f'];
-const HAAKJES = /([+−-]?[\s\u2060]*\d+|[a-z]|[+−-])[\s\u2060]*\(([^()]*)\)/g;
+const DUBBEL = /\(([^()]*)\)[\s\u2060]*\(([^()]*)\)|([+−-]?[\s\u2060]*\d+|[a-z]|[+−-])[\s\u2060]*\(([^()]*)\)/g;   // (x + 4)(x + 6) of 4(x - 3)
+/* alle pijlen van een regel: factor fa-fb gaat naar term a-b; k: de hoeveelste pijl, h: hoe hoog, kl: kleur, tik: eerste of tweede tik; onder: pijl onder de regel (tweede term van twee paar haakjes) */
+function bogPijlen(str) { const P = []; let g = 0;
+  const T = (s, h) => [...s.matchAll(TERM)].map(m => ({ a: h + m.index, b: h + m.index + m[0].length }));
+  for (const m of str.matchAll(DUBBEL)) { const van = m.index, tot = van + m[0].length;
+    if (m[1] != null) { const L = T(m[1], van + 1), R = T(m[2], van + m[0].lastIndexOf('(') + 1); let k = 0; L.forEach((f, i) => R.forEach((q, j) => P.push({ a: q.a, b: q.b, fa: f.a, fb: f.b, k: k++, h: j, kl: i % 2, tik: i ? 1 : 0, onder: i > 0, dub: g + '_' + i, g, van, tot }))); }
+    else T(m[4], van + m[0].indexOf('(') + 1).forEach((q, k) => P.push({ a: q.a, b: q.b, fa: van, fb: van + m[3].length, k, h: k, kl: k % 2, tik: k ? 1 : 0, g, van, tot }));
+    g++; }
+  return P; }
 function bogTermen(eq, na) {   // de termen van de regel met haakjes naast die van de regel eronder; null als ze niet één op één passen
   const tk = regelTekens(eq), str = regelStr(tk), nk = regelTekens(na), nstr = regelStr(nk), A = [], los = (a, b) => { for (const m of str.slice(a, b).matchAll(TERM)) A.push({ a: a + m.index, b: a + m.index + m[0].length }); };
-  let p = 0, g = 0; for (const m of str.matchAll(HAAKJES)) { los(p, m.index); const h = m.index + m[0].indexOf('(') + 1; let k = 0;
-    for (const q of m[2].matchAll(TERM)) A.push({ a: h + q.index, b: h + q.index + q[0].length, k: k++, g, fa: m.index, fb: m.index + m[1].length }); g++; p = m.index + m[0].length; }
+  const P = bogPijlen(str); let p = 0; P.forEach((q, i) => { if (!i || P[i - 1].g !== q.g) { los(p, q.van); p = q.tot; } A.push(q); });
   los(p, str.length); const B = [...nstr.matchAll(TERM)].map(m => ({ a: m.index, b: m.index + m[0].length }));
-  return g && A.length === B.length ? { tk, nk, str, nstr, A, B } : null; }
+  return P.length && A.length === B.length ? { tk, nk, str, nstr, A, B } : null; }
 function bogKleur(eq, l) {
   const alle = [...eq.closest('.uitwerking').querySelectorAll('.stap > div')], na = alle[alle.indexOf(l) + 1]; if (!na) return false;
   const M = bogTermen(eq, na); if (!M) return false;
   const verf = (d, L) => { if (d.querySelector('.bk')) return; for (const { a, b, cls, i } of L.sort((p, q) => q.a - p.a)) { const tk = regelTekens(d), st = [];
       for (let j = a; j < b; j++) { const q = tk[j], v = st[st.length - 1]; if (v && v.n === q.n) v.e = q.i + 1; else st.push({ n: q.n, s: q.i, e: q.i + 1 }); }
       for (const q of st.reverse()) { const rg = document.createRange(), sp = document.createElement('span'); sp.className = cls; sp.dataset.i = i; rg.setStart(q.n, q.s); rg.setEnd(q.n, q.e); rg.surroundContents(sp); } } };
-  const G = M.A.map((q, i) => ({ q, i })).filter(({ q }) => q.k != null), kl = q => 'bk b' + q.k % 2 + (q.k ? ' later' : '');
-  verf(eq, [...G.map(({ q, i }) => ({ a: q.a, b: q.b, cls: kl(q), i })), ...G.filter(({ q }) => !q.k).map(({ q }) => ({ a: q.fa, b: q.fb, cls: 'bkf', i: q.g }))]);
+  const G = M.A.map((q, i) => ({ q, i })).filter(({ q }) => q.k != null), kl = q => 'bk b' + q.kl + (q.tik ? ' later' : '');
+  verf(eq, [...G.filter(({ q }) => q.dub && !q.h).map(({ q }) => ({ a: q.fa, b: q.fb, cls: kl(q), i: 'f' + q.dub })), ...G.filter(({ q }) => !q.dub).map(({ q, i }) => ({ a: q.a, b: q.b, cls: kl(q), i })), ...G.filter(({ q }) => !q.dub && !q.k).map(({ q }) => ({ a: q.fa, b: q.fb, cls: 'bkf', i: q.g }))]);
   verf(na, G.map(({ q, i }) => ({ a: M.B[i].a, b: M.B[i].b, cls: kl(q), i }))); na.classList.add('bogna'); l._eq = eq; l._na = na; bogStand(l); return true; }
 function bogStand(l) {   // eerste tik: het blauwe pijltje en zijn product; tweede tik ("bogen verder:"): het rode pijltje en de rest
   const st = l.closest('.stap'), v = st.nextElementSibling, half = !!v && !!v.querySelector(':scope > div > .bogv') && !v.classList.contains('zien');
@@ -2429,10 +2441,11 @@ function bogStand(l) {   // eerste tik: het blauwe pijltje en zijn product; twee
   // komt de stap daarna, dan is het vermenigvuldigen klaar: de regel eronder wordt weer zwart
   const na = +st.dataset.i + 2, w = st.closest('.uitwerking').querySelector(`.stap[data-i="${na}"]`); l._na.classList.toggle('gedaan', !!w && w.classList.contains('zien')); }
 function onderPas(root = vel) {
-  root.querySelectorAll('.uitwerking').forEach(u => { let eq = null;
+  root.querySelectorAll('.uitwerking').forEach(u => { let eq = null, los = null;   // los: een uitdrukking met haakjes zonder is-teken, direct boven de pijltjes
     for (const l of u.querySelectorAll('.stap > div')) {
       const bal = l.querySelector(':scope > .balr'), bog = l.querySelector(':scope > .bogr');
-      if (!bal && !bog) { if (eigenIs(l)) eq = l; continue; }
+      if (!bal && !bog) { if (l.querySelector(':scope > .bogv')) continue; los = null; if (eigenIs(l)) eq = l; else if (/\)/.test(l.textContent)) los = l; continue; }
+      if (bog && los) eq = los;
       if (!eq) continue;
       const kl = !!bog && !!bog.dataset.beweeg && bogKleur(eq, l);   // eerst kleuren: dat verdeelt de tekst in stukjes
       const tk = regelTekens(eq), str = regelStr(tk), i0 = str.search(/=/), r0 = l.getBoundingClientRect(), re = eq.getBoundingClientRect(), dx = (re.left - r0.left) / s, dy = (re.top - r0.top) / s;
@@ -2443,13 +2456,10 @@ function onderPas(root = vel) {
           const e = tekenVak(tk, T[T.length - 1].a, T[T.length - 1].b, eq); return e && { x0: e.x1, x1: e.x1, erna: true }; };
         [[bal.querySelector('.bl'), zoek(0, i0)], [bal.querySelector('.br'), zoek(i0 + 1, str.length)]].forEach(([e, v], k) => { if (!v) return; const w = e.offsetWidth; e.style.left = Math.round((dx + (v.erna ? v.x1 + 12 : k ? Math.max(v.x0, v.x1 - w) : v.x1 - w)) * 10) / 10 + 'px'; });   // rechts nooit over het is-teken heen
       } else {
-        l.style.paddingLeft = '0'; const fs = parseFloat(getComputedStyle(eq).fontSize), P = []; let nr = 0, gr = -1;
-        for (const m of str.matchAll(HAAKJES)) { gr++;
-          const h = m.index + m[0].indexOf('('), f0 = tekenVak(tk, m.index + m[1].search(/[^\s\u2060+−-]|[+−-](?![\s\S])/), m.index + m[1].length, eq); if (!f0) continue;
-          const xa = (f0.x0 + f0.x1) / 2, top = f0.y0 + 0.07 * fs;
-          [...m[2].matchAll(TERM)].forEach((q, k) => { const v = tekenVak(tk, h + 1 + q.index, h + 1 + q.index + q[0].length, eq); if (!v) return;
-            const xb = (v.x0 + v.x1) / 2, hg = (0.5 + 0.3 * k) * fs, a = xa + (k ? 0 : 0.06 * fs), y = top, pk = 0.15 * fs, cx = xa + (xb - xa) * 0.82, hk = Math.atan2(hg * 1.33, xb - cx), p1 = h2 => [xb - pk * 1.35 * Math.cos(h2), y - pk * 1.35 * Math.sin(h2)].map(z => z.toFixed(1)).join(' ');
-            P.push(`<path${kl ? ` stroke="${BOGK[k % 2]}" data-k="${k}" data-g="${gr}"` : ''} d="M${a.toFixed(1)} ${y.toFixed(1)}C${(xa + (xb - xa) * 0.18).toFixed(1)} ${(y - hg * 1.33).toFixed(1)} ${cx.toFixed(1)} ${(y - hg * 1.33).toFixed(1)} ${xb.toFixed(1)} ${y.toFixed(1)}"/><path${kl ? ` stroke="${BOGK[k % 2]}" data-k="${k}" data-g="${gr}" data-punt="1"` : ''} d="M${p1(hk - 0.5)}L${xb.toFixed(1)} ${y.toFixed(1)}L${p1(hk + 0.5)}"/>`); nr++; }); }
+        l.style.paddingLeft = '0'; const fs = parseFloat(getComputedStyle(eq).fontSize), P = []; let nr = 0;
+        for (const q of bogPijlen(str)) { const f0 = tekenVak(tk, q.fa + Math.max(0, str.slice(q.fa, q.fb).search(/[^\s\u2060+−-]|[+−-](?![\s\S])/)), q.fb, eq), v = tekenVak(tk, q.a, q.b, eq); if (!f0 || !v) continue;
+          const o = q.onder ? -1 : 1, xa = (f0.x0 + f0.x1) / 2, y = q.onder ? f0.y1 - 0.1 * fs : f0.y0 + 0.07 * fs, xb = (v.x0 + v.x1) / 2, hg = (0.5 + 0.3 * q.h) * fs, a = xa + (q.h ? 0 : 0.06 * fs), pk = 0.15 * fs, cx = xa + (xb - xa) * 0.82, hk = Math.atan2(hg * 1.33, xb - cx), p1 = h2 => [xb - pk * 1.35 * Math.cos(h2), y - o * pk * 1.35 * Math.sin(h2)].map(z => z.toFixed(1)).join(' '), at = kl ? ` stroke="${BOGK[q.kl]}" data-k="${q.k}" data-t="${q.tik}" data-g="${q.g}"` : '';
+          P.push(`<path${at} d="M${a.toFixed(1)} ${y.toFixed(1)}C${(xa + (xb - xa) * 0.18).toFixed(1)} ${(y - o * hg * 1.33).toFixed(1)} ${cx.toFixed(1)} ${(y - o * hg * 1.33).toFixed(1)} ${xb.toFixed(1)} ${y.toFixed(1)}"/><path${at}${kl ? ' data-punt="1"' : ''} d="M${p1(hk - 0.5)}L${xb.toFixed(1)} ${y.toFixed(1)}L${p1(hk + 0.5)}"/>`); nr++; }
         bog.innerHTML = nr ? `<svg width="10" height="10" style="left:${dx.toFixed(1)}px;top:${dy.toFixed(1)}px" fill="none" stroke="#d62f2f" stroke-width="${(fs * 0.062).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round">${P.join('')}</svg>` : '';
       }
     } });
@@ -2472,6 +2482,30 @@ function samenTermen(eq, na) {
     for (const v of new Set(O.K[z].map(q => q.v))) if (!N.K[z].some(q => q.v === v)) { const van = O.K[z].filter(q => q.v === v); if (van.length > 1) samen = true; rij.push({ n: null, van, v }); }   // - 3 + 3: er blijft niets over
     uit.push(rij); }
   return samen ? { O, N, uit } : null; }
+/* "beweeg: ...": welke termen van de regel erboven worden welke termen van deze regel? In leesvolgorde: { n: stukje van de nieuwe regel, van: stukjes van de oude }; null als het niet klopt */
+function herPaar(alle, k) {
+  let e = k - 1; while (e >= 0 && (alle[e].querySelector(':scope > .bogr, :scope > .bogv, :scope > svg, table') || !alle[e].textContent.trim())) e--; const eq = alle[e], na = alle[k]; if (!eq) return null;
+  const O = regelTekens(eq), N = regelTekens(na), os = regelStr(O), ns = regelStr(N), leeg = c => /[\s\u2060\u200b]/.test(c);
+  const T = (s, a, b, los) => { const uit = []; for (const m of s.slice(a, b).matchAll(TERM)) { const i = a + m.index + m[0].search(/[^\s\u2060]/), w = m[0].replace(/[\s\u2060]/g, ''), g = +(w.match(/\d+(,\d+)?/) || ['1'])[0].replace(',', '.') * (/^[−-]/.test(w) ? -1 : 1), v = (w.match(/[a-z]²?/) || [''])[0], j = a + m.index + m[0].length;
+      if (los && v) { const l = j - v.length; if (/\d/.test(w)) uit.push({ a: i, b: l, w: g, v: '' }); uit.push({ a: l, b: j, w: 1, v: '*' }); } else uit.push({ a: i, b: j, w: g, v }); } return uit; };
+  // gekleurde stukken met een is-teken erin: "6a - 8a = -2a  en  5 - 9 = -4"
+  const vakken = (tk, s) => { const V = []; tk.forEach((q, i) => { const el = q.n.parentElement.closest('[class^="k-"]'), v = V[V.length - 1]; if (!el) return; if (v && v.el === el) v.b = i + 1; else V.push({ el, a: i, b: i + 1 }); }); return V.map(v => ({ ...v, is: s.slice(v.a, v.b).indexOf('=') })).filter(v => v.is >= 0).map(v => ({ ...v, is: v.a + v.is })); };
+  const no = vakken(N, ns), oo = vakken(O, os), na0 = Math.max(ns.lastIndexOf('='), ns.lastIndexOf(':')) + 1, oa = os.lastIndexOf('=') + 1, paren = [];
+  if (no.length) { const over = T(os, oa, os.length);
+    for (const g of no) { for (const n of T(ns, g.a, g.is)) { const j = over.findIndex(q => q.v === n.v && q.w === n.w); if (j < 0) return null; paren.push({ n, van: over.splice(j, 1) }); }
+      paren.push({ n: { a: g.is, b: g.b, uit: 1 }, van: [] }); } }
+  else { const HK = /\([^()a-z]*\)[\s\u2060]*[a-z]/, los = HK.test(os.slice(oa)) || HK.test(ns.slice(na0)), van = oo.length ? oo.flatMap(g => T(os, g.is + 1, g.b)) : T(os, oa, os.length, los), nw = T(ns, na0, ns.length, los); if (!nw.length || !van.length) return null;
+    const som = L => L.reduce((s, q) => s + q.w, 0);
+    if (nw.length === 1 && nw[0].w === 0 && !nw[0].v) { for (const v of new Set(van.map(q => q.v))) if (Math.abs(som(van.filter(q => q.v === v))) > 1e-9) return null; paren.push({ n: nw[0], van }); }
+    else { const rest = [];
+      for (const v of new Set([...nw, ...van].map(q => q.v))) { const A = van.filter(q => q.v === v), B = nw.filter(q => q.v === v);
+        if (A.length === B.length && A.every((q, i) => q.w === B[i].w)) B.forEach((n, i) => paren.push({ n, van: [A[i]] }));
+        else if (B.length <= 1 && (v === '*' || Math.abs(som(A) - som(B)) < 1e-9)) (B.length ? paren : rest).push({ n: B[0] || null, van: A }); else return null; }
+      paren.sort((p, q) => p.n.a - q.n.a); paren.push(...rest.filter(q => q.van.length > 1 || q.van[0].w)); } }
+  // wat er verder op de nieuwe regel staat (het is-teken, "en", haakjes) verschijnt op zijn beurt
+  const rij = []; let p = 0; const tussen = tot => { let a = -1; for (let i = p; i <= tot; i++) { if (i < tot && !leeg(ns[i])) { if (a < 0) a = i; } else if (a >= 0 && (i === tot || i + 1 >= tot || leeg(ns[i]))) { rij.push({ n: { a, b: i }, van: [] }); a = -1; } } };
+  for (const q of paren) { if (q.n) { tussen(q.n.a); p = q.n.b; } else if (p < ns.length) { tussen(ns.length); p = ns.length; } rij.push(q); } if (p < ns.length) tussen(ns.length);
+  return { eq, O, N, rij }; }
 /* "kgv: 8, 6": blokjes van 8 en blokjes van 6, tot ze even ver komen (24) */
 function kgvSVG(g) {
   const ggd = (a, b) => b ? ggd(b, a % b) : a, k = g.reduce((a, b) => a * b / ggd(a, b)), n = g.reduce((s, q) => s + k / q, 0); if (!k || n > 60) return fmt(`kgv(${g.join(', ')}) = ${k}`);
@@ -2509,9 +2543,10 @@ function balSpeel(stap) {   // geeft true als deze stap zelf beweegt
   const u = stap.closest('.uitwerking'), blok = stap.closest('.blok'), nieuw = stap.querySelector(':scope > div'); if (!u || !blok || !nieuw) return false;
   const alle = [...u.querySelectorAll('.stap > div')], k = alle.indexOf(nieuw), beweegt = !!u.querySelector('.bogr[data-beweeg], .balr[data-beweeg]'), balVan = d => beweegt && d && d.querySelector(':scope > .balr');
   const bogVan = d => d && d.querySelector(':scope > .bogr[data-beweeg]'), verder = !!nieuw.querySelector(':scope > .bogv'), bog = bogVan(verder ? alle[k - 2] : nieuw);
+  const her = nieuw.querySelector(':scope > .bwg') && herPaar(alle, k);
   const eigenBal = balVan(nieuw), bal = eigenBal || balVan(alle[k - 1]) || bog; let sam = null, streep = 0;
-  if (!bal) { if (!beweegt) return false; let v = k - 1; while (v >= 0 && !eigenIs(alle[v])) v--; sam = v >= 0 && eigenIs(nieuw) && samenTermen(alle[v], nieuw); streep = v >= 0 && eigenIs(nieuw) && (nieuw.querySelector(':scope > .strp') ? 1 : alle[v].querySelector(':scope > .strp') ? 2 : 0); if (!sam && !streep) return false; }
-  let e = bal ? alle.indexOf(bal.parentElement) - 1 : k - 1; while (e >= 0 && !eigenIs(alle[e])) e--; const eq = alle[e]; if (!eq || !bog && (eq.querySelector('.wortel, .acc') || nieuw.querySelector('.wortel, .acc'))) return false;
+  if (!bal && !her) { if (!beweegt) return false; let v = k - 1; while (v >= 0 && !eigenIs(alle[v])) v--; sam = v >= 0 && eigenIs(nieuw) && samenTermen(alle[v], nieuw); streep = v >= 0 && eigenIs(nieuw) && (nieuw.querySelector(':scope > .strp') ? 1 : alle[v].querySelector(':scope > .strp') ? 2 : 0); if (!sam && !streep) return false; }
+  let e = bal ? alle.indexOf(bal.parentElement) - 1 : k - 1; while (e >= 0 && !eigenIs(alle[e])) e--; const eq = her ? her.eq : bog && bog.parentElement._eq || alle[e]; if (!eq || !bog && !her && (eq.querySelector('.wortel, .acc') || nieuw.querySelector('.wortel, .acc'))) return false;
   const br = blok.getBoundingClientRect(), sc = br.width / blok.offsetWidth || 1, op = bal && bal.dataset.op || '', delen = /^\s*[:*]/.test(op), maal = /^\s*\*/.test(op), letter = /[a-z]/.test(op), opv = (op.match(/[a-z]/) || [''])[0], ROOD = '#d62f2f';
   const laag = document.createElement('div'); laag.className = 'ballaag'; const sporen = [];
   // een stukje van een regel nagemaakt, teken voor teken op zijn plek
@@ -2567,6 +2602,18 @@ function balSpeel(stap) {   // geeft true als deze stap zelf beweegt
         if (!z) { const o = maak(A, ia, ia + 1), n = maak(B, ib, ib + 1); if (o && n) zak(o, n); } }
       stap.classList.add('balwacht'); duur = t + 200;
     }
+  } else if (her) {   // herleiden: wat blijft zakt, gelijksoortige termen zakken samen en worden één term; getekend van links naar rechts
+    const fs = parseFloat(getComputedStyle(nieuw).fontSize), mx = v => (v.x0 + v.x1) / 2, my = v => (v.y0 + v.y1) / 2, kleur = v => { const c = v.el.style.color.match(/\d+/g) || []; return Math.max(...c.slice(0, 3).map(Number)) - Math.min(...c.slice(0, 3).map(Number)) > 40 ? v.el.style.color : SAMENK; }; let t = 150, x = null, y = null;
+    for (const { n, van } of her.rij) { const N = n && maak(her.N, n.a, n.b), V = van.map(q => maak(her.O, q.a, q.b)).filter(Boolean); if (n && !N) continue;
+      if (N) y = my(N);
+      if (!V.length) { ga(N.el, [0, { o: 0, m: n.uit ? .6 : 1 }], [t, {}], [t + 250, { o: 1, m: n.uit ? 1.2 : 1 }], [t + 420, { m: 1 }]); t += n.uit ? 480 : 120; x = N.x1; continue; }   // een teken of woord ertussen, of de uitkomst
+      if (N && V.length === 1) { const o = V[0]; ga(o.el, [0, { o: 0 }], [t, {}], [t + 30, { o: 1 }], [t + 420, { x: mx(N) - mx(o), y: my(N) - my(o) }], [t + 490, { o: 0 }]); ga(N.el, [0, { o: 0 }], [t + 400, {}], [t + 470, { o: 1 }]); t += 260; x = N.x1; continue; }
+      const K = kleur(V[0]), by = y == null ? my(V[0]) + 1.5 * fs : y, X0 = N ? N.x0 : x == null ? V[0].x0 : x + .22 * fs; let lx = X0; t += 450;   // eerst even in kleur op zijn oude plek
+      for (const q of V) { q.el.style.color = K; const w = q.x1 - q.x0, doel = lx + w / 2; lx += w + .24 * fs;
+        ga(q.el, [0, { o: 0 }], [t - 450, {}], [t - 250, { o: 1 }], [t, {}], [t + 480, { x: doel - mx(q), y: by - my(q) }], [t + 900, {}], [t + 1080, { x: (N ? mx(N) : (X0 + lx) / 2) - mx(q), m: .6, o: 0 }]); }
+      if (N) { const zw = maak(her.N, n.a, n.b); N.el.style.color = K; ga(N.el, [0, { o: 0, m: .6 }], [t + 940, {}], [t + 1100, { o: 1, m: 1.25 }], [t + 1280, { m: 1 }], [t + 1500, {}], [t + 1800, { o: 0 }]); ga(zw.el, [0, { o: 0 }], [t + 1500, {}], [t + 1700, { o: 1 }]); x = N.x1; duur = t + 1820; }
+      t += N ? 1200 : 1100; }
+    stap.classList.add('balwacht'); duur = Math.max(duur, t + 260);
   } else if (sam) {   // van links naar rechts, zoals je het opschrijft: een losse term zakt gewoon, gelijksoortige termen zakken samen (10 − 6) en worden één term (4)
     let t = 150, x = null, laatste = 0; const rijAf = (() => { const a = maak(sam.O.tk, sam.O.i0, sam.O.i0 + 1), b = maak(sam.N.tk, sam.N.i0, sam.N.i0 + 1), d = a && b ? b.y0 - a.y0 : 0; for (const q of [a, b]) if (q) q.el.remove(); return d; })(), fs = parseFloat(getComputedStyle(nieuw).fontSize), mx = v => (v.x0 + v.x1) / 2, my = v => (v.y0 + v.y1) / 2;
     const zak = (o, n, t0) => { ga(o.el, [0, { o: 0 }], [t0, {}], [t0 + 30, { o: 1 }], [t0 + 380, { x: mx(n) - mx(o), y: my(n) - my(o) }], [t0 + 440, { o: 0 }]); ga(n.el, [0, { o: 0 }], [t0 + 370, {}], [t0 + 430, { o: 1 }]); };
@@ -2581,22 +2628,23 @@ function balSpeel(stap) {   // geeft true als deze stap zelf beweegt
       if (!z) { const a = maak(sam.O.tk, sam.O.i0, sam.O.i0 + 1), b = maak(sam.N.tk, sam.N.i0, sam.N.i0 + 1); if (a && b) zak(a, b, t); t += 230; } }
     stap.classList.add('balwacht'); duur = Math.max(t + 260, laatste);
   } else if (bog) {   // het pijltje, en het getal en de term krijgen zijn kleur; het getal gaat over de pijl naar de term, samen zakken ze (5 · x) en worden ze het product (5x)
-    const na = verder ? alle[k - 1] : alle[k + 1], M = na && bogTermen(eq, na), prod = M ? M.A.filter(q => q.k != null && !!q.k === verder) : []; if (!prod.length) { laag.remove(); return false; }
+    const na = verder ? alle[k - 1] : alle[k + 1], M = na && bogTermen(eq, na), prod = M ? M.A.filter(q => q.k != null && !!q.tik === verder) : []; if (!prod.length) { laag.remove(); return false; }
     const T = prod.length > 1 ? .88 : 1, PIJL = 620, stuk = PIJL + 1560 * T, wacht = verder ? 0 : 150; let j = 0;
     const zolang = (els, f) => { els = [...els]; els = [...new Set([...els, ...els.map(e => e.closest('.breuk')).filter(Boolean)])]; sporen.push({ fn: t => { const w = f(t); for (const e of els) Object.assign(e.style, w); } }); };   // f(1e9) hoort alles weer leeg te maken
     if (!verder) zolang([na], t => ({ visibility: t < 1e8 ? 'hidden' : '' }));
     const is = !verder && maak(M.nk, M.nstr.indexOf('='), M.nstr.indexOf('=') + 1); if (is) ga(is.el, [0, { o: 0 }], [350, { o: 1 }]);
-    M.A.forEach((q, i) => { if (verder ? !q.k : q.k) return; const n = maak(M.nk, M.B[i].a, M.B[i].b); if (!n) return; if (q.k == null) { ga(n.el, [0, { o: 0 }], [350, { o: 1 }]); return; }
-      const f = maak(M.tk, q.fa, q.fb), c = maak(M.tk, q.a, q.b); if (!f || !c) return; for (const q of [f, c]) strak(q); const K = BOGK[q.k % 2], tp = wacht + stuk * j++, t0 = tp + PIJL, fs = n.y1 - n.y0, mid = (v, w) => [(v.x0 + v.x1) / 2, (v.y0 + v.y1) / 2][w];
+    M.A.forEach((q, i) => { if (verder ? !q.tik : q.tik) return; const n = maak(M.nk, M.B[i].a, M.B[i].b); if (!n) return; if (q.k == null) { ga(n.el, [0, { o: 0 }], [350, { o: 1 }]); return; }
+      const f = maak(M.tk, q.fa, q.fb), c = maak(M.tk, q.a, q.b); if (!f || !c) return; for (const q of [f, c]) strak(q); const K = BOGK[q.kl], op = q.onder ? -1 : 1, tp = wacht + stuk * j++, t0 = tp + PIJL, fs = n.y1 - n.y0, mid = (v, w) => [(v.x0 + v.x1) / 2, (v.y0 + v.y1) / 2][w];
       zolang(eq.querySelectorAll(`.bk[data-i="${i}"]`), t => ({ color: t < tp ? 'inherit' : '' }));
-      zolang(eq.querySelectorAll(`.bkf[data-i="${q.g}"]`), verder ? t => ({ color: t < 1e8 ? t < tp ? BOGK[0] : t < tp + stuk - 150 ? K : 'inherit' : '' }) : t => ({ color: t < tp ? 'inherit' : '' }));
+      if (q.dub && !q.h) zolang(eq.querySelectorAll(`.bk[data-i="f${q.dub}"]`), t => ({ color: t < tp ? 'inherit' : '' }));
+      if (!q.dub) zolang(eq.querySelectorAll(`.bkf[data-i="${q.g}"]`), verder ? t => ({ color: t < 1e8 ? t < tp ? BOGK[0] : t < tp + stuk - 150 ? K : 'inherit' : '' }) : t => ({ color: t < tp ? 'inherit' : '' }));
       if (verder) zolang(na.querySelectorAll(`.bk[data-i="${i}"]`), t => ({ opacity: t < 1e8 ? 0 : '' }));
       for (const p of bog.querySelectorAll(`path[data-g="${q.g}"][data-k="${q.k}"]`)) { const L = p.getTotalLength(), punt = !!p.dataset.punt;
         zolang([p], t => { const v = Math.max(0, Math.min(1, (t - tp - (punt ? 400 : 0)) / (punt ? 120 : 440))); return v >= 1 ? { strokeDasharray: '', strokeDashoffset: '', opacity: '' } : { opacity: v > 0 ? 1 : 0, strokeDasharray: punt ? '' : L, strokeDashoffset: punt ? '' : L * (1 - v) }; }); }
-      const keer = /\d/.test(f.el.textContent), dot = document.createElement('div'); f.el.style.color = c.el.style.color = n.el.style.color = K;
+      const keer = /[\da-z]/.test(f.el.textContent), dot = document.createElement('div'); f.el.style.color = c.el.style.color = n.el.style.color = K;
       const wf = f.x1 - f.x0, wc = c.x1 - c.x0, wd = keer ? .3 * fs : .06 * fs, tot = wf + wd + wc, m = Math.max(.76, Math.min(.92, (n.x1 - n.x0) / tot)), X = mid(n, 0), Y = mid(n, 1), xf = X + (-tot / 2 + wf / 2) * m, xc = X + (tot / 2 - wc / 2) * m;
-      const fx = mid(f, 0), fy = mid(f, 1), ex = mid(c, 0), top = fy - .62 * fs, hg = (.55 + .3 * q.k) * fs, baan = [];
-      for (let z = 1; z <= 10; z++) { const g = z / 10, e = g * g * (3 - 2 * g); baan.push([t0 + (80 + 420 * g) * T, { x: (ex - fx) * e, y: (top - fy) * Math.min(1, g * 3) - hg * 4 * e * (1 - e) * .75, m: 1 - .12 * g, o: 1, l: 1 }]); }
+      const fx = mid(f, 0), fy = mid(f, 1), ex = mid(c, 0), top = fy - op * .62 * fs, hg = (.55 + .3 * q.h) * fs, baan = [];
+      for (let z = 1; z <= 10; z++) { const g = z / 10, e = g * g * (3 - 2 * g); baan.push([t0 + (80 + 420 * g) * T, { x: (ex - fx) * e, y: (top - fy) * Math.min(1, g * 3) - op * hg * 4 * e * (1 - e) * .75, m: 1 - .12 * g, o: 1, l: 1 }]); }
       ga(f.el, [0, { o: 0 }], [t0, {}], [t0 + 80 * T, { o: 1 }], ...baan, [t0 + 560 * T, { l: 0 }], [t0 + 880 * T, { x: xf - fx, y: Y - fy, m }], [t0 + 1180 * T, {}], [t0 + 1330 * T, { x: X - fx, o: 0, m: m * .7 }]);
       ga(c.el, [0, { o: 0 }], [t0 + 500 * T, {}], [t0 + 560 * T, { o: 1 }], [t0 + 880 * T, { x: xc - ex, y: Y - mid(c, 1), m }], [t0 + 1180 * T, {}], [t0 + 1330 * T, { x: X - ex, o: 0, m: m * .7 }]);
       if (keer) { const d = document.createElement('i'); d.textContent = '\u00b7'; const G = getComputedStyle(eq); Object.assign(d.style, { left: 0, top: 0, height: fs + 'px', lineHeight: fs + 'px', fontFamily: G.fontFamily, fontSize: G.fontSize }); Object.assign(dot.style, { left: X + (-tot / 2 + wf + wd / 2) * m - .12 * fs + 'px', top: n.y0 + 'px', width: .24 * fs + 'px', height: fs + 'px', color: K }); dot.appendChild(d); laag.appendChild(dot); ga(dot, [0, { o: 0 }], [t0 + 800 * T, {}], [t0 + 900 * T, { o: 1 }], [t0 + 1180 * T, {}], [t0 + 1280 * T, { o: 0 }]); }
@@ -6169,10 +6217,12 @@ let svgNr = 0, huidig = null;
 /* stappen uit tekst halen: elke regel een stap, '&' plakt aan de vorige */
 const GVPLUS = /^\s*gelijkvormig\+\s*:/i;
 const ANIMREGEL = /^\s*anim:\s*/i;   // anim: balans beweeg: -3x : alleen te zien als de docent bij de opgave Animatie aanzet
+const UITREGEL = /^\s*uit:\s*/i;   // uit: a. antwoord: 5x + 7x = 12x : alleen te zien als Animatie uit staat (met Animatie aan staat het er in stappen)
 function stappenVan(o, anim) {
   const st = []; let label = '';
   for (const r of (o.stappen || [])) {
-    let regel = String(r); if (ANIMREGEL.test(regel)) { if (!anim) continue; regel = regel.replace(ANIMREGEL, ''); const l = regel.match(/^([a-p]\. )noemers:/); if (l) label = l[1]; }   // de a. staat dan al voor de blokjes
+    let regel = String(r); if (ANIMREGEL.test(regel)) { if (!anim) continue; regel = regel.replace(ANIMREGEL, ''); const l = regel.match(/^([a-p]\. )/); if (l) label = l[1]; }   // de a. staat dan al voor de blokjes
+    else if (UITREGEL.test(regel)) { if (anim) continue; regel = regel.replace(UITREGEL, ''); }
     else if (label) { if (regel.startsWith(label)) regel = regel.slice(label.length); label = ''; }
     if (/^\s*&/.test(regel) && st.length) st[st.length - 1].push(regel.replace(/^\s*&\s?/, ''));
     else if (regel.trim()) st.push([regel]);
@@ -6317,6 +6367,7 @@ function regelHTML(r) {
   let t = r.trim().replace(/\broot\((\w{1,3}),\s+/g, 'root($1,');
   // bewerking aan beide kanten, onder de vergelijking: "balans: -3x", "balans: +4", "balans: : 2" (onderPas zet hem onder de goede term); "bogen:" = pijltjes boven de haakjes
   { const b = t.match(/^balans(\s+beweeg)?\s*:\s*(.+)$/i); if (b) { const h = fmt(b[2].replace(/^([+\-−:*])\s*/, (m, c) => (c === '+' ? '+' : c === ':' ? ':' : c === '*' ? '·' : '−') + '\u2009')); return `<span class="balr" data-op="${esc(b[2].trim())}"${b[1] ? ' data-beweeg="1"' : ''}><span class="bl">${h}</span><span class="br">${h}</span></span>`; } }
+  if (/^beweeg\s*:/i.test(t)) return regelHTML(t.replace(/^beweeg\s*:\s*/i, '')) + '<span class="bwg"></span>';   // deze regel komt voor je ogen uit de regel erboven (herSpeel)
   { const b = t.match(/^bogen(\s+beweeg)?\s*:\s*$/i); if (b) return `<span class="bogr"${b[1] ? ' data-beweeg="1"' : ''}></span>`; if (/^bogen\s+verder\s*:\s*$/i.test(t)) return '<span class="bogv"></span>'; }
   { const k = t.match(/^kgv\s*:\s*(\d+(?:\s*,\s*\d+)+)\s*$/i); if (k) return kgvSVG(k[1].split(',').map(Number)); const q = t.match(/^noemers\s*:\s*(\d+(?:\s*,\s*\d+)+)\s*$/i); if (q) return noemersSVG(q[1].split(',').map(Number)); }
   { const s = t.match(/^streep\s*:\s*(.+)$/i); if (s) return '<span class="strp"></span>' + streepHTML(regelHTML(s[1])); }
@@ -6517,7 +6568,7 @@ function deelInspring(el) {
       else if (d.querySelector('.kader')) aan = false;
       else if (aan) d.classList.add('dlv');
     } };
-  el.querySelectorAll('.stap > div > .bogr').forEach(b => { const st = b.closest('.stap'), voor = b.parentElement.previousElementSibling || st.previousElementSibling && st.previousElementSibling.lastElementChild; if (voor) voor.classList.add('metboog'); });   // plek voor de pijltjes erboven
+  el.querySelectorAll('.stap > div > .bogr').forEach(b => { const st = b.closest('.stap'), voor = b.parentElement.previousElementSibling || st.previousElementSibling && st.previousElementSibling.lastElementChild; if (voor) { voor.classList.add('metboog'); if (/\)[\s\u2060]*\(/.test(voor.textContent)) voor.classList.add('metboogonder'); } });   // plek voor de pijltjes erboven
   el.querySelectorAll('.vraag').forEach(v => zet(v.querySelectorAll(':scope > div')));
   el.querySelectorAll('.uitwerking').forEach(u => zet(u.querySelectorAll('.stap > div'), true));
 }
@@ -6531,7 +6582,7 @@ function blokHTML(b) {
   dlUit.letters = String(o.vraag || '').split('\n').map(r => (r.trim().match(/^(?:\*\*([a-p])\*\*|([a-p])[.)]\s|([a-p])\s+(?=[A-ZÀ-Ý][a-zà-ÿ]))/) || []).slice(1).find(Boolean)).filter(Boolean); dlUit.i = 0;
   const vraag = (rg => figNaast(rg, rg.map(r => `<div>${regelHTML(r)}</div>`)))(String(o.vraag || '').split('\n'));
   keten.vraag = false;
-  return `<div class="kop"><span class="label">${esc(opgLabel(o))}</span><span class="titel">${fmt(o.titel || '')}</span>
+  return `<div class="kop"><span class="label">${opgLabelHTML(o)}</span><span class="titel">${fmt(o.titel || '')}</span>
       <div class="blokknoppen">${kanAnim ? `<button data-k="anim" class="animk" role="switch" aria-checked="${!!b.anim}" title="Animatie bij de stappen aan of uit">Animatie<span class="schakel${b.anim ? ' aan' : ''}"></span></button>` : ''}${st.length ? `<span class="teller"></span>` : ''}<button data-k="weg" title="Weghalen">✕</button></div></div>
     <div class="vraag zien">${o.afbeelding ? `<img class="rechts" src="${esc(o.afbeelding)}" alt="" onload="if(this.naturalWidth>1.7*this.naturalHeight){this.classList.remove('rechts');this.classList.add('onder');this.parentNode.appendChild(this)}">` : ''}${vraag}</div>
     ${st.length ? uitwerkingHTML(st) : ''}
@@ -7272,8 +7323,8 @@ function terugOpgave() {
   return kand.length ? kand[0].x : null; }
 function wisselAnim(id) {   // Animatie aan of uit bij deze opgave; wat al op het bord staat, blijft staan
   const b = bordData.blokken.find(x => x.id === id), o = b && zoekOpgave(b.ref); if (!o) return; balKlaar();
-  const G = []; for (const r of o.stappen) if (!/^\s*&/.test(r) || !G.length) G.push(ANIMREGEL.test(r)); let n = b.stap || 0;
-  if (b.anim) n = G.slice(0, n).filter(q => !q).length; else { let k = 0, i = 0; for (; i < G.length && k < n; i++) if (!G[i]) k++; n = i; }
+  const G = []; for (const r of o.stappen) if (!/^\s*&/.test(r) || !G.length) G.push(ANIMREGEL.test(r) ? 1 : UITREGEL.test(r) ? 2 : 0); let n = b.stap || 0;   // 1: alleen met animatie, 2: alleen zonder
+  { const van = b.anim ? 2 : 1, naar = 3 - van; let k = 0, i = 0; for (; i < G.length && k < n; i++) if (G[i] !== van) k++; if (n) while (van === 2 && G[i] === 2) i++; n = G.slice(0, i).filter(q => q !== naar).length; }
   b.anim = !b.anim; b.stap = n; bewaarBord();
   const kn = blokEl(id) && blokEl(id).querySelector('.animk'); if (!kn) return tekenBlokken();
   kn.setAttribute('aria-checked', b.anim); kn.firstElementChild.classList.toggle('aan', b.anim); clearTimeout(animWacht.t); animWacht.id = id; animWacht.t = setTimeout(animBij, 230); }   // het schijfje schuift meteen; de uitwerking volgt als het stilstaat
@@ -11923,7 +11974,7 @@ $('boekKeuze').addEventListener('change', () => { opslag.schrijf('boek', $('boek
 function past(o, z) {
   if (!z.length) return true;
   return z.some(w => {
-    if (String(o.nr).toLowerCase() === w) return true;
+    if (String(o.nr).toLowerCase() === w || o.letter && (o.letter + o.nr).toLowerCase() === w) return true;
     const m = w.match(/^(\d+)[.\-:](\w+)$/);
     if (m) return String(o.hoofdstuk) === m[1] && String(o.nr).toLowerCase() === m[2];
     if (/^[a-z]\d+$/.test(w)) return String(o.nr).toLowerCase() === w;
@@ -11947,7 +11998,7 @@ function vulLijst() {
     return `<div class="opg ${th ? 'th' : ''} ${gekozen.has(sleutel(o)) ? 'kies' : ''}" data-k="${esc(sleutel(o))}">
       ${th ? (() => { const m = String(o.nr).match(/^(?:\d+\.\d+\s+)?(.*?)\s*[–-]\s*(uitleg|voorbeeld\s*(\d+))$/i);
         return `<span class="nr">${m ? (m[3] ? 'Vb ' + m[3] : 'Uitleg') : 'Uitleg'}</span><span class="t">${fmt(o.titel || '')}<small>${esc(m ? m[1] : o.nr)} · ${n} stappen</small></span>`; })()
-      : `<span class="nr">${esc(/^\d/.test(String(o.hoofdstuk)) ? opgLabel(o) : String(o.nr))}</span><span class="t"><small>${n} ${n === 1 ? 'stap' : 'stappen'}</small></span>`}
+      : `<span class="nr">${/^\d/.test(String(o.hoofdstuk)) ? opgLabelHTML(o) : nrHTML(o)}</span><span class="t"><small>${n} ${n === 1 ? 'stap' : 'stappen'}</small></span>`}
       <button class="bew" data-bew title="Bewerken">✎</button></div>`;
   };
   $('lijst').innerHTML = kop.length ? kop.map(g => {
@@ -12288,6 +12339,7 @@ $('eBewaar').addEventListener('click', async () => {
   if (!bewerkt || bewerkt.zelf) o.zelf = true;   // zelf gemaakt: zo blijft hij te vinden bij Alle eigen opgaven
   if (beeldData) o.afbeelding = beeldData;
   if (eFiguren && Object.keys(eFiguren).length) o.figuren = eFiguren;
+  if (bewerkt && String(bewerkt.nr) !== o.nr) { delete o.letter; delete o.ster; }   // ander nummer: de letter en ster uit het boek horen er niet meer bij
   if (!o.nr) { alert('Vul het nummer van de opgave in.'); return; }
   if (/^\d+$/.test(o.hoofdstuk)) o.hoofdstuk = +o.hoofdstuk;
   const oud = bewerkt ? sleutel(bewerkt) : null;
