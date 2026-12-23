@@ -223,6 +223,8 @@ body:not(.streep):not(.twee) #vel{background:transparent;box-shadow:none}body:no
 .opgave .titel{font-weight:800;font-size:26px;flex:1}
 .blokknoppen{display:flex;gap:8px;position:relative;z-index:1}
 .blokknoppen button{height:48px;min-width:48px;border-radius:12px;border:1px solid var(--line);background:#fffaf0;font-weight:800;font-size:18px;padding:0 14px;display:flex;align-items:center;gap:6px}
+.blokknoppen .animk{background:none;border-color:transparent;font-size:17px;color:var(--soft);padding:0 6px;gap:9px}.animk .schakel{margin:0}.animk{position:relative}.animk::after{content:'';position:absolute;inset:-24px -4px}
+#afdruk .animk{display:none}
 .blokknoppen .vol{background:var(--acc);border-color:var(--acc);color:#fff}
 .blokknoppen .vol:disabled{background:#e7ddd0;border-color:#e7ddd0;color:#9b917f}
 .blokknoppen .teller{font-size:15px;color:var(--soft);font-weight:700;align-self:center;min-width:auto;border:0;background:none;padding:0}
@@ -265,7 +267,7 @@ span.kader{font-weight:700}
 .reken>.kol+.kol{margin-top:18px;padding-top:18px;border-top:2px dotted #efe6d4}
 .reken>.kol .stap{break-inside:avoid}
 .balr{position:relative;display:block;height:1.12em;margin:-.16em 0 -.1em;color:#d62f2f;font-size:.84em;font-weight:700;white-space:nowrap}.balr>span{position:absolute;top:0;left:0;line-height:1.12em}.balr>.br{left:5em}   /* "balans: -3x": klein en rood onder de vergelijking, aan beide kanten */
-.stap:has(>div>.balr){break-before:avoid;break-after:avoid;padding-top:0;padding-bottom:0}.bogr{position:relative;display:block;height:0}.bogr svg{position:absolute;overflow:visible;pointer-events:none}.stap:has(>div>.bogr){padding-top:0;padding-bottom:0}.stap>div.metboog{padding-top:.8em}.stap:has(>div>.balr)+.stap:has(.kader){padding-top:9px}   /* "bogen:": pijltjes boven de haakjes van de regel erboven */
+.stap:has(>div>.balr){break-before:avoid;break-after:avoid;padding-top:0;padding-bottom:0}.bogr{position:relative;display:block;height:0}.bogv{display:block;height:0}.stap:has(>div>.bogv){padding-top:0;padding-bottom:0}.stap>div:has(>.bogr[data-beweeg])+div{padding-top:5px;padding-bottom:5px}.bk,.bkf{transition:color .3s}.bogaan .bk.b0,.bogna .bk.b0,.bogaan.half .bkf{color:#1f5fd1}.bogaan:not(.half) .bk.b1,.bogna .bk.b1{color:#d62f2f}.bogna.half .bk.later,.bogna.half .breuk:has(.later){visibility:hidden}.bogaan .breuk:has(.b0),.bogna .breuk:has(.b0),.bogaan.half .breuk:has(.bkf){color:#1f5fd1}.bogaan:not(.half) .breuk:has(.b1),.bogna .breuk:has(.b1){color:#d62f2f}.half>.bogr path[data-k]:not([data-k="0"]){display:none}#afdruk .bk{transition:none}.bogr svg{position:absolute;overflow:visible;pointer-events:none}.stap:has(>div>.bogr){padding-top:0;padding-bottom:0}.stap>div.metboog{padding-top:.8em}.stap:has(>div>.balr)+.stap:has(.kader){padding-top:9px}   /* "bogen:": pijltjes boven de haakjes van de regel erboven */
 .stap.zien.balwacht{opacity:0;transition:none}.stap.balnu{transition:none}.ballaag{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:3}.ballaag>div,.ballaag i{position:absolute;white-space:pre;line-height:1;font-style:normal}#afdruk .stap.balwacht{opacity:1}#afdruk .ballaag{display:none}   /* "balans beweeg:" de vergelijking verandert voor je ogen */
 .stap.zien{opacity:1}.stap.gvstap,.gvm{display:none}
 svg[data-fase="1"] .gk,svg[data-fase="2"] .gk{opacity:0!important}svg .gkn{opacity:0}svg[data-knip][data-fase="2"] .gkn{animation:gvKnip 4.4s ease-in-out infinite backwards}svg[data-knip][data-fase="2"] .gkn[data-j="1"]{animation-delay:2.2s}@keyframes gvKnip{0%{opacity:0}12%{opacity:1}38%{opacity:1}50%{opacity:0}100%{opacity:0}}svg .gvh,svg .gvr{transition:opacity .5s}svg[data-fase="1"] .gvh,svg[data-fase="1"]:not([data-recht]) .gvr{opacity:0}svg.grafiek .gvb.wacht{opacity:0!important}
@@ -1176,6 +1178,20 @@ html.wco:not(:has(dialog[open],#passerVenster.vol:not([hidden]))) body:is(.duo:n
 /* computer: geen brede schuifbalken in de kolom met het rooster of de opgaven (schuiven met het wiel of slepen blijft werken); op het bord een smalle */
 html.duo-toestel :is(#bgInh,#bgTabs,#lijst,#lijst2,#lijst3,#kolommen,#kolommen>div,#paneel .pinh){scrollbar-width:none}html.duo-toestel :is(#bgInh,#bgTabs,#lijst,#lijst2,#lijst3,#kolommen,#kolommen>div,#paneel .pinh)::-webkit-scrollbar{display:none}
 html.duo-toestel #bord,html.duo-toestel dialog .dinh{scrollbar-width:thin;scrollbar-color:#cfc6b4 transparent}
+/* ===== telefoon: dezelfde knoppen als de iPhone Duo ===== */
+html.telefoon #bgTerug,html.telefoon #menuKnop svg:not(.opgik),html.telefoon #stapKnop,html.telefoon #vooruit{display:none!important}
+#menuKnop .opgik{display:none}html.telefoon #menuKnop .opgik{display:block}
+html.telefoon #bgNaarBord{display:grid;place-items:center}   /* onder elkaar, alle drie even groot: naar het bord, Meer en Nieuw bord */
+html.telefoon #begin .bg-zweef :is(.bg-ik,.bg-nieuw){width:46px;height:46px;box-shadow:0 4px 12px #00000024;color:#5f6f4a}html.telefoon #begin .bg-zweef .bg-nieuw svg{width:24px;height:24px;stroke:#5f6f4a}
+html.telefoon #begin .bg-zweef #bgNaarBord svg{width:25px;height:25px;fill:none;stroke:#5f6f4a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html.telefoon :is(#beeldKnop,#deelKnop,#printKnop){display:none!important}html.telefoon #duoBestand{display:grid;place-items:center}
+html.telefoon body.tel1 #balk :is(#beginKnop,#menuKnop){flex:0 1 52px;width:auto;min-width:22px;height:40px;margin:0;padding:0;border:0;background:none;color:var(--acc);display:inline-flex;align-items:center;justify-content:center}
+html.telefoon #balk #beginKnop svg{display:none}html.telefoon #balk #beginKnop .roosterik{display:block}
+html.telefoon body.tel1 #balk .ik svg,html.telefoon body.tel1 #balk #menuKnop .opgik,html.telefoon body.tel1 #balk #beginKnop .roosterik{width:min(26px,76%);height:auto;margin:0;stroke:currentColor;stroke-width:1.9}
+html.telefoon #stapZweef{display:flex}html.telefoon #stapZweef #stapTerug{position:relative}html.telefoon #stapZweef #stapTerug svg{fill:#5f6f4a;stroke:#5f6f4a}
+html.telefoon #stapZweef #stapTerug::before{content:"";position:absolute;inset:-5px -14px -24px -16px}
+html.telefoon :is(#stapZweef,#huisKnop).stil{opacity:.4;transform:none;pointer-events:auto}html.telefoon #huisKnop{transition:opacity .5s ease}html.telefoon #huisKnop.stil{transition:opacity 1.2s ease}
+html.telefoon #passerVenster .pvkop b{display:none}html.telefoon #passerVenster.eenrij .pvkop::after{top:var(--pvst,0px)}
 .alleen-duo{display:none}html.duo-toestel .alleen-duo:not([hidden]){display:block}html.duo-toestel .niet-duo{display:none}
 #balk .duo-uit{display:none!important}#balk.duo-krap{gap:1px;padding-left:3px}#balk.duo-krap .groep{padding:0 2px;gap:0}#balk.duo-krap .ik{width:40px}
 html.duo-toestel #huisKnop{transition:opacity .5s ease}html.duo-toestel #huisKnop.stil{transition:opacity 1.2s ease}
@@ -1271,7 +1287,7 @@ body.duo-vol.duo-vol #bgWaas,body.duo-vol.duo-vol #scherm,body.duo-vol.duo-vol #
 <div id="balk">
   <div id="balkGreep" title="Sleep om de knoppenbalk te verplaatsen: naar boven, onder, links of rechts"><svg viewBox="0 0 12 24"><circle cx="3" cy="6" r="1.6"/><circle cx="9" cy="6" r="1.6"/><circle cx="3" cy="12" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="3" cy="18" r="1.6"/><circle cx="9" cy="18" r="1.6"/></svg></div>
   <button id="beginKnop" title="Terug naar het overzicht: de week en de klassen (het bord is al bewaard)"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><svg class="roosterik" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M8.3 13.4h.01M12 13.4h.01M15.7 13.4h.01M8.3 16.7h.01M12 16.7h.01" stroke-width="2.3"/></svg></button>
-  <button id="menuKnop" title="Opgaven kiezen"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Opgaven</span></button>
+  <button id="menuKnop" title="Opgaven kiezen"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><svg class="opgik" viewBox="0 0 24 24"><path stroke-width="1.6" d="M3.2 5.3L5.1 3.9v6M2.9 15.9c.2-1.1 1-1.7 2-1.7 1.1 0 1.9.7 1.9 1.7 0 1.5-3.5 2.7-3.9 4.5h4.1"/><path d="M11 6.9h10M11 17.3h10"/></svg><span>Opgaven</span></button>
   <div class="naam">Wiskundeles</div>
   <div class="groep" id="gereedschap">
     <button class="ik" data-tool="pen" title="Pen (P)"><svg viewBox="0 0 24 24"><path d="M15 4l5 5L9 20H4v-5z"/><path d="M13 6l5 5"/></svg></button>
@@ -1555,8 +1571,9 @@ Controleer: kloppen berekeningen en figuren, staat alles (ook svg) in één code
     <p class="alleen-duo"><b>Werkbalk boven het bord.</b> Is het bord smal, dan staan er minder knoppen in de balk. Wat er niet bij past, staat bovenaan bij de drie puntjes <b>•••</b>.</p>
     <p class="alleen-duo" id="wcoUitleg" hidden><b>Balk in de titelbalk.</b> Gebruik je Wiskundeles als app op de computer, klik dan op het pijltje omhoog in de titelbalk, naast de knoppen van het venster. De werkbalk staat dan op dezelfde hoogte als het kruisje en je houdt meer bord over. Het venster versleep je aan het lege stuk van de balk.</p>
     <p class="alleen-duo"><b>Staand of dichtgeklapt.</b> Dan zie je het rooster, de opgaven of het bord over het hele scherm. Naar het bord ga je met de knop rechts naast de tabs <b>Rooster</b> en <b>Opgaven</b>; terug met de agenda linksboven in de werkbalk.</p>
-    <p class="niet-duo"><b>Opgaven op het bord.</b> Tik op <b>Opgaven</b>, kies een hoofdstuk en een paragraaf (ze openen rechts), tik de opgaven aan die je wilt en tik op <b>Zet op het bord</b>. Ze komen onder elkaar te staan.</p>
-    <p class="niet-duo"><b>Stap voor stap.</b> Tik op de groene knop <b>▶</b> rechts in de balk voor de volgende stap, of op <b>◀</b> om terug te gaan. Met een presenter of het toetsenbord werkt ook: spatie, pijl rechts of Page Down. Terug: pijl links. Houd je <b>◀</b> even ingedrukt, dan verdwijnen alle stappen van alle opgaven en blijven de opgaven als vraag staan (ook via ••• , <b>Alle stappen verbergen</b>; terug met Ongedaan maken). De stappen gelden voor de opgave waar je het laatst op tikte of schreef. Met het handje kun je ook gewoon op de opgave tikken.</p>
+    <p class="niet-duo"><b>Opgaven op het bord.</b> Tik op de knop met <b>1, 2 en streepjes</b> boven het bord (Opgaven), kies een hoofdstuk en een paragraaf, tik de opgaven aan die je wilt en tik op <b>Zet op het bord</b>. Ze komen onder elkaar te staan.</p>
+    <p class="niet-duo"><b>Stap voor stap.</b> Tik op de opgave voor de volgende stap. Terug gaat met het ronde knopje <b>◀</b> rechtsonder op het bord; dat vervaagt na een paar tellen en licht weer op als je op het bord tikt. Houd je <b>◀</b> even ingedrukt, dan verdwijnen alle stappen van alle opgaven en blijven de opgaven als vraag staan (ook via ••• , <b>Alle stappen verbergen</b>; terug met Ongedaan maken).</p>
+    <p class="niet-duo"><b>Rooster en bord.</b> De agenda linksboven brengt je naar het rooster. Tik daar op het scherm: rechtsonder komen drie knopjes, naar het bord, Meer en een nieuw bord.</p>
     <p><b>Schrijven.</b> Met de pen schrijf je overal, ook in de opgave en in plaatjes. Wat je schrijft blijft bij de opgave, ook als je opgaven weghaalt of stappen toont.</p>
     <p><b>Nette vormen.</b> De <b>pen</b> is om gewoon te schrijven: daar verandert niets aan. Met het gereedschap <b>Vormen</b> (de knop met de lijn en het rondje) wordt alles wat je tekent vanzelf netjes. Wil je dat de pen ook vormen netjes maakt als je hem aan het eind even stilhoudt, zet dat dan aan bij Meer. Een lijn die bijna recht staat, komt precies horizontaal of verticaal.</p>
     <p><b>Laseraanwijzer.</b> Met de knop met het lichtpuntje (of de toets L) wijs je iets aan of omcirkel je het. In de balk staan drie kleuren; tik nog eens op de knop (of op de knop naast de kleuren) voor meer kleuren en een andere dikte. Zolang je aanwijst blijft alles staan; als je de pen optilt, blijft het nog even zichtbaar en vervaagt het dan vanzelf. Er wordt niets bewaard. De aanwijzer blijft aan tot je een ander gereedschap kiest.</p>
@@ -1573,7 +1590,7 @@ Controleer: kloppen berekeningen en figuren, staat alles (ook svg) in één code
       <li><b>hyperbool met asymptoten</b>: teken in een assenstelsel eerst de twee asymptoten (een horizontale en een verticale lijn), dan met <b>Vormen</b> een tak. De asymptoten worden gestippeld; teken daarna de tweede tak.</li>
       <li><b>figuren verplaatsen en groter of kleiner maken</b>: kies de <b>hand</b> (of Vormen) en tik op een lijn, cirkel, ellips, veelhoek, boog of grafiek. Sleep het blauwe rondje met de vier pijltjes om te verplaatsen en het vierkantje om groter of kleiner te maken. Ook parabool, derde- en vierdegraads en sinus hebben dat rondje: daarmee schuif je de hele grafiek omhoog, omlaag, naar links of rechts; de oranje en open bolletjes blijven werken zoals altijd. Bij een lijn sleep je ook de uiteinden. Bij een driehoek sleep je de hoeken: met het oranje bolletje in de top maak je hem scherp, recht of stomp. Een <b>vierhoek</b> die op een rechthoek of vierkant lijkt, wordt dat ook. Tik erop: met een wit bolletje maak je hem groter of kleiner, met het oranje trek je één hoek los, en in het balkje kies je zelf vierkant, rechthoek of vrij. Bij een vijf- of zeshoek kies je regelmatig of vrij. Met de pen tik je er gewoon doorheen.</li>
       <li><b>strook naast het blad</b>: met de knop met het blaadje zet je links, rechts of aan allebei de kanten een strook van driekwart blad breed, zo hoog als het blad waar je bent (weghalen met het kruisje). Daar kun je tekenen, schrijven of een assenstelsel neerzetten. Het hele bord wordt dan iets kleiner, zodat alles in beeld past; bij Meer, Grootte maak je het weer groter. In een pdf of op papier komen alleen de bladen zelf, zonder de stroken.</li>
-      <li class="niet-duo"><b>knoppenbalk verplaatsen</b>: pak de balk met je vinger vast bij het greepje (de puntjes helemaal aan het begin) of een lege plek, en sleep hem naar boven, onder, links of rechts. Hij gaat naar de rand die het dichtstbij is. Het kan ook bij Meer.</li>
+      <li class="niet-duo"><b>knoppenbalk verplaatsen</b>: bij Meer kies je of de balk boven of onder staat.</li>
       <li><b>soort lijn</b>: de knop met de streepjes wisselt tussen doorgetrokken, streepjes, puntjes en streep-punt (of druk op S)</li>
       <li><b>meer kleuren en diktes</b>: tik op het rondje naast de kleuren, of tik nog eens op de pen, markeerstift of gum. Daar kies je ook de breedte en kleur van de markeerstift, een rechte markeerstreep en de grootte van de gum</li>
       <li><b>gum</b>: tik nog eens op de gum en kies <b>Hele lijn</b> (alles wat je aanraakt gaat in één keer weg) of <b>Stukje</b> (alleen het deel waar je overheen veegt gaat weg)</li>
@@ -1875,7 +1892,7 @@ const TELEFOON = (() => { const ua = navigator.userAgent;
   if ( /Android/.test(ua) && /Mobile/.test(ua) || /Windows Phone|IEMobile|BlackBerry|Opera Mini/i.test(ua)) return true;
   if (/iPad|Macintosh|Windows NT|CrOS/.test(ua)) return false;   // iPad (ook als Mac), Windows, Chromebook: gewoon tekenen
   return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600; })();
-if (TELEFOON) { document.documentElement.classList.add('telefoon'); inst.tool = 'hand'; }
+if (TELEFOON) { document.documentElement.classList.add('telefoon', 'duo-vast'); inst.tool = 'hand'; }
 // onderaan in Meer: hoe de app dit scherm ziet (handig als de indeling niet klopt)
 function toestelInfoBij() { const t = document.getElementById('toestelInfo'); if (!t) return;
   const pr = document.createElement('div'); pr.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top);width:1px;visibility:hidden'; document.body.appendChild(pr); const sat = Math.round(pr.offsetHeight); pr.remove();
@@ -2362,7 +2379,7 @@ function lijnUit(root = vel) {
     for (const l of u.querySelectorAll('.stap > div, :scope > div')) {
       if (l.classList.contains('stap')) continue;
       if (u.classList.contains('uitwerking') && l.closest('.reken')) { klaar(); vorige = null; continue; }   // naast een figuur: per kolom (.reken)
-      if (l.classList.contains('gvm') || l.querySelector(':scope > .balr, :scope > .bogr')) continue;   // staat onder of boven de vergelijking: breekt de rij niet
+      if (l.classList.contains('gvm') || l.querySelector(':scope > .balr, :scope > .bogr, :scope > .bogv')) continue;   // staat onder of boven de vergelijking: breekt de rij niet
       const is = eigenIs(l), pijp = l.firstElementChild && l.firstElementChild.classList.contains('uitl-m');
       if (pijp && is && (vorige || groep.length)) { if (!groep.length) anker = vorige; groep.push({ l, is }); continue; }
       if (pijp && !is || !is && !l.querySelector('.acc') && l.querySelector('svg, canvas, img')) continue;   // een figuur of GR-scherm ertussen breekt de rij niet
@@ -2377,33 +2394,56 @@ function regelTekens(l) {   // alle tekens van een regel met hun plek in de teks
   const w = document.createTreeWalker(l, NodeFilter.SHOW_TEXT), uit = []; let n;
   while ((n = w.nextNode())) { if (n.parentElement.closest('.dlt')) continue; for (let i = 0; i < n.data.length; i++) uit.push({ c: n.data[i], n, i }); }
   return uit; }
+const regelStr = tk => tk.map(t => t.n.parentElement.closest('.breuk') ? '9' : t.c).join('');   // een breuk telt als één getal
 function tekenVak(tk, a, b, l) {   // het vak om de tekens a tot b, in eigen eenheden gemeten vanaf de regel
   const rg = document.createRange(), r0 = l.getBoundingClientRect(); let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
   for (let i = a; i < b; i++) { if (/[\s\u2060\u200b]/.test(tk[i].c)) continue; rg.setStart(tk[i].n, tk[i].i); rg.setEnd(tk[i].n, tk[i].i + 1);
     for (const q of rg.getClientRects()) if (q.width) { x0 = Math.min(x0, q.left); x1 = Math.max(x1, q.right); y0 = Math.min(y0, q.top); y1 = Math.max(y1, q.bottom); } }
   return x1 < x0 ? null : { x0: (x0 - r0.left) / s, x1: (x1 - r0.left) / s, y0: (y0 - r0.top) / s, y1: (y1 - r0.top) / s }; }
 const TERM = /[+−-]?[\s\u2060]*(?:\d+(?:,\d+)?[\s\u2060]*[a-z]?|[a-z])/g;
+/* "bogen beweeg:": elke pijl zijn eigen kleur, en de term waar hij heen wijst en het product eronder krijgen diezelfde kleur */
+const BOGK = ['#1f5fd1', '#d62f2f'];
+const HAAKJES = /([+−-]?[\s\u2060]*\d+|[a-z]|[+−-])[\s\u2060]*\(([^()]*)\)/g;
+function bogTermen(eq, na) {   // de termen van de regel met haakjes naast die van de regel eronder; null als ze niet één op één passen
+  const tk = regelTekens(eq), str = regelStr(tk), nk = regelTekens(na), nstr = regelStr(nk), A = [], los = (a, b) => { for (const m of str.slice(a, b).matchAll(TERM)) A.push({ a: a + m.index, b: a + m.index + m[0].length }); };
+  let p = 0, g = 0; for (const m of str.matchAll(HAAKJES)) { los(p, m.index); const h = m.index + m[0].indexOf('(') + 1; let k = 0;
+    for (const q of m[2].matchAll(TERM)) A.push({ a: h + q.index, b: h + q.index + q[0].length, k: k++, g, fa: m.index, fb: m.index + m[1].length }); g++; p = m.index + m[0].length; }
+  los(p, str.length); const B = [...nstr.matchAll(TERM)].map(m => ({ a: m.index, b: m.index + m[0].length }));
+  return g && A.length === B.length ? { tk, nk, str, nstr, A, B } : null; }
+function bogKleur(eq, l) {
+  const alle = [...eq.closest('.uitwerking').querySelectorAll('.stap > div')], na = alle[alle.indexOf(l) + 1]; if (!na) return false;
+  const M = bogTermen(eq, na); if (!M) return false;
+  const verf = (d, L) => { if (d.querySelector('.bk')) return; for (const { a, b, cls, i } of L.sort((p, q) => q.a - p.a)) { const tk = regelTekens(d), st = [];
+      for (let j = a; j < b; j++) { const q = tk[j], v = st[st.length - 1]; if (v && v.n === q.n) v.e = q.i + 1; else st.push({ n: q.n, s: q.i, e: q.i + 1 }); }
+      for (const q of st.reverse()) { const rg = document.createRange(), sp = document.createElement('span'); sp.className = cls; sp.dataset.i = i; rg.setStart(q.n, q.s); rg.setEnd(q.n, q.e); rg.surroundContents(sp); } } };
+  const G = M.A.map((q, i) => ({ q, i })).filter(({ q }) => q.k != null), kl = q => 'bk b' + q.k % 2 + (q.k ? ' later' : '');
+  verf(eq, [...G.map(({ q, i }) => ({ a: q.a, b: q.b, cls: kl(q), i })), ...G.filter(({ q }) => !q.k).map(({ q }) => ({ a: q.fa, b: q.fb, cls: 'bkf', i: q.g }))]);
+  verf(na, G.map(({ q, i }) => ({ a: M.B[i].a, b: M.B[i].b, cls: kl(q), i }))); na.classList.add('bogna'); l._eq = eq; l._na = na; bogStand(l); return true; }
+function bogStand(l) {   // eerste tik: het blauwe pijltje en zijn product; tweede tik ("bogen verder:"): het rode pijltje en de rest
+  const st = l.closest('.stap'), v = st.nextElementSibling, half = !!v && !!v.querySelector(':scope > div > .bogv') && !v.classList.contains('zien');
+  l._eq.classList.toggle('bogaan', st.classList.contains('zien')); for (const d of [l, l._eq, l._na]) d.classList.toggle('half', half); }
 function onderPas(root = vel) {
   root.querySelectorAll('.uitwerking').forEach(u => { let eq = null;
     for (const l of u.querySelectorAll('.stap > div')) {
       const bal = l.querySelector(':scope > .balr'), bog = l.querySelector(':scope > .bogr');
       if (!bal && !bog) { if (eigenIs(l)) eq = l; continue; }
       if (!eq) continue;
-      const tk = regelTekens(eq), str = tk.map(t => t.c).join(''), i0 = str.search(/=/), r0 = l.getBoundingClientRect(), re = eq.getBoundingClientRect(), dx = (re.left - r0.left) / s, dy = (re.top - r0.top) / s;
+      const kl = !!bog && !!bog.dataset.beweeg && bogKleur(eq, l);   // eerst kleuren: dat verdeelt de tekst in stukjes
+      const tk = regelTekens(eq), str = regelStr(tk), i0 = str.search(/=/), r0 = l.getBoundingClientRect(), re = eq.getBoundingClientRect(), dx = (re.left - r0.left) / s, dy = (re.top - r0.top) / s;
       if (bal) {
-        l.style.paddingLeft = '0'; const op = bal.dataset.op, delen = /^\s*:/.test(op), letter = /[a-z]/.test(op);
+        l.style.paddingLeft = '0'; const op = bal.dataset.op, delen = /^\s*[:*]/.test(op), letter = /[a-z]/.test(op);
         const zoek = (a, b) => { const T = [...str.slice(a, b).matchAll(TERM)].map(m => ({ a: a + m.index, b: a + m.index + m[0].length, x: /[a-z]/.test(m[0]) })); if (!T.length) return null;
           const t = delen ? T[0] : T.find(q => q.x === letter); if (t) return tekenVak(tk, t.a, t.b, eq);
           const e = tekenVak(tk, T[T.length - 1].a, T[T.length - 1].b, eq); return e && { x0: e.x1, x1: e.x1, erna: true }; };
         [[bal.querySelector('.bl'), zoek(0, i0)], [bal.querySelector('.br'), zoek(i0 + 1, str.length)]].forEach(([e, v], k) => { if (!v) return; const w = e.offsetWidth; e.style.left = Math.round((dx + (v.erna ? v.x1 + 12 : k ? Math.max(v.x0, v.x1 - w) : v.x1 - w)) * 10) / 10 + 'px'; });   // rechts nooit over het is-teken heen
       } else {
-        l.style.paddingLeft = '0'; const fs = parseFloat(getComputedStyle(eq).fontSize), P = []; let nr = 0;
-        for (const m of str.matchAll(/([+−-]?[\s\u2060]*\d+|[a-z]|[+−-])[\s\u2060]*\(([^()]*)\)/g)) {
+        l.style.paddingLeft = '0'; const fs = parseFloat(getComputedStyle(eq).fontSize), P = []; let nr = 0, gr = -1;
+        for (const m of str.matchAll(HAAKJES)) { gr++;
           const h = m.index + m[0].indexOf('('), f0 = tekenVak(tk, m.index + m[1].search(/[^\s\u2060+−-]|[+−-](?![\s\S])/), m.index + m[1].length, eq); if (!f0) continue;
           const xa = (f0.x0 + f0.x1) / 2, top = f0.y0 + 0.07 * fs;
           [...m[2].matchAll(TERM)].forEach((q, k) => { const v = tekenVak(tk, h + 1 + q.index, h + 1 + q.index + q[0].length, eq); if (!v) return;
             const xb = (v.x0 + v.x1) / 2, hg = (0.5 + 0.3 * k) * fs, a = xa + (k ? 0 : 0.06 * fs), y = top, pk = 0.15 * fs, cx = xa + (xb - xa) * 0.82, hk = Math.atan2(hg * 1.33, xb - cx), p1 = h2 => [xb - pk * 1.35 * Math.cos(h2), y - pk * 1.35 * Math.sin(h2)].map(z => z.toFixed(1)).join(' ');
-            P.push(`<path d="M${a.toFixed(1)} ${y.toFixed(1)}C${(xa + (xb - xa) * 0.18).toFixed(1)} ${(y - hg * 1.33).toFixed(1)} ${cx.toFixed(1)} ${(y - hg * 1.33).toFixed(1)} ${xb.toFixed(1)} ${y.toFixed(1)}"/><path d="M${p1(hk - 0.5)}L${xb.toFixed(1)} ${y.toFixed(1)}L${p1(hk + 0.5)}"/>`); nr++; }); }
+            P.push(`<path${kl ? ` stroke="${BOGK[k % 2]}" data-k="${k}" data-g="${gr}"` : ''} d="M${a.toFixed(1)} ${y.toFixed(1)}C${(xa + (xb - xa) * 0.18).toFixed(1)} ${(y - hg * 1.33).toFixed(1)} ${cx.toFixed(1)} ${(y - hg * 1.33).toFixed(1)} ${xb.toFixed(1)} ${y.toFixed(1)}"/><path${kl ? ` stroke="${BOGK[k % 2]}" data-k="${k}" data-g="${gr}" data-punt="1"` : ''} d="M${p1(hk - 0.5)}L${xb.toFixed(1)} ${y.toFixed(1)}L${p1(hk + 0.5)}"/>`); nr++; }); }
         bog.innerHTML = nr ? `<svg width="10" height="10" style="left:${dx.toFixed(1)}px;top:${dy.toFixed(1)}px" fill="none" stroke="#d62f2f" stroke-width="${(fs * 0.062).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round">${P.join('')}</svg>` : '';
       }
     } });
@@ -2416,9 +2456,10 @@ function balSpeel(stap) {   // geeft true als deze stap zelf beweegt
   if (ZACHT) return false;
   const u = stap.closest('.uitwerking'), blok = stap.closest('.blok'), nieuw = stap.querySelector(':scope > div'); if (!u || !blok || !nieuw) return false;
   const alle = [...u.querySelectorAll('.stap > div')], k = alle.indexOf(nieuw), balVan = d => d && d.querySelector(':scope > .balr[data-beweeg]');
-  const eigenBal = balVan(nieuw), bal = eigenBal || balVan(alle[k - 1]); if (!bal) return false;
-  let e = alle.indexOf(bal.parentElement) - 1; while (e >= 0 && !eigenIs(alle[e])) e--; const eq = alle[e]; if (!eq || eq.querySelector('.breuk, .wortel, .acc') || nieuw.querySelector('.breuk, .wortel, .acc')) return false;
-  const br = blok.getBoundingClientRect(), sc = br.width / blok.offsetWidth || 1, op = bal.dataset.op, delen = /^\s*:/.test(op), letter = /[a-z]/.test(op), ROOD = '#d62f2f';
+  const bogVan = d => d && d.querySelector(':scope > .bogr[data-beweeg]'), verder = !!nieuw.querySelector(':scope > .bogv'), bog = bogVan(verder ? alle[k - 2] : nieuw);
+  const eigenBal = balVan(nieuw), bal = eigenBal || balVan(alle[k - 1]) || bog; if (!bal) return false;
+  let e = alle.indexOf(bal.parentElement) - 1; while (e >= 0 && !eigenIs(alle[e])) e--; const eq = alle[e]; if (!eq || !bog && (eq.querySelector('.breuk, .wortel, .acc') || nieuw.querySelector('.breuk, .wortel, .acc'))) return false;
+  const br = blok.getBoundingClientRect(), sc = br.width / blok.offsetWidth || 1, op = bal.dataset.op || '', delen = /^\s*[:*]/.test(op), letter = /[a-z]/.test(op), ROOD = '#d62f2f';
   const laag = document.createElement('div'); laag.className = 'ballaag'; const sporen = [];
   // een stukje van een regel nagemaakt, teken voor teken op zijn plek
   const maak = (tk, a, b) => { const rg = document.createRange(), T = []; let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
@@ -2427,17 +2468,43 @@ function balSpeel(stap) {   // geeft true als deze stap zelf beweegt
     if (!T.length) return null;
     const el = document.createElement('div'); Object.assign(el.style, { left: x0 + 'px', top: y0 + 'px', width: x1 - x0 + 'px', height: y1 - y0 + 'px', color: T[0].c0.color });
     for (const o of T) { const i = document.createElement('i'); i.textContent = o.c; Object.assign(i.style, { left: o.x - x0 + 'px', top: o.y - y0 + 'px', height: o.h + 'px', lineHeight: o.h + 'px', fontFamily: o.c0.fontFamily, fontSize: o.c0.fontSize, fontWeight: o.c0.fontWeight, fontStyle: o.c0.fontStyle }); el.appendChild(i); }
+    for (const k of new Set(tk.slice(a, b).map(q => q.n.parentElement.closest('.breuk')).filter(Boolean))) { const q = k.firstElementChild.getBoundingClientRect(), s = document.createElement('i'); Object.assign(s.style, { left: (q.left - br.left) / sc - x0 + 'px', top: (q.bottom - br.top) / sc - y0 - 1.6 + 'px', width: q.width / sc + 'px', height: '1.6px', background: 'currentColor' }); el.appendChild(s); }   // de breukstreep
     laag.appendChild(el); return { el, x0, x1, y0, y1 }; };
   // elk stukje heeft één spoor: [tijd, { o: zichtbaar, x, y, m: grootte, r: hoe rood }]. De app rekent elk beeld zelf uit: animaties van de browser stapelen gaat in Safari mis
-  const ga = (el, ...kf) => { const st = { o: 1, x: 0, y: 0, m: 1, r: 0 }; sporen.push({ el, kf: kf.map(([t, w]) => [t, Object.assign(st, w) && { ...st }]) }); };
-  const zet = t => { for (const { el, kf } of sporen) { let i = 0; while (i < kf.length - 1 && t >= kf[i + 1][0]) i++;
-      const A = kf[i][1], B = (kf[i + 1] || kf[i])[1], d = kf[i + 1] ? kf[i + 1][0] - kf[i][0] : 0; let f = d > 0 ? Math.max(0, Math.min(1, (t - kf[i][0]) / d)) : 0; f = f * f * (3 - 2 * f);
+  const ga = (el, ...kf) => { const st = { o: 1, x: 0, y: 0, m: 1, r: 0, l: 0 }, c = (el.style.color.match(/\d+/g) || []).slice(0, 3).map(Number); sporen.push({ el, k0: c.length === 3 ? c : [31, 29, 25], kf: kf.map(([t, w]) => [t, Object.assign(st, w) && { ...st }]) }); };
+  const zet = t => { for (const { el, kf, fn, k0 } of sporen) { if (fn) { fn(t); continue; } let i = 0; while (i < kf.length - 1 && t >= kf[i + 1][0]) i++;
+      const A = kf[i][1], B = (kf[i + 1] || kf[i])[1], d = kf[i + 1] ? kf[i + 1][0] - kf[i][0] : 0; let f = d > 0 ? Math.max(0, Math.min(1, (t - kf[i][0]) / d)) : 0; if (!B.l) f = f * f * (3 - 2 * f);
       const w = k => A[k] + (B[k] - A[k]) * f; el.style.opacity = w('o'); el.style.transform = `translate(${w('x')}px,${w('y')}px) scale(${w('m')})`;
-      if (kf.some(k => k[1].r)) { const q = w('r'); el.style.color = `rgb(${Math.round(31 + 183 * q)},${Math.round(29 + 18 * q)},${Math.round(25 + 22 * q)})`; } } };
+      if (kf.some(k => k[1].r)) { const q = w('r'); el.style.color = `rgb(${[214, 47, 47].map((c, j) => Math.round(k0[j] + (c - k0[j]) * q)).join()})`; } } };
   const lees = l => { const tk = regelTekens(l), str = tk.map(t => t.c).join(''), i0 = str.indexOf('='), T = (a, b) => [...str.slice(a, b).matchAll(TERM)].map(m => ({ a: a + m.index, b: a + m.index + m[0].length, x: /[a-z]/.test(m[0]), t: m[0].replace(/[\s\u2060]/g, '').replace(/^\+/, '') })); return { tk, i0, kant: [T(0, i0), T(i0 + 1, str.length)] }; };
   const O = lees(eq); blok.appendChild(laag);
+  const strak = q => { const I = [...q.el.children], s = I[0].textContent; if (I.length < 2 || !/[+−-]/.test(s)) return;   // "− 2" wordt "−2" en "+ 2" wordt "2": zo staat er 5 · −2
+    const v = parseFloat(I[1].style.left), nl = s === '+' ? v : v - .57 * parseFloat(I[0].style.fontSize); if (s === '+') I.shift().remove(); else I[0].style.left = nl + 'px';
+    for (const i of I) i.style.left = parseFloat(i.style.left) - nl + 'px'; q.x0 += nl; q.el.style.left = q.x0 + 'px'; q.el.style.width = q.x1 - q.x0 + 'px'; };
   let duur = 0;
-  if (eigenBal) {   // de rode regel zelf: hij springt erin en de termen waar hij bij hoort kleuren even rood
+  if (bog) {   // het pijltje, en het getal en de term krijgen zijn kleur; het getal gaat over de pijl naar de term, samen zakken ze (5 · x) en worden ze het product (5x)
+    const na = verder ? alle[k - 1] : alle[k + 1], M = na && bogTermen(eq, na), prod = M ? M.A.filter(q => q.k != null && !!q.k === verder) : []; if (!prod.length) { laag.remove(); return false; }
+    const T = prod.length > 1 ? .88 : 1, PIJL = 620, stuk = PIJL + 1560 * T, wacht = verder ? 0 : 150; let j = 0;
+    const zolang = (els, f) => { els = [...els]; els = [...new Set([...els, ...els.map(e => e.closest('.breuk')).filter(Boolean)])]; sporen.push({ fn: t => { const w = f(t); for (const e of els) Object.assign(e.style, w); } }); };   // f(1e9) hoort alles weer leeg te maken
+    if (!verder) zolang([na], t => ({ visibility: t < 1e8 ? 'hidden' : '' }));
+    const is = !verder && maak(M.nk, M.nstr.indexOf('='), M.nstr.indexOf('=') + 1); if (is) ga(is.el, [0, { o: 0 }], [350, { o: 1 }]);
+    M.A.forEach((q, i) => { if (verder ? !q.k : q.k) return; const n = maak(M.nk, M.B[i].a, M.B[i].b); if (!n) return; if (q.k == null) { ga(n.el, [0, { o: 0 }], [350, { o: 1 }]); return; }
+      const f = maak(M.tk, q.fa, q.fb), c = maak(M.tk, q.a, q.b); if (!f || !c) return; for (const q of [f, c]) strak(q); const K = BOGK[q.k % 2], tp = wacht + stuk * j++, t0 = tp + PIJL, fs = n.y1 - n.y0, mid = (v, w) => [(v.x0 + v.x1) / 2, (v.y0 + v.y1) / 2][w];
+      zolang(eq.querySelectorAll(`.bk[data-i="${i}"]`), t => ({ color: t < tp ? 'inherit' : '' }));
+      zolang(eq.querySelectorAll(`.bkf[data-i="${q.g}"]`), verder ? t => ({ color: t < 1e8 ? t < tp ? BOGK[0] : t < tp + stuk - 150 ? K : 'inherit' : '' }) : t => ({ color: t < tp ? 'inherit' : '' }));
+      if (verder) zolang(na.querySelectorAll(`.bk[data-i="${i}"]`), t => ({ opacity: t < 1e8 ? 0 : '' }));
+      for (const p of bog.querySelectorAll(`path[data-g="${q.g}"][data-k="${q.k}"]`)) { const L = p.getTotalLength(), punt = !!p.dataset.punt;
+        zolang([p], t => { const v = Math.max(0, Math.min(1, (t - tp - (punt ? 400 : 0)) / (punt ? 120 : 440))); return v >= 1 ? { strokeDasharray: '', strokeDashoffset: '', opacity: '' } : { opacity: v > 0 ? 1 : 0, strokeDasharray: punt ? '' : L, strokeDashoffset: punt ? '' : L * (1 - v) }; }); }
+      const keer = /\d/.test(f.el.textContent), dot = document.createElement('div'); f.el.style.color = c.el.style.color = n.el.style.color = K;
+      const wf = f.x1 - f.x0, wc = c.x1 - c.x0, wd = keer ? .3 * fs : .06 * fs, tot = wf + wd + wc, m = Math.max(.76, Math.min(.92, (n.x1 - n.x0) / tot)), X = mid(n, 0), Y = mid(n, 1), xf = X + (-tot / 2 + wf / 2) * m, xc = X + (tot / 2 - wc / 2) * m;
+      const fx = mid(f, 0), fy = mid(f, 1), ex = mid(c, 0), top = fy - .62 * fs, hg = (.55 + .3 * q.k) * fs, baan = [];
+      for (let z = 1; z <= 10; z++) { const g = z / 10, e = g * g * (3 - 2 * g); baan.push([t0 + (80 + 420 * g) * T, { x: (ex - fx) * e, y: (top - fy) * Math.min(1, g * 3) - hg * 4 * e * (1 - e) * .75, m: 1 - .12 * g, o: 1, l: 1 }]); }
+      ga(f.el, [0, { o: 0 }], [t0, {}], [t0 + 80 * T, { o: 1 }], ...baan, [t0 + 560 * T, { l: 0 }], [t0 + 880 * T, { x: xf - fx, y: Y - fy, m }], [t0 + 1180 * T, {}], [t0 + 1330 * T, { x: X - fx, o: 0, m: m * .7 }]);
+      ga(c.el, [0, { o: 0 }], [t0 + 500 * T, {}], [t0 + 560 * T, { o: 1 }], [t0 + 880 * T, { x: xc - ex, y: Y - mid(c, 1), m }], [t0 + 1180 * T, {}], [t0 + 1330 * T, { x: X - ex, o: 0, m: m * .7 }]);
+      if (keer) { const d = document.createElement('i'); d.textContent = '\u00b7'; const G = getComputedStyle(eq); Object.assign(d.style, { left: 0, top: 0, height: fs + 'px', lineHeight: fs + 'px', fontFamily: G.fontFamily, fontSize: G.fontSize }); Object.assign(dot.style, { left: X + (-tot / 2 + wf + wd / 2) * m - .12 * fs + 'px', top: n.y0 + 'px', width: .24 * fs + 'px', height: fs + 'px', color: K }); dot.appendChild(d); laag.appendChild(dot); ga(dot, [0, { o: 0 }], [t0 + 800 * T, {}], [t0 + 900 * T, { o: 1 }], [t0 + 1180 * T, {}], [t0 + 1280 * T, { o: 0 }]); }
+      ga(n.el, [0, { o: 0, m: .7 }], [t0 + 1200 * T, {}], [t0 + 1360 * T, { o: 1, m: 1.2 }], [t0 + 1500 * T, { m: 1 }]); });
+    duur = wacht + stuk * j + 100;
+  } else if (eigenBal) {   // de rode regel zelf: hij springt erin en de termen waar hij bij hoort kleuren even rood
     O.kant.forEach(T => T.filter(t => delen || t.x === letter).forEach(t => { const c = maak(O.tk, t.a, t.b); if (c) ga(c.el, [0, { o: 0, r: 1 }], [280, { o: 1 }], [780, {}], [1100, { o: 0 }]); }));
     for (const e of bal.children) ga(e, [0, { o: 0, y: -10, m: .6 }], [310, { o: 1, y: 0, m: 1.18 }], [480, { m: 1 }]);
     duur = 1100;
@@ -2458,13 +2525,14 @@ function balSpeel(stap) {   // geeft true als deze stap zelf beweegt
           ga(c.el, [0, {}], ...zak, [T3, {}], [T3 + weg, { o: n ? 0 : 1 }]); if (plus) ga(c.el.firstChild, [0, {}], [T3 - 250, {}], [T3 - 50, { o: 0 }]);
           if (n) ga(n.el, [0, { o: 0, x: dx - rx }], [T3, {}], [T3 + weg, { o: 1 }], [T4, { x: 0 }]);
         } });
+      for (const q of nw) { const n = maak(N.tk, q.a, q.b); if (n) ga(n.el, [0, { o: 0, m: .6 }], [T2 + 250, {}], [T2 + 450, { o: 1, m: 1.2 }], [T3, { m: 1 }]); }   // er blijft 0 over
       if (rc && doel) { const px = (doel.x0 + doel.x1) / 2 + dx - (rc.x0 + rc.x1) / 2, py = (doel.y0 + doel.y1) / 2 + dy - (rc.y0 + rc.y1) / 2;
         ga(rc.el, [0, { o: 0, r: 1 }], [T1, {}], [T1 + weg, { o: 1 }], [T2 - 100, { x: px * .9, y: py * .5 }], [T2 + 80, { x: px, y: py, m: .55, o: 0 }]);
         ga(bal.children[z], [0, {}], [T1, {}], [T1 + weg, { o: .22 }], [T3, {}], [T4, { o: 1 }]); }   // het rood zelf is even vaag: zo zie je dat het naar beneden gaat
       else if (rc) rc.el.remove(); });
     stap.classList.add('balwacht'); duur = T4;
   }
-  const nu = { klaar() { if (balNu !== nu) return; balNu = null; clearTimeout(nu.t); cancelAnimationFrame(nu.f); stap.classList.add('balnu'); stap.classList.remove('balwacht'); for (const { el } of sporen) el.style.opacity = el.style.transform = el.style.color = ''; laag.remove();
+  const nu = { klaar() { if (balNu !== nu) return; balNu = null; clearTimeout(nu.t); cancelAnimationFrame(nu.f); stap.classList.add('balnu'); stap.classList.remove('balwacht'); for (const { el, fn } of sporen) if (fn) fn(1e9); else el.style.opacity = el.style.transform = el.style.color = ''; laag.remove();
     const kd = !eigenBal && stap.querySelector('.kader'); if (kd && kd.animate) kd.animate([{ borderColor: 'transparent' }, { borderColor: getComputedStyle(kd).borderTopColor }], { duration: 350 });
     requestAnimationFrame(() => requestAnimationFrame(() => stap.classList.remove('balnu'))); } };
   const t0 = performance.now(), beeld = nuT => { if (balNu !== nu) return; const t = nuT - t0; if (t >= duur) return nu.klaar(); zet(Math.max(0, t)); nu.f = requestAnimationFrame(beeld); };
@@ -5989,13 +6057,16 @@ let svgNr = 0, huidig = null;
 
 /* stappen uit tekst halen: elke regel een stap, '&' plakt aan de vorige */
 const GVPLUS = /^\s*gelijkvormig\+\s*:/i;
-function stappenVan(o) {
+const ANIMREGEL = /^\s*anim:\s*/i;   // anim: balans beweeg: -3x : alleen te zien als de docent bij de opgave Animatie aanzet
+function stappenVan(o, anim) {
   const st = [];
   for (const r of (o.stappen || [])) {
-    const regel = String(r);
+    let regel = String(r); if (ANIMREGEL.test(regel)) { if (!anim) continue; regel = regel.replace(ANIMREGEL, ''); }
     if (/^\s*&/.test(regel) && st.length) st[st.length - 1].push(regel.replace(/^\s*&\s?/, ''));
     else if (regel.trim()) st.push([regel]);
   }
+  // haakjes in twee tikken: eerst het blauwe pijltje met zijn product, dan het rode
+  for (let i = 0; i < st.length - 1; i++) if (st[i].length === 1 && /^\s*bogen\s+beweeg\s*:\s*$/i.test(st[i][0]) && /^\s*\|.*=/.test(st[i + 1][0])) { st[i] = [...st[i], ...st[i + 1]]; st[i + 1] = ['bogen verder:']; }
   // gelijkvormige driehoeken in drie tikken: de figuur met alle getallen, dan de hoeken, dan schuiven de driehoeken eruit
   //   Eigen volgorde: na de figuur regels als 'gelijkvormig+: BC CD' (die zijden erbij), 'gelijkvormig+: hoeken' en 'gelijkvormig+: uit elkaar'
   if (!st.some(s => s.some(r => GVPLUS.test(r))))
@@ -6133,8 +6204,8 @@ function regelHTML(r) {
   const gl = geenLabel; geenLabel = false;
   let t = r.trim().replace(/\broot\((\w{1,3}),\s+/g, 'root($1,');
   // bewerking aan beide kanten, onder de vergelijking: "balans: -3x", "balans: +4", "balans: : 2" (onderPas zet hem onder de goede term); "bogen:" = pijltjes boven de haakjes
-  { const b = t.match(/^balans(\s+beweeg)?\s*:\s*(.+)$/i); if (b) { const h = fmt(b[2].replace(/^([+\-−:])\s*/, (m, c) => (c === '+' ? '+' : c === ':' ? ':' : '−') + '\u2009')); return `<span class="balr" data-op="${esc(b[2].trim())}"${b[1] ? ' data-beweeg="1"' : ''}><span class="bl">${h}</span><span class="br">${h}</span></span>`; } }
-  if (/^bogen\s*:\s*$/i.test(t)) return '<span class="bogr"></span>';
+  { const b = t.match(/^balans(\s+beweeg)?\s*:\s*(.+)$/i); if (b) { const h = fmt(b[2].replace(/^([+\-−:*])\s*/, (m, c) => (c === '+' ? '+' : c === ':' ? ':' : c === '*' ? '·' : '−') + '\u2009')); return `<span class="balr" data-op="${esc(b[2].trim())}"${b[1] ? ' data-beweeg="1"' : ''}><span class="bl">${h}</span><span class="br">${h}</span></span>`; } }
+  { const b = t.match(/^bogen(\s+beweeg)?\s*:\s*$/i); if (b) return `<span class="bogr"${b[1] ? ' data-beweeg="1"' : ''}></span>`; if (/^bogen\s+verder\s*:\s*$/i.test(t)) return '<span class="bogv"></span>'; }
   if (t.startsWith('|')) { regelHTML.pijp = true; vglSt.aan = false; keten.lhs = null; try { return '<span class="uitl-m"></span>' + regelHTML(t.slice(1).trim()); } finally { regelHTML.pijp = false; } }
   // "a ..." in de uitwerking: een deelletter als de vraag die deelvraag heeft en het de volgende is
   if (!gl && !keten.vraag && dlUit.letters.length) { const m = t.match(/^\*\*([a-p])\*\*\s+|^([a-p])(?:[.)]\s*|\s+(?![=<>≈≤≥≠∈+·:;,]|[\-−]\s|(?:even|oneven|negatief|positief|groter|kleiner|is|ligt)\b))/); const l = m && (m[1] || m[2]), j = l ? dlUit.letters.indexOf(l) : -1;
@@ -6341,13 +6412,13 @@ function blokHTML(b) {
   if (b.soort === 'assen') return `<button class="wegknop" title="Weghalen">✕</button>${grafiekSVG('x=-8..8 ; y=-6..6', 1000, 750)}`;
   const o = zoekOpgave(b.ref);
   if (!o) return `<div class="kop"><span class="label">?</span><span class="titel">Deze opgave bestaat niet meer</span><div class="blokknoppen"><button data-k="weg" title="Weghalen">✕</button></div></div><div class="schrijfruimte"></div>`;
-  const st = stappenVan(o); huidig = o; keten.lhs = null; keten.voor = null; vglSt.aan = false; keten.vraag = true;
+  const st = stappenVan(o, b.anim), kanAnim = (o.stappen || []).some(r => ANIMREGEL.test(r)); huidig = o; keten.lhs = null; keten.voor = null; vglSt.aan = false; keten.vraag = true;
   // de deelvragen (a, b, c, ...) in de vraag: in de uitwerking wordt "a f(3) = 9" dan ook een vet "a." (alleen de eerstvolgende letter)
   dlUit.letters = String(o.vraag || '').split('\n').map(r => (r.trim().match(/^(?:\*\*([a-p])\*\*|([a-p])[.)]\s|([a-p])\s+(?=[A-ZÀ-Ý][a-zà-ÿ]))/) || []).slice(1).find(Boolean)).filter(Boolean); dlUit.i = 0;
   const vraag = (rg => figNaast(rg, rg.map(r => `<div>${regelHTML(r)}</div>`)))(String(o.vraag || '').split('\n'));
   keten.vraag = false;
   return `<div class="kop"><span class="label">${esc(opgLabel(o))}</span><span class="titel">${fmt(o.titel || '')}</span>
-      <div class="blokknoppen">${st.length ? `<span class="teller"></span>` : ''}<button data-k="weg" title="Weghalen">✕</button></div></div>
+      <div class="blokknoppen">${kanAnim ? `<button data-k="anim" class="animk" role="switch" aria-checked="${!!b.anim}" title="Animatie bij de stappen aan of uit">Animatie<span class="schakel${b.anim ? ' aan' : ''}"></span></button>` : ''}${st.length ? `<span class="teller"></span>` : ''}<button data-k="weg" title="Weghalen">✕</button></div></div>
     <div class="vraag zien">${o.afbeelding ? `<img class="rechts" src="${esc(o.afbeelding)}" alt="" onload="if(this.naturalWidth>1.7*this.naturalHeight){this.classList.remove('rechts');this.classList.add('onder');this.parentNode.appendChild(this)}">` : ''}${vraag}</div>
     ${st.length ? uitwerkingHTML(st) : ''}
     <div class="schrijfruimte"></div>`;
@@ -7062,6 +7133,7 @@ function zetStap(b, n, anim = true) {
     if (zien && (!was || !anim)) startAnims(s, !anim); else if (!zien) stopAnims(s);
   });
   weegZet(el, n, anim);
+  el.querySelectorAll('.bogr[data-beweeg]').forEach(b => { if (b.parentElement._eq) bogStand(b.parentElement); });
   for (const svg of gvNu) if (svg.closest('.stap.zien')) startAnim(svg, !anim);
   el.querySelectorAll('svg.grafiek g[data-stap]').forEach(g => g.classList.toggle('nu', n > +g.dataset.stap));   // pas zichtbaar vanaf die stap
   el.querySelectorAll('svg.grafiek g[data-tot]').forEach(g => g.classList.toggle('weg', n > +g.dataset.tot));     // weg zodra die stap er staat
@@ -7082,6 +7154,11 @@ function terugOpgave() {
     .filter(k => k.laatste || k.h >= Math.min(90, k.heel / 2));
   kand.sort((p, q) => q.laatste - p.laatste || (q.x.id === actief) - (p.x.id === actief) || q.h - p.h);   // eerst waar je de laatste stap ziet staan, dan waar je mee bezig was, dan de grootste in beeld
   return kand.length ? kand[0].x : null; }
+function wisselAnim(id) {   // Animatie aan of uit bij deze opgave; wat al op het bord staat, blijft staan
+  const b = bordData.blokken.find(x => x.id === id), o = b && zoekOpgave(b.ref); if (!o) return; balKlaar();
+  const G = []; for (const r of o.stappen) if (!/^\s*&/.test(r) || !G.length) G.push(ANIMREGEL.test(r)); let n = b.stap || 0;
+  if (b.anim) n = G.slice(0, n).filter(q => !q).length; else { let k = 0, i = 0; for (; i < G.length && k < n; i++) if (!G[i]) k++; n = i; }
+  b.anim = !b.anim; b.stap = n; bewaarBord(); tekenBlokken(); }
 function volgendeStap(richting = 1, id = null) {
   let b = id ? bordData.blokken.find(x => x.id === id) : null;
   if (!b && richting < 0) b = terugOpgave();
@@ -7141,6 +7218,7 @@ vel.addEventListener('click', e => {
   const k = e.target.closest('button'); if (!k) return;
   const id = k.closest('.blok').dataset.id, b = bordData.blokken.find(x => x.id === id);
   if (k.classList.contains('wegknop') || k.dataset.k === 'weg') haalBlokWeg(id);
+  else if (k.dataset.k === 'anim') wisselAnim(id);
   else if (k.dataset.k === 'verder') volgendeStap(1, id);
   else if (k.dataset.k === 'terug') volgendeStap(-1, id);
   else if (k.classList.contains('grspeel')) grOpen(k.dataset.gr, 'Zo doe je het op de GR');
@@ -7234,14 +7312,15 @@ $('passerKnop').addEventListener('click', e => { e.stopPropagation(); sluitPenPa
   if (!f.src) f.src = '../passer/'; pvZet(pvMaat()); v.classList.toggle('vol', innerWidth < 700 || innerHeight < 500); v.hidden = false; });   // op een telefoon meteen schermvullend
 /* alleen op de iPhone Duo: alles in één rij, links de gereedschappen van de passer, rechts Op het bord, schermvullend en sluiten.
    Past het niet (los venster, of naast het rooster), dan blijven die drie staan en schuift de rest eronderdoor (schuif). Rechtop schermvullend: twee rijen, dan staat alles in beeld */
+const randBreed = k => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;height:1px;visibility:hidden;width:env(safe-area-inset-' + k + ')'; document.body.appendChild(d); const w = Math.round(d.offsetWidth); d.remove(); return w; };   // de vrije rand van iOS links of rechts
 function pvRij() {
-  const v = $('passerVenster'), k = $('passerKop'), vol = v.classList.contains('vol'), staand = document.body.classList.contains('duo-staand'); if (!DUO || !DUO_KLOK || v.hidden) return;
-  v.classList.remove('rij', 'krap', 'eenrij'); const cs = getComputedStyle(k), vrij = v.clientWidth - (vol ? parseFloat(cs.paddingRight) || 0 : 0), rij = vol && vrij >= 725, schuif = !vol || !rij && !staand, krap = schuif || vrij < 960;
-  const st = vol ? Math.max(0, (parseFloat(cs.paddingTop) || 0) - 5) : 0, rr = schuif && vol ? 66 : 0;   // 66: de klok en wifi
+  const v = $('passerVenster'), k = $('passerKop'), vol = v.classList.contains('vol'), staand = document.body.classList.contains('duo-staand'); if (!(TELEFOON || DUO && DUO_KLOK) || v.hidden) return;
+  v.classList.remove('rij', 'krap', 'eenrij'); const cs = getComputedStyle(k), vrij = v.clientWidth - (vol ? parseFloat(cs.paddingRight) || 0 : 0), rij = vol && vrij >= 725 && !TELEFOON, schuif = !rij && (!vol || !staand), krap = schuif || vrij < 960;
+  const st = vol ? Math.max(0, (parseFloat(cs.paddingTop) || 0) - 5) : 0, rr = !schuif || !vol ? 0 : TELEFOON ? randBreed('right') : 66;   // 66: de klok en wifi (op een telefoon staat die erboven)
   v.style.setProperty('--pvst', st + 'px'); v.style.setProperty('--pvrr', rr + 'px');
   v.classList.toggle('rij', rij); v.classList.toggle('krap', krap); v.classList.toggle('eenrij', schuif);
   try { const b = $('passerFrame').contentDocument.body, z = (n, w) => b.style.setProperty(n, Math.round(w) + 'px'); b.classList.add('duo'); b.classList.toggle('rij', rij || schuif); b.classList.toggle('krap', krap); b.classList.toggle('eenrij', schuif);
-    z('--rr', schuif ? 121 + rr : rij ? k.offsetWidth : 0); z('--ll', schuif && !vol ? 28 : 8); z('--st', schuif ? st : rij ? parseFloat(getComputedStyle(k).paddingTop) || 0 : 0); } catch (e) {}
+    z('--rr', schuif ? 121 + rr : rij ? k.offsetWidth : 0); z('--ll', schuif && !vol ? 28 : 8 + (TELEFOON && vol ? randBreed('left') : 0)); z('--st', schuif ? st : rij ? parseFloat(getComputedStyle(k).paddingTop) || 0 : 0); } catch (e) {}
 }
 new ResizeObserver(pvRij).observe($('passerVenster')); $('passerFrame').addEventListener('load', pvRij); $('passerVol').addEventListener('click', () => setTimeout(pvRij, 0));
 let pvBewerkt = null;
@@ -7412,10 +7491,10 @@ function zetVrij(W, P = W) {   // P: de breedte die passend in beeld moet (blad 
   const mz = !aan && (P < W - 1 || bordMarge()) ? Math.max(0, Math.round((bordB() - P) / 2)) : 0;   // een strook steekt erbuiten: ook dan kan het blad in het midden
   schaalEl.style.margin = aan ? `${vrij.y}px ${vrij.x}px 0` : mz ? `0 ${mz}px` : '';
   const nieuw = aan && h.hidden; h.hidden = !aan;
-  if (aan) plaatsHuis(); if (nieuw && DUO) stapWek();
+  if (aan) plaatsHuis(); if (nieuw && (DUO || TELEFOON)) stapWek();
 }
 function plaatsHuis() {   // rechtsonder in het bord; staat de knoppenbalk of het eiland daar, dan ernaast
-  if (DUO) { duoStapel(); return; }
+  if (DUO || TELEFOON) { duoStapel(); return; }
   const h = $('huisKnop'), r = bord.getBoundingClientRect(), y = r.bottom - 62; let x = r.right - 62;
   for (const id of ['balk', 'eiland', 'eilandTerug', 'stapZweef']) { const el = $(id); if (!el) continue; const b = el.getBoundingClientRect();
     if (b.width && b.left < x + 50 && b.right > x - 4 && b.top < y + 50 && b.bottom > y - 4) x = b.left - 58; }
@@ -11551,7 +11630,7 @@ $('stapKnop').addEventListener('click', () => volgendeStap(1));
 // ◀ even ingedrukt houden: alle stappen van alle opgaven weg
 { let lang = null, neer = null; const knop = $('stapTerug');   // op het loslaten zelf, niet op 'click': die laat de iPad of iPhone weg als je vinger iets schuift of snel tikt
   const stop = () => { clearTimeout(lang); lang = null; knop.classList.remove('houdt'); };
-  const wek = () => { if (document.body.classList.contains('eiland')) { stapWek(); if (inst.eilandWeg) eilandTerugWekken(); } };
+  const wek = () => { if (TELEFOON) stapWek(); else if (document.body.classList.contains('eiland')) { stapWek(); if (inst.eilandWeg) eilandTerugWekken(); } };
   knop.addEventListener('pointerdown', e => { if (e.button > 0) return; stop(); neer = { id: e.pointerId, x: e.clientX, y: e.clientY }; try { knop.setPointerCapture(e.pointerId); } catch (_) {}
     wek(); knop.classList.add('houdt'); lang = setTimeout(() => { stop(); neer = null; alleStappenWeg(); }, 650); });
   knop.addEventListener('pointerup', e => { const n = neer; if (!n || n.id !== e.pointerId) return; stop(); neer = null; if (Math.hypot(e.clientX - n.x, e.clientY - n.y) < 40) volgendeStap(-1); });
@@ -11656,7 +11735,7 @@ $('duoRooster').addEventListener('click', () => duoKol('rooster'));
 if (DUO) { let laatst = 0; addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || Date.now() - laatst < 400) return; laatst = Date.now(); try { stapWek(); bgZweefWek(); if (inst.eilandWeg) eilandTerugWekken(); } catch (_) {} }, { passive: true }); }   /* met de muis: de zwevende knoppen komen terug zodra je beweegt */
 $('duoOpg').addEventListener('click', () => duoKol('opgaven'));
 $('duoIn').addEventListener('click', () => duoKol('dicht'));
-$('bgNaarBord').addEventListener('click', () => { if (duoAan()) duoStand('dicht'); else duoKol('dicht'); });   // rechtstreeks naar het bord dat openstaat
+$('bgNaarBord').addEventListener('click', () => { if (TELEFOON) sluitBegin(); else if (duoAan()) duoStand('dicht'); else duoKol('dicht'); });   // rechtstreeks naar het bord dat openstaat
 $('duoGreep').addEventListener('click', () => { duoMaat(); if (!duoAan()) return duo.kolWas === 'opgaven' ? openPaneel() : naarBegin(); duoKol(duo.kolWas || 'rooster'); });   // staand (net gedraaid): gewoon het overzicht of de opgaven
 if (DUO) { duo.half = !!opslag.lees('duoHalf', false); document.body.classList.toggle('duo-half', duo.half);
   const g = $('duoSleep'), bd = document.body; let x0 = null, sleept = false, xNu = 0, gT = 0, band = '', raf = 0;   // de greep: het paneel schuift mee met je vinger en springt bij loslaten naar een derde, de helft of het hele scherm
@@ -11673,7 +11752,8 @@ if (DUO) { duo.half = !!opslag.lees('duoHalf', false); document.body.classList.t
     if (!sleept) return;   // alleen slepen: een tik op de greep doet niets
     const f = xNu / innerWidth; duoStand(f < 1 / 6 ? 'dicht' : f < 5 / 12 ? 'derde' : f < 0.8 ? 'helft' : 'vol'); };   // de dichtstbijzijnde stand; heel pas vanaf vier vijfde, zodat loslaten rond driekwart de helft geeft
   g.addEventListener('pointerup', los); g.addEventListener('pointercancel', los);
-  // invoegen, delen en afdrukken onder één knop in de werkbalk
+}
+if (DUO || TELEFOON) {   // invoegen, delen en afdrukken onder één knop in de werkbalk
   const bk = document.createElement('button'); bk.className = 'ik'; bk.id = 'duoBestand'; bk.title = 'Invoegen, delen en afdrukken'; bk.innerHTML = '<svg viewBox="0 0 24 24"><path d="M8 3.5v9M4.8 9.3L8 12.5l3.2-3.2M16 12.5v-9M12.8 6.7L16 3.5l3.2 3.2"/><path d="M4 15.5v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>';
   $('beeldKnop').parentNode.insertBefore(bk, $('beeldKnop'));
   Object.assign(TG, { dbIn: '<svg viewBox="0 0 24 24"><path d="M12 3v11M7.5 9.5L12 14l4.5-4.5M4 14.5v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>', dbUit: '<svg viewBox="0 0 24 24"><path d="M12 14V3M7.5 7.5L12 3l4.5 4.5M4 14.5v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>', dbPrint: '<svg viewBox="0 0 24 24"><path d="M7 8V3.5h10V8M7 17H5a1.5 1.5 0 0 1-1.5-1.5v-6A1.5 1.5 0 0 1 5 8h14a1.5 1.5 0 0 1 1.5 1.5v6A1.5 1.5 0 0 1 19 17h-2M7 13.5h10v7H7z"/></svg>' });
@@ -12178,8 +12258,9 @@ const eilandVorm = (x, y) => { if (DUO) { const b = $('bord').getBoundingClientR
   const b = $('bord').getBoundingClientRect(), dy = Math.min(y - b.top, b.bottom - y) / b.height, dx = Math.min(x - b.left, b.right - x) / b.width;
   return Math.min(dx, dy) > 0.16 ? 'blok' : dy < dx ? 'liggend' : 'staand'; };
 /* Duo: rechts onder elkaar het huisje (bij inzoomen), het potloodje (tekenbalk weg) en het pijltje terug; ze vervagen samen en komen terug bij een tik op het bord */
+const telRand = () => TELEFOON ? randBreed('right') : 0;   // telefoon liggend: naast de camera-uitsparing
 function duoStapel() {
-  const r = $('bord').getBoundingClientRect(), z = $('stapZweef'), t = $('eilandTerug'), h = $('huisKnop'), mx = r.right - 14 - 25;
+  const r = $('bord').getBoundingClientRect(), z = $('stapZweef'), t = $('eilandTerug'), h = $('huisKnop'), mx = r.right - 14 - 25 - telRand();
   let y = z.offsetWidth ? z.offsetTop : r.bottom - 14 - (document.body.classList.contains('duo-staand') ? 16 : 0);   // offsetTop: zonder het wegzakken van het vervagen
   if (document.body.classList.contains('eiland-weg') && t.offsetWidth) { y -= 54; t.style.left = Math.round(mx - 22) + 'px'; t.style.top = Math.round(y) + 'px'; }
   if (vasteBalk()) y = r.bottom - 14; else if (!h.hidden) { y -= 56; h.style.left = Math.round(mx - 23) + 'px'; h.style.top = Math.round(y) + 'px'; }
@@ -12187,8 +12268,8 @@ function duoStapel() {
 }
 const onderkant = b => Math.min(b, duoHoogte() || Infinity);   // Duo: nooit onder de rand van het scherm
 function plaatsStap() { const z = $('stapZweef'), r = $('bord').getBoundingClientRect(); if (!z.offsetWidth) return;
-  z.style.left = Math.round(r.right - z.offsetWidth - 14) + 'px'; const y = Math.round(onderkant(r.bottom) - z.offsetHeight - 14 - (DUO && document.body.classList.contains('duo-staand') ? 16 : 0)); z.style.top = r.bottom >= innerHeight - 1 ? `calc(${y}px - env(safe-area-inset-bottom))` : y + 'px'; if (DUO) duoStapel(); }
-let stapT = 0; function stapWek() { const z = $('stapZweef'), h = $('huisKnop'); z.classList.remove('stil'); if (DUO) h.classList.remove('stil'); clearTimeout(stapT); stapT = setTimeout(() => { z.classList.add('stil'); if (DUO) h.classList.add('stil'); }, 3500); }
+  z.style.left = Math.round(r.right - z.offsetWidth - 14 - telRand()) + 'px'; const y = Math.round(onderkant(r.bottom) - z.offsetHeight - 14 - (DUO && document.body.classList.contains('duo-staand') ? 16 : 0)); z.style.top = r.bottom >= innerHeight - 1 ? `calc(${y}px - env(safe-area-inset-bottom))` : y + 'px'; if (DUO || TELEFOON) duoStapel(); }
+let stapT = 0; function stapWek() { const z = $('stapZweef'), h = $('huisKnop'); z.classList.remove('stil'); if (DUO || TELEFOON) h.classList.remove('stil'); clearTimeout(stapT); stapT = setTimeout(() => { z.classList.add('stil'); if (DUO || TELEFOON) h.classList.add('stil'); }, 3500); }
 /* iPhone Duo: de tekenbalk staat altijd rechts over het bord, met het pijltje terug en het huisje erin; niet te verslepen, wel weg te halen */
 const vasteBalk = () => DUO_KLOK && DUO && !inst.eilandWeg && document.body.classList.contains('eiland') && Math.min(innerWidth, innerHeight) > 520;   // dichtgeklapt is er geen balk: pijltje en huisje los op het bord
 let balkT = 0;
@@ -12296,9 +12377,10 @@ function eilandVerbergen(weg) { if (weg && inst.tool !== 'hand') zetTool('hand')
   inst.eilandWeg = weg; bewaarInst(); sluitPenPaneel(); sluitAssenPaneel(); plaatsEiland(); schaal(); if (weg) { stapWek(); eilandTerugWekken(); } else plaatsEiland(); }
 $('eilandWeg').addEventListener('click', () => eilandVerbergen(true));
 $('eilandTerug').addEventListener('click', () => eilandVerbergen(false));
-$('bord').addEventListener('pointerdown', () => { if (!document.body.classList.contains('eiland')) return; stapWek(); if (inst.eilandWeg) eilandTerugWekken();
+$('bord').addEventListener('pointerdown', () => { if (TELEFOON) stapWek(); if (!document.body.classList.contains('eiland')) return; stapWek(); if (inst.eilandWeg) eilandTerugWekken();
   if (vasteBalk() && inst.tool !== 'hand') { clearTimeout(balkT); $('eiland').classList.add('vaag'); } }, true);   // schrijven: de balk meteen vaag; oplichten doet hij alleen als je de balk zelf aanraakt
 $('eiland').addEventListener('pointerdown', () => { if (vasteBalk()) balkWek(); }, true);
+if (TELEFOON) { $('stapZweef').append($('stapTerug'), $('stapKnop')); stapWek(); }   // telefoon: alleen het pijltje terug, los rechtsonder op het bord (verder = op het bord tikken)
 function pasBalkAan() {
   const b = $('balk'), bd = document.body, tel = isTelefoon();
   const breedte = innerWidth - (document.body.classList.contains('duo') && !document.body.classList.contains('duo-dicht') ? innerWidth / (DUO ? 3 : 2) : 0), duoNu = duoAan();
@@ -12334,7 +12416,7 @@ function pasBalkAan() {
   if (TELEFOON) {   // telefoon (zonder tekengereedschap): altijd één rij bovenaan, staand en liggend, met ruimte tot de randen
     bd.classList.add('telefoon', 'tel1'); metAantal(0);
     if (inst.balk === 'onder') bd.classList.add('balk-onder');   // onderaan is fijn voor je duim
-    return;
+    requestAnimationFrame(plaatsStap); return;
   }
   if (tel && innerWidth > innerHeight) {   // iPhone liggend: de balk links, de knoppen in kolommen (weinig hoogte, breedte genoeg)
     bd.classList.add('telefoon', 'zijbalk'); metAantal(3);
