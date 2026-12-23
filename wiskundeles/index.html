@@ -6618,7 +6618,7 @@ function naFiguur(root = vel) {
   });
 }
 function rijIndeling(root = vel) {
-  const sPas = Math.max(0.12, (bord.clientWidth - (bord.clientWidth > 900 ? 40 : 12)) / VELB);
+  const sPas = Math.max(0.12, (bordB() - (bordB() > 900 ? 40 : 12)) / VELB);
   const hoog = bord.clientHeight / sPas - 120;
   root.querySelectorAll('.rij').forEach(rij => {
     const figs = rij.querySelector(':scope > .figs');
@@ -7192,12 +7192,14 @@ $('grPad').addEventListener('click', e => { const b = e.target.closest('[data-g]
 /* ingezoomd of uitgezoomd: om de bladen heen extra ruimte, zodat je ze vrij kunt verschuiven (ze springen bij loslaten niet terug);
    er blijft altijd een stuk van het blad in beeld. Het huisje zet alles terug op de gewone grootte, in het midden */
 const vrij = { x: 0, y: 0, aan: false };   // aan: na knijpen of zoomen, tot je op het huisje tikt (ook als het weer precies 100% is)
+/* de breedte waarop het bord geschaald wordt: ook met de tekenbalk tegen de rechterrand telt de hele breedte, zodat het bord niet verspringt als de balk komt of gaat (wat achter de balk zit, kun je opzij schuiven) */
+const bordMarge = () => (parseFloat(bord.style.marginLeft) || 0) + (parseFloat(bord.style.marginRight) || 0), bordB = () => bord.clientWidth + bordMarge();
 function zetVrij(W, P = W) {   // P: de breedte die passend in beeld moet (blad met zijn eigen stroken)
   if (Math.abs(inst.zoom - 1) > 0.002) vrij.aan = true;
   const aan = !afdrukS && vrij.aan, h = $('huisKnop');
-  vrij.x = aan ? Math.max(0, Math.round(bord.clientWidth - Math.min(160, W * 0.4))) : 0;
+  vrij.x = aan ? Math.max(0, Math.round(bordB() - Math.min(160, W * 0.4))) : 0;
   vrij.y = aan ? Math.max(0, Math.round(bord.clientHeight - 160)) : 0;
-  const mz = !aan && P < W - 1 ? Math.max(0, Math.round((bord.clientWidth - P) / 2)) : 0;   // een strook steekt erbuiten: ook dan kan het blad in het midden
+  const mz = !aan && (P < W - 1 || bordMarge()) ? Math.max(0, Math.round((bordB() - P) / 2)) : 0;   // een strook steekt erbuiten: ook dan kan het blad in het midden
   schaalEl.style.margin = aan ? `${vrij.y}px ${vrij.x}px 0` : mz ? `0 ${mz}px` : '';
   const nieuw = aan && h.hidden; h.hidden = !aan;
   if (aan) plaatsHuis(); if (nieuw && DUO) stapWek();
@@ -7218,7 +7220,7 @@ function bepaalPas(bl) { bl = bl || bladInBeeld();
 function pasHerzien() { const my = bord.clientHeight / 2, vy = (my - oorsprong().y) / s; bepaalPas(); schaal(false); lijnStrokenUit(); bord.scrollTop = schaalEl.offsetTop + vy * s - my; tekenAlles(); }
 let s = 1, dpr = 1, afdrukS = null;   // afdrukS: tijdens het maken van de afdruk/pdf staat het bord op één vaste maat (die van A4), op elk apparaat gelijk
 function schaal(teken = true) {   // teken = false: de inkt pas tekenen als het bord ook op zijn nieuwe plek geschoven is (anders trilt het bij zoomen)
-  const beschikbaar = bord.clientWidth - (bord.clientWidth > 900 ? 40 : 12);
+  const beschikbaar = bordB() - (bordB() > 900 ? 40 : 12);
   const L = strookL(), R = strookR(), tw = tweeAan(), breed = tw ? 2 * VELB + TGAT : VELB + (L + R) * STROOK, pasB = tw ? breed : VELB + (pasZij ? Math.min(L, pasZij[0]) + Math.min(R, pasZij[1]) : L + R) * STROOK;
   // gaan de bladen net naast of onder elkaar (bijvoorbeeld omdat er een tweede blad bij komt): het blad waar je bent, blijft op zijn plek
   const wissel = !afdrukS && tw !== tweeNu && bordData.blokken.length > 1, bl0 = wissel && bladInBeeld(), el0 = bl0 && blokEl(bl0.id), voor0 = el0 ? el0.getBoundingClientRect().top - bord.getBoundingClientRect().top : 0;
@@ -7458,7 +7460,7 @@ function naarVel(e, vanBlok) {   // vanBlok: twee bladen naast elkaar, punt reke
 let tweePauze = false;
 /* naast elkaar pas vanaf twee bladen: met één blad vult dat blad de hele breedte (een leeg blad telt pas mee als erop geschreven is) */
 const tweeGenoeg = () => { let n = 0; for (const b of bordData.blokken) { if (b.soort === 'leeg' && !bordData.lijnen.some(l => l.blok === b.id)) continue; if (++n > 1) return true; } return false; };
-const tweeAan = () => !tweePauze && (TELEFOON ? telDwars() : !!inst.twee && !document.body.classList.contains('telefoon') && bord.clientWidth >= (UA_IPHONE ? 500 : 760)) && tweeGenoeg();
+const tweeAan = () => !tweePauze && (TELEFOON ? telDwars() : !!inst.twee && !document.body.classList.contains('telefoon') && bordB() >= (UA_IPHONE ? 500 : 760)) && tweeGenoeg();
 var tweeNu = false, tweeLaatst = null, tweeSh = {}, tweeRij = [], tweeH = 0;
 const TGAT = 60;
 const TV = id => (tweeNu && tweeSh[id]) || { x: 0, y: 0 };
