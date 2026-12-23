@@ -223,7 +223,7 @@ body:not(.streep):not(.twee) #vel{background:transparent;box-shadow:none}body:no
 .opgave .titel{font-weight:800;font-size:26px;flex:1}
 .blokknoppen{display:flex;gap:8px;position:relative;z-index:1}
 .blokknoppen button{height:48px;min-width:48px;border-radius:12px;border:1px solid var(--line);background:#fffaf0;font-weight:800;font-size:18px;padding:0 14px;display:flex;align-items:center;gap:6px}
-.blokknoppen .animk{background:none;border-color:transparent;font-size:17px;color:var(--soft);padding:0 6px;gap:9px}.animk .schakel{margin:0}.animk{position:relative}.animk::after{content:'';position:absolute;inset:-24px -4px}
+.blokknoppen .animk{background:none;border-color:transparent;font-size:17px;color:var(--soft);padding:0 6px;gap:9px}.animk .schakel{margin:0;transition:background .2s}.animk .schakel::after{left:3px;transition:transform .2s ease-out;will-change:transform}.animk .schakel.aan::after{left:3px;transform:translateX(20px)}.animk{position:relative;touch-action:none;-webkit-user-select:none;user-select:none}.animk::after{content:'';position:absolute;inset:-24px -4px}
 #afdruk .animk{display:none}
 .blokknoppen .vol{background:var(--acc);border-color:var(--acc);color:#fff}
 .blokknoppen .vol:disabled{background:#e7ddd0;border-color:#e7ddd0;color:#9b917f}
@@ -7180,8 +7180,24 @@ function wisselAnim(id) {   // Animatie aan of uit bij deze opgave; wat al op he
   const b = bordData.blokken.find(x => x.id === id), o = b && zoekOpgave(b.ref); if (!o) return; balKlaar();
   const G = []; for (const r of o.stappen) if (!/^\s*&/.test(r) || !G.length) G.push(ANIMREGEL.test(r)); let n = b.stap || 0;
   if (b.anim) n = G.slice(0, n).filter(q => !q).length; else { let k = 0, i = 0; for (; i < G.length && k < n; i++) if (!G[i]) k++; n = i; }
-  b.anim = !b.anim; b.stap = n; bewaarBord(); tekenBlokken(); }
+  b.anim = !b.anim; b.stap = n; bewaarBord();
+  const kn = blokEl(id) && blokEl(id).querySelector('.animk'); if (!kn) return tekenBlokken();
+  kn.setAttribute('aria-checked', b.anim); kn.firstElementChild.classList.toggle('aan', b.anim); clearTimeout(animWacht.t); animWacht.id = id; animWacht.t = setTimeout(animBij, 230); }   // het schijfje schuift meteen; de uitwerking volgt als het stilstaat
+const animWacht = { id: null, t: 0 };
+function animBij() {   // alleen de uitwerking van deze opgave opnieuw: de rest van het bord blijft staan
+  const id = animWacht.id; if (id == null) return; clearTimeout(animWacht.t); animWacht.id = null;
+  const b = bordData.blokken.find(x => x.id === id), el = b && blokEl(id); if (!el) return;
+  const nw = document.createElement('section'); nw.className = el.className; nw.innerHTML = blokHTML(b); deelInspring(nw); berekendNaStap(nw);
+  const oud = el.querySelectorAll(':scope > .uitwerking'), n = nw.querySelectorAll(':scope > .uitwerking'); if (oud.length !== 1 || n.length !== 1) return tekenBlokken();
+  oud[0].replaceWith(n[0]); n[0].querySelectorAll('img').forEach(i => i.addEventListener('load', schaal)); zetStap(b, b.stap || 0, false); schaal(); }
+/* de schakelaar: tikken mag, en het schijfje opzij schuiven ook */
+let animGreep = null, animTik = 0;
+vel.addEventListener('pointerdown', e => { const k = e.target.closest('.animk'); if (!k || e.button > 0) return; animGreep = { id: e.pointerId, x: e.clientX, blok: k.closest('.blok').dataset.id }; try { k.setPointerCapture(e.pointerId); } catch (_) {} });
+vel.addEventListener('pointerup', e => { const g = animGreep; if (!g || e.pointerId !== g.id) return; animGreep = null; animTik = performance.now();
+  const b = bordData.blokken.find(x => x.id === g.blok), dx = e.clientX - g.x; if (b && (Math.abs(dx) > 12 ? dx > 0 : !b.anim) !== !!b.anim) wisselAnim(g.blok); });
+vel.addEventListener('pointercancel', e => { if (animGreep && e.pointerId === animGreep.id) animGreep = null; });
 function volgendeStap(richting = 1, id = null) {
+  animBij();
   let b = id ? bordData.blokken.find(x => x.id === id) : null;
   if (!b && richting < 0) b = terugOpgave();
   else if (!b) {
@@ -7240,7 +7256,7 @@ vel.addEventListener('click', e => {
   const k = e.target.closest('button'); if (!k) return;
   const id = k.closest('.blok').dataset.id, b = bordData.blokken.find(x => x.id === id);
   if (k.classList.contains('wegknop') || k.dataset.k === 'weg') haalBlokWeg(id);
-  else if (k.dataset.k === 'anim') wisselAnim(id);
+  else if (k.dataset.k === 'anim') { if (performance.now() - animTik > 700) wisselAnim(id); }   // de tik zelf is al gedaan bij het loslaten; dit is voor het toetsenbord
   else if (k.dataset.k === 'verder') volgendeStap(1, id);
   else if (k.dataset.k === 'terug') volgendeStap(-1, id);
   else if (k.classList.contains('grspeel')) grOpen(k.dataset.gr, 'Zo doe je het op de GR');
