@@ -1152,6 +1152,8 @@ html.duo-toestel #eiland.vast #huisKnop{position:static;border:0;background:none
 #eiland.vast>*{transition:opacity .5s ease}#eiland.vast.vaag :is(.ik,.kleur,#huisKnop:not([hidden]),#eilandWeg){opacity:.4}#eiland#eiland.vast.vaag :is(.ik,.kleur).aan{opacity:.8}#eiland.vast :is(.ik,.kleur,#eilandWeg){transition:opacity .5s ease}
 @media (min-width:521px) and (min-height:521px){html.duo-toestel.duo-vast body.duo .wegknop,html.duo-toestel.duo-vast body.eiland:not(.eiland-weg):not(.duo-klein) .wegknop{margin-right:calc(68px * var(--inv,1.5) - 14px)}}   /* het kruisje van een leeg blad: links van de klok en de balk */
 html.duo-toestel.duo-vast :is(#balkGreep,#meer [data-actie=balkPlek]){display:none!important}html.duo-toestel.duo-vast body.duo.duo-dicht #balk #beginKnop{margin-left:18px}   /* iPhone Duo: de knoppenbalk blijft boven, dus geen greepje; de agenda blijft vrij van de ronde schermhoek */
+/* met het handje: een tik op de plek van een vervaagd knopje haalt de knopjes alleen terug, en zet niet per ongeluk een stap op het bord */
+html.duo-toestel body.hand-actief :is(#stapZweef,#eilandTerug,#huisKnop).stil{pointer-events:auto}
 html.duo-toestel.duo-vast #vooruit{display:none!important}   /* iPhone Duo: 'opnieuw' staat achter de drie puntjes (meerExtra) */
 html.duo-toestel body.duo-klein :is(#eiland,#eilandTerug){display:none!important}   /* Duo dichtgeklapt: niet tekenen, dus geen tekenbalk en geen potloodje (opengeklapt staand wel) */
 html.duo-toestel.duo-vast body.duo-staand #passerKop{padding-right:20vw}html.duo-toestel #passerVenster.vol{left:var(--pvL,0px)!important;width:calc(100vw - var(--pvL,0px))!important}html.duo-toestel.duo-vast body.duo #passerVenster.vol .pvkop{padding-right:84px}   /* staand en dichtgeklapt: de knoppen van de passer links van de klok */
@@ -6925,9 +6927,21 @@ function zetStap(b, n, anim = true) {
   bewaarBord();
 }
 let actief = null;   // id van het blok waar we nu mee bezig zijn
+/* stap terug: altijd bij de opgave die je nu ziet, nooit bij een opgave buiten beeld */
+const stapRegels = id => { const el = blokEl(id); return el ? [...el.querySelectorAll('.stap.zien')].filter(e => e.getBoundingClientRect().height > 0) : []; };
+function zichtMaat(el) {   // hoeveel van dit stuk in beeld is (hoogte in pixels)
+  const r = el.getBoundingClientRect(), b = bord.getBoundingClientRect(), onder = Math.min(b.bottom, innerHeight);
+  return r.right <= b.left || r.left >= b.right ? 0 : Math.max(0, Math.min(r.bottom, onder) - Math.max(r.top, b.top)); }
+function terugOpgave() {
+  const kand = bordData.blokken.filter(x => x.soort === 'opgave' && (x.stap || 0) > 0 && blokEl(x.id)).map(x => {
+    const el = blokEl(x.id), l = stapRegels(x.id).pop(); return { x, h: zichtMaat(el), heel: el.getBoundingClientRect().height, laatste: !!l && zichtMaat(l) > 12 }; })
+    .filter(k => k.laatste || k.h >= Math.min(90, k.heel / 2));
+  kand.sort((p, q) => q.laatste - p.laatste || (q.x.id === actief) - (p.x.id === actief) || q.h - p.h);   // eerst waar je de laatste stap ziet staan, dan waar je mee bezig was, dan de grootste in beeld
+  return kand.length ? kand[0].x : null; }
 function volgendeStap(richting = 1, id = null) {
   let b = id ? bordData.blokken.find(x => x.id === id) : null;
-  if (!b) {
+  if (!b && richting < 0) b = terugOpgave();
+  else if (!b) {
     const kand = bordData.blokken.filter(x => x.soort === 'opgave');
     const a = kand.find(x => x.id === actief);
     if (a && (richting > 0 ? (a.stap || 0) < aantalStappen(a) : (a.stap || 0) > 0)) b = a;
@@ -6939,9 +6953,11 @@ function volgendeStap(richting = 1, id = null) {
       b = lijst.find(x => richting > 0 ? (x.stap || 0) < aantalStappen(x) : (x.stap || 0) > 0);
     }
   }
-  if (!b) { melding(richting > 0 ? 'Alle stappen staan op het bord' : 'Er is geen stap om terug te gaan'); return; }
+  if (!b) { melding(richting > 0 ? 'Alle stappen staan op het bord' : 'Bij de opgave in beeld staan geen stappen meer'); return; }
   actief = b.id;
+  const weg = richting < 0 ? stapRegels(b.id).pop() : null, zag = !!weg && zichtMaat(weg) > 12;
   zetStap(b, (b.stap || 0) + richting);
+  if (richting < 0 && weg && !zag) { const l = stapRegels(b.id).pop(); if (l) inBeeldScrollen(l); }   // de weggehaalde stap stond net buiten beeld: laat zien waar je nu bent
   if (richting > 0) {   // een tik zonder eigen regel (alleen de figuur verandert): kijk naar de laatste zichtbare regel ervoor, meestal die figuur
     const alle = [...blokEl(b.id).querySelectorAll('.stap')], heeftMaat = e => e.getBoundingClientRect().height > 0;
     let st = alle.filter(e => +e.dataset.i === b.stap - 1 && heeftMaat(e)).pop();
@@ -12126,6 +12142,9 @@ function eilandVerbergen(weg) { if (weg && inst.tool !== 'hand') zetTool('hand')
   inst.eilandWeg = weg; bewaarInst(); sluitPenPaneel(); sluitAssenPaneel(); plaatsEiland(); schaal(); if (!weg) plaatsEiland(); }
 $('eilandWeg').addEventListener('click', () => eilandVerbergen(true));
 $('eilandTerug').addEventListener('click', () => eilandVerbergen(false));
+if (DUO) { let slikken = false;
+  document.addEventListener('pointerdown', e => { slikken = false; const k = e.target.closest && e.target.closest('#stapZweef.stil, #eilandTerug.stil, #huisKnop.stil'); if (!k || k.closest('#eiland')) return; slikken = true; e.stopPropagation(); stapWek(); if (inst.eilandWeg) eilandTerugWekken(); }, true);
+  document.addEventListener('click', e => { if (slikken && e.target.closest('#stapZweef, #eilandTerug, #huisKnop')) { e.stopPropagation(); e.preventDefault(); } slikken = false; }, true); }
 $('bord').addEventListener('pointerdown', () => { if (!document.body.classList.contains('eiland')) return; stapWek(); if (inst.eilandWeg) eilandTerugWekken();
   if (vasteBalk() && inst.tool !== 'hand') { clearTimeout(balkT); $('eiland').classList.add('vaag'); } }, true);   // schrijven: de balk meteen vaag; oplichten doet hij alleen als je de balk zelf aanraakt
 $('eiland').addEventListener('pointerdown', () => { if (vasteBalk()) balkWek(); }, true);
