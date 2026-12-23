@@ -281,6 +281,7 @@ svg[data-fase="1"] .gk,svg[data-fase="2"] .gk{opacity:0!important}svg .gkn{opaci
 @keyframes schrijf{from{clip-path:inset(-10px 100% -10px -10px)}to{clip-path:inset(-10px -10px -10px -10px)}}
 .stap.nieuw{background:linear-gradient(90deg,#fff3c4,#fff3c400 70%);border-radius:8px}
 span.kader{display:inline-block;border:3px solid var(--klei);border-radius:12px;padding:2px 16px;font-weight:800}
+.zonderkader span.kader{display:inline;border:0;border-radius:0;padding:0}   /* opgave met zonderKader: het antwoord is alleen vet en staat onder de berekening */
 .schrijfruimte{height:220px}
 .leegvlak{height:900px}.blok.leeg:last-child .leegvlak{min-height:var(--schermH,900px)}
 .blok.assen{display:flex;justify-content:center;padding-bottom:30px}
@@ -1145,9 +1146,9 @@ html.duo-toestel body.duo #duoSleep.stil{opacity:1}html.duo-toestel body.duo #du
 html.duo-toestel body.duo:not(.duo-vol):not(.duo-dicht) #duoSleep{top:calc(var(--balk) + var(--sat));bottom:0;height:auto;margin-top:0;background:linear-gradient(90deg,transparent 12px,#cfc6b4 12px,#cfc6b4 14px,transparent 14px)}
 html.duo-toestel body.duo:not(.duo-vol):not(.duo-dicht) #duoSleep i{position:absolute;left:7px;top:calc(50% + 26px - (var(--balk) + var(--sat)) / 2);margin-top:-28px}html.duo-toestel #begin .bg-zweef button{color:#5f6f4a}html.duo-toestel #begin .bg-zweef button:not(.bg-nieuw) svg,html.duo-toestel #begin .bg-zweef button:not(.bg-nieuw) svg *{fill:#5f6f4a!important;stroke:none!important}html.duo-toestel #begin .bg-zweef .bg-nieuw svg{stroke:#5f6f4a}
 /* iPhone Duo, rooster over het hele scherm: naar het bord, Meer en Nieuw bord in één balkje recht onder de klok, met dezelfde achtergrond als de klok en wifi (midden op 42 px van de rand) */
-html.duo-toestel.duo-vast body.duo-vol #begin .bg-zweef{gap:0;padding:4px 0;width:47px;border-radius:24px;background:#f3efe4e6;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}html.duo-toestel.duo-vast body.duo.duo-vol #begin .bg-zweef{right:18px}
-html.duo-toestel.duo-vast body.duo-vol #begin .bg-zweef button{display:grid;place-items:center;padding:0;width:47px;height:46px;border:0;border-radius:23px;background:none;box-shadow:none}html.duo-toestel.duo-vast body.duo-vol #begin .bg-zweef button:active{background:#5f6f4a22}
-html.duo-toestel.duo-vast body.duo-vol #begin .bg-zweef #bgNaarBord svg{width:26px;height:26px}html.duo-toestel.duo-vast body.duo-vol #begin .bg-zweef #bgNaarBord svg *{fill:none!important;stroke:#5f6f4a!important;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}html.duo-toestel.duo-vast body.duo.duo-vol #duoSleep{right:29px}
+html.duo-toestel body.duo-vol #begin .bg-zweef{gap:0;padding:4px 0;width:47px;border-radius:24px;background:#f3efe4e6;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}html.duo-toestel body.duo.duo-vol #begin .bg-zweef{right:15.5px}html.duo-toestel.duo-vast body.duo.duo-vol #begin .bg-zweef{right:18px}
+html.duo-toestel body.duo-vol #begin .bg-zweef button{display:grid;place-items:center;padding:0;width:47px;height:46px;border:0;border-radius:23px;background:none;box-shadow:none}html.duo-toestel body.duo-vol #begin .bg-zweef button:active{background:#5f6f4a22}
+html.duo-toestel body.duo-vol #begin .bg-zweef #bgNaarBord svg{width:26px;height:26px}html.duo-toestel body.duo-vol #begin .bg-zweef #bgNaarBord svg *{fill:none!important;stroke:#5f6f4a!important;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}html.duo-toestel.duo-vast body.duo.duo-vol #duoSleep{right:29px}
 /* terug naar het rooster: een agenda-icoontje, zonder vlak en in het groen van de andere knoppen */
 #beginKnop .roosterik{display:none}html.duo-toestel #balk #beginKnop{width:44px;padding:0;justify-content:center;border:0;background:none;color:var(--acc)}html.duo-toestel #balk #beginKnop svg{display:none}html.duo-toestel #balk #beginKnop .roosterik{display:block;width:28px;height:28px;margin:-1px 0 0;stroke:currentColor;stroke-width:1.85}
 html.duo-toestel #eilandKop{order:99}html.duo-toestel body.eiland #eiland{padding:4px 3px 0}   /* het greepje onderaan: bovenaan zitten de klok en wifi */
@@ -1206,6 +1207,8 @@ html.telefoon #passerVenster .pvkop b{display:none}html.telefoon #passerVenster.
 .alleen-duo{display:none}html.duo-toestel .alleen-duo:not([hidden]){display:block}html.duo-toestel .niet-duo{display:none}
 #balk .duo-uit{display:none!important}#balk.duo-krap{gap:1px;padding-left:3px}#balk.duo-krap .groep{padding:0 2px;gap:0}#balk.duo-krap .ik{width:40px}
 html.duo-toestel #huisKnop{transition:opacity .5s ease}html.duo-toestel #huisKnop.stil{transition:opacity 1.2s ease}
+/* de knoppen los op het bord: alleen het icoontje, zonder rondje, net als bij het rooster */
+html.duo-toestel :is(#stapZweef #stapTerug.ik.stapk,#eilandTerug,body>#huisKnop){background:none;border:0;box-shadow:none}html.duo-toestel :is(#stapZweef #stapTerug.ik.stapk,#eilandTerug,body>#huisKnop):active{background:#5f6f4a22}html.duo-toestel :is(#eilandTerug,body>#huisKnop) svg{width:25px;height:25px}html.duo-toestel #stapZweef #stapTerug.ik.stapk svg{width:24px;height:24px}
 body.duo{--duoL:50vw}html.duo-toestel body.duo:not(.duo-dicht):not(.duo-vol){--duoL:33.333vw}body.duo.duo-dicht{--duoL:0px}body.duo.duo-vol{--duoL:100vw}
 body.duo #balk,body.duo #bord{left:var(--duoL)}
 body.duo #duoKop{display:flex;position:fixed;left:0;top:0;width:var(--duoL);height:calc(52px + var(--sat));padding:var(--sat) 8px 0 calc(14px + env(safe-area-inset-left));box-sizing:border-box;align-items:center;gap:8px;background:var(--bg);z-index:962;border-right:1px solid var(--line)}
@@ -6455,6 +6458,12 @@ function vglHTML(t) {
 function kaderOnder(root = vel) {   // los eindantwoord: het kader onder het laatste is-teken van de berekening erboven
   root.querySelectorAll('.uitwerking .kader').forEach(k => {
     k.style.marginLeft = '';
+    if (k.closest('.zonderkader')) {   // zonder kader: een antwoord in woorden ("geen oplossing") begint onder het begin van de vergelijking erboven, als dat past
+      const l = k.closest('.stap > div'), st = l && l.parentElement, eigen = q => q && q.firstElementChild && q.firstElementChild.classList.contains('uitl-m'); if (!l || eigen(l) || l.querySelector('b.dlt')) return;
+      let v = l.previousElementSibling || st.previousElementSibling && st.previousElementSibling.lastElementChild; while (v && v.querySelector(':scope > .balr, :scope > .bogr, :scope > .bogv')) v = v.previousElementSibling || v.parentElement.previousElementSibling && v.parentElement.previousElementSibling.lastElementChild;
+      if (!eigen(v)) return; const rg = document.createRange(); rg.selectNodeContents(v); const x = [...rg.getClientRects()].filter(q => q.width > 1); if (!x.length) return;
+      const sch = l.getBoundingClientRect().width / (l.offsetWidth || 1) || 1, kr = k.getBoundingClientRect(), dx = (Math.min(...x.map(q => q.left)) - kr.left) / sch;
+      l.style.whiteSpace = 'nowrap'; const br = k.getBoundingClientRect(); l.style.whiteSpace = ''; if (dx > 1 && (br.right - l.getBoundingClientRect().left) / sch + dx < l.clientWidth) k.style.marginLeft = dx + 'px'; return; }
     if (k.querySelector('.dlk')) return;
     const st = k.closest('.stap'), vorig = st && st.previousElementSibling;
     if (!vorig || !vorig.classList.contains('stap')) return;
@@ -6568,13 +6577,14 @@ function deelInspring(el) {
       const eerst = d.firstChild;
       if (eerst && eerst.nodeType === 1 && eerst.matches('b.dlt')) { d.classList.add('dlr'); if (wit && n++) d.classList.add('dlwit'); aan = true; }
       else if (d.querySelector(':scope > .dlstop')) aan = false;
-      else if (d.querySelector('.kader')) aan = false;
+      else if (d.querySelector('.kader') && !el.classList.contains('zonderkader')) aan = false;
       else if (aan) d.classList.add('dlv');
     } };
   el.querySelectorAll('.stap > div > .bogr').forEach(b => { const st = b.closest('.stap'), voor = b.parentElement.previousElementSibling || st.previousElementSibling && st.previousElementSibling.lastElementChild; if (voor) { voor.classList.add('metboog'); if (/\)[\s\u2060]*\(/.test(voor.textContent)) voor.classList.add('metboogonder'); } });   // plek voor de pijltjes erboven
   el.querySelectorAll('.vraag').forEach(v => zet(v.querySelectorAll(':scope > div')));
   el.querySelectorAll('.uitwerking').forEach(u => zet(u.querySelectorAll('.stap > div'), true));
 }
+const blokKlasse = b => 'blok ' + b.soort + (b.soort === 'opgave' && (zoekOpgave(b.ref) || {}).zonderKader ? ' zonderkader' : '');
 function blokHTML(b) {
   if (b.soort === 'leeg') return `<button class="wegknop" title="Vel weghalen">✕</button><div class="leegvlak${papierKlasse(b.papier)}"${b.h ? ` style="height:${b.h}px"` : ''}></div>`;
   if (b.soort === 'assen') return `<button class="wegknop" title="Weghalen">✕</button>${grafiekSVG('x=-8..8 ; y=-6..6', 1000, 750)}`;
@@ -7148,7 +7158,7 @@ function zorgLegeOnder() {
 }
 function maakBlokEl(b) {
   const el = document.createElement('section');
-  el.className = 'blok ' + b.soort; el.dataset.id = b.id; el.innerHTML = blokHTML(b); deelInspring(el); berekendNaStap(el);
+  el.className = blokKlasse(b); el.dataset.id = b.id; el.innerHTML = blokHTML(b); deelInspring(el); berekendNaStap(el);
   return el;
 }
 /* berekende punten (snijpunten, nulpunten, toppen) staan meteen als stip in de figuur, maar hun coördinaten pas bij de stap
@@ -7254,7 +7264,7 @@ function tekenBlokken() {
   vel.innerHTML = '';
   for (const b of bordData.blokken) {
     const el = document.createElement('section');
-    el.className = 'blok ' + b.soort; el.dataset.id = b.id; el.innerHTML = blokHTML(b); deelInspring(el); berekendNaStap(el);
+    el.className = blokKlasse(b); el.dataset.id = b.id; el.innerHTML = blokHTML(b); deelInspring(el); berekendNaStap(el);
     vel.appendChild(el); zetStap(b, b.stap || 0, false);
     const vr = el.querySelector('.vraag'); if (vr) startAnims(vr, true);
   }
