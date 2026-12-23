@@ -2421,13 +2421,13 @@ function onderPas(root = vel) {
 let balNu = null;   // de beweging die nu loopt: { klaar() }
 function balKlaar() { if (balNu) balNu.klaar(); }
 function balSpeel(stap) {   // geeft true als deze stap zelf beweegt
-  if (ZACHT || !stap.animate) return false;
+  if (ZACHT) return false;
   const u = stap.closest('.uitwerking'), blok = stap.closest('.blok'), nieuw = stap.querySelector(':scope > div'); if (!u || !blok || !nieuw) return false;
   const alle = [...u.querySelectorAll('.stap > div')], k = alle.indexOf(nieuw), balVan = d => d && d.querySelector(':scope > .balr[data-beweeg]');
   const eigenBal = balVan(nieuw), bal = eigenBal || balVan(alle[k - 1]); if (!bal) return false;
   let e = alle.indexOf(bal.parentElement) - 1; while (e >= 0 && !eigenIs(alle[e])) e--; const eq = alle[e]; if (!eq || eq.querySelector('.breuk, .wortel, .acc') || nieuw.querySelector('.breuk, .wortel, .acc')) return false;
   const br = blok.getBoundingClientRect(), sc = br.width / blok.offsetWidth || 1, op = bal.dataset.op, delen = /^\s*:/.test(op), letter = /[a-z]/.test(op), ROOD = '#d62f2f';
-  const laag = document.createElement('div'); laag.className = 'ballaag'; const lopend = [];
+  const laag = document.createElement('div'); laag.className = 'ballaag'; const sporen = [];
   // een stukje van een regel nagemaakt, teken voor teken op zijn plek
   const maak = (tk, a, b) => { const rg = document.createRange(), T = []; let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (let i = a; i < b; i++) { if (/[\s\u2060\u200b]/.test(tk[i].c)) continue; rg.setStart(tk[i].n, tk[i].i); rg.setEnd(tk[i].n, tk[i].i + 1); const q = rg.getBoundingClientRect(); if (!q.width) continue;
@@ -2436,43 +2436,48 @@ function balSpeel(stap) {   // geeft true als deze stap zelf beweegt
     const el = document.createElement('div'); Object.assign(el.style, { left: x0 + 'px', top: y0 + 'px', width: x1 - x0 + 'px', height: y1 - y0 + 'px', color: T[0].c0.color });
     for (const o of T) { const i = document.createElement('i'); i.textContent = o.c; Object.assign(i.style, { left: o.x - x0 + 'px', top: o.y - y0 + 'px', height: o.h + 'px', lineHeight: o.h + 'px', fontFamily: o.c0.fontFamily, fontSize: o.c0.fontSize, fontWeight: o.c0.fontWeight, fontStyle: o.c0.fontStyle }); el.appendChild(i); }
     laag.appendChild(el); return { el, x0, x1, y0, y1 }; };
-  const ga = (o, kf, van, tot, ease = 'cubic-bezier(.4,0,.2,1)') => lopend.push(o.el.animate(kf, { duration: tot - van, delay: van, fill: 'both', easing: ease }));
+  // elk stukje heeft één spoor: [tijd, { o: zichtbaar, x, y, m: grootte, r: hoe rood }]. De app rekent elk beeld zelf uit: animaties van de browser stapelen gaat in Safari mis
+  const ga = (el, ...kf) => { const st = { o: 1, x: 0, y: 0, m: 1, r: 0 }; sporen.push({ el, kf: kf.map(([t, w]) => [t, Object.assign(st, w) && { ...st }]) }); };
+  const zet = t => { for (const { el, kf } of sporen) { let i = 0; while (i < kf.length - 1 && t >= kf[i + 1][0]) i++;
+      const A = kf[i][1], B = (kf[i + 1] || kf[i])[1], d = kf[i + 1] ? kf[i + 1][0] - kf[i][0] : 0; let f = d > 0 ? Math.max(0, Math.min(1, (t - kf[i][0]) / d)) : 0; f = f * f * (3 - 2 * f);
+      const w = k => A[k] + (B[k] - A[k]) * f; el.style.opacity = w('o'); el.style.transform = `translate(${w('x')}px,${w('y')}px) scale(${w('m')})`;
+      if (kf.some(k => k[1].r)) { const q = w('r'); el.style.color = `rgb(${Math.round(31 + 183 * q)},${Math.round(29 + 18 * q)},${Math.round(25 + 22 * q)})`; } } };
   const lees = l => { const tk = regelTekens(l), str = tk.map(t => t.c).join(''), i0 = str.indexOf('='), T = (a, b) => [...str.slice(a, b).matchAll(TERM)].map(m => ({ a: a + m.index, b: a + m.index + m[0].length, x: /[a-z]/.test(m[0]), t: m[0].replace(/[\s\u2060]/g, '').replace(/^\+/, '') })); return { tk, i0, kant: [T(0, i0), T(i0 + 1, str.length)] }; };
   const O = lees(eq); blok.appendChild(laag);
   let duur = 0;
   if (eigenBal) {   // de rode regel zelf: hij springt erin en de termen waar hij bij hoort kleuren even rood
-    O.kant.forEach(T => T.filter(t => delen || t.x === letter).forEach(t => { const c = maak(O.tk, t.a, t.b); if (!c) return; c.el.style.color = ROOD; ga(c, [{ opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 1, offset: .7 }, { opacity: 0 }], 0, 1100, 'linear'); }));
-    for (const e of bal.children) lopend.push(e.animate([{ opacity: 0, transform: 'translateY(-10px) scale(.6)' }, { opacity: 1, transform: 'translateY(0) scale(1.18)', offset: .65 }, { opacity: 1, transform: 'none' }], { duration: 480, fill: 'both', easing: 'ease-out' }));
+    O.kant.forEach(T => T.filter(t => delen || t.x === letter).forEach(t => { const c = maak(O.tk, t.a, t.b); if (c) ga(c.el, [0, { o: 0, r: 1 }], [280, { o: 1 }], [780, {}], [1100, { o: 0 }]); }));
+    for (const e of bal.children) ga(e, [0, { o: 0, y: -10, m: .6 }], [310, { o: 1, y: 0, m: 1.18 }], [480, { m: 1 }]);
     duur = 1100;
   } else {
     const N = lees(nieuw), is0 = maak(O.tk, O.i0, O.i0 + 1), is1 = maak(N.tk, N.i0, N.i0 + 1); if (!is0 || !is1) { laag.remove(); return false; }
-    const dx = is1.x0 - is0.x0, dy = (is1.y0 + is1.y1 - is0.y0 - is0.y1) / 2, T1 = 650, T2 = 1250, T3 = 1750, T4 = 2250, tr = (x, y, m = 1) => `translate(${x}px,${y}px) scale(${m})`;
-    ga(is0, [{ transform: tr(0, 0), opacity: 1 }, { transform: tr(dx, dy), opacity: 1 }], 0, T1); ga(is1, [{ opacity: 0 }, { opacity: 0 }], 0, T4); 
-    lopend.push(is0.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1, delay: T4 - 1, fill: 'forwards' }));
-    [0, 1].forEach(z => { const oud = O.kant[z], nw = N.kant[z].slice(), rood = bal.children[z], rt = regelTekens(rood), rc = maak(rt, 0, rt.length); let doel = null;
-      oud.forEach(t => { const c = maak(O.tk, t.a, t.b); if (!c) return; const raak = delen || t.x === letter;
+    // T1: de oude vergelijking is gezakt, T2: het rood raakt de term, T3: de term is veranderd, T4: alles is aangeschoven
+    const dx = is1.x0 - is0.x0, dy = (is1.y0 + is1.y1 - is0.y0 - is0.y1) / 2, T1 = 700, T2 = 1300, T3 = 1900, T4 = 2400, weg = 1, zak = [[T1 * .45, { x: dx * .5, y: dy * .5, o: .12 }], [T1, { x: dx, y: dy, o: 1 }]];   // zakken: bijna onzichtbaar waar hij langs het rood gaat
+    ga(is0.el, [0, {}], ...zak); is1.el.remove();
+    [0, 1].forEach(z => { const nw = N.kant[z].slice(), rt = regelTekens(bal.children[z]), rc = maak(rt, 0, rt.length); let doel = null;
+      O.kant[z].forEach(t => { const c = maak(O.tk, t.a, t.b); if (!c) return; const raak = delen || t.x === letter;
         const j = nw.findIndex(q => q.x === t.x), n = j < 0 ? null : maak(N.tk, nw[j].a, nw[j].b); if (j >= 0) nw.splice(j, 1);
-        ga(c, [{ transform: tr(0, 0) }, { transform: tr(dx, dy) }], 0, T1);
-        const van = n ? (z ? c.x0 - n.x0 : c.x1 - n.x1) + dx : 0;   // waar de nieuwe term begint: op de plek van de oude
         if (raak) { doel = doel || c;
-          lopend.push(c.el.animate([{ color: '#1f1d19' }, { color: ROOD }], { duration: 250, delay: T1, fill: 'forwards' }));
-          lopend.push(c.el.animate([{ transform: tr(dx, dy, 1), opacity: 1 }, { transform: tr(dx, dy, n ? 1.3 : 1.25), opacity: 1, offset: .35 }, { transform: tr(dx, dy, n ? .7 : 0), opacity: 0 }], { duration: T3 - T2 - 150, delay: T2, fill: 'forwards', easing: 'ease-in-out' }));
-          if (n) { ga(n, [{ opacity: 0, color: ROOD, transform: tr(van, 0, .6) }, { opacity: 1, color: ROOD, transform: tr(van, 0, 1.3), offset: .55 }, { opacity: 1, color: ROOD, transform: tr(van, 0, 1) }], T2 + 180, T3); lopend.push(n.el.animate([{ transform: tr(van, 0), color: ROOD }, { transform: tr(0, 0), color: '#1f1d19' }], { duration: T4 - T3, delay: T3, fill: 'forwards', easing: 'ease-in-out' })); }
-        } else if (n) { const rx = z ? n.x1 - c.x1 : n.x1 - c.x1;   // deze term verandert niet: hij schuift alleen aan (een + ervoor kan verdwijnen)
-          ga(n, [{ opacity: 0, transform: tr(dx - rx, 0) }, { opacity: 0, transform: tr(dx - rx, 0) }], 0, T3); lopend.push(n.el.animate([{ opacity: 1, transform: tr(dx - rx, 0) }, { opacity: 1, transform: tr(0, 0) }], { duration: T4 - T3, delay: T3, fill: 'forwards', easing: 'ease-in-out' }));
-          const plus = /^\+/.test(c.el.textContent) && !/^\+/.test(n.el.textContent);
-          if (plus) { [...c.el.children].slice(1).forEach(i => lopend.push(i.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1, delay: T3, fill: 'forwards' }))); lopend.push(c.el.firstChild.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: T3 - 200, fill: 'forwards' })); }
-          else lopend.push(c.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1, delay: T3, fill: 'forwards' }));
+          ga(c.el, [0, {}], ...zak, [T1 + 250, { r: 1 }], [T2, {}], [T2 + 150, { m: 1.25 }], [T2 + 330, { o: 0, m: n ? .7 : .1 }]);
+          const van = n ? (z ? c.x0 - n.x0 : c.x1 - n.x1) + dx : 0;   // de nieuwe term begint op de plek van de oude
+          if (n) ga(n.el, [0, { o: 0, x: van, m: .6, r: 1 }], [T2 + 250, {}], [T2 + 450, { o: 1, m: 1.25 }], [T3, { m: 1 }], [T4, { x: 0, r: 0 }]);
+        } else {
+          const plus = n && /^\+/.test(c.el.textContent) && !/^\+/.test(n.el.textContent), rx = n ? n.x1 - c.x1 : dx;   // deze term verandert niet: hij schuift aan (een + ervoor kan verdwijnen)
+          ga(c.el, [0, {}], ...zak, [T3, {}], [T3 + weg, { o: n ? 0 : 1 }]); if (plus) ga(c.el.firstChild, [0, {}], [T3 - 250, {}], [T3 - 50, { o: 0 }]);
+          if (n) ga(n.el, [0, { o: 0, x: dx - rx }], [T3, {}], [T3 + weg, { o: 1 }], [T4, { x: 0 }]);
         } });
       if (rc && doel) { const px = (doel.x0 + doel.x1) / 2 + dx - (rc.x0 + rc.x1) / 2, py = (doel.y0 + doel.y1) / 2 + dy - (rc.y0 + rc.y1) / 2;
-        ga(rc, [{ transform: tr(0, 0), opacity: 0 }, { transform: tr(0, 0), opacity: 1, offset: .02 }, { transform: tr(px * .85, py * .85), opacity: 1, offset: .8 }, { transform: tr(px, py, .8), opacity: 0 }], T1, T2 + 60, 'ease-in'); }
+        ga(rc.el, [0, { o: 0, r: 1 }], [T1, {}], [T1 + weg, { o: 1 }], [T2 - 100, { x: px * .9, y: py * .5 }], [T2 + 80, { x: px, y: py, m: .55, o: 0 }]);
+        ga(bal.children[z], [0, {}], [T1, {}], [T1 + weg, { o: .22 }], [T3, {}], [T4, { o: 1 }]); }   // het rood zelf is even vaag: zo zie je dat het naar beneden gaat
       else if (rc) rc.el.remove(); });
     stap.classList.add('balwacht'); duur = T4;
   }
-  const nu = { klaar() { if (balNu !== nu) return; balNu = null; clearTimeout(nu.t); stap.classList.add('balnu'); stap.classList.remove('balwacht'); lopend.forEach(a => { try { a.cancel(); } catch (_) {} }); laag.remove();
-    const kd = !eigenBal && stap.querySelector('.kader'); if (kd) kd.animate([{ borderColor: 'transparent' }, { borderColor: getComputedStyle(kd).borderTopColor }], { duration: 350 });
+  const nu = { klaar() { if (balNu !== nu) return; balNu = null; clearTimeout(nu.t); cancelAnimationFrame(nu.f); stap.classList.add('balnu'); stap.classList.remove('balwacht'); for (const { el } of sporen) el.style.opacity = el.style.transform = el.style.color = ''; laag.remove();
+    const kd = !eigenBal && stap.querySelector('.kader'); if (kd && kd.animate) kd.animate([{ borderColor: 'transparent' }, { borderColor: getComputedStyle(kd).borderTopColor }], { duration: 350 });
     requestAnimationFrame(() => requestAnimationFrame(() => stap.classList.remove('balnu'))); } };
-  balNu = nu; nu.t = setTimeout(() => nu.klaar(), duur + 20); return true;
+  const t0 = performance.now(), beeld = nuT => { if (balNu !== nu) return; const t = nuT - t0; if (t >= duur) return nu.klaar(); zet(Math.max(0, t)); nu.f = requestAnimationFrame(beeld); };
+  zet(0); nu.zet = zet; balNu = nu; nu.f = requestAnimationFrame(beeld); nu.t = setTimeout(() => nu.klaar(), duur + 1500);   // de klok is alleen voor als er geen beelden komen (app op de achtergrond)
+  return true;
 }
 
 /* ---------- formules uit een grafiek-regel ---------- */
