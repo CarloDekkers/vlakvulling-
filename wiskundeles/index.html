@@ -1990,7 +1990,7 @@ const PASSER_PC = DUO && !DUO_KLOK && !UA_MACTOUCH && !/Android|iPad|iPhone/i.te
 if (PASSER_PC) document.documentElement.classList.add('pvpc');
 const duoAan = () => DUO && innerWidth > innerHeight;
 // dichtvouwen of openvouwen: het scherm wordt een ander scherm (telefoon of groot); bewaren en opnieuw beginnen met de juiste indeling
-if (UA_IPHONE || UA_MACTOUCH) { let was = kleinScherm(); const kijk = () => { const nu = kleinScherm(); if (nu === was) return; was = nu; try { bewaarBordNu(); } catch (e) {} setTimeout(() => location.reload(), 200); }; addEventListener('resize', kijk);
+if (UA_IPHONE || UA_MACTOUCH) { let was = kleinScherm(); const kijk = () => { const nu = kleinScherm(); if (nu === was) return; was = nu; try { bewaarBordNu(); plekBewaar(); } catch (e) {} setTimeout(() => location.reload(), 200); }; addEventListener('resize', kijk);
   if (UA_IPHONE) { for (const t of [400, 1200, 3000]) setTimeout(kijk, t); addEventListener('pageshow', kijk); document.addEventListener('visibilitychange', () => { if (!document.hidden) kijk(); }); } }   // iPhone: bij het starten komt de echte schermmaat soms later en zonder resize; dan alsnog de juiste indeling
 const telDwars = () => TELEFOON && window.innerWidth > window.innerHeight;   // telefoon dwars: twee bladen naast elkaar, geen vaste vraag
 
@@ -7900,17 +7900,31 @@ let s = 1, dpr = 1, afdrukS = null;   // afdrukS: tijdens het maken van de afdru
 /* de plek op het bord: welk blad, en welke regel daarvan bovenaan in beeld staat. Wordt het bord smaller of breder (rooster of opgaven ernaast, draaien, een ander venster), dan blijft die plek staan.
    Hij wordt pas opnieuw gemeten als je zelf geschoven hebt: heen en weer wisselen eindigt dus altijd precies waar je was */
 let plek = null;
-function plekMeet() {
+function plekMeet(eigenSchuif) {
   if (afdrukS || !bord.clientHeight || plek && plek.s !== s) return;   // achter het overzicht op de telefoon is het bord er niet: dan blijft de laatste plek gelden
   const oud = plek && blokEl(plek.id), st = bord.scrollTop;
-  if (oud && (plek.b < 40 || Math.abs(st - plek.st) < 1.5 && Math.abs(visTop(oud) - plek.vt) < 1)) return;   // niet geschoven, of het bord was even helemaal weg
+  if (oud && (plek.b < 40 || !eigenSchuif && (plek.b !== bordB() || plek.h !== bord.clientHeight) || Math.abs(st - plek.st) < 1.5 && Math.abs(visTop(oud) - plek.vt) < 1)) return;   // niet geschoven, of het bord was even helemaal weg, of het kreeg net een andere maat (dan verschuift de browser het zelf)
   const bl = bladInBeeld(), el = bl && blokEl(bl.id); if (!el) { plek = null; return; }
   const vt = visTop(el), d = st - vt * s - schaalEl.offsetTop, vast = d < 0 && vt < 1;   // vast: de ruimte boven het eerste blad groeit niet mee
-  plek = { id: bl.id, d: vast ? d : d / s, vast, s, vt, st, b: bordB(), o: schaalEl.offsetTop };
+  plek = { id: bl.id, d: vast ? d : d / s, vast, s, vt, st, b: bordB(), h: bord.clientHeight, o: schaalEl.offsetTop };
 }
 function plekTerug() { const el = plek && blokEl(plek.id); if (el) bord.scrollTop = Math.max(0, visTop(el) * s + schaalEl.offsetTop + plek.d * (plek.vast ? 1 : s)); }
-function plekKlaar() { const el = plek && blokEl(plek.id); if (el) Object.assign(plek, { s, vt: visTop(el), st: bord.scrollTop, b: bordB(), o: schaalEl.offsetTop }); else plek = null; }
+function plekKlaar() { const el = plek && blokEl(plek.id); if (el) Object.assign(plek, { s, vt: visTop(el), st: bord.scrollTop, b: bordB(), h: bord.clientHeight, o: schaalEl.offsetTop }); else plek = null; }
 function plekHoud(f) { plekMeet(); const q = plek && { ...plek }; f(); if (q) { plek = q; plekTerug(); plekKlaar(); } }
+/* na schuiven meteen meten; en de plek bewaren, zodat het bord ook na een herstart (splitscreen, dichtvouwen, iOS die de app opruimt) staat waar het stond */
+{ let t = 0, t2 = 0; bord.addEventListener('scroll', () => { clearTimeout(t); clearTimeout(t2); const kijk = () => { if (plek && plek.b === bordB() && plek.h === bord.clientHeight) plekMeet(); else t2 = setTimeout(() => plekMeet(true), 500); plekBewaarLater(); }; t = setTimeout(kijk, 100); }, { passive: true }); }
+let plekT = 0, plekKlaarVoor = false;   // pas bewaren als de vorige plek teruggezet is
+const bordTeZien = () => { const b = document.body; return $('begin').hidden && !$('paneel').classList.contains('open') || duoAan() && b.classList.contains('duo') && !b.classList.contains('duo-vol'); };
+function plekBewaarLater() { clearTimeout(plekT); plekT = setTimeout(plekBewaar, 1200); }
+function plekBewaar() { clearTimeout(plekT); if (!plekKlaarVoor) return; const oud = opslag.lees('plek', null) || {}; plekMeet();
+  opslag.schrijf('plek', { les: bordData.lesId || '', id: plek ? plek.id : '', d: plek ? plek.d : 0, vast: !!(plek && plek.vast), open: bordTeZien(), stand: duoAan() && document.body.classList.contains('duo') ? duoStandNu() : oud.stand, kol: duoAan() && document.body.classList.contains('duo') ? (duo.kol === 'dicht' ? duo.kolWas : duo.kol) : oud.kol, t: Date.now() }); }
+addEventListener('pagehide', plekBewaar); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') plekBewaar(); });
+const plekLees = () => { const p = opslag.lees('plek', null); return p && p.id && p.les === (bordData.lesId || '') ? p : null; };
+function plekStart(p) { if (!p || !blokEl(p.id)) return false;
+  alleenBlad(); plek = { id: p.id, d: p.d, vast: p.vast, s: -1, vt: 0, st: 0, b: -1, h: -1, o: 0 }; schaal(false); lijnStrokenUit(); return true; }
+/* na herladen (niet na gewoon openen): meteen terug naar het bord, met de kolom ernaast zoals die stond */
+async function plekOpen() { const p = opslag.lees('plek', null), nav = (performance.getEntriesByType('navigation')[0] || {}).type; if (!p || !p.open || nav !== 'reload' || Date.now() - p.t > 18e5) return;
+  if (DUO && duoAan() && p.stand && p.stand !== 'vol') { duo.kol = duo.kolWas = p.kol || 'rooster'; if (p.stand === 'dicht') sluitBegin(); duoStand(p.stand); } else sluitBegin(); }
 function schaal(teken = true) {   // teken = false: de inkt pas tekenen als het bord ook op zijn nieuwe plek geschoven is (anders trilt het bij zoomen)
   const beschikbaar = bordB() - (bordB() > 900 ? 40 : 12);
   const L = strookL(), R = strookR(), tw = tweeAan(), breed = tw ? 2 * VELB + TGAT : VELB + (L + R) * STROOK, pasB = tw ? breed : VELB + (pasZij ? Math.min(L, pasZij[0]) + Math.min(R, pasZij[1]) : L + R) * STROOK;
@@ -13330,7 +13344,7 @@ for (const l of bordData.lijnen) if (l.y0 == null) grenzen(l);
 document.body.classList.toggle('streep', !!inst.streep); zetTool(inst.tool); toonPenKnop(); zetAchtergrond(inst.achtergrond); zetBalkPlek(inst.balk); zetZoom(inst.zoom);
 zetTool('hand');   // de app begint altijd met het handje (aanwijzen en schuiven)
 knoppenBij();
-laadEigen().then(() => { tekenBlokken(); vulBoeken(); requestAnimationFrame(bordBovenaan); naarBegin(true); wolkZetStatus(wolkStatus); if (wolk.soort) wolkNu(); });   // de app begint altijd met het beginscherm
+laadEigen().then(() => { tekenBlokken(); vulBoeken(); const pl = plekLees();   /* vóór naarBegin: die geeft een nieuw bord een nummer */ requestAnimationFrame(() => plekStart(pl) || bordBovenaan()); naarBegin(true).then(plekOpen).catch(() => {}).then(() => { plekKlaarVoor = true; }); wolkZetStatus(wolkStatus); if (wolk.soort) wolkNu(); });   // de app begint altijd met het beginscherm
 document.fonts && document.fonts.ready.then(schaal);
 if (!opslag.lees('uitlegGezien', false)) { opslag.schrijf('uitlegGezien', true); $('uitleg').showModal(); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
