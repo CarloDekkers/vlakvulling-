@@ -837,8 +837,8 @@ function teken() {
 function maak() {
   if ($('tiDlg')) return;
   const d = document.createElement('dialog'); d.id = 'tiDlg'; d.className = 'grdlg tidlg';
-  d.innerHTML = `<div class="dkop"><h2>Rekenmachine</h2><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="grbody"><div class="tibalk"><span>TI-30XS MultiView · ook met je eigen toetsenbord: cijfers, + − * / ^ ( ), Enter, Backspace, pijltjes, Esc</span><button id="tiWissen" title="Alles terug zoals nieuw (reset)">Reset</button><button id="tiBord" class="hoofd" title="Wat nu op het scherm staat als plaatje op het bord">Op het bord</button></div>
+  d.innerHTML = `<div class="dkop"><h2 title="Ook met je eigen toetsenbord: cijfers, + − * / ^ ( ), Enter, Backspace, pijltjes, Esc">Rekenmachine</h2><button class="ik" id="tiBord" title="Op het bord: wat nu op het scherm staat als plaatje"><svg viewBox="0 0 24 24"><path d="M12 3v11"/><path d="M7.5 9.5L12 14l4.5-4.5"/><path d="M4 14.5v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></button><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="grbody">
     <div class="grrij tirij"><div class="tihuls" id="tiHuls"><div class="tipad" id="tiPad">${padHTML()}</div></div><div class="tilcdhuls" id="tiLcdHuls"><div class="ti-lcd" id="tiLcd"></div></div></div></div>`;
   document.body.appendChild(d);
   d.querySelector('[data-sluit]').addEventListener('click', () => d.close());
@@ -847,7 +847,6 @@ function maak() {
   pad.addEventListener('pointerdown', e => { const b = e.target.closest('[data-t]'); if (!b) return; e.preventDefault(); ingedrukt = b; b.classList.add('in'); druk(b.dataset.t); });
   const los = () => { if (ingedrukt) ingedrukt.classList.remove('in'); ingedrukt = null; };
   pad.addEventListener('pointerup', los); pad.addEventListener('pointercancel', los); pad.addEventListener('pointerleave', los);
-  $('tiWissen').addEventListener('click', () => { if (confirm('De rekenmachine helemaal leegmaken (geheugen, lijsten, modus)?')) { resetAlles(); teken(); } });
   $('tiBord').addEventListener('click', naarBord);
   d.addEventListener('keydown', toetsenbord);
   window.addEventListener('resize', () => { if (d.open) maat(); });
@@ -871,14 +870,15 @@ function maat() {
   const tel = vw < 700 || (vb ? vb.height : innerHeight) < 500; d.classList.toggle('telti', tel);
   pad.style.transform = 'none'; huls.style.width = huls.style.height = ''; lh.style.width = lh.style.height = '';
   const w0 = pad.offsetWidth, h0 = pad.offsetHeight;
-  const overig = d.querySelector('.dkop').offsetHeight + d.querySelector('.tibalk').offsetHeight + (tel ? 22 : 46);   // kop, balk en marges
+  const overig = d.querySelector('.dkop').offsetHeight + (tel ? 22 : 84);   // kop en marges
   const H = Math.max(200, Math.min(vh - (tel ? 0 : vh * 0.06), 900) - overig - 6);
   const W = Math.max(240, Math.min(vw - (tel ? 8 : vw * 0.04), 1400) - 40);
   // altijd zoals de echte rekenmachine: het scherm boven het toetsenbord, even breed, ook als het apparaat liggend wordt gebruikt
   rij.classList.add('staand');
   const sc = Math.min(W / w0, (H - 12) / (h0 + 0.46 * w0)), LW = w0 * sc, LH = LW * 0.46;
   pad.style.transform = `scale(${sc.toFixed(4)})`; huls.style.width = w0 * sc + 'px'; huls.style.height = h0 * sc + 'px';
-  lh.style.width = LW + 'px'; lh.style.height = LH + 'px';
+  lh.style.width = LW + 'px'; lh.style.height = LH + 'px'; lh.style.padding = tel ? '' : (LW * 0.07).toFixed(1) + 'px';
+  d.style.width = tel ? '' : Math.max(246, Math.ceil(w0 * sc) + 40) + 'px';   // het venster past om de rekenmachine heen
   $('tiLcd').style.fontSize = (LH / 7.4) + 'px';
   teken();
 }
