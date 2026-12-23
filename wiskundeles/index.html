@@ -3093,7 +3093,7 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
       const anderen = asTeksten.map((u, k) => { if (k === i) return null; const v = u.match(/^<text x="([-\d.]+)" y="([-\d.]+)"[^>]*text-anchor="(middle|end|start)"[^>]*>([^<]+)<\/text>$/); if (!v) return null;
         const vw = 8.6 * v[4].length + 2, vx = +v[1]; return v[3] === 'start' ? [vx, vx + vw, +v[2] - 12, +v[2] + 2] : v[3] === 'middle' ? [vx - vw / 2, vx + vw / 2, +v[2] - 12, +v[2] + 2] : [vx - vw, vx, +v[2] - 12, +v[2] + 2]; }).filter(Boolean);
       const los = (dx, dy) => { const [l, r, tp, b] = box(dx, dy); return !anderen.some(a => l < a[1] + 9 && a[0] < r + 9 && tp < a[3] + 4 && a[2] < b + 4); };
-      const z = kand.find(([dx, dy]) => ok(dx, dy) && los(dx, dy)); if (z) asTeksten[i] = t.replace(/^<text x="[^"]*" y="[^"]*"/, `<text x="${x + (o.ruim && z[0] === w + 18 ? 18 : z[0])}" y="${y + z[1]}"`).replace('text-anchor="end"', o.ruim && z[0] === w + 18 ? 'text-anchor="start"' : 'text-anchor="end"'); }   // naar de andere kant van de y-as: dan links uitgelijnd
+      const z = kand.find(([dx, dy]) => ok(dx, dy) && los(dx, dy)); if (z) asTeksten[i] = t.replace(/^<text x="[^"]*" y="[^"]*"/, `<text x="${x + (o.ruim && z[0] === w + 18 ? 18 : z[0])}" y="${y + z[1]}"`).replace('text-anchor="end"', o.ruim && z[0] === w + 18 ? 'text-anchor="start"' : 'text-anchor="end"').replace(z[1] === -29 ? ' data-onder="1"' : '\u0000', ''); }   // naar de andere kant van de y-as: dan links uitgelijnd
   }
   s += Ps;
   // eigen streepjes op de assen met een naam (a, b, c, 4π): streepje, naam onder de x-as of links van de y-as, eventueel een stippellijn naar de grafiek
