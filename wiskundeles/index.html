@@ -1971,7 +1971,7 @@ const LDIKTES = [0.6, 1, 1.6];
 if (!(inst.lKleur < LKLEUREN.length)) inst.lKleur = 0; if (!(inst.lDikte < LDIKTES.length)) inst.lDikte = 1;
 const MKLEUREN = ['#f7d417', '#5fd35f', '#ff6fb5', '#5ab4ff', '#ffa43a', '#b98cff'];
 const MDIKTES = [2.6, 4.6, 8];          // markeerstift: × 4,5 = 12, 21 en 36 pixels breed
-const GUMMEN = [10, 18, 34];            // straal van de gum in schermpixels
+const GUMMEN = [10, 18, 34, 5], GUMRIJ = [3, 0, 1, 2];   // straal van de gum in schermpixels; de fijnste kwam er later bij (staat achteraan, zo blijft een bewaarde keuze kloppen) en staat in het paneel vooraan
 const LIJNSOORTEN = ['', 'streep', 'punt', 'streeppunt'];
 if (inst.v !== 2) { inst.dikte = Math.min(4, (inst.dikte ?? 1) + 1); inst.stippel = inst.stippel === true ? 'streep' : (inst.stippel || ''); inst.v = 2; }
 Object.assign(inst, Object.assign({ mKleur: 0, lKleur: 0, lDikte: 1, mDikte: 1, gum: 1, mRecht: false }, inst));
@@ -11584,7 +11584,7 @@ function vulKleuren() {
 if (document.fonts) document.fonts.ready.then(() => pasBalkAan());
 function toonPenKnop() {
   const el = $('dikteKnop').firstChild, mk = inst.tool === 'marker', gum = inst.tool === 'gum';
-  const d = gum ? [10, 16, 24][inst.gum] : mk ? [8, 12, 18][inst.mDikte] : [4, 6, 9, 13, 18][inst.dikte];
+  const d = gum ? [10, 16, 24, 6][inst.gum] : mk ? [8, 12, 18][inst.mDikte] : [4, 6, 9, 13, 18][inst.dikte];
   el.style.width = d + 'px'; el.style.height = (mk ? Math.round(d * 0.7) : d) + 'px'; el.style.borderRadius = mk ? '3px' : '50%';
   el.style.background = gum ? 'transparent' : 'currentColor'; el.style.border = gum ? '2px solid currentColor' : '0';
   if (inst.tool === 'laser') { el.style.width = el.style.height = [7, 9, 12][inst.lDikte] + 'px'; el.style.borderRadius = '50%'; el.style.background = 'currentColor'; el.style.border = '0'; el.style.boxShadow = '0 0 6px 2px currentColor'; $('dikteKnop').style.color = LKLEUREN[inst.lKleur]; }
@@ -11627,7 +11627,7 @@ function vulPenPaneel() {
   $('ppMDiktes').innerHTML = MDIKTES.map((d, i) => `<button class="pp-keuze${inst.mDikte === i ? ' aan' : ''}" data-pmd="${i}"><span style="display:block;width:34px;height:${Math.round(d * 2.2)}px;border-radius:3px;background:${MKLEUREN[inst.mKleur]};opacity:.75"></span></button>`).join('');
   $('ppMRecht').classList.toggle('aan', !!inst.mRecht);
   $('ppGumWat').innerHTML = [['', 'Hele lijn', '<path d="M2 14C8 2 14 2 20 10S34 18 42 6" stroke-dasharray="1 5"/>'], ['1', 'Stukje', '<path d="M2 14C6 6 9 4 13 5M30 14.500C35 14.500 39 11 42 6"/><circle cx="21.500" cy="10" r="6.500" stroke-width="1.600"/>']].map(([w, t, d]) => `<button class="pp-keuze pp-gumwat${!!inst.gumDeel === !!w ? ' aan' : ''}" data-pgw="${w}"><svg viewBox="0 0 44 20" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round">${d}</svg>${t}</button>`).join('');
-  $('ppGummen').innerHTML = GUMMEN.map((g, i) => `<button class="pp-keuze${inst.gum === i ? ' aan' : ''}" data-pg="${i}"><span style="display:block;width:${g + 4}px;height:${g + 4}px;border-radius:50%;border:2px solid currentColor"></span></button>`).join('');
+  $('ppGummen').innerHTML = GUMRIJ.map(i => [GUMMEN[i], i]).map(([g, i]) => `<button class="pp-keuze${inst.gum === i ? ' aan' : ''}" data-pg="${i}"><span style="display:block;width:${g + 4}px;height:${g + 4}px;border-radius:50%;border:2px solid currentColor"></span></button>`).join('');
 }
 function openPenPaneel() {
   const pp = $('penPaneel'), voor = inst.tool === 'marker' ? 'marker' : inst.tool === 'gum' ? 'gum' : inst.tool === 'laser' ? 'laser' : 'pen';
