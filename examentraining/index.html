@@ -805,7 +805,7 @@ dialog.pdfdlg{max-width:min(1100px,96vw);display:none;flex-direction:column;heig
       <li><b>parabool, derde- en vierdegraads en sinus aanpassen</b>: na het tekenen verschijnen bolletjes. Bij de sinus: met de eerste top schuif je de golf, met de tweede maak je hem breder of smaller. Sleep een oranje top hoger, lager of opzij, of sleep een blauw uiteinde om de grafiek breder of langer te maken. Later weer aanpassen: tik met je vinger op de grafiek.</li>
       <li><b>pijl</b>: teken de lijn en aan het eind in dezelfde streek een stukje terug, of teken later een punt (een V'tje) aan het eind van een lijn</li>
       <li><b>hoekteken</b>: teken een klein haakje in de hoek tussen twee lijnen; het komt precies in de hoek</li>
-      <li><b>hoekboogje</b>: teken een boogje in een hoek tussen twee lijnen (een losse boog blijft zoals je hem tekent); zet bij Meer "Graden bij hoekboogjes" aan om het aantal graden erbij te krijgen</li>
+      <li><b>hoekboogje</b>: teken een boogje in een hoek tussen twee lijnen (een losse boog blijft zoals je hem tekent); bij een rechte hoek wordt het een vierkantje, en verplaats je de figuur, dan gaat het mee; zet bij Meer "Graden bij hoekboogjes" aan om het aantal graden erbij te krijgen</li>
       <li><b>gelijke zijden</b>: een kort streepje dwars over een zijde wordt een net streepje</li>
       <li><b>assenstelsel met de knop</b>: tik in de bovenste balk op de knop met de assen en kies alle vier de kwadranten, alleen het eerste, of het eerste en tweede of eerste en vierde kwadrant. Onderin kies je het raster (lijntjes of puntjes), streepjes, getallen en van welk getal tot welk getal de assen lopen. Sleep het oranje bolletje om te verschuiven en het vierkantje om groter of kleiner te maken. Tik op <b>✓ Klaar</b>; later aanpassen doe je met de <b>hand</b>: tik op een as. Met de pen kun je gewoon in het assenstelsel tekenen zonder dat het verschuift.</li>
       <li><b>assenstelsel</b>: teken met <b>Vormen</b> een kruis (een lange horizontale en een lange verticale lijn). Kies onderin het raster (geen, licht, ruitjes, donker, puntjes), sleep de bolletjes om de assen langer te maken, het vierkantje om alles groter of kleiner te maken, het oranje bolletje om te verschuiven. Met <b>✓ Vast</b> staat het vast.</li>
@@ -6090,7 +6090,7 @@ $('figuurBalk').addEventListener('click', e => {
   if (f) { if (f.dataset.fig === figVan(greep)) return;
     const oud = greep, n = JSON.parse(JSON.stringify(oud)), nu = oud.pts.slice(0, -1), c = middenVan(nu), r = maatVan(nu, c), H = oud.bron && oud.bron.length === nu.length ? oud.bron.map(q => [c[0] + q[0] * r, c[1] + q[1] * r]) : nu;   // zoals je hem tekende
     const pts = figuurPts(H, f.dataset.fig); n.fig = f.dataset.fig; n.bron = bronVan(H, pts); n.pts = pts.concat([pts[0]]).map(q => [+q[0].toFixed(1), +q[1].toFixed(1)]); grenzen(n);
-    doe({ t: 'vervang', weg: [oud], erbij: [n] }); greep = n; tekenAlles(); tekenLive(); return; }
+    const mee = meeVan(oud); meeZet(n, mee); doe({ t: 'vervang', weg: [oud, ...mee.map(m => m.orig)], erbij: [n, ...mee.map(m => m.nieuw)] }); greep = n; tekenAlles(); tekenLive(); return; }
   if (!k) return; if (k.dataset.r === 'weg') { doe({ t: 'weg', lijnen: [greep] }); greep = null; tekenAlles(); } else greep = null; tekenLive();
 });
 function beeldBalkBij() { const b = $('beeldBalk'), aan = !!(greep && greep.vorm === 'beeld' && bordData.lijnen.includes(greep)); if (b.hidden === aan) b.hidden = !aan; }
@@ -6981,7 +6981,22 @@ function flauweBocht(q, L) {
 function inAssen(blok, x, y) { return bordData.lijnen.some(l => l.blok === blok && l.vorm === 'assen' && l.param && x > l.param.xa && x < l.param.xb && y > l.param.ya && y < l.param.yb); }
 /* een losse boog wordt niet netjes gemaakt: de streek blijft zoals hij getekend is. Alleen als het een hoekboogje tussen twee lijnen
    of een tak van een hyperbool bij getekende asymptoten wordt, telt hij; dat staat al vast bij het stilhouden, zodat de vorm bij het loslaten niet meer verspringt */
+/* een boogje in een scherpe hoek is bijna recht en vaak heel klein: het telt als het van been naar been loopt, overal even ver van het hoekpunt */
+function scherpBoogje(ruw, blok, top) {
+  if (blok == null || ruw.length < 3) return null;
+  const p = ruw.map(q => [q[0], q[1] - (top || 0)]), A = p[0], Z = p[p.length - 1], k = afst(A, Z), px = 1 / (s || 1); if (k < 6 * px || k > 90) return null;
+  const segs = segmenten(blok), H = hoekpuntBij([(A[0] + Z[0]) / 2, (A[1] + Z[1]) / 2], segs, 140); if (!H) return null;
+  const r0 = (afst(A, H) + afst(Z, H)) / 2, ri = q => Math.atan2(q[1] - H[1], q[0] - H[0]), hA = ri(A), hZ = ri(Z); if (r0 < 12 || r0 > 120) return null;
+  if (p.some(q => Math.abs(afst(q, H) - r0) > Math.max(0.25 * r0, 5 * px))) return null;
+  const rs = richtingenVan(H, segs, 14), dicht = (h, niet) => rs.filter(x => x !== niet).sort((x, y) => Math.abs(hverschil(x, h)) - Math.abs(hverschil(y, h)))[0], rA = dicht(hA), rZ = dicht(hZ, rA); if (rA == null || rZ == null) return null;
+  const d = hverschil(rZ, rA), g = Math.abs(d) * 180 / Math.PI, ruim = Math.max(8, 7 * px); if (g < 8 || g > 40) return null;
+  if (Math.abs(hverschil(hA, rA)) * r0 > ruim || Math.abs(hverschil(hZ, rZ)) * r0 > ruim) return null;
+  const m = hverschil((hA + hverschil(hZ, hA) / 2), rA) / d; if (m < 0.25 || m > 0.75) return null;   // een streepje op één been is geen boogje
+  const been = h => Math.max(...segs.flatMap(w => [w.a, w.b]).filter(q => afst(q, H) > 8 && Math.abs(hverschil(ri(q), h)) < 0.09).map(q => afst(q, H))); if (r0 > 0.6 * Math.min(been(rA), been(rZ))) return null;   // te ver weg: dat is een lijn
+  return { vorm: 'hoekboog', pts: hoekboogPts(H, rA, d, r0).map(q => [q[0], q[1] + (top || 0)]) };
+}
 function herken(ruw, blok, top) {
+  const hb = scherpBoogje(ruw, blok, top); if (hb) return hb;
   const v = herkenVorm(ruw, blok, top); if (!v || v.vorm !== 'boog') return v;
   const l = { blok, soort: 'pen', kleur: '#000', vorm: 'boog', pts: v.pts.map(q => [q[0], q[1] - (top || 0)]) }; if (blok != null) verfijn(l);
   return l.vorm === 'boog' ? null : v;
@@ -7458,7 +7473,8 @@ bord.addEventListener('pointerdown', e => {
     if (!h && dy != null && greep.vorm === 'beeld' && inst.tool === 'hand') { const q = greep.param; if (p[0] > q.x && p[0] < q.x + q.w && p[1] > q.y + dy && p[1] < q.y + q.h + dy) { h = { k: 'mv' }; beeldVast = [p[0] - q.x, p[1] - dy - q.y]; } }   // overal in de afbeelding kun je hem pakken
     if (h) {
       const nieuw = JSON.parse(JSON.stringify(greep)), i = bordData.lijnen.indexOf(greep);
-      bordData.lijnen[i] = nieuw; sleep = { pointer: e.pointerId, k: h.k, orig: greep, nieuw, dy }; greep = nieuw;
+      bordData.lijnen[i] = nieuw; sleep = { pointer: e.pointerId, k: h.k, orig: greep, nieuw, dy, mee: meeVan(greep) }; greep = nieuw;
+      for (const m of sleep.mee) bordData.lijnen[bordData.lijnen.indexOf(m.orig)] = m.nieuw;
       wijzers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType, t0: performance.now(), x0: e.clientX, y0: e.clientY });
       return;
     }
@@ -7847,7 +7863,7 @@ function tekenSchuifSymbool(x, y) {   // blauw rondje met vier pijltjes: verplaa
   lctx.stroke();
 }
 /* een bolletje slepen; kom je bij de rand van het bord, dan schuift het bord mee (ook naar boven, links en rechts) */
-function sleepNu() { if (!sleep || !sleep.laatst) return; const p = naarVel(sleep.laatst); sleepHandvat(sleep.nieuw, sleep.k, [p[0], p[1] - sleep.dy]); vraagTekenen(); }
+function sleepNu() { if (!sleep || !sleep.laatst) return; const p = naarVel(sleep.laatst); sleepHandvat(sleep.nieuw, sleep.k, [p[0], p[1] - sleep.dy]); meeZet(sleep.nieuw, sleep.mee); vraagTekenen(); }
 let randRaf = 0;
 function randSchuif() {
   if (randRaf || !sleep) return;
@@ -7888,8 +7904,8 @@ function eindeWijzer(e) {
     if (sl.nieuw.vorm === 'assen' && sl.nieuw.param) verhuisNaarBlok(sl.nieuw, sl.nieuw.param.oy);
     else if (sl.nieuw.vorm === 'beeld' && sl.nieuw.param) verhuisNaarBlok(sl.nieuw, sl.nieuw.param.y + sl.nieuw.param.h / 2);
     else if (vrijeVorm(sl.nieuw)) verhuisNaarBlok(sl.nieuw, vormKader(sl.nieuw.pts).cy);
-    if (JSON.stringify(sl.orig.pts) !== JSON.stringify(sl.nieuw.pts) || sl.orig.blok !== sl.nieuw.blok) { geschiedenis.push({ t: 'vervang', weg: [sl.orig], erbij: [sl.nieuw] }); toekomst.length = 0; knoppenBij(); bewaarBord(); }
-    else { const i = bordData.lijnen.indexOf(sl.nieuw); if (i >= 0) bordData.lijnen[i] = sl.orig; greep = sl.orig; }
+    if (JSON.stringify(sl.orig.pts) !== JSON.stringify(sl.nieuw.pts) || sl.orig.blok !== sl.nieuw.blok) { meeZet(sl.nieuw, sl.mee); geschiedenis.push({ t: 'vervang', weg: [sl.orig, ...sl.mee.map(m => m.orig)], erbij: [sl.nieuw, ...sl.mee.map(m => m.nieuw)] }); toekomst.length = 0; knoppenBij(); bewaarBord(); }
+    else { for (const m of [sl, ...sl.mee]) { const i = bordData.lijnen.indexOf(m.nieuw); if (i >= 0) bordData.lijnen[i] = m.orig; } greep = sl.orig; }
     tekenAlles(); zorgLegeOnder(); return;   // iets naar het laatste vel geschoven: ook dan een leeg vel eronder
   }
   if (pan) {
@@ -8058,6 +8074,65 @@ function richtingenVan(H, segs, ruim = 6) {   // de richtingen waarin lijnen van
   for (const g of segs) if (afstTotLijn(H, g.a, g.b) < ruim) { voeg(g.a); voeg(g.b); }
   return uit;
 }
+/* hoekboogjes, vierkantjes en streepjes die bij een figuur horen: ze gaan mee als je de figuur verplaatst, groter maakt of aan een hoek trekt */
+const RECHT = 6;   // zoveel graden mag een hoek van 90° afwijken voor een vierkantje
+const isRecht = d => { const g = Math.abs(d) * 180 / Math.PI; return inst.graden ? Math.round(g) === 90 : Math.abs(g - 90) <= RECHT; };   // staat het aantal graden erbij, dan alleen bij precies 90°
+const vierkantPts = (H, h1, h2, r) => { const z = Math.max(12, Math.min(28, 0.72 * r)), a = [z * Math.cos(h1), z * Math.sin(h1)], b = [z * Math.cos(h2), z * Math.sin(h2)]; return [[H[0] + a[0], H[1] + a[1]], [H[0] + a[0] + b[0], H[1] + a[1] + b[1]], [H[0] + b[0], H[1] + b[1]]]; };
+const hoekboogPts = (H, h, d, r) => Array.from({ length: 49 }, (_, i) => [H[0] + r * Math.cos(h + d * i / 48), H[1] + r * Math.sin(h + d * i / 48)]);
+function hoekVan(l, i, buiten) {   // hoek i van een figuur: hoekpunt, richting van het eerste been, draaiing naar het tweede been, kortste been
+  const dicht = l.vorm === 'veelhoek', P = dicht ? l.pts.slice(0, -1) : l.pts, n = P.length, H = P[i], A = P[(i + 1) % n], B = P[(i + n - 1) % n];
+  const h = Math.atan2(A[1] - H[1], A[0] - H[0]); let d = hverschil(Math.atan2(B[1] - H[1], B[0] - H[0]), h);
+  if (dicht) { const opp = P.reduce((t, q, k) => t + q[0] * P[(k + 1) % n][1] - q[1] * P[(k + 1) % n][0], 0); if (opp * d < 0) d -= Math.sign(d) * 2 * Math.PI; }   // de binnenkant
+  if (buiten) d -= Math.sign(d) * 2 * Math.PI;
+  return { H, h, d, kort: Math.min(afst(H, A), afst(H, B)) };
+}
+function cirkelDoor(P) {   // middelpunt en straal van een boogje (door begin, midden en eind)
+  const a = P[0], b = P[P.length >> 1], c = P[P.length - 1], D = 2 * (a[0] * (b[1] - c[1]) + b[0] * (c[1] - a[1]) + c[0] * (a[1] - b[1])), k = q => q[0] * q[0] + q[1] * q[1]; if (Math.abs(D) < 1e-6) return null;
+  const V = [(k(a) * (b[1] - c[1]) + k(b) * (c[1] - a[1]) + k(c) * (a[1] - b[1])) / D, (k(a) * (c[0] - b[0]) + k(b) * (a[0] - c[0]) + k(c) * (b[0] - a[0])) / D]; return { V, r: afst(V, a) };
+}
+function metGraden(l, H, r, h, d) {   // het aantal graden bij een hoekboogje of vierkantje
+  const hh = h + d / 2, groep = nieuwId(); l.groep = groep;
+  return { t: 'erbij', lijnen: [l, { blok: l.blok, soort: 'tekst', kleur: l.kleur, tekst: Math.round(Math.abs(d) * 180 / Math.PI) + '°', x: H[0] + (r + 28) * Math.cos(hh), y: H[1] + (r + 28) * Math.sin(hh), size: 24, groep }] };
+}
+function meeVan(l) {
+  const uit = []; if (!['veelhoek', 'lijnen'].includes(l.vorm) || !l.pts.every(Boolean)) return uit;
+  const dicht = l.vorm === 'veelhoek', n = l.pts.length - (dicht ? 1 : 0);
+  for (const x of bordData.lijnen) {
+    if (x === l || x.blok !== l.blok || x.soort !== 'pen' || !x.pts || !x.pts.length) continue;
+    if (x.vorm === 'hoekboog' || x.vorm === 'hoekteken') {
+      const P = x.pts, Z = P[P.length - 1]; if (P.length < 3 || !P.every(Boolean)) continue;
+      let V, r; if (x.vorm === 'hoekteken') { V = [P[0][0] + Z[0] - P[1][0], P[0][1] + Z[1] - P[1][1]]; r = x.hr || afst(V, P[0]) / 0.72; }
+      else { const c = cirkelDoor(P); if (!c) continue; V = c.V; r = c.r; }
+      const ri = q => Math.atan2(q[1] - V[1], q[0] - V[0]), h1 = ri(P[0]), h2 = ri(Z), hm = ri(P[P.length >> 1]);
+      for (let i = dicht ? 0 : 1; i < (dicht ? n : n - 1); i++) {
+        if (afst(l.pts[i], V) > 8) continue;
+        const o = [0, 1].map(b => hoekVan(l, i, b)).find(o => Math.abs(hverschil(o.h + o.d / 2, hm)) < 0.35); if (!o) continue;
+        const bij = (p, q) => Math.abs(hverschil(p, o.h)) < 0.25 && Math.abs(hverschil(q, o.h + o.d)) < 0.25; if (!bij(h1, h2) && !bij(h2, h1)) continue;
+        const buiten = Math.abs(hoekVan(l, i, 0).d - o.d) > 1e-6;
+        uit.push({ orig: x, i, buiten, r, hr: Math.max(r, x.hr || 0), kort: o.kort, vast: x.vorm === 'hoekteken' && !isRecht(o.d) });
+        if (x.groep) for (const t of bordData.lijnen) if (t.soort === 'tekst' && t.groep === x.groep) uit.push({ orig: t, bij: uit.length - 1 });
+        break;
+      }
+    } else if (x.vorm === 'streepje' || x.vorm === 'streepjes') {
+      const k = vormKader(x.pts), M = [k.cx, k.cy]; let b = null, bd = 6;
+      for (let i = 0; i + 1 < l.pts.length; i++) { const d = afstTotLijn(M, l.pts[i], l.pts[i + 1]); if (d < bd) { bd = d; b = i; } }
+      if (b == null) continue; const A = l.pts[b], B = l.pts[b + 1], L = afst(A, B) || 1;
+      uit.push({ orig: x, zij: b, M, t: ((M[0] - A[0]) * (B[0] - A[0]) + (M[1] - A[1]) * (B[1] - A[1])) / L / L, h: Math.atan2(B[1] - A[1], B[0] - A[0]) });
+    }
+  }
+  for (const m of uit) m.nieuw = JSON.parse(JSON.stringify(m.orig));
+  return uit;
+}
+function meeZet(l, mee) {
+  for (const m of mee) { const x = m.nieuw; x.blok = l.blok;
+    if (m.zij != null) { const A = l.pts[m.zij], B = l.pts[m.zij + 1], d = Math.atan2(B[1] - A[1], B[0] - A[0]) - m.h, c = Math.cos(d), z = Math.sin(d), X = [A[0] + m.t * (B[0] - A[0]), A[1] + m.t * (B[1] - A[1])];
+      x.pts = m.orig.pts.map(q => q ? [X[0] + c * (q[0] - m.M[0]) - z * (q[1] - m.M[1]), X[1] + z * (q[0] - m.M[0]) + c * (q[1] - m.M[1])] : null); }
+    else if (m.bij != null) { const o = mee[m.bij], w = o.nu, h = w.h + w.d / 2; x.x = w.H[0] + (w.r + 28) * Math.cos(h); x.y = w.H[1] + (w.r + 28) * Math.sin(h); x.tekst = Math.round(Math.abs(w.d) * 180 / Math.PI) + '°'; }
+    else { const o = m.nu = hoekVan(l, m.i, m.buiten); o.r = Math.min(m.hr, Math.max(0.45 * o.kort, m.r * o.kort / (m.kort || 1))); x.hr = +m.hr.toFixed(1);
+      if (m.vast || isRecht(o.d)) { x.vorm = 'hoekteken'; x.pts = vierkantPts(o.H, o.h, o.h + o.d, o.r); } else { x.vorm = 'hoekboog'; x.pts = hoekboogPts(o.H, o.h, o.d, o.r); } }
+    if (x.pts) x.pts = x.pts.map(q => q ? [+q[0].toFixed(1), +q[1].toFixed(1)] : null); grenzen(x);
+  }
+}
 function verfijn(l) {
   const gewoon = { t: 'erbij', lijnen: [l] };
   if (!l.vorm || l.soort === 'marker') return gewoon;
@@ -8092,10 +8167,11 @@ function verfijn(l) {
       const h1 = kies(w1), h2 = h1 == null ? null : kies(w2, h1);
       if (h1 != null && h2 != null) {
         const e1 = [Math.cos(h1), Math.sin(h1)], e2 = [Math.cos(h2), Math.sin(h2)], z = Math.max(12, Math.min(28, m));
-        l.pts = [[H[0] + z * e1[0], H[1] + z * e1[1]], [H[0] + z * (e1[0] + e2[0]), H[1] + z * (e1[1] + e2[1])], [H[0] + z * e2[0], H[1] + z * e2[1]]];
+        const dh = hverschil(h2, h1); if (Math.abs(Math.abs(dh) - Math.PI / 2) > 0.35) { l.vorm = 'hoekboog'; l.pts = hoekboogPts(H, h1, dh, m); }   // geen rechte hoek: een boogje
+        else l.pts = [[H[0] + z * e1[0], H[1] + z * e1[1]], [H[0] + z * (e1[0] + e2[0]), H[1] + z * (e1[1] + e2[1])], [H[0] + z * e2[0], H[1] + z * e2[1]]];
       }
     }
-    return gewoon;
+    if (l.vorm === 'hoekteken') return gewoon;
   }
   // 3. hoekboogje: een boogje (of een kort, bijna recht streepje) waarvan de uiteinden op twee lijnen
   //    liggen die in één punt samenkomen
@@ -8112,15 +8188,13 @@ function verfijn(l) {
       // van uiteinde naar uiteinde van de twee benen: dat is de derde zijde van een driehoek, geen hoekboogje
       const uiteinde = q => segs.some(g => [g.a, g.b].some(w => afst(w, H) > 8 && afst(w, q) < Math.max(8, 0.15 * r0))), derde = uiteinde(A) && uiteinde(Z);
       if (!derde && rA != null && rZ != null && rA !== rZ && Math.abs(dA - dZ) < 0.45 * r0 && r0 > 10 && r0 < max && Math.abs(d) > 25 * Math.PI / 180) {   // een hoekboogje alleen in een hoek groter dan 25°
-        const pts = []; for (let i = 0; i <= 48; i++) { const h = rA + d * i / 48; pts.push([H[0] + r0 * Math.cos(h), H[1] + r0 * Math.sin(h)]); }
-        l.pts = pts; l.vorm = 'hoekboog';
-        if (!inst.graden) return gewoon;
-        const g = Math.round(Math.abs(d) * 180 / Math.PI), hh = rA + d / 2, groep = nieuwId(); l.groep = groep;
-        const tekst = { blok: l.blok, soort: 'tekst', kleur: l.kleur, tekst: g + '°', x: H[0] + (r0 + 28) * Math.cos(hh), y: H[1] + (r0 + 28) * Math.sin(hh), size: 24, groep };
-        return { t: 'erbij', lijnen: [l, tekst] };
+        if (isRecht(d)) { l.pts = vierkantPts(H, rA, rA + d, r0); l.vorm = 'hoekteken'; l.hr = +r0.toFixed(1); }   // (bijna) 90°: een vierkantje
+        else { l.pts = hoekboogPts(H, rA, d, r0); l.vorm = 'hoekboog'; }
+        return inst.graden ? metGraden(l, H, r0, rA, d) : gewoon;
       }
     }
   }
+  if (l.vorm === 'hoekboog' && inst.graden && !l.groep) { const c = cirkelDoor(l.pts), ri = q => Math.atan2(q[1] - c.V[1], q[0] - c.V[0]), h = ri(l.pts[0]); return metGraden(l, c.V, c.r, h, 2 * hverschil(ri(l.pts[24]), h)); }
   if (l.vorm === 'lijn') {
     const len = afst(P[0], P[1]);
     // 4. streepje op een zijde (gelijke zijden): precies loodrecht in het midden van het streepje
