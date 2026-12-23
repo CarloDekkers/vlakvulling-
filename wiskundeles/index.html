@@ -235,7 +235,7 @@ body.twee #vel{background:transparent;box-shadow:none}body.twee .blok+.blok{bord
 #tweeVellen{position:absolute;left:0;top:0;transform-origin:0 0;display:none}body.twee #tweeVellen{display:block}
 #tweeVellen>div{position:absolute;width:1200px;background:#fff;box-shadow:0 2px 18px #5c54462a}#tweeVellen>div.rij{box-shadow:none}#tweeVellen>div.streep{border-top:2px dashed #e5dccb}
 .vraagLaag{position:fixed;z-index:6;overflow:hidden;background:#fff;pointer-events:none;display:none;box-shadow:0 10px 14px -8px #5c544655;contain:layout paint}
-.vraagLaag>.vraag{position:absolute;margin:0;transform-origin:0 0}
+.vraagLaag>.vraag{position:absolute;margin:0;transform-origin:0 0;line-height:1.45;color:#1f1d19}   /* zoals .blok: anders staat de figuur in de kopie hoger en liggen de stippen ernaast */
 .vraagLaag.lang>.vraag{border-radius:14px 14px 0 0}
 /* het lipje: onder de vaste vraag om hem in te klappen, bovenaan (ingeklapt) om hem weer uit te klappen */
 .vraagLip{position:fixed;z-index:6;display:none;width:72px;height:22px;margin:0;padding:0;border:1px solid #e3d8bf;border-top:0;border-radius:0 0 12px 12px;background:#f7f1e2;box-shadow:0 4px 8px -4px #5c544655;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
@@ -331,7 +331,7 @@ sub{font-size:.62em;vertical-align:-.3em;line-height:0}
 .mettp{position:relative}.tpd{position:absolute;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border-radius:50%;background:currentColor;box-shadow:0 0 0 2px #fff;pointer-events:none}.tpp.knip b{-webkit-text-stroke:.05em currentColor}.tpp.knip b,.tpd.knip{animation:tpknip .9s steps(1) infinite}@keyframes tpknip{0%{opacity:1}55%{opacity:.08}}@media (prefers-reduced-motion:reduce){.tpp.knip b,.tpd.knip{animation:none}}
 
 .tpj{display:inline-flex;align-items:flex-end;margin-left:auto}.juf{width:2.9em;height:3em;flex:none}.tpw{position:relative;display:inline-flex;flex-direction:column;gap:.15em;margin:0 0 .75em 1.2em;padding:.3em .85em .35em;font-size:.84em;background:#fff;border:2px solid #b9c39a;border-radius:1.15em;white-space:nowrap}.tpt{position:absolute;right:calc(100% - .08em);bottom:.6em;width:1.7em;height:.9em;overflow:visible}.tpz{font-size:.78em;white-space:normal;max-width:17em}
-.tpa{display:flex;flex-wrap:wrap;align-items:center;gap:0 .3em;min-height:2.4em;margin-top:.25em}.tpg:not(.nu){visibility:hidden}.tp sub{font-size:.55em;font-style:italic}.tp .breuk sub{line-height:1}.tp.af .tpp,.tp.af .k-blauw,.tp.af .k-rood,.tp.af .k-groen{color:inherit;-webkit-text-stroke:0}
+.tpvet{-webkit-text-stroke:.05em currentColor}.tpvet sub{-webkit-text-stroke-width:.03em}.tpa{display:flex;flex-wrap:wrap;align-items:center;gap:0 .3em;min-height:2.4em;margin-top:.25em}.tpg:not(.nu){visibility:hidden}.tp sub{font-size:.55em;font-style:italic}.tp .breuk sub{line-height:1}.tp.af .tpp,.tp.af .k-blauw,.tp.af .k-rood,.tp.af .k-groen{color:inherit;-webkit-text-stroke:0}
 .vhs{display:block;overflow:visible;margin:.2em 0 .3em}.vhs path{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.vhs text{font-family:inherit}.vhl{stroke-dasharray:1 1.2}.vhg.nu .vhl{transition:stroke-dashoffset .45s var(--d)}.vhg.nu .vhi{transition:opacity .3s var(--d)}.vhg:not(.nu) .vhl{stroke-dashoffset:1.1;opacity:0}.vhg:not(.nu) .vhi{opacity:0}.stap.nieuw .vh0 .vhl{animation:vhLijn .45s var(--d) both}.stap.nieuw .vh0 .vhi{animation:vhIn .3s var(--d) both}@keyframes vhLijn{from{stroke-dashoffset:1.1;opacity:0}1%{opacity:1}}@keyframes vhIn{from{opacity:0}}.vhs.knip .vhd{animation:vkKnip .8s .9s infinite}
 .blok.stil svg.grafiek *{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}   /* Animatie uit: meteen het eindbeeld */
 .vkknip{animation:vkKnip .8s .5s infinite}@keyframes vkKnip{0%,45%,100%{opacity:1}55%,90%{opacity:.08}}
@@ -2074,7 +2074,7 @@ function tabelHTML(t) {
   const kl = [...new Set(rijen.flat().map(c => (c.match(/^\[(rood|blauw|groen|oranje|paars)\][^\[]*\[\/\]$/) || [])[1]))];   // alles in één kleur: ook de lijntjes
   let h = `<span class="vtab${later.length ? ' tlater' : ''}${kl.length === 1 && kl[0] ? ' eenkl k-' + kl[0] : ''}" style="grid-template-columns:repeat(${n},auto)">`, i = 0;
   rijen.forEach((rij, ri) => { for (let k = 0; k < n; k++) { let c = rij[k] ?? ''; const gl = c.startsWith('!'); if (gl) c = c.slice(1).trim();
-    h += `<span class="${ri < rijen.length - 1 ? 'b ' : ''}${k < n - 1 ? 'r ' : ''}${gl ? 'gl' : ''}${later[ri * 99 + k] ? ' tlc' : ''}" style="--i:${i++}">${later[ri * 99 + k] ? `<span class="tli">${fmt(c)}</span>` : fmt(c) || '&nbsp;'}</span>`; } });
+    h += `<span class="${[ri < rijen.length - 1 && 'b', k < n - 1 && 'r', gl && 'gl', later[ri * 99 + k] && 'tlc'].filter(Boolean).join(' ')}" style="--i:${i++}">${later[ri * 99 + k] ? `<span class="tli">${fmt(c)}</span>` : fmt(c) || '&nbsp;'}</span>`; } });
   return h + '</span>';
 }
 const TK_HOEK = '<svg class="tk" viewBox="0 0 12 12"><path d="M10.6 .8 1.2 11.2H12" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linejoin="miter"/></svg>';
@@ -2570,13 +2570,13 @@ function tweePuntenHTML(naam, L, R, y, x, uit, uitleg, kleur, plek, docent) {
   return `<span class="tp"${plek ? ` data-plek="${esc(plek)}"` : ''}><span class="tpr">${punt(l, 'l', 'links')}${punt(g, 'r', 'rechts')}${docent === 'nee' ? '' : `<span class="tpj">${JUF}<span class="tpw"><svg class="tpt" viewBox="0 0 34 18" aria-hidden="true"><path d="M34 1Q20 8 1 12Q20 15 34 13" fill="#fff" stroke="#b9c39a" stroke-width="1.9" stroke-linejoin="round"/></svg>${uitleg ? '<span class="tpz">Zet het ene punt links en het andere rechts.</span>' : ''}<span>${fmt(`${naam} ${regel(y, x)}`.replace(/\[(?:rood|blauw|groen|\/)\]/g, ''))}</span></span></span>`}</span>`   // 'docent: nee': zonder de docente (na de eerste opgaven staat de formule er toch al onder)
     + `<span class="tpa"><span class="tpg" data-tp="1">${fmt(`${naam} ${regel(y, x)}`)}</span> <span class="tpg" data-tp="2">${fmt(breuk(g[1], l[1], g[0], l[0]))}</span> <span class="tpg" data-tp="3">${uit.split('=').map(q => fmt('= ' + q.trim())).join(' ')}</span></span></span>`; }
 /* de vier coördinaten gaan een voor een van het punt naar hun plek in de breuk: y rechts, y links, x rechts, x links; waar er een vandaan komt en waar hij hoort, knippert even */
-function tpSpeel(tp) {
+function tpSpeel(tp) {   // letter en getal knipperen samen en zijn even vet, het getal gaat vet naar zijn plek en is daarna weer gewoon
   if (ZACHT) return; const blok = tp.closest('.blok'), G = tp.querySelector('[data-tp="2"]'), KLS = '.k-blauw, .k-rood, .k-groen', D = [...G.querySelectorAll(KLS)], W = [...tp.querySelector('[data-tp="1"]').querySelectorAll(KLS)], B = ['.r [data-c=y]', '.l [data-c=y]', '.r [data-c=x]', '.l [data-c=x]'].map(q => tp.querySelector(q)); if (!blok || D.length !== 4 || W.length !== 4 || B.some(q => !q)) return;
-  const br = blok.getBoundingClientRect(), sc = br.width / blok.offsetWidth || 1, laag = document.createElement('div'); laag.className = 'ballaag'; const STAP = 1700, VL = 950, gang = (B[0].getBoundingClientRect().bottom + W[0].getBoundingClientRect().top) / 2;   // tussen de punten en de breuk door, niet over andere getallen heen
-  const V = D.map((d, i) => { const a = B[i].getBoundingClientRect(), b = d.getBoundingClientRect(), e = document.createElement('div'), c = getComputedStyle(d); e.textContent = d.textContent; Object.assign(e.style, { left: (b.left - br.left) / sc + 'px', top: (b.top - br.top) / sc + 'px', height: b.height / sc + 'px', lineHeight: b.height / sc + 'px', fontFamily: c.fontFamily, fontSize: c.fontSize, fontWeight: c.fontWeight, color: c.color, opacity: 0 }); laag.appendChild(e); return { e, x: (a.left + a.right - b.left - b.right) / 2 / sc, y: (a.top + a.bottom - b.top - b.bottom) / 2 / sc, m: (gang - (b.top + b.bottom) / 2) / sc }; });
+  const br = blok.getBoundingClientRect(), sc = br.width / blok.offsetWidth || 1, laag = document.createElement('div'); laag.className = 'ballaag'; const KN = 900, STAP = KN + 1100, VL = 950, gang = (B[0].getBoundingClientRect().bottom + W[0].getBoundingClientRect().top) / 2;   // tussen de punten en de breuk door, niet over andere getallen heen
+  const V = D.map((d, i) => { const a = B[i].getBoundingClientRect(), b = d.getBoundingClientRect(), e = document.createElement('div'), c = getComputedStyle(d); e.className = 'tpvet'; e.textContent = d.textContent; Object.assign(e.style, { left: (b.left - br.left) / sc + 'px', top: (b.top - br.top) / sc + 'px', height: b.height / sc + 'px', lineHeight: b.height / sc + 'px', fontFamily: c.fontFamily, fontSize: c.fontSize, fontWeight: c.fontWeight, color: c.color, opacity: 0 }); laag.appendChild(e); return { e, x: (a.left + a.right - b.left - b.right) / 2 / sc, y: (a.top + a.bottom - b.top - b.bottom) / 2 / sc, m: (gang - (b.top + b.bottom) / 2) / sc }; });
   blok.appendChild(laag); const f01 = q => { q = Math.max(0, Math.min(1, q)); return q * q * (3 - 2 * q); }, duur = 300 + STAP * 4;
-  const zet = t => V.forEach((v, i) => { const u = t - 300 - i * STAP, g = Math.max(0, Math.min(1, (u - 600) / VL)), er = u >= 600 + VL, kn = u > 0 && u < 600 ? (u % 300 < 150 ? .15 : 1) : 1; B[i].style.opacity = W[i].style.opacity = kn; v.e.style.opacity = u >= 600 && !er ? 1 : 0; v.e.style.transform = `translate(${v.x * (1 - f01((g - .22) / .56))}px,${g < .5 ? v.y + (v.m - v.y) * f01(g / .34) : v.m * (1 - f01((g - .66) / .34))}px)`; D[i].style.opacity = er ? 1 : 0; });
-  const nu = { zet, klaar() { if (balNu !== nu) return; balNu = null; clearTimeout(nu.t); cancelAnimationFrame(nu.f); laag.remove(); for (const e of [...D, ...B, ...W]) e.style.opacity = ''; } };
+  const zet = t => V.forEach((v, i) => { const u = t - 300 - i * STAP, g = Math.max(0, Math.min(1, (u - KN) / VL)), er = u >= KN + VL, kn = u > 0 && u < KN ? (u % 300 < 150 ? .15 : 1) : 1; B[i].style.opacity = W[i].style.opacity = kn; for (const e of [B[i], W[i]]) e.classList.toggle('tpvet', u > 0 && !er); v.e.style.opacity = u >= KN && !er ? 1 : 0; v.e.style.transform = `translate(${v.x * (1 - f01((g - .22) / .56))}px,${g < .5 ? v.y + (v.m - v.y) * f01(g / .34) : v.m * (1 - f01((g - .66) / .34))}px)`; D[i].style.opacity = er ? 1 : 0; });
+  const nu = { zet, klaar() { if (balNu !== nu) return; balNu = null; clearTimeout(nu.t); cancelAnimationFrame(nu.f); laag.remove(); for (const e of [...D, ...B, ...W]) { e.style.opacity = ''; e.classList.remove('tpvet'); } } };
   const t0 = performance.now(), beeld = q => { if (balNu !== nu) return; const t = q - t0; if (t >= duur) return nu.klaar(); zet(Math.max(0, t)); nu.f = requestAnimationFrame(beeld); };
   zet(0); balNu = nu; nu.f = requestAnimationFrame(beeld); nu.t = setTimeout(() => nu.klaar(), duur + 1500); }
 /* de gekozen punten in de figuur: een stip in de kleur van de lijn, die tegelijk met de (dan vette) coördinaten knippert tot de volgende tik; weg zodra a berekend is */
@@ -8149,6 +8149,7 @@ function vraagVastBij(opnieuw) {   // bij twee bladen naast elkaar: per kolom ee
   (twee ? [0, 1] : [0]).forEach(kol => vraagVastKolom(lagen[kol], twee ? vragen.filter(v => (TV(v.parentElement.dataset.id).x > 0 ? 1 : 0) === kol) : vragen, opnieuw));
 }
 function vraagVastKolom(laag, vragen, opnieuw) {
+  if (opnieuw === true) laag._bron = null;   // ook als hij nu ingeklapt of uit beeld is: bij het uitklappen een verse kopie
   const br = bord.getBoundingClientRect(), doel = br.top + 8;
   let kies = null;
   for (const v of vragen) {
@@ -8169,15 +8170,15 @@ function vraagVastKolom(laag, vragen, opnieuw) {
     if (onder - 40 * s < br.top + 30) { lip.style.display = 'none'; return; }
     Object.assign(lip.style, { display: 'flex', left: midden + 'px', top: br.top + 'px' }); return; }
   if (top + 8 + vh * s <= br.top) { laag.style.display = lip.style.display = 'none'; return; }
-  if (opnieuw === true || laag._bron !== v || laag._w !== w) {
+  if (laag._bron !== v || laag._w !== w) {
     const k = v.cloneNode(true); k.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
     laag.innerHTML = ''; laag.appendChild(k); laag._bron = v; laag._w = w; laag._knip = true; }
   const k = laag.firstChild;
   k.style.width = w + 'px'; k.style.left = 60 * s + 'px'; k.style.top = '8px'; k.style.transform = `scale(${s})`; k.style.setProperty('--vh', vh + 'px');
-  laag.classList.toggle('lang', vh < h - 1);
+  laag.classList.toggle('lang', vh < h - 1); if (laag.style.display !== 'block') laag._knip = true;   // was verborgen: het knipperen begint anders opnieuw en loopt dan niet gelijk
   Object.assign(laag.style, { display: 'block', left: vr.left - 60 * s + 'px', top: top + 'px', width: (w + 120) * s + 'px', height: 8 + vh * s + 'px',
     clipPath: top < br.top ? `inset(${br.top - top}px -20px -20px -20px)` : '' });
-  if (laag._knip) { laag._knip = false; knipGelijk(laag); }
+  if (laag._knip) { laag._knip = false; knipGelijk(laag); knipGelijk(v.parentElement); }
   const lt = top + 8 + vh * s - 1; lip.classList.add('open');   // het lipje onder de vraag: inklappen
   Object.assign(lip.style, { display: lt > br.top ? 'flex' : 'none', left: midden + 'px', top: Math.round(lt) + 'px' });
 }
