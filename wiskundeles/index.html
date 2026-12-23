@@ -1143,6 +1143,7 @@ html.duo-toestel #eiland.vast #huisKnop{position:static;border:0;background:none
 #eiland.vast .kleur:last-child{position:relative}#eiland.vast .kleur:last-child::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-5px 0 0 -4.5px;box-sizing:border-box;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);filter:drop-shadow(0 0 1px #0009)}   /* de vierde kleur kies je zelf */
 #eiland.vast>*{transition:opacity .5s ease}#eiland.vast.vaag :is(.ik,.kleur,#huisKnop:not([hidden]),#eilandWeg){opacity:.4}#eiland#eiland.vast.vaag :is(.ik,.kleur).aan{opacity:.8}#eiland.vast :is(.ik,.kleur,#eilandWeg){transition:opacity .5s ease}
 @media (min-width:521px) and (min-height:521px){html.duo-toestel.duo-vast body.duo .wegknop,html.duo-toestel.duo-vast body.eiland:not(.eiland-weg):not(.duo-klein) .wegknop{margin-right:86px}html.duo-toestel.duo-vast body.eiland.duo-staand:not(.eiland-weg):not(.duo-klein) .wegknop{margin-right:124px}}   /* het kruisje van een leeg blad: links van de klok en de balk */
+html.duo-toestel.duo-vast :is(#balkGreep,#meer [data-actie=balkPlek]){display:none!important}html.duo-toestel.duo-vast body.duo.duo-dicht #balk #beginKnop{margin-left:18px}   /* iPhone Duo: de knoppenbalk blijft boven, dus geen greepje; de agenda blijft vrij van de ronde schermhoek */
 html.duo-toestel.duo-vast #vooruit{display:none!important}   /* iPhone Duo: 'opnieuw' staat achter de drie puntjes (meerExtra) */
 html.duo-toestel body.duo-klein :is(#eiland,#eilandTerug){display:none!important}   /* Duo dichtgeklapt: niet tekenen, dus geen tekenbalk en geen potloodje (opengeklapt staand wel) */
 html.duo-toestel.duo-vast body.duo-staand #passerKop{padding-right:20vw}html.duo-toestel #passerVenster.vol{left:var(--pvL,0px)!important;width:calc(100vw - var(--pvL,0px))!important}html.duo-toestel.duo-vast body.duo #passerVenster.vol .pvkop{padding-right:84px}   /* staand en dichtgeklapt: de knoppen van de passer links van de klok */
@@ -11927,6 +11928,7 @@ $('importBestand').addEventListener('change', async () => {
 
 /* ================= menu Meer ================= */
 function zetBalkPlek(b) {
+  if (DUO && DUO_KLOK) b = '';   // iPhone Duo: de knoppenbalk staat altijd boven
   inst.balk = b || ''; bewaarInst();
   document.querySelectorAll('#balkKeuze span').forEach(x => x.classList.toggle('aan', x.dataset.b === inst.balk));
   sluitPenPaneel(); sluitAssenPaneel(); pasBalkAan(); schaal();
@@ -11940,7 +11942,7 @@ function zetBalkPlek(b) {
       : { left: '6px', top: r === 'onder' ? (innerHeight - B - 6) + 'px' : '6px', width: (innerWidth - 12) + 'px', height: B + 'px' }); };
   const start = e => {
     if (e.target.closest('button') || e.button > 0) return;
-    if (document.body.classList.contains('telefoon') || !e.target.closest('#balkGreep, #balk .ruimte, #balk .naam')) return;   // op een telefoon blijft de balk boven
+    if (document.body.classList.contains('telefoon') || DUO && DUO_KLOK || !e.target.closest('#balkGreep, #balk .ruimte, #balk .naam')) return;   // op een telefoon blijft de balk boven
     e.preventDefault(); sl = { id: e.pointerId, x: e.clientX, y: e.clientY, bezig: false }; $('balk').setPointerCapture(e.pointerId);
   };
   $('balk').addEventListener('pointerdown', start);
