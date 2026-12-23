@@ -278,7 +278,7 @@ span.kader{font-weight:700}
 .stap>div:has(>.strp) .breuk{margin-top:.5em;margin-bottom:.5em}   /* aan de breuk zelf: ook bij een afgebroken regel blijft er plek voor de rode getallen */
 .bogv{display:block;height:0}.stap:has(>div>.bogv){padding-top:0;padding-bottom:0}.stap>div:has(>.bogr[data-beweeg])+div{padding-top:5px;padding-bottom:5px}.bk,.bkf{transition:color .3s}.bogaan .bk.b0,.bogna .bk.b0,.bogaan.half .bkf{color:#1f5fd1}.bogaan:not(.half) .bk.b1,.bogna .bk.b1{color:#d62f2f}.bogna.half .bk.later,.bogna.half .breuk:has(.later){visibility:hidden}.bogaan .breuk:has(.b0),.bogna .breuk:has(.b0),.bogaan.half .breuk:has(.bkf){color:#1f5fd1}.bogaan:not(.half) .breuk:has(.b1),.bogna .breuk:has(.b1){color:#d62f2f}.half>.bogr path[data-t="1"]{display:none}.bogna.gedaan .bk,.bogna.gedaan .breuk:has(.bk){color:inherit;transition:none}#afdruk .bk{transition:none}.bogr svg{position:absolute;overflow:visible;pointer-events:none}.stap:has(>div>.bogr){padding-top:0;padding-bottom:0}.stap>div.metboog{padding-top:.8em}.stap>div.metboogonder{padding-bottom:.85em}.bwg{display:none}.stap:has(>div>.balr)+.stap:has(.kader){padding-top:9px}   /* "bogen:": pijltjes boven de haakjes van de regel erboven */
 .stap.zien.balwacht{opacity:0;transition:none}.stap.balnu{transition:none}.ballaag{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:3}.ballaag>div,.ballaag i{position:absolute;white-space:pre;line-height:1;font-style:normal}#afdruk .stap.balwacht{opacity:1}#afdruk .ballaag{display:none}   /* "balans beweeg:" de vergelijking verandert voor je ogen */
-.stap.zien{opacity:1}.stap.gvstap,.gvm{display:none}
+.stap.zien{opacity:1}.stap:not(.zien){visibility:hidden;transition:none}.stap.gvstap,.gvm{display:none}
 svg[data-fase="1"] .gk,svg[data-fase="2"] .gk{opacity:0!important}svg .gkn{opacity:0}svg[data-knip][data-fase="2"] .gkn{animation:gvKnip 4.4s ease-in-out infinite backwards}svg[data-knip][data-fase="2"] .gkn[data-j="1"]{animation-delay:2.2s}@keyframes gvKnip{0%{opacity:0}12%{opacity:1}38%{opacity:1}50%{opacity:0}100%{opacity:0}}svg .gvh,svg .gvr{transition:opacity .5s}svg[data-fase="1"] .gvh,svg[data-fase="1"]:not([data-recht]) .gvr{opacity:0}svg.grafiek .gvb.wacht{opacity:0!important}
 .stap.zien.schrijf{animation:schrijf var(--duur,.9s) linear both}
 @keyframes schrijf{from{clip-path:inset(-10px 100% -10px -10px)}to{clip-path:inset(-10px -10px -10px -10px)}}
@@ -2520,7 +2520,7 @@ function onderPas(root = vel) {
 
 /* "balans beweeg: -3x": bij de volgende tik zakt de vergelijking een regel, valt de rode bewerking op de goede term en verandert die (5x wordt 2x, 3x valt weg) */
 let balNu = null;   // de beweging die nu loopt: { klaar() }
-function balKlaar() { if (balNu) balNu.klaar(); }
+function balKlaar() { if (balNu) balNu.klaar(); vel.querySelectorAll('.ballaag').forEach(e => e.remove()); }   // en nooit een losse laag laten liggen
 /* samennemen: staat er op deze regel hetzelfde als op die erboven, maar dan met gelijksoortige termen bij elkaar? Per kant de termen in leesvolgorde, met waar ze vandaan komen; anders null */
 const SAMENK = '#1f5fd1';   // blauw, en alleen de termen die aan de beurt zijn
 function samenTermen(eq, na) {
@@ -7585,7 +7585,7 @@ function zetStap(b, n, anim = true) {
   if (inst.vraagVast) { requestAnimationFrame(() => vraagVastBij(true)); setTimeout(() => vraagVastBij(true), 700); }   // ook de figuur in de vraag kan veranderen
   const el = blokEl(b.id); if (!el) return;
   balKlaar();
-  const st = el.querySelectorAll('.stap'), tot = telStappen(el); n = Math.max(0, Math.min(tot, n)); const vooruit = anim && n > (b.stap || 0); b.stap = n; const opg = b.soort === 'opgave' ? zoekOpgave(b.ref) : null, stil = !!(opg && opg.schakel && !b.anim); el.classList.toggle('stil', stil); if (b.soort === 'opgave') vraagKleurZet(el, opg, n, vooruit && !stil);
+  const st = el.querySelectorAll('.stap'), tot = telStappen(el); n = Math.max(0, Math.min(tot, n)); const vooruit = anim && n > (b.stap || 0), terug = n < (b.stap || 0); b.stap = n; const opg = b.soort === 'opgave' ? zoekOpgave(b.ref) : null, stil = !!(opg && opg.schakel && !b.anim); el.classList.toggle('stil', stil); if (b.soort === 'opgave') vraagKleurZet(el, opg, n, vooruit && !stil);
   const gvNu = [];   // gelijkvormig: welke tik van de figuur (1 getallen, 2 hoeken, 3 schuiven)
   const figs = [...el.querySelectorAll('.stap svg[data-fase]')].map(svg => ({ svg, i: +svg.closest('.stap').dataset.i }));
   figs.forEach(({ svg, i }, k) => {
@@ -7619,6 +7619,7 @@ function zetStap(b, n, anim = true) {
     s.classList.toggle('zien', zien);
     if (zien && (!was || !anim)) startAnims(s, !anim || stil); else if (!zien) stopAnims(s);
   });
+  if (terug) el.querySelectorAll('.uitwerking').forEach(u => { u.style.willChange = 'opacity'; requestAnimationFrame(() => requestAnimationFrame(() => { u.style.willChange = ''; })); });   // Safari liet een weggehaalde stap soms staan: dit stuk helemaal opnieuw tekenen
   weegZet(el, n, anim);
   el.querySelectorAll('.bogr[data-beweeg]').forEach(b => { if (b.parentElement._eq) bogStand(b.parentElement); });
   for (const svg of gvNu) if (svg.closest('.stap.zien')) startAnim(svg, !anim);
