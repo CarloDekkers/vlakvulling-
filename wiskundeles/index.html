@@ -2463,7 +2463,7 @@ function onderPas(root = vel) {
 let balNu = null;   // de beweging die nu loopt: { klaar() }
 function balKlaar() { if (balNu) balNu.klaar(); }
 /* samennemen: staat er op deze regel hetzelfde als op die erboven, maar dan met gelijksoortige termen bij elkaar? Per kant de termen in leesvolgorde, met waar ze vandaan komen; anders null */
-const SAMENK = ['#7a3ec8', '#14804a'];   // termen met een letter paars, losse getallen groen
+const SAMENK = '#1f5fd1';   // blauw, en alleen de termen die aan de beurt zijn
 function samenTermen(eq, na) {
   if (!na.firstElementChild || !na.firstElementChild.classList.contains('uitl-m') || eq.querySelector('.breuk, .wortel, .acc, sup') || na.querySelector('.breuk, .wortel, .acc, sup, .kader')) return null;
   const lees = l => { const tk = regelTekens(l), str = tk.map(t => t.c).join(''), i0 = str.indexOf('='); if (i0 < 0 || str.indexOf('=', i0 + 1) >= 0) return null;
@@ -2508,14 +2508,14 @@ function balSpeel(stap) {   // geeft true als deze stap zelf beweegt
     for (const i of I) i.style.left = parseFloat(i.style.left) - nl + 'px'; q.x0 += nl; q.el.style.left = q.x0 + 'px'; q.el.style.width = q.x1 - q.x0 + 'px'; };
   let duur = 0;
   if (sam) {   // van links naar rechts, zoals je het opschrijft: een losse term zakt gewoon, gelijksoortige termen zakken samen (10 − 6) en worden één term (4)
-    let t = 620, x = null, laatste = 0; const rijAf = (() => { const a = maak(sam.O.tk, sam.O.i0, sam.O.i0 + 1), b = maak(sam.N.tk, sam.N.i0, sam.N.i0 + 1), d = a && b ? b.y0 - a.y0 : 0; for (const q of [a, b]) if (q) q.el.remove(); return d; })(), fs = parseFloat(getComputedStyle(nieuw).fontSize), mx = v => (v.x0 + v.x1) / 2, my = v => (v.y0 + v.y1) / 2;
+    let t = 150, x = null, laatste = 0; const rijAf = (() => { const a = maak(sam.O.tk, sam.O.i0, sam.O.i0 + 1), b = maak(sam.N.tk, sam.N.i0, sam.N.i0 + 1), d = a && b ? b.y0 - a.y0 : 0; for (const q of [a, b]) if (q) q.el.remove(); return d; })(), fs = parseFloat(getComputedStyle(nieuw).fontSize), mx = v => (v.x0 + v.x1) / 2, my = v => (v.y0 + v.y1) / 2;
     const zak = (o, n, t0) => { ga(o.el, [0, { o: 0 }], [t0, {}], [t0 + 30, { o: 1 }], [t0 + 380, { x: mx(n) - mx(o), y: my(n) - my(o) }], [t0 + 440, { o: 0 }]); ga(n.el, [0, { o: 0 }], [t0 + 370, {}], [t0 + 430, { o: 1 }]); };
     for (const z of [0, 1]) { x = null;
       for (const { n, van, v } of sam.uit[z]) { const N = n && maak(sam.N.tk, n.a, n.b), V = van.map(q => maak(sam.O.tk, q.a, q.b)).filter(Boolean); if (n && !N || !V.length) continue;
         if (N && V.length === 1) { zak(V[0], N, t); t += 230; x = N.x1; continue; }
-        const K = SAMENK[v ? 0 : 1], by = N ? my(N) : my(V[0]) + rijAf, X0 = N ? N.x0 : (x == null ? V[0].x0 : x + .22 * fs); let lx = X0;
+        const K = SAMENK, by = N ? my(N) : my(V[0]) + rijAf, X0 = N ? N.x0 : (x == null ? V[0].x0 : x + .22 * fs); let lx = X0; t += 450;   // eerst even blauw op zijn oude plek
         for (const q of V) { q.el.style.color = K; const w = q.x1 - q.x0, doel = lx + w / 2; lx += w + .24 * fs;
-          ga(q.el, [0, { o: 0 }], [120, {}], [320, { o: 1 }], [t, {}], [t + 480, { x: doel - mx(q), y: by - my(q) }], [t + 900, {}], [t + 1080, { x: (N ? mx(N) : (X0 + lx) / 2) - mx(q), m: .6, o: 0 }]); }
+          ga(q.el, [0, { o: 0 }], [t - 450, {}], [t - 250, { o: 1 }], [t, {}], [t + 480, { x: doel - mx(q), y: by - my(q) }], [t + 900, {}], [t + 1080, { x: (N ? mx(N) : (X0 + lx) / 2) - mx(q), m: .6, o: 0 }]); }
         if (N) { const zw = maak(sam.N.tk, n.a, n.b); N.el.style.color = K; ga(N.el, [0, { o: 0, m: .6 }], [t + 940, {}], [t + 1100, { o: 1, m: 1.25 }], [t + 1280, { m: 1 }], [t + 1650, {}], [t + 1950, { o: 0 }]); ga(zw.el, [0, { o: 0 }], [t + 1650, {}], [t + 1850, { o: 1 }]); x = N.x1; laatste = t + 1960; }
         t += N ? 1200 : 1100; }
       if (!z) { const a = maak(sam.O.tk, sam.O.i0, sam.O.i0 + 1), b = maak(sam.N.tk, sam.N.i0, sam.N.i0 + 1); if (a && b) zak(a, b, t); t += 230; } }
