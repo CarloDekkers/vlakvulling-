@@ -209,8 +209,6 @@ span.kader{font-weight:700}
 .reken>.kol{column-count:2;column-gap:48px;column-fill:balance;column-rule:2px dotted #efe6d4}
 .reken>.kol+.kol{margin-top:18px;padding-top:18px;border-top:2px dotted #efe6d4}
 .reken>.kol .stap,.reken>.kol .kolblok{break-inside:avoid}
-.balr{position:relative;display:block;height:1.12em;margin:-.16em 0 -.1em;color:#d62f2f;font-size:.84em;font-weight:700;white-space:nowrap}.balr>span{position:absolute;top:0;left:0;line-height:1.12em}.balr>.br{left:5em}   /* "balans: -3x": klein en rood onder de vergelijking, aan beide kanten */
-.stap:has(>div>.balr){break-before:avoid;break-after:avoid;padding-top:0;padding-bottom:0}.bogr{position:relative;display:block;height:0}.bogr svg{position:absolute;overflow:visible;pointer-events:none}.stap:has(>div>.bogr){padding-top:0;padding-bottom:0}.stap>div.metboog{padding-top:.8em}.stap:has(>div>.balr)+.stap:has(.kader){padding-top:9px}   /* "bogen:": pijltjes boven de haakjes van de regel erboven */
 .stap.zien{opacity:1}
 .stap.zien.schrijf{animation:schrijf var(--duur,.9s) linear both}
 @keyframes schrijf{from{clip-path:inset(-10px 100% -10px -10px)}to{clip-path:inset(-10px -10px -10px -10px)}}
@@ -617,14 +615,6 @@ dialog.grdlg.telgr{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh
 .telgr .grrij{gap:10px;align-items:center;justify-content:center}.telgr.staand .grrij{flex-direction:column}.telgr.staand #grScherm{order:-1}
 .telgr:not(.staand) .dkop{position:absolute;top:calc(50% - var(--kolom, 100px));right:calc(env(safe-area-inset-right) + 8px);padding:0;min-height:0;z-index:2}.telgr:not(.staand) .dkop .ik{width:54px;height:54px;border-radius:14px}.telgr:not(.staand) .dkop h2{display:none}
 .telgr:not(.staand) .grbody{padding:10px 76px 8px 10px;height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center}.telgr:not(.staand) #grEmuBalk{top:calc(50% - var(--kolom, 100px) + 62px);right:calc(env(safe-area-inset-right) + 8px)}
-/* uitleg met de GR op een telefoon: dezelfde grote rekenmachine als bij zelf proberen; de uitleg en de knoppen staand eronder, liggend onder het scherm */
-.telgr:not(.emu) #grKeuze{padding:0 10px 6px}.telgr:not(.emu) #grKeuze button{padding:5px 11px;font-size:13px}
-.telgr:not(.emu) #grUitleg{font-size:16px;line-height:1.35;min-height:0;margin:0 0 6px;padding:6px 12px}
-.telgr:not(.emu) .grknoppen{flex-wrap:nowrap;gap:6px}.telgr:not(.emu) .grknoppen button{height:40px;min-width:38px;padding:0 9px;font-size:15px;flex:none}.telgr .grlang,.telgr:not(.staand) #grKeuze{display:none}@media (max-width:359px){.telgr:not(.emu) #grBegin{display:none}.telgr:not(.emu) #grUitleg{font-size:15px}}.telgr:not(.emu) .grknoppen .hoofd{min-width:0}
-.telgr:not(.emu) #grTempo,.telgr:not(.emu) .grknoppen>span:last-child{display:none}.telgr #grTeller{margin:0;font-size:13px;flex:1;min-width:3.4em;text-align:center;white-space:nowrap}
-.telgr.staand:not(.emu) .grrij{margin-bottom:8px}
-.telgr:not(.staand):not(.emu) .grbody{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:10px;row-gap:8px;align-content:center;justify-content:center}
-.telgr:not(.staand):not(.emu) .grknoppen{flex-wrap:wrap}.telgr:not(.staand):not(.emu) #grBegin{display:none}.telgr:not(.staand):not(.emu) .grrij{display:contents}.telgr:not(.staand):not(.emu) #grHuls{grid-row:1/3}.telgr:not(.staand):not(.emu) #grScherm{grid-column:2;align-self:end}.telgr:not(.staand):not(.emu) #grScherm+*{display:none}
 .telgr:not(.staand) #grEmuBalk{flex-direction:column;gap:8px}.telgr:not(.staand) #grEmuBalk button{width:54px;height:54px;padding:0;border-radius:14px;font-size:11px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 #grEmuBalk button svg{display:none}.telgr:not(.staand) #grEmuBalk button svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* afbeelding, PDF of plakken */
@@ -891,7 +881,7 @@ dialog.pdfdlg{max-width:min(1100px,96vw);display:none;flex-direction:column;heig
   <div class="grbody"><div id="grIntro"></div>
     <div class="grrij"><div class="gkhuls" id="grHuls"><div class="gkpad" id="grPad"></div></div><div id="grScherm"></div></div>
     <div><div id="grUitleg"></div>
-      <div class="grknoppen"><button id="grBegin" title="Naar het begin">⏮</button><button id="grTerug" title="Stap terug">◀</button><button id="grSpeel" class="hoofd">▶ Afspelen</button><button id="grVerder" title="Volgende toets">▶|</button><span id="grTeller"></span><button id="grTempo">Tempo: normaal</button><button id="grZelf" class="hoofd" title="Zelf de toetsen indrukken op een werkende rekenmachine">✎ Zelf<span class="grlang"> proberen</span></button><span style="color:var(--soft);font-size:14px;flex:1;min-width:180px">Of druk zelf op de toets met de rode stippellijn.</span></div>
+      <div class="grknoppen"><button id="grBegin" title="Naar het begin">⏮</button><button id="grTerug" title="Stap terug">◀</button><button id="grSpeel" class="hoofd">▶ Afspelen</button><button id="grVerder" title="Volgende toets">▶|</button><span id="grTeller"></span><button id="grTempo">Tempo: normaal</button><button id="grZelf" class="hoofd" title="Zelf de toetsen indrukken op een werkende rekenmachine">✎ Zelf proberen</button><span style="color:var(--soft);font-size:14px;flex:1;min-width:180px">Of druk zelf op de toets met de rode stippellijn.</span></div>
     </div>
     <div id="grEmuBalk"><button id="grEmuTerug">◀ Terug naar de uitleg</button><button id="grEmuReset" title="Y=, venster en geschiedenis leegmaken">Geheugen wissen</button><button id="grEmuBord" class="hoofd" title="Wat nu op het scherm staat als plaatje op het bord zetten (daarna verplaatsen en groter of kleiner maken)">Op het bord</button><button id="grEmuVol" hidden title="Volledig beeld"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Volledig</span></button><div id="grVolUitleg" hidden><b>Volledig beeld op de iPhone</b><p>Safari kan een website niet zelf over het hele scherm laten zien. Zet de app daarom op je beginscherm:</p><ol><li>Tik in Safari op <b>Deel</b> (het vierkantje met het pijltje omhoog).</li><li>Kies <b>Zet op beginscherm</b>.</li></ol><p>Open Examentraining daarna via het icoon op je beginscherm: dan zie je de GR zonder balken.</p><button id="grVolOk" class="hoofd">Oké</button></div><span>Ook met je eigen toetsenbord: cijfers, + − * / ^ ( ), x, Enter, Backspace, pijltjes, Esc = clear.</span></div>
   </div>
@@ -1423,7 +1413,6 @@ function lijnUit(root = vel) {
     for (const l of u.querySelectorAll('.stap > div, :scope > div')) {
       if (l.classList.contains('stap')) continue;
       if (u.classList.contains('uitwerking') && l.closest('.reken')) { klaar(); vorige = null; continue; }   // naast een figuur: per kolom (.reken)
-      if (l.querySelector(':scope > .balr, :scope > .bogr')) continue;   // staat onder of boven de vergelijking: breekt de rij niet
       const is = eigenIs(l), pijp = l.firstElementChild && l.firstElementChild.classList.contains('uitl-m');
       if (pijp && is && (vorige || groep.length)) { if (!groep.length) anker = vorige; groep.push({ l, is }); continue; }
       if (pijp && !is || !is && !l.querySelector('.acc') && l.querySelector('svg, canvas, img')) continue;   // een figuur of GR-scherm ertussen breekt de rij niet
@@ -1431,43 +1420,6 @@ function lijnUit(root = vel) {
     }
     klaar();
   });
-}
-
-/* "balans:" en "bogen:": precies onder de term (of boven de haakjes) van de vergelijking erboven */
-function regelTekens(l) {   // alle tekens van een regel met hun plek in de tekst, zonder het "a." ervoor
-  const w = document.createTreeWalker(l, NodeFilter.SHOW_TEXT), uit = []; let n;
-  while ((n = w.nextNode())) { if (n.parentElement.closest('.dlt')) continue; for (let i = 0; i < n.data.length; i++) uit.push({ c: n.data[i], n, i }); }
-  return uit; }
-function tekenVak(tk, a, b, l) {   // het vak om de tekens a tot b, in eigen eenheden gemeten vanaf de regel
-  const rg = document.createRange(), r0 = l.getBoundingClientRect(); let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-  for (let i = a; i < b; i++) { if (/[\s\u2060\u200b]/.test(tk[i].c)) continue; rg.setStart(tk[i].n, tk[i].i); rg.setEnd(tk[i].n, tk[i].i + 1);
-    for (const q of rg.getClientRects()) if (q.width) { x0 = Math.min(x0, q.left); x1 = Math.max(x1, q.right); y0 = Math.min(y0, q.top); y1 = Math.max(y1, q.bottom); } }
-  return x1 < x0 ? null : { x0: (x0 - r0.left) / s, x1: (x1 - r0.left) / s, y0: (y0 - r0.top) / s, y1: (y1 - r0.top) / s }; }
-const TERM = /[+−-]?[\s\u2060]*(?:\d+(?:,\d+)?[\s\u2060]*[a-z]?|[a-z])/g;
-function onderPas(root = vel) {
-  root.querySelectorAll('.uitwerking').forEach(u => { let eq = null;
-    for (const l of u.querySelectorAll('.stap > div')) {
-      const bal = l.querySelector(':scope > .balr'), bog = l.querySelector(':scope > .bogr');
-      if (!bal && !bog) { if (eigenIs(l)) eq = l; continue; }
-      if (!eq) continue;
-      const tk = regelTekens(eq), str = tk.map(t => t.c).join(''), i0 = str.search(/=/), r0 = l.getBoundingClientRect(), re = eq.getBoundingClientRect(), dx = (re.left - r0.left) / s, dy = (re.top - r0.top) / s;
-      if (bal) {
-        l.style.paddingLeft = '0'; const op = bal.dataset.op, delen = /^\s*:/.test(op), letter = /[a-z]/.test(op);
-        const zoek = (a, b) => { const T = [...str.slice(a, b).matchAll(TERM)].map(m => ({ a: a + m.index, b: a + m.index + m[0].length, x: /[a-z]/.test(m[0]) })); if (!T.length) return null;
-          const t = delen ? T[0] : T.find(q => q.x === letter); if (t) return tekenVak(tk, t.a, t.b, eq);
-          const e = tekenVak(tk, T[T.length - 1].a, T[T.length - 1].b, eq); return e && { x0: e.x1, x1: e.x1, erna: true }; };
-        [[bal.querySelector('.bl'), zoek(0, i0)], [bal.querySelector('.br'), zoek(i0 + 1, str.length)]].forEach(([e, v], k) => { if (!v) return; const w = e.offsetWidth; e.style.left = Math.round((dx + (v.erna ? v.x1 + 12 : k ? Math.max(v.x0, v.x1 - w) : v.x1 - w)) * 10) / 10 + 'px'; });   // rechts nooit over het is-teken heen
-      } else {
-        l.style.paddingLeft = '0'; const fs = parseFloat(getComputedStyle(eq).fontSize), P = []; let nr = 0;
-        for (const m of str.matchAll(/([+−-]?[\s\u2060]*\d+|[a-z]|[+−-])[\s\u2060]*\(([^()]*)\)/g)) {
-          const h = m.index + m[0].indexOf('('), f0 = tekenVak(tk, m.index + m[1].search(/[^\s\u2060+−-]|[+−-](?![\s\S])/), m.index + m[1].length, eq); if (!f0) continue;
-          const xa = (f0.x0 + f0.x1) / 2, top = f0.y0 + 0.07 * fs;
-          [...m[2].matchAll(TERM)].forEach((q, k) => { const v = tekenVak(tk, h + 1 + q.index, h + 1 + q.index + q[0].length, eq); if (!v) return;
-            const xb = (v.x0 + v.x1) / 2, hg = (0.5 + 0.3 * k) * fs, a = xa + (k ? 0 : 0.06 * fs), y = top, pk = 0.15 * fs, cx = xa + (xb - xa) * 0.82, hk = Math.atan2(hg * 1.33, xb - cx), p1 = h2 => [xb - pk * 1.35 * Math.cos(h2), y - pk * 1.35 * Math.sin(h2)].map(z => z.toFixed(1)).join(' ');
-            P.push(`<path d="M${a.toFixed(1)} ${y.toFixed(1)}C${(xa + (xb - xa) * 0.18).toFixed(1)} ${(y - hg * 1.33).toFixed(1)} ${cx.toFixed(1)} ${(y - hg * 1.33).toFixed(1)} ${xb.toFixed(1)} ${y.toFixed(1)}"/><path d="M${p1(hk - 0.5)}L${xb.toFixed(1)} ${y.toFixed(1)}L${p1(hk + 0.5)}"/>`); nr++; }); }
-        bog.innerHTML = nr ? `<svg width="10" height="10" style="left:${dx.toFixed(1)}px;top:${dy.toFixed(1)}px" fill="none" stroke="#d62f2f" stroke-width="${(fs * 0.062).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round">${P.join('')}</svg>` : '';
-      }
-    } });
 }
 
 /* ---------- formules uit een grafiek-regel ---------- */
@@ -3874,9 +3826,8 @@ function grOpen(regel, titel, hulp) {
 function grMaat() {
   // toetsenbord (geschaald met transform: werkt in Safari en Chrome gelijk) en scherm even hoog naast elkaar, en alles binnen het venster
   const d = $('grDemo'); if (!d.open) return;
-  const tel = TELEFOON; d.classList.toggle('telgr', tel);
+  const tel = TELEFOON && d.classList.contains('emu'); d.classList.toggle('telgr', tel);
   if (tel) return grMaatTel();
-  $('grUitleg').style.minHeight = ''; $('grUitleg').parentElement.style.width = '';
   d.classList.remove('staand'); $('grPad').style.width = ''; $('grHuls').parentElement.classList.remove('onder');
   const pad = $('grPad'), huls = $('grHuls'), sch = $('grScherm'), rij = huls.parentElement, R = 246 / 326;
   const w0 = pad.offsetWidth, h0 = pad.offsetHeight; if (!w0 || !h0) return;
@@ -3908,19 +3859,12 @@ function grMaatTel() {
   const vb = window.visualViewport, vw = vb ? vb.width : innerWidth, vh = vb ? vb.height : innerHeight, staand = vh >= vw;
   d.classList.toggle('staand', staand); rij.classList.remove('onder');
   const cs = getComputedStyle(d), bodyCs = getComputedStyle(rij.parentElement);
-  const demo = !d.classList.contains('emu'), blok = $('grUitleg').parentElement, kz = $('grKeuze');
   const W = vw - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - parseFloat(bodyCs.paddingLeft) - parseFloat(bodyCs.paddingRight) - (staand ? 0 : 66);   // liggend: rechts een kolom met sluiten en wissen
-  let H = vh - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (staand ? d.querySelector('.dkop').offsetHeight : 0) - parseFloat(bodyCs.paddingBottom) - (staand ? 4 : 12);
-  if (!demo) { $('grUitleg').style.minHeight = ''; blok.style.width = ''; }
-  if (demo && staand) { H -= (kz.hidden ? 0 : kz.offsetHeight) + grUitlegBlok(W) + 8; }   // uitleg en knoppen onder de rekenmachine
+  const H = vh - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (staand ? d.querySelector('.dkop').offsetHeight : 0) - parseFloat(bodyCs.paddingBottom) - (staand ? 4 : 12);
   pad.style.width = '340px'; const h0 = pad.offsetHeight, gap = 10;
   let sc, pw, SH;
-  if (demo && !staand) {   // toetsen links over de hele hoogte; rechts het scherm met de uitleg en de knoppen eronder
-    sc = H / h0; pw = Math.max(340, Math.min(W * 0.42 / sc, 440)); if (W - pw * sc - gap < 200) sc = Math.min(sc, (W - gap - 200) / pw);
-    const kol = W - pw * sc - gap, onder = grUitlegBlok(kol) + 8;
-    SH = Math.min(H - onder, kol * R);
-  } else if (staand) {   // scherm boven (zo breed als het kan, hooguit 40% van de hoogte), toetsen eronder over de hele breedte
-    SH = Math.min(W * R, H * (demo ? 0.38 : 0.42)); sc = Math.min((H - SH - gap) / h0, W / 340 * 1.25);
+  if (staand) {   // scherm boven (zo breed als het kan, hooguit 40% van de hoogte), toetsen eronder over de hele breedte
+    SH = Math.min(W * R, H * 0.42); sc = Math.min((H - SH - gap) / h0, W / 340 * 1.25);
     pw = Math.max(340, Math.min(W / sc, 560));
     if (pw * sc > W) sc = W / pw;
   } else {         // toetsen links, scherm rechts er direct naast en precies even hoog als de toetsen
@@ -3929,17 +3873,11 @@ function grMaatTel() {
     else pw = Math.min(pw, 470);
   }
   pad.style.width = pw + 'px'; const h1 = pad.offsetHeight;
-  if (!staand && !demo) { if (h1 * sc > H) sc = H / h1; SH = h1 * sc; }
+  if (!staand) { if (h1 * sc > H) sc = H / h1; SH = h1 * sc; }
   if (!staand) { const n = 1 + [...$('grEmuBalk').querySelectorAll(':scope>button')].filter(b => !b.hidden).length; d.style.setProperty('--kolom', (n * 54 + (n - 1) * 8) / 2 + 'px'); }
   pad.style.transform = `scale(${sc.toFixed(4)})`;
   huls.style.width = pw * sc + 'px'; huls.style.height = h1 * sc + 'px';
   sch.style.height = SH + 'px'; sch.style.width = SH / R + 'px';
-}
-/* de uitleg krijgt de hoogte van de langste stap, zodat de rekenmachine tijdens het afspelen niet verspringt */
-function grUitlegBlok(w) {
-  const el = $('grUitleg'), blok = el.parentElement, was = el.innerHTML; blok.style.width = w + 'px'; el.style.minHeight = '';
-  let m = 0; for (const s of grSpeler.st) { el.innerHTML = s.t ? regelHTML(s.t) : ''; m = Math.max(m, el.offsetHeight); }
-  el.innerHTML = was; el.style.minHeight = m + 'px'; return blok.offsetHeight;
 }
 window.addEventListener('resize', grMaat); if (window.visualViewport) visualViewport.addEventListener('resize', grMaat);
 function grToon(anim) {
@@ -4635,9 +4573,6 @@ function figNaast(regels, delen) {
 function regelHTML(r) {
   const gl = geenLabel; geenLabel = false;
   let t = r.trim().replace(/\broot\((\w{1,3}),\s+/g, 'root($1,');
-  // bewerking aan beide kanten, onder de vergelijking: "balans: -3x", "balans: +4", "balans: : 2" (onderPas zet hem onder de goede term); "bogen:" = pijltjes boven de haakjes
-  { const b = t.match(/^balans\s*:\s*(.+)$/i); if (b) { const h = fmt(b[1].replace(/^([+\-−:])\s*/, (m, c) => (c === '+' ? '+' : c === ':' ? ':' : '−') + '\u2009')); return `<span class="balr" data-op="${esc(b[1].trim())}"><span class="bl">${h}</span><span class="br">${h}</span></span>`; } }
-  if (/^bogen\s*:\s*$/i.test(t)) return '<span class="bogr"></span>';
   if (t.startsWith('|')) { regelHTML.pijp = true; vglSt.aan = false; keten.lhs = null; try { return '<span class="uitl-m"></span>' + regelHTML(t.slice(1).trim()); } finally { regelHTML.pijp = false; } }
   // "a ..." in de uitwerking: een deelletter als de vraag die deelvraag heeft en het de volgende is
   if (!gl && !keten.vraag && dlUit.letters.length) { const m = t.match(/^\*\*([a-p])\*\*\s+|^([a-p])(?:[.)]\s*|\s+(?![=<>≈≤≥≠∈+·:;,]|[\-−]\s|(?:even|oneven|negatief|positief|groter|kleiner|is|ligt)\b))/); const l = m && (m[1] || m[2]), j = l ? dlUit.letters.indexOf(l) : -1;
@@ -4832,7 +4767,6 @@ function deelInspring(el) {
       else if (d.querySelector('.kader')) aan = false;
       else if (aan) d.classList.add('dlv');
     } };
-  el.querySelectorAll('.stap > div > .bogr').forEach(b => { const st = b.closest('.stap'), voor = b.parentElement.previousElementSibling || st.previousElementSibling && st.previousElementSibling.lastElementChild; if (voor) voor.classList.add('metboog'); });   // plek voor de pijltjes erboven
   el.querySelectorAll('.vraag').forEach(v => zet(v.querySelectorAll(':scope > div')));
   el.querySelectorAll('.uitwerking').forEach(u => zet(u.querySelectorAll('.stap > div'), true));
 }
@@ -5680,7 +5614,7 @@ function schaal(teken = true) {   // teken = false: de inkt pas tekenen als het 
   vel.style.setProperty('--schermH', (bord.clientHeight / s) + 'px');   // het lege vel onderaan is minstens een scherm hoog: zo kun je het helemaal in beeld schuiven
   schaalEl.style.width = breed * s + 'px';
   zetVrij(breed * s, pasB * s);
-  naTerug(); rijIndeling(); naFiguur(); lvPas(vel); wortelPas(vel); ketenPas(); vglPas(); lijnUit(); kaderOnder(); onderPas();
+  naTerug(); rijIndeling(); naFiguur(); lvPas(vel); wortelPas(vel); ketenPas(); vglPas(); lijnUit(); kaderOnder();
   schaalEl.style.height = Math.max(vel.offsetHeight, bord.clientHeight / s) * s + 'px';
   strookMaat();
   maatCanvas(teken);
