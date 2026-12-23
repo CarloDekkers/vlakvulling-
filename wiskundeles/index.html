@@ -322,6 +322,7 @@ sub{font-size:.62em;vertical-align:-.3em;line-height:0}
 .k-rood{color:#d62f2f}.k-blauw{color:#1f5fd1}.k-groen{color:#1f8a4c}.k-oranje{color:#e07b12}.k-paars{color:#8a3fc4}
 .dk-blauw :is(.k-blauw,.k-groen,.k-paars),.vk.aan.dk-blauw{color:#1f5fd1}.dk-rood :is(.k-blauw,.k-groen,.k-paars),.vk.aan.dk-rood{color:#d62f2f}.dk-groen :is(.k-blauw,.k-groen,.k-paars),.vk.aan.dk-groen{color:#1f8a4c}.dk-oranje :is(.k-blauw,.k-groen,.k-paars),.vk.aan.dk-oranje{color:#c9660a}.dk-paars :is(.k-blauw,.k-groen,.k-paars),.vk.aan.dk-paars{color:#8a3fc4}
 .vk.aan,.stap:is(:has(.ivl),[class*="dk-"]) :is(.k-blauw,.k-groen,.k-paars,.k-rood){-webkit-text-stroke:.024em currentColor}.stap .kader :is(.k-blauw,.k-groen,.k-paars,.k-rood){-webkit-text-stroke:0}   /* een beetje vet */
+.vhs{display:block;overflow:visible;margin:.2em 0 .3em}.vhs path{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.vhs text{font-family:inherit}.vhl{stroke-dasharray:1 1.2}.vhg.nu .vhl{transition:stroke-dashoffset .45s var(--d)}.vhg.nu .vhi{transition:opacity .3s var(--d)}.vhg:not(.nu) .vhl{stroke-dashoffset:1.1;opacity:0}.vhg:not(.nu) .vhi{opacity:0}.stap.nieuw .vh0 .vhl{animation:vhLijn .45s var(--d) both}.stap.nieuw .vh0 .vhi{animation:vhIn .3s var(--d) both}@keyframes vhLijn{from{stroke-dashoffset:1.1;opacity:0}1%{opacity:1}}@keyframes vhIn{from{opacity:0}}
 .vkknip{animation:vkKnip .7s .5s 4}@keyframes vkKnip{0%,45%,100%{opacity:1}55%,90%{opacity:.08}}
 .weg{text-decoration:line-through;text-decoration-color:#e07b12;text-decoration-thickness:2px}em.c{font-style:italic}
 
@@ -2542,6 +2543,14 @@ function kgvSVG(g) {
     uit += `<g data-nr="${nr++}"${b === k ? ' class="kv"' : ''}><rect x="${(x + 1).toFixed(1)}" y="${3 + i * (H + 5)}" width="${(br - 2).toFixed(1)}" height="${H}" rx="5"/><text x="${(x + br / 2).toFixed(1)}" y="${(3 + i * (H + 5) + H / 2 + fs(g[i]) * .34).toFixed(1)}" font-size="${fs(g[i]).toFixed(1)}">${b}</text></g>`; }
   return `<svg class="kgvv" data-n="${nr}" viewBox="0 0 ${W + 6} ${y1 + 34}" style="aspect-ratio:${W + 6}/${y1 + 34}">${uit}<path class="kl" d="M${W + 3} 0V${y1 + 8}"/><text class="kt" x="${W + 3}" y="${y1 + 27}" font-size="20">kgv(${g.join(', ')}) = <tspan>${k}</tspan></text></svg>`; }
 /* "noemers: 6, 4": de snelle manier naar het kgv: 6 · 4 = 24, allebei deelbaar door 2, dus 24 : 2 = 12 (dezelfde blokjes en hetzelfde afspelen als bij het kgv) */
+/* 'verhouding: 5 omlaag 2 = 2/5': 5 → en 2 ↓, daaronder 1 → en 2/5 ↓. Bij de eerste 'verhouding+:' komt links het boogje ': 5' met de 1, bij de tweede rechts het boogje met de 2/5 */
+function verhoudingSVG(n, richting, v, uit) {
+  const Y = [27, 101], op = /hoog/.test(richting), B = '#1f5fd1', R = '#d62f2f', O = '#c9660a', d = s => `style="--d:${s}s"`;
+  const pijl = (x1, y1, x2, y2, kl, s) => { const h = x1 !== x2, z = Math.sign(x2 - x1 + y2 - y1); return `<path class="vhl" pathLength="1" ${d(s)} d="M${x1} ${y1}L${x2} ${y2}" stroke="${kl}"/><path class="vhi" ${d(s + .3)} d="${h ? `M${x2 - 9 * z} ${y2 - 7}L${x2} ${y2}L${x2 - 9 * z} ${y2 + 7}` : `M${x2 - 7} ${y2 - 9 * z}L${x2} ${y2}L${x2 + 7} ${y2 - 9 * z}`}" stroke="${kl}"/>`; };
+  const getal = (x, y, q, kl, s) => { const b = String(q).match(/^(\d+)\/(\d+)$/), T = (q, y, f) => `<text class="vhi" ${d(s)} x="${x}" y="${y}" font-size="${f}" text-anchor="middle" fill="${kl}">${q}</text>`; return b ? T(b[1], y - 5, 24) + `<path class="vhi" ${d(s)} d="M${x - 10} ${y}H${x + 10}" stroke="${kl}" stroke-width="2"/>` + T(b[2], y + 21, 24) : T(q, y + 10, 31); };
+  const boog = (x, k, s) => `<path class="vhl" pathLength="1" ${d(s)} d="M${x} ${Y[0]}C${x + 34 * k} ${Y[0] + 14} ${x + 34 * k} ${Y[1] - 14} ${x} ${Y[1]}" stroke="${O}"/><path class="vhi" ${d(s + .35)} d="M${x + 12 * k} ${Y[1] - 11}L${x} ${Y[1]}L${x + 13 * k} ${Y[1] + 2}" stroke="${O}"/><text class="vhi" ${d(s + .2)} x="${x + 33 * k}" y="${(Y[0] + Y[1]) / 2 + 9}" font-size="28" text-anchor="${k < 0 ? 'end' : 'start'}" fill="${O}">: ${n}</text>`;
+  const X = 104, Z = 208, rij = (i, a, b, s1, s2) => [getal(X, Y[i], a, B, s1) + pijl(X + 22, Y[i], X + 66, Y[i], B, s1 + .25), getal(Z, Y[i], b, R, s2) + pijl(Z + 26, Y[i] + (op ? 15 : -15), Z + 26, Y[i] + (op ? -15 : 15), R, s2 + .25)], a = rij(0, n, v, .1, .9), b = rij(1, 1, uit, .9, .9);
+  return `<svg class="vhs" viewBox="0 0 316 132" style="width:10.2em;aspect-ratio:316/132"><g class="vh0">${a.join('')}</g><g class="vhg" data-vh="1">${boog(X - 22, -1, .1)}${b[0]}</g><g class="vhg" data-vh="2">${boog(Z + 42, 1, .1)}${b[1]}</g></svg>`; }
 function noemersSVG(g) {
   const mee = g.filter((q, i) => g.indexOf(q) === i && !g.some(z => z > q && z % q === 0)), niet = mee.length > 1 ? g.filter(q => !mee.includes(q)) : []; if (niet.length) g = mee;   // 4, 2 en 3: de 2 zit al in de 4
   const ggd = (a, b) => b ? ggd(b, a % b) : a, k = g.reduce((a, b) => a * b / ggd(a, b)), p = g.reduce((a, b) => a * b, 1), H = 29, max = Math.max(...g), en = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' en ' + a[a.length - 1]; let x = 3, uit = '', nr = 0;
@@ -6488,6 +6497,7 @@ function regelHTML(r) {
   // bewerking aan beide kanten, onder de vergelijking: "balans: -3x", "balans: +4", "balans: : 2" (onderPas zet hem onder de goede term); "bogen:" = pijltjes boven de haakjes
   { const b = t.match(/^balans(\s+beweeg)?\s*:\s*(.+)$/i); if (b) { const h = fmt(b[2].replace(/^([+\-−:*])\s*/, (m, c) => (c === '+' ? '+' : c === ':' ? ':' : c === '*' ? '·' : '−') + '\u2009')); return `<span class="balr" data-op="${esc(b[2].trim())}"${b[1] ? ' data-beweeg="1"' : ''}><span class="bl">${h}</span><span class="br">${h}</span></span>`; } }
   { const v = t.match(/^((?:[a-p]\.\s+)?)invul(?:\s+(rood|ab))?\s*:\s*(.+?)\s*;;;\s*(.+)$/i); if (v) return invulHTML(regelHTML(v[1] + v[4]), v[3], v[2]); }
+  { const v = t.match(/^verhouding\s*:\s*(\d+)\s+(omlaag|omhoog)\s+(\d+)\s*=\s*(\d+(?:\/\d+)?)$/i); if (v) return verhoudingSVG(+v[1], v[2].toLowerCase(), +v[3], v[4]); }
   if (/^wit\s*:/i.test(t)) return regelHTML(t.replace(/^wit\s*:\s*/i, '')) + '<span class="witv"></span>';   // 'wit: …': een beetje ruimte boven deze regel
   if (/^beweeg\s*:/i.test(t)) return regelHTML(t.replace(/^beweeg\s*:\s*/i, '')) + '<span class="bwg"></span>';   // deze regel komt voor je ogen uit de regel erboven (herSpeel)
   { const b = t.match(/^bogen(\s+beweeg)?\s*:\s*$/i); if (b) return `<span class="bogr"${b[1] ? ' data-beweeg="1"' : ''}></span>`; if (/^bogen\s+verder\s*:\s*$/i.test(t)) return '<span class="bogv"></span>'; }
@@ -6724,7 +6734,7 @@ const FIGREGEL = /^\s*(?:[a-p]\.\s+)?(?:figuur(?:\s+rechts)?\s*:|(?:gr|ti30|graf
      driehoek+: CE=5                     (bij die tik: het uitgerekende getal in de figuur)
    Alleen wat verandert: getallen bij zijden en hoeken per stuk (CE=- haalt het weg), de andere onderdelen (licht:, recht:, lijn:, punt:, ...)
    in hun geheel (licht: - haalt het weg). Begint de regel met de punten (driehoek+: A(0,0) B(4,0) C(0,3) ; ...), dan is dat de hele figuur. Een eigen regel is een eigen tik; met '&' gebeurt het tegelijk met de regel ervoor. */
-const FIGPLUS = /^\s*(?:driehoek|grafiek|invul)\+\s*:/i;
+const FIGPLUS = /^\s*(?:driehoek|grafiek|invul|verhouding)\+\s*:/i;
 function figSamen(oud, plus) {
   if (/^\s*[A-Z](?:'|_\d)?\s*\(/.test(plus)) return plus.trim();   // begint met de punten: de hele figuur zoals er staat
   const d = x => x.split(';').map(y => y.trim()).filter(Boolean), [kop, ...rest] = d(oud);
@@ -6781,7 +6791,7 @@ function uitwerkingHTML(st) {
     for (let j = i + 1; j < st.length && !st[j].some(q => /^\s*(?:[a-p]\.\s+)?grafiek\s*:/i.test(q)); j++) for (const q of st[j]) if (GRPLUS.test(q)) { const w = q.replace(GRPLUS, '').trim(); if (/^lijn(?:en)?$/i.test(w)) lijn = j; else r += ` ; bij ${j}: ${w}`; }
     const h = regelHTML(r); return lijn ? h.replace(/data-later="1"/g, `data-stap="${lijn}"`) : h; };
   const invulPlus = (i, h) => { const j = st.findIndex((s, k) => k > i && s.some(q => /^\s*invul\+\s*:/i.test(q))); return h.replace('class="ivr"', j < 0 ? 'class="ivr nu"' : `class="ivr" data-stap="${j}"`); };
-  const regel = (i, r) => { if (WEEG.test(r)) return weegSVG(st, i, r); if (/^\s*(?:[a-p]\.\s+)?invul(?:\s+(?:rood|ab))?\s*:/i.test(r)) return invulPlus(i, regelHTML(r)); const h = /^\s*(?:[a-p]\.\s+)?grafiek\s*:/i.test(r) ? grafiekPlus(i, r) : regelHTML(r), c = fvs.get(i + '|' + r); if (!c) return h; const a = h.indexOf('<svg'), b = h.lastIndexOf('</svg>'); return a < 0 || b < 0 ? h : h.slice(0, a) + c + h.slice(b + 6); };
+  const regel = (i, r) => { if (WEEG.test(r)) return weegSVG(st, i, r); if (/^\s*verhouding\s*:/i.test(r)) { const js = st.flatMap((s, k) => k > i && s.some(q => /^\s*verhouding\+\s*:/i.test(q)) ? [k] : []); return regelHTML(r).replace(/class="vhg" data-vh="(\d)"/g, (m, k) => js[k - 1] == null ? 'class="vhg nu"' : `class="vhg" data-stap="${js[k - 1]}"`); } if (/^\s*(?:[a-p]\.\s+)?invul(?:\s+(?:rood|ab))?\s*:/i.test(r)) return invulPlus(i, regelHTML(r)); const h = /^\s*(?:[a-p]\.\s+)?grafiek\s*:/i.test(r) ? grafiekPlus(i, r) : regelHTML(r), c = fvs.get(i + '|' + r); if (!c) return h; const a = h.indexOf('<svg'), b = h.lastIndexOf('</svg>'); return a < 0 || b < 0 ? h : h.slice(0, a) + c + h.slice(b + 6); };
   const deel = (i, regels) => regels.every(verborgen) ? `<div class="stap gvstap" data-i="${i}">${regels.map(mk).join('')}</div>`
     : `<div class="stap" data-i="${i}">${regels.map(r => verborgen(r) ? mk(r) : `<div>${regel(i, r)}</div>`).join('')}</div>`;
   if (inst.naast === false) return `<div class="uitwerking">${st.map((r, i) => deel(i, r)).join('')}</div>`;
@@ -7463,7 +7473,7 @@ function zetStap(b, n, anim = true) {
   el.querySelectorAll('.bogr[data-beweeg]').forEach(b => { if (b.parentElement._eq) bogStand(b.parentElement); });
   for (const svg of gvNu) if (svg.closest('.stap.zien')) startAnim(svg, !anim);
   el.querySelectorAll('svg.grafiek g[data-stap]').forEach(g => g.classList.toggle('nu', n > +g.dataset.stap));   // pas zichtbaar vanaf die stap
-  el.querySelectorAll('.ivr[data-stap]').forEach(g => g.classList.toggle('nu', n > +g.dataset.stap));
+  el.querySelectorAll('.ivr[data-stap],.vhg[data-stap]').forEach(g => g.classList.toggle('nu', n > +g.dataset.stap));
   el.querySelectorAll('svg.grafiek g[data-tot]').forEach(g => g.classList.toggle('weg', n > +g.dataset.tot));     // weg zodra die stap er staat
   const t = el.querySelector('.teller'); if (t) t.textContent = `${n}/${tot}`;
   const v = el.querySelector('[data-k="verder"]'); if (v) v.disabled = n >= tot;
