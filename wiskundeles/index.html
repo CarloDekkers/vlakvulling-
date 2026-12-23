@@ -9764,14 +9764,21 @@ const BOOG_GRENS = Math.tan(25 / 4 * Math.PI / 180) / 2;   // boogje van 25°: b
 function boogGraden(P) { const A = P[0], Z = P[P.length - 1], k = afst(A, Z); let m = 0; for (const q of P) m = Math.max(m, afstTotLijn(q, A, Z)); return k < 1 ? 360 : 4 * Math.atan(2 * m / k) * 180 / Math.PI; }
 const BOLLE_LIJN = 75, BOLLE_LIJN_ASSEN = 45;   // tot deze sectorhoek is een flauwe bocht een (bolle) lijn; in een assenstelsel eerder een grafiek
 const pxMaat = () => Math.max(1, Math.min(3, 1 / (s || 1)));   // op een klein of uitgezoomd bord telt het trillen van de hand in bordmaten zwaarder: tolerantie in schermpixels
-/* eerst kijken of het een lijn is: de twee punten die het verst uit elkaar liggen zijn de uiteinden; een kort haakje daarbuiten
-   (pen neerzetten, stilhouden, optillen) telt niet mee. Geeft de uiteinden en hoeveel graden de streek bolt, of null */
-function lijnKern(p, L) {
-  const n = p.length; let i = 0, j = n - 1, m = -1;
-  for (let x = 0; x < n; x++) for (let y = x + 1; y < n; y++) { const d = afst(p[x], p[y]); if (d > m) { m = d; i = x; j = y; } }
-  const st = L / (n - 1), max = Math.min(0.3 * L, 22 * pxMaat()); if (i * st > max || (n - 1 - j) * st > max || j - i < n / 3) return null;
-  const q = p.slice(i, j + 1); if (m < 0.8 * (j - i) * st) return null;
-  const g = flauweBocht(q, (j - i) * st); return g ? { a: p[i], z: p[j], g, k: m } : null;
+/* eerst kijken of het een lijn is: liggen alle punten samen op één (hooguit wat bolle) lijn, en staat de pen aan de ene kant neer en aan de andere kant op?
+   De volgorde en de afgelegde weg tellen niet mee: een iPhone geeft punten soms dubbel of een stukje terug door. Een kort haakje aan een uiteinde
+   (neerzetten, stilhouden, optillen) mag ook. Geeft de uiteinden en hoeveel graden de streek bolt, of null */
+function lijnKern(ruw) {
+  const n = ruw.length, st = Math.max(1, Math.floor(n / 160)), q = ruw.filter((_, i) => i % st === 0 || i === n - 1), A = ruw[0], Z = ruw[n - 1];
+  let a = A, z = Z, m = -1; for (let x = 0; x < q.length; x++) for (let y = x + 1; y < q.length; y++) { const d = afst(q[x], q[y]); if (d > m) { m = d; a = q[x]; z = q[y]; } }
+  if (m < Math.min(18, 14 / (s || 1))) return null;
+  if (afst(A, z) + afst(Z, a) < afst(A, a) + afst(Z, z)) [a, z] = [z, a];
+  const max = Math.min(0.3 * m, 22 * pxMaat()); if (afst(A, a) > max || afst(Z, z) > max) return null;
+  // gelijk verdeeld langs de lijn (waar de pen langzaam ging of stilstond, liggen veel meer punten), en zonder de haakjes vlak bij de uiteinden
+  const u = [(z[0] - a[0]) / m, (z[1] - a[1]) / m], vak = Array.from({ length: 40 }, () => []);
+  for (const w of ruw) vak[Math.max(0, Math.min(39, Math.floor(((w[0] - a[0]) * u[0] + (w[1] - a[1]) * u[1]) / m * 40)))].push(w);
+  const g = flauweBocht([a, ...vak.filter(x => x.length).map(x => [x.reduce((t, w) => t + w[0], 0) / x.length, x.reduce((t, w) => t + w[1], 0) / x.length]), z], 0); if (!g) return null;
+  for (const x of vak) if (x.length > 1) { let lo = Infinity, hi = -Infinity; for (const w of x) { const d = (w[0] - a[0]) * u[1] - (w[1] - a[1]) * u[0]; lo = Math.min(lo, d); hi = Math.max(hi, d); } if (hi - lo > Math.max(22 * pxMaat(), 0.12 * m)) return null; }   // heen en terug langs een andere weg: geen lijn
+  return { a, z, g, k: m };
 }
 /* een flauwe bocht naar één kant? Dan het aantal graden, anders 0 (een golf of een knik is geen bolle lijn) */
 function flauweBocht(q, L) {
@@ -9791,8 +9798,7 @@ function herken(ruw, blok, top) {
   return l.vorm === 'boog' ? null : v;
 }
 function herkenVorm(ruw, blok, top) {   // blok en top: om te zien of een boogje in een hoek tussen twee lijnen staat
-  const px = pxMaat(), rl = px > 1 ? ontdril(ruw, 2.5 * px, 6 * px) : null;   // voor de lijn: het trillen gemeten in schermpixels
-  ruw = ontdril(ruw);
+  const kn = lijnKern(ruw); ruw = ontdril(ruw);
   if (ruw.length < 4) { if (ruw.length >= 2 && afst(ruw[0], ruw[ruw.length - 1]) >= 24) return { pts: hoekSnap(ruw[0], ruw[ruw.length - 1]), vorm: 'lijn' }; return null; }
   const L = lengte(ruw); if (L < Math.min(24, 16 / (s || 1))) return null;
   const p = herbemonster(ruw, 64);
@@ -9801,7 +9807,7 @@ function herkenVorm(ruw, blok, top) {   // blok en top: om te zien of een boogje
   const D = Math.hypot(x1 - x0, y1 - y0), a = p[0], z = p[p.length - 1];
   // 0. een lijn gaat voor alles; alleen een boogje in een hoek tussen twee lijnen blijft een hoekboogje
   {
-    const kn = lijnKern(p, L) || (rl && rl.length > 1 ? lijnKern(herbemonster(rl, 64), lengte(rl)) : null), M = p[32], y = M[1] - (top || 0);
+    const M = p[32], y = M[1] - (top || 0);
     if (kn) kn.g = Math.max(kn.g, flauweBocht(p, L));
     if (kn && kn.g < 75) {
       const inHoek = blok != null && kn.g >= 25 && D < 200 && hoekpuntBij([M[0], y], segmenten(blok), 140), c = inHoek && cirkelFit(p);
@@ -10317,8 +10323,11 @@ bord.addEventListener('pointermove', e => {
   if (!bezig || bezig.pointer !== e.pointerId) return;
   const lijst = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
   const k = bezig.kaart;
+  if (lijst.length > 1) lijst.sort((x, y) => x.timeStamp - y.timeStamp);
+  const oude = bezig.ruw ? bezig.ruw.slice(-60) : [];
   for (const ev of (lijst.length ? lijst : [e])) {
     const p = [(ev.clientX - k.l) / s, (ev.clientY - k.t) / s];
+    if (lijst.length > 1 && oude.some(q => Math.abs(q[0] - p[0]) < 0.01 && Math.abs(q[1] - p[1]) < 0.01)) continue;   // een punt dat al geweest is (de iPhone geeft het soms nog eens door)
     if (bezig.soort === 'gum') { const v = bezig.pos; bezig.pos = p; gummen(p, bezig.tops, v); continue; }
     if (bezig.soort === 'laser') { laserPunt(p); continue; }
     if (bezig.vast) { bezig.naPen = p; continue; }   // vorm staat al vast (pen even stilgehouden): blijf je drukken, dan beweegt hij mee
@@ -10334,7 +10343,7 @@ bord.addEventListener('pointermove', e => {
 setInterval(() => {
   if (!bezig || bezig.soort === 'gum' || bezig.soort === 'laser' || bezig.vast) return;
   if (!bezig.vormModus && !inst.penVorm) return;   // de gewone pen schrijft alleen; vormen herkennen doet het gereedschap Vormen
-  if (performance.now() - bezig.stil > 480 && bezig.ruw.length > 2) {
+  if (performance.now() - bezig.stil > 480 && bezig.ruw.length > 2 && Math.max(...bezig.ruw.map(q => afst(q, bezig.ruw[0]))) > 24 / s) {
     const v = herken(bezig.ruw, bezig.blok, bezig.top);
     if (v) { bezig.vast = true; zetVorm(bezig, v); const r = bezig.ruw[bezig.ruw.length - 1];
       bezig.basis = { pts: bezig.pts.map(q => q.slice()), param: bezig.param ? Object.assign({}, bezig.param) : null, E: [r[0], r[1] - bezig.top], los: false };
@@ -10353,7 +10362,7 @@ function vervormVast(l, P) {
     const ux = E[0] - A[0], uy = E[1] - A[1], wx = P[0] - A[0], wy = P[1] - A[1], n = ux * ux + uy * uy || 1;
     const c = (ux * wx + uy * wy) / n, sn = (ux * wy - uy * wx) / n;   // draaien en schalen om het begin
     const T = q => [A[0] + c * (q[0] - A[0]) - sn * (q[1] - A[1]), A[1] + sn * (q[0] - A[0]) + c * (q[1] - A[1])];
-    if (v === 'lijn') l.pts = hoekSnap(A, T(B.pts[B.pts.length - 1]));   // ook nu: bijna horizontaal/verticaal wordt precies
+    if (v === 'lijn') l.pts = hoekSnap(A, P);   // ook nu: bijna horizontaal/verticaal wordt precies
     else if (v === 'pijl') { const a = T(B.pts[0]), b = hoekSnap(a, T(B.pts[1]))[1]; l.pts = [a, b, ...pijlkop(b, a, l.dikte)]; }
     else nieuw(T);
     return;
