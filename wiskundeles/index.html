@@ -2362,7 +2362,7 @@ function lijnUit(root = vel) {
     for (const l of u.querySelectorAll('.stap > div, :scope > div')) {
       if (l.classList.contains('stap')) continue;
       if (u.classList.contains('uitwerking') && l.closest('.reken')) { klaar(); vorige = null; continue; }   // naast een figuur: per kolom (.reken)
-      if (l.querySelector(':scope > .balr, :scope > .bogr')) continue;   // staat onder of boven de vergelijking: breekt de rij niet
+      if (l.classList.contains('gvm') || l.querySelector(':scope > .balr, :scope > .bogr')) continue;   // staat onder of boven de vergelijking: breekt de rij niet
       const is = eigenIs(l), pijp = l.firstElementChild && l.firstElementChild.classList.contains('uitl-m');
       if (pijp && is && (vorige || groep.length)) { if (!groep.length) anker = vorige; groep.push({ l, is }); continue; }
       if (pijp && !is || !is && !l.querySelector('.acc') && l.querySelector('svg, canvas, img')) continue;   // een figuur of GR-scherm ertussen breekt de rij niet
@@ -2470,6 +2470,50 @@ function balSpeel(stap) {   // geeft true als deze stap zelf beweegt
   const t0 = performance.now(), beeld = nuT => { if (balNu !== nu) return; const t = nuT - t0; if (t >= duur) return nu.klaar(); zet(Math.max(0, t)); nu.f = requestAnimationFrame(beeld); };
   zet(0); nu.zet = zet; balNu = nu; nu.f = requestAnimationFrame(beeld); nu.t = setTimeout(() => nu.klaar(), duur + 1500);   // de klok is alleen voor als er geen beelden komen (app op de achtergrond)
   return true;
+}
+
+/* "weegschaal: 7x - 4 = 3x + 8": een weegschaal naast de vergelijking, die meedoet met elke "balans:"-regel eronder. "weegschaal scheef: -3x" (een eigen tik): eerst alleen links, dan slaat hij door.
+   Alle standen liggen vooraf vast (data-weeg); weegZet laat de stand van deze tik zien, weegBeeld tekent één beeld van de overgang */
+const WEEG = /^\s*(?:&\s*)?weegschaal\s*:/i, WEEGSCHEEF = /^\s*(?:&\s*)?weegschaal\s+scheef\s*:/i;
+const weegTermen = q => (q.replace(/\s/g, '').replace(/[−–]/g, '-').match(/[+-]?(?:\d+(?:[.,]\d+)?[a-z]?|[a-z])/g) || []).map(w => ({ x: /[a-z]/.test(w), t: w }));
+function weegSVG(st, i, regel) {
+  const vgl = q => { const m = q.replace(/^[|&\s]*/, '').replace(/^antwoord\s*:/i, '').replace(/\[[^\]]*\]/g, '').split('='); return m.length === 2 ? [weegTermen(m[0]), weegTermen(m[1])] : null; };
+  let nu = vgl(regel.replace(WEEG, '')) || [[], []], op = '', scheef = false; const uit = [{ i, k: nu, op: '', aan: [0, 0], s: 'Links weegt evenveel als rechts.' }];
+  const net = o => o.replace(/\s/g, '').replace(/[−–]/g, '-').toLowerCase(), klaar = () => nu[0].length === 1 && /^[a-z]$/.test(nu[0][0].t);
+  for (let j = i; j < st.length; j++) for (const q of st[j]) { if (q === regel) continue; let m; if (j > i && FIGREGEL.test(q)) { j = st.length; break; }
+    if (WEEGSCHEEF.test(q)) { op = net(q.replace(WEEGSCHEEF, '')); scheef = true; uit.push({ i: j, k: nu, op, aan: [1, 0], s: 'Alleen links {op}? Dan slaat hij door.' }); }
+    else if ((m = q.match(/^\s*(?:&\s*)?balans(?:\s+beweeg)?\s*:\s*(.+)$/i))) { op = net(m[1]); uit.push({ i: j, k: nu, op, aan: [1, 1], s: scheef ? 'Rechts ook {op}: weer in evenwicht.' : 'Links en rechts {op}.' }); scheef = false; }
+    else if (op && (m = vgl(q))) { nu = m; op = ''; uit.push({ i: j, k: nu, op: '', aan: [0, 0], s: klaar() ? '{x} weegt evenveel als ' + weegTekst(nu[1][0].t, 1) + '.' : 'Nog steeds in evenwicht.' }); } }
+  return `<svg class="grafiek weeg" width="560" height="326" viewBox="4 38 552 322" data-weeg="${esc(JSON.stringify(uit))}" font-family="'Times New Roman',Times,'Liberation Serif',serif">${weegBeeld(uit[0], uit[0], 1e9)}</svg>`;
+}
+const weegTekst = (w, eerst) => w.replace(/^([+-:]?)(.*)$/, (m, a, b) => (a === '-' ? '\u2212' + (eerst ? '' : '\u2009') : a === '+' ? (eerst ? '' : '+\u2009') : a === ':' ? ':\u2009' : a) + b.replace('-', '\u2212').replace('.', ','));
+const weegHTML = w => esc(w).replace(/[a-z]/g, '<tspan font-style="italic">$&</tspan>');
+const weegBreed = w => 26 + [...w].reduce((n, c) => n + (c === '\u2009' ? 5 : /[+−]/.test(c) ? 19 : c === ':' ? 9 : 16), 0);
+function weegBeeld(A, B, ms) {   // van stand A naar stand B, ms na de tik
+  const f = (a, b) => { const q = Math.max(0, Math.min(1, (ms - a) / (b - a))); return q * q * (3 - 2 * q); }, mix = (a, b, q) => a + (b - a) * q, samen = !!A.op && !B.op;
+  const hoek = Z => Z.aan[0] === Z.aan[1] ? 0 : Z.op[0] === '+' ? -8 : 8, h = mix(hoek(A), hoek(B), f(420, 1000)) * Math.PI / 180, kant = [];
+  const plaats = T => { const w = T.map((q, i) => weegBreed(weegTekst(q.t, !i))), tot = w.reduce((a, b) => a + b, 0) + 6 * (T.length - 1); let x = -tot / 2; return T.map((q, i) => { const u = { q, w: w[i], x: x + w[i] / 2, s: weegTekst(q.t, !i) }; x += w[i] + 6; return u; }); };
+  const blok = (x, y, w, s, k, o) => o < .01 ? '' : `<g opacity="${o.toFixed(3)}"><rect x="${(x - w / 2).toFixed(1)}" y="${(y - 52).toFixed(1)}" width="${w.toFixed(1)}" height="52" rx="9" fill="${k[0]}" stroke="${k[1]}" stroke-width="2"/><text x="${x.toFixed(1)}" y="${(y - 15).toFixed(1)}" text-anchor="middle" font-size="33" fill="${k[2]}">${weegHTML(s)}</text></g>`;
+  const KX = ['#e3ebd6', '#5f6f4a', '#26301b'], KG = ['#fbecc6', '#c08f2c', '#4a3508'], KR = ['#fdeceb', '#d62f2f', '#d62f2f'], uit = [];
+  [0, 1].forEach(z => { const c = 280 + (z ? 1 : -1) * 164 * Math.cos(h), y = 236 + (z ? 1 : -1) * 164 * Math.sin(h), vloer = y - 26, a = plaats(A.k[z]), b = plaats(B.k[z]), over = b.slice(); let s = '', doel = 0;
+    const op = B.op || A.op, raak = q => op && (op[0] === ':' || q.x === /[a-z]/.test(op)), hit = a.filter(u => raak(u.q)); if (hit.length) doel = op[0] === ':' ? 0 : hit[0].x;
+    for (const u of a) { const j = over.findIndex(v => v.q.x === u.q.x), v = j < 0 ? null : over.splice(j, 1)[0], K = u.q.x ? KX : KG, q = samen ? f(1900, 2400) : 1, x = c + (v ? mix(u.x, v.x, q) : u.x);
+      if (!samen || !raak(u.q)) { const g = v && v.s !== u.s ? q : 0; s += blok(x, vloer, v ? mix(u.w, v.w, q) : u.w, g > .5 ? v.s : u.s, K, 1); continue; }
+      const p = f(1450, 1750); s += blok(c + u.x, vloer, mix(u.w, v ? v.w : 20, p), u.s, K, 1 - p); if (v) s += blok(x, vloer, mix(u.w, v.w, p), v.s, K, p); }
+    if (samen) for (const v of over) s += blok(c + v.x, vloer, v.w, v.s, v.q.x ? KX : KG, f(1450, 1750));   // bijvoorbeeld een 0 die er bij komt
+    const was = A.op && A.aan[z], nu = B.op && B.aan[z];
+    if (was || nu) { const w = weegTekst(op, 0), val = was ? 0 : 1 - f(0, 420), weg = samen ? f(1150, 1500) : 0; s += blok(c + doel, vloer - 58 - 60 * val + 50 * weg, weegBreed(w), w, KR, (was ? 1 : f(0, 200)) * (1 - f(1300, 1500) * (samen ? 1 : 0))); }
+    kant.push(`<path d="M${c.toFixed(1)} ${y.toFixed(1)}V${(vloer + 5).toFixed(1)}" stroke="#7b6a4a" stroke-width="7"/><path d="M${(c - 104).toFixed(1)} ${(vloer + 3).toFixed(1)}H${(c + 104).toFixed(1)}" stroke="#7b6a4a" stroke-width="7" stroke-linecap="round"/>${s}`); uit.push([c, y]); });
+  const recht = Math.abs(h) < .02, tekst = (ms > 300 ? B : A).s.replace('{op}', weegTekst(B.op || A.op || ' ', 1).replace(/^(?=[a-z\d])/, B.op[0] === '+' ? '+\u2009' : ''));
+  return `<path d="M280 240V304M226 306H334" stroke="#7b6a4a" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M${uit[0].map(v => v.toFixed(1)).join(' ')}L${uit[1].map(v => v.toFixed(1)).join(' ')}" stroke="#7b6a4a" stroke-width="9" stroke-linecap="round"/><circle cx="280" cy="236" r="10" fill="#fff" stroke="#7b6a4a" stroke-width="5"/>${kant.join('')}`
+    + `<text x="280" y="197" text-anchor="middle" font-size="44" font-weight="700" fill="${recht ? '#5f6f4a' : '#d62f2f'}">${recht ? '=' : '\u2260'}</text><text x="280" y="350" text-anchor="middle" font-size="26" fill="${recht ? '#4c5a3a' : '#d62f2f'}">${esc(tekst.replace('{x}', '\u0001')).replace(/(\d|[−+:]\u2009?)([a-z])(?![a-z])/g, '$1<tspan font-style="italic">$2</tspan>').replace('\u0001', '<tspan font-style="italic">x</tspan>')}</text>`;
+}
+function weegZet(el, n, anim) {
+  el.querySelectorAll('svg.weeg').forEach(v => { const L = v._weeg || (v._weeg = JSON.parse(v.dataset.weeg)), oud = v._nu || 0; let k = 0; L.forEach((q, j) => { if (q.i < n) k = j; }); if (k === oud && !v._loopt) return;
+    cancelAnimationFrame(v._loopt); clearTimeout(v._klok); v._loopt = 0; v._nu = k; const eind = () => { cancelAnimationFrame(v._loopt); clearTimeout(v._klok); v._loopt = 0; v.innerHTML = weegBeeld(L[k], L[k], 1e9); };
+    if (!anim || ZACHT || k !== oud + 1) return eind();
+    const t0 = performance.now(), duur = L[k].op ? 1050 : 2450, stap = t => { if (t - t0 >= duur) return eind(); v.innerHTML = weegBeeld(L[oud], L[k], Math.max(0, t - t0)); v._loopt = requestAnimationFrame(stap); };
+    v._loopt = requestAnimationFrame(stap); v._klok = setTimeout(eind, duur + 1500); });
 }
 
 /* ---------- formules uit een grafiek-regel ---------- */
@@ -6116,6 +6160,7 @@ function regelHTML(r) {
     if (/^ti30\s*:/i.test(t)) return `<span class="grfig">${ti30SVG(t)}</span>`;
     if (/^gr\s*:/i.test(t)) return `<span class="grfig">${grSVG(t)}<button class="grspeel" data-gr="${esc(t.trim())}" title="Laat zien welke toetsen je indrukt">▶ toetsen</button></span>`;
     if (/^grafiek\s*:/i.test(t)) return grafiekSVG(t.replace(/^grafiek\s*:/i, ''));
+    if (WEEG.test(t)) return weegSVG([[t]], 0, t);
     if (/^getallenlijn\s*:/i.test(t)) return getallenlijnSVG(t);
     if (/^toenamediagram\s*:/i.test(t)) return toenamediagramSVG(t);
     if (/^driehoek\s*:/i.test(t)) return driehoekSVG(t.replace(/^driehoek\s*:/i, ''));
@@ -6308,7 +6353,7 @@ function blokHTML(b) {
     <div class="schrijfruimte"></div>`;
 }
 /* een regel met een figuur (ook "a. driehoek: ...") */
-const FIGREGEL = /^\s*(?:[a-p]\.\s+)?(?:figuur(?:\s+rechts)?\s*:|(?:gr|ti30|grafiek|getallenlijn|toenamediagram|driehoek|gelijkvormig|foto)\s*:|hoek\s*:\s*-?\d|eenheidscirkel\b)/i;
+const FIGREGEL = /^\s*(?:[a-p]\.\s+)?(?:figuur(?:\s+rechts)?\s*:|(?:gr|ti30|grafiek|getallenlijn|toenamediagram|driehoek|gelijkvormig|foto|weegschaal)\s*:|hoek\s*:\s*-?\d|eenheidscirkel\b)/i;
 /* een figuur die stap voor stap wordt aangevuld, op dezelfde plek: na "driehoek: ..." in de uitwerking regels als
      driehoek+: CE=? ; licht: DE CE      (bij die tik: CE met een vraagteken en die zijden oranje)
      driehoek+: CE=5                     (bij die tik: het uitgerekende getal in de figuur)
@@ -6365,8 +6410,8 @@ function figVersies(st) {
 }
 function uitwerkingHTML(st) {
   const gvm = r => `<div class="gvm" data-gv="${esc(r.replace(GVPLUS, '').trim())}"></div>`, fvs = figVersies(st);
-  const verborgen = r => GVPLUS.test(r) || FIGPLUS.test(r), mk = r => GVPLUS.test(r) ? gvm(r) : '<div class="gvm"></div>';
-  const regel = (i, r) => { const h = regelHTML(r), c = fvs.get(i + '|' + r); if (!c) return h; const a = h.indexOf('<svg'), b = h.lastIndexOf('</svg>'); return a < 0 || b < 0 ? h : h.slice(0, a) + c + h.slice(b + 6); };
+  const verborgen = r => GVPLUS.test(r) || FIGPLUS.test(r) || WEEGSCHEEF.test(r), mk = r => GVPLUS.test(r) ? gvm(r) : '<div class="gvm"></div>';
+  const regel = (i, r) => { if (WEEG.test(r)) return weegSVG(st, i, r); const h = regelHTML(r), c = fvs.get(i + '|' + r); if (!c) return h; const a = h.indexOf('<svg'), b = h.lastIndexOf('</svg>'); return a < 0 || b < 0 ? h : h.slice(0, a) + c + h.slice(b + 6); };
   const deel = (i, regels) => regels.every(verborgen) ? `<div class="stap gvstap" data-i="${i}">${regels.map(mk).join('')}</div>`
     : `<div class="stap" data-i="${i}">${regels.map(r => verborgen(r) ? mk(r) : `<div>${regel(i, r)}</div>`).join('')}</div>`;
   if (inst.naast === false) return `<div class="uitwerking">${st.map((r, i) => deel(i, r)).join('')}</div>`;
@@ -6778,6 +6823,7 @@ function rijIndeling(root = vel) {
       let ruimte = alleen ? B - 50 : Math.max(0.33 * B, Math.min(0.5 * B, 0.7 * w), Math.min(0.55 * B, B - 24 - nodig - 30));
       // een figuur met een schuifregelaar (animatie) houdt zijn eigen grootte, anders worden de letters te klein
       if (!alleen && gs.length === 1 && gs[0].dataset.schuif) ruimte = Math.max(ruimte, Math.min(w, 0.56 * B));
+      if (!alleen && gs.length === 1 && gs[0].classList.contains('weeg')) ruimte = Math.max(ruimte, Math.min(w, 0.55 * B, B - 24 - nodig - 30));   // de weegschaal zo groot als kan
       // een rekenmachinescherm houdt ook zijn eigen grootte (tot 45% van de breedte), anders worden de letters onleesbaar klein
       if (!alleen && gs.every(g => g.classList.contains('gr'))) ruimte = Math.max(ruimte, Math.min(w, 0.45 * B));
       // een roosterfiguur (raster) die naast de tekst te klein zou worden (getallen onleesbaar): op eigen grootte, de tekst eronder
@@ -6793,7 +6839,7 @@ function rijIndeling(root = vel) {
       figs.style.maxWidth = alleen ? (B - 4) + 'px' : breed ? 'none' : samen ? '' : (ruimte + 4) + 'px';
     }
   });
-  root.querySelectorAll('svg.grafiek').forEach(g => { figTekstMaat(g); figSchik(g); });
+  root.querySelectorAll('svg.grafiek:not(.weeg)').forEach(g => { figTekstMaat(g); figSchik(g); });
   // past een formule toch niet in de kolom, dan mag hij gewoon afbreken
   root.querySelectorAll('.reken').forEach(r => r.querySelectorAll('.stap > div').forEach((d, i, alle) => {
     const f = formuleDeel(d); if (!f) return;
@@ -7015,6 +7061,7 @@ function zetStap(b, n, anim = true) {
     s.classList.toggle('zien', zien);
     if (zien && (!was || !anim)) startAnims(s, !anim); else if (!zien) stopAnims(s);
   });
+  weegZet(el, n, anim);
   for (const svg of gvNu) if (svg.closest('.stap.zien')) startAnim(svg, !anim);
   el.querySelectorAll('svg.grafiek g[data-stap]').forEach(g => g.classList.toggle('nu', n > +g.dataset.stap));   // pas zichtbaar vanaf die stap
   el.querySelectorAll('svg.grafiek g[data-tot]').forEach(g => g.classList.toggle('weg', n > +g.dataset.tot));     // weg zodra die stap er staat
