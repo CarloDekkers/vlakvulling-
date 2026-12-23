@@ -601,7 +601,10 @@ dialog.klein{max-width:min(460px,94vw)}
 .tk-zelf{display:flex;align-items:center;gap:10px;margin-top:10px}.tk-zelf button{font-size:22px}.tk-zelf b{min-width:90px;text-align:center;font-size:20px}
 #hwRaam{position:fixed;z-index:40;transform-origin:0 0;width:330px;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 14px 40px #0003,0 2px 6px #0002;padding:6px 14px 18px;box-sizing:border-box;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}
 #hwRaam[hidden]{display:none}#hwRaam.sleept{cursor:grabbing}
-#hwRaam .tm-kop{margin-bottom:2px}
+/* in rust doorzichtig (het bord blijft leesbaar), bij aanraken of met de muis erop even gewoon wit */
+#hwRaam .tm-kop{position:absolute;right:8px;top:6px;margin:0}#hwRaam .tm-greep{display:none}#hwRaam .hw-titel{margin-bottom:4px}#hwRaam .hw-titel div>:not(b){display:inline;margin:0 8px 0 0}#hwRaam .hw-titel b{display:block;margin-bottom:3px}#hwLijst li{padding-top:5px;padding-bottom:5px}#hwLijst li::before{top:13px}
+#hwRaam{width:max-content;min-width:300px;max-width:330px;padding:10px 14px 8px;transition:background-color .25s,box-shadow .25s,border-color .25s}#hwRaam .tm-kop,#hwRaam #hwGroot{transition:opacity .25s}
+#hwRaam:not(.vol):not(.sleept){background:color-mix(in srgb,var(--card) 58%,transparent);-webkit-backdrop-filter:blur(3.5px);backdrop-filter:blur(3.5px);box-shadow:none;border-color:#b9ad9366}#hwRaam:not(.vol):not(.sleept) :is(.tm-kop,#hwGroot){opacity:.4}
 .hw-titel{display:flex;align-items:center;gap:10px;margin:0 2px 10px}
 .hw-titel svg{width:30px;height:30px;flex:none;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .hw-titel b{font:800 24px/1.1 Nunito,system-ui,sans-serif;color:var(--ink)}
@@ -12773,6 +12776,7 @@ timerKnopBij();
 /* ---------- huiswerk: een briefje dat over het bord zweeft. De knop staat standaard uit; aanzetten bij Meer.
    Per klas worden de laatste dertig keer huiswerk onthouden (en via de cloud gedeeld), met de datum waarvoor het is. ---------- */
 const HW = Object.assign({ open: false, x: null, y: null, s: 1, klas: '', kid: '', klassen: [], lijst: [], toon: null }, opslag.lees('huiswerk', {}));
+if (!HW.klein) { HW.klein = 1; HW.x = HW.y = null; if (HW.s === 1 || TELEFOON) HW.s = TELEFOON ? .62 : .8; }   // eenmalig: kleiner en linksboven
 let hwMappen = [];   // de klassen van de app (uit het rooster of zelf gemaakt)
 function hwAgenda() { try { return HW.lijst.filter(h => h.datum); } catch (er) { return []; } }   // voor het weekoverzicht (dat kan eerder getekend worden dan dit deel geladen is)
 if (HW.tekst != null) {   // oude vorm: één briefje zonder klas en datum
@@ -12821,13 +12825,14 @@ function hwTeken() {
   $('hwLijst').innerHTML = r.length ? r.map(t => `<li>${hwEsc(t)}</li>`).join('') : '<li class="leeg">Nog geen huiswerk</li>';
 }
 function hwPlaats() {
-  const r = $('hwRaam'), w = HW_BREED * HW.s, b = $('balk').getBoundingClientRect();
-  if (HW.x == null) { HW.x = Math.max(24, bord.getBoundingClientRect().left + 24); HW.y = (document.body.classList.contains('balk-onder') ? 24 : b.bottom + 16); }
+  const r = $('hwRaam'), w = (r.offsetWidth || HW_BREED) * HW.s, b = $('balk').getBoundingClientRect();
+  if (HW.x == null) { HW.x = Math.max(8, bord.getBoundingClientRect().left + 8); HW.y = (document.body.classList.contains('balk-onder') ? 8 : b.bottom + 8); }   // linksboven
   HW.x = Math.max(80 - w, Math.min(innerWidth - 80, HW.x)); HW.y = Math.max(4, Math.min(innerHeight - 60, HW.y));
   { const L = duoKolRand(); if (L) HW.x = Math.max(L + 8, Math.min(innerWidth - w - 8, HW.x)); }
   r.style.left = HW.x + 'px'; r.style.top = HW.y + 'px'; r.style.transform = `scale(${HW.s})`;
 }
-function hwToon(id) { HW.toon = id; HW.open = true; hwBewaar(); hwTeken(); $('hwRaam').hidden = false; hwPlaats(); }
+function hwToon(id) { if (HW.plek !== id) { HW.plek = id; HW.x = HW.y = null; }   // ander huiswerk: weer linksboven; versleept blijft het staan zolang dit huiswerk er is
+  HW.toon = id; HW.open = true; hwBewaar(); hwTeken(); $('hwRaam').hidden = false; hwPlaats(); }
 function huiswerkDicht() { if (HW.toon && bordData.lesId) HW.dichtVoor = HW.toon + '|' + bordData.lesId; $('hwRaam').hidden = true; HW.open = false; hwBewaar(); }
 // het venster om huiswerk op te geven
 function hwTegel(iso, boven, onder) {   // dag als tegeltje: 'ma' / 14 / 'dec' (bij een les uit het rooster onderaan de tijd)
@@ -12972,14 +12977,17 @@ $('hwRaam').addEventListener('click', e => { const b = e.target.closest('button'
 $('hwRaam').addEventListener('dblclick', e => { if (!e.target.closest('button, #hwGroot')) huiswerkKeuze(HW.toon); });
 // verplaatsen (overal waar geen knop zit) en groter/kleiner (het hoekje rechtsonder)
 (() => {
-  const r = $('hwRaam'); let sl = null;
+  const r = $('hwRaam'); let sl = null, volT = 0;
+  const vol = ms => { clearTimeout(volT); r.classList.add('vol'); if (ms) volT = setTimeout(() => r.classList.remove('vol'), ms); };
+  r.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') vol(); }); r.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') vol(300); });
+  r.addEventListener('pointerdown', e => vol(e.pointerType === 'mouse' ? 0 : 3000), true); r.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') vol(3000); }, true);
   r.addEventListener('pointerdown', e => {
     if (e.target.closest('button')) return; e.preventDefault(); e.stopPropagation();
     sl = { id: e.pointerId, groot: !!e.target.closest('#hwGroot'), x0: e.clientX, y0: e.clientY, X: HW.x, Y: HW.y, s: HW.s }; r.setPointerCapture(e.pointerId); r.classList.add('sleept');
   });
   r.addEventListener('pointermove', e => { if (!sl || e.pointerId !== sl.id) return;
     const dx = e.clientX - sl.x0, dy = e.clientY - sl.y0;
-    if (sl.groot) HW.s = Math.max(0.6, Math.min(2.6, (HW_BREED * sl.s + Math.max(dx, dy * HW_BREED / Math.max(1, r.offsetHeight))) / HW_BREED));
+    if (sl.groot) { const B = r.offsetWidth || HW_BREED; HW.s = Math.max(0.5, Math.min(2.6, (B * sl.s + Math.max(dx, dy * B / Math.max(1, r.offsetHeight))) / B)); }
     else { HW.x = sl.X + dx; HW.y = sl.Y + dy; }
     hwPlaats(); });
   const los = e => { if (!sl || e.pointerId !== sl.id) return; sl = null; r.classList.remove('sleept'); hwBewaar(); };
