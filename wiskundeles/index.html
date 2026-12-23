@@ -319,7 +319,11 @@ sub{font-size:.62em;vertical-align:-.3em;line-height:0}
 .haak+sub{vertical-align:-.9em}
 .lpijl{display:inline-flex;flex-direction:column;align-items:stretch;vertical-align:middle;margin:0 .25em;line-height:1}.lpijl>.lpt{font-size:.68em;text-align:center;padding:0 .3em .15em;white-space:nowrap}.lpijl>svg{height:.55em;width:100%;min-width:2em;display:block}
 .wortel{white-space:nowrap;position:relative}.wortel>.wt{display:inline-block;width:.62em;height:.96em;vertical-align:-.04em;overflow:visible;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round}.wortel>.wt>.wd{stroke-width:.06em}.wortel>.wt>.wu{stroke-width:2px}.wortel>.onder{border-top:2px solid currentColor;padding:0 .1em}.wortel>.onder sup{vertical-align:.5em}.wortel:not(.hoog)>.onder:has(.breuk){display:inline-block;padding-top:.12em;line-height:1.1}.wortel:not(.hoog):has(>.onder .breuk)>.wt{height:1.08em}.wortel.ix>.wt{width:.66em}.wortel.ix2>.wt{width:.9em}.wortel>.wi{position:absolute;left:.5em;top:.45em;font-size:.4em;line-height:1}.wortel.ix2>.wi{left:.25em;top:.2em}.wortel.hoog{display:inline-flex;align-items:baseline}.wortel.hoog>.wt{align-self:stretch;height:auto;flex:none}.wortel.hoog>.onder{display:inline-block;padding:.14em .1em 0}
-.k-rood{color:#d62f2f}.k-blauw{color:#1f5fd1}.k-groen{color:#1f8a4c}.k-oranje{color:#e07b12}.k-paars{color:#8a3fc4}.weg{text-decoration:line-through;text-decoration-color:#e07b12;text-decoration-thickness:2px}em.c{font-style:italic}
+.k-rood{color:#d62f2f}.k-blauw{color:#1f5fd1}.k-groen{color:#1f8a4c}.k-oranje{color:#e07b12}.k-paars{color:#8a3fc4}
+.dk-blauw :is(.k-blauw,.k-groen,.k-paars),.vk.aan.dk-blauw{color:#1f5fd1}.dk-rood :is(.k-blauw,.k-groen,.k-paars),.vk.aan.dk-rood{color:#d62f2f}.dk-groen :is(.k-blauw,.k-groen,.k-paars),.vk.aan.dk-groen{color:#1f8a4c}.dk-oranje :is(.k-blauw,.k-groen,.k-paars),.vk.aan.dk-oranje{color:#c9660a}.dk-paars :is(.k-blauw,.k-groen,.k-paars),.vk.aan.dk-paars{color:#8a3fc4}
+.vk.aan,.stap:is(:has(.ivl),[class*="dk-"]) :is(.k-blauw,.k-groen,.k-paars,.k-rood){-webkit-text-stroke:.024em currentColor}.stap .kader :is(.k-blauw,.k-groen,.k-paars,.k-rood){-webkit-text-stroke:0}   /* een beetje vet */
+.vkknip{animation:vkKnip .7s .5s 4}@keyframes vkKnip{0%,45%,100%{opacity:1}55%,90%{opacity:.08}}
+.weg{text-decoration:line-through;text-decoration-color:#e07b12;text-decoration-thickness:2px}em.c{font-style:italic}
 
 /* grafieken */
 svg.grafiek{display:block;margin:8px 0;font-family:Nunito,system-ui,sans-serif}
@@ -2579,7 +2583,7 @@ function balSpeel(stap) {   // geeft true als deze stap zelf beweegt
       const c = getComputedStyle(tk[i].n.parentElement), o = { c: tk[i].c, x: (q.left - br.left) / sc, y: (q.top - br.top) / sc, w: q.width / sc, h: q.height / sc, c0: c }; T.push(o); x0 = Math.min(x0, o.x); x1 = Math.max(x1, o.x + o.w); y0 = Math.min(y0, o.y); y1 = Math.max(y1, o.y + o.h); }
     if (!T.length) return null;
     const el = document.createElement('div'); Object.assign(el.style, { left: x0 + 'px', top: y0 + 'px', width: x1 - x0 + 'px', height: y1 - y0 + 'px', color: T[0].c0.color });
-    for (const o of T) { const i = document.createElement('i'); i.textContent = o.c; Object.assign(i.style, { left: o.x - x0 + 'px', top: o.y - y0 + 'px', height: o.h + 'px', lineHeight: o.h + 'px', fontFamily: o.c0.fontFamily, fontSize: o.c0.fontSize, fontWeight: o.c0.fontWeight, fontStyle: o.c0.fontStyle }); el.appendChild(i); }
+    for (const o of T) { const i = document.createElement('i'); i.textContent = o.c; Object.assign(i.style, { left: o.x - x0 + 'px', top: o.y - y0 + 'px', height: o.h + 'px', lineHeight: o.h + 'px', fontFamily: o.c0.fontFamily, fontSize: o.c0.fontSize, fontWeight: o.c0.fontWeight, fontStyle: o.c0.fontStyle, webkitTextStrokeWidth: o.c0.webkitTextStrokeWidth || '' }); el.appendChild(i); }
     for (const k of new Set(tk.slice(a, b).map(q => q.n.parentElement.closest('.breuk')).filter(Boolean))) { const q = k.firstElementChild.getBoundingClientRect(), s = document.createElement('i'); Object.assign(s.style, { left: (q.left - br.left) / sc - x0 + 'px', top: (q.bottom - br.top) / sc - y0 - 1.6 + 'px', width: q.width / sc + 'px', height: '1.6px', background: 'currentColor' }); el.appendChild(s); }   // de breukstreep
     laag.appendChild(el); return { el, x0, x1, y0, y1 }; };
   // elk stukje heeft één spoor: [tijd, { o: zichtbaar, x, y, m: grootte, r: hoe rood }]. De app rekent elk beeld zelf uit: animaties van de browser stapelen gaat in Safari mis
@@ -7391,11 +7395,37 @@ function tekenBlokken() {
 const blokEl = id => vel.querySelector(`.blok[data-id="${id}"]`);
 const telStappen = el => { let n = 0; el.querySelectorAll('.stap').forEach(d => { n = Math.max(n, +d.dataset.i + 1); }); return n; };
 const aantalStappen = b => { const el = b.soort === 'opgave' && blokEl(b.id); return el ? telStappen(el) : 0; };
+/* veld 'kleuren' van een opgave: [{ deel: 'a', kleur: 'blauw', in: 'A(5, 19)', knip: '19' }]. Begint de uitwerking van a, dan krijgt A(5, 19) in de vraag die kleur (vet),
+   en de blauwe en groene getallen in de uitwerking van a ook. Bij de uitkomst knippert de 19 in de vraag samen met de uitkomst. Zonder deel: vanaf stap 'vanaf' (0 is de eerste). 'stuk': alleen dat stukje van 'in' */
+function vraagKleuren(el, o) {
+  el._vk = []; const vr = el.querySelector(':scope > .vraag'); if (!vr || !o || !Array.isArray(o.kleuren)) return;
+  const st = [...el.querySelectorAll('.stap')], nr = s => +s.dataset.i, kop = s => ((s.querySelector('b.dlt') || {}).textContent || '').trim(), kaal = s => String(s || '').replace(/[\s\u2060\u200b]/g, '').replace(/−/g, '-');
+  for (const q of o.kleuren) {
+    if (!q || !/^(blauw|rood|groen|oranje|paars)$/.test(q.kleur)) continue;
+    const s0 = q.deel ? st.find(s => kop(s) === q.deel + '.') : st.find(s => nr(s) === (q.vanaf || 0)); if (!s0) continue;
+    const van = nr(s0), na = q.deel ? st.find(s => nr(s) > van && kop(s)) : null, tot = na ? nr(na) : Infinity, mijn = st.filter(s => nr(s) >= van && nr(s) < tot);
+    if (!q.alleenVraag) mijn.forEach(s => s.classList.add('dk-' + q.kleur));
+    const tk = []; { const w = document.createTreeWalker(vr, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) for (let i = 0; i < n.data.length; i++) if (kaal(n.data[i])) tk.push({ c: kaal(n.data[i]), n, i }); }
+    const str = tk.map(k => k.c).join(''), a = str.indexOf(kaal(q.in)); if (a < 0) continue;
+    const stuk = kaal(q.stuk || q.in), b = str.indexOf(stuk, a), knip = kaal(q.knip), merk = new Map(); if (b < 0) continue;
+    for (let i = b; i < b + stuk.length; i++) merk.set(i, false);
+    if (knip) for (let i = str.indexOf(knip, b); i >= 0 && i + knip.length <= b + stuk.length; i = str.indexOf(knip, i + 1)) for (let j = i; j < i + knip.length; j++) merk.set(j, true);
+    const delen = []; for (const [i, k] of merk) { const c = tk[i], v = delen[delen.length - 1]; if (v && v.n === c.n && v.k === k) v.b = c.i + 1; else delen.push({ n: c.n, a: c.i, b: c.i + 1, k }); }
+    const els = delen.reverse().map(d => { const m = d.n.splitText(d.a); m.splitText(d.b - d.a); const e = document.createElement('span'); e.className = 'vk dk-' + q.kleur + (d.k ? ' vkn' : ''); m.replaceWith(e); e.appendChild(m); return e; });
+    let kn = null, doel = []; if (knip) { const iv = mijn.map(s => s.querySelector('.ivr[data-stap]')).find(Boolean); if (iv) { kn = +iv.dataset.stap; doel = [...iv.querySelectorAll('.k-groen')]; } else { const l = mijn.filter(s => s.querySelector('.k-groen') && !s.querySelector('.ivl')).pop(); if (l) { kn = nr(l); doel = [...l.querySelectorAll('.k-groen')]; } } }
+    el._vk.push({ van, kn, els, doel });
+  }
+}
+function vraagKleurZet(el, o, n, anim) {
+  if (!el._vk) vraagKleuren(el, o);
+  for (const q of el._vk) { q.els.forEach(e => e.classList.toggle('aan', n > q.van)); const k = [...q.els.filter(e => e.matches('.vkn')), ...q.doel]; clearTimeout(q.t); k.forEach(e => e.classList.remove('vkknip'));
+    if (anim && q.kn != null && n === q.kn + 1 && k.length) { void el.offsetWidth; k.forEach(e => e.classList.add('vkknip')); q.t = setTimeout(() => k.forEach(e => e.classList.remove('vkknip')), 3500); } }
+}
 function zetStap(b, n, anim = true) {
   if (inst.vraagVast) { requestAnimationFrame(() => vraagVastBij(true)); setTimeout(() => vraagVastBij(true), 700); }   // ook de figuur in de vraag kan veranderen
   const el = blokEl(b.id); if (!el) return;
   balKlaar();
-  const st = el.querySelectorAll('.stap'), tot = telStappen(el); n = Math.max(0, Math.min(tot, n)); b.stap = n;
+  const st = el.querySelectorAll('.stap'), tot = telStappen(el); n = Math.max(0, Math.min(tot, n)); const vooruit = anim && n > (b.stap || 0); b.stap = n; if (b.soort === 'opgave') vraagKleurZet(el, zoekOpgave(b.ref), n, vooruit);
   const gvNu = [];   // gelijkvormig: welke tik van de figuur (1 getallen, 2 hoeken, 3 schuiven)
   const figs = [...el.querySelectorAll('.stap svg[data-fase]')].map(svg => ({ svg, i: +svg.closest('.stap').dataset.i }));
   figs.forEach(({ svg, i }, k) => {
