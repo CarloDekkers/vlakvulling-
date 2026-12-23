@@ -342,6 +342,7 @@ svg.grafiek .vs{opacity:0;transition:opacity .45s}
 /* onderdelen van een figuur die pas bij een latere stap horen (wat je nog moet uitrekenen staat er niet al) */
 svg.grafiek g[data-stap]{opacity:0;transition:opacity .5s}svg.grafiek g[data-stap].nu{opacity:1}
 svg.grafiek .knr,svg.grafiek .knp{transform-box:fill-box;transform-origin:center}svg.grafiek .knip.nu .knr{animation:knRing 1s .1s 4 both}svg.grafiek .knip.nu .knp{animation:knPunt 1s .1s 4 both}svg.grafiek:has(.knip.nu) .kny{fill:#1f5fd1;font-size:1.35em;animation:knGetal 1s .1s 4 both}
+svg.grafiek .lacc line{opacity:0}svg.grafiek .lacc.nu line{animation:lAcc 1s .1s 4 both}@keyframes lAcc{0%,100%{opacity:0}45%{opacity:.4}}svg.grafiek .lloop>g{opacity:0}svg.grafiek .lloop.nu>g{animation:lLoop 7s .2s ease-in-out both}@keyframes lLoop{0%{opacity:0;transform:none}6%{opacity:1;transform:none}50%{opacity:1;transform:translateX(var(--dx))}94%{opacity:1;transform:none}100%{opacity:0;transform:none}}
 @keyframes knRing{0%{transform:scale(.8);opacity:1}80%,100%{transform:scale(3.2);opacity:0}}@keyframes knPunt{0%,100%{transform:none}35%{transform:scale(1.5)}}@keyframes knGetal{0%,100%{font-size:1.35em;fill-opacity:1}35%{font-size:1.75em;fill-opacity:1}60%{font-size:1.35em;fill-opacity:.15}}
 svg.grafiek g[data-stap]:not(.nu) :is(.teken,.kromme){stroke-dashoffset:1!important;transition:none!important}
 svg.grafiek g[data-stap]:not(.nu) .pt,svg.grafiek g[data-stap]:not(.nu) .vs{opacity:0!important;transition:none!important}
@@ -2884,7 +2885,7 @@ function opties(regel) {
     else if ((m = deel.match(/^schaal\s*:?\s*(gelijk|los)$/i))) o.schaal = m[1].toLowerCase();
     else if (/^(raster|ruitjes)$/i.test(deel)) o.raster = true;
     else if (/^net$/i.test(deel)) o.net = true;   // net: de letters bij de assen onder en naast het eind van de as; punten in de kleur van hun lijn
-    else if ((m = deel.match(/^bij\s+(\d+)\s*:\s*(knipper|trap|punten|lijn)\s+(.+)$/i))) { if (/^lijn/i.test(m[2])) (o.lijnBij = o.lijnBij || {})[m[3] - 1] = +m[1]; else (o.bij = o.bij || []).push({ stap: +m[1], wat: m[2].toLowerCase(), t: m[3] }); }   // komt uit 'grafiek+: knipper (0,3) y' of 'grafiek+: trap 2 3 -{1/2}' (uitwerkingHTML)
+    else if ((m = deel.match(/^bij\s+(\d+)\s*:\s*(knipper|trap|punten|accent|loop|lijn)\s+(.+)$/i))) { if (/^lijn/i.test(m[2])) (o.lijnBij = o.lijnBij || {})[m[3] - 1] = +m[1]; else (o.bij = o.bij || []).push({ stap: +m[1], wat: m[2].toLowerCase(), t: m[3] }); }   // komt uit 'grafiek+: knipper (0,3) y' of 'grafiek+: trap 2 3 -{1/2}' (uitwerkingHTML)
     else if ((m = deel.match(/^mee\s*:\s*(trap|punt)\s+(.+)$/i))) (o.bij = o.bij || []).push({ mee: true, wat: m[1].toLowerCase(), t: m[2] });   // schuift mee met een parameter: 'mee: trap -2 -1 {3/4}' en 'mee: punt 0' (het punt op de lijn bij x = 0)
     else if ((m = deel.match(/^lijn(?:en)?\s+later(?:\s*:\s*(\d+))?$/i))) o.later = +(m[1] || 1);   // lijn later: eerst de punten, de lijn pas bij de regel 'grafiek+: lijn' (lijn later: 2 = vanaf de tweede lijn)
     else if ((m = deel.match(/^(?:as)?getallen\s*:?\s*([xy]?)$/i))) o.getallen = m[1] ? m[1].toLowerCase() : 'xy';   // getallen langs beide assen (of één), zonder ruitjes (als het boek ze toont)
@@ -3219,6 +3220,12 @@ function grafiekSVG(regel, maxB = 640, maxH = 440) {
       [...q.t.matchAll(/\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)/g)].map(z => [+z[1], +z[2]]).forEach(([px, py], i, alle) => { const li = fs.findIndex(f => alle.every(z => Math.abs(f(z[0]) - z[1]) < 1e-6)), kl = KL[Math.max(0, li) % 4]; if (o.lijnBij && o.lijnBij[li] != null) tot = o.lijnBij[li];
         u += `<g class="vs" style="--d:${0.2 + i * 0.7}s"><circle cx="${X(px)}" cy="${Y(py)}" r="6" fill="${kl}"/><text ${plek(px, py, coord(px, py))} font-size="18" fill="${kl}">${coord(px, py)}</text></g>`; });
       bezet.length = vast; s += `<g class="pweg"${tot != null ? ` data-tot="${tot}"` : ''}><g data-stap="${q.stap}">${u}</g></g>`; return; }
+    if (q.wat === 'accent' || q.wat === 'loop') {   // accent 2: de tweede lijn licht op; loop 3: een punt loopt over de derde lijn, steeds even ver van de x-as (constant)
+      const n = parseInt(q.t) - 1, f = fs[n]; if (!f) return; const N = 400, R = []; for (let i = 0; i <= N; i++) { const x = x0 + (x1 - x0) * i / N, y = f(x); if (y >= y0 - 1e-9 && y <= y1 + 1e-9) R.push([X(x), Y(y)]); } if (R.length < 2) return;
+      const [xa, ya] = R[0], [xb, yb] = R[R.length - 1], kl = KL[n % 4];
+      if (q.wat === 'accent') s += `<g class="lacc" data-stap="${q.stap}"><line x1="${r1t(xa)}" y1="${r1t(ya)}" x2="${r1t(xb)}" y2="${r1t(yb)}" stroke="${kl}" stroke-width="9" stroke-linecap="round"/></g>`;
+      else s += `<g class="lloop" data-stap="${q.stap}"><g style="--dx:${r1t(xb - xa - 24)}px"><line x1="${r1t(xa + 12)}" y1="${Y(0)}" x2="${r1t(xa + 12)}" y2="${r1t(ya)}" stroke="${kl}" stroke-width="3" stroke-dasharray="7 5"/><circle cx="${r1t(xa + 12)}" cy="${r1t(ya)}" r="8" fill="${kl}"/></g></g>`;
+      return; }
     if (q.wat === 'punt' && f0) { const x = parseFloat(q.t), cx = X(x), cy = Y(f0(x)); s += `<g class="vs mee" data-x="${x}" data-y="${f0(x)}" style="--d:1.5s"><circle cx="${cx}" cy="${cy}" r="6.5" fill="${KL[0]}"/><text data-vast x="${cx + 24}" y="${cy + 6}" font-size="18" fill="${KL[0]}">(${getalT(x)}, <tspan class="meey" fill="#1f5fd1">${getalD(f0(x))}</tspan>)</text></g>`; return; }
     if (q.wat === 'knipper') { const m = q.t.match(/\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)/); if (!m) return; const cx = X(+m[1]), cy = Y(+m[2]), n = Math.max(0, fs.findIndex(f => Math.abs(f(+m[1]) - m[2]) < 1e-6));
       s += `<g class="knip" data-stap="${q.stap}"><circle class="knr" cx="${cx}" cy="${cy}" r="7" fill="none" stroke="${KL[n]}" stroke-width="2.5"/><circle class="knp" cx="${cx}" cy="${cy}" r="7" fill="${KL[n]}"/></g>`; return; }
