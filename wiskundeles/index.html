@@ -1142,7 +1142,7 @@ html.duo-toestel body.eiland #eiland.vast .groep{gap:0;padding:2px 0}html.duo-to
 html.duo-toestel #eiland.vast #huisKnop{position:static;border:0;background:none;box-shadow:none;opacity:1;pointer-events:auto}html.duo-toestel #eiland.vast #huisKnop[hidden]{opacity:.28;pointer-events:none}   /* in de beginstand is het huisje licht: er valt niets terug te zetten */
 #eiland.vast .kleur:last-child{position:relative}#eiland.vast .kleur:last-child::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-5px 0 0 -4.5px;box-sizing:border-box;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);filter:drop-shadow(0 0 1px #0009)}   /* de vierde kleur kies je zelf */
 #eiland.vast>*{transition:opacity .5s ease}#eiland.vast.vaag :is(.ik,.kleur,#huisKnop:not([hidden]),#eilandWeg){opacity:.4}#eiland#eiland.vast.vaag :is(.ik,.kleur).aan{opacity:.8}#eiland.vast :is(.ik,.kleur,#eilandWeg){transition:opacity .5s ease}
-@media (min-width:521px) and (min-height:521px){html.duo-toestel.duo-vast body.duo .wegknop,html.duo-toestel.duo-vast body.eiland:not(.eiland-weg):not(.duo-klein) .wegknop{margin-right:86px}html.duo-toestel.duo-vast body.eiland.duo-staand:not(.eiland-weg):not(.duo-klein) .wegknop{margin-right:124px}}   /* het kruisje van een leeg blad: links van de klok en de balk */
+@media (min-width:521px) and (min-height:521px){html.duo-toestel.duo-vast body.duo .wegknop,html.duo-toestel.duo-vast body.eiland:not(.eiland-weg):not(.duo-klein) .wegknop{margin-right:calc(68px * var(--inv,1.5) - 14px)}}   /* het kruisje van een leeg blad: links van de klok en de balk */
 html.duo-toestel.duo-vast :is(#balkGreep,#meer [data-actie=balkPlek]){display:none!important}html.duo-toestel.duo-vast body.duo.duo-dicht #balk #beginKnop{margin-left:18px}   /* iPhone Duo: de knoppenbalk blijft boven, dus geen greepje; de agenda blijft vrij van de ronde schermhoek */
 html.duo-toestel.duo-vast #vooruit{display:none!important}   /* iPhone Duo: 'opnieuw' staat achter de drie puntjes (meerExtra) */
 html.duo-toestel body.duo-klein :is(#eiland,#eilandTerug){display:none!important}   /* Duo dichtgeklapt: niet tekenen, dus geen tekenbalk en geen potloodje (opengeklapt staand wel) */
@@ -7257,7 +7257,7 @@ function schaal(teken = true) {   // teken = false: de inkt pas tekenen als het 
   passerLaag.style.transform = vel.style.transform; passerLaag.style.left = vel.style.left;
   vel.style.minHeight = (bord.clientHeight / s) + 'px';
   vel.style.setProperty('--schermH', (bord.clientHeight / s) + 'px');   // het lege vel onderaan is minstens een scherm hoog: zo kun je het helemaal in beeld schuiven
-  schaalEl.style.width = breed * s + 'px';
+  schaalEl.style.width = breed * s + 'px'; if (DUO_KLOK) document.body.style.setProperty('--inv', (1 / s).toFixed(3));   // voor het kruisje van een leeg blad: op elke grootte even ver van de rand
   zetVrij(breed * s, pasB * s);
   naTerug(); rijIndeling(); naFiguur(); lvPas(vel); wortelPas(vel); ketenPas(); vglPas(); lijnUit(); kaderOnder();
   tweeIndeling();
@@ -11010,7 +11010,7 @@ function richtingenVan(H, segs, ruim = 6) {   // de richtingen waarin lijnen van
   return uit;
 }
 /* hoekboogjes, vierkantjes en streepjes die bij een figuur horen: ze gaan mee als je de figuur verplaatst, groter maakt of aan een hoek trekt */
-const RECHT = 6;   // zoveel graden mag een hoek van 90° afwijken voor een vierkantje
+const RECHT = 2;   // zoveel graden mag een hoek van 90° afwijken voor een vierkantje: op het oog recht
 const isRecht = d => { const g = Math.abs(d) * 180 / Math.PI; return inst.graden ? Math.round(g) === 90 : Math.abs(g - 90) <= RECHT; };   // staat het aantal graden erbij, dan alleen bij precies 90°
 const vierkantPts = (H, h1, h2, r) => { const z = Math.max(12, Math.min(28, 0.72 * r)), a = [z * Math.cos(h1), z * Math.sin(h1)], b = [z * Math.cos(h2), z * Math.sin(h2)]; return [[H[0] + a[0], H[1] + a[1]], [H[0] + a[0] + b[0], H[1] + a[1] + b[1]], [H[0] + b[0], H[1] + b[1]]]; };
 const hoekboogPts = (H, h, d, r) => Array.from({ length: 49 }, (_, i) => [H[0] + r * Math.cos(h + d * i / 48), H[1] + r * Math.sin(h + d * i / 48)]);
@@ -11044,7 +11044,7 @@ function meeVan(l) {
         const o = [0, 1].map(b => hoekVan(l, i, b)).find(o => Math.abs(hverschil(o.h + o.d / 2, hm)) < 0.35); if (!o) continue;
         const bij = (p, q) => Math.abs(hverschil(p, o.h)) < 0.25 && Math.abs(hverschil(q, o.h + o.d)) < 0.25; if (!bij(h1, h2) && !bij(h2, h1)) continue;
         const buiten = Math.abs(hoekVan(l, i, 0).d - o.d) > 1e-6;
-        uit.push({ orig: x, i, buiten, r, hr: Math.max(r, x.hr || 0), kort: o.kort, vast: x.vorm === 'hoekteken' && !isRecht(o.d) });
+        uit.push({ orig: x, i, buiten, r, hr: Math.max(r, x.hr || 0), kort: o.kort, vast: x.vorm === 'hoekteken' && Math.abs(Math.abs(o.d) * 180 / Math.PI - 90) > 6 });
         if (x.groep) for (const t of bordData.lijnen) if (t.soort === 'tekst' && t.groep === x.groep) uit.push({ orig: t, bij: uit.length - 1 });
         break;
       }
