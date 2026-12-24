@@ -7553,6 +7553,7 @@ function vraagKleuren(el, o) {
     const delen = []; for (const [i, k] of merk) { const c = tk[i], v = delen[delen.length - 1]; if (v && v.n === c.n && v.k === k) v.b = c.i + 1; else delen.push({ n: c.n, a: c.i, b: c.i + 1, k }); }
     const els = delen.reverse().map(d => { const m = d.n.splitText(d.a); m.splitText(d.b - d.a); const e = document.createElement('span'); e.className = 'vk dk-' + q.kleur + (d.k ? ' vkn' : ''); m.replaceWith(e); e.appendChild(m); return e; });
     let kn = q.knipper ? van : null, doel = mee; const kg = q.eigen && q.kleur !== 'groen' ? '.k-' + (q.kleur === 'zwart' ? 'paars' : q.kleur) : q.eigen ? '.k-groen,.k-paars' : '.k-groen';   /* [paars] in zo'n stap is de uitkomst die niet klopt (zwart, vet): knippert mee */  if (knip) { const iv = mijn.map(s => s.querySelector('.ivr[data-stap]')).find(Boolean); if (iv) { kn = +iv.dataset.stap; doel = [...iv.querySelectorAll(kg)]; } else { const l = mijn.filter(s => s.querySelector(kg) && !s.querySelector('.ivl')).pop(); if (l) { kn = nr(l); doel = [...l.querySelectorAll(kg)]; } } }
+    if (q.samen) { kn = van; doel = [...s0.querySelectorAll('.acc .k-' + q.kleur)]; }   // 'samen': 1: hetzelfde getal knippert in de vraag en in de formules van deze stap (invul gelijk)
     el._vk.push({ van, kn, els, doel, tot: q.tot == null ? q.eigen ? tot : Infinity : q.tot, voor: q.tot == null ? [] : st.filter(s => nr(s) >= van && nr(s) < q.tot) });
   }
 }
