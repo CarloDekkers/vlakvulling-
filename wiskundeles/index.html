@@ -2876,6 +2876,7 @@ function balSpeel(stap) {   // geeft true als deze stap zelf beweegt
     const dx = is1.x0 - is0.x0, dy = (is1.y0 + is1.y1 - is0.y0 - is0.y1) / 2, T1 = 700, T2 = 1300, T3 = 1900, T4 = 2400, weg = 1, zak = [[T1 * .45, { x: dx * .5, y: dy * .5, o: .12 }], [T1, { x: dx, y: dy, o: 1 }]];   // zakken: bijna onzichtbaar waar hij langs het rood gaat
     ga(is0.el, [0, {}], ...zak); is1.el.remove();
     [0, 1].forEach(z => { const nw = N.kant[z].slice(), R = roden(z), rt = regelTekens(R[0]), rc = maak(rt, 0, rt.length); let doel = null; const ook = [];
+      const erbij = !delen && !!rc && !O.kant[z].some(t => t.v === opv) && nw.some(q => q.v === opv), TA = erbij ? T1 + 100 : T3, TB = erbij ? T2 : T4;   // 10 wordt −2x + 10: de 10 schuift eerst opzij, dan zakt het rood op zijn plek
       O.kant[z].forEach(t => { const c = maak(O.tk, t.a, t.b); if (!c) return; const raak = delen || t.v === opv;
         const j = nw.findIndex(q => q.v === t.v), n = j < 0 ? null : maak(N.tk, nw[j].a, nw[j].b); if (j >= 0) nw.splice(j, 1);
         if (raak) { if (doel && delen) ook.push(c); doel = doel || c;
@@ -2884,15 +2885,16 @@ function balSpeel(stap) {   // geeft true als deze stap zelf beweegt
           if (n) ga(n.el, [0, { o: 0, x: van, m: .6, r: 1 }], [T2 + 250, {}], [T2 + 450, { o: 1, m: 1.25 }], [T3, { m: 1 }], [T4, { x: 0, r: 0 }]);
         } else {
           const plus = n && /^\+/.test(c.el.textContent) && !/^\+/.test(n.el.textContent), rx = n ? n.x1 - c.x1 : dx;   // deze term verandert niet: hij schuift aan (een + ervoor kan verdwijnen)
-          ga(c.el, [0, {}], ...zak, [T3, {}], [T3 + weg, { o: n ? 0 : 1 }]); if (plus) ga(c.el.firstChild, [0, {}], [T3 - 250, {}], [T3 - 50, { o: 0 }]);
-          if (n) ga(n.el, [0, { o: 0, x: dx - rx }], [T3, {}], [T3 + weg, { o: 1 }], [T4, { x: 0 }]);
+          ga(c.el, [0, {}], ...zak, [TA, {}], [TA + weg, { o: n ? 0 : 1 }]); if (plus) ga(c.el.firstChild, [0, {}], [TA - 250, {}], [TA - 50, { o: 0 }]);
+          if (n) ga(n.el, [0, { o: 0, x: dx - rx }], [TA, {}], [TA + weg, { o: 1 }], [TB, { x: 0 }]);
         } });
-      for (const q of nw) { const n = maak(N.tk, q.a, q.b); if (n) ga(n.el, [0, { o: 0, m: .6 }], [T2 + 250, {}], [T2 + 450, { o: 1, m: 1.2 }], [T3, { m: 1 }]); }   // er blijft 0 over
+      for (const q of nw) { const n = maak(N.tk, q.a, q.b); if (n && erbij && q.v === opv) { const px = (n.x0 + n.x1 - rc.x0 - rc.x1) / 2, py = (n.y0 + n.y1 - rc.y0 - rc.y1) / 2; ga(rc.el, [0, { o: 0, r: 1 }], [T1, {}], [T1 + weg, { o: 1 }], [T2, {}], [T3, { x: px, y: py, m: 1.2 }], [T3 + weg, { o: 0 }]); ga(n.el, [0, { o: 0, r: 1, m: 1.15 }], [T3, {}], [T3 + weg, { o: 1 }], [T4, { r: 0, m: 1 }]); ga(R[0], [0, {}], [T1, {}], [T1 + weg, { o: .22 }], [T3, {}], [T4, { o: 1 }]); }
+        else if (n) ga(n.el, [0, { o: 0, m: .6 }], [T2 + 250, {}], [T2 + 450, { o: 1, m: 1.2 }], [T3, { m: 1 }]); }   // er blijft 0 over
       if (rc) for (const [i, d] of ook.entries()) { const e = R[i + 1] || R[0], re = regelTekens(e), q = maak(re, 0, re.length); if (e !== R[0]) ga(e, [0, {}], [T1, {}], [T1 + weg, { o: .22 }], [T3, {}], [T4, { o: 1 }]); const px = (d.x0 + d.x1) / 2 + dx - (q.x0 + q.x1) / 2, py = (d.y0 + d.y1) / 2 + dy - (q.y0 + q.y1) / 2; ga(q.el, [0, { o: 0, r: 1 }], [T1, {}], [T1 + weg, { o: 1 }], [T2 - 100, { x: px * .9, y: py * .5 }], [T2 + 80, { x: px, y: py, m: .55, o: 0 }]); }   // delen en keer: elke term
       if (rc && doel) { const px = (doel.x0 + doel.x1) / 2 + dx - (rc.x0 + rc.x1) / 2, py = (doel.y0 + doel.y1) / 2 + dy - (rc.y0 + rc.y1) / 2;
         ga(rc.el, [0, { o: 0, r: 1 }], [T1, {}], [T1 + weg, { o: 1 }], [T2 - 100, { x: px * .9, y: py * .5 }], [T2 + 80, { x: px, y: py, m: .55, o: 0 }]);
         ga(R[0], [0, {}], [T1, {}], [T1 + weg, { o: .22 }], [T3, {}], [T4, { o: 1 }]); }   // het rood zelf is even vaag: zo zie je dat het naar beneden gaat
-      else if (rc) rc.el.remove(); });
+      else if (rc && !erbij) rc.el.remove(); });
     stap.classList.add('balwacht'); duur = T4;
   }
   const nu = { klaar() { if (balNu !== nu) return; balNu = null; clearTimeout(nu.t); cancelAnimationFrame(nu.f); stap.classList.add('balnu'); stap.classList.remove('balwacht'); wacht.classList.remove('balwacht'); for (const { el, fn } of sporen) if (fn) fn(1e9); else el.style.opacity = el.style.transform = el.style.color = ''; laag.remove();
