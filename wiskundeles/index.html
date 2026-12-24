@@ -2915,15 +2915,29 @@ function psoHTML(t) {
   R[R.length - 1] = [a, b]; const V = '<svg class="psv" viewBox="0 0 14 14" aria-hidden="true"><path class="ja" d="M1.5 7.5L5.5 11.5L12.5 2.5"/><path class="nee" d="M2.5 2.5L11.5 11.5M11.5 2.5L2.5 11.5"/></svg>';
   return `<span class="pso" data-r="${esc(JSON.stringify(R))}"><span>product</span><b class="psp">${PSM(P)}</b><span class="psq">${psoRij([a, b], 1)}</span>${V}<span>som</span><b class="pss">${PSM(So)}</b><span class="psq">${psoRij([a, b], 0)}</span>${V}</span>`; }
 /* "haal: bedrag: [rood]8x[/] + [blauw]12y[/] = [groen]2660[/]": elk gekleurd stukje komt uit de vraag. Daar kleurt en knippert het getal (veld 'kleuren', 'knipper', vanaf deze stap), dan gaat het naar zijn plek in de regel.
-   Het eerste rode stukje in de regel hoort bij de eerste rode in 'kleuren', enzovoort */
+   De rode stukjes in de regel horen op volgorde bij de rode in 'kleuren', enzovoort. Een gekleurd stukje dat daar niet bij hoort komt uit de vorige regel ("28 - [blauw]18[/]": de 18 die daar net is uitgerekend).
+   Wat na het laatste gekleurde stukje staat ("= 18 euro") komt pas als alles er is */
 function haalSpeel({ blok, stap, nieuw, laag, sporen, maak, ga }) {
   const i = +stap.dataset.i, vr = blok.querySelector(':scope > .vraag'), alle = () => { const L = [$('vraagLaag'), $('vraagLaag2')].find(l => l && l.style.display === 'block' && l._bron === vr); return [vr, L && L.firstChild].filter(Boolean); };
   const P = [], K = { rood: [], blauw: [], groen: [], paars: [] }, vk = [...vr.querySelectorAll('.vk')];
   for (const q of blok._vk || []) if (q.van === i && q.kn === i && q.els.length) { const k = (q.els[0].className.match(/dk-(\w+)/) || [])[1]; if (K[k]) K[k].push(q); }
-  for (const k in K) { const D = [...nieuw.querySelectorAll('.k-' + k)].slice(-K[k].length); if (!K[k].length) continue; if (D.length !== K[k].length) return 0; D.forEach((d, j) => P.push({ d, q: K[k][j] })); }
+  const kaal = q => q.map(c => c.c).join('').replace(/[\s\u2060\u200b]/g, ''), vorig = [...blok.querySelectorAll('.stap')].filter(e => +e.dataset.i === i - 1).reverse();
+  const zoek = w => { for (const e of vorig) { const A = regelTekens(e), T = A.map((c, n) => ({ ...c, na: A[n + 1] ? A[n + 1].c + (A[n + 2] ? A[n + 2].c : '') : '' })).filter(c => /[^\s\u2060\u200b]/.test(c.c)), z = T.map(c => c.c).join(''); for (let a = z.lastIndexOf(w); a >= 0; a = a ? z.lastIndexOf(w, a - 1) : -1) if (!/[\d,]/.test(z[a - 1] || '') && !/^(\d|,\d|[a-z])/.test(T[a + w.length - 1].na)) return T.slice(a, a + w.length); } return null; };
+  for (const k in K) { const D = [...nieuw.querySelectorAll('.k-' + k)], n = K[k].length; if (D.length < n) return 0;
+    const los = D.length - n; D.forEach((d, j) => { if (j >= los) return P.push({ d, q: K[k][j - los] }); const w = kaal(regelTekens(d)), bron = w && zoek(w); if (bron) P.push({ d, bron }); }); }
   if (!P.length) return 0; P.sort((a, b) => a.d.compareDocumentPosition(b.d) & 4 ? -1 : 1);
   const KN = 900, VL = 800, STAP = KN + VL + 250, T0 = 250, mx = v => (v.x0 + v.x1) / 2, my = v => (v.y0 + v.y1) / 2;
-  P.forEach(({ d, q }, n) => { const t0 = T0 + n * STAP, els = [...q.els].sort((a, b) => a.compareDocumentPosition(b) & 4 ? -1 : 1), nr = els.map(e => vk.indexOf(e)), kleur = getComputedStyle(d).color, bt = els.flatMap(regelTekens), a = maak(bt, 0, bt.length), dt = regelTekens(d), b = maak(dt, 0, dt.length); if (!a || !b) return;
+  { const te = T0 + P.length * STAP - 250; for (let e = P[P.length - 1].d; e !== nieuw; e = e.parentElement) { const rest = document.createElement('span'); while (e.nextSibling && !(e.nextSibling.classList && e.nextSibling.classList.contains('hal'))) rest.appendChild(e.nextSibling); if (!rest.childNodes.length) continue; e.after(rest);
+    sporen.push({ fn: t => { rest.style.opacity = t > 1e8 ? '' : Math.max(0, Math.min(1, (t - te) / 250)); } }); } }
+  P.forEach(({ d, q, bron }, n) => { const t0 = T0 + n * STAP;
+    if (bron) {   // uit de vorige regel: daar kleurt hij, knippert twee keer en gaat dan
+      const kleur = getComputedStyle(d).color, a = maak(bron, 0, bron.length), v = maak(bron, 0, bron.length), dt = regelTekens(d), b = maak(dt, 0, dt.length); if (!a || !b || !v) return; for (const e of [a, v, b]) e.el.style.color = kleur;
+      const x = mx(b) - mx(a), y = my(b) - my(a), t1 = t0 + KN, z = KN / 4;
+      ga(a.el, [0, { o: 0 }], [t0, {}], [t0 + 20, { o: 1 }], [t0 + z, {}], [t0 + z + 20, { o: 0 }], [t0 + 2 * z, {}], [t0 + 2 * z + 20, { o: 1 }], [t0 + 3 * z, {}], [t0 + 3 * z + 20, { o: 0 }], [t1, {}], [t1 + 20, { o: 1 }]);
+      ga(v.el, [0, { o: 0 }], [t1, {}], [t1 + 20, { o: 1 }], [t1 + VL * .3, { x: x * .12, y: y * .3, m: 1.2 }], [t1 + VL * .7, { x: x * .85, y: y * .8 }], [t1 + VL, { x, y, m: .9, o: 0 }]);
+      ga(b.el, [0, { o: 0, x: -x * .15, y: -y * .2, m: 1.2 }], [t1 + VL * .7, {}], [t1 + VL, { o: 1, x: 0, y: 0 }], [t1 + VL + 180, { m: 1 }]);
+      sporen.push({ fn: t => { d.style.opacity = t > 1e8 ? '' : 0; } }); return; }
+    const els = [...q.els].sort((a, b) => a.compareDocumentPosition(b) & 4 ? -1 : 1), nr = els.map(e => vk.indexOf(e)), kleur = getComputedStyle(d).color, bt = els.flatMap(regelTekens), a = maak(bt, 0, bt.length), dt = regelTekens(d), b = maak(dt, 0, dt.length); if (!a || !b) return;
     a.el.style.color = b.el.style.color = kleur; els.forEach(e => e.classList.remove('vkknip')); const x = mx(b) - mx(a), y = my(b) - my(a), t1 = t0 + KN;
     ga(a.el, [0, { o: 0 }], [t1, {}], [t1 + 20, { o: 1 }], [t1 + VL * .3, { x: x * .12, y: y * .3, m: 1.2 }], [t1 + VL * .7, { x: x * .85, y: y * .8 }], [t1 + VL, { x, y, m: .9, o: 0 }]);
     ga(b.el, [0, { o: 0, x: -x * .15, y: -y * .2, m: 1.2 }], [t1 + VL * .7, {}], [t1 + VL, { o: 1, x: 0, y: 0 }], [t1 + VL + 180, { m: 1 }]);
