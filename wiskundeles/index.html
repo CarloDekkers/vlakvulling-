@@ -6808,7 +6808,7 @@ function blokHTML(b) {
   if (b.soort === 'assen') return `<button class="wegknop" title="Weghalen">✕</button>${grafiekSVG('x=-8..8 ; y=-6..6', 1000, 750)}`;
   const o = zoekOpgave(b.ref);
   if (!o) return `<div class="kop"><span class="label">?</span><span class="titel">Deze opgave bestaat niet meer</span><div class="blokknoppen"><button data-k="weg" title="Weghalen">✕</button></div></div><div class="schrijfruimte"></div>`;
-  const kanAnim = !!o.schakel || (o.stappen || []).some(r => ANIMREGEL.test(r)); th = o.soort === 'theorie'; if (kanAnim && (b.anim == null && !b.stap || th && b.anim === false)) b.anim = true;   // Animatie staat standaard aan; wat je zelf uitzet of al half op het bord hebt, blijft zoals het is. Bij uitleg en voorbeelden is er geen schakelaar: daar beweegt het altijd
+  const kanAnim = !!o.schakel || (o.stappen || []).some(r => ANIMREGEL.test(r)); th = o.soort === 'theorie'; if (kanAnim && (b.anim == null && (!b.stap || !o.stappen.some(r => ANIMREGEL.test(r))) || th && b.anim === false)) b.anim = true;   // Animatie staat standaard aan, ook als de opgave al half op het bord stond (behalve als er dan tikken bij komen); wat je zelf uitzet, blijft uit. Bij uitleg en voorbeelden is er geen schakelaar: daar beweegt het altijd
   const st = stappenVan(o, b.anim);   // 'schakel': 1: dezelfde tikken met en zonder animatie, maar zonder staat alles er meteen (zie 'stil' in zetStap)
   huidig = o; keten.lhs = null; keten.voor = null; vglSt.aan = false; keten.vraag = true;
   // de deelvragen (a, b, c, ...) in de vraag: in de uitwerking wordt "a f(3) = 9" dan ook een vet "a." (alleen de eerstvolgende letter)
