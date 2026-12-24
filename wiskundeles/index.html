@@ -2926,8 +2926,8 @@ function haalSpeel({ blok, stap, nieuw, laag, sporen, maak, ga }) {
   for (const k in K) { const D = [...nieuw.querySelectorAll('.k-' + k)], n = K[k].length; if (D.length < n) return 0;
     const los = D.length - n; D.forEach((d, j) => { if (j >= los) return P.push({ d, q: K[k][j - los] }); const w = kaal(regelTekens(d)), bron = w && zoek(w); if (bron) P.push({ d, bron }); }); }
   if (!P.length) return 0; P.sort((a, b) => a.d.compareDocumentPosition(b.d) & 4 ? -1 : 1);
-  const KN = 900, VL = 800, STAP = KN + VL + 250, T0 = 250, mx = v => (v.x0 + v.x1) / 2, my = v => (v.y0 + v.y1) / 2;
-  { const te = T0 + P.length * STAP - 250; for (let e = P[P.length - 1].d; e !== nieuw; e = e.parentElement) { const rest = document.createElement('span'); while (e.nextSibling && !(e.nextSibling.classList && e.nextSibling.classList.contains('hal'))) rest.appendChild(e.nextSibling); if (!rest.childNodes.length) continue; e.after(rest);
+  const KN = 900, VL = 800, STAP = KN + VL + 750, T0 = 250, na = t => t > 180 && t < 330 || t > 480 && t < 630, mx = v => (v.x0 + v.x1) / 2, my = v => (v.y0 + v.y1) / 2;
+  { const te = T0 + P.length * STAP - 550; for (let e = P[P.length - 1].d; e !== nieuw; e = e.parentElement) { const rest = document.createElement('span'); while (e.nextSibling && !(e.nextSibling.classList && e.nextSibling.classList.contains('hal'))) rest.appendChild(e.nextSibling); if (!rest.childNodes.length) continue; e.after(rest);
     sporen.push({ fn: t => { rest.style.opacity = t > 1e8 ? '' : Math.max(0, Math.min(1, (t - te) / 250)); } }); } }
   P.forEach(({ d, q, bron }, n) => { const t0 = T0 + n * STAP;
     if (bron) {   // uit de vorige regel: daar kleurt hij, knippert twee keer en gaat dan
@@ -2936,13 +2936,14 @@ function haalSpeel({ blok, stap, nieuw, laag, sporen, maak, ga }) {
       ga(a.el, [0, { o: 0 }], [t0, {}], [t0 + 20, { o: 1 }], [t0 + z, {}], [t0 + z + 20, { o: 0 }], [t0 + 2 * z, {}], [t0 + 2 * z + 20, { o: 1 }], [t0 + 3 * z, {}], [t0 + 3 * z + 20, { o: 0 }], [t1, {}], [t1 + 20, { o: 1 }]);
       ga(v.el, [0, { o: 0 }], [t1, {}], [t1 + 20, { o: 1 }], [t1 + VL * .3, { x: x * .12, y: y * .3, m: 1.2 }], [t1 + VL * .7, { x: x * .85, y: y * .8 }], [t1 + VL, { x, y, m: .9, o: 0 }]);
       ga(b.el, [0, { o: 0, x: -x * .15, y: -y * .2, m: 1.2 }], [t1 + VL * .7, {}], [t1 + VL, { o: 1, x: 0, y: 0 }], [t1 + VL + 180, { m: 1 }]);
-      sporen.push({ fn: t => { d.style.opacity = t > 1e8 ? '' : 0; } }); return; }
+      sporen.push({ fn: t => { d.style.opacity = t > 1e8 ? '' : 0; a.el.style.visibility = b.el.style.visibility = na(t - t1 - VL) ? 'hidden' : ''; } }); return; }
     const els = [...q.els].sort((a, b) => a.compareDocumentPosition(b) & 4 ? -1 : 1), nr = els.map(e => vk.indexOf(e)), kleur = getComputedStyle(d).color, bt = els.flatMap(regelTekens), a = maak(bt, 0, bt.length), dt = regelTekens(d), b = maak(dt, 0, dt.length); if (!a || !b) return;
     a.el.style.color = b.el.style.color = kleur; els.forEach(e => e.classList.remove('vkknip')); const x = mx(b) - mx(a), y = my(b) - my(a), t1 = t0 + KN;
     ga(a.el, [0, { o: 0 }], [t1, {}], [t1 + 20, { o: 1 }], [t1 + VL * .3, { x: x * .12, y: y * .3, m: 1.2 }], [t1 + VL * .7, { x: x * .85, y: y * .8 }], [t1 + VL, { x, y, m: .9, o: 0 }]);
     ga(b.el, [0, { o: 0, x: -x * .15, y: -y * .2, m: 1.2 }], [t1 + VL * .7, {}], [t1 + VL, { o: 1, x: 0, y: 0 }], [t1 + VL + 180, { m: 1 }]);
+    sporen.push({ fn: t => { b.el.style.visibility = na(t - t1 - VL) ? 'hidden' : ''; } });   // aangekomen: hij knippert daar en in de vraag nog twee keer, tegelijk
     // in de vraag (en in de vaste vraag bovenaan): gewoon tot hij aan de beurt is, dan twee keer knipperen en in kleur blijven staan
-    sporen.push({ fn: t => { const E = alle().flatMap(v => { const L = [...v.querySelectorAll('.vk')]; return nr.map(z => L[z]).filter(Boolean); }); for (const e of E) { if (t > 1e8) { e.style.opacity = e.style.color = e.style.webkitTextStroke = ''; continue; } const f = (t - t0) / KN; e.style.color = f < 0 ? 'inherit' : ''; e.style.webkitTextStroke = f < 0 ? '0' : ''; e.style.opacity = f > .25 && f < .5 || f > .75 && f < 1 ? .1 : 1; e.classList.remove('vkknip'); }
+    sporen.push({ fn: t => { const E = alle().flatMap(v => { const L = [...v.querySelectorAll('.vk')]; return nr.map(z => L[z]).filter(Boolean); }); for (const e of E) { if (t > 1e8) { e.style.opacity = e.style.color = e.style.webkitTextStroke = ''; continue; } const f = (t - t0) / KN; e.style.color = f < 0 ? 'inherit' : ''; e.style.webkitTextStroke = f < 0 ? '0' : ''; e.style.opacity = f > .25 && f < .5 || f > .75 && f < 1 || na(t - t1 - VL) ? .1 : 1; e.classList.remove('vkknip'); }
       d.style.opacity = t > 1e8 ? '' : 0; } }); });
   return T0 + P.length * STAP; }
 function kwadSpeel({ stap, nieuw, eq, alle, k, laag, sporen, maak, ga, O, br, sc }) {   // geeft hoe lang het duurt, of 0 als het niet past
