@@ -558,6 +558,7 @@ label.veld{display:block;margin:10px 0 0;font-weight:800;font-size:14px;color:va
 #stijlKeuze span{display:flex;align-items:center;gap:7px;min-height:34px;padding:4px 11px 4px 8px;background:var(--sb);color:var(--sa);font-weight:800;border:1px solid color-mix(in srgb,var(--sa) 30%,var(--sb))}
 #stijlKeuze span::before{content:'';flex:none;width:17px;height:17px;border-radius:50%;background:var(--sa)}
 #stijlKeuze span.aan{border-color:var(--sa);box-shadow:0 0 0 1.5px var(--sa)}
+@media (max-width:480px){#stijlKeuze{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}}   /* telefoon: twee naast elkaar, anders valt de derde buiten het vak */
 #stijlKeuze span.aan::before{content:'✓';color:#fff;font-size:12px;line-height:17px;text-align:center}
 #meer [data-actie=strook]{display:none}body:has(#balk.smal) #meer [data-actie=strook]{display:flex}html.telefoon #meer [data-actie=strook]{display:none!important}   /* Ruimte erbij staat al op de balk; alleen als die knop in een heel smal venster wegvalt, staat hij hier */
 #meer .mtabs{display:flex;gap:2px;background:#e9e1d1;border-radius:12px;padding:4px;margin:6px 20px 10px}
@@ -1311,17 +1312,20 @@ body.duo-vol.duo-vol #bgWaas,body.duo-vol.duo-vol #scherm,body.duo-vol.duo-vol #
   :root:not([data-stijl=groen])[data-stijl] .opg.th .nr{color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,#fff)}
 </style>
 <script>
-/* Kleur van de app (menu •••, Weergave): linde (gewoon; in de code groen), papier, klei, duin, honing of pruim. De beige, groene en bruine tinten in het stijlblad krijgen een andere tint, even licht of donker als ze waren.
+/* Kleur van de app (menu •••, Weergave): linde (gewoon; in de code groen), papier, klei, duin, honing, pruim, kiezel, berk, regenlucht, abrikoos, amandel of bosmeer. De beige, groene en bruine tinten in het stijlblad krijgen een andere tint, even licht of donker als ze waren.
    Kleuren met een betekenis blijven: rood, blauw en groen in de uitleg, de rekenmachines, en alles in de figuren. Per kleur: b achtergronden, a knoppen en koppen, i tekst; steeds [tint, hoe sterk, lichter of donkerder] */
 { const STIJLEN = { papier: { b: [220, .13], a: [215, .45, -.06], i: [215, .35] }, klei: { b: [22, .62], a: [20, .18, -.09], i: [20, .4] },
-    duin: { b: [42, .85], a: [188, 1.7, -.05], i: [195, .8] }, honing: { b: [48, 1.15], a: [36, 2, -.01], i: [36, 1] }, pruim: { b: [310, .14], a: [318, 1.35, -.02], i: [310, .5] } }, VAST = ['c3ccb0', 'dcdcd8'];
+    duin: { b: [42, .85], a: [188, 1.7, -.05], i: [195, .8] }, honing: { b: [48, 1.15], a: [36, 2, -.01], i: [36, 1] }, pruim: { b: [310, .14], a: [318, 1.35, -.02], i: [310, .5] },
+    // het derde getal bij b: iets donkerder; de letters zijn hier echt een andere kleur dan de achtergrond
+    kiezel: { b: [40, .4, -.045], a: [188, 1.4, -.06], i: [195, .6] }, berk: { b: [50, .45, -.005], a: [152, 1.15, -.07], i: [150, .6] }, regenlucht: { b: [202, .55, -.03], a: [18, 1.9, -.02], i: [205, .6] },
+    abrikoos: { b: [30, 1.5, -.012], a: [188, 1.7, -.05], i: [195, .7] }, amandel: { b: [28, .75, -.035], a: [325, 1.2, -.04], i: [330, .5] }, bosmeer: { b: [168, .6, -.05], a: [212, 1.5, -.06], i: [205, .7] } }, VAST = ['c3ccb0', 'dcdcd8'];
   const blad = [...document.querySelectorAll('style')].pop(), css = blad.textContent, tc = document.querySelector('meta[name=theme-color]');
   const maak = (h, c, l) => { c = Math.min(c, 1 - Math.abs(2 * l - 1)); const x = c * (1 - Math.abs(h / 60 % 2 - 1)), m = l - c / 2; return [[c, x, 0], [x, c, 0], [0, c, x], [0, x, c], [x, 0, c], [c, 0, x]][Math.floor(h / 60) % 6].map(v => Math.round(255 * (v + m))); };
   const tint = (s, r, g, b) => { r /= 255; g /= 255; b /= 255; const M = Math.max(r, g, b), m = Math.min(r, g, b), c = M - m, l = (M + m) / 2; if (!c) return null;
     const h = 60 * (M === r ? ((g - b) / c + 6) % 6 : M === g ? (b - r) / c + 2 : (r - g) / c + 4);
     if (h >= 62 && h <= 118 && c < .36) return maak(s.a[0], c * s.a[1], Math.max(0, l + (l < .6 ? s.a[2] : 0)));
     if (h < 18 || h >= 62) return null;
-    return c < .22 && l > .6 ? maak(s.b[0], c * s.b[1], Math.min(1, l + (l < .98 ? .008 : 0))) : c < .12 ? maak(s.i[0], c * s.i[1], l) : null; };
+    return c < .22 && l > .6 ? maak(s.b[0], c * s.b[1], Math.min(1, l + (l < .98 ? .008 : 0) + (l < .975 && s.b[2] || 0))) : c < .12 ? maak(s.i[0], c * s.i[1], l) : null; };
   const hex = v => v.map(n => n.toString(16).padStart(2, '0')).join('');
   window.stijlNu = 'groen';
   window.stijlHex = k => { const s = STIJLEN[stijlNu], v = s && tint(s, ...[1, 3, 5].map(i => parseInt(k.slice(i, i + 2), 16))); return v ? '#' + hex(v) : k; };
@@ -1443,7 +1447,7 @@ body.duo-vol.duo-vol #bgWaas,body.duo-vol.duo-vol #scherm,body.duo-vol.duo-vol #
       <button data-actie="uitleg"><span class="mico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .7-1.5 1.2-1.5 2.5M12 17h.01"/></svg></span><span class="mt">Hoe werkt het?<small>Uitleg over alle knoppen en gebaren</small></span></button>
     </div>
     <div class="mtab mkaart" data-tab="weergave" hidden>
-      <button data-actie="stijl"><span class="mt">Kleur van de app<small>De kleuren in de uitleg en in de figuren blijven hetzelfde</small></span><span class="keuzes" id="stijlKeuze"><span data-st="groen" style="--sb:#f4efe4;--sa:#5f6f4a">linde</span><span data-st="papier" style="--sb:#edeeef;--sa:#454c56">papier</span><span data-st="klei" style="--sb:#f3ede9;--sa:#494442">klei</span><span data-st="duin" style="--sb:#f5f1e7;--sa:#30676f">duin</span><span data-st="honing" style="--sb:#f7f4e5;--sa:#7f6135">honing</span><span data-st="pruim" style="--sb:#efedef;--sa:#703e61">pruim</span></span></button>
+      <button data-actie="stijl"><span class="mt">Kleur van de app<small>De kleuren in de uitleg en in de figuren blijven hetzelfde</small></span><span class="keuzes" id="stijlKeuze"><span data-st="groen" style="--sb:#f4efe4;--sa:#5f6f4a">linde</span><span data-st="papier" style="--sb:#edeeef;--sa:#454c56">papier</span><span data-st="klei" style="--sb:#f3ede9;--sa:#494442">klei</span><span data-st="duin" style="--sb:#f5f1e7;--sa:#30676f">duin</span><span data-st="honing" style="--sb:#f7f4e5;--sa:#7f6135">honing</span><span data-st="pruim" style="--sb:#efedef;--sa:#703e61">pruim</span><span data-st="kiezel" style="--sb:#e6e4df;--sa:#336067">kiezel</span><span data-st="berk" style="--sb:#f0efe9;--sa:#35604c">berk</span><span data-st="regenlucht" style="--sb:#e2e8eb;--sa:#7b4934">regenlucht</span><span data-st="abrikoos" style="--sb:#f7ebdf;--sa:#30676f">abrikoos</span><span data-st="amandel" style="--sb:#ebe5df;--sa:#693c56">amandel</span><span data-st="bosmeer" style="--sb:#dce6e4;--sa:#314b69">bosmeer</span></span></button>
       <button data-actie="zoom"><span class="mt">Grootte</span><span class="keuzes" id="zoomKeuze"><span data-z="0.8">klein</span><span data-z="1">normaal</span><span data-z="1.25">groot</span></span></button>
       <button data-actie="naast"><span class="mt">Uitwerking naast de figuur<small>De figuur links en de berekening rechts ernaast. Uit: de berekening komt onder de figuur</small></span><span class="schakel" id="naastSchakel"></span></button>
       <button data-actie="twee"><span class="mt">Twee bladen naast elkaar<small>Blad 1 en 2 naast elkaar, 3 en 4 daaronder, enzovoort. Alles wordt kleiner; met twee vingers zoom je in. Stroken opzij staan dan even uit. Is het scherm te smal (iPad rechtop), dan staan ze vanzelf weer onder elkaar</small></span><span class="schakel" id="tweeSchakel"></span></button>
