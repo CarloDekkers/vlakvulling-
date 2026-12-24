@@ -2510,7 +2510,15 @@ function onderPas(root = vel) {
         const zoek = (a, b) => { const T = [...str.slice(a, b).matchAll(KTERM)].map(m => ({ a: a + m.index, b: a + m.index + m[0].length, x: /[a-z]$/.test(m[0]) })); if (!T.length) return null;
           const t = delen ? T[0] : T.find(q => q.x === letter); if (t) return tekenVak(tk, t.a, t.b, eq);
           const e = tekenVak(tk, T[T.length - 1].a, T[T.length - 1].b, eq); return e && { x0: e.x1, x1: e.x1, erna: true }; };
-        [[bal.querySelector('.bl'), zoek(0, i0)], [bal.querySelector('.br'), zoek(i0 + 1, str.length)]].forEach(([e, v], k) => { if (!v) return; const w = e.offsetWidth; e.style.left = Math.round((dx + (v.erna ? v.x1 + 12 : k ? Math.max(v.x0, v.x1 - w) : v.x1 - w)) * 10) / 10 + 'px'; });   // rechts nooit over het is-teken heen
+        // delen en keer gaat bij élke term: staan er aan een kant meer termen, dan komt de bewerking onder allemaal (.bx zijn de extra), anders vergeet je de tweede
+        const vakken = (a, b) => { const V = []; for (const m of str.slice(a, b).matchAll(KTERM)) { const p = a + m.index, bk = tk.slice(p, p + m[0].length).map(q => q.n.parentElement.closest('.breuk')).filter(Boolean).pop(), te = V.length ? m[0].search(/[^+−\-\s⁠]/) : 0, v = tekenVak(tk, p + Math.max(0, te), p + m[0].length, eq), w = V[V.length - 1]; if (!v) continue; if (w && (bk && bk === w.bk || v.x0 < w.x1 - 1)) { w.x0 = Math.min(w.x0, v.x0); w.x1 = Math.max(w.x1, v.x1); } else V.push({ x0: v.x0, x1: v.x1, bk }); } return V; };
+        [[bal.querySelector('.bl'), 0, i0], [bal.querySelector('.br'), i0 + 1, str.length]].forEach(([e, van, tot], k) => { const V = delen ? vakken(van, tot) : [], X = [...bal.querySelectorAll('.bx')].filter(q => q.dataset.z === String(k)), w = e.offsetWidth, zet = (q, x) => { q.style.left = Math.round((dx + x) * 10) / 10 + 'px'; };
+          for (const q of X.splice(Math.max(0, V.length - 1))) q.remove();
+          if (V.length < 2) { const v = zoek(van, tot); if (v) zet(e, v.erna ? v.x1 + 12 : k ? Math.max(v.x0, v.x1 - w) : v.x1 - w); return; }   // rechts nooit over het is-teken heen
+          while (X.length < V.length - 1) { const q = e.cloneNode(true); q.className = 'bx'; q.dataset.z = k; bal.appendChild(q); X.push(q); }
+          const L = V.map(v => (v.x0 + v.x1 - w) / 2), g = .45 * parseFloat(getComputedStyle(bal).fontSize);
+          if (k) { L[0] = Math.max(L[0], V[0].x0); for (let i = 1; i < L.length; i++) L[i] = Math.max(L[i], L[i - 1] + w + g); } else { L[L.length - 1] = Math.min(L[L.length - 1], V[V.length - 1].x1 - w); for (let i = L.length - 2; i >= 0; i--) L[i] = Math.min(L[i], L[i + 1] - w - g); }
+          [e, ...X].forEach((q, i) => zet(q, L[i])); });
       } else {
         l.style.paddingLeft = '0'; const fs = parseFloat(getComputedStyle(eq).fontSize), P = []; let nr = 0;
         for (const q of bogPijlen(str)) { const f0 = tekenVak(tk, q.fa + Math.max(0, str.slice(q.fa, q.fb).search(/[^\s\u2060+−-]|[+−-](?![\s\S])/)), q.fb, eq), v = tekenVak(tk, q.a, q.b, eq); if (!f0 || !v) continue;
@@ -2690,6 +2698,7 @@ function balSpeel(stap) {   // geeft true als deze stap zelf beweegt
   let e = bal ? alle.indexOf(bal.parentElement) - 1 : k - 1; while (e >= 0 && !eigenIs(alle[e])) e--; const eq = her ? her.eq : bog && bog.parentElement._eq || alle[e]; if (!eq || !bog && !her && !sam && !kw && (eq.querySelector('.wortel, .acc') || nieuw.querySelector('.wortel, .acc'))) return false;
   const br = blok.getBoundingClientRect(), sc = br.width / blok.offsetWidth || 1, op = bal && bal.dataset.op || '', delen = /^\s*[:*]/.test(op), maal = /^\s*\*/.test(op), letter = /[a-z]/.test(op), opv = (op.match(/[a-z]/) || [''])[0], ROOD = '#d62f2f';
   const laag = document.createElement('div'); laag.className = 'ballaag'; const sporen = [];
+  const roden = z => [bal.children[z], ...[...bal.querySelectorAll('.bx')].filter(q => q.dataset.z === String(z))];   // het rood onder elke term van een kant
   // een stukje van een regel nagemaakt, teken voor teken op zijn plek
   const maak = (tk, a, b) => { const rg = document.createRange(), T = []; let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (let i = a; i < b; i++) { if (/[\s\u2060\u200b]/.test(tk[i].c)) continue; rg.setStart(tk[i].n, tk[i].i); rg.setEnd(tk[i].n, tk[i].i + 1); const q = rg.getBoundingClientRect(); if (!q.width) continue;
@@ -2853,8 +2862,8 @@ function balSpeel(stap) {   // geeft true als deze stap zelf beweegt
     if (!a0 || !a1 || M.some((m, z) => !m.length || m.length !== O.kant[z].length)) { laag.remove(); return false; }
     const mx = v => (v.x0 + v.x1) / 2, my = v => (v.y0 + v.y1) / 2; let j = 0; const na = [];
     ga(a0.el, [0, {}], [650, { x: mx(a1) - mx(a0), y: my(a1) - my(a0) }]); a1.el.remove();
-    M.forEach((m, z) => { const rc = bal.children[z].getBoundingClientRect(), rx = ((rc.left + rc.right) / 2 - br.left) / sc, ry = ((rc.top + rc.bottom) / 2 - br.top) / sc;
-      m.forEach((q, i) => { const o = O.kant[z][i], teken = !q.min && /[+−-]/.test(O.str[o.a]) ? 1 : 0, c = maak(O.tk, o.a + teken, o.b), v = maak(tk, q.w, q.b), F = maak(tk, q.f, q.f1), op0 = 800 + 260 * j++; if (!c || !v || !F) return;
+    M.forEach((m, z) => { const R = roden(z);
+      m.forEach((q, i) => { const rc = (R[i] || R[0]).getBoundingClientRect(), rx = ((rc.left + rc.right) / 2 - br.left) / sc, ry = ((rc.top + rc.bottom) / 2 - br.top) / sc, o = O.kant[z][i], teken = !q.min && /[+−-]/.test(O.str[o.a]) ? 1 : 0, c = maak(O.tk, o.a + teken, o.b), v = maak(tk, q.w, q.b), F = maak(tk, q.f, q.f1), op0 = 800 + 260 * j++; if (!c || !v || !F) return;
         if (teken) { const p = maak(O.tk, o.a, o.a + 1), p1 = maak(tk, q.a, q.a + 1); if (p && p1) { ga(p.el, [0, {}], [650, { x: mx(p1) - mx(p), y: my(p1) - my(p) }]); p1.el.remove(); } }
         const zelfde = c.el.textContent.replace(/\s/g, '') === v.el.textContent.replace(/\s/g, ''); ga(c.el, [0, {}], [650, { x: mx(v) - mx(c), y: my(v) - my(c) }], ...(zelfde ? [] : [[op0 + 350, {}], [op0 + 600, { o: 0 }]]));
         if (zelfde) v.el.remove(); else ga(v.el, [0, { o: 0 }], [op0 + 350, {}], [op0 + 600, { o: 1 }]);   // 7¼ wordt 29/4
@@ -2866,7 +2875,7 @@ function balSpeel(stap) {   // geeft true als deze stap zelf beweegt
     // T1: de oude vergelijking is gezakt, T2: het rood raakt de term, T3: de term is veranderd, T4: alles is aangeschoven
     const dx = is1.x0 - is0.x0, dy = (is1.y0 + is1.y1 - is0.y0 - is0.y1) / 2, T1 = 700, T2 = 1300, T3 = 1900, T4 = 2400, weg = 1, zak = [[T1 * .45, { x: dx * .5, y: dy * .5, o: .12 }], [T1, { x: dx, y: dy, o: 1 }]];   // zakken: bijna onzichtbaar waar hij langs het rood gaat
     ga(is0.el, [0, {}], ...zak); is1.el.remove();
-    [0, 1].forEach(z => { const nw = N.kant[z].slice(), rt = regelTekens(bal.children[z]), rc = maak(rt, 0, rt.length); let doel = null; const ook = [];
+    [0, 1].forEach(z => { const nw = N.kant[z].slice(), R = roden(z), rt = regelTekens(R[0]), rc = maak(rt, 0, rt.length); let doel = null; const ook = [];
       O.kant[z].forEach(t => { const c = maak(O.tk, t.a, t.b); if (!c) return; const raak = delen || t.v === opv;
         const j = nw.findIndex(q => q.v === t.v), n = j < 0 ? null : maak(N.tk, nw[j].a, nw[j].b); if (j >= 0) nw.splice(j, 1);
         if (raak) { if (doel && delen) ook.push(c); doel = doel || c;
@@ -2879,10 +2888,10 @@ function balSpeel(stap) {   // geeft true als deze stap zelf beweegt
           if (n) ga(n.el, [0, { o: 0, x: dx - rx }], [T3, {}], [T3 + weg, { o: 1 }], [T4, { x: 0 }]);
         } });
       for (const q of nw) { const n = maak(N.tk, q.a, q.b); if (n) ga(n.el, [0, { o: 0, m: .6 }], [T2 + 250, {}], [T2 + 450, { o: 1, m: 1.2 }], [T3, { m: 1 }]); }   // er blijft 0 over
-      if (rc) for (const d of ook) { const q = maak(rt, 0, rt.length), px = (d.x0 + d.x1) / 2 + dx - (q.x0 + q.x1) / 2, py = (d.y0 + d.y1) / 2 + dy - (q.y0 + q.y1) / 2; ga(q.el, [0, { o: 0, r: 1 }], [T1, {}], [T1 + weg, { o: 1 }], [T2 - 100, { x: px * .9, y: py * .5 }], [T2 + 80, { x: px, y: py, m: .55, o: 0 }]); }   // delen en keer: elke term
+      if (rc) for (const [i, d] of ook.entries()) { const e = R[i + 1] || R[0], re = regelTekens(e), q = maak(re, 0, re.length); if (e !== R[0]) ga(e, [0, {}], [T1, {}], [T1 + weg, { o: .22 }], [T3, {}], [T4, { o: 1 }]); const px = (d.x0 + d.x1) / 2 + dx - (q.x0 + q.x1) / 2, py = (d.y0 + d.y1) / 2 + dy - (q.y0 + q.y1) / 2; ga(q.el, [0, { o: 0, r: 1 }], [T1, {}], [T1 + weg, { o: 1 }], [T2 - 100, { x: px * .9, y: py * .5 }], [T2 + 80, { x: px, y: py, m: .55, o: 0 }]); }   // delen en keer: elke term
       if (rc && doel) { const px = (doel.x0 + doel.x1) / 2 + dx - (rc.x0 + rc.x1) / 2, py = (doel.y0 + doel.y1) / 2 + dy - (rc.y0 + rc.y1) / 2;
         ga(rc.el, [0, { o: 0, r: 1 }], [T1, {}], [T1 + weg, { o: 1 }], [T2 - 100, { x: px * .9, y: py * .5 }], [T2 + 80, { x: px, y: py, m: .55, o: 0 }]);
-        ga(bal.children[z], [0, {}], [T1, {}], [T1 + weg, { o: .22 }], [T3, {}], [T4, { o: 1 }]); }   // het rood zelf is even vaag: zo zie je dat het naar beneden gaat
+        ga(R[0], [0, {}], [T1, {}], [T1 + weg, { o: .22 }], [T3, {}], [T4, { o: 1 }]); }   // het rood zelf is even vaag: zo zie je dat het naar beneden gaat
       else if (rc) rc.el.remove(); });
     stap.classList.add('balwacht'); duur = T4;
   }
