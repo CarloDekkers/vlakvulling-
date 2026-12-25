@@ -305,7 +305,8 @@ sub{font-size:.62em;vertical-align:-.3em;line-height:0}
 .vtab>span{padding:.14em .55em;text-align:center;white-space:nowrap}
 .vtab>span.b{border-bottom:2px solid #2a74c9}
 .vtab>span.r{border-right:2px solid #2a74c9}.vtab>span.rr{border-right:6px double #2a74c9;padding-right:.7em}.vtab>span.rr+span{padding-left:.7em}
-.vtab{position:relative}.vtab .vers{color:#d62f2f}.vtab .tli{transition:color .4s}.stap :has(>.krl) [class^="k-"]{color:inherit}   /* kruislings vermenigvuldigen en delen: zwart, alleen vet bij het knipperen en het vallen */
+.vtab{position:relative}.vtab .vers{color:#d62f2f}.vtab .tli{transition:color .4s}.blok:has(.vtab.tlater) svg[data-anim="gelijk"] text[font-weight="800"]{font-weight:600}   /* de getallen in de figuur iets minder vet, bij opgaven waar ze in de tabel vallen; bij het knipperen vet */
+.stap :has(>.krl) [class^="k-"]{color:inherit}   /* kruislings vermenigvuldigen en delen: zwart, alleen vet bij het knipperen en het vallen */
 .vtab>svg.krs{position:absolute!important;left:0;top:0;width:100%!important;height:100%!important;max-width:none;margin:0;overflow:visible;pointer-events:none;fill:none;stroke-width:2.6;stroke-linecap:round}.stap.af:has(.krl) [class^=k-],.stil .stap:has(.krl) [class^=k-]{color:inherit}.stap:has(.krl) [class^=k-]{transition:color .4s}.acc>.hhl{display:inline-flex;align-items:center;align-self:stretch}.acc>.hhl>.acc-h{align-self:stretch;margin-right:.35em}.vtab:has(>.rr)>span:not(.rr){padding:.2em 1.15em}.hhl.schr{animation:schrijf .9s linear both}
 .vtab.eenkl>span{border-color:currentColor!important}.vtab.eenkl>span>*{color:inherit}
 .vtab>span.gl{background:#ffe1b8;border-radius:6px}
@@ -2734,7 +2735,7 @@ function tabelVal(el, m, i) {
     return x >= xr ? [...op, [x, q[1]]] : [...op, [x, Math.max(y, yb)], [xr, y], [xr, q[1]]]; };
   const L = vliegLaag(blok), KN = 1500, VL = tk.length ? 1700 : 1100, NA = 600;
   C.forEach(c => c.classList.add('vers')); const V = C.map((c, k) => L.los(B[k], c, '#d62f2f', om(k, B[k]))), duur = KN + VL + NA * (C.length - 1) + 60;
-  L.speel(t => { const kn = t < KN && t % 500 > 300 ? .08 : 1; B.forEach(b => { b.style.opacity = kn; }); V.forEach((v, k) => { const g = (t - KN - k * NA) / VL, er = g >= 1; v.zet(g); v.e.style.opacity = g > 0 && !er ? 1 : 0; C[k].style.opacity = er ? 1 : 0; C[k].style.animation = 'none'; }); }, duur, () => { B.forEach(b => { b.style.opacity = ''; }); C.forEach(c => { c.style.opacity = ''; }); });
+  L.speel(t => { const kn = t < KN && t % 500 > 300 ? .08 : 1; B.forEach(b => { b.style.opacity = kn; b.style.fontWeight = t < KN ? 800 : ''; }); V.forEach((v, k) => { const g = (t - KN - k * NA) / VL, er = g >= 1; v.zet(g); v.e.style.opacity = g > 0 && !er ? 1 : 0; C[k].style.opacity = er ? 1 : 0; C[k].style.animation = 'none'; }); }, duur, () => { B.forEach(b => { b.style.opacity = b.style.fontWeight = ''; }); C.forEach(c => { c.style.opacity = ''; }); });
 }
 function kruisSpeel(el, stap, krl) {
   if (ZACHT || balNu) return; const blok = el.closest('.blok') || el, regel = krl.parentElement, D = [...regel.querySelectorAll('[class^="k-"]')], deel = krl.matches('.dlg'), voor = q => q.compareDocumentPosition(krl) & 4;
