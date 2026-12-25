@@ -2771,8 +2771,9 @@ function tabelVal(el, m, i) {
 function kruisSpeel(el, stap, krl) {
   if (ZACHT || balNu) return; const blok = el.closest('.blok') || el, regel = krl.parentElement, D = [...regel.querySelectorAll('[class^="k-"]')], deel = krl.matches('.dlg'), voor = q => q.compareDocumentPosition(krl) & 4;
   const bron = deel ? [...el.querySelectorAll('.stap.zien .krl')].filter(k => k !== krl && voor(k)).map(k => k.parentElement).pop() : [...el.querySelectorAll('.stap.zien .vtab')].filter(voor).pop(); if (!bron || !D.length) return;
+  const omhul = c => { const e = document.createElement('span'); e.className = 'getal'; e.append(...c.childNodes); c.append(e); return e; };   // een vakje dat er meteen al staat: meet alleen het getal, niet het hele vakje
   // waar elk getal vandaan komt: uit de tabel (BS staat daar als ?), of bij de deling uit de regel erboven
-  const vakken = deel ? [...bron.querySelectorAll('[class^="k-"]')] : [...bron.children].map(c => c.querySelector('.tli') || c), txt = e => e.textContent.trim(), G = [...new Set(D.map(d => d.className))].map(k => ({ i: D.flatMap((d, j) => d.className === k ? [j] : []) }));
+  const vakken = deel ? [...bron.querySelectorAll('[class^="k-"]')] : [...bron.children].map(c => c.querySelector('.tli, .getal') || omhul(c)), txt = e => e.textContent.trim(), G = [...new Set(D.map(d => d.className))].map(k => ({ i: D.flatMap((d, j) => d.className === k ? [j] : []) }));
   let B; if (deel) { const op = new Set(); B = D.map(d => { const v = vakken.find(v => !op.has(v) && txt(v) === txt(d)) || vakken.find(v => txt(v) === txt(d)); op.add(v); return v; }); }
   else {   // twee schuine paren uit dezelfde twee kolommen; bij een ? hoort de zijde uit 'tabel+: VS BS'
     const n = bron.children.length / 2, sl = q => q.split('').sort().join(''), tv = [...el.querySelectorAll('[data-tv]')].filter(q => bron.compareDocumentPosition(q) & 4).map(q => q.dataset.tv.split(/[\s,]+/)), past = (d, r, k) => { const v = vakken[r * n + k]; return !!v && (txt(v) === txt(d) || /^[A-Z]{2}$/.test(txt(v)) && sl(txt(v)) === sl(txt(d)) || txt(v) === '?' && sl((tv[k - 1] || [])[r] || '') === sl(txt(d))); };
