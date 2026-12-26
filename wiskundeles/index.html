@@ -267,7 +267,7 @@ span.kader{font-weight:700}
 .reken .nw.los{display:block}
 .rij.breed{display:block}.rij.breed>.figs{max-width:none}
 .reken.meet .stap>div{width:max-content;white-space:nowrap}
-.reken>.kol{column-count:2;column-gap:48px;column-fill:balance;column-rule:2px dotted #efe6d4}
+.reken>.kol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:48px}.kol>.kolh+.kolh{position:relative}.kol>.kolh+.kolh::before{content:'';position:absolute;left:-25px;top:0;bottom:0;border-left:2px dotted #efe6d4}   /* twee echte kolommen: in automatische kolommen (column-count) tekent Safari bewegende en rode regels in de verkeerde kolom */
 .reken>.kol+.kol{margin-top:18px;padding-top:18px;border-top:2px dotted #efe6d4}
 .reken>.kol .stap{break-inside:avoid}
 .balr{position:relative;display:block;height:1.12em;margin:-.16em 0 -.1em;color:#d62f2f;font-size:.84em;font-weight:700;white-space:nowrap}.balr>span{position:absolute;top:0;left:0;line-height:1.12em}.balr>.br{left:5em}   /* "balans: -3x": klein en rood onder de vergelijking, aan beide kanten */
@@ -7862,15 +7862,29 @@ function rijIndeling(root = vel) {
     st = st.flatMap(x => x.el.length > 1 && x.h > 0.9 * hoog ? x.el.map(d => ({ el: [d], h: d.offsetHeight })) : [x]);
     const stukken = st.map(x => { if (x.el.length === 1) return x.el[0]; const e = document.createElement('div'); e.className = 'kolblok'; e.append(...x.el); return e; });
     const groepen = []; let g = null, gh = 0;
-    stukken.forEach((d, i) => { if (!g || gh + st[i].h > 1.9 * hoog) { groepen.push(g = { el: document.createElement('div'), h: 0 }); g.el.className = 'kol'; gh = 0; } g.el.appendChild(d); gh += st[i].h; g.h = gh; });
+    stukken.forEach((d, i) => { if (!g || gh + st[i].h > 1.9 * hoog && breekStraf(stukken, i, 1) < 1e5) { groepen.push(g = { el: document.createElement('div'), h: 0 }); g.el.className = 'kol'; gh = 0; } g.el.appendChild(d); gh += st[i].h; g.h = gh; });
     r.replaceChildren(...groepen.map(x => x.el));
-    // twee kolommen die de browser zelf in evenwicht houdt: zonder vaste hoogte komt er nooit een derde kolom buiten beeld,
-    // ook niet als een stap later nog hoger wordt (breuken, wortels)
-    for (const x of groepen) x.el.style.height = '';
+    for (const x of groepen) kolomDeel(x.el);
     // past een regel niet in de smalle kolom, dan toch gewoon onder elkaar
     const breekt = d => { const w = d.style.whiteSpace; d.style.whiteSpace = 'nowrap'; const j = d.scrollWidth > d.clientWidth + 2; d.style.whiteSpace = w; return j; };   // een regel met wegstrepen blijft heel
     if ([...r.querySelectorAll('.stap > div')].some(d => d.scrollWidth > d.clientWidth + 2 || d.querySelector(':scope > .strp') && breekt(d))) r.replaceChildren(...delen);
   });
+}
+/* de stappen over twee echte kolommen verdelen, zo gelijk mogelijk. Niet afbreken bij een rode bewerking (balans, boogjes) of tussen een tabel en de regel die eruit valt,
+   en liever niet na 'tekst:' of midden in een berekening */
+function breekStraf(D, i, tot) {   // hoe erg is het om vóór stuk i af te breken
+  const los = d => d.matches('.stap'), rood = d => los(d) && !!d.querySelector(':scope > div > .balr, :scope > div > .bogr, :scope > div > .bogv'), leeg = d => los(d) && d.matches('.gvstap');
+  let j = i - 1; while (j >= 0 && leeg(D[j])) j--; const v = D[j], n = D[i];
+  if (leeg(n) || rood(n) || v && rood(v)) return 1e6;
+  if (!v || !los(v) || !los(n)) return 0;
+  const e = n.querySelector(':scope > div'), l = v.querySelector(':scope > div:last-child');
+  return n.querySelector('.krl') ? 1e5 : /:\s*$/.test(v.textContent) ? .12 * tot : e && l && eigenIs(e) && (eigenIs(l) || l.querySelector('.krl')) ? .04 * tot + 10 : 0;
+}
+function kolomDeel(kol) {
+  const D = [...kol.children], A = document.createElement('div'), B = document.createElement('div'); A.className = B.className = 'kolh'; A.append(...D); kol.append(A, B); if (D.length < 2) return;
+  const H = D.map(d => d.offsetHeight), tot = H.reduce((a, b) => a + b, 0); let best = null, links = 0;
+  for (let i = 1; i < D.length; i++) { links += H[i - 1]; const k = Math.max(links, tot - links) + breekStraf(D, i, tot); if (!best || k < best.k - .5) best = { k, i }; }
+  if (best.k < 1e5) B.append(...D.slice(best.i));
 }
 /* onderaan het bord staat altijd precies één leeg vel: komt er iets op het laatste vel, dan komt er een nieuw leeg vel onder;
    haal je dat weer weg, dan verdwijnt het extra lege vel ook weer. Zo kun je wat je gemaakt hebt altijd omhoog schuiven. */
