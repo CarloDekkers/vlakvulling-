@@ -309,6 +309,7 @@ sub{font-size:.62em;vertical-align:-.3em;line-height:0}
 .stap:has(.gvm[data-vl]) [class^="k-"]{color:inherit;transition:color .4s}.stap:has(.gvm[data-vl]) [class^="k-"].vers{color:#d62f2f}
 .stap :has(>.krl) [class^="k-"]{color:inherit}   /* kruislings vermenigvuldigen en delen: zwart, alleen vet bij het knipperen en het vallen */
 .vtab>svg.krs{position:absolute!important;left:0;top:0;width:100%!important;height:100%!important;max-width:none;margin:0;overflow:visible;pointer-events:none;fill:none;stroke-width:2.6;stroke-linecap:round}.stap.af:has(.krl) [class^=k-],.stil .stap:has(.krl) [class^=k-]{color:inherit}.stap:has(.krl) [class^=k-]{transition:color .4s}.acc>.hhl{display:inline-flex;align-items:center;align-self:stretch}.acc>.hhl>.acc-h{align-self:stretch;margin-right:.35em}.vtab:has(>.rr)>span:not(.rr){padding:.2em 1.15em}.hhl.schr{animation:schrijf .9s linear both}
+.vtab.mpl{margin:1.75em .3em 1.8em}.vtab>svg.tpl{position:absolute!important;left:0;top:0;width:100%!important;height:100%!important;max-width:none;margin:0;overflow:visible;pointer-events:none;color:#d62f2f}.tpl .l{fill:none;stroke:currentColor;stroke-width:2.2}.tpl .p,.tpl text{fill:currentColor;stroke:none}.tpl text{font-family:inherit}.tpl.speel .l{stroke-dasharray:1 1.2;animation:tplL .55s var(--d) both}.tpl.speel .p,.tpl.speel text{animation:tplP .3s calc(var(--d) + .5s) both}@keyframes tplL{from{stroke-dashoffset:1.1}to{stroke-dashoffset:0}}@keyframes tplP{from{opacity:0}}
 .vtab.eenkl>span{border-color:currentColor!important}.vtab.eenkl>span>*{color:inherit}
 .vtab>span.gl{background:#ffe1b8;border-radius:6px}
 .stap.nieuw .vtab>span{animation:celIn .35s both;animation-delay:calc(var(--i) * .09s + .15s)}
@@ -2713,9 +2714,23 @@ function tpSpeel(tp) {   // letter en getal knipperen samen en zijn even vet, he
 function verhStand(el, n, speel) {
   el.querySelectorAll('.vtab .krs').forEach(e => e.remove()); el.querySelectorAll('.vers').forEach(e => e.classList.remove('vers')); el.querySelectorAll('.hhl.schr').forEach(e => e.classList.remove('schr'));
   el.querySelectorAll('.stap .krl').forEach(k => { const s = k.closest('.stap'); s.classList.toggle('af', n > +s.dataset.i + 1); });
+  pijlStand(el, n, speel);
   if (!speel) return; const s = el.querySelectorAll(`.stap[data-i="${n - 1}"]`);
   el.querySelectorAll(`.hhl.dlx[data-stap="${n - 1}"]`).forEach(e => e.classList.add('schr'));
-  for (const q of s) { const m = q.querySelector('.gvm[data-tv]'), k = q.querySelector('.krl'), v = q.querySelector('.gvm[data-vl]'); if (v) regelVlieg(el, q, v); if (m) tabelVal(el, m, n - 1); if (k) kruisSpeel(el, q, k); }
+  for (const q of s) { const m = q.querySelector('.gvm[data-tv]'), k = q.querySelector('.krl'), v = q.querySelector('.gvm[data-vl]'); if (v) regelVlieg(el, q, v); if (m && !TABPIJL.test(m.dataset.tv)) tabelVal(el, m, n - 1); if (k) kruisSpeel(el, q, k); }
+}
+/* 'tabel+: pijl 2 3 : 6': in de verhoudingstabel erboven een boogje van kolom 2 naar kolom 3 met ': 6' (of '× 4'), eerst boven, dan onder; daarna pas het getal dat in dezelfde tik komt */
+const TABPIJL = /^pijl\s+(\d+)\s+(\d+)\s+([×x*:])\s*(\S+)$/;
+function pijlStand(el, n, speel) {
+  el.querySelectorAll('.vtab>.tpl').forEach(e => e.remove());
+  const tabs = [...el.querySelectorAll('.stap .vtab')];
+  el.querySelectorAll('.gvm[data-tv^="pijl"]').forEach(m => { const i = +m.closest('.stap').dataset.i, q = m.dataset.tv.match(TABPIJL), tab = tabs.filter(t => t.compareDocumentPosition(m) & 4).pop(); if (!q || !tab || n <= i) return;
+    const rij = tab.style.gridTemplateColumns.match(/repeat\((\d+)/), k = rij ? +rij[1] : 0, C = [...tab.querySelectorAll(':scope > span')], a = C[q[1] - 1], b = C[q[2] - 1], W = tab.offsetWidth, H = tab.offsetHeight; if (!a || !b || q[1] > k || q[2] > k || !W) return;
+    const nu = speel && !ZACHT && n === i + 1, F = parseFloat(getComputedStyle(tab).fontSize), z = Math.sign(q[2] - q[1]), x0 = a.offsetLeft + a.offsetWidth / 2 + z * .18 * F, x1 = b.offsetLeft + b.offsetWidth / 2 - z * .18 * F, f = v => v.toFixed(1), h = .62 * F, P = .34 * F;
+    const boog = (y, s, d) => { const mx = (x0 + x1) / 2, L = Math.hypot(x1 - mx, 2 * h), ux = (x1 - mx) / L, uy = -s * 2 * h / L, bx = x1 - P * ux, by = y - P * uy, w = P * .42;   // s = -1: boven de tabel, 1: eronder
+      return `<g style="--d:${d}s"><path class="l" pathLength="1" d="M${f(x0)} ${f(y)}Q${f(mx)} ${f(y + s * 2 * h)} ${f(bx + ux)} ${f(by + uy)}"/><path class="p" d="M${f(x1)} ${f(y)}L${f(bx - w * uy)} ${f(by + w * ux)}L${f(bx + w * uy)} ${f(by - w * ux)}Z"/><text x="${f(mx)}" y="${f(y + s * (h + (s < 0 ? .22 : .82) * F))}" font-size="${f(.8 * F)}" text-anchor="middle">${q[3] === ':' ? ':' : '×'}\u2009${esc(q[4])}</text></g>`; };
+    tab.insertAdjacentHTML('beforeend', `<svg class="tpl${nu ? ' speel' : ''}" viewBox="0 0 ${W} ${H}">${boog(-.08 * F, -1, .1)}${boog(H + .08 * F, 1, 1)}</svg>`);
+    tab.querySelectorAll(`.tl2[data-stap="${i}"]>.tli`).forEach(c => { c.style.animationDelay = nu ? '2s' : ''; if (nu) { c.classList.add('vers'); setTimeout(() => c.classList.remove('vers'), 4500); } }); });
 }
 function vliegLaag(blok) {   // een laag over het blok met losse getallen: plek van 'van' naar 'naar'
   const br = blok.getBoundingClientRect(), sc = br.width / blok.offsetWidth || 1, laag = document.createElement('div'); laag.className = 'ballaag'; blok.appendChild(laag);
@@ -7335,7 +7350,8 @@ function uitwerkingHTML(st) {
     const h = regelHTML(r); return lijn ? h.replace(/data-later="1"/g, `data-stap="${lijn}"`) : h; };
   const invulPlus = (i, h) => { const j = st.findIndex((s, k) => k > i && s.some(q => /^\s*invul\+\s*:/i.test(q))); return h.replace('class="ivr"', j < 0 ? 'class="ivr nu"' : `class="ivr" data-stap="${j}"`); };
   const regel = (i, r) => { const h = regel0(i, r); if (!h.includes('vtab tlater')) return h; const vlg = st.findIndex((s, k) => k > i && s.some(q => /\[\[[^\]]*\|\s*\?+[^\s?|]/.test(q) || /\[\[.*\|\|\s*\?/.test(q))), js = st.flatMap((s, k) => k > i && (vlg < 0 || k < vlg) && s.some(q => /^\s*tabel\+\s*:/i.test(q)) ? [k] : []), mc = j => st[j].some(q => /^\s*machine\+\s*:/i.test(q)) ? ' namc' : '';   // ?1 komt bij de eerste 'tabel+:', ??1 bij de tweede, enzovoort; in dezelfde tik als 'machine+:' pas als het getal uit het machientje is
-    return !js.length ? h : h.replace(/class="vtab tlater/g, `data-stap="${js[0]}" $&${mc(js[0])}`).replace(/class="([^"]*\btl2)" data-tk="(\d+)"/g, (m, c, k) => js[k - 1] == null ? `class="${c} nu"` : `class="${c}${mc(js[k - 1])}" data-stap="${js[k - 1]}"`); };
+    const pijl = js.some(k => st[k].some(q => /^\s*tabel\+\s*:\s*pijl\s/i.test(q))) ? ' mpl' : '';   // boven en onder ruimte voor de boogjes
+    return !js.length ? h : h.replace(/class="vtab tlater/g, `data-stap="${js[0]}" $&${mc(js[0])}${pijl}`).replace(/class="([^"]*\btl2)" data-tk="(\d+)"/g, (m, c, k) => js[k - 1] == null ? `class="${c} nu"` : `class="${c}${mc(js[k - 1])}" data-stap="${js[k - 1]}"`); };
   const regel0 = (i, r) => { if (WEEG.test(r)) return weegSVG(st, i, r);
     if (/^\s*machine\s*:/i.test(r)) { const vlg = st.findIndex((s, k) => k > i && s.some(q => /^\s*machine\s*:/i.test(q))), js = st.flatMap((s, k) => k > i && (vlg < 0 || k < vlg) && s.some(q => /^\s*machine\+\s*:/i.test(q)) ? [k] : []);
       return regelHTML(r).replace(/class="mcg" data-mc="(\d)"/g, (m, k) => js[k - 1] == null ? 'class="mcg nu"' : `${m} data-stap="${js[k - 1]}"`); }
