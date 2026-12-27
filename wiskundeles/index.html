@@ -29,6 +29,51 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
 
+/* >>kluis */
+/* ---------- Kraak de kluis: een spel voor tweetallen over het hele scherm (calc(var(--u)*1) = een maat die met het scherm meegroeit) ---------- */
+#kluis{position:fixed;inset:0;z-index:1200;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font-size:calc(var(--u)*2.2);padding:var(--sat) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden;touch-action:manipulation}
+#kluis[hidden]{display:none}
+.kk-kop{flex:none;display:flex;align-items:center;gap:calc(var(--u)*1.2);height:calc(var(--u)*7);padding:0 calc(var(--u)*2.4);border-bottom:1px solid var(--line);font-weight:800;font-size:calc(var(--u)*2.6);white-space:nowrap}
+.kk-kop small{font-size:calc(var(--u)*1.9);font-weight:700;color:var(--soft)}.kk-kop .ru{flex:1}
+.kk-kop button,.kk-voet button{border:1px solid var(--line);background:var(--card);border-radius:calc(var(--u)*1.2);font-weight:800;height:calc(var(--u)*4.8);min-width:calc(var(--u)*4.8);padding:0 calc(var(--u)*1.2);font-size:calc(var(--u)*2.1)}
+.kk-kop button svg{width:calc(var(--u)*2.6);height:calc(var(--u)*2.6);fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
+#kkTijd{font-variant-numeric:tabular-nums;font-size:calc(var(--u)*2.8);min-width:calc(var(--u)*11)}#kkTijd.loopt{background:var(--acc);border-color:var(--acc);color:#fff}#kkTijd.op{background:#c8403a;border-color:#c8403a;color:#fff}
+.kk-voet button.vol{background:var(--acc);border-color:var(--acc);color:#fff}
+.kk-in{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:calc(var(--u)*1.2)}
+.kk-f{font-family:"Times New Roman",Times,"STIX Two Text","Liberation Serif","Noto Serif",serif;white-space:nowrap;font-weight:400;color:var(--ink);line-height:1.2}
+.kk-vak{background:#fff;border:calc(var(--u)*.28) solid var(--line);border-radius:calc(var(--u)*1.6);display:flex;align-items:center;justify-content:center;color:#2b2722}.kk-vak .kk-f{color:#2b2722}
+.kk-l{border-color:#2f5fae}.kk-r{border-color:#c8403a}.kk-s{border-color:#8d8371}
+.kk-tl{color:#2f5fae}.kk-tr{color:#c8403a}.kk-tl,.kk-tr,.kk-ts{font-weight:800;font-size:calc(var(--u)*2.4);text-align:center}
+.kk-p,.kk-q{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:1.16em;height:1.16em;border:.09em solid #2f5fae;border-radius:.2em;background:#e8eefa;line-height:1;margin:0 .05em}.kk-p:empty,.kk-q:empty{vertical-align:-.22em}.kk-q{border-color:#c8403a;background:#fcebea;border-radius:50%}
+.breuk .kk-p,.breuk .kk-q{width:1em;height:1em;margin:.06em .05em}
+.kk-bord{width:calc(var(--u)*114);display:grid;grid-template-columns:calc(var(--u)*16) calc(var(--u)*23) calc(var(--u)*30) 1fr;gap:calc(var(--u)*1.3) calc(var(--u)*1.5);align-items:stretch}
+.kk-bord .kk-vak{height:calc(var(--u)*13.4);font-size:calc(var(--u)*3.3)}
+.kk-nr{display:flex;align-items:center;gap:calc(var(--u)*1.1);font-weight:800;font-size:calc(var(--u)*4.6)}.kk-nr small{font-size:calc(var(--u)*1.9);line-height:1.2;color:var(--soft)}
+.kk-voet{flex:none;display:flex;align-items:center;gap:calc(var(--u)*1.4);padding:0 calc(var(--u)*2.4) calc(var(--u)*1.8);font-weight:700}.kk-voet .ru{flex:1}.kk-voet button{height:calc(var(--u)*6);padding:0 calc(var(--u)*2.2)}
+.kk-code{display:flex;gap:calc(var(--u)*7);align-items:center;padding-left:calc(var(--u)*9)}.kk-rechts{width:calc(var(--u)*44)}.kk-rechts h3{margin:0;font-size:calc(var(--u)*3.2);min-height:calc(var(--u)*4)}.kk-rechts p{margin:calc(var(--u)*.6) 0 calc(var(--u)*2);font-weight:700;color:var(--soft);min-height:calc(var(--u)*5.6);line-height:1.25}
+.kk-toets{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*1.4)}.kk-toets button{height:calc(var(--u)*9.4);border:1px solid #cfc4ae;border-radius:calc(var(--u)*1.6);background:linear-gradient(#fff,#f3ede0);box-shadow:0 calc(var(--u)*.4) 0 #cfc4ae;font-weight:800;font-size:calc(var(--u)*3.8);color:#2b2722}.kk-toets button:active{transform:translateY(calc(var(--u)*.3));box-shadow:0 calc(var(--u)*.1) 0 #cfc4ae}.kk-toets svg{width:calc(var(--u)*4);height:calc(var(--u)*4);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
+.kk-toets .breed{grid-column:1/-1;background:var(--acc);border-color:var(--acc);color:#fff;font-size:calc(var(--u)*2.6);box-shadow:none}
+.kk-na{display:grid;grid-template-columns:calc(var(--u)*33) calc(var(--u)*33) calc(var(--u)*38);grid-template-rows:auto calc(var(--u)*22) auto calc(var(--u)*33.6);gap:calc(var(--u)*.7) calc(var(--u)*2)}.kk-na>:not(.kk-kl){transition:opacity .5s}.kk-na.slot>:not(.kk-kl){opacity:0;pointer-events:none}.kk-na .kk-kl{transition:transform .8s ease-in-out}.kk-na.slot .kk-kl{transform:translate(calc(var(--u)*-27),0) scale(1.18)}   /* aan het eind: de kluis groot in het midden, dan zwaait hij open */
+.kk-na .kk-kl{grid-column:3;grid-row:1/5;align-self:center}.kk-na .kk-s{grid-column:1/3}.kk-na .kk-ts{grid-column:1/3}.kk-na .kk-tl,.kk-na .kk-tr,.kk-na .kk-ts{text-align:left}
+.kk-na .kk-vak{align-items:flex-start;padding-top:calc(var(--u)*1.5)}.kk-rgl{display:grid;grid-template-columns:auto auto auto;gap:calc(var(--u)*.35) .28em;font-size:calc(var(--u)*3.3);align-items:center}.kk-rgl>:nth-child(3n+1){text-align:right}.kk-s .kk-rgl{font-size:calc(var(--u)*3.3);row-gap:calc(var(--u)*.35)}.kk-rgl .nw-r{animation:kkIn .35s ease-out}@keyframes kkIn{from{opacity:0;transform:translateY(-.3em)}}
+.kk-vl{position:fixed;z-index:5;font-weight:700;pointer-events:none;line-height:1;transform:translate(-50%,-50%)}
+/* de kluis zelf */
+.kk-kl{position:relative;width:calc(var(--u)*38);height:calc(var(--u)*48.5);perspective:calc(var(--u)*150);flex:none}.kk-kl>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.kk-deur{position:absolute;left:9%;top:7.2%;width:82%;height:81.5%;transform-origin:0 50%;transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
+.kk-deur>svg{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:visible}.kk-deur>.ach{transform:rotateY(180deg)}
+.kk-kl.open .kk-deur{transform:rotateY(-112deg)}.kk-kl.gaat .kk-deur{transition:transform 1.7s 1.25s cubic-bezier(.45,.05,.3,1)}
+.kk-wiel{transform-origin:180px 262px}.kk-kl.open .kk-wiel{transform:rotate(-250deg)}.kk-kl.gaat .kk-wiel{transition:transform 1.15s cubic-bezier(.5,0,.3,1)}
+.kk-kl.mis{animation:kkMis .45s}@keyframes kkMis{20%,60%{transform:translateX(calc(var(--u)*-.9))}40%,80%{transform:translateX(calc(var(--u)*.9))}}
+.kk-kaart{cursor:pointer}
+@media (orientation:portrait){
+.kk-kop small{display:none}.kk-bord{width:calc(var(--u)*62);grid-template-columns:1fr 1.25fr;gap:calc(var(--u)*.8) calc(var(--u)*1.2)}.kk-bord .kk-nr{grid-column:1/-1;font-size:calc(var(--u)*2.8);height:calc(var(--u)*3.4)}.kk-bord .kk-nr small{font-size:calc(var(--u)*2.2)}.kk-bord .kk-vak{height:calc(var(--u)*8.6);font-size:calc(var(--u)*2.9)}.kk-bord .kk-s{grid-column:1/-1;font-size:calc(var(--u)*3.2)}.kk-bord>.kop{display:none}
+.kk-voet{flex-wrap:wrap;justify-content:center;gap:calc(var(--u)*1.1);padding-left:calc(var(--u)*1);padding-right:calc(var(--u)*1)}.kk-voet>span:not(.ru){order:-1;width:100%;text-align:center}.kk-voet button{padding:0 calc(var(--u)*1.5)}.kk-voet .ru{display:none}
+.kk-code{flex-direction:column;gap:calc(var(--u)*2);padding-left:0}.kk-code .kk-kl{margin-left:calc(var(--u)*9)}.kk-rechts{width:calc(var(--u)*56);text-align:center}.kk-rechts p{margin-bottom:calc(var(--u)*1)}.kk-toets{gap:calc(var(--u)*1)}.kk-toets button{height:calc(var(--u)*7.4)}
+.kk-na{grid-template-columns:calc(var(--u)*30) calc(var(--u)*30);grid-template-rows:auto calc(var(--u)*20) auto calc(var(--u)*29) auto}.kk-na.slot .kk-kl{transform:translate(calc(var(--u)*4),calc(var(--u)*-32)) scale(1.5)}.kk-na .kk-kl{grid-column:1/3;grid-row:5;justify-self:center;width:calc(var(--u)*29);height:calc(var(--u)*37)}.kk-rgl{font-size:calc(var(--u)*2.8)}.kk-s .kk-rgl{font-size:calc(var(--u)*3.1);row-gap:calc(var(--u)*.5)}}
+html.duo-toestel .kk-kop{padding-right:max(calc(var(--u)*2.4),96px)}
+@media (prefers-reduced-motion:reduce){#kluis *{animation:none!important;transition:none!important}}
+.opg.spel .nr{background:var(--acc);color:#fff;font-size:14px}.opg.spel .pijl2{color:var(--soft);font-weight:800;font-size:20px;width:36px;text-align:center}
+/* <<kluis */
 /* ---------- knoppenbalk ---------- */
 #balk{position:fixed;left:0;right:0;top:0;height:calc(var(--balk) + var(--sat));padding:var(--sat) 8px 0;
   display:flex;align-items:center;gap:6px;background:var(--bg);border-bottom:1px solid var(--line);z-index:20}
@@ -12900,6 +12945,7 @@ function vulLijst() {
   const duoL = duoAan(), twee = duoL && duo.half && !duo.vol;   // Duo liggend: een derde onder elkaar, de helft in twee kolommen, het hele scherm in drie
   const smal = duoL ? !(duo.half || duo.vol) : window.innerWidth < 760;   // smal scherm (telefoon staand): paragrafen en opgaven openen onder elkaar in plaats van in stroken rechts
   const item = o => {
+    if (o.soort === 'spel') return `<div class="opg spel" data-k="${esc(sleutel(o))}" data-spel="1"><span class="nr">Spel</span><span class="t">${esc(o.titel || String(o.nr))}<small>${esc(o.wat || '')}</small></span><span class="pijl2">›</span></div>`;
     const th = o.soort === 'theorie', n = stappenVan(o).length;
     return `<div class="opg ${th ? 'th' : ''} ${gekozen.has(sleutel(o)) ? 'kies' : ''}" data-k="${esc(sleutel(o))}">
       ${th ? (() => { const m = String(o.nr).match(/^(?:\d+\.\d+\s+)?(.*?)\s*[–-]\s*(uitleg|voorbeeld\s*(\d+))$/i);
@@ -12940,6 +12986,7 @@ $('kolommen').addEventListener('click', e => {
     else menuSel.p = menuSel.p === k ? null : k;
     vulLijst(); return; }
   const r = e.target.closest('.opg'); if (!r) return;
+  if (r.dataset.spel) { const o = zoekOpgave(r.dataset.k); if (o && o.spel === 'kluis' && Array.isArray(o.sets) && o.sets.length) kluisOpen(o); return; }   // een spel opent meteen, over het hele scherm
   if (e.target.closest('[data-bew]')) { openEditor(zoekOpgave(r.dataset.k)); return; }
   const k = r.dataset.k;
   if (!gekozen.has(k) && opgAantal() + gekozen.size >= MAX_OPG) { toonMax(); return; }   // nooit meer dan 40 opgaven op één bord
@@ -13328,6 +13375,114 @@ $('importBestand').addEventListener('change', async () => {
   $('importBestand').value = '';
 });
 
+/* >>kluisjs */
+/* ================= Kraak de kluis (soort 'spel') =================
+   Een tweetal lost links en rechts elk een vergelijking op; hun antwoorden vullen de derde vergelijking (■ = links, ● = rechts), die geeft één cijfer van de code.
+   In het bestand: { soort: 'spel', spel: 'kluis', titel, sets: [[{ naam, l: ['3x + 5 = 17', …, 'x = 4'], r: […], s: ['■x - 6 = ●x + 1', …, 'x = 7'] }, … vier rondes], …] } */
+const KL = { o: null, set: 0, scherm: 'bord', inv: '', mis: false, ronde: 0, tik: 0, tel: 0, open: false, tijd: 900, eind: 0, klok: 0, vlag: 0 };
+const klUit = r => r[r.length - 1].replace(/^.*=\s*/, ''), klSet = () => KL.o.sets[KL.set % KL.o.sets.length], klCode = () => klSet().map(q => klUit(q.s)).join('');
+const klVak = (h, p = '', q = '') => h.replace(/■/g, `<span class="kk-p">${p}</span>`).replace(/●/g, `<span class="kk-q">${q}</span>`);
+const klF = (t, p, q) => `<span class="kk-f">${klVak(regelHTML(t), p, q)}</span>`;
+const klRegels = (L, nieuw, p, q) => `<div class="kk-rgl">${L.map((t, i) => { const [a, b] = t.split(/\s*=\s*/), k = i === nieuw ? ' nw-r' : ''; return [a, '=', b].map((d, j) => `<span class="kk-f${k}">${j === 1 ? '=' : klVak(fmt(d), i ? '' : p, i ? '' : q)}</span>`).join(''); }).join('')}</div>`;
+/* cijfers op het schermpje: zeven streepjes per cijfer, uitgedoofd of aan */
+const KL7 = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg', '*': 'g' };
+function klCijfer(x, y, c, kleur) {
+  const S = { a: 'M4 2H20L17 6H7z', b: 'M22 4V20L18 17V8z', c: 'M22 24V40L18 36V27z', d: 'M4 42H20L17 38H7z', e: 'M2 24V40L6 36V27z', f: 'M2 4V20L6 17V8z', g: 'M5 22L8 19.5H16L19 22L16 24.5H8z' };
+  return `<g transform="translate(${x} ${y}) skewX(-4)">${Object.keys(S).map(k => `<path d="${S[k]}" fill="${(KL7[c] || '').includes(k) ? kleur : '#ffffff0d'}"/>`).join('')}</g>`; }
+function klKluis(cijfers, o = {}) {   // cijfers: vier tekens (spatie = leeg, * = verborgen); o.open: de deur staat open, o.licht: kleur van de cijfers
+  const L = o.licht || '#7ee0a1', bout = (x, y, r = 6) => `<circle cx="${x}" cy="${y}" r="${r + 1.6}" fill="#0000004d"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#kkBout)"/><path d="M${x - r * .55} ${y + r * .2}L${x + r * .55} ${y - r * .2}" stroke="#2a2f36" stroke-width="1.6"/>`;
+  const staaf = (x, y) => `<path d="M${x} ${y}l9 -17h42l9 17z" fill="url(#kkGoudA)"/><path d="M${x + 9} ${y - 17}l5 -6h38l-1 6z" fill="#fff0b0"/><path d="M${x + 51} ${y - 17}l1 -6l12 17l-4 6z" fill="#a8740f"/><path d="M${x + 17} ${y - 5}h26" stroke="#9a6a10" stroke-width="1.6" opacity=".6"/>`;
+  const spaak = a => `<g transform="rotate(${a} 180 262)"><rect x="173.5" y="172" width="13" height="80" rx="6" fill="url(#kkChroomH)"/><circle cx="180" cy="166" r="13" fill="#0000003d" transform="translate(2 4)"/><circle cx="180" cy="166" r="13" fill="url(#kkBol)"/></g>`;
+  const streepjes = [...Array(40)].map((_, i) => `<path d="M180 ${i % 4 ? 187 : 184}V192" stroke="#dfe5ec" stroke-width="${i % 4 ? 1 : 2}" transform="rotate(${i * 9} 180 262)"/>`).join('');
+  return `<div class="kk-kl${o.open ? ' open' : ''}">
+  <svg viewBox="0 0 440 560" aria-hidden="true"><defs>
+   <linearGradient id="kkKast" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d7681"/><stop offset=".25" stop-color="#434b55"/><stop offset=".7" stop-color="#2b3138"/><stop offset="1" stop-color="#1b1f24"/></linearGradient>
+   <linearGradient id="kkRand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15181c"/><stop offset="1" stop-color="#59616b"/></linearGradient>
+   <linearGradient id="kkStaal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9d0d8"/><stop offset=".22" stop-color="#9aa4af"/><stop offset=".42" stop-color="#b7c0c9"/><stop offset=".62" stop-color="#7d8792"/><stop offset=".82" stop-color="#99a3ae"/><stop offset="1" stop-color="#646e79"/></linearGradient>
+   <linearGradient id="kkStaal2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#aab3bd"/><stop offset=".5" stop-color="#8a949f"/><stop offset="1" stop-color="#6b7580"/></linearGradient>
+   <linearGradient id="kkChroomH"><stop offset="0" stop-color="#69737e"/><stop offset=".3" stop-color="#fff"/><stop offset=".55" stop-color="#b9c2cc"/><stop offset="1" stop-color="#4f5862"/></linearGradient>
+   <linearGradient id="kkChroomV" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#fdfeff"/><stop offset=".3" stop-color="#a8b2bd"/><stop offset=".5" stop-color="#e9eef3"/><stop offset=".75" stop-color="#6c7682"/><stop offset="1" stop-color="#c3cbd4"/></linearGradient>
+   <radialGradient id="kkBol" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#c5cdd6"/><stop offset=".8" stop-color="#5c6671"/><stop offset="1" stop-color="#3b434c"/></radialGradient>
+   <radialGradient id="kkBout" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#eef2f6"/><stop offset=".6" stop-color="#8e98a3"/><stop offset="1" stop-color="#4b545e"/></radialGradient>
+   <radialGradient id="kkSchijf" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#4a525c"/><stop offset="1" stop-color="#1d2126"/></radialGradient>
+   <linearGradient id="kkBinnen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0d10"/><stop offset="1" stop-color="#2c333b"/></linearGradient>
+   <linearGradient id="kkGoudA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe48a"/><stop offset=".45" stop-color="#e8b52c"/><stop offset="1" stop-color="#b57d12"/></linearGradient>
+   <pattern id="kkBorstel" width="7" height="5" patternUnits="userSpaceOnUse"><path d="M0 1H7" stroke="#fff" stroke-width=".7" opacity=".16"/><path d="M0 3.4H7" stroke="#000" stroke-width=".7" opacity=".09"/></pattern></defs>
+   <ellipse cx="222" cy="548" rx="205" ry="12" fill="#00000033"/><rect x="44" y="524" width="66" height="22" rx="4" fill="#15181c"/><rect x="330" y="524" width="66" height="22" rx="4" fill="#15181c"/>
+   <rect x="8" y="8" width="424" height="522" rx="20" fill="url(#kkKast)"/><rect x="10" y="10" width="420" height="518" rx="18" fill="none" stroke="#ffffff40" stroke-width="2"/>
+   <rect x="30" y="30" width="380" height="478" rx="10" fill="url(#kkRand)"/><rect x="38" y="39" width="364" height="459" rx="7" fill="url(#kkBinnen)"/>
+   <path d="M38 39L74 72V462L38 498z" fill="#0000004d"/><path d="M402 39L366 72V462L402 498z" fill="#ffffff0a"/><path d="M38 498L74 462H366L402 498z" fill="#3a424c"/>
+   <path d="M74 344H366L402 356H38z" fill="#5d6772"/><path d="M38 356H402V363H38z" fill="#272d34"/>
+   ${staaf(120, 344)}${staaf(188, 344)}${staaf(256, 344)}${staaf(154, 321)}${staaf(222, 321)}${staaf(188, 298)}
+   <g class="kk-kaart"><path d="M108 384h224v88H108z" fill="#0000004d" transform="translate(4 6)"/><rect x="108" y="384" width="224" height="88" rx="6" fill="#fffaf0"/>${(() => { const w = klBeloning().split(/\s+/), r = ['']; for (const k of w) (r[r.length - 1] + ' ' + k).trim().length > 19 && r[r.length - 1] ? r.push(k) : r[r.length - 1] = (r[r.length - 1] + ' ' + k).trim(); const R = r.slice(0, 3); return R.map((t, i) => `<text x="220" y="${435.5 + (i - (R.length - 1) / 2) * 25}" text-anchor="middle" font-family="Nunito,system-ui,sans-serif" font-weight="800" font-size="21" fill="#2b2722">${esc(t)}</text>`).join(''); })()}</g></svg>
+  <div class="kk-deur"><svg class="ach" viewBox="0 0 360 456"><rect width="360" height="456" rx="9" fill="url(#kkStaal2)"/><rect x="24" y="24" width="312" height="408" rx="8" fill="#59636e" stroke="#ffffff33" stroke-width="2"/><rect x="60" y="70" width="240" height="316" rx="8" fill="#717c87" stroke="#0000004d" stroke-width="2"/>${[90, 170, 286, 366].map(y => `<rect x="-14" y="${y - 11}" width="50" height="22" rx="5" fill="url(#kkChroomV)"/>`).join('')}${bout(76, 86)}${bout(284, 86)}${bout(76, 370)}${bout(284, 370)}</svg>
+   <svg viewBox="0 0 360 456"><rect width="360" height="456" rx="9" fill="url(#kkStaal)"/><rect width="360" height="456" rx="9" fill="url(#kkBorstel)"/><rect x="1.5" y="1.5" width="357" height="453" rx="8" fill="none" stroke="#ffffff80" stroke-width="2"/>
+   <rect x="21" y="21" width="318" height="414" rx="8" fill="none" stroke="#0000004d" stroke-width="3"/><rect x="24" y="24" width="313" height="409" rx="8" fill="none" stroke="#ffffff66" stroke-width="2"/>
+   ${[78, 378].map(y => `<rect x="-19" y="${y - 32}" width="21" height="64" rx="6" fill="url(#kkChroomH)" stroke="#2a2f36"/><path d="M-19 ${y - 11}H2M-19 ${y + 11}H2" stroke="#2a2f36" stroke-width="2"/>`).join('')}
+   ${bout(42, 42)}${bout(318, 42)}${bout(42, 414)}${bout(318, 414)}
+   <rect x="92" y="54" width="176" height="78" rx="10" fill="url(#kkChroomV)"/><rect x="98" y="60" width="164" height="66" rx="6" fill="#0c100e"/><g class="kk-led">${[0, 1, 2, 3].map(i => klCijfer(115 + i * 35, 71, cijfers[i] || ' ', L)).join('')}</g><path d="M98 66q0 -6 6 -6h152q6 0 6 6v10q-80 12 -164 4z" fill="#ffffff14"/>
+   <circle cx="184" cy="270" r="88" fill="#00000040"/><circle cx="180" cy="262" r="86" fill="url(#kkChroomV)"/><circle cx="180" cy="262" r="78" fill="url(#kkSchijf)"/>${streepjes}
+   <g class="kk-wiel">${[0, 72, 144, 216, 288].map(spaak).join('')}<circle cx="180" cy="262" r="31" fill="#00000055" transform="translate(2 4)"/><circle cx="180" cy="262" r="31" fill="url(#kkChroomV)"/><circle cx="180" cy="262" r="20" fill="url(#kkBol)"/></g>
+   <rect x="140" y="389" width="80" height="24" rx="4" fill="url(#kkGoudA)" stroke="#7a5510"/><text x="180" y="406.5" text-anchor="middle" font-family="Nunito,system-ui,sans-serif" font-weight="800" font-size="14" letter-spacing="3" fill="#4b340a">KLUIS</text></svg></div></div>`; }
+const klBeloning = () => String(opslag.lees('kluisBeloning', '') || 'Goed gekraakt!');
+const klTijd = () => { const t = Math.max(0, Math.ceil(KL.eind ? (KL.eind - Date.now()) / 1000 : KL.tijd)); return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; };
+function klKlok() { const b = $('kkTijd'); if (!b) return; if (KL.eind && KL.eind <= Date.now()) { KL.eind = 0; KL.tijd = 0; } b.textContent = klTijd(); b.classList.toggle('loopt', !!KL.eind); b.classList.toggle('op', !KL.eind && !KL.tijd); document.querySelectorAll('#kluis [data-min]').forEach(x => { x.hidden = !!KL.eind; }); }
+function klMaat() { const el = $('kluis'); if (!el || el.hidden) return; const w = innerWidth, h = innerHeight; el.style.setProperty('--u', (w < h ? Math.min(w / 66, h / 118) : Math.min(w / 118, h / 82)) + 'px'); }
+function kluisOpen(o) {
+  let el = $('kluis'); if (!el) { el = document.createElement('div'); el.id = 'kluis'; el.hidden = true; document.body.appendChild(el); el.addEventListener('click', klTik); addEventListener('resize', klMaat);
+    window.addEventListener('keydown', e => { if (el.hidden || document.querySelector('dialog[open]')) return; const k = e.key; if (e.ctrlKey || e.metaKey || e.altKey) return; e.stopImmediatePropagation(); if (/^(Escape|Arrow|Page| |Enter|Backspace|\d$)/.test(k)) e.preventDefault();
+      if (k === 'Escape') KL.scherm === 'bord' ? klDicht() : klNaar('bord'); else if (KL.scherm === 'code') { if (/^\d$/.test(k)) klDruk(k); else if (k === 'Backspace') klDruk('<'); else if (k === 'Enter' && KL.open) klDruk('n'); }
+      else if (KL.scherm === 'na') { if (/^(ArrowRight|ArrowDown|PageDown| |Enter)$/.test(k)) klStap(1); else if (/^(ArrowLeft|ArrowUp|PageUp|Backspace)$/.test(k)) klStap(-1); } }, true); }
+  const zelfde = KL.o && sleutel(KL.o) === sleutel(o); KL.o = o; if (!zelfde) Object.assign(KL, { set: 0, tel: 0, tijd: 900, eind: 0 }); el.hidden = false; clearInterval(KL.klok); KL.klok = setInterval(klKlok, 250); klNaar('bord'); }
+function klDicht() { $('kluis').hidden = true; $('kluis').innerHTML = ''; clearInterval(KL.klok); KL.vlag++; }
+function klNaar(s) { KL.vlag++; KL.scherm = s; KL.inv = ''; KL.mis = KL.open = false; if (s === 'na') { KL.ronde = 0; KL.tik = 0; } klTeken(); }
+const klPijl = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+function klTeken(nieuw) {
+  const el = $('kluis'), R = klSet(), s = KL.scherm, q = R[KL.ronde]; klMaat();
+  const kop = (t, r = '') => `<div class="kk-kop">${s === 'bord' ? '' : `<button data-kk="bord" title="Terug naar de opgaven">${klPijl('M15 5l-7 7 7 7')}</button>`}<span>${s === 'na' ? 'Nabespreken' : 'Kraak de kluis'}</span><small>${t}</small><span class="ru"></span>${r}<button data-kk="dicht" title="Sluiten">${klPijl('M6 6l12 12M18 6L6 18')}</button></div>`;
+  const tijd = `<button data-kk="tijd" data-min="-60" title="Een minuut minder">−</button><button id="kkTijd" data-kk="tijd" title="Start of pauze"></button><button data-kk="tijd" data-min="60" title="Een minuut meer">+</button>`;
+  if (s === 'bord') el.innerHTML = kop('in tweetallen', tijd) + `<div class="kk-in"><div class="kk-bord"><span class="kop"></span><span class="kop kk-tl">Links</span><span class="kop kk-tr">Rechts</span><span class="kop kk-ts">Samen</span>${R.map((r, i) => `<div class="kk-nr">${i + 1}<small>${esc(r.naam)}</small></div><div class="kk-vak kk-l">${klF(r.l[0])}</div><div class="kk-vak kk-r">${klF(r.r[0])}</div><div class="kk-vak kk-s">${klF(r.s[0])}</div>`).join('')}</div></div>
+    <div class="kk-voet"><button data-kk="set">Andere opgaven</button><button data-kk="na">Nabespreken</button><span class="ru"></span><span>${KL.tel ? `Gekraakt door ${KL.tel} ${KL.tel === 1 ? 'tweetal' : 'tweetallen'}` : 'Wie kraakt hem als eerste?'}</span><button class="vol" data-kk="code">Code invoeren</button></div>`;
+  if (s === 'code') el.innerHTML = kop('voer jullie code in', tijd) + `<div class="kk-in"><div class="kk-code">${klKluis(KL.inv.replace(/./g, '*').padEnd(4), { licht: KL.mis ? '#ff6b5e' : '' })}<div class="kk-rechts"><h3></h3><p></p><div class="kk-toets">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-d="${n}">${n}</button>`).join('')}<span></span><button data-d="0">0</button><button data-d="<" title="Wis">${klPijl('M9 5h11v14H9l-6-7zM12 9.5l5 5M17 9.5l-5 5')}</button></div></div></div></div>`;
+  if (s === 'na') { const A = klStappen(q), t = KL.tik, n = w => 1 + A.slice(0, t).filter(x => x === w).length, vast = A.slice(0, t).includes('pq'), v = nieuw ? A[t - 1] : '', cij = R.map((r, i) => i < KL.ronde || i === KL.ronde && A.slice(0, t).includes('c') && v !== 'c' ? klUit(r.s) : ' ').join(''), af = KL.ronde === 3 && A.slice(0, t).includes('c');
+    const klaar = (w, L, k) => { const h = klRegels(L.slice(0, n(w)), v === w ? n(w) - 1 : -1); return n(w) === L.length ? h.replace(/<span class="kk-f([^>]*)>([^<]*)<\/span><\/div>$/, `<span class="kk-f$1><span class="kk-${k}">$2</span></span></div>`) : h; };
+    el.innerHTML = kop(`ronde ${KL.ronde + 1} · ${esc(q.naam.toLowerCase())}`) + `<div class="kk-in"><div class="kk-na${af && v !== 'c' ? ' slot' : ''}"><span class="kk-tl">Links</span><span class="kk-tr">Rechts</span><div class="kk-vak kk-l">${klaar('l', q.l, 'p')}</div><div class="kk-vak kk-r">${klaar('r', q.r, 'q')}</div><span class="kk-ts">Samen</span><div class="kk-vak kk-s">${klRegels(q.s.slice(0, n('s')), v === 's' ? n('s') - 1 : -1, vast && v !== 'pq' ? klUit(q.l) : '', vast && v !== 'pq' ? klUit(q.r) : '')}</div>${klKluis(cij, { open: af && v !== 'c' })}</div></div>
+    <div class="kk-voet"><button data-kk="vorig"${KL.ronde || t ? '' : ' disabled'}>${klPijl('M15 5l-7 7 7 7').replace('<svg', '<svg style="width:calc(var(--u)*3);height:calc(var(--u)*3);fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;display:block"')}</button><span class="ru"></span><button class="vol" data-kk="volg"${af ? ' disabled style="opacity:.4"' : ''}>${t < A.length ? 'Volgende stap' : 'Volgende ronde'}</button></div>`; }
+  klKlok(); }
+const klStappen = q => [...q.l.slice(1).map(() => 'l'), ...q.r.slice(1).map(() => 'r'), 'pq', ...q.s.slice(1).map(() => 's'), 'c'];
+function klStap(d) {   // nabespreken: tik voor tik, ook over de rondes heen
+  const A = klStappen(klSet()[KL.ronde]); KL.vlag++;
+  if (d > 0) { if (KL.tik < A.length) KL.tik++; else if (KL.ronde < 3) { KL.ronde++; KL.tik = 0; } else return; }
+  else { if (KL.tik) KL.tik--; else if (KL.ronde) { KL.ronde--; KL.tik = klStappen(klSet()[KL.ronde]).length; } else return; }
+  const v = d > 0 && KL.tik ? A[KL.tik - 1] : ''; klTeken(d > 0 && KL.tik > 0); const el = $('kluis'), vlag = KL.vlag, q = klSet()[KL.ronde], nog = () => KL.vlag === vlag && !el.hidden;
+  if (v === 'pq') { const [p, r] = ['.kk-s .kk-p', '.kk-s .kk-q'].map(s => el.querySelector(s)); klVlieg(el.querySelector('.kk-l .kk-p'), p, klUit(q.l), '#2f5fae', () => nog() && (p.textContent = klUit(q.l), klVlieg(el.querySelector('.kk-r .kk-q'), r, klUit(q.r), '#c8403a', () => nog() && (r.textContent = klUit(q.r))))); }
+  if (v === 'c') { const led = el.querySelectorAll('.kk-led > g')[KL.ronde], bron = [...el.querySelectorAll('.kk-s .kk-rgl > span')].pop(); klVlieg(bron, led, klUit(q.s), '#2b2722', () => { if (!nog()) return; led.outerHTML = klCijfer(115 + KL.ronde * 35, 71, klUit(q.s), '#7ee0a1'); if (KL.ronde === 3) setTimeout(() => { if (!nog()) return; el.querySelector('.kk-na').classList.add('slot'); setTimeout(() => nog() && klZwaai(), ZACHT ? 0 : 700); }, 700); }); } }
+function klVlieg(van, naar, t, kleur, klaar) {
+  if (ZACHT || !van || !naar || !van.animate) return klaar(); const a = van.getBoundingClientRect(), b = naar.getBoundingClientRect(), m = r => [r.left + r.width / 2, r.top + r.height / 2], [x0, y0] = m(a), [x1, y1] = m(b), e = document.createElement('div');
+  e.className = 'kk-vl kk-f'; e.textContent = t; Object.assign(e.style, { left: x0 + 'px', top: y0 + 'px', color: kleur, fontSize: parseFloat(klLetter(van)) + 'px' }); $('kluis').appendChild(e);
+  const T = (x, y, s) => `translate(-50%,-50%) translate(${x}px,${y}px) scale(${s})`; let af = false; const eind = () => { if (af) return; af = true; e.remove(); klaar(); };
+  e.animate([{ transform: T(0, 0, 1) }, { transform: T(0, 0, 1.45), offset: .22 }, { transform: T((x1 - x0) * .5, (y1 - y0) * .5 - 14, 1.45), offset: .6 }, { transform: T(x1 - x0, y1 - y0, 1) }], { duration: 1150, easing: 'ease-in-out', fill: 'forwards' }).onfinish = eind; setTimeout(eind, 1500); }
+const klLetter = e => getComputedStyle(e).fontSize;
+function klZwaai() { const k = document.querySelector('#kluis .kk-kl'); if (!k) return; void k.offsetWidth; k.classList.add('gaat'); k.classList.add('open'); }   // het wiel draait, dan zwaait de deur open
+function klDruk(d) {
+  const el = $('kluis'), kop = el.querySelector('.kk-rechts h3'), sub = el.querySelector('.kk-rechts p');
+  if (d === 'n') { KL.open = false; KL.inv = ''; return klNaar('code'); } if (KL.open || KL.inv.length === 4 && !KL.mis) return;
+  if (KL.mis) { KL.inv = ''; KL.mis = false; kop.textContent = sub.textContent = ''; el.querySelector('.kk-kl').classList.remove('mis'); }
+  KL.inv = d === '<' ? KL.inv.slice(0, -1) : KL.inv + d;
+  const led = k => { el.querySelector('.kk-led').innerHTML = [0, 1, 2, 3].map(i => klCijfer(115 + i * 35, 71, KL.inv[i] ? '*' : ' ', k)).join(''); }; led('#7ee0a1'); if (KL.inv.length < 4) return;
+  const vlag = KL.vlag; setTimeout(() => { if (KL.vlag !== vlag) return; const c = klCode(), n = [...c].filter((x, i) => x === KL.inv[i]).length;
+    if (n < 4) { KL.mis = true; led('#ff6b5e'); kop.textContent = n ? `${n} van de 4 cijfers goed` : 'Nog geen cijfer goed'; kop.style.color = '#c8403a'; sub.textContent = n === 3 ? 'Welke ronde klopt niet? Zoek het samen uit.' : 'Kijk jullie vergelijkingen nog eens na.'; const k = el.querySelector('.kk-kl'); void k.offsetWidth; k.classList.add('mis'); return; }
+    KL.open = true; KL.tel++; kop.textContent = 'Gekraakt!'; kop.style.color = '#1f8a4c'; sub.textContent = KL.tel === 1 ? 'Jullie zijn de eersten.' : `Jullie zijn tweetal nummer ${KL.tel}.`; el.querySelector('.kk-toets').innerHTML = '<button class="breed" data-d="n">Volgend tweetal</button><button class="breed" data-kk="bord">Terug naar de opgaven</button>'; klZwaai(); }, 450); }
+function klTik(e) {
+  const d = e.target.closest('[data-d]'); if (d) return klDruk(d.dataset.d);
+  if (e.target.closest('.kk-kaart') && document.querySelector('#kluis .kk-kl.open')) { const t = prompt('Wat ligt er in de kluis?', klBeloning()); if (t != null) { opslag.schrijf('kluisBeloning', t.trim().slice(0, 57)); const k = document.querySelector('#kluis .kk-kl .kk-kaart'), h = document.createElement('div'); h.innerHTML = klKluis('    '); k.replaceWith(h.querySelector('.kk-kaart')); } return; }
+  const b = e.target.closest('[data-kk]'); if (!b) return; const k = b.dataset.kk;
+  if (k === 'dicht') klDicht(); else if (k === 'volg') klStap(1); else if (k === 'vorig') klStap(-1);
+  else if (k === 'set') { if (KL.tel && !confirm('Andere opgaven? Het aantal gekraakte kluizen begint dan opnieuw.')) return; KL.set++; KL.tel = 0; klTeken(); }
+  else if (k === 'tijd') { if (b.dataset.min) KL.tijd = Math.max(0, Math.min(5940, KL.tijd + +b.dataset.min)); else if (KL.eind) { KL.tijd = Math.max(0, (KL.eind - Date.now()) / 1000); KL.eind = 0; } else { if (!KL.tijd) KL.tijd = 900; KL.eind = Date.now() + KL.tijd * 1000; } klKlok(); }
+  else klNaar(k); }
+
+/* <<kluisjs */
 /* ================= menu Meer ================= */
 function zetBalkPlek(b) {
   if (DUO && DUO_KLOK) b = '';   // iPhone Duo: de knoppenbalk staat altijd boven
