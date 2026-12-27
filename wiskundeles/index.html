@@ -633,7 +633,7 @@ svg.grafiek .balk{transform:scaleX(0);transition:transform 1s ease-in-out}
 .pijl{width:16px;text-align:center;font-size:14px}
 .par-l{padding:4px 0 8px 28px}
 .opg .nr{white-space:nowrap}
-/* een eigen onderwerp staat al als kop boven de lijst; het blokje toont dan alleen het nummer. Wordt een naam toch te lang, dan breekt hij tussen woorden en blijft "21 stappen" ernaast */
+/* een eigen onderwerp staat al als kop boven de lijst; het blokje toont dan alleen het nummer. Wordt een naam toch te lang, dan breekt hij tussen woorden en blijft het prullenbakje ernaast */
 .opg:not(.th) .nr{white-space:normal;min-width:52px;flex:0 1 auto;overflow-wrap:normal;word-break:normal;hyphens:none}
 .opg:not(.th) .t{flex:0 0 auto;margin-left:auto}
 .opg.th .nr{background:#dcefdf;color:#1d6b3a;font-size:14px}
@@ -644,7 +644,7 @@ svg.grafiek .balk{transform:scaleX(0);transition:transform 1s ease-in-out}
 .opg .t small{display:block;color:var(--soft)}
 .opg.kies{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
 .opg.kies .nr{background:var(--acc);color:#fff}
-.opg .bew{border:0;background:none;color:var(--soft);font-size:18px;width:36px;height:36px;border-radius:8px}
+.opg .bew{border:0;background:none;color:var(--soft);width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:none;padding:0}.opg .bew svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pvoet{padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px}
 .knop{height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-weight:700;font-size:15px}
 .knop.hoofd{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:800;flex:1;font-size:17px}
@@ -13072,6 +13072,15 @@ function past(o, z) {
 let menuSel = { h: null, p: null };   // gekozen hoofdstuk en paragraaf; blijft na 'Zet op het bord' open, zodat je verder kunt kiezen
 /* "H3 · Kwadratische problemen" of "3.2 Kwadratische functies": past de titel niet op één regel, dan begint de volgende regel precies onder de eerste letter van de titel */
 function hangKop(tekst, erna = '') { const m = String(tekst).match(/^(H?\d+(?:\.\d+)*(?: · |\s+))(.+)$/); return m ? `<span class="hang"><span class="hnr">${esc(m[1])}</span><span class="hti">${esc(m[2])}${erna}</span></span>` : `<span>${esc(tekst)}${erna}</span>`; }
+/* het prullenbakje bij een opgave in de lijst: eerst een waarschuwing, dan pas weg. Wat in de app zelf zit, kan niet weg en heeft er dus geen */
+const wegKnop = o => o.eigen ? `<button class="bew" data-weg title="Verwijderen" aria-label="Verwijderen"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v5.5M14 11v5.5"/></svg></button>` : '';
+async function opgWeg(o) {
+  if (!o || !o.eigen) return; const k = sleutel(o), naam = o.soort === 'theorie' ? `"${o.nr}"` : /^\d+[a-z]?$/i.test(String(o.nr)) ? `Opgave ${o.nr}` : `"${o.nr}"`, op = bordData.blokken.some(b => b.ref === k);
+  if (!confirm(`${naam} verwijderen?\n\nJe kunt dit niet ongedaan maken.${op ? ' Op dit bord blijft de opgave gewoon staan.' : ''}`)) return;
+  if (op) bordData.lesOpgaven = [...(bordData.lesOpgaven || []).filter(x => sleutel(x) !== k), o];   // wat al op het bord staat, houdt zijn opgave
+  eigen = eigen.filter(x => sleutel(x) !== k); gekozen.delete(k); await bewaarEigen(); if (op) bewaarBord();
+  vulBoeken(); vulLijst(); melding('Opgave verwijderd');
+}
 function vulLijst() {
   const keuze = $('boekKeuze').value, alleenEigen = keuze === ALLE_EIGEN, boek = alleenEigen ? '' : keuze, z = [], zoekt = false;
   const lijst = alleOpgaven().filter(o => (!boek || o.boek === boek) && (!alleenEigen || zelfGemaakt(o)) && past(o, z));
@@ -13084,12 +13093,12 @@ function vulLijst() {
   const smal = duoL ? !(duo.half || duo.vol) : window.innerWidth < 760;   // smal scherm (telefoon staand): paragrafen en opgaven openen onder elkaar in plaats van in stroken rechts
   const item = o => {
     if (o.soort === 'spel') return `<div class="opg spel" data-k="${esc(sleutel(o))}" data-spel="1"><span class="nr">Spel</span><span class="t">${esc(o.titel || String(o.nr))}</span><span class="pijl2">›</span></div>`;
-    const th = o.soort === 'theorie', n = stappenVan(o).length;
+    const th = o.soort === 'theorie';
     return `<div class="opg ${th ? 'th' : ''} ${gekozen.has(sleutel(o)) ? 'kies' : ''}" data-k="${esc(sleutel(o))}">
       ${th ? (() => { const m = String(o.nr).match(/^(?:\d+\.\d+\s+)?(.*?)\s*[–-]\s*(uitleg|voorbeeld\s*(\d+))$/i);
-        return `<span class="nr">${m ? (m[3] ? 'Vb ' + m[3] : 'Uitleg') : 'Uitleg'}</span><span class="t">${fmt(o.titel || '')}<small>${esc(m ? m[1] : o.nr)} · ${n} stappen</small></span>`; })()
-      : `<span class="nr">${/^\d/.test(String(o.hoofdstuk)) ? opgLabelHTML(o) : nrHTML(o)}</span><span class="t"><small>${n} ${n === 1 ? 'stap' : 'stappen'}</small></span>`}
-      <button class="bew" data-bew title="Bewerken">✎</button></div>`;
+        return `<span class="nr">${m ? (m[3] ? 'Vb ' + m[3] : 'Uitleg') : 'Uitleg'}</span><span class="t">${fmt(o.titel || '')}<small>${esc(m ? m[1] : o.nr)}</small></span>`; })()
+      : `<span class="nr">${/^\d/.test(String(o.hoofdstuk)) ? opgLabelHTML(o) : nrHTML(o)}</span><span class="t"></span>`}
+      ${wegKnop(o)}</div>`;
   };
   $('lijst').innerHTML = kop.length ? kop.map(g => {
     const hOpen = menuSel.h === 'H|' + g.k;
@@ -13125,7 +13134,7 @@ $('kolommen').addEventListener('click', e => {
     vulLijst(); return; }
   const r = e.target.closest('.opg'); if (!r) return;
   if (r.dataset.spel) { const o = zoekOpgave(r.dataset.k); if (o && ['kluis', 'grijp', 'schip'].includes(o.spel) && Array.isArray(o.sets) && o.sets.length) kluisOpen(o); return; }   // een spel opent meteen, over het hele scherm
-  if (e.target.closest('[data-bew]')) { openEditor(zoekOpgave(r.dataset.k)); return; }
+  if (e.target.closest('[data-weg]')) { opgWeg(zoekOpgave(r.dataset.k)); return; }
   const k = r.dataset.k;
   if (!gekozen.has(k) && opgAantal() + gekozen.size >= MAX_OPG) { toonMax(); return; }   // nooit meer dan 40 opgaven op één bord
   gekozen.has(k) ? gekozen.delete(k) : gekozen.add(k); vulLijst();
