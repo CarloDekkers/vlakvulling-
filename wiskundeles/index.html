@@ -13587,8 +13587,13 @@ function gmZet(x, y, dicht, bal) { GM.kx = x; GM.ky = y; const g = document.quer
 /* bewegen: gewoon tellen in tijd; een nieuwe tik of een ander scherm (KL.vlag) breekt het af */
 const gmGa = (x, y, ms, dicht, bal, v) => new Promise(ok => { const x0 = GM.kx, y0 = GM.ky, t0 = performance.now(), f = () => { if (KL.vlag !== v) return; const p = ZACHT ? 1 : Math.min(1, (performance.now() - t0) / ms), q = p < .5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p); gmZet(x0 + (x - x0) * q, y0 + (y - y0) * q, dicht, bal); p < 1 ? requestAnimationFrame(f) : ok(); }; f(); });
 const gmWacht = (ms, v) => new Promise(ok => setTimeout(() => KL.vlag === v && ok(), ZACHT ? 0 : ms));
+/* de ufo wacht buiten beeld, links. Pas na Grijp! komt hij aanvliegen; na een misser gaat hij weer weg */
+const gmBuiten = () => { const a = document.querySelector('#kluis .gm-kast svg'), b = document.querySelector('#kluis .gm-in'); if (!a || !b) return -500; const p = a.getBoundingClientRect(), q = b.getBoundingClientRect(); return (q.left - p.left) / (p.width / 1000 || 1) - 420; };
+const gmVlieg = (x, erin, v) => new Promise(ok => { const g = document.querySelector('#kluis .gm-grijper'), x0 = GM.kx, d = x - x0, T = erin ? 1900 : 1200, t0 = performance.now(), Q = p => erin ? 1 + 2.1 * (p - 1) ** 3 + 1.1 * (p - 1) ** 2 : p * p * p; let hoek = 0; if (ZACHT) { gmZet(x, gmRust[1], false, null); return ok(); }
+  g.classList.add('vliegt'); const f = () => { if (KL.vlag !== v) return; const p = Math.min(1, (performance.now() - t0) / T), vx = (Q(p) - Q(Math.max(0, p - .02))) * d / (.02 * T / 1000), z = erin ? 1 - p : p, k = x0 + d * Q(p); hoek += (Math.max(-14, Math.min(14, vx * .013)) * (erin ? Math.min(1, (1 - p) * 5) : 1) - hoek) * .16; if (p === 1) hoek = 0;
+    gmZet(k, gmRust[1], false, null); g.setAttribute('transform', `translate(0 ${230 * z * z - 22 * Math.sin(p * 9) * z}) rotate(${hoek} ${k} 90)`); if (erin && p > .82) g.classList.remove('vliegt'); if (p < 1) return requestAnimationFrame(f); g.removeAttribute('transform'); ok(); }; f(); });
 async function gmGrijp(x, y, v) {   // naar het punt, dicht, omhoog. Geeft het nummer van de bal, of -1
-  const i = gmBal(x, y), bol = document.querySelector(`#kluis .gm-bal[data-i="${i}"]`); await gmGa(gmX(x), gmRust[1], 250 + Math.abs(gmX(x) - GM.kx) * 1.6, false, null, v); await gmWacht(150, v); await gmGa(gmX(x), gmY(y), 300 + Math.abs(gmY(y) - GM.ky) * 2.2, false, null, v); await gmWacht(180, v);
+  const i = gmBal(x, y), bol = document.querySelector(`#kluis .gm-bal[data-i="${i}"]`); if (GMUFO) { await gmVlieg(gmX(x), true, v); await gmWacht(450, v); } else { await gmGa(gmX(x), gmRust[1], 250 + Math.abs(gmX(x) - GM.kx) * 1.6, false, null, v); await gmWacht(150, v); } await gmGa(gmX(x), gmY(y), 300 + Math.abs(gmY(y) - GM.ky) * 2.2, false, null, v); await gmWacht(180, v);
   if (bol) bol.remove(); gmZet(gmX(x), gmY(y), true, i); await gmWacht(260, v); await gmGa(gmX(x), gmRust[1], 300 + Math.abs(gmY(y) - gmRust[1]) * 2, true, i, v); return i; }
 async function gmLos(i, x, v) {   // de bal valt uit de grijper, in de bak
   const g = document.querySelector('#kluis .gm-grijper'); gmZet(GM.kx, GM.ky, false, null); if (ZACHT) return; const e = document.createElementNS('http://www.w3.org/2000/svg', 'g'); e.innerHTML = gmBolletje(0, 0, i, false); g.before(e);
@@ -13618,12 +13623,12 @@ async function gmSpeel() {
   const i = await gmGrijp(x, y, v), goed = x === P[0] && y === P[1];
   if (goed) { GM.uit = true; gmRicht(); await gmWin(i, v); GM.bezig = false; return gmPrijs(v, true); }
   if (i >= 0) { await gmWacht(250, v); await gmLos(i, GM.kx, v); zeg('Deze bal is leeg', 'Welke stap klopt niet? Zoek het samen uit.'); } else { zeg('Mis, hier hangt geen bal', 'Kijk jullie <i>a</i> en <i>b</i> nog eens na.'); gmZet(GM.kx, GM.ky, false, null); }
-  await gmGa(...gmRust, 700, false, null, v); const b = i >= 0 && el.querySelector('.gm-bal'); if (b) { const w = document.createElementNS('http://www.w3.org/2000/svg', 'g'); w.innerHTML = gmBolletje(gmX(x), gmY(y), i, !GMUFO); b.parentElement.appendChild(w.firstChild); }
+  if (GMUFO) { await gmGa(GM.kx, gmRust[1], 250, false, null, v); await gmVlieg(gmBuiten(), false, v); } else await gmGa(...gmRust, 700, false, null, v); const b = i >= 0 && el.querySelector('.gm-bal'); if (b) { const w = document.createElementNS('http://www.w3.org/2000/svg', 'g'); w.innerHTML = gmBolletje(gmX(x), gmY(y), i, !GMUFO); b.parentElement.appendChild(w.firstChild); }
   GM.bezig = false; el.querySelector('.gm-stuur').classList.remove('bezig'); el.querySelector('.gm-richt').classList.remove('zacht'); }
 function gmTik(k) {
   if (k === 'grijp') return gmSpeel(); if (GM.bezig || GM.uit) return;
   GM.x = Math.max(-7, Math.min(7, GM.x + (k === 'r') - (k === 'l'))); GM.y = Math.max(-4, Math.min(4, GM.y + (k === 'o') - (k === 'n'))); gmRicht(); const z = document.querySelector('#kluis .gm-zeg'); if (z) z.innerHTML = '';
-  const v = KL.vlag, x = GM.x; gmGa(gmX(x), gmRust[1], 260, false, null, v).then(() => {}); }
+  if (!GMUFO) gmGa(gmX(GM.x), gmRust[1], 260, false, null, KL.vlag); }
 const gmToets = k => { const w = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'o', ArrowDown: 'n', Enter: 'grijp', ' ': 'grijp' }[k]; if (w) gmTik(w); };
 /* nabespreken: per ronde de stappen van links, die van rechts, dan grijpen; daarna samen de lijn */
 const gmStappen = r => r < 3 ? [...klSet().r[r].l.slice(1).map(() => 'l'), ...klSet().r[r].r.slice(1).map(() => 'r'), 'g'] : [...klSet().s.map(() => 's'), 'g'];
@@ -13649,7 +13654,7 @@ function gmTeken(nieuw) {
     const rgl = (w, L) => gmRegels(L.slice(1, 1 + n(w)), v === w ? n(w) - 1 : -1, n(w) === L.length - 1 ? w === 'l' ? 'kx' : 'ky' : '');
     el.innerHTML = kop(R < 3 ? `punt ${'ABC'[R]}` : 'samen') + `<div class="kk-in gm-in">${gmKast(weg)}<div class="gm-paneel gm-na"><div class="gm-rij">${[0, 1, 2].map(i => gmLetter(i, vol(i))).join('')}</div>${R < 3 ? `<div class="gm-pr">${gmPunt(R, ...['l', 'r'].map((w, k) => n(w) === q[w].length - 1 && !(v === w) ? q.p[k] : null))}</div>` : ''}${R < 3 ? ['l', 'r'].map(w => `<div class="kk-vak kk-${w}${q['f' + w] ? ' mf' : ''}">${gmKop(R, w)}<div class="opl">${gmVak(q, w)}</div>${rgl(w, q[w])}</div>`).join('') : `<div class="kk-vak kk-s"><div class="kk-f gm-op">De lijn <i>k</i> gaat door A en B.<br>De grafiek van <i>f</i> is evenwijdig met <i>k</i><br>en gaat door C.</div>${gmRegels(D.s.slice(0, n('s')), v === 's' ? n('s') - 1 : -1)}</div>`}</div></div>
     <div class="kk-voet"><button data-kk="vorig"${R || t ? '' : ' disabled'}>${klPijl('M15 5l-7 7 7 7').replace('<svg', '<svg style="width:calc(var(--u)*3);height:calc(var(--u)*3);fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;display:block"')}</button><span class="ru"></span><button class="vol" data-kk="volg"${R === 3 && af ? ' disabled style="opacity:.4"' : ''}>${t >= A.length ? R < 2 ? 'Volgende' : 'Samen de prijs zoeken' : A[t] === 'g' ? 'Grijpen' : 'Volgende stap'}</button></div>`; }
-  gmZet(...gmRust, false, null); if (s === 'code') { gmRicht(); gmGa(gmX(0), gmRust[1], 900, false, null, KL.vlag); } klKlok(); }
+  gmZet(GMUFO ? gmBuiten() : gmRust[0], gmRust[1], false, null); if (GMUFO) { const g = el.querySelector('.gm-grijper'); if (g) g.classList.add('vliegt'); } if (s === 'code') { gmRicht(); if (!GMUFO) gmGa(gmX(0), gmRust[1], 900, false, null, KL.vlag); } klKlok(); }
 async function gmStap(d) {
   const A = gmStappen(KL.ronde); KL.vlag++;
   if (d > 0) { if (KL.tik < A.length) KL.tik++; else if (KL.ronde < 3) { KL.ronde++; KL.tik = 0; } else return; }
