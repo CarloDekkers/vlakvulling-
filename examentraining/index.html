@@ -4154,6 +4154,9 @@ function driehoekSVG(regel, foto = null) {
   // dan is het boogje, de vulling en de waarde in die kleur. Zo staat er nooit een blauw boogje in een rode hoek.
   const gekleurd = new Set();
   const kleurHoek = (h, k, d) => { const key = hoekSleutel(h); if (gekleurd.has(key)) return; gekleurd.add(key);
+    // een rechte hoek krijgt geen boogje: het vierkantje zelf wordt ingekleurd, de omtrek blijft zwart
+    if (h.every(n => pt[n]) && (h[0] === recht && namen.includes(h[1]) && namen.includes(h[2]) || rechten.some(x => { const l = x.match(/[A-Z](?:'|_\d)?/g) || []; return l.length === 3 && l[1] === h[0] && l.includes(h[1]) && l.includes(h[2]); }))) { const b = boog(...h, 1), z = 20, V = pt[h[0]];
+      svg += `<path class="vs" style="--d:${d}s" d="M${r1(V[0])} ${r1(V[1])}l${r1(z * b.u1[0])} ${r1(z * b.u1[1])}l${r1(z * b.u2[0])} ${r1(z * b.u2[1])}l${r1(-z * b.u1[0])} ${r1(-z * b.u1[1])}Z" fill="${k}" fill-opacity=".6" stroke="none"/>`; return; }
     const b = boog(...h, 44); svg += `<path class="vs" style="--d:${d}s" d="M${r1(pt[h[0]][0])} ${r1(pt[h[0]][1])}L${b.d.slice(1)}Z" fill="${k}" fill-opacity=".3" stroke="none"/><path class="vs" style="--d:${d}s" d="${b.d}" fill="none" stroke="${k}" stroke-width="3"/>`; };
   paren.forEach((pr, i) => { const h = paarHoekVan(pr), z = pr.z.match(/[A-Z](?:'|_\d)?/g), d = 2.5 + i * 0.5;
     if (h) kleurHoek(h, pr.k, d);
