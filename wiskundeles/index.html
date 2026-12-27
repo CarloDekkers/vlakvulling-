@@ -12877,7 +12877,7 @@ function past(o, z) {
     return (o.titel + ' ' + o.htitel + ' ' + o.vraag + ' ' + o.nr + ' ' + (o.paragraaf || '')).toLowerCase().includes(w);
   });
 }
-let menuSel = { h: null, p: null };   // gekozen hoofdstuk en paragraaf; na 'Zet op het bord' weer leeg
+let menuSel = { h: null, p: null };   // gekozen hoofdstuk en paragraaf; blijft na 'Zet op het bord' open, zodat je verder kunt kiezen
 /* "H3 · Kwadratische problemen" of "3.2 Kwadratische functies": past de titel niet op één regel, dan begint de volgende regel precies onder de eerste letter van de titel */
 function hangKop(tekst, erna = '') { const m = String(tekst).match(/^(H?\d+(?:\.\d+)*(?: · |\s+))(.+)$/); return m ? `<span class="hang"><span class="hnr">${esc(m[1])}</span><span class="hti">${esc(m[2])}${erna}</span></span>` : `<span>${esc(tekst)}${erna}</span>`; }
 function vulLijst() {
@@ -12943,7 +12943,7 @@ function toonMax() {
   $('maxTekst').innerHTML = `Op één bord passen hoogstens <b>${MAX_OPG} opgaven</b>. Er staan er nu ${opgAantal()} op${gekozen.size ? ` en je hebt er ${gekozen.size} gekozen` : ''}. Zet de volgende opgaven op een nieuw bord.`;
   $('maxVenster').showModal();
 }
-$('maxNieuw').addEventListener('click', () => { $('maxVenster').close(); gekozen.clear(); menuSel = { h: null, p: null }; sluitPaneel(); bordVenster('nieuw', { datum: vandaagYmd(), map: '' }); });
+$('maxNieuw').addEventListener('click', () => { $('maxVenster').close(); gekozen.clear(); vulLijst(); sluitPaneel(); bordVenster('nieuw', { datum: vandaagYmd(), map: '' }); });
 $('opBord').addEventListener('click', () => {
   // in de volgorde van hoofdstuk en nummer
   const voor = opgAantal(), lijst = [...gekozen].map(zoekOpgave).filter(Boolean).sort((a, b) => nrSort(a.hoofdstuk, b.hoofdstuk) || opgSort(a, b)).slice(0, Math.max(0, MAX_OPG - voor));
@@ -12982,7 +12982,7 @@ function zetOpBord(lijst, voor, waar = null) {
   let eerste = null;
   if (waar) { const nieuw = lijst.map(o => ({ id: nieuwId(), soort: 'opgave', ref: sleutel(o), stap: 0 })), i = bordData.blokken.findIndex(b => b.id === waar); eerste = nieuw[0]; bordData.blokken.splice(i < 0 ? bordData.blokken.length : i, 0, ...nieuw); tekenBlokken(); bewaarBord(); }
   else for (const o of lijst) { const b = { id: nieuwId(), soort: 'opgave', ref: sleutel(o), stap: 0 }; eerste = eerste || b; voegBlokToe(b, false); }
-  gekozen.clear(); menuSel = { h: null, p: null }; sluitPaneel();
+  gekozen.clear(); vulLijst(); sluitPaneel();   // de lijst blijft open op dezelfde plek, niets meer gekozen
   const na = opgAantal();
   if (na >= MAX_OPG && voor < MAX_OPG) melding(`Er staan nu ${na} opgaven op dit bord: het maximum. Meer opgaven zet je op een nieuw bord.`, 6000);
   else if (na >= MELD_OPG && voor < MELD_OPG) melding(`Er staan nu ${na} opgaven op dit bord. Het maximum is ${MAX_OPG}.`, 6000);
