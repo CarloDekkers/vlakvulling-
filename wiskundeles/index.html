@@ -3134,16 +3134,18 @@ function psoHTML(t) {
   return `<span class="pso" data-r="${esc(JSON.stringify(R))}"><span>product</span><b class="psp">${PSM(P)}</b><span class="psq">${psoRij([a, b], 1)}</span>${V}<span>som</span><b class="pss">${PSM(So)}</b><span class="psq">${psoRij([a, b], 0)}</span>${V}</span>`; }
 /* "haal: bedrag: [rood]8x[/] + [blauw]12y[/] = [groen]2660[/]": elk gekleurd stukje komt uit de vraag. Daar kleurt en knippert het getal (veld 'kleuren', 'knipper', vanaf deze stap), dan gaat het naar zijn plek in de regel.
    De rode stukjes in de regel horen op volgorde bij de rode in 'kleuren', enzovoort. Een gekleurd stukje dat daar niet bij hoort komt uit de vorige regel ("28 - [blauw]18[/]": de 18 die daar net is uitgerekend).
-   Wat na het laatste gekleurde stukje staat ("= 18 euro") komt pas als alles er is */
+   Wat na het laatste gekleurde stukje staat ("= 18 euro") komt pas als alles er is.
+   "[blauw]1![/][blauw]y[/]": eerst komt er 1y te staan, daarna vervaagt de 1 rustig en blijft y over (in de regel zelf staat alleen y) */
 function haalSpeel({ blok, stap, nieuw, laag, sporen, maak, ga }) {
   const i = +stap.dataset.i, vr = blok.querySelector(':scope > .vraag'), alle = () => { const L = [$('vraagLaag'), $('vraagLaag2')].find(l => l && l.style.display === 'block' && l._bron === vr); return [vr, L && L.firstChild].filter(Boolean); };
+  const EEN = [...nieuw.querySelectorAll('.een')], eenWeg = () => { for (const e of EEN) { e.textContent = ''; e.style.opacity = e.style.marginRight = ''; } }; EEN.forEach(e => { e.textContent = '1'; });
   const P = [], K = { rood: [], blauw: [], groen: [], paars: [] }, vk = [...vr.querySelectorAll('.vk')];
   for (const q of blok._vk || []) if (q.van === i && q.kn === i && q.els.length) { const k = (q.els[0].className.match(/dk-(\w+)/) || [])[1]; if (K[k]) K[k].push(q); }
   const kaal = q => q.map(c => c.c).join('').replace(/[\s\u2060\u200b]/g, ''), vorig = [...blok.querySelectorAll('.stap')].filter(e => +e.dataset.i === i - 1).reverse();
   const zoek = w => { for (const e of vorig) { const A = regelTekens(e), T = A.map((c, n) => ({ ...c, na: A[n + 1] ? A[n + 1].c + (A[n + 2] ? A[n + 2].c : '') : '' })).filter(c => /[^\s\u2060\u200b]/.test(c.c)), z = T.map(c => c.c).join(''); for (let a = z.lastIndexOf(w); a >= 0; a = a ? z.lastIndexOf(w, a - 1) : -1) if (!/[\d,]/.test(z[a - 1] || '') && !/^(\d|,\d|[a-z])/.test(T[a + w.length - 1].na)) return T.slice(a, a + w.length); } return null; };
-  for (const k in K) { const D = [...nieuw.querySelectorAll('.k-' + k)], n = K[k].length; if (D.length < n) return 0;
+  for (const k in K) { const D = [...nieuw.querySelectorAll('.k-' + k)], n = K[k].length; if (D.length < n) { eenWeg(); return 0; }
     const los = D.length - n; D.forEach((d, j) => { if (j >= los) return P.push({ d, q: K[k][j - los] }); const w = kaal(regelTekens(d)), bron = w && zoek(w); if (bron) P.push({ d, bron }); }); }
-  if (!P.length) return 0; P.sort((a, b) => a.d.compareDocumentPosition(b.d) & 4 ? -1 : 1);
+  if (!P.length) { eenWeg(); return 0; } P.sort((a, b) => a.d.compareDocumentPosition(b.d) & 4 ? -1 : 1);
   const KN = 900, VL = 800, STAP = KN + VL + 750, T0 = 250, na = t => t > 180 && t < 330 || t > 480 && t < 630, mx = v => (v.x0 + v.x1) / 2, my = v => (v.y0 + v.y1) / 2;
   { const te = T0 + P.length * STAP - 550; for (let e = P[P.length - 1].d; e !== nieuw; e = e.parentElement) { const rest = document.createElement('span'); while (e.nextSibling && !(e.nextSibling.classList && e.nextSibling.classList.contains('hal'))) rest.appendChild(e.nextSibling); if (!rest.childNodes.length) continue; e.after(rest);
     sporen.push({ fn: t => { rest.style.opacity = t > 1e8 ? '' : Math.max(0, Math.min(1, (t - te) / 250)); } }); } }
@@ -3163,7 +3165,11 @@ function haalSpeel({ blok, stap, nieuw, laag, sporen, maak, ga }) {
     // in de vraag (en in de vaste vraag bovenaan): gewoon tot hij aan de beurt is, dan twee keer knipperen en in kleur blijven staan
     sporen.push({ fn: t => { const E = alle().flatMap(v => { const L = [...v.querySelectorAll('.vk')]; return nr.map(z => L[z]).filter(Boolean); }); for (const e of E) { if (t > 1e8) { e.style.opacity = e.style.color = e.style.webkitTextStroke = ''; continue; } const f = (t - t0) / KN; e.style.color = f < 0 ? 'inherit' : ''; e.style.webkitTextStroke = f < 0 ? '0' : ''; e.style.opacity = f > .25 && f < .5 || f > .75 && f < 1 || na(t - t1 - VL) ? .1 : 1; e.classList.remove('vkknip'); }
       d.style.opacity = t > 1e8 ? '' : 0; } }); });
-  return T0 + P.length * STAP; }
+  if (!EEN.length) return T0 + P.length * STAP;
+  // 1y wordt y: even laten staan, dan vervaagt de 1 en schuift de rest aan
+  const tv = T0 + P.length * STAP + 500, br = EEN.map(e => e.offsetWidth); sporen.push({ fn: t => { if (t > 1e8) return eenWeg(); const af = t >= tv; laag.style.opacity = af ? 0 : ''; if (af) for (const { d } of P) d.style.opacity = '';
+    const f = Math.max(0, Math.min(1, (t - tv) / 700)), g = Math.max(0, Math.min(1, (t - tv - 450) / 700)), h = g * g * (3 - 2 * g); EEN.forEach((e, z) => { e.style.opacity = af ? 1 - f : 0; e.style.marginRight = -br[z] * h + 'px'; }); } });
+  return tv + 1250; }
 function kwadSpeel({ stap, nieuw, eq, alle, k, laag, sporen, maak, ga, O, br, sc }) {   // geeft hoe lang het duurt, of 0 als het niet past
   const GROEN = '#1c8a4c', ORANJE = '#c9660a', fs = parseFloat(getComputedStyle(nieuw).fontSize), mx = v => (v.x0 + v.x1) / 2, my = v => (v.y0 + v.y1) / 2, kaalT = (tk, q) => tk.slice(q.a, q.b).map(c => c.c).join('').replace(/[\s\u2060\u200b]/g, ''), f01 = (t, a, d) => { const f = Math.max(0, Math.min(1, (t - a) / d)); return f * f * (3 - 2 * f); };
   const trg = alle[k - 1] && alle[k - 1].querySelector(':scope > .trg') ? alle[k - 1] : null; if (trg && nieuw.querySelector(':scope > .spl')) eq = alle[k - 2];   // 'p = x + 1' staat ertussen
@@ -7035,7 +7041,7 @@ function regelHTML(r) {
   { const v = t.match(/^verhouding\s*:\s*(\d+)\s+(omlaag|omhoog)\s+(\d+)\s*=\s*(\d+(?:\/\d+)?)(?:\s*;\s*(rood|blauw|groen|oranje|paars)\s+(rood|blauw|groen|oranje|paars))?$/i); if (v) return verhoudingSVG(+v[1], v[2].toLowerCase(), +v[3], v[4], v[5], v[6]); }
   { const v = t.match(/^twee punten\s*:\s*(.+)$/i), q = v && v[1].split(/\s*;\s*/); if (q && q.length >= 6) return tweePuntenHTML(q[0], q[1], q[2], q[3], q[4], q[5], q.slice(6).some(z => /^uitleg/i.test(z)), ...['kleur', 'plek', 'docent'].map(w => (q.slice(6).map(z => z.match(new RegExp('^' + w + '\\s*:\\s*(.+)$', 'i'))).find(Boolean) || [])[1])); }
   if (/^wit\s*:/i.test(t)) return regelHTML(t.replace(/^wit\s*:\s*/i, '')) + '<span class="witv"></span>';   // 'wit: …': een beetje ruimte boven deze regel
-  if (/^haal\s*:/i.test(t)) return regelHTML(t.replace(/^haal\s*:\s*/i, '')) + '<span class="hal"></span>';   // de gekleurde getallen komen een voor een uit de vraag (haalSpeel)
+  if (/^haal\s*:/i.test(t)) return regelHTML(t.replace(/^haal\s*:\s*/i, '')).replace(/(<span class="k-\w+)">1!<\/span>/g, '$1 een"></span>') + '<span class="hal"></span>';   // de gekleurde getallen komen een voor een uit de vraag (haalSpeel)
   if (/^beweeg\s*:/i.test(t)) return regelHTML(t.replace(/^beweeg\s*:\s*/i, '')) + '<span class="bwg"></span>';   // deze regel komt voor je ogen uit de regel erboven (herSpeel)
   if (/^product\s+som\s*:/i.test(t)) return psoHTML(t.replace(/^product\s+som\s*:\s*/i, ''));   // 'product som: -15 ; -2 ; 3 -5': zoek twee getallen
   if (/^ontbind\s*:/i.test(t)) return regelHTML(t.replace(/^ontbind\s*:\s*/i, '')) + '<span class="ontb"></span>';   // de gevonden getallen gaan de haakjes in
@@ -8046,6 +8052,9 @@ function vraagKleuren(el, o) {
     if (knip) for (let i = str.indexOf(knip, b); i >= 0 && i + knip.length <= b + stuk.length; i = str.indexOf(knip, i + 1)) for (let j = i; j < i + knip.length; j++) merk.set(j, true);
     const delen = []; for (const [i, k] of merk) { const c = tk[i], v = delen[delen.length - 1]; if (v && v.n === c.n && v.k === k) v.b = c.i + 1; else delen.push({ n: c.n, a: c.i, b: c.i + 1, k }); }
     const els = delen.reverse().map(d => { const m = d.n.splitText(d.a); m.splitText(d.b - d.a); const e = document.createElement('span'); e.className = 'vk dk-' + q.kleur + (d.k ? ' vkn' : ''); m.replaceWith(e); e.appendChild(m); return e; });
+    // hoort een hele breuk of wortel erbij, dan ook de streep: het vakje om het geheel, niet om de losse getallen
+    for (const k of [...vr.querySelectorAll('.breuk, .wortel')]) { if (els.some(e => e.contains(k))) continue; const E = els.filter(e => k.contains(e)); if (!E.length || E.some(e => e.className !== E[0].className) || E.map(e => kaal(e.textContent)).join('').length !== kaal(k.textContent).length) continue;
+      const e = document.createElement('span'); e.className = E[0].className; E.forEach(x => x.replaceWith(...x.childNodes)); k.normalize(); k.before(e); e.appendChild(k); els.splice(els.indexOf(E[0]), 1, e); for (const x of E) { const i = els.indexOf(x); if (i >= 0) els.splice(i, 1); } }
     let kn = q.knipper ? van : null, doel = mee; const kg = q.eigen && q.kleur !== 'groen' ? '.k-' + (q.kleur === 'zwart' ? 'paars' : q.kleur) : q.eigen ? '.k-groen,.k-paars' : '.k-groen';   /* [paars] in zo'n stap is de uitkomst die niet klopt (zwart, vet): knippert mee */  if (knip) { const iv = mijn.map(s => s.querySelector('.ivr[data-stap]')).find(Boolean); if (iv) { kn = +iv.dataset.stap; doel = [...iv.querySelectorAll(kg)]; } else { const l = mijn.filter(s => s.querySelector(kg) && !s.querySelector('.ivl')).pop(); if (l) { kn = nr(l); doel = [...l.querySelectorAll(kg)]; } } }
     if (q.samen) { kn = van; doel = [...s0.querySelectorAll('.acc .k-' + q.kleur)]; }   // 'samen': 1: hetzelfde getal knippert in de vraag en in de formules van deze stap (invul gelijk)
     el._vk.push({ van, kn, els, doel, tot: q.tot == null ? q.eigen ? tot : Infinity : q.tot, voor: q.tot == null ? [] : st.filter(s => nr(s) >= van && nr(s) < q.tot) });
