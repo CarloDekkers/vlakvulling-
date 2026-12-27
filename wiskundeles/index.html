@@ -203,6 +203,7 @@ html:not(.telefoon) #kluis .bd-grijp .bd-k{grid-template-columns:1fr 1fr}@media 
 .telefoon .pz{padding-top:calc(var(--u)*.4);padding-bottom:calc(var(--u)*.4)}@media (orientation:landscape){.telefoon .pz{row-gap:calc(var(--u)*1.6)}.telefoon .pz h2{font-size:calc(var(--u)*3.1)}}
 .pz h2{text-wrap:balance}@media (orientation:landscape){.t-kluis .pz{row-gap:calc(var(--u)*1.5);padding-top:calc(var(--u)*.4)}.t-kluis .pz-o{gap:calc(var(--u)*1.2)}.t-kluis .pz h2{font-size:calc(var(--u)*3.2)}}@media (orientation:portrait) and (max-height:700px){.telefoon .pz{gap:calc(var(--u)*1.4)}.telefoon .pz-o{gap:calc(var(--u)*1.2)}}
 #kluis .pz-na .spelb{padding-left:calc(var(--u)*3)}
+.pz-kr.n5{--c:calc(var(--u)*9.1);grid-template-columns:repeat(5,var(--c))}.n5 em{font-size:calc(var(--u)*5);bottom:calc(var(--u)*.9)}.n5 s{font-size:calc(var(--u)*1.75);top:calc(var(--u)*.4)}.n5 u{width:calc(var(--u)*2.5);height:calc(var(--u)*2.5);font-size:calc(var(--u)*1.65);right:calc(var(--u)*.5);bottom:calc(var(--u)*.5)}@media (orientation:landscape){#kluis .n5+.pz-o .gm-op{font-size:calc(var(--u)*3)}#kluis .n5+.pz-o .pz-l>div{min-height:calc(var(--u)*6.4)}}@media (orientation:portrait){.pz-kr.n5{--c:calc(var(--u)*8.3)}#kluis .n5+.pz-o{grid-template-columns:1fr}#kluis .n5+.pz-o .gm-op{font-size:calc(var(--u)*2.65)}#kluis .n5+.pz-o .pz-vr{grid-column:1}}@media (orientation:portrait) and (max-height:700px){.telefoon .pz-kr.n5{--c:calc(var(--u)*7.2)}.telefoon .n5 em{font-size:calc(var(--u)*4.2)}}
 /* <<kluis */
 /* ---------- knoppenbalk ---------- */
 #balk{position:fixed;left:0;right:0;top:0;height:calc(var(--balk) + var(--sat));padding:var(--sat) 8px 0;
@@ -13846,7 +13847,7 @@ const pzVak = q => [...String(q.x)].map((_, i) => q.d === 'h' ? `${q.r}${q.c + i
 /* vol = de opgaven die al zijn ingevuld, nu = de opgave die aan de beurt is */
 function pzKr(D, vol = [], nu) {
   const in1 = new Set(vol.flatMap(i => pzVak(D.q[i]))), aan = nu ? pzVak(nu) : [];
-  return `<div class="pz-kr">${D.v.map((rij, r) => [...rij].map((c, k) => { if (c === '#') return '<div class="z"></div>'; const id = `${r}${k}`, g = D.g.findIndex(p => p[0] === r && p[1] === k), H = D.q.filter(q => q.r === r && q.c === k);
+  return `<div class="pz-kr n${D.v.length}">${D.v.map((rij, r) => [...rij].map((c, k) => { if (c === '#') return '<div class="z"></div>'; const id = `${r}${k}`, g = D.g.findIndex(p => p[0] === r && p[1] === k), H = D.q.filter(q => q.r === r && q.c === k);
     return `<div data-c="${id}" class="${g < 0 ? '' : 'goud'}${aan.includes(id) ? ` nu-${nu.w}` : ''}">${H.map(q => `<s class="${q.d}">${q.n}<svg viewBox="0 0 12 12"><path d="${q.d === 'h' ? 'M1 6H10M6.5 2.5L10 6L6.5 9.5' : 'M6 1V10M2.5 6.5L6 10L9.5 6.5'}"/></svg></s>`).join('')}<em>${in1.has(id) ? c : ''}</em>${g < 0 ? '' : `<u>${g + 1}</u>`}</div>`; }).join('')).join('')}</div>`; }
 const pzPlek = i => i < 3 ? i : i + 3, PZLIJN = [[], [0, 1, 2], [6, 7, 8], [0, 3, 6], [2, 5, 8]];   // welke rij of kolom hoort bij welke stap van samen
 function pzMs(D, vol = [], stap = 0, nu = -1) {
