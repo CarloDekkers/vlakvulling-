@@ -401,7 +401,7 @@ svg.grafiek .balk{transform:scaleX(0);transition:transform 1s ease-in-out}
 .opg .t small{display:block;color:var(--soft)}
 .opg.kies{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
 .opg.kies .nr{background:var(--acc);color:#fff}
-.opg .bew{border:0;background:none;color:var(--soft);font-size:18px;width:36px;height:36px;border-radius:8px}
+.opg .bew{border:0;background:none;color:var(--soft);width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:none;padding:0}.opg .bew svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pvoet{padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px}
 .knop{height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-weight:700;font-size:15px}
 .knop.hoofd{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:800;flex:1;font-size:17px}
@@ -8499,6 +8499,15 @@ const zetWeergave = w => { weergave = w; opslag.schrijf('weergave', w); document
 zetWeergave(weergave);
 $('weergave').addEventListener('click', e => { const k = e.target.closest('[data-w]'); if (k) { zetWeergave(k.dataset.w); vulLijst(); } });
 const examenSort = (a, b) => String(b).localeCompare(String(a), 'nl', { numeric: true });   // nieuwste examen eerst
+/* het prullenbakje bij een opgave in de lijst: eerst een waarschuwing, dan pas weg. Wat in de app zelf zit, kan niet weg en heeft er dus geen */
+const wegKnop = o => o.eigen ? `<button class="bew" data-weg title="Verwijderen" aria-label="Verwijderen"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v5.5M14 11v5.5"/></svg></button>` : '';
+async function opgWeg(o) {
+  if (!o || !o.eigen) return; const k = sleutel(o), naam = o.soort === 'theorie' ? `"${o.nr}"` : /^\d+[a-z]?$/i.test(String(o.nr)) ? `Opgave ${o.nr}` : `"${o.nr}"`, op = bordData.blokken.some(b => b.ref === k);
+  if (!confirm(`${naam} verwijderen?\n\nJe kunt dit niet ongedaan maken.${op ? ' Op dit bord blijft de opgave gewoon staan.' : ''}`)) return;
+  if (op) bordData.lesOpgaven = [...(bordData.lesOpgaven || []).filter(x => sleutel(x) !== k), o];   // wat al op het bord staat, houdt zijn opgave
+  eigen = eigen.filter(x => sleutel(x) !== k); gekozen.delete(k); await bewaarEigen(); if (op) bewaarBord();
+  vulBoeken(); vulLijst(); melding('Opgave verwijderd');
+}
 function vulLijst() {
   const boek = $('boekKeuze').value, z = [], zoekt = false;
   const lijst = alleOpgaven().filter(o => (!boek || o.boek === boek) && past(o, z));
@@ -8506,16 +8515,16 @@ function vulLijst() {
   let k2 = '', k3 = '', kop2 = '', kop3 = '', kIn = '';
   const smal = window.innerWidth < 760;   // smal scherm (telefoon staand): paragrafen en opgaven openen onder elkaar in plaats van in stroken rechts
   const item = (o, metExamen) => {
-    const th = o.soort === 'theorie', n = stappenVan(o).length, ex = o.punten != null;
+    const th = o.soort === 'theorie', ex = o.punten != null;
     if (o.leerlijn && /^(Uitleg|Voorbeeld|Opgave) /.test(String(o.nr))) {
       const kort = String(o.nr).replace(/^Uitleg.*/, 'Uitleg').replace(/^Voorbeeld /, 'Vb ').replace(/^Opgave /, '');
-      return `<div class="opg ${th ? 'th' : ''} ${gekozen.has(sleutel(o)) ? 'kies' : ''}" data-k="${esc(sleutel(o))}"><span class="nr">${esc(kort)}</span><span class="t">${fmt(o.titel || '')}<small>${n} ${n === 1 ? 'stap' : 'stappen'}</small></span><button class="bew" data-bew title="Bewerken">✎</button></div>`; }
+      return `<div class="opg ${th ? 'th' : ''} ${gekozen.has(sleutel(o)) ? 'kies' : ''}" data-k="${esc(sleutel(o))}"><span class="nr">${esc(kort)}</span><span class="t">${fmt(o.titel || '')}</span>${wegKnop(o)}</div>`; }
     return `<div class="opg ${th ? 'th' : ''} ${gekozen.has(sleutel(o)) ? 'kies' : ''}" data-k="${esc(sleutel(o))}">
       ${th ? (() => { const m = String(o.nr).match(/^(?:\d+\.\d+\s+)?(.*?)\s*[–-]\s*(uitleg|voorbeeld\s*(\d+))$/i);
-        return `<span class="nr">${m ? (m[3] ? 'Vb ' + m[3] : 'Uitleg') : 'Uitleg'}</span><span class="t">${fmt(o.titel || '')}<small>${esc(m ? m[1] : o.nr)} · ${n} stappen</small></span>`; })()
-      : ex ? `<span class="nr">${esc(metExamen ? o.hoofdstuk + ' · ' + o.nr : 'Vraag ' + o.nr)}</span><span class="t">${metExamen ? esc(o.paragraaf || '') : ''}<small>${o.punten}p · ${n} ${n === 1 ? 'stap' : 'stappen'}</small>${!metExamen && o.onderwerpen ? `<span class="tags">${esc(o.onderwerpen.join(' · '))}</span>` : ''}</span>`
-      : `<span class="nr">${esc(/^\d/.test(String(o.hoofdstuk)) ? opgLabel(o) : String(o.nr))}</span><span class="t"><small>${n} ${n === 1 ? 'stap' : 'stappen'}</small></span>`}
-      <button class="bew" data-bew title="Bewerken">✎</button></div>`;
+        return `<span class="nr">${m ? (m[3] ? 'Vb ' + m[3] : 'Uitleg') : 'Uitleg'}</span><span class="t">${fmt(o.titel || '')}<small>${esc(m ? m[1] : o.nr)}</small></span>`; })()
+      : ex ? `<span class="nr">${esc(metExamen ? o.hoofdstuk + ' · ' + o.nr : 'Vraag ' + o.nr)}</span><span class="t">${metExamen ? esc(o.paragraaf || '') : ''}<small>${o.punten}p</small>${!metExamen && o.onderwerpen ? `<span class="tags">${esc(o.onderwerpen.join(' · '))}</span>` : ''}</span>`
+      : `<span class="nr">${esc(/^\d/.test(String(o.hoofdstuk)) ? opgLabel(o) : String(o.nr))}</span><span class="t"></span>`}
+      ${wegKnop(o)}</div>`;
   };
   // groepen: {k, kop, klein, delen: Map(naam -> opgaven)}
   const groepen = new Map(), groep = (k, kop, klein, volg) => groepen.get(k) || groepen.set(k, { k, kop, klein, volg, delen: new Map() }).get(k);
@@ -8565,7 +8574,7 @@ $('kolommen').addEventListener('click', e => {
     else menuSel.p = menuSel.p === k ? null : k;
     vulLijst(); return; }
   const r = e.target.closest('.opg'); if (!r) return;
-  if (e.target.closest('[data-bew]')) { openEditor(zoekOpgave(r.dataset.k)); return; }
+  if (e.target.closest('[data-weg]')) { opgWeg(zoekOpgave(r.dataset.k)); return; }
   const k = r.dataset.k; gekozen.has(k) ? gekozen.delete(k) : gekozen.add(k); vulLijst();
 });
 $('opBord').addEventListener('click', () => {
