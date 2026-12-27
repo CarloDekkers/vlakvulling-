@@ -11594,10 +11594,11 @@ function vraagKnijp() { if (!knijpVraag) knijpVraag = requestAnimationFrame(knij
 function knijp() {
   knijpVraag = 0; if (!pan || !pan.ids || pan.ids.length < 2) return;
   const m = midden(pan.ids, pan.rect);
-  if (!pan.gezoomd && pan.m0) { const as = schuifAs(pan, m.x - pan.m0.x, m.y - pan.m0.y); if (as === 'y') m.x = pan.m0.x; else if (as === 'x') m.y = pan.m0.y; }   // met twee vingers schuiven: ook in één richting
-  let z = pan.z0 * m.d / pan.d0; if (Math.abs(z - 1) < 0.025) z = 1;   // klikt zacht vast op de gewone grootte
+  const q = m.d / pan.d0, X = pan.er || (pan.er = [0, 0]);   // er: wat je bewoog voordat die richting meedeed; dat haalt het bord niet met een sprong in
+  if (!pan.gezoomd && Math.abs(q - 1) > (pan.as ? 0.12 : 0.05) && Math.abs(m.d - pan.d0) > 14) { pan.gezoomd = true; pan.q0 = q; }   // echt geknepen, niet alleen met twee vingers geschoven
+  if (pan.m0) { const tx = m.x - pan.m0.x, ty = m.y - pan.m0.y, as = pan.gezoomd ? 'vrij' : schuifAs(pan, tx, ty); if (as === 'y') X[0] = tx; else if (as === 'x') X[1] = ty - (pan.yVast ?? (pan.yVast = ty - X[1])); m.x -= X[0]; m.y -= X[1]; }
+  let z = pan.gezoomd ? pan.z0 * q / pan.q0 : pan.z0; if (Math.abs(z - 1) < 0.025) z = 1;   // klikt zacht vast op de gewone grootte
   z = Math.max(0.3, Math.min(4, z));
-  if (Math.abs(z - pan.z0) > 0.03) pan.gezoomd = true;   // echt geknepen (niet alleen met twee vingers geschoven)
   volgSpoor(pan, m.x, m.y); pan.z = z; pan.mNu = m; zetKnijpBeeld(m, z / pan.z0);
 }
 // computer: Ctrl + scrollwiel of knijpen op het touchpad
@@ -11628,15 +11629,17 @@ function snelheid(p) {
   if (performance.now() - b[0] > 70 || dt < 10) return [0, 0];   // vinger stilgehouden voor het loslaten: niet doorrollen
   return [(b[1] - a[1]) / dt, (b[2] - a[2]) / dt];
 }
-/* schuiven in één richting: beweeg je vooral omhoog of omlaag, dan alleen recht omhoog of omlaag (en opzij alleen opzij);
-   pas bij een duidelijk schuine beweging vrij schuiven. Zo loopt het bord in de les niet ongemerkt een beetje scheef weg */
+/* schuiven in één richting: het bord gaat recht omhoog of omlaag, en pas opzij als je duidelijk opzij veegt (dan alleen opzij);
+   alleen een lange, echt schuine beweging schuift vrij. Een boogje of zijstapje aan het begin van een veeg telt dus niet */
 function schuifAs(p, tx, ty) {
   if (p.as) return p.as;
-  const ax = Math.abs(tx), ay = Math.abs(ty);
-  if (Math.hypot(tx, ty) < 12) return ay >= ax ? 'y' : 'x';   // nog maar net bewogen: alvast de grootste richting
-  return p.as = ax < ay * 0.58 ? 'y' : ay < ax * 0.58 ? 'x' : 'vrij';   // binnen 30 graden van recht: vast op die richting
+  const ax = Math.abs(tx), ay = Math.abs(ty), d = Math.hypot(tx, ty);
+  if (d >= 16 && ax < ay * 0.9) return p.as = 'y';
+  if (d >= 24 && ax > ay * 1.73) return p.as = 'x';   // binnen 30 graden van opzij
+  if (d >= 48 && ax >= ay * 0.9) return p.as = 'vrij';
+  return 'y';   // nog niet duidelijk: niets opzij
 }
-const asV = (p, v) => [p && p.as === 'y' ? 0 : v[0], p && p.as === 'x' ? 0 : v[1]];
+const asV = (p, v) => [!p || !p.as || p.as === 'y' ? 0 : v[0], p && p.as === 'x' ? 0 : v[1]];
 function stopGlijden() { if (glij) { cancelAnimationFrame(glij.raf); glij = null; } }
 function startGlijden(vx, vy) {
   stopGlijden();
