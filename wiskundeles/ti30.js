@@ -868,11 +868,12 @@ function maat() {
   const pad = $('tiPad'), huls = $('tiHuls'), lh = $('tiLcdHuls'), rij = huls.parentElement;
   const vb = window.visualViewport, vw = vb ? vb.width : innerWidth, vh = (vb ? vb.height : innerHeight) - (typeof wcoHoog === 'function' ? wcoHoog() : 0);
   const tel = vw < 700 || (vb ? vb.height : innerHeight) < 500; d.classList.toggle('telti', tel);
+  const voor = typeof duoVoor === 'function' && duoVoor(); d.classList.toggle('voor', voor); d.classList.toggle('staand', voor && vh >= vw);   // voorscherm van de iPhone Duo: zonder balk, de knoppen rechts onder de klok
   pad.style.transform = 'none'; huls.style.width = huls.style.height = ''; lh.style.width = lh.style.height = '';
   const w0 = pad.offsetWidth, h0 = pad.offsetHeight;
-  const overig = d.querySelector('.dkop').offsetHeight + (tel ? 22 : 84);   // kop en marges
+  const cs = getComputedStyle(d), overig = voor ? 12 + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) : d.querySelector('.dkop').offsetHeight + (tel ? 22 : 84);   // kop en marges
   const H = Math.max(200, Math.min(vh - (tel ? 0 : vh * 0.06), 900) - overig - 6);
-  const W = Math.max(240, Math.min(vw - (tel ? 8 : vw * 0.04), 1400) - 40);
+  const W = Math.max(240, Math.min(vw - (tel ? 8 : vw * 0.04), 1400) - (voor ? 82 : 40));
   // altijd zoals de echte rekenmachine: het scherm boven het toetsenbord, even breed, ook als het apparaat liggend wordt gebruikt
   rij.classList.add('staand');
   const sc = Math.min(W / w0, (H - 12) / (h0 + 0.46 * w0)), LW = w0 * sc, LH = LW * 0.46;
@@ -880,6 +881,7 @@ function maat() {
   lh.style.width = LW + 'px'; lh.style.height = LH + 'px'; lh.style.padding = tel ? '' : (LW * 0.07).toFixed(1) + 'px';
   d.style.width = tel ? '' : Math.max(246, Math.ceil(w0 * sc) + 40) + 'px';   // het venster past om de rekenmachine heen
   $('tiLcd').style.fontSize = (LH / 7.4) + 'px';
+  if (voor) voorKnoppen(d, pad.querySelector('[data-t="clear"]'), pad.querySelector('[data-t="mul"]'), $('tiBord'));
   teken();
 }
 async function naarBord() {
