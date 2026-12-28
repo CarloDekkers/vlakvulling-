@@ -7132,24 +7132,25 @@ function stopAnims(stap) { stap.querySelectorAll('[data-anim]').forEach(svg => {
    'b. ruimte: zelfde ; draai EFG ; EG=?'   dezelfde figuur nog een keer, naast de berekening */
 const RUIMTE = /^\s*((?:[a-p]\.\s+)?)ruimte\s*:\s*/i, RMPLUS = /^\s*ruimte\+\s*:\s*/i, RPUNT = /[A-Z](?:'|_\d)?/g;
 function ruimteLees(regel) {   // de vaste gegevens: punten, lijnen en getallen
-  const P = {}, L = [], G = {}; let maat = [1, 1, 1], schaal = 1, balk = 0;
+  const P = {}, L = [], G = {}; let maat = [1, 1, 1], schaal = 1, balk = 0, ruim = 0;
   for (const d of regel.split(';').map(x => x.trim()).filter(Boolean)) { let m;
     if ((m = d.match(/^balk\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)$/i))) { maat = m.slice(1).map(Number); const [l, b, h] = maat; Object.assign(P, { A: [0, 0, 0], B: [l, 0, 0], C: [l, b, 0], D: [0, b, 0], E: [0, 0, h], F: [l, 0, h], G: [l, b, h], H: [0, b, h] }); 'AB BC CD DA BF FG GC AE EF DH HE HG'.split(' ').forEach(z => L.push([z[0], z[1]])); balk = 1; }
     else if ((m = d.match(/^schaal\s+([\d.]+)$/i))) schaal = +m[1];   // een volle figuur wat groter
+    else if ((m = d.match(/^ruim\s+(\d+)$/i))) ruim = +m[1];   // extra hoogte, als de gedraaide figuur hoger is
     else if (/^punt\s*:/i.test(d)) for (const q of d.matchAll(/([A-Z](?:'|_\d)?)\s*\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)/g)) P[q[1]] = q.slice(2, 5).map(Number);
     else if (/^lijn\s*:/i.test(d)) for (const q of d.replace(/^lijn\s*:/i, '').matchAll(/([A-Z](?:'|_\d)?)([A-Z](?:'|_\d)?)/g)) L.push([q[1], q[2]]);
     else Object.assign(G, ruimteGetallen(d)); }
   // wanneer begint elke lijn? eerst de balk, vlak voor vlak (ABCD, BCGF, ABFE en de rest), dan een voor een de andere lijnen; ertussen een kleine pauze, behalve als een lijn rechtdoor loopt (P-S-D)
   const af = (p, q) => Math.hypot(...p.map((v, i) => v - q[i])), start = []; let t = 0;
   L.forEach(([a, b], i) => { const v = L[i - 1]; if (v && (balk && i < 13 ? [4, 7, 9, 12].includes(i) : !(v[1] === a && P[v[0]] && P[a] && P[b] && af(P[v[0]], P[a]) + af(P[a], P[b]) < af(P[v[0]], P[b]) * 1.0002))) t += .9; start.push(t); t++; });
-  return { P, L, G, maat, schaal, start, duur: t };
+  return { P, L, G, maat, schaal, ruim, start, duur: t };
 }
 const rzk = z => (z.match(RPUNT) || []).sort().join('');
 const ruimteGetallen = d => { const uit = {}; for (const q of d.matchAll(/((?:[A-Z](?:'|_\d)?){2})\s*=\s*((?:\{[^}]*\}|[^\s;,]|,(?=\d))+)/g)) uit[rzk(q[1])] = q[2]; return uit; };
 function ruimteSVG(regel) {
   const zelfde = /;\s*zelfde\b/i.test(regel), R = ruimteLees(regel.replace(/;\s*zelfde\b/i, '')), k = ruimteProj(null, R), Q = Object.values(R.P).map(k), x = Q.map(q => q[0]), y = Q.map(q => q[1]), b = Math.max(...x) - Math.min(...x), h = Math.max(...y) - Math.min(...y);
   // ruimte om te draaien
-  const s = R.schaal * Math.min(430 / b, 360 / h), W = Math.round(Math.max(470, b * s + 100)), H = Math.round(Math.max(330, h * s + 100));
+  const s = R.schaal * Math.min(430 / b, 360 / h), W = Math.round(Math.max(470, b * s + 100)), H = Math.round(Math.max(330, h * s + 100)) + R.ruim;
   return `<svg class="grafiek rfig" data-ruimte="${esc(regel.replace(/;\s*zelfde\b/i, ''))}"${zelfde ? ' data-zelfde="1"' : ''} width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="overflow:visible"></svg>`;
 }
 const RA = .55, RC = .38;   // de schuine tekening: een stuk naar achteren gaat zoveel naar rechts en omhoog
@@ -7173,7 +7174,7 @@ function ruimteMeet(svg, p) {
   const R = svg._rm, W = +svg.getAttribute('width'), H = +svg.getAttribute('height'), st = ruimteStand(p.tri, R), pr = ruimteProj(st, R, p.r), Q = {}; for (const n in R.P) Q[n] = pr(R.P[n]);
   const vak = q => { const x = q.map(a => a[0]), y = q.map(a => a[1]); return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)]; }, m = 46;
   const pas = (B, V, max, vast) => { const s = vast ? max : Math.min((V[2] - V[0]) / (B[2] - B[0] || 1), (V[3] - V[1]) / (B[3] - B[1] || 1), max), cx = (V[0] + V[2]) / 2 - s * (B[0] + B[2]) / 2, cy = (V[1] + V[3]) / 2 - s * (B[1] + B[3]) / 2; return { s, f: ([x, y]) => [cx + s * x, cy + s * y] }; };
-  const B = vak(Object.values(Q)), vol = [m, m, W - m, H - m], uit = { st, Q };
+  const B = vak(Object.values(Q)), vol = [m, m + R.ruim / 2, W - m, H - m - R.ruim / 2], uit = { st, Q };
   const s0 = svg._s0 || (svg._s0 = pas(vak(Object.values(R.P).map(ruimteProj(null, R))), vol, 1e9).s);
   /* altijd even groot, ook tijdens het draaien */ const F = pas(B, vol, s0, 1); uit.q = {}; for (const n in Q) uit.q[n] = F.f(Q[n]); const li = Math.max(0, 26 - Math.min(...Object.values(uit.q).map(q => q[0]))); if (li) for (const n in uit.q) uit.q[n][0] += li;   // niet over de linkerrand
   return uit;
