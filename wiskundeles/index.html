@@ -6462,20 +6462,21 @@ function driehoekSVG(regel, foto = null) {
   // paren: een hoek en de zijde die er tegenover ligt in dezelfde kleur.
   // Eén hoek krijgt maar één boogje: hoort hij bij een paar (of ligt er een gekleurde zijde tegenover),
   // dan is het boogje, de vulling en de waarde in die kleur. Zo staat er nooit een blauw boogje in een rode hoek.
-  const gekleurd = new Set();
+  const gekleurd = new Set(), rechtKleur = new Set(), rechtRand = [];   // rechtKleur: hier staat al een gekleurd vierkantje, dus geen zwart; rechtRand: de randen ervan, daar komt geen getal tegenaan
   const kleurHoek = (h, k, d) => { const key = hoekSleutel(h); if (gekleurd.has(key)) return; gekleurd.add(key);
-    // een rechte hoek krijgt geen boogje: het vierkantje zelf wordt ingekleurd, de omtrek blijft zwart
-    if (h.every(n => pt[n]) && (h[0] === recht && namen.includes(h[1]) && namen.includes(h[2]) || rechten.some(x => { const l = x.match(/[A-Z](?:'|_\d)?/g) || []; return l.length === 3 && l[1] === h[0] && l.includes(h[1]) && l.includes(h[2]); }))) { const b = boog(...h, 1), z = 20, V = pt[h[0]];
-      svg += `<path class="vs" style="--d:${d}s" d="M${r1(V[0])} ${r1(V[1])}l${r1(z * b.u1[0])} ${r1(z * b.u1[1])}l${r1(z * b.u2[0])} ${r1(z * b.u2[1])}l${r1(-z * b.u1[0])} ${r1(-z * b.u1[1])}Z" fill="${k}" fill-opacity=".6" stroke="none"/>`; return; }
+    // een rechte hoek krijgt geen boogje: het vierkantje zelf wordt twee keer zo groot en krijgt dikke gekleurde randen, net als de zijde van het paar
+    if (h.every(n => pt[n]) && (h[0] === recht && namen.includes(h[1]) && namen.includes(h[2]) || rechten.some(x => { const l = x.match(/[A-Z](?:'|_\d)?/g) || []; return l.length === 3 && l[1] === h[0] && l.includes(h[1]) && l.includes(h[2]); }))) { const b = boog(...h, 1), V = pt[h[0]], z = Math.min(40, .3 * Math.hypot(pt[h[1]][0] - V[0], pt[h[1]][1] - V[1]), .3 * Math.hypot(pt[h[2]][0] - V[0], pt[h[2]][1] - V[1])); rechtKleur.add(h[0]);
+      const hp = (i, j) => [V[0] + z * (i * b.u1[0] + j * b.u2[0]), V[1] + z * (i * b.u1[1] + j * b.u2[1])]; rechtRand.push([hp(1, 0), hp(1, 1)], [hp(1, 1), hp(0, 1)]);
+      svg += `<path class="vs" style="--d:${d}s" d="M${r1(V[0])} ${r1(V[1])}l${r1(z * b.u1[0])} ${r1(z * b.u1[1])}l${r1(z * b.u2[0])} ${r1(z * b.u2[1])}l${r1(-z * b.u1[0])} ${r1(-z * b.u1[1])}Z" fill="none" stroke="${k}" stroke-width="8" stroke-linejoin="round" opacity=".8"/>`; return; }
     const b = boog(...h, 44); svg += `<path class="vs" style="--d:${d}s" d="M${r1(pt[h[0]][0])} ${r1(pt[h[0]][1])}L${b.d.slice(1)}Z" fill="${k}" fill-opacity=".3" stroke="none"/><path class="vs" style="--d:${d}s" d="${b.d}" fill="none" stroke="${k}" stroke-width="3"/>`; };
   paren.forEach((pr, i) => { const h = paarHoekVan(pr), z = pr.z.match(/[A-Z](?:'|_\d)?/g), d = 2.5 + i * 0.5;
     if (h) kleurHoek(h, pr.k, d);
     if (z && z.length === 2 && pt[z[0]] && pt[z[1]]) svg += lijn(z[0], z[1], 'teken', `stroke="${pr.k}" stroke-width="8" stroke-linecap="round" opacity=".8" style="--d:${d + 0.2}s;--t:.6s"`); });
   for (const rh of rechten) { const rl = rh.match(/[A-Z](?:'|_\d)?/g) || [];
-    if (rl.length !== 3 || !rl.every(n => pt[n])) continue;
+    if (rl.length !== 3 || !rl.every(n => pt[n]) || rechtKleur.has(rl[1])) continue;
     const b = boog(rl[1], rl[0], rl[2], 1), z = 20, V = pt[rl[1]];
     svg += `<path class="vs" style="--d:1.8s" d="M${r1(V[0] + z * b.u1[0])} ${r1(V[1] + z * b.u1[1])}l${r1(z * b.u2[0])} ${r1(z * b.u2[1])}l${r1(-z * b.u1[0])} ${r1(-z * b.u1[1])}" fill="none" stroke="${foto ? '#fff' : '#2e2a23'}" stroke-width="2.5"/>`; }
-  if (recht && pt[recht] && namen.includes(recht)) { const [Y, Z] = namen.filter(n => n !== recht), b = boog(recht, Y, Z, 1), z = 20, V = pt[recht];
+  if (recht && pt[recht] && namen.includes(recht) && !rechtKleur.has(recht)) { const [Y, Z] = namen.filter(n => n !== recht), b = boog(recht, Y, Z, 1), z = 20, V = pt[recht];
     svg += `<path class="vs" style="--d:1.8s" d="M${r1(V[0] + z * b.u1[0])} ${r1(V[1] + z * b.u1[1])}l${r1(z * b.u2[0])} ${r1(z * b.u2[1])}l${r1(-z * b.u1[0])} ${r1(-z * b.u1[1])}" fill="none" stroke="#2e2a23" stroke-width="2.5"/>`; }
   const hoekVakken = [], boogTel = {};   // twee hoeken bij hetzelfde punt (ADC en CDE): elk een eigen straal, anders vallen de boogjes samen
   for (const [naam, w] of Object.entries({ ...reserve, ...hoeken })) { const h = hoekVan(naam); if (!h || (naam === recht)) continue;
@@ -6510,6 +6511,7 @@ function driehoekSVG(regel, foto = null) {
   // eerst de punten waar de meeste lijnen samenkomen (die hebben het minst ruimte)
   const graad = n => getekendeLijnen.filter(([a, b]) => a === pt[n] || b === pt[n] || Math.hypot(a[0] - pt[n][0], a[1] - pt[n][1]) < 1 || Math.hypot(b[0] - pt[n][0], b[1] - pt[n][1]) < 1).length;
   const plek = geenLetters ? {} : labelPlekken(alle.slice().sort((a, b) => graad(b) - graad(a)).map(n => ({ n, p: pt[n], w: breedte(n), h: FS * 0.74, wiggen: wig[n] })), getekendeLijnen, rondjes, foto ? null : zw2, hoekVakken);
+  getekendeLijnen.push(...rechtRand);
   const tekstVakken = [...(geenLetters ? [] : alle.map(n => [plek[n][0], plek[n][1], breedte(n), FS * 0.74])), ...hoekVakken];
   alle.forEach(n => {
     if (!geenLetters) { const c = plek[n]; svg += `<text class="vs" style="--d:${namen.includes(n) ? 1.3 : 1.6}s" x="${r1(c[0])}" y="${r1(c[1] + FS * 0.36)}" font-family='${LETTER_FONT}' font-size="${FS}" font-style="italic" text-anchor="middle" fill="#2e2a23"${foto ? ' font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="6"' : ''}>${puntNaam(n)}</text>`; }
