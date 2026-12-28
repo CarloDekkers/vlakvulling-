@@ -401,7 +401,14 @@ svg.grafiek .balk{transform:scaleX(0);transition:transform 1s ease-in-out}
 .opg .t small{display:block;color:var(--soft)}
 .opg.kies{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
 .opg.kies .nr{background:var(--acc);color:#fff}
-.opg .bew{border:0;background:none;color:var(--soft);width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:none;padding:0}.opg .bew svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.opg{touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.veeg{position:relative;margin:4px 0;overflow:hidden;border-radius:12px}.veeg>.opg{margin:0;position:relative}.veeg.krap .veegk span{display:none}
+.veegk{position:absolute;right:0;top:0;bottom:0;display:flex;padding-left:6px;box-sizing:border-box;border-radius:12px;overflow:hidden}.veeg.dicht .veegk{pointer-events:none}
+.veegk button{border:0;margin:0;padding:0;background:#ebe4d4;color:#4a443a;font:700 10.5px/1.1 Nunito,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-left:1px solid #fff8;cursor:pointer;min-width:0}
+.veegk button:first-child{border-left:0;border-radius:12px 0 0 12px}.veegk button:last-child{border-radius:0 12px 12px 0}.veegk button:only-child{border-radius:12px}.veegk svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.veegk button[data-veeg=weg]{background:#d13b34;color:#fff}.veegk button:active{filter:brightness(.92)}
+.opg.mee{opacity:.45}.hierk{display:flex;align-items:center;gap:8px;width:100%;height:26px;border:0;background:none;padding:0 6px;color:var(--acc);cursor:pointer}.hierk i{flex:1;border-top:2px dashed currentColor;opacity:.55}.hierk b{font:800 12.5px/1 Nunito,sans-serif}.hierk:active{background:#0000000d;border-radius:8px}
+.plaatsb{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:0 0 6px;font-size:14px;line-height:1.3}.plaatsb span{flex:1}.plaatsb .knop{flex:none}
 .pvoet{padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px}
 .knop{height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-weight:700;font-size:15px}
 .knop.hoofd{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:800;flex:1;font-size:17px}
@@ -820,7 +827,7 @@ dialog.pdfdlg{max-width:min(1100px,96vw);display:none;flex-direction:column;heig
     </ul>
     <p><b>Schuiven.</b> Met twee vingers, met het handje, met het muiswiel of de schuifbalk.</p>
     <p><b>Inzoomen.</b> Knijp met twee vingers (uit elkaar is groter). Op de computer: Ctrl + muiswiel of knijpen op het touchpad. Terug naar normaal via ••• → Grootte.</p>
-    <p><b>Eigen opgaven.</b> Bij <b>+ Nieuwe opgave</b> typ je de opgave en de uitwerking (elke regel is een stap), eventueel met een foto van een figuur. Ze worden op dit apparaat bewaard. Met <b>Exporteren</b> en <b>Importeren</b> zet je ze over van de iPad naar de computer bij het digibord.</p>
+    <p><b>Eigen opgaven.</b> Bij <b>+ Nieuwe opgave</b> typ je de opgave en de uitwerking (elke regel is een stap), eventueel met een foto van een figuur. Ze worden op dit apparaat bewaard. Veeg een opgave in de lijst naar links (of klik met de rechtermuisknop) om hem aan te passen, te verplaatsen, te verwijderen of een eigen opgave te delen. Met <b>Exporteren</b> en <b>Importeren</b> zet je ze over van de iPad naar de computer bij het digibord.</p>
   </div>
 </dialog>
 
@@ -8501,10 +8508,9 @@ const zetWeergave = w => { weergave = w; opslag.schrijf('weergave', w); document
 zetWeergave(weergave);
 $('weergave').addEventListener('click', e => { const k = e.target.closest('[data-w]'); if (k) { zetWeergave(k.dataset.w); vulLijst(); } });
 const examenSort = (a, b) => String(b).localeCompare(String(a), 'nl', { numeric: true });   // nieuwste examen eerst
-/* het prullenbakje bij een opgave in de lijst: eerst een waarschuwing, dan pas weg. Wat in de app zelf zit, kan niet weg en heeft er dus geen */
-const wegKnop = o => o.eigen ? `<button class="bew" data-weg title="Verwijderen" aria-label="Verwijderen"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v5.5M14 11v5.5"/></svg></button>` : '';
+/* een opgave weg: eerst een waarschuwing, dan pas weg. Wat in de app zelf zit, kan niet weg */
 async function opgWeg(o) {
-  if (!o || !o.eigen) return; const k = sleutel(o), naam = o.soort === 'theorie' ? `"${o.nr}"` : /^\d+[a-z]?$/i.test(String(o.nr)) ? `Opgave ${o.nr}` : `"${o.nr}"`, op = bordData.blokken.some(b => b.ref === k);
+  if (!o || !o.eigen) return; const k = sleutel(o), naam = opgKorteNaam(o), op = bordData.blokken.some(b => b.ref === k);
   if (!confirm(`${naam} verwijderen?\n\nJe kunt dit niet ongedaan maken.${op ? ' Op dit bord blijft de opgave gewoon staan.' : ''}`)) return;
   if (op) bordData.lesOpgaven = [...(bordData.lesOpgaven || []).filter(x => sleutel(x) !== k), o];   // wat al op het bord staat, houdt zijn opgave
   eigen = eigen.filter(x => sleutel(x) !== k); gekozen.delete(k); await bewaarEigen(); if (op) bewaarBord();
@@ -8520,13 +8526,13 @@ function vulLijst() {
     const th = o.soort === 'theorie', ex = o.punten != null;
     if (o.leerlijn && /^(Uitleg|Voorbeeld|Opgave) /.test(String(o.nr))) {
       const kort = String(o.nr).replace(/^Uitleg.*/, 'Uitleg').replace(/^Voorbeeld /, 'Vb ').replace(/^Opgave /, '');
-      return `<div class="opg ${th ? 'th' : ''} ${gekozen.has(sleutel(o)) ? 'kies' : ''}" data-k="${esc(sleutel(o))}"><span class="nr">${esc(kort)}</span><span class="t">${fmt(o.titel || '')}</span>${wegKnop(o)}</div>`; }
+      return `<div class="opg ${th ? 'th' : ''} ${gekozen.has(sleutel(o)) ? 'kies' : ''}" data-k="${esc(sleutel(o))}"><span class="nr">${esc(kort)}</span><span class="t">${fmt(o.titel || '')}</span></div>`; }
     return `<div class="opg ${th ? 'th' : ''} ${gekozen.has(sleutel(o)) ? 'kies' : ''}" data-k="${esc(sleutel(o))}">
       ${th ? (() => { const m = String(o.nr).match(/^(?:\d+\.\d+\s+)?(.*?)\s*[–-]\s*(uitleg|voorbeeld\s*(\d+))$/i);
         return `<span class="nr">${m ? (m[3] ? 'Vb ' + m[3] : 'Uitleg') : 'Uitleg'}</span><span class="t">${fmt(o.titel || '')}<small>${esc(m ? m[1] : o.nr)}</small></span>`; })()
       : ex ? `<span class="nr">${esc(metExamen ? o.hoofdstuk + ' · ' + o.nr : 'Vraag ' + o.nr)}</span><span class="t">${metExamen ? esc(o.paragraaf || '') : ''}<small>${o.punten}p</small>${!metExamen && o.onderwerpen ? `<span class="tags">${esc(o.onderwerpen.join(' · '))}</span>` : ''}</span>`
       : `<span class="nr">${esc(/^\d/.test(String(o.hoofdstuk)) ? opgLabel(o) : String(o.nr))}</span><span class="t"></span>`}
-      ${wegKnop(o)}</div>`;
+      </div>`;
   };
   // groepen: {k, kop, klein, delen: Map(naam -> opgaven)}
   const groepen = new Map(), groep = (k, kop, klein, volg) => groepen.get(k) || groepen.set(k, { k, kop, klein, volg, delen: new Map() }).get(k);
@@ -8541,7 +8547,8 @@ function vulLijst() {
   } else for (const o of lijst) voeg(groep('E|' + o.boek + '|' + o.hoofdstuk, o.htitel || 'H' + o.hoofdstuk, boek ? '' : o.boek, 0), o.paragraaf || 'Overige opgaven', o);
   const kop = [...groepen.values()].sort((a, b) => weergave === 'onderwerp' ? a.volg - b.volg || a.kop.localeCompare(b.kop, 'nl') : examenSort(a.k, b.k));
   const metEx = weergave === 'onderwerp';
-  $('lijst').innerHTML = kop.length ? kop.map(g => {
+  veeg = null;
+  $('lijst').innerHTML = plaatsBalk() + (kop.length ? kop.map(g => {
     const n = new Set([...g.delen.values()].flat().map(sleutel)).size;
     const hOpen = menuSel.h === 'H|' + g.k;
     let h = `<button class="hst-k${hOpen ? ' aan' : ''}" data-open="${esc('H|' + g.k)}">${pijl(hOpen)}<span>${esc(g.kop)}${g.klein ? `<small>${esc(g.klein)}</small>` : ''}</span><span class="aantal">${n}</span></button>`;
@@ -8556,18 +8563,95 @@ function vulLijst() {
     for (const [p, l] of delen) {
       const pk = 'P|' + g.k + '|' + p, pOpen = menuSel.p === pk, nTh = l.filter(o => o.soort === 'theorie').length;
       const knop = `<button class="par-k${pOpen ? ' aan' : ''}" data-open="${esc(pk)}">${pijl(pOpen)}<span>${esc(p)}${telGek(l)}</span><span class="aantal">${l.length - nTh}${nTh ? ` · <i>${nTh} uitleg</i>` : ''}</span></button>`;
-      if (pOpen) kop3 = p; if (pOpen) k3 = `<div class="par-l">${l.map(o => item(o, metEx)).join('')}</div>`;
+      if (pOpen) kop3 = p; if (pOpen) k3 = `<div class="par-l">${parLijst(l, o => item(o, metEx), p, 'H|' + g.k)}</div>`;
       k2 += knop; kIn += knop + (pOpen ? k3 : '');
     }
     if (smal) h += `<div class="par-in">${kIn}</div>`;
     return h;
-  }).join('') : `<div class="leeg-melding">Nog geen opgaven. Lees een examen in met <b>Importeren</b>.</div>`;
+  }).join('') : `<div class="leeg-melding">Nog geen opgaven. Lees een examen in met <b>Importeren</b>.</div>`);
   if (smal) k2 = k3 = '';
   $('lijst2').innerHTML = k2 ? `<div class="kolkop">${esc(kop2)}</div>` + k2 : '';
   $('lijst3').innerHTML = k3 ? `<div class="kolkop">${esc(kop3)}</div>` + k3 : '';
   $('paneel').classList.toggle('k2', !!k2); $('paneel').classList.toggle('k3', !!k3);
   $('opBord').disabled = !gekozen.size;
   $('opBord').innerHTML = '<span class="zet">Zet </span>op het bord' + (gekozen.size ? ` (${gekozen.size})` : '');
+}
+const magDelen = o => !!o.zelf || o.boek === 'Mijn opgaven', magPlaats = () => weergave !== 'onderwerp';   // delen alleen wat je zelf maakte
+/* ---------- een opgave in de lijst naar links vegen: knoppen eronder (delen, aanpassen, verplaatsen, verwijderen) ----------
+   Vegen met de vinger, de pen of de muis; met twee vingers op een touchpad of met de rechtermuisknop kan ook. Een tik ergens anders schuift de opgave terug. */
+const VEEG_IK = { delen: '<path d="M12 15V4M8 7.5L12 3.5l4 4"/><path d="M6 11H5v9.5h14V11h-1"/>', aan: '<path d="M4 20l1-4.5L16.5 4a2 2 0 0 1 3 0l.5.5a2 2 0 0 1 0 3L8.5 19z"/>', plaats: '<path d="M12 3v18M8.5 6.5L12 3l3.5 3.5M8.5 17.5L12 21l3.5-3.5"/>', weg: '<path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v5.5M14 11v5.5"/>' };
+const veegKnoppen = o => !o ? [] : !o.eigen ? (o.soort === 'spel' ? [] : [['aan', 'Kopie']]) : [magDelen(o) && ['delen', 'Delen'], o.soort !== 'spel' && ['aan', 'Aanpassen'], magPlaats() && ['plaats', 'Verplaatsen'], ['weg', 'Verwijderen']].filter(Boolean);
+let veeg = null, veegStil = 0, verplaats = null;   // veeg: { vak, rij, k, max, x }; verplaats: de sleutel van de opgave die een nieuwe plek zoekt
+const opgKorteNaam = o => o.soort === 'spel' ? `"${o.titel || o.nr}"` : /^[A-Z]?\d+[a-z]?$/i.test(String(o.nr)) ? `Opgave ${o.nr}` : `"${o.titel || o.nr}"`;
+function veegMaak(rij) {   // de rij krijgt een vakje om zich heen met de knoppen erachter
+  if (veeg && veeg.rij === rij) return veeg; veegDicht(true);
+  const o = zoekOpgave(rij.dataset.k), K = veegKnoppen(o); if (!K.length || verplaats) return null;
+  const vak = document.createElement('div'), b = rij.getBoundingClientRect(), ruim = b.width - 68 * K.length > 130, br = ruim ? 68 : Math.min(48, Math.floor((b.width - 96) / K.length)); vak.className = 'veeg' + (ruim ? '' : ' krap');   // het nummer van de opgave blijft altijd in beeld; is er weinig ruimte, dan alleen de plaatjes
+  vak.innerHTML = `<div class="veegk" style="width:${br * K.length + 6}px">${K.map(([a, t]) => `<button data-veeg="${a}" title="${t}" aria-label="${t}" style="width:${br}px"><svg viewBox="0 0 24 24">${VEEG_IK[a]}</svg><span>${t}</span></button>`).join('')}</div>`;
+  rij.before(vak); vak.append(rij); return veeg = { vak, rij, k: rij.dataset.k, max: br * K.length + 6, x: 0 };
+}
+function veegZet(x, glad) { if (!veeg) return; veeg.x = x; veeg.rij.style.transition = glad ? 'clip-path .22s ease-out' : 'none'; veeg.rij.style.clipPath = `inset(0 ${-x}px 0 0 round 12px)`; }
+function veegDicht(meteen) {
+  const v = veeg; if (!v) return; veeg = null; const klaar = () => { if (!v.vak.isConnected) return; v.rij.style.clipPath = v.rij.style.transition = ''; v.vak.replaceWith(v.rij); };
+  if (meteen || !v.x) return klaar(); v.vak.classList.add('dicht'); v.rij.style.transition = 'clip-path .2s ease-out'; v.rij.style.clipPath = 'inset(0 0 0 0 round 12px)'; setTimeout(klaar, 220);
+}
+{ const K = $('kolommen'); let st = null, wiel = 0, wielT;
+  K.addEventListener('pointerdown', e => { veegStil = 0; if (e.button || !e.isPrimary) return; const r = e.target.closest('.opg') || e.target.closest('.veegk') && veeg && veeg.rij; st = r ? { r, id: e.pointerId, x: e.clientX, y: e.clientY, x0: veeg && veeg.rij === r ? veeg.x : 0, t: e.timeStamp } : null; });
+  K.addEventListener('pointermove', e => { if (!st || e.pointerId !== st.id) return; const dx = e.clientX - st.x, dy = e.clientY - st.y;
+    if (!st.bezig) { if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { st = null; return; } if (Math.abs(dx) < 9 || Math.abs(dx) < 1.3 * Math.abs(dy) || (!st.x0 && dx > 0)) return;
+      if (!veegMaak(st.r)) { st = null; return; } st.bezig = true; veegStil = 1; try { K.setPointerCapture(e.pointerId); } catch (_) {} }
+    let x = st.x0 + dx; if (x > 0) x = 0; if (x < -veeg.max) x = -veeg.max + (x + veeg.max) * .25; st.v = (e.clientX - (st.lx ?? st.x)); st.lx = e.clientX; veegZet(x); });
+  const los = e => { if (!st || e.pointerId !== st.id) return; const s = st; st = null; if (!s.bezig || !veeg) return; veegStil = e.timeStamp;
+    const open = e.type === 'pointercancel' ? false : s.v < -3 ? true : s.v > 3 ? false : -veeg.x > veeg.max * .4; if (open) veegZet(-veeg.max, true); else veegDicht(); };
+  K.addEventListener('pointerup', los); K.addEventListener('pointercancel', los);
+  K.addEventListener('click', e => {   // de tik na het vegen, een knop erachter, of een tik ergens anders terwijl er een open ligt
+    if (veegStil && e.timeStamp - veegStil < 400) { veegStil = 0; e.stopImmediatePropagation(); return; }
+    const kn = e.target.closest('[data-veeg]'); if (kn) { e.stopImmediatePropagation(); const o = veeg && zoekOpgave(veeg.k), a = kn.dataset.veeg; if (!o) return;
+      if (a === 'weg') { opgWeg(o); return; } veegDicht(true); if (a === 'aan') openEditor(o); else if (a === 'delen') opgDeel(o); else { gekozen.delete(sleutel(o)); verplaats = sleutel(o); verplaatsStand = K.dataset.stand = menuSel.h; vulLijst(); } return; }
+    if (veeg) { e.stopImmediatePropagation(); veegDicht(); return; }
+    const hier = e.target.closest('[data-hier]'); if (hier) { e.stopImmediatePropagation(); opgPlaats(hier.dataset.par, +hier.dataset.hier); return; }
+    if (e.target.closest('[data-hierniet]')) { e.stopImmediatePropagation(); verplaats = null; vulLijst(); return; }
+    if (verplaats && e.target.closest('.opg')) { e.stopImmediatePropagation(); melding('Tik op een streep tussen twee opgaven'); }
+  });
+  K.addEventListener('contextmenu', e => { const r = e.target.closest('.opg'); if (!r) return; e.preventDefault(); if (e.pointerType === 'touch' || e.pointerType === 'pen') return; st = null; if (veeg && veeg.rij === r) return veegDicht(); if (veegMaak(r)) requestAnimationFrame(() => veeg && veegZet(-veeg.max, true)); });
+  K.addEventListener('wheel', e => { if (Math.abs(e.deltaX) < 1.5 * Math.abs(e.deltaY)) return; const r = e.target.closest('.opg'); if (!r) return; e.preventDefault(); wiel += e.deltaX; clearTimeout(wielT); wielT = setTimeout(() => wiel = 0, 160);
+    if (wiel > 40 && !(veeg && veeg.rij === r)) { if (veegMaak(r)) requestAnimationFrame(() => veeg && veegZet(-veeg.max, true)); } else if (wiel < -40) veegDicht(); }, { passive: false });
+  K.addEventListener('scroll', () => { if (veeg && !st) veegDicht(); }, true);
+  document.addEventListener('pointerdown', e => { if (veeg && !e.target.closest('#kolommen')) veegDicht(); }, true); }
+/* verplaatsen: tussen de opgaven van hetzelfde hoofdstuk komen strepen; een tik op een streep zet hem daar neer */
+let verplaatsStand = null, verplaatsLijst = [];
+function parLijst(l, item, p, hk) {   // de opgaven van een open paragraaf, tijdens het verplaatsen met strepen ertussen
+  if (!verplaats) return l.map(item).join('');
+  if (verplaatsStand !== hk || !l.length) return l.map(item).join('');
+  const i0 = l.findIndex(o => sleutel(o) === verplaats); verplaatsLijst = l;
+  const streep = i => i0 >= 0 && (i === i0 || i === i0 + 1) ? '' : `<button class="hierk" data-hier="${i}" data-par="${esc(p)}" aria-label="Hier neerzetten"><i></i><b>hier</b><i></i></button>`;
+  return streep(0) + l.map((o, i) => (i === i0 ? item(o).replace('class="opg', 'class="opg mee') : item(o)) + streep(i + 1)).join('');
+}
+const plaatsBalk = () => { const o = verplaats && zoekOpgave(verplaats); if (!o) { verplaats = null; return ''; } return `<div class="plaatsb"><span>${esc(opgKorteNaam(o))} verplaatsen: tik op de plek, ook in een andere paragraaf.</span><button class="knop" data-hierniet>Annuleer</button></div>`; };
+async function opgPlaats(par, i) {
+  const k = verplaats, o = eigen.find(x => sleutel(x) === k), oudeL = verplaatsLijst.map(sleutel); verplaats = null; if (!o) return vulLijst();
+  const L = oudeL.filter(x => x !== k), j = i - (oudeL.indexOf(k) >= 0 && oudeL.indexOf(k) < i ? 1 : 0); L.splice(j, 0, k);
+  if (!/^(Eigen|Overige) opgaven$/.test(par)) o.paragraaf = par; else delete o.paragraaf;
+  // een volgorde tussen de buren in; opgaven die er nog geen hadden (zelf gemaakt) krijgen er meteen ook een, zodat alles blijft staan zoals je het ziet
+  const E = L.map(x => eigen.find(y => sleutel(y) === x) || zoekOpgave(x)), vrij = x => x === o || x.zelf && !x.opPlek;
+  if (E.every(x => vrij(x) || x.volgorde == null)) {   // een hoofdstuk zonder volgorde (een examen): eerst alles nummeren zoals het er staat, dan blijven de andere paragrafen op hun plek
+    const H = eigen.filter(x => x.boek === o.boek && String(x.hoofdstuk) === String(o.hoofdstuk)).sort(opgSort); let m = H.reduce((a, x) => Math.max(a, x.volgorde ?? 0), 0); for (const x of H) x.volgorde ??= ++m; }
+  const V = E.map(x => vrij(x) ? null : x.volgorde ?? null), nieuw = V.map(x => x == null);
+  for (let a = 0; a < V.length; a++) { if (V[a] != null) continue; let b = a; while (b < V.length && V[b] == null) b++; const n = b - a, lo = a ? V[a - 1] : null, hi = b < V.length ? V[b] : null;
+    for (let q = 0; q < n; q++) V[a + q] = lo == null && hi == null ? q + 1 : lo == null ? hi - .001 * (n - q) / n : hi == null ? lo + .001 * (q + 1) / n : lo + (hi - lo) * (q + 1) / (n + 1); }
+  E.forEach((x, q) => { if (nieuw[q]) x.volgorde = V[q]; if (x === o || x.zelf) x.opPlek = true; });
+  if (!await bewaarEigen()) melding('Opslaan lukt niet: het geheugen is vol'); else melding(opgKorteNaam(o) + ' is verplaatst'); vulLijst();
+}
+/* delen: één opgave als bestandje; wie het inleest bij Importeren krijgt hem erbij, zonder dat een eigen opgave met hetzelfde nummer verdwijnt */
+async function opgDeel(o) {
+  const c = Object.assign({}, o); for (const w of ['eigen', 'volgorde', 'opPlek']) delete c[w];
+  const naam = `Opgave ${o.nr}${o.titel ? ' ' + o.titel : ''}`.replace(/[^\p{L}\p{N} ._-]+/gu, '').trim().slice(0, 60) + '.json', f = new File([JSON.stringify({ examentraining: 1, gedeeld: 1, opgaven: [c] }, null, 1)], naam, { type: 'application/json' });
+  if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: naam.replace(/\.json$/, '') }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = naam; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); melding('De opgave staat als bestand bij je downloads');
+}
+function gedeeldNr(o) {   // staat er al een andere opgave met dit nummer: het eerstvolgende vrije nummer
+  const bezet = x => alleOpgaven().find(y => sleutel(y) === sleutel(x)), kaal = x => (x.vraag || '') + '|' + (x.stappen || []).join('\n'), b = bezet(o); if (!b || kaal(b) === kaal(o)) return o;
+  const m = String(o.nr).match(/^(.*?)(\d+)\D*$/), c = Object.assign({}, o); let n = m ? +m[2] : 1; do c.nr = (m ? m[1] : o.nr + ' ') + ++n; while (bezet(c)); return c;
 }
 $('kolommen').addEventListener('click', e => {
   const kn = e.target.closest('[data-open]');
@@ -8576,7 +8660,6 @@ $('kolommen').addEventListener('click', e => {
     else menuSel.p = menuSel.p === k ? null : k;
     vulLijst(); return; }
   const r = e.target.closest('.opg'); if (!r) return;
-  if (e.target.closest('[data-weg]')) { opgWeg(zoekOpgave(r.dataset.k)); return; }
   const k = r.dataset.k; gekozen.has(k) ? gekozen.delete(k) : gekozen.add(k); vulLijst();
 });
 $('opBord').addEventListener('click', () => {
@@ -8619,6 +8702,7 @@ $('eBewaar').addEventListener('click', async () => {
     nr: $('eNr').value.trim(), titel: $('eTitel').value.trim(), vraag: $('eVraag').value.replace(/\s+$/, ''),
     stappen: $('eStappen').value.split('\n').map(r => r.replace(/\s+$/, '')).filter(r => r.trim()) });
   delete o.eigen; delete o.afbeelding;
+  if (!bewerkt) o.zelf = true;   // zelf gemaakt: die kun je delen
   if (beeldData) o.afbeelding = beeldData;
   if (!o.nr) { alert('Vul het nummer van de opgave in.'); return; }
   if (/^\d+$/.test(o.hoofdstuk)) o.hoofdstuk = +o.hoofdstuk;
@@ -8652,12 +8736,12 @@ $('importBestand').addEventListener('change', async () => {
   try {
     const d = JSON.parse(await f.text()), lijst = Array.isArray(d) ? d : d.opgaven;
     if (!Array.isArray(lijst)) throw new Error();
-    const nieuw = lijst.filter(o => o && o.nr != null && o.boek).map(o => { const c = Object.assign({}, o); delete c.eigen; return c; });
+    const nieuw = lijst.filter(o => o && o.nr != null && o.boek).map(o => { const c = Object.assign({}, o); delete c.eigen; return d.gedeeld ? gedeeldNr(c) : c; });
     const ks = new Set(nieuw.map(sleutel));
     eigen = eigen.filter(o => !ks.has(sleutel(o))).concat(nieuw);
     if (!await bewaarEigen()) throw new Error('vol');
     vulBoeken(); vulLijst(); tekenBlokken();
-    melding(`${nieuw.length} opgaven ingelezen`);
+    melding(nieuw.length === 1 ? `${opgKorteNaam(nieuw[0])} ingelezen` : `${nieuw.length} opgaven ingelezen`);
   } catch (e) { if (e.message === 'vol') { alert('Opslaan lukt niet: het geheugen van het apparaat is vol.'); } else alert('Dit bestand kan ik niet lezen. Kies een bestand dat met Exporteren is gemaakt.'); }
   $('importBestand').value = '';
 });
