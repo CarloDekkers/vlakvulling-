@@ -4169,9 +4169,6 @@ function driehoekSVG(regel, foto = null) {
   paren.forEach((pr, i) => { const h = paarHoekVan(pr), z = pr.z.match(/[A-Z](?:'|_\d)?/g), d = 2.5 + i * 0.5;
     if (h) kleurHoek(h, pr.k, d);
     if (z && z.length === 2 && pt[z[0]] && pt[z[1]]) svg += lijn(z[0], z[1], 'teken', `stroke="${pr.k}" stroke-width="8" stroke-linecap="round" opacity=".8" style="--d:${d + 0.2}s;--t:.6s"`); });
-  // een hele rechthoekige driehoek licht op (licht: AC CD AD ; recht: ADC): ook het vierkantje groot en in die kleur
-  const opgelicht = new Set(licht.map(l => l.match(/[A-Z](?:'|_\d)?/g) || []).filter(q => q.length === 2).map(q => sk(q[0], q[1])));
-  for (const rh of rechten) { const q = rh.match(/[A-Z](?:'|_\d)?/g) || []; if (!foto && q.length === 3 && q.every(n => pt[n]) && [[0, 1], [1, 2], [0, 2]].every(([i, j]) => opgelicht.has(sk(q[i], q[j])))) kleurHoek([q[1], q[0], q[2]], '#e07b12', 2.3); }
   for (const rh of rechten) { const rl = rh.match(/[A-Z](?:'|_\d)?/g) || [];
     if (rl.length !== 3 || !rl.every(n => pt[n]) || rechtKleur.has(rl[1])) continue;
     const b = boog(rl[1], rl[0], rl[2], 1), z = 20, V = pt[rl[1]];
