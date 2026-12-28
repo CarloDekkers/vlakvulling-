@@ -1038,8 +1038,10 @@ dialog.grdlg.telgr{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh
 .telgr:not(.staand) .grbody{padding:10px 76px 8px 10px}.telgr:not(.staand) #grEmuBalk{top:calc(env(safe-area-inset-top) + 62px);right:calc(env(safe-area-inset-right) + 8px)}
 .telgr:not(.staand) #grEmuBalk{flex-direction:column;gap:8px}.telgr:not(.staand) #grEmuBalk button{width:58px;padding:6px 4px;font-size:12px;line-height:1.15;white-space:normal}
 /* het voorscherm van de iPhone Duo: dezelfde rekenmachine als op een gewone iPhone, met rechtsboven ruimte voor de klok, de camera en het wifi-teken */
-.telgr.voor.staand .dkop,html.duo-vast.duo-toestel .telti .dkop{padding-right:88px}.telgr.voor.staand #grEmuBalk{right:136px}.telgr.voor.staand #grScherm{margin-right:80px}
-.telgr.voor:not(.staand) .dkop{top:236px}.telgr.voor:not(.staand) #grEmuBalk{top:294px}.telgr.voor:not(.staand) .grbody{padding-right:92px}@media (max-width:520px){html.duo-vast.duo-toestel .telti .grbody{padding-right:50px}}
+dialog.grdlg.telgr.voor,html.duo-vast.duo-toestel dialog.tidlg.telti{padding-right:0}   /* de strook rechts regelen we zelf: iOS geeft hem soms wel en soms niet door, en dan telde hij dubbel */
+.telgr.voor.staand .dkop,html.duo-vast.duo-toestel .telti .dkop{padding-right:88px}.telgr.voor.staand #grEmuBalk{right:136px}.telgr.voor.staand .grbody{padding-right:80px}
+.telgr.voor:not(.staand) .dkop{top:236px;right:0}.telgr.voor:not(.staand) #grEmuBalk{top:294px;right:8px}.telgr.voor:not(.staand) .grbody{padding-right:92px}@media (max-width:520px){html.duo-vast.duo-toestel .telti .grbody{padding-right:50px}}
+.grdlg .dkop,.grdlg button,#grEmuBalk{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* rekenmachine TI-30XS MultiView (ti30.js) */
 #rkKeuze .menu-lijst button svg{width:30px;height:30px;flex:none;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #tiBord{color:var(--acc)}#tiBord svg{width:26px;height:26px}.tidlg:not(.telti) .dkop{gap:2px;padding-right:12px}.tidlg:not(.telti) .dkop h2{font-size:18px;flex:1;min-width:0;white-space:nowrap}.tidlg:not(.telti) .dkop .ik{width:40px}
@@ -6156,12 +6158,12 @@ function grMaatTel() {
   const vb = window.visualViewport, vw = vb ? vb.width : innerWidth, vh = vb ? vb.height : innerHeight, staand = vh >= vw;
   d.classList.toggle('staand', staand); rij.classList.remove('onder');
   const cs = getComputedStyle(d), bodyCs = getComputedStyle(rij.parentElement);
-  const W = vw - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - parseFloat(bodyCs.paddingLeft) - parseFloat(bodyCs.paddingRight) - (staand ? duoVoor() ? 4 : 0 : duoVoor() ? 4 : 66);   // liggend: rechts een kolom met sluiten en wissen
+  const W = vw - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - parseFloat(bodyCs.paddingLeft) - parseFloat(bodyCs.paddingRight) - (duoVoor() ? staand ? 0 : 4 : staand ? 0 : 66);   // liggend: rechts een kolom met sluiten en wissen
   const H = vh - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (staand ? d.querySelector('.dkop').offsetHeight : 0) - parseFloat(bodyCs.paddingBottom) - (staand ? 4 : 12);
   pad.style.width = '340px'; const h0 = pad.offsetHeight, gap = 10;
   let sc, pw, SH;
   if (staand) {   // scherm boven (zo breed als het kan, hooguit 40% van de hoogte), toetsen eronder over de hele breedte
-    SH = Math.min((W - (duoVoor() ? 80 : 0)) * R, H * 0.42); sc = Math.min((H - SH - gap) / h0, W / 340 * 1.25);
+    SH = Math.min(W * R, H * (duoVoor() ? 0.5 : 0.42)); sc = Math.min((H - SH - gap) / h0, W / 340 * 1.25);
     pw = Math.max(340, Math.min(W / sc, 560));
     if (pw * sc > W) sc = W / pw;
   } else {         // toetsen links (de hele hoogte), scherm rechts
