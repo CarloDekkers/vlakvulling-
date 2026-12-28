@@ -11862,8 +11862,21 @@ function knijp() {
 // computer: Ctrl + scrollwiel of knijpen op het touchpad
 let wielTijd = 0, wiel = null;   // net als knijpen: eerst als plaatje vergroten, na het draaien scherp opbouwen
 let wielAs = null, wielAsT = 0;
+// Mac (Magic Mouse, trackpad): alleen de eerste gebeurtenis van een veeg is tegen te houden, daarna schuift de browser elk zijstapje mee.
+// Daarom kan het bord daar niet vanzelf opzij; omhoog en omlaag blijft van de browser, en opzij doen we hier zelf als je echt opzij veegt
+const MACWIEL = /Macintosh/.test(navigator.userAgent) && !navigator.maxTouchPoints;
+if (MACWIEL) bord.style.overflowX = 'hidden';
+function macWiel(e) {
+  clearTimeout(wielAsT); wielAsT = setTimeout(() => { wielAs = null; }, 220);
+  if (!wielAs) wielAs = { tx: 0, ty: 0, zelf: e.cancelable && Math.abs(e.deltaX) > Math.abs(e.deltaY) };
+  const w = wielAs, m = e.deltaMode ? 16 : 1, dx = e.deltaX * m, dy = e.deltaY * m; w.tx += dx; w.ty += dy;
+  let as = schuifAs(w, w.tx, w.ty); if (as === 'vrij') as = w.as = Math.abs(w.tx) > Math.abs(w.ty) ? 'x' : 'y';
+  if (w.zelf) e.preventDefault();
+  if (as === 'x') bord.scrollLeft += dx; else if (w.zelf) bord.scrollTop += dy;
+}
 bord.addEventListener('wheel', e => {
   stopGlijden();
+  if (MACWIEL && !e.ctrlKey) return macWiel(e);
   if (!e.ctrlKey) {   // touchpad met twee vingers: ook in één richting schuiven (per veeg; na een korte pauze opnieuw bepalen)
     if (!e.deltaX || e.deltaMode) return;   // gewoon scrollwiel: alleen omhoog en omlaag, zoals altijd
     clearTimeout(wielAsT); wielAsT = setTimeout(() => { wielAs = null; }, 220);
