@@ -1097,7 +1097,7 @@ function fmt(s) {
   // △ABC ∼ △PQR samen op één regel houden: de tweede driehoek niet los op de volgende regel
   s = s.replace(/((?:\[(?:rood|blauw|groen|oranje|paars)\])?△(?:[A-Z]'?){3}(?:\[\/\])?)\s*[~∼]\s*((?:\[(?:rood|blauw|groen|oranje|paars)\])?△(?:[A-Z]'?){3}(?:\[\/\])?)/g, '\u001a$1\u00a0∼\u00a0$2\u001b');
   let h = esc(s);
-  h = h.replace(/∠/g, () => zet(TK_HOEK)).replace(/△/g, () => zet(TK_DRIEHOEK));
+  h = h.replace(/∠/g, () => zet(TK_HOEK)).replace(/△(DEG|RAD|CAS|DEL)(?![A-Za-z])/g, (m, w) => zet(TK_DRIEHOEK) + '\u000e' + w + '\u000f').replace(/△/g, () => zet(TK_DRIEHOEK));
   h = h.replace(/&lt;=&gt;/g, '⇔').replace(/=&gt;/g, '⇒').replace(/-&gt;/g, '→').replace(/&lt;=/g, '≤').replace(/&gt;=/g, '≥').replace(/!=/g, '≠');
   h = h.replace(/\[(rood|blauw|groen|oranje|paars)\]/g, (m, k) => String.fromCharCode(0x12 + 'rood blauw groen oranje paars'.split(' ').indexOf(k))).replace(/\[weg\]/g, '\u001c').replace(/\[\/\]/g, '\u0011');   // [weg]...[/]: doorgestreept   // kleur: eerst apart zetten (de / is geen breukstreep)
   h = h.replace(/(^|[^\w])pi(?![a-z])/g, '$1π');
@@ -1151,7 +1151,7 @@ function fmt(s) {
   h = h.replace(/[\u0012-\u0016]/g, c => `<span class="k-${'rood blauw groen oranje paars'.split(' ')[c.charCodeAt(0) - 0x12]}">`).replace(/\u001c/g, '<span class="weg">').replace(/\u0011/g, '</span>');
   h = h.replace(/\u0006(.)/, '<span class="is">$1</span>');
   while (/\u0004/.test(h)) h = h.replace(/\u0004(\d+)\u0005/g, (m, i) => blok[i]);
-  h = h.replace(/(<svg class="tk"[\s\S]*?<\/svg>)(<i class="v">[^<]*<\/i>)/g, '<span class="nw">$1$2</span>');   // △ABC en ∠A niet afbreken
+  h = h.replace(/(<svg class="tk"(?:(?!<\/svg>)[\s\S])*<\/svg>)(<i class="v">[^<]*<\/i>)/g, '<span class="nw">$1$2</span>');   // △ABC en ∠A niet afbreken
   h = h.replace(/\u001a/g, '<span class="nw">').replace(/\u001b/g, '</span>');
   // −1⅚π, ¾√3 en 26,56...° niet midden in afbreken
   h = h.replace(/(−?\d*)\u2060?(<span class="breuk gemengd"><span>[^<]*<\/span><span>[^<]*<\/span><\/span>)\u2060?(π|√|<i class="v">[^<]*<\/i>)?/g, (m, v, br, n) => (v || n) ? `<span class="nw">${v}${br}${n || ''}</span>` : m)
