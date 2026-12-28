@@ -489,7 +489,8 @@ sub{font-size:.62em;vertical-align:-.3em;line-height:0}
 .vtab>span.b{border-bottom:2px solid #2a74c9}
 .vtab>span.r{border-right:2px solid #2a74c9}.vtab>span.rr{border-right:6px double #2a74c9;padding-right:.7em}.vtab>span.rr+span{padding-left:.7em}
 .vtab{position:relative}.vtab .vers{color:#d62f2f}.vtab .tli{transition:color .4s}.blok:has(.vtab.tlater) svg[data-anim="gelijk"] text[font-weight="800"]{font-weight:600}   /* de getallen in de figuur iets minder vet, bij opgaven waar ze in de tabel vallen; bij het knipperen vet */
-.stap:has(.gvm[data-vl]) [class^="k-"]{color:inherit;transition:color .4s}.stap:has(.gvm[data-vl]) [class^="k-"].vers{color:#d62f2f}
+.stap:has(.gvm[data-vl]) [class^="k-"]:not(.k-oranje){color:inherit;transition:color .4s}.stap:has(.gvm[data-vl]) [class^="k-"].vers{color:#d62f2f}
+.stap .k-oranje.klaar{color:inherit;transition:color 1.4s 1.8s}.zien svg.grafiek text.vs.klaar{fill:#2e2a23;transition:opacity .45s var(--d,0s),fill 1.4s 1.8s}.zien svg.grafiek .gloei.klaar{opacity:0;transition:stroke-dashoffset var(--t,1s) ease-in-out var(--d,0s),opacity 1.4s 1.8s}   /* klaar+: de gevonden zijde wordt langzaam weer zwart */
 .stap :has(>.krl) [class^="k-"]{color:inherit}   /* kruislings vermenigvuldigen en delen: zwart, alleen vet bij het knipperen en het vallen */
 .vtab>svg.krs{position:absolute!important;left:0;top:0;width:100%!important;height:100%!important;max-width:none;margin:0;overflow:visible;pointer-events:none;fill:none;stroke-width:2.6;stroke-linecap:round}.stap.af:has(.krl) [class^=k-],.stil .stap:has(.krl) [class^=k-]{color:inherit}.stap:has(.krl) [class^=k-]{transition:color .4s}.acc>.hhl{display:inline-flex;align-items:center;align-self:stretch}.acc>.hhl>.acc-h{align-self:stretch;margin-right:.35em}.vtab:has(>.rr)>span:not(.rr){padding:.2em 1.15em}.hhl.schr{animation:schrijf .9s linear both}
 .vtab.mpl{margin:1.75em .3em 1.8em}.vtab.mpn{margin-left:3.3em;margin-right:3.3em}.vtab>svg.tpl{position:absolute!important;left:0;top:0;width:100%!important;height:100%!important;max-width:none;margin:0;overflow:visible;pointer-events:none;color:#d62f2f}.tpl .l{fill:none;stroke:currentColor;stroke-width:2.2}.tpl .p,.tpl text{fill:currentColor;stroke:none}.tpl text{font-family:inherit}.tpl.speel .l{stroke-dasharray:1 1.2;animation:tplL .55s var(--d) both}.tpl.speel .p,.tpl.speel text{animation:tplP .3s calc(var(--d) + .5s) both}@keyframes tplL{from{stroke-dashoffset:1.1}to{stroke-dashoffset:0}}@keyframes tplP{from{opacity:0}}
@@ -2976,7 +2977,7 @@ function vliegWeg(el, blok, svg, tab, C) {   // van een getal in de figuur naar 
   return { om, tk };
 }
 function regelVlieg(el, stap, m) {   // Pythagoras: de getallen uit de figuur vliegen de regel in
-  if (ZACHT || balNu) return; const blok = el.closest('.blok') || el, D = [...stap.querySelectorAll('[class^="k-"]')], Z = m.dataset.vl.split(/\s+/); if (!D.length || D.length !== Z.length) return;
+  if (ZACHT || balNu) return; const blok = el.closest('.blok') || el, D = [...stap.querySelectorAll('[class^="k-"]:not(.k-oranje)')], zw = !!m.dataset.vz, Z = m.dataset.vl.split(/\s+/); if (!D.length || D.length !== Z.length) return;
   const kaal = t => t.normalize('NFKC').replace(/[^\d,]/g, ''), sl = z => z.replace(/_/g, '').split('').sort().join(''), ziet = e => { for (let q = e; q && q.tagName !== 'svg'; q = q.parentElement) { const c = getComputedStyle(q); if (+c.opacity < .05 || c.visibility === 'hidden' || c.display === 'none') return false; } return true; };
   const figs = [...el.querySelectorAll('svg.grafiek')].filter(s => s.getClientRects().length && (!s.closest('.stap') || s.closest('.stap.zien')) && s.compareDocumentPosition(stap) & 4).reverse();
   const zoek = () => { for (const svg of figs) { const T = [...svg.querySelectorAll('text[data-z],text[data-zy]')].filter(ziet), bij = (z, d, j) => z !== '-' && T.find(t => sl(t.dataset.z || t.dataset.zy) === sl(z) && kaal(t.textContent) === kaal(d.textContent) && (j == null || t.matches('.gt') && +t.dataset.j === j));
@@ -2988,11 +2989,11 @@ function regelVlieg(el, stap, m) {   // Pythagoras: de getallen uit de figuur vl
   const { om, tk } = vliegWeg(el, blok, svg, regel, D);
   // staat de som rechts naast de figuur: door de ruimte ertussen, en dan van onderen de regel in
   const opzij = d => (p, q) => { const h = d.getBoundingClientRect(), hw = h.width / sc / 2, x = Math.max((sr.right - br.left) / sc, (rr.left - br.left) / sc - hw - 4), y = (Math.max(rr.bottom, h.bottom) - br.top + h.height / 2) / sc + 2; return [[x, p[1]], [x, y], [q[0], y]]; };
-  const L = vliegLaag(blok), KN = 1500, VL = tk.length || naast ? 1500 : 1100, NA = 600, F = D.map((d, k) => B[k] && L.los(B[k], d, '#d62f2f', naast ? opzij(d) : om(k, B[k])));
+  const L = vliegLaag(blok), KN = 1500, VL = tk.length || naast ? 1500 : 1100, NA = 600, F = D.map((d, k) => B[k] && L.los(B[k], d, zw ? '#2e2a23' : '#d62f2f', naast ? opzij(d) : om(k, B[k])));
   // wat na een getal komt (het kwadraat, + en de uitkomst) verschijnt als dat getal er staat
   const rest = []; let na = 0; (function loop(e) { for (const n of [...e.childNodes]) { if (D.includes(n)) na++; else if (n.nodeType === 3) { if (!n.data.trim()) continue; const w = document.createElement('span'); w.className = 'krt'; n.replaceWith(w); w.append(n); rest.push([w, na]); } else if (n.nodeType === 1) { if (D.some(d => n.contains(d))) loop(n); else rest.push([n, na]); } } })(regel);
   let kl = 0, nr = 0; const er = D.map((d, k) => B[k] ? kl = KN + VL + NA * nr++ : kl), start = D.map((d, k) => er[k] - VL);
-  D.forEach((d, k) => { if (B[k]) d.classList.add('vers'); });
+  if (!zw) D.forEach((d, k) => { if (B[k]) d.classList.add('vers'); });
   L.speel(t => { const kn = t < KN && t % 500 > 300 ? .08 : 1; B.forEach(b => { if (b) { b.style.opacity = kn; b.style.fontWeight = t < KN ? 800 : ''; } });
     D.forEach((d, k) => { const op = t >= er[k]; d.style.opacity = op ? 1 : 0; if (F[k]) { const g = (t - start[k]) / VL; F[k].zet(g); F[k].e.style.opacity = g > 0 && !op ? 1 : 0; } });
     for (const [e, n] of rest) if (n) e.style.opacity = L.f01((t - er[n - 1]) / 250); }, kl + 320, () => { B.forEach(b => { if (b) b.style.opacity = b.style.fontWeight = ''; }); D.forEach(d => { d.style.opacity = ''; }); rest.forEach(([e]) => { e.style.opacity = ''; }); });
@@ -6486,7 +6487,7 @@ function driehoekSVG(regel, foto = null) {
     svg += `<path class="vs" style="--d:1.7s" d="M${r1(mid[0] - 10 * u[1])} ${r1(mid[1] + 10 * u[0])}l${r1(20 * u[1])} ${r1(-20 * u[0])}" stroke="${kl}" stroke-width="3" fill="none"/>`; });
   bogen.filter(b => b.soort === 'boog').forEach(b => svg += `<path class="teken gloei" pathLength="1" d="${boogPad(b, false)}" stroke="#e07b12" stroke-width="8" stroke-linecap="round" opacity=".9" style="--d:2.1s;--t:.8s"/>`);
   for (const l of licht) { const a = l.match(/[A-Z](?:'|_\d)?/g); if (a && a.length === 2 && pt[a[0]] && pt[a[1]])
-    svg += lijn(a[0], a[1], 'teken gloei', lichtKl ? `stroke="${lichtKl === 'rood' ? '#d62f2f' : '#e07b12'}" stroke-width="8" stroke-linecap="round" opacity=".85" style="--d:2.3s;--t:.6s"` : `stroke="#e07b12" stroke-width="9" stroke-linecap="round" opacity=".85" style="--d:2.3s;--t:.6s"`); }
+    svg += lijn(a[0], a[1], 'teken gloei', lichtKl ? `data-zl="${a.join('')}" stroke="${lichtKl === 'rood' ? '#d62f2f' : '#e07b12'}" stroke-width="8" stroke-linecap="round" opacity=".85" style="--d:2.3s;--t:.6s"` : `stroke="#e07b12" stroke-width="9" stroke-linecap="round" opacity=".85" style="--d:2.3s;--t:.6s"`); }
   // paren: een hoek en de zijde die er tegenover ligt in dezelfde kleur.
   // Eén hoek krijgt maar één boogje: hoort hij bij een paar (of ligt er een gekleurde zijde tegenover),
   // dan is het boogje, de vulling en de waarde in die kleur. Zo staat er nooit een blauw boogje in een rode hoek.
@@ -7532,7 +7533,7 @@ const FIGREGEL = /^\s*(?:[a-p]\.\s+)?(?:figuur(?:\s+rechts)?\s*:|(?:gr|ti30|graf
      driehoek+: CE=5                     (bij die tik: het uitgerekende getal in de figuur)
    Alleen wat verandert: getallen bij zijden en hoeken per stuk (CE=- haalt het weg), de andere onderdelen (licht:, recht:, lijn:, punt:, ...)
    in hun geheel (licht: - haalt het weg). Begint de regel met de punten (driehoek+: A(0,0) B(4,0) C(0,3) ; ...), dan is dat de hele figuur. Een eigen regel is een eigen tik; met '&' gebeurt het tegelijk met de regel ervoor. */
-const FIGPLUS = /^\s*(?:driehoek|grafiek|invul|verhouding|twee punten|tabel|delen|machine|gelijke hoeken|vlieg)\+\s*:/i;
+const FIGPLUS = /^\s*(?:driehoek|grafiek|invul|verhouding|twee punten|tabel|delen|machine|gelijke hoeken|vlieg|klaar)\+\s*:/i;
 function figSamen(oud, plus) {
   if (/^\s*[A-Z](?:'|_\d)?\s*\(/.test(plus)) return plus.trim();   // begint met de punten: de hele figuur zoals er staat
   const d = x => x.split(';').map(y => y.trim()).filter(Boolean), [kop, ...rest] = d(oud);
@@ -7602,7 +7603,7 @@ function figVersies(st) {
 }
 function uitwerkingHTML(st) {
   const gvm = r => `<div class="gvm" data-gv="${esc(r.replace(GVPLUS, '').trim())}"></div>`, fvs = figVersies(st);
-  const verborgen = r => GVPLUS.test(r) || FIGPLUS.test(r) || WEEGSCHEEF.test(r), TABV = /^\s*tabel\+\s*:\s*(\S.*)$/i, VLG = /^\s*vlieg\+\s*:\s*(\S.*)$/i, mk = r => GVPLUS.test(r) ? gvm(r) : VLG.test(r) ? `<div class="gvm" data-vl="${esc(r.match(VLG)[1].trim())}"></div>` : TABV.test(r) ? `<div class="gvm" data-tv="${esc(r.match(TABV)[1].trim())}"></div>` : '<div class="gvm"></div>';
+  const verborgen = r => GVPLUS.test(r) || FIGPLUS.test(r) || WEEGSCHEEF.test(r), TABV = /^\s*tabel\+\s*:\s*(\S.*)$/i, VLG = /^\s*vlieg\+\s*:\s*(\S.*)$/i, mk = r => GVPLUS.test(r) ? gvm(r) : /^\s*klaar\+/i.test(r) ? `<div class="gvm" data-kz="${esc(r.replace(FIGPLUS, '').trim())}"></div>` : VLG.test(r) ? `<div class="gvm" data-vl="${esc(r.match(VLG)[1].replace(/\s+zwart\s*$/i, '').trim())}"${/\szwart\s*$/i.test(r) ? ' data-vz="1"' : ''}></div>` : TABV.test(r) ? `<div class="gvm" data-tv="${esc(r.match(TABV)[1].trim())}"></div>` : '<div class="gvm"></div>';
   // 'grafiek+: lijn' na een grafiek met 'lijn later': bij die tik komt de lijn door de punten
   const GRPLUS = /^\s*grafiek\+\s*:\s*/i, grafiekPlus = (i, r) => { let lijn = 0;   // de regels 'grafiek+: …' na deze grafiek (tot de volgende)
     for (let j = i + 1; j < st.length && !st[j].some(q => /^\s*(?:[a-p]\.\s+)?grafiek\s*:/i.test(q)); j++) for (const q of st[j]) if (GRPLUS.test(q)) { const w = q.replace(GRPLUS, '').trim(); if (/^lijn(?:en)?$/i.test(w)) lijn = j; else r += ` ; bij ${j}: ${w}`; }
@@ -8399,6 +8400,10 @@ function zetStap(b, n, anim = true) {
   verhStand(el, n, vooruit && !stil);
   el.querySelectorAll('svg.grafiek g[data-tot]').forEach(g => g.classList.toggle('weg', n > +g.dataset.tot));     // weg zodra die stap er staat
   el.querySelectorAll('svg.grafiek text[data-kl]').forEach(t => { const [k0, ...K] = t.dataset.kl.split('|'); let k = k0; for (const q of K) { const [i, c] = q.split(' '); if (n > +i) k = c; } t.setAttribute('fill', k); });   // hetzelfde getal in een andere kleur
+  { const kz = [...el.querySelectorAll('.gvm[data-kz]')], sl = z => z.replace(/_/g, '').split('').sort().join('');   // 'klaar+: AB': de gezochte zijde is gevonden
+    if (kz.length) { const nu = new Set(kz.filter(m => +m.closest('.stap').dataset.i < n).flatMap(m => m.dataset.kz.split(/\s+/)).map(sl));
+      el.querySelectorAll('.stap .k-oranje').forEach(e => e.classList.toggle('klaar', nu.has(sl(e.textContent.trim()))));
+      el.querySelectorAll('svg.grafiek :is(text[data-zy],[data-zl])').forEach(e => e.classList.toggle('klaar', nu.has(sl(e.dataset.zy || e.dataset.zl)))); } }
   if (vooruit && !stil) new Set([...el.querySelectorAll(`g.kr.fv[data-stap="${n - 1}"]`)].map(g => g.ownerSVGElement)).forEach(s => krimpSpeel(s, n - 1));
   const t = el.querySelector('.teller'); if (t) t.textContent = `${n}/${tot}`;
   const v = el.querySelector('[data-k="verder"]'); if (v) v.disabled = n >= tot;
