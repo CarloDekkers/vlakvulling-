@@ -6849,7 +6849,7 @@ function gelijkvormigSVG(regel) {
   // een hoekteken (• × ○) als vorm, niet als letter: dan staat het op elk apparaat even groot en precies op zijn plek
   const merkSVG = (x, y, t, kleur, fs, extra) => { const v = .72;   // altijd dezelfde kleine maat, in elke hoek en ook tijdens het knipperen
     const vorm = t === '×' ? `<path d="M-6 -6L6 6M-6 6L6 -6" stroke-width="3.4" stroke-linecap="round" transform="scale(${r1(v * 100) / 100})"/>`
-      : t === '○' ? `<circle r="${r1(7.6 * v)}" fill="none" stroke-width="${r1(2.6 * v)}"/>` : `<circle r="${r1(6.3 * v)}" fill="${kleur}" stroke-width="1"/>`;
+      : t === '○' ? `<circle r="${r1(5.8 * v)}" fill="none" stroke-width="${r1(2.6 * v)}"/>` : `<circle r="${r1(6.3 * v)}" fill="${kleur}" stroke-width="1"/>`;
     return `<g ${extra} data-vast data-merk transform="translate(${r1(x)} ${r1(y)})" stroke="${kleur}">${vorm}</g>`; };
   const tekstSVG = ([x, y, t, kleur, fs], extra) => /^[•×○]$/.test(t) ? merkSVG(x, y, t, kleur, fs, extra) : `<text ${extra} x="${r1(x)}" y="${r1(y + fs * .35)}" font-size="${fs}" font-weight="${/^[A-Z](?:'|_\d)?$/.test(t) ? 400 : 800}"${/^[A-Z](?:'|_\d)?$/.test(t) ? ` font-style="italic" font-family='${LETTER_FONT}'` : ''} text-anchor="middle" fill="${kleur}" paint-order="stroke" stroke="#fff" stroke-width="5">${varCursief(svgTekst(String(t).replace(/(\d)\.(\d)/g, '$1,$2')))}</text>`;
   // een variabele (x, y, a) in een maat cursief, zodat x niet lijkt op het hoekteken ×
