@@ -10227,11 +10227,11 @@ async function roosterHaal(stil) {
     const tekst = await r.text(); if (!/BEGIN:VCALENDAR/.test(tekst)) throw new Error('geen');
     rooster.ev = icsAfspraken(tekst); rooster.t = Date.now(); rooster.fout = ''; bewaarRooster(); await roosterKlassenBij(); await roosterVolg(); return true;
   } catch (e) {
-    rooster.fout = e.name === 'AbortError' ? 'Somtoday reageert niet. Het rooster van de vorige keer staat er nog.'
-      : e.message === 'link' ? 'De roosterlink werkt niet meer. Maak in Somtoday een nieuwe en koppel opnieuw.'
+    const nog = rooster.ev.length ? ' Het rooster van de vorige keer staat er nog.' : '';   // bij een storing of onderhoud van Somtoday hoef je niets te doen: roosterBij probeert het vanzelf weer
+    rooster.fout = e.message === 'link' ? 'De roosterlink werkt niet meer. Maak in Somtoday een nieuwe en koppel opnieuw.'
       : e.message === 'geen' ? 'Achter deze link staat geen rooster.'
-      : !navigator.onLine ? 'Geen internet: het rooster van de vorige keer staat er nog.'
-      : 'Het rooster ophalen lukt niet. Gebruik dan Rooster uit bestand (een .ics-bestand uit Somtoday).';
+      : !navigator.onLine ? 'Geen internet.' + (nog || ' De app haalt het rooster later op.')
+      : 'Somtoday is even niet bereikbaar. De app probeert het later opnieuw.' + nog + (!stil && !nog ? ' Blijft dit zo, gebruik dan Rooster uit bestand.' : '');
     bewaarRooster(); if (!stil) melding(rooster.fout); return false;
   } finally { clearTimeout(wacht); }
 }
