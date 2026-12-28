@@ -552,7 +552,8 @@ svg.grafiek .dlos>g{transform:none}svg.grafiek .dlos.nu>g{transform:translateX(v
 @keyframes knRing{0%{transform:scale(.8);opacity:1}80%,100%{transform:scale(3.2);opacity:0}}@keyframes knPunt{0%,100%{transform:none}35%{transform:scale(1.5)}}@keyframes knGetal{0%,100%{font-size:1.35em;fill-opacity:1}35%{font-size:1.75em;fill-opacity:1}60%{font-size:1.35em;fill-opacity:.15}}
 svg.grafiek g[data-stap]:not(.nu) :is(.teken,.kromme){stroke-dashoffset:1!important;transition:none!important}
 svg.grafiek g[data-stap]:not(.nu) .pt,svg.grafiek g[data-stap]:not(.nu) .vs{opacity:0!important;transition:none!important}
-svg.grafiek g[data-tot]{transition:opacity .4s}svg.grafiek g.fv{transition:opacity .45s}svg.grafiek g.fv:not(.nu){opacity:0}svg.grafiek g[data-tot].weg{opacity:0}
+svg.grafiek g[data-tot]{transition:opacity .4s}svg.grafiek g.fv{transition:opacity .45s}svg.grafiek g.fv:not(.nu){opacity:0}svg.grafiek g[data-tot].weg{opacity:0;text-decoration:none}
+.zien svg.grafiek text.vs[data-kl]{transition:opacity .45s var(--d,0s),fill .5s .1s}svg.grafiek g.kr{transition:none}svg.grafiek g.kr.nu .teken{transition:none;stroke-dashoffset:0}svg.grafiek g.kr.nu .vs{transition:none;opacity:1}svg.grafiek g.kr.nu .gloei{animation:none}
 .grfig{position:relative;display:inline-block;line-height:0}
 .grspeel{position:absolute;top:-13px;right:14px;height:auto;min-width:0;padding:3px 10px;border-radius:999px;border:0;background:#e3262b;color:#fff;font:800 13px/1.2 Nunito,sans-serif;cursor:pointer;box-shadow:0 1px 3px #0005}
 .grcur{animation:grknip 1s steps(1) infinite}@keyframes grknip{50%{opacity:0}}
@@ -7525,6 +7526,21 @@ function figSamen(oud, plus) {
   rest.forEach(lees); d(plus).forEach(lees);
   return [kop, ...rest2.values(), zijden.size ? [...zijden.values()].join(', ') : '', hk.size ? 'hoek: ' + [...hk.values()].join(', ') : ''].filter(Boolean).join(' ; ');
 }
+/* een andere versie van dezelfde figuur, even groot of kleiner getekend: welke lijnen en getallen zijn dezelfde? (krimpen in plaats van opnieuw tekenen) */
+function figKrimp(oud, nieuw) {
+  const lees = els => { const K = new Map(), z = []; els.forEach(x => { if (/^<path class="teken" /.test(x) && /stroke-width="3.5"/.test(x)) { const c = x.match(/ d="M(\S+) (\S+)L(\S+) (\S+)"/); if (c) { z.push(c.slice(1).map(Number)); K.set('z' + z.length, x); } }
+    else if (/^<path class="teken gloei" /.test(x)) K.set('g', x); else if (/^<path class="vs" [^>]*fill="none"[^>]*stroke-width="2.5"/.test(x) && !/dasharray/.test(x)) K.set('r', x);
+    else { const t = x.match(/^<text [^>]*data-zy="([^"]+)"[^>]*>(.*)<\/text>$/); if (t) K.set('t' + t[1] + '=' + t[2], x); } }); return { K, z }; };
+  const a = lees(oud), b = lees(nieuw); if (a.z.length !== 3 || b.z.length !== 3 || a.K.get('z1') === b.K.get('z1')) return null;
+  const L = q => Math.hypot(q[2] - q[0], q[3] - q[1]), s = L(a.z[0]) / L(b.z[0]), dx = a.z[0][0] - s * b.z[0][0], dy = a.z[0][1] - s * b.z[0][1];
+  if (!a.z.every((q, i) => q.every((v, j) => Math.abs(v - (s * b.z[i][j] + (j % 2 ? dy : dx))) < 2)) || Math.abs(s - 1) < .02) return null;
+  return { s, dx, dy, paar: [...b.K].filter(([k]) => a.K.has(k)).map(([k, x]) => [k, a.K.get(k), x]) };
+}
+function krimpSpeel(svg, stap) {   // de driehoek wordt vloeiend kleiner, de getallen schuiven mee
+  if (ZACHT) return; for (const g of svg.querySelectorAll(`g.kr.fv[data-stap="${stap}"]`)) { const h = svg.querySelector(`g.kr[data-tot="${stap}"][data-kr="${CSS.escape(g.dataset.kr)}"]`); if (!h || !g.animate) continue; const o = { duration: 1100, easing: 'ease-in-out' };
+    if (g.dataset.m) { const [s, x, y] = g.dataset.m.split(' ').map(Number), p = g.firstElementChild, w = +p.getAttribute('stroke-width'); g.animate([{ transform: `matrix(${s},0,0,${s},${x},${y})` }, { transform: 'matrix(1,0,0,1,0,0)' }], o); p.animate(Array.from({ length: 11 }, (_, i) => ({ strokeWidth: w / (s + (1 - s) * i / 10) + 'px' })), o); }
+    else { const p = h.getBBox(), q = g.getBBox(); g.animate([{ transform: `translate(${p.x + p.width / 2 - q.x - q.width / 2}px,${p.y + p.height / 2 - q.y - q.height / 2}px)` }, { transform: 'translate(0px,0px)' }], o); } }
+}
 /* de versies van zo'n figuur als één tekening: wat er later bij komt staat in <g data-stap> (zichtbaar na die stap), wat weggaat in <g data-tot> */
 function figVersies(st) {
   const uit = new Map();
@@ -7540,12 +7556,16 @@ function figVersies(st) {
     if (hk.size) versies.forEach(v => { v[1] += ' ; reserveer: ' + [...hk].map(([n, w]) => `${n}=${w}`).join(', '); });
     try {
       const kids = versies.map(([, v]) => { const h = document.createElement('div'); h.innerHTML = driehoekSVG(v); const svg = h.querySelector('svg'); return { svg, el: [...svg.children].map(c => c.outerHTML) }; });
-      const lijst = kids[0].el.map(x => ({ x, van: 0, tot: null }));
+      const kaal = x => { x = x.replace(/--d:[\d.]+s/g, ''); return /^<text /.test(x) ? x.replace(/ (?:fill|data-zm)="[^"]*"/g, '') : x; }, kl = x => (x.match(/ fill="([^"]*)"/) || [])[1];   // een getal dat alleen van kleur verandert, blijft staan
+      const lijst = kids[0].el.map(x => ({ x, nu: kl(x), van: 0, tot: null }));
       for (let v = 1; v < kids.length; v++) { let na = -1;
-        const levend = lijst.filter(e => e.tot == null);
-        for (const x of kids[v].el) { const e = levend.find(e => e.x === x && !e.gezien);
-          if (e) { e.gezien = true; na = lijst.indexOf(e); } else { lijst.splice(na + 1, 0, { x, van: v, tot: null, gezien: true }); na++; } }
+        const levend = lijst.filter(e => e.tot == null), kr = figKrimp(levend.map(e => e.x), kids[v].el), nieuw = [];
+        for (const x of kids[v].el) { const e = levend.find(e => kaal(e.x) === kaal(x) && !e.gezien);
+          if (e) { e.gezien = true; na = lijst.indexOf(e); if (/^<text /.test(x) && kl(x) !== e.nu) { e.nu = kl(x); (e.kl = e.kl || []).push(versies[v][0] + ' ' + e.nu); } } else { const n = { x, nu: kl(x), van: v, tot: null, gezien: true }; nieuw.push(n); lijst.splice(na + 1, 0, n); na++; } }
         for (const e of levend) if (!e.gezien) e.tot = v;
+        if (kr) for (const [k, p, q] of kr.paar) { const o = levend.find(e => e.x === p && e.tot === v), n = nieuw.find(e => e.x === q); if (o && n) { o.krW = k; n.krN = k; if (/^[zg]/.test(k)) n.m = [kr.s, kr.dx, kr.dy].map(q => Math.round(q * 1e4) / 1e4).join(' '); } }
+        else if (/\blicht\s*:[^;]*\b(?:rood|oranje)\b/i.test(versies[v][1])) { const D = nieuw.flatMap(e => [...e.x.matchAll(/--d:([\d.]+)s/g)].map(m => +m[1])), d0 = D.length ? Math.min(...D) - .1 : 0;   // de gevraagde zijde kleurt meteen bij de tik
+          if (d0 > 0) nieuw.forEach(e => { e.x = e.x.replace(/--d:([\d.]+)s/g, (_, d) => `--d:${Math.round((d - d0) * 100) / 100}s`); }); }
         lijst.forEach(e => delete e.gezien); }
       // het plaatje zo groot als de grootste versie (een lang getal dat later komt, maakt het breder)
       const a = kids[0].svg.cloneNode(false), vbs = kids.map(k => (k.svg.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number)).filter(v => v.length === 4 && v.every(isFinite));
@@ -7553,7 +7573,7 @@ function figVersies(st) {
         const W0 = parseFloat(a.getAttribute('width')), H0 = parseFloat(a.getAttribute('height'));
         a.setAttribute('viewBox', `${x0} ${y0} ${x1 - x0} ${y1 - y0}`); if (W0) a.setAttribute('width', Math.round(W0 * (x1 - x0) / w0 * 10) / 10); if (H0) a.setAttribute('height', Math.round(H0 * (y1 - y0) / h0 * 10) / 10); }
       const kopSvg = a.outerHTML.replace(/<\/svg>\s*$/, '');
-      const binnen = lijst.map(e => { let x = e.x; if (e.tot != null) x = `<g data-tot="${versies[e.tot][0]}">${x}</g>`; if (e.van) x = `<g class="fv" data-stap="${versies[e.van][0]}">${x}</g>`; return x; }).join('');
+      const binnen = lijst.map(e => { let x = e.x; if (e.kl) x = x.replace('<text ', `<text data-kl="${kl(x)}|${e.kl.join('|')}" `); if (e.tot != null) x = `<g${e.krW ? ` class="kr" data-kr="${esc(e.krW)}"` : ''} data-tot="${versies[e.tot][0]}">${x}</g>`; if (e.van) x = `<g class="fv${e.krN ? ' kr' : ''}"${e.krN ? ` data-kr="${esc(e.krN)}"` : ''}${e.m ? ` data-m="${e.m}"` : ''} data-stap="${versies[e.van][0]}">${x}</g>`; return x; }).join('');
       uit.set(i + '|' + r, kopSvg + binnen + '</svg>');
     } catch (e) { /* dan gewoon de eerste versie */ } }));
   return uit;
@@ -8356,6 +8376,8 @@ function zetStap(b, n, anim = true) {
   el.querySelectorAll('.vhs').forEach(s => { const g = s.querySelector('[data-vh="2"]'), h = s.querySelector('[data-vh="3"]'); s.classList.toggle('knip', !!(anim && !stil && g && h && g.dataset.stap && n === +g.dataset.stap + 1 && n <= +h.dataset.stap)); });   // beide ': 5' knipperen tot de volgende tik
   verhStand(el, n, vooruit && !stil);
   el.querySelectorAll('svg.grafiek g[data-tot]').forEach(g => g.classList.toggle('weg', n > +g.dataset.tot));     // weg zodra die stap er staat
+  el.querySelectorAll('svg.grafiek text[data-kl]').forEach(t => { const [k0, ...K] = t.dataset.kl.split('|'); let k = k0; for (const q of K) { const [i, c] = q.split(' '); if (n > +i) k = c; } t.setAttribute('fill', k); });   // hetzelfde getal in een andere kleur
+  if (vooruit && !stil) new Set([...el.querySelectorAll(`g.kr.fv[data-stap="${n - 1}"]`)].map(g => g.ownerSVGElement)).forEach(s => krimpSpeel(s, n - 1));
   const t = el.querySelector('.teller'); if (t) t.textContent = `${n}/${tot}`;
   const v = el.querySelector('[data-k="verder"]'); if (v) v.disabled = n >= tot;
   const tr = el.querySelector('[data-k="terug"]'); if (tr) tr.disabled = n === 0;
