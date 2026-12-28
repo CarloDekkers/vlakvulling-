@@ -8277,6 +8277,7 @@ const papierNu = () => { const s = inst.papierSoort || '', l = inst.papierLijn |
 const papierNaam = p => { p = papierNorm(p); if (!p) return 'blanco'; const [s, l, k] = p.split('|');
   return [(PAPIER_SOORT.find(x => x[0] === s) || [s, s])[1], s ? PAPIER_LIJN.find(x => x[0] === l)[1] : '', k !== 'wit' ? PAPIER_KLEUR.find(x => x[0] === k)[1] : ''].filter(Boolean).join(', ').replace(/­/g, ''); };
 const strookPapier = w => { const sp = bordData.strookPapier; if (sp && sp[w] != null) return sp[w]; return { ruitjes: 'ruit|licht|wit', lijnen: 'lijn|licht|wit' }[inst.achtergrond] || ''; };   // oude instelling 'achtergrond' telt nog voor de stroken
+let schaalWacht = 0; const schaalStraks = () => { if (!schaalWacht) schaalWacht = requestAnimationFrame(() => { schaalWacht = 0; schaal(); }); };   // plaatjes die samen binnenkomen: één keer opnieuw indelen
 function tekenBlokken() {
   bordKopLater();
   if (inst.vraagVast) requestAnimationFrame(() => vraagVastBij(true));   // na het tekenen: welke vraag staat vast
@@ -8288,7 +8289,7 @@ function tekenBlokken() {
     vel.appendChild(el); zetStap(b, b.stap || 0, false);
     const vr = el.querySelector('.vraag'); if (vr) startAnims(vr, true);
   }
-  vel.querySelectorAll('img').forEach(i => i.addEventListener('load', schaal));
+  vel.querySelectorAll('img').forEach(i => i.addEventListener('load', schaalStraks));
   schaal();
 }
 const blokEl = id => vel.querySelector(`.blok[data-id="${id}"]`);
@@ -8435,7 +8436,7 @@ function animBij() {   // alleen de uitwerking van deze opgave opnieuw: de rest 
   const b = bordData.blokken.find(x => x.id === id), el = b && blokEl(id); if (!el) return;
   const nw = document.createElement('section'); nw.className = el.className; nw.innerHTML = blokHTML(b); deelInspring(nw); berekendNaStap(nw);
   const oud = el.querySelectorAll(':scope > .uitwerking'), n = nw.querySelectorAll(':scope > .uitwerking'); if (oud.length !== 1 || n.length !== 1) return tekenBlokken();
-  oud[0].replaceWith(n[0]); el._vk = null; n[0].querySelectorAll('img').forEach(i => i.addEventListener('load', schaal)); zetStap(b, b.stap || 0, false); schaal(); }
+  oud[0].replaceWith(n[0]); el._vk = null; n[0].querySelectorAll('img').forEach(i => i.addEventListener('load', schaalStraks)); zetStap(b, b.stap || 0, false); schaal(); }
 /* de schakelaar: tikken mag, en het schijfje opzij schuiven ook */
 let animGreep = null, animTik = 0;
 vel.addEventListener('pointerdown', e => { const k = e.target.closest('.animk'); if (!k || e.button > 0) return; animGreep = { id: e.pointerId, x: e.clientX, blok: k.closest('.blok').dataset.id }; try { k.setPointerCapture(e.pointerId); } catch (_) {} });
@@ -8478,11 +8479,12 @@ function inBeeldScrollen(el) {   // rustig meeschuiven: alleen als de nieuwe sta
   else if (r.bottom < br.top) bord.scrollBy({ top: r.top - br.top - marge, behavior: 'smooth' });
 }
 function blokPos(id) { const el = blokEl(id); return el ? { boven: el.offsetTop, onder: el.offsetTop + el.offsetHeight } : null; }
-function voegBlokToe(b, scroll = true) {
+function voegBlokToe(b, scroll = true) {   // één blok of een rij blokken
+  const rij = [].concat(b); b = rij[0];
   // een leeg vel helemaal onderaan zonder tekeningen maakt plaats voor de nieuwe opgaven
   const l = bordData.blokken[bordData.blokken.length - 1];
   if (b.soort !== 'leeg' && l && l.soort === 'leeg' && !bordData.lijnen.some(s => s.blok === l.id)) bordData.blokken.pop();
-  bordData.blokken.push(b);
+  bordData.blokken.push(...rij);
   tekenBlokken(); bewaarBord();
   if (scroll) requestAnimationFrame(() => { const el = blokEl(b.id); if (el) bord.scrollTo({ top: blokBoven(el), behavior: 'smooth' }); });
 }
@@ -13342,11 +13344,11 @@ function vraagPlek(lijst, plekken, f) {
 function zetOpBord(lijst, voor, waar = null) {
   let eerste = null;
   if (waar) { const nieuw = lijst.map(o => ({ id: nieuwId(), soort: 'opgave', ref: sleutel(o), stap: 0 })), i = bordData.blokken.findIndex(b => b.id === waar); eerste = nieuw[0]; bordData.blokken.splice(i < 0 ? bordData.blokken.length : i, 0, ...nieuw); tekenBlokken(); bewaarBord(); }
-  else for (const o of lijst) { const b = { id: nieuwId(), soort: 'opgave', ref: sleutel(o), stap: 0 }; eerste = eerste || b; voegBlokToe(b, false); }
+  else if (lijst.length) { const nieuw = lijst.map(o => ({ id: nieuwId(), soort: 'opgave', ref: sleutel(o), stap: 0 })); eerste = nieuw[0]; voegBlokToe(nieuw, false); }   // allemaal tegelijk: één keer tekenen
   gekozen.clear(); vulLijst(); sluitPaneel();   // de lijst blijft open op dezelfde plek, niets meer gekozen
   const na = opgAantal();
-  if (na >= MAX_OPG && voor < MAX_OPG) melding(`Er staan nu ${na} opgaven op dit bord: het maximum. Meer opgaven zet je op een nieuw bord.`, 6000);
-  else if (na >= MELD_OPG && voor < MELD_OPG) melding(`Er staan nu ${na} opgaven op dit bord. Het maximum is ${MAX_OPG}.`, 6000);
+  if (na >= MAX_OPG && voor < MAX_OPG) melding(`Er staan nu ${na} opgaven op dit bord: het maximum. Meer opgaven zet je op een nieuw bord.`, 4000);
+  else if (na >= MELD_OPG && voor < MELD_OPG) melding(`Er staan nu ${na} opgaven op dit bord. Het maximum is ${MAX_OPG}.`, 4000);
   if (eerste) { actief = eerste.id; schuifNaarBlok(eerste.id); }
 }
 function schuifNaarBlok(id) {   // de bladen erboven krijgen soms net iets later hun echte hoogte (plaatjes): dan het doel bijstellen, tenzij je zelf al schuift
