@@ -1097,7 +1097,7 @@ function fmt(s) {
   // △ABC ∼ △PQR samen op één regel houden: de tweede driehoek niet los op de volgende regel
   s = s.replace(/((?:\[(?:rood|blauw|groen|oranje|paars)\])?△(?:[A-Z]'?){3}(?:\[\/\])?)\s*[~∼]\s*((?:\[(?:rood|blauw|groen|oranje|paars)\])?△(?:[A-Z]'?){3}(?:\[\/\])?)/g, '\u001a$1\u00a0∼\u00a0$2\u001b');
   let h = esc(s);
-  h = h.replace(/∠/g, () => zet(TK_HOEK)).replace(/△(DEG|RAD|CAS|DEL)(?![A-Za-z])/g, (m, w) => zet(TK_DRIEHOEK) + '\u000e' + w + '\u000f').replace(/△/g, () => zet(TK_DRIEHOEK));
+  h = h.replace(/([∠△])(DEG|RAD|CAS|DEL)(?![A-Za-z])/g, (m, t, w) => zet(t === '∠' ? TK_HOEK : TK_DRIEHOEK) + '\u000e' + w + '\u000f').replace(/∠/g, () => zet(TK_HOEK)).replace(/△/g, () => zet(TK_DRIEHOEK));
   h = h.replace(/&lt;=&gt;/g, '⇔').replace(/=&gt;/g, '⇒').replace(/-&gt;/g, '→').replace(/&lt;=/g, '≤').replace(/&gt;=/g, '≥').replace(/!=/g, '≠');
   h = h.replace(/\[(rood|blauw|groen|oranje|paars)\]/g, (m, k) => String.fromCharCode(0x12 + 'rood blauw groen oranje paars'.split(' ').indexOf(k))).replace(/\[weg\]/g, '\u001c').replace(/\[\/\]/g, '\u0011');   // [weg]...[/]: doorgestreept   // kleur: eerst apart zetten (de / is geen breukstreep)
   h = h.replace(/(^|[^\w])pi(?![a-z])/g, '$1π');
