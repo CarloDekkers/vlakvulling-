@@ -6391,7 +6391,7 @@ function hoekLetter(h1, h2, tol = .03) {
   return null;
 }
 function driehoekSVG(regel, foto = null) {
-  let geenLetters = false; const paren = [];
+  let geenLetters = false, kleiner = 1; const paren = [];
   const delen = regel.split(';').map(x => x.trim()).filter(Boolean);
   const kop = delen.shift() || 'ABC';
   const PUNT = /([A-Z](?:'|_\d)?)\s*\(\s*(-?[\d.]+)\s*[,;]\s*(-?[\d.]+)\s*\)/g;
@@ -6415,6 +6415,7 @@ function driehoekSVG(regel, foto = null) {
     else if ((m = d.match(/^gelijk\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(/([A-Z](?:'|_\d)?)([A-Z](?:'|_\d)?)/g)) gelijk.push([q[1], q[2]]);
     else if ((m = d.match(/^stippel\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(/([A-Z](?:'|_\d)?)([A-Z](?:'|_\d)?)/g)) stippel.push([q[1], q[2]]);
     else if ((m = d.match(/^maat\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(/([A-Z](?:'|_\d)?)([A-Z](?:'|_\d)?)/g)) maat.add(sk(q[1], q[2]));
+    else if ((m = d.match(/^schaal\s*:\s*([\d.]+)$/i))) kleiner = +m[1];   // 'schaal: 0.5': half zo groot getekend, de letters even groot
     else if (/^getallen\s*:\s*dicht$/i.test(d)) dicht = true;   // de getallen zo dicht mogelijk bij hun zijde
     else if ((m = d.match(/^licht\s*:\s*(.+)$/i))) lichtKn = /\bknipper\b/i.test(m[1]), lichtKl = (m[1].match(/\b(rood|oranje)\s*$/i) || [''])[0].trim().toLowerCase(), licht.push(...(m[1].match(/[A-Z](?:'|_\d)?(?:[A-Z](?:'|_\d)?)?/g) || []));
     else if ((m = d.match(/^punt(?:en)?\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(PUNT)) extraPt[q[1]] = [+q[2], +q[3]];
@@ -6456,7 +6457,7 @@ function driehoekSVG(regel, foto = null) {
   const ps = alle.map(n => xy[n]);
   for (const [M, rr] of cirkels) if (xy[M]) ps.push([xy[M][0] - rr, xy[M][1] - rr], [xy[M][0] + rr, xy[M][1] + rr]);
   const mnx = Math.min(...ps.map(p => p[0])), mxx = Math.max(...ps.map(p => p[0])), mny = Math.min(...ps.map(p => p[1])), mxy = Math.max(...ps.map(p => p[1]));
-  let k = Math.min(560 / Math.max(mxx - mnx, 1e-6), 330 / Math.max(mxy - mny, 1e-6)), m = 64;
+  let k = kleiner * Math.min(560 / Math.max(mxx - mnx, 1e-6), 330 / Math.max(mxy - mny, 1e-6)), m = 64;
   let W = (mxx - mnx) * k + 2 * m, H = (mxy - mny) * k + 2 * m;
   const pt = {}; alle.forEach(n => pt[n] = [m + (xy[n][0] - mnx) * k, m + (mxy - xy[n][1]) * k]);
   let achter = '';
