@@ -2959,10 +2959,13 @@ function vliegLaag(blok) {   // een laag over het blok met losse getallen: plek 
     // de weg: recht, of langs de punten van 'via' met ronde bochten
     const P = [[x0, y0], ...(via ? via([x0, y0], [x1, y1]) : []), [x1, y1]], D = P.slice(1).map((q, i) => Math.hypot(q[0] - P[i][0], q[1] - P[i][1])), tot = D.reduce((a, b) => a + b, 0) || 1;
     const op = f => { let d = Math.max(0, Math.min(1, f)) * tot, i = 0; while (i < D.length - 1 && d > D[i]) d -= D[i++]; const u = D[i] ? d / D[i] : 0; return [0, 1].map(k => P[i][k] + (P[i + 1][k] - P[i][k]) * u); };
-    return { e, zet(g) { const f = f01(g), w = via ? .1 * Math.min(1, 4 * f, 4 * (1 - f)) : 0, Q = [-1, -.5, 0, .5, 1].map(k => op(f + k * w)), x = Q.reduce((a, q) => a + q[0], 0) / 5, y = Q.reduce((a, q) => a + q[1], 0) / 5; e.style.transform = `translate(${x - x1}px,${y - y1}px) scale(${m0 + (1 - m0) * f + Math.sin(Math.PI * f) * .08})`; } }; };
+    const plek = g => { const f = f01(g), w = via ? .1 * Math.min(1, 4 * f, 4 * (1 - f)) : 0, Q = [-1, -.5, 0, .5, 1].map(k => op(f + k * w)); return [Q.reduce((a, q) => a + q[0], 0) / 5, Q.reduce((a, q) => a + q[1], 0) / 5, m0 + (1 - m0) * f + Math.sin(Math.PI * f) * .08]; }, W = b.width / sc, H = parseFloat(c.fontSize) * .75;
+    return { e, vak(g) { const [x, y, m] = plek(g); return [x, y, W * m / 2, H * m / 2]; }, zet(g) { const [x, y, m] = plek(g); e.style.transform = `translate(${x - x1}px,${y - y1}px) scale(${m})`; } }; };
+  // zo lang wacht het tweede getal (minstens 'min' ms), zodat de twee onderweg niet over elkaar heen gaan
+  const wacht = (p, q, duur, min) => { for (let d = min; d < duur; d += 50) { let vrij = true; for (let t = d; vrij && t <= duur; t += 25) { const a = p.vak(t / duur), b = q.vak((t - d) / duur); vrij = Math.abs(a[0] - b[0]) > a[2] + b[2] + 5 || Math.abs(a[1] - b[1]) > a[3] + b[3] + 5; } if (vrij) return d; } return duur; };
   const speel = (zet, duur, eind) => { const nu = { zet, klaar() { if (balNu !== nu) return; balNu = null; clearTimeout(nu.t); cancelAnimationFrame(nu.f); laag.remove(); eind(); } }, t0 = performance.now(), beeld = q => { if (balNu !== nu) return; const t = q - t0; if (t >= duur) return nu.klaar(); zet(Math.max(0, t)); nu.f = requestAnimationFrame(beeld); };
     zet(0); balNu = nu; nu.f = requestAnimationFrame(beeld); nu.t = setTimeout(() => nu.klaar(), duur + 1500); };
-  return { laag, los, speel, f01 };
+  return { laag, los, speel, f01, wacht };
 }
 function vliegWeg(el, blok, svg, tab, C) {   // van een getal in de figuur naar de tabel of regel 'tab' eronder
   const tus = [...el.querySelectorAll('.stap.zien')].filter(s => !s.querySelector('svg.grafiek') && s.getClientRects().length && svg.compareDocumentPosition(s) & 4 && s.compareDocumentPosition(tab) & 4 && !s.contains(tab));
@@ -2992,7 +2995,7 @@ function regelVlieg(el, stap, m) {   // Pythagoras: de getallen uit de figuur vl
   const L = vliegLaag(blok), KN = 1500, VL = tk.length || naast ? 1500 : 1100, NA = 600, F = D.map((d, k) => B[k] && L.los(B[k], d, zw ? '#2e2a23' : '#d62f2f', naast ? opzij(d) : om(k, B[k])));
   // wat na een getal komt (het kwadraat, + en de uitkomst) verschijnt als dat getal er staat
   const rest = []; let na = 0; (function loop(e) { for (const n of [...e.childNodes]) { if (D.includes(n)) na++; else if (n.nodeType === 3) { if (!n.data.trim()) continue; const w = document.createElement('span'); w.className = 'krt'; n.replaceWith(w); w.append(n); rest.push([w, na]); } else if (n.nodeType === 1) { if (D.some(d => n.contains(d))) loop(n); else rest.push([n, na]); } } })(regel);
-  let kl = 0, nr = 0; const er = D.map((d, k) => B[k] ? kl = KN + VL + NA * nr++ : kl), start = D.map((d, k) => er[k] - VL);
+  let kl = 0, vorig = null; const er = D.map((d, k) => { if (B[k]) { kl = vorig ? kl + L.wacht(vorig, F[k], VL, NA) : KN + VL; vorig = F[k]; } return kl; }), start = D.map((d, k) => er[k] - VL);
   if (!zw) D.forEach((d, k) => { if (B[k]) d.classList.add('vers'); });
   L.speel(t => { const kn = t < KN && t % 500 > 300 ? .08 : 1; B.forEach(b => { if (b) { b.style.opacity = kn; b.style.fontWeight = t < KN ? 800 : ''; } });
     D.forEach((d, k) => { const op = t >= er[k]; d.style.opacity = op ? 1 : 0; if (F[k]) { const g = (t - start[k]) / VL; F[k].zet(g); F[k].e.style.opacity = g > 0 && !op ? 1 : 0; } });
@@ -3005,8 +3008,8 @@ function tabelVal(el, m, i) {
   if (B.length !== C.length || B.some(b => !b)) return; if (svg.dataset.fase === '3' && +B[0].getAttribute('opacity') < 1) startAnim(svg, true);   // snel doorgetikt: de driehoeken staan eerst op hun plek
   const { om, tk } = vliegWeg(el, blok, svg, tab, C);
   const L = vliegLaag(blok), KN = 1500, VL = tk.length ? 1700 : 1100, NA = 600;
-  C.forEach(c => c.classList.add('vers')); const V = C.map((c, k) => L.los(B[k], c, '#d62f2f', om(k, B[k]))), duur = KN + VL + NA * (C.length - 1) + 60;
-  L.speel(t => { const kn = t < KN && t % 500 > 300 ? .08 : 1; B.forEach(b => { b.style.opacity = kn; b.style.fontWeight = t < KN ? 800 : ''; }); V.forEach((v, k) => { const g = (t - KN - k * NA) / VL, er = g >= 1; v.zet(g); v.e.style.opacity = g > 0 && !er ? 1 : 0; C[k].style.opacity = er ? 1 : 0; C[k].style.animation = 'none'; }); }, duur, () => { B.forEach(b => { b.style.opacity = b.style.fontWeight = ''; }); C.forEach(c => { c.style.opacity = ''; }); });
+  C.forEach(c => c.classList.add('vers')); const V = C.map((c, k) => L.los(B[k], c, '#d62f2f', om(k, B[k]))), na = []; C.forEach((c, k) => { na[k] = k ? na[k - 1] + L.wacht(V[k - 1], V[k], VL, NA) : 0; }); const duur = KN + VL + na[na.length - 1] + 60;
+  L.speel(t => { const kn = t < KN && t % 500 > 300 ? .08 : 1; B.forEach(b => { b.style.opacity = kn; b.style.fontWeight = t < KN ? 800 : ''; }); V.forEach((v, k) => { const g = (t - KN - na[k]) / VL, er = g >= 1; v.zet(g); v.e.style.opacity = g > 0 && !er ? 1 : 0; C[k].style.opacity = er ? 1 : 0; C[k].style.animation = 'none'; }); }, duur, () => { B.forEach(b => { b.style.opacity = b.style.fontWeight = ''; }); C.forEach(c => { c.style.opacity = ''; }); });
 }
 function kruisSpeel(el, stap, krl) {
   if (ZACHT || balNu) return; const blok = el.closest('.blok') || el, regel = krl.parentElement, D = [...regel.querySelectorAll('[class^="k-"]')], deel = krl.matches('.dlg'), voor = q => q.compareDocumentPosition(krl) & 4;
@@ -3031,9 +3034,11 @@ function kruisSpeel(el, stap, krl) {
     bron.appendChild(svg); }
   // de weg: uit de bovenste rij door de ruimte tussen de kolommen omlaag, uit de onderste rij recht omlaag; bij de deling valt de teller schuin omlaag en gaat de noemer onder de streep door
   const L = vliegLaag(blok), V = D.map((d, j) => L.los(B[j], d, kleur[j], (a, b) => { if (deel) return d.closest('.breuk > :last-child') ? [[a[0], b[1]]] : []; const q = B[j].getBoundingClientRect(), x = (q.top + q.bottom) / 2 < midden && goot[j] != null ? goot[j] : a[0]; return b[0] > x ? [[x, a[1]]] : [[x, a[1]], [x, b[1]]]; }));
-  const VL = deel ? 1100 : 1300, NA = deel ? 0 : 600, GR = deel ? 1900 : 3500, KN = deel ? 900 : 1300, start = D.map((d, j) => { const q = G.findIndex(g => g.i.includes(j)); return 300 + q * GR + KN + G[q].i.indexOf(j) * NA; }), af = G.map(g => Math.max(...g.i.map(j => start[j])) + VL), duur = Math.max(...af) + 350;
+  const VL = deel ? 1100 : 1300, NA = deel ? 0 : 600, GR = deel ? 1900 : 3500, KN = deel ? 900 : 1300, start = [];
+  let later = 0; G.forEach((g, q) => { g.t0 = 300 + q * GR + later; let d = 0; g.i.forEach((j, m) => { if (m && !deel) { const w = L.wacht(V[g.i[m - 1]], V[j], VL, NA); d += w; later += w - NA; } start[j] = g.t0 + KN + d; }); });
+  const af = G.map(g => Math.max(...g.i.map(j => start[j])) + VL), duur = Math.max(...af) + 350;
   stap.classList.remove('schrijf');
-  L.speel(t => { G.forEach((g, q) => { const u = t - 300 - q * GR; if (g.lijn) g.lijn.style.strokeDashoffset = 1 - L.f01(u / 600); const p = deel ? 50 : 550, kn = u > p && u < KN && (u - p) % 300 > 170 ? .1 : 1; g.i.forEach(j => { B[j].style.color = u > 0 ? kleur[j] : ''; B[j].style.webkitTextStroke = u > 0 && t < start[j] ? '.045em' : ''; B[j].style.opacity = kn; }); });
+  L.speel(t => { G.forEach((g, q) => { const u = t - g.t0; if (g.lijn) g.lijn.style.strokeDashoffset = 1 - L.f01(u / 600); const p = deel ? 50 : 550, kn = u > p && u < KN && (u - p) % 300 > 170 ? .1 : 1; g.i.forEach(j => { B[j].style.color = u > 0 ? kleur[j] : ''; B[j].style.webkitTextStroke = u > 0 && t < start[j] ? '.045em' : ''; B[j].style.opacity = kn; }); });
     for (const k of teken) k.e.style.opacity = L.f01((t - af[Math.min(k.q, af.length - 1)] + 50) / 250);
     if (bo) bo.style.borderBottomColor = t < af[0] ? 'transparent' : '';
     V.forEach((v, j) => { const g = (t - start[j]) / VL, er = g >= 1; v.zet(g); v.e.style.opacity = g > 0 && !er ? 1 : 0; D[j].style.opacity = er ? 1 : 0; }); }, duur, () => { D.forEach(d => { d.style.opacity = ''; }); teken.forEach(k => { k.e.style.opacity = ''; }); if (bo) bo.style.borderBottomColor = ''; B.forEach(b => { b.style.opacity = b.style.color = b.style.webkitTextStroke = ''; }); G.forEach(g => { if (g.lijn) g.lijn.style.strokeDashoffset = 0; }); });
