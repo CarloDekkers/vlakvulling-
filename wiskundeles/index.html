@@ -7781,6 +7781,12 @@ function vglHTML(t) {
   const weg = soort === 'vv' && /^dus$/i.test(voor);   // recht onder elkaar is "dus" overbodig
   return (voor && !weg ? fmt(voor) + ' ' : '') + `<span class="vgl ${soort}">${fmt(eq)}</span>`;
 }
+const cosRegel = d => /cos\([^)]*\)$/.test(d.textContent.trim()) && /^[^=]{2,20}=[^=]+$/.test(d.textContent.trim()) && !d.querySelector('svg.grafiek');
+function cosPas(root = vel) {   // de cosinusregel naast een figuur: niet afbreken vlak voor de laatste hoek, maar een tikje kleiner op één regel
+  const L = [...root.querySelectorAll('.stap > div')].filter(cosRegel);
+  for (const d of L) if (d.dataset.cp) { d.style.fontSize = d.style.whiteSpace = ''; delete d.dataset.cp; }
+  const m = L.map(d => { if (!d.clientWidth) return 0; d.style.whiteSpace = 'nowrap'; const f = (d.clientWidth - 2) / d.scrollWidth, te = d.scrollWidth > d.clientWidth + 1; d.style.whiteSpace = ''; return te && f > .78 ? f : 0; });
+  L.forEach((d, i) => { if (m[i]) { d.dataset.cp = 1; d.style.whiteSpace = 'nowrap'; d.style.fontSize = Math.floor(m[i] * 1000) / 1000 * parseFloat(getComputedStyle(d).fontSize) + 'px'; } }); }
 function kaderOnder(root = vel) {   // los eindantwoord: het kader onder het laatste is-teken van de berekening erboven
   root.querySelectorAll('.uitwerking .kader').forEach(k => {
     k.style.marginLeft = '';
@@ -7968,13 +7974,14 @@ function krimpSpeel(svg, stap) {   // de driehoek wordt vloeiend kleiner, de get
     else { const p = h.getBBox(), q = g.getBBox(); g.animate([{ transform: `translate(${p.x + p.width / 2 - q.x - q.width / 2}px,${p.y + p.height / 2 - q.y - q.height / 2}px)` }, { transform: 'translate(0px,0px)' }], o); } }
 }
 /* de versies van zo'n figuur als één tekening: wat er later bij komt staat in <g data-stap> (zichtbaar na die stap), wat weggaat in <g data-tot> */
+const naToestel = (st, j) => { for (let k = j + 1; k < st.length; k++) for (const r of st[k]) { if (/^\s*driehoek\+\s*:/i.test(r)) return !/^\s*driehoek\+\s*:\s*[A-Z](?:'|_\d)?\s*\(/i.test(r); if (FIGREGEL.test(r)) return false; } return false; };   // na de rekenmachine komt alleen het antwoord nog in dezelfde driehoek ('driehoek+: hoek: R=49,6°')
 function figVersies(st) {
   const uit = new Map();
   st.forEach((regels, i) => regels.forEach(r => { const m = r.match(/^(\s*(?:[a-p]\.\s+)?)driehoek\s*:(.*)$/i); if (!m) return;
     const versies = [[i, m[2]]];
     for (let j = i; j < st.length; j++) { let stop = false;
       for (const r2 of st[j]) { if (j === i && r2 === r) continue; if (/^\s*driehoek\+/i.test(r2)) { if (j > i || st[i].indexOf(r2) > st[i].indexOf(r)) versies.push([j, figSamen(versies[versies.length - 1][1], r2.replace(FIGPLUS, ''))]); }
-        else if (j > i && FIGREGEL.test(r2)) stop = true; }
+        else if (j > i && FIGREGEL.test(r2) && !(/^\s*(?:gr|ti30)\s*:/i.test(r2) && naToestel(st, j))) stop = true; }
       if (stop) break; }
     if (versies.length < 2) return;
     // de hoeken die er later bij komen: in elke versie al plek voor houden, zodat de getallen langs de zijden niet verspringen
@@ -8525,6 +8532,7 @@ function rijIndeling(root = vel) {
       }
       const alleen = !reken || !reken.querySelector('.stap');   // geen tekst ernaast: de figuren krijgen de hele breedte
       let ruimte = alleen ? B - 50 : Math.max(0.33 * B, Math.min(0.5 * B, 0.7 * w), Math.min(0.55 * B, B - 24 - nodig - 30));
+      if (!alleen && !breed && gs.length === 1) { const cr = [...reken.querySelectorAll('.stap > div')].filter(cosRegel); if (cr.length) { reken.classList.add('meet'); const n = Math.max(...cr.map(d => { const q = d.style.whiteSpace; d.style.whiteSpace = 'nowrap'; const b = document.createRange(); b.selectNodeContents(d); const z = d.getBoundingClientRect().width / (d.offsetWidth || 1) || 1, w = b.getBoundingClientRect().width / z; d.style.whiteSpace = q; return w; })) + 26; reken.classList.remove('meet'); ruimte = Math.max(.34 * B, Math.min(ruimte, B - 54 - n)); } }   // de cosinusregel blijft heel: de figuur maakt plaats
       // een figuur met een schuifregelaar (animatie) houdt zijn eigen grootte, anders worden de letters te klein
       if (!alleen && gs.length === 1 && gs[0].dataset.schuif) ruimte = Math.max(ruimte, Math.min(w, 0.56 * B));
       if (!alleen && gs.length === 1 && gs[0].classList.contains('weeg')) ruimte = Math.max(ruimte, Math.min(w, 0.55 * B, B - 24 - nodig - 30));   // de weegschaal zo groot als kan
@@ -9346,7 +9354,7 @@ function schaal(teken = true) {   // teken = false: de inkt pas tekenen als het 
   vel.style.setProperty('--schermH', (bord.clientHeight / s) + 'px');   // het lege vel onderaan is minstens een scherm hoog: zo kun je het helemaal in beeld schuiven
   schaalEl.style.width = breed * s + 'px'; if (DUO) document.body.style.setProperty('--inv', (1 / s).toFixed(3));   // voor het kruisje van een leeg blad: op elke grootte even ver van de rand
   zetVrij(breed * s, pasB * s);
-  naTerug(); rijIndeling(); naFiguur(); lvPas(vel); wortelPas(vel); ketenPas(); vglPas(); lijnUit(); kaderOnder(); onderPas(); overRegel();
+  naTerug(); rijIndeling(); naFiguur(); cosPas(vel); lvPas(vel); wortelPas(vel); ketenPas(); vglPas(); lijnUit(); kaderOnder(); onderPas(); overRegel();
   tweeIndeling();
   schaalEl.style.height = Math.max(tweeNu ? tweeH : vel.offsetHeight, bord.clientHeight / s) * s + 'px';
   if (!afdrukS && plek && bord.clientHeight) { if (wissel || s0 !== s || plek.s !== s || plek.o !== schaalEl.offsetTop) plekTerug(); plekKlaar(); }
