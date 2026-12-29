@@ -6938,7 +6938,7 @@ function gelijkvormigSVG(regel) {
       svg += tekstSVG([q.tx[0], q.tx[1], q.t, '#d62f2f', 21], `class="gvb vs"${pr} data-z="${q.z}" data-gr="z" style="--d:${r1(lijnen.length * 0.18 + 0.6)}s"`); }
     // de stippellijntjes van de punten tot de pijlpunten: achter de lijnen van de figuur
     const stip = hulpPijlen.map(q => [[q.P, q.A], [q.Q, q.B]].map(([p, e]) => { const v = nrm([e[0] - p[0], e[1] - p[1]]);
-      return `<path class="vs" style="--d:${r1(lijnen.length * 0.18 + 0.6)}s" d="M${r1(p[0] + 5 * v[0])} ${r1(p[1] + 5 * v[1])}L${r1(e[0])} ${r1(e[1])}" stroke="#8f8a80" stroke-width="1.6" stroke-dasharray="5 4" fill="none"/>`; }).join('')).join('');
+      return `<path class="gvb vs" data-z="${q.z}" style="--d:${r1(lijnen.length * 0.18 + 0.6)}s" d="M${r1(p[0] + 5 * v[0])} ${r1(p[1] + 5 * v[1])}L${r1(e[0])} ${r1(e[1])}" stroke="#8f8a80" stroke-width="1.6" stroke-dasharray="5 4" fill="none"/>`; }).join('')).join('');
     if (stip) svg = svg.replace(/(<svg [^>]*>)/, '$1' + stip);
     // past een maatpijl niet binnen de rand, dan wordt het plaatje groter
     const pt = hulpPijlen.flatMap(q => { const [tw, th] = maat(q.t); return [q.A, q.B, [q.tx[0] - tw / 2, q.tx[1] - th / 2], [q.tx[0] + tw / 2, q.tx[1] + th / 2]]; });
