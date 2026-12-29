@@ -8729,22 +8729,30 @@ function ivKlaar(el, n) {
    De punten staan in de maat van het plaatje; de letter ligt in een laagje erbovenop en verdwijnt bij de volgende tik. */
 function opgaveFiguurZet(el, o, n, stil) {
   const ms = el.querySelectorAll('.gvm[data-of]'); if (!ms.length) return;
-  const vr = el.querySelector(':scope > .vraag'), img = vr && vr.querySelector(':scope > img'); if (!img || !o || !o.afbmaat) return;
+  const vr = el.querySelector(':scope > .vraag'), foto = vr && vr.querySelector(':scope > img'), img = foto || vr && vr.querySelector('svg.grafiek'); if (!img || !o || foto && !o.afbmaat) return;   // zonder plaatje: de getekende figuur in de vraag
   const m = [...ms].find(q => +q.closest('.stap').dataset.i === n - 1); let ov = vr.querySelector(':scope > .oflaag');
   if (!m) { if (ov) ov.remove(); return; }
   if (!ov) { ov = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); ov.setAttribute('class', 'oflaag'); vr.appendChild(ov); }
-  const plek = () => { for (const [k, v] of [['left', img.offsetLeft], ['top', img.offsetTop], ['width', img.offsetWidth], ['height', img.offsetHeight]]) ov.style[k] = v + 'px'; }; ov._plek = plek; plek();
+  const plek = () => { if (!foto) { const a = img.getBoundingClientRect(), b = vr.getBoundingClientRect(), z = b.width / vr.offsetWidth || 1; for (const [k, v] of [['left', (a.left - b.left) / z - vr.clientLeft], ['top', (a.top - b.top) / z - vr.clientTop], ['width', a.width / z], ['height', a.height / z]]) ov.style[k] = v + 'px'; return; }
+    for (const [k, v] of [['left', img.offsetLeft], ['top', img.offsetTop], ['width', img.offsetWidth], ['height', img.offsetHeight]]) ov.style[k] = v + 'px'; }; ov._plek = plek; plek();
   if (!img._ofr && window.ResizeObserver) { img._ofr = new ResizeObserver(() => { const q = vr.querySelector(':scope > .oflaag'); if (q && q._plek) q._plek(); }); img._ofr.observe(img); img._ofr.observe(vr); }
   if (ov._van === n) return; ov._van = n;
   // dezelfde letter als bij de vorige tik (toen knipperde hij, nu staat de regel er): nog drie keer en dan weg
   ov.classList.toggle('kort', !stil && [...el.querySelectorAll('.stap [data-gv*="om de beurt"]')].length > 0 && /letter\s*:/.test(m.dataset.of) && [...ms].some(q => +q.closest('.stap').dataset.i === n - 2 && q.dataset.of === m.dataset.of));
-  const [W, H] = o.afbmaat, xy = {}, r1 = v => Math.round(v * 10) / 10; ov.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const [W, H] = foto ? o.afbmaat : [img.viewBox.baseVal.width, img.viewBox.baseVal.height], xy = {}, r1 = v => Math.round(v * 10) / 10; ov.setAttribute('viewBox', `0 0 ${W} ${H}`);
   for (const q of m.dataset.of.matchAll(/([A-Z](?:'|_\d)?)\s*\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)/g)) xy[q[1]] = [+q[2], +q[3]];
   let h = ''; const T = [], roze = [], lijnen = [];   // T: waar in het plaatje tekst staat; het boogje blijft daar vrij van
   try { if (/^data:image\/svg\+xml;base64,/.test(o.afbeelding)) { let dx = 0, dy = 0; for (const q of atob(o.afbeelding.split(',')[1]).matchAll(/<g\b[^>]*>|<\/g>|<text x="([-\d.]+)" y="([-\d.]+)" font-size="([\d.]+)"[^>]*>([^<]*)<|<path d="([^"<>]*)" fill="none" stroke="#e04d80"[^<>]*\/>/g)) {
     if (q[0].startsWith('</g') || q[0].startsWith('<g')) { const t = q[0].match(/translate\((-?[\d.]+)[ ,]+(-?[\d.]+)/); [dx, dy] = t ? [+t[1], +t[2]] : [0, 0]; }
     else if (q[4] != null) T.push([+q[1] + dx, +q[2] + dy, +q[3] * .29 * q[4].length, +q[3] * .37]);
     else { const n = (q[5].match(/-?[\d.]+/g) || []).map(Number); roze.push([q[0].replace('#e04d80', '#b3124f').replace('<path', `<path transform="translate(${dx} ${dy})"`), n.map((v, i) => i % 2 ? v + dy : v + dx)]); } } } } catch (e) {}
+  // 'vlak: ABC groen' of 'vlak: ABC min DEFC groen': dat vlak knippert; 'tekst: 7 (237 574), x (475 576) groen': die getallen in het plaatje knipperen in de kleur van hun zijde
+  for (const d of m.dataset.of.split(';')) { let q = d.match(/^\s*vlak\s*:\s*(.+)$/i);
+    if (q) { const w = q[1].trim().split(/\s+/), k = PAARKLEUR[w[w.length - 1].toLowerCase()] || PAARKLEUR.oranje, pad = w.filter(z => /^[A-Z]{3,}$/.test(z)).map(z => [...z].map(c => xy[c])).filter(p => p.every(Boolean)).map(p => 'M' + p.map(c => c.join(' ')).join('L') + 'Z').join('');
+      h += `<path${stil ? '' : ' class="knp"'} d="${pad}" fill="${k}" fill-opacity=".45" fill-rule="evenodd" stroke="${k}" stroke-width="5" stroke-linejoin="round"/>`; }
+    else if ((q = d.match(/^\s*tekst\s*:\s*(.+?)\s+(\w+)\s*$/i))) { const k = PAARKLEUR[q[2].toLowerCase()] || PAARKLEUR.oranje;
+      for (const t of q[1].matchAll(/([^\s,(]+)\s*\(\s*(-?[\d.]+)\s+(-?[\d.]+)\s*\)/g)) h += foto ? `<rect x="${t[2] - 12}" y="${t[3] - 14}" width="26" height="28" fill="#fff"/><text${stil ? '' : ' class="knp"'} x="${t[2]}" y="${+t[3] + 11}" font-family="Verdana,'DejaVu Sans',sans-serif" font-size="30" font-weight="700" text-anchor="middle" fill="${k}">${svgTekst(t[1])}</text>`
+        : `<text${stil ? '' : ' class="knp"'} x="${t[2]}" y="${t[3]}" font-family="'Times New Roman',Times,serif" font-size="22" font-weight="700"${/^[a-z]$/.test(t[1]) ? ' font-style="italic"' : ''} text-anchor="middle" fill="${k}" stroke="${k}" stroke-width="1">${svgTekst(t[1])}</text>`; } }
   // 'zijden: AD BC' (eventueel met een kleur): die zijden knipperen, dik en met hun pijltjes of streepjes uit het plaatje
   for (const d of m.dataset.of.split(';')) { const zd = d.match(/^\s*zijden\s*:\s*(.+)$/i); if (!zd) continue; let g = '';
     for (const it of zd[1].split(',')) { const w = it.trim().split(/\s+/), k = PAARKLEUR[w[w.length - 1].toLowerCase()]; if (k) w.pop(); for (const zz of w.flatMap(q => q.split('//'))) { const z = zz, st = z.split('-').map(c => xy[c]); if (st.length === 3) { g += stukDik(...st, k, 6); continue; } const [a, b] = (z.match(/[A-Z](?:'|_\d)?/g) || []).map(c => xy[c]); if (!a || !b) continue; g += zijdeDik(a, b, k, w.some(q => q.includes('//')), 6.5);
