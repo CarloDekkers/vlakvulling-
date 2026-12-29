@@ -6793,12 +6793,13 @@ function gelijkvormigSVG(regel) {
   const delen = regel.split(';').map(x => x.trim()).filter(Boolean);
   const PUNT = /([A-Z](?:'|_\d)?)\s*\(\s*(-?[\d.]+)\s*[,;]\s*(-?[\d.]+)\s*\)/g;
   const xy = {}; for (const q of (delen.shift() || '').matchAll(PUNT)) xy[q[1]] = [+q[2], -q[3]];   // y naar beneden
-  let T1, T2, recht = null, enkel = false, zijden = false; const metLetters = delen.includes('letters'); const nummers = [], vastePlek = {}, later = new Set(), plusPijl = new Set(), zl = [], hoeken = [], extra = [], keus = {}, evw = [];
+  let T1, T2, recht = null, enkel = false, zijden = false; const metLetters = delen.includes('letters'); const nummers = [], ookRecht = [], vastePlek = {}, later = new Set(), plusPijl = new Set(), zl = [], hoeken = [], extra = [], keus = {}, evw = [];
   for (const d of delen) { let m;
     if ((m = d.match(/^((?:[A-Z](?:'|_\d)?){3})\s*[~∼]\s*((?:[A-Z](?:'|_\d)?){3})$/))) { T1 = m[1].match(/[A-Z](?:'|_\d)?/g); T2 = m[2].match(/[A-Z](?:'|_\d)?/g); }
     else if (/^zijden$/i.test(d)) zijden = true;   // met 'gelijkvormig+: knipper zijde AC BC' erna: die zijden knipperen dan in de figuur
     else if ((m = d.match(/^later\s*:\s*(.+)$/i))) for (const z of m[1].split(/[\s,]+/)) later.add(z.split('').sort().join(''));   // 'later: AB': tot 'gelijkvormig+: AB' staat er niets bij die zijde, ook geen ?
     else if ((m = d.match(/^pijl\+\s*:\s*(.+)$/i))) for (const z of m[1].split(/[\s,]+/)) plusPijl.add(z.split('').sort().join(''));   // 'pijl+: AC': naast de getallen bij de stukken ook een maatpijl met x + 2 bij de hele zijde
+    else if ((m = d.match(/^ook recht\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(/([A-Z])([A-Z])([A-Z])/g)) ookRecht.push(q.slice(1));   // 'ook recht: ABC': een gegeven rechte hoek die niet bij de twee driehoeken hoort
     else if ((m = d.match(/^nummers?\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(/([A-Z])([A-Z])([A-Z])\s*=\s*(\d)/g)) nummers.push(q.slice(1));   // 'nummers: BAC=1, CAD=2': de cijfers uit de figuur van de opgave; 'hoek: A, C' zonder teken geeft dan gekleurde boogjes
     else if ((m = d.match(/^plek\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(/([A-Z])\s*\(\s*(-?[\d.]+)\s+(-?[\d.]+)\s*\)/g)) vastePlek[q[1]] = [+q[2], +q[3]];   // 'plek: S(-38 -8)': de letter op dezelfde plek als in de figuur van de opgave
     else if (/^enkel$/i.test(d)) enkel = true;   // de driehoeken schuiven niet uit elkaar: alleen de figuur, op volle breedte
@@ -7029,6 +7030,8 @@ function gelijkvormigSVG(regel) {
     if (metLetters) hoeken.forEach(([v], hi) => { const i = T1.indexOf(v); if (i < 0) return; const L = hoekLetter(...[P1, P2].map(P => [P[i], P[(i + 1) % 3], P[(i + 2) % 3]])); if (L) hk += `<path class="gvl" data-h="${v}" data-soort="${L.soort}" d="${L.d}" fill="none" stroke="${HK[hi % 3]}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`; });
     if (delen.includes('letters recht') && recht && T1.includes(recht)) { const i = T1.indexOf(recht), L = hoekLetter(...[P1, P2].map(P => [P[i], P[(i + 1) % 3], P[(i + 2) % 3]])); if (L) hk += `<path class="gvl" data-h="-recht" data-soort="${L.soort}" d="${L.d}" fill="none" stroke="#e07b12" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`; }   // F-hoeken die toevallig recht zijn
     for (const P of [P1, P2]) { const [g2, t2, r2] = hoekTekens(P); hk += g2; ht.push(...t2); rh += r2; }
+    for (const [a, v, b] of ookRecht) if (xy[a] && xy[v] && xy[b]) { const [A, V, B] = [a, v, b].map(q => S(xy[q])), u1 = nrm([A[0] - V[0], A[1] - V[1]]), u2 = nrm([B[0] - V[0], B[1] - V[1]]), z = 18;
+      rh += `<path data-ook d="M${r1(V[0] + z * u1[0])} ${r1(V[1] + z * u1[1])}l${r1(z * u2[0])} ${r1(z * u2[1])}l${r1(-z * u1[0])} ${r1(-z * u1[1])}" fill="none" stroke="#2e2a23" stroke-width="2.5"/>`; }
     svg += `<g class="gvh">${hk}${ht.map(t => tekstSVG(t, `class="gvb" data-h="${t.h || ''}"`)).join('')}</g><g class="gvr">${rh}</g>${evwPijl}`;
     svg += basis.map(t => tekstSVG(t, `class="gvb vs"${bijPijl(t[0], t[1], q => opLijn([t[6].Pa, t[6].Pb], q.P, q.Q))} data-z="${t[5]}" data-kx="${r1(t[6].n[0])}" data-gr="z" style="--d:${r1(lijnen.length * 0.18 + 0.6)}s"`)).join('');   // pas als de lijnen getekend zijn
     for (const [qi, q] of pijlen.entries()) { const pr = q.nn ? ` data-pijl="${qi} ${[...q.nn, ...q.P, q.off].map(v => Math.round(v * 1000) / 1000).join(' ')}"` : '', u = nrm([q.B[0] - q.A[0], q.B[1] - q.A[1]]), n = [-u[1], u[0]], kop = (E, s) => `<path d="M${r1(E[0])} ${r1(E[1])}L${r1(E[0] - s * 11 * u[0] + 5 * n[0])} ${r1(E[1] - s * 11 * u[1] + 5 * n[1])}L${r1(E[0] - s * 11 * u[0] - 5 * n[0])} ${r1(E[1] - s * 11 * u[1] - 5 * n[1])}Z" fill="#d62f2f"/>`;
@@ -8789,11 +8792,11 @@ function zetStap(b, n, anim = true) {
     const tot = k + 1 < figs.length ? figs[k + 1].i : Infinity, oud = +svg.dataset.fase;
     const tik = [...el.querySelectorAll('.stap [data-gv]')].map(m => ({ i: +m.closest('.stap').dataset.i, w: m.dataset.gv.toLowerCase(), t: m.dataset.gv })).filter(m => m.i >= i && m.i < tot);   // ook in de tik van de figuur zelf ('& gelijkvormig+: hoeken': de hoeken meteen)
     const hk = tik.find(m => /^hoek/.test(m.w)), uit = tik.find(m => /^uit/.test(m.w)), knip = tik.find(m => /^knipper$/.test(m.w)), hkn = tik.find(m => /^knipper\s+\S/.test(m.w) && m.i === n - 1);
-    const f = uit && n > uit.i ? 3 : hk && n > hk.i ? 2 : 1;
-    svg.dataset.fase = f; svg.toggleAttribute('data-recht', !hk);
-    // 'gelijkvormig+: hoeken om de beurt': een hoekteken staat er pas als zijn F, Z of hoek knippert ('knipper hoek A', 'knipper recht'); met ', recht meteen' staan de rechte hoeken er direct
+    const f = uit && n > uit.i ? 3 : hk && (n > hk.i || /om de beurt/.test(hk.w)) ? 2 : 1;   // 'om de beurt': wat gegeven is staat er meteen, de rest wacht op zijn eigen tik
+    svg.dataset.fase = f; svg.toggleAttribute('data-recht', !hk || !/recht later/.test(hk.w));
+    // 'gelijkvormig+: hoeken om de beurt': een hoekteken staat er pas als zijn F, Z of hoek knippert ('knipper hoek A'). Wat gegeven is staat er vanaf het begin: de rechte hoeken altijd (behalve met ', recht later') en met ', meteen B' ook dat hoekteken
     const kh = tik.map(m => ({ i: m.i, h: (m.w.match(/^knipper\s+(?:hoek\s+)?(?!zijden?\s)(\S+)/) || [])[1] })).filter(m => m.h).map(m => ({ i: m.i, h: m.h.toUpperCase().replace(/[^A-Z0-9_']/g, '') }));
-    { const beurt = hk && /om de beurt/.test(hk.w), nog = h => { const e = beurt && kh.find(m => m.h === h); return !!e && n <= e.i; }; svg.querySelectorAll('.gvh [data-h]').forEach(e => e.classList.toggle('wacht', nog(e.dataset.h))); svg.querySelectorAll('.gvr').forEach(e => e.classList.toggle('wacht', !/recht meteen/.test(hk ? hk.w : '') && nog('RECHT'))); }
+    { const beurt = hk && /om de beurt/.test(hk.w), al = ((hk ? hk.t : '').match(/,\s*meteen\s+([^,]+)/i) || ['', ''])[1].trim().split(/\s+/), nog = h => { if (al.includes(h)) return false; if (!beurt) return false; const e = kh.find(m => m.h === h); return n <= (e || hk).i; }; svg.querySelectorAll('.gvh [data-h]').forEach(e => e.classList.toggle('wacht', nog(e.dataset.h))); svg.querySelectorAll('.gvr').forEach(e => e.classList.toggle('wacht', /recht later/.test(hk ? hk.w : '') && nog('RECHT'))); }
     // 'gelijkvormig+: pyth BCD': die driehoek van de witte figuur is oranje zolang je er Pythagoras in doet; 'gelijkvormig+: pyth klaar': langzaam weer gewoon
     { const py = tik.filter(m => /^pyth\s/.test(m.w) && m.i < n).pop(), w = py && !stil ? py.t.replace(/^pyth\s+/i, '').trim() : '', aan = w && !/^klaar$/i.test(w); let g = svg.querySelector('.gpy');
       if (aan) { const P = JSON.parse(svg.dataset.punten || '{}'), q = (w.match(/[A-Z](?:'|_\d)?/g) || []).map(z => P[z]);
@@ -8802,14 +8805,14 @@ function zetStap(b, n, anim = true) {
     svg.toggleAttribute('data-knip', !!knip && n > knip.i && f === 2);   // 'gelijkvormig+: knipper': de kleine en de grote driehoek om de beurt oranje, tot de volgende tik   // zonder tik voor de hoeken: de rechte hoeken meteen
     svg.toggleAttribute('data-kleur', !!knip && !uit && n > knip.i + 1 && f === 2); if (!uit && knip && n > knip.i + 1) svg.removeAttribute('data-knip');   // driehoeken die al los staan: na het knipperen houden ze hun kleur
     // 'gelijkvormig+: knipper recht' of 'knipper hoek S': alleen die hoektekens knipperen (en zijn vetter), tot de volgende tik
-    { const w = hkn && !stil && !ZACHT ? hkn.w.replace(/^knipper\s+(?:hoek\s+)?/, '').toUpperCase() : ''; svg.querySelectorAll('.hkn').forEach(e => e.classList.remove('hkn', 'kort')); const zd = w.match(/^ZIJDEN?\s+(.+)/), kort = !zd && /om de beurt/.test(hk ? hk.w : '') && kh.some(m => m.i === n - 2 && m.h === w.replace(/[^A-Z0-9_']/g, '')); if (w) svg.querySelectorAll(zd ? zd[1].split(/[\s,]+/).map(z => `.gkz[data-l="${z.split('').sort().join('')}"]`).join(',') : w === 'RECHT' ? '.gvr path,.gvl[data-h="-recht"]' : `.gvh [data-h="${w.replace(/[^A-Z0-9_']/g, '')}"]`).forEach(e => { e.classList.add('hkn'); if (kort) e.classList.add('kort'); }); }
+    { const w = hkn && !stil && !ZACHT ? hkn.w.replace(/^knipper\s+(?:hoek\s+)?/, '').toUpperCase() : ''; svg.querySelectorAll('.hkn').forEach(e => e.classList.remove('hkn', 'kort')); const zd = w.match(/^ZIJDEN?\s+(.+)/), kort = !zd && /om de beurt/.test(hk ? hk.w : '') && kh.some(m => m.i === n - 2 && m.h === w.replace(/[^A-Z0-9_']/g, '')); if (w) svg.querySelectorAll(zd ? zd[1].split(/[\s,]+/).map(z => `.gkz[data-l="${z.split('').sort().join('')}"]`).join(',') : w === 'RECHT' ? '.gvr path:not([data-ook]),.gvl[data-h="-recht"]' : `.gvh [data-h="${w.replace(/[^A-Z0-9_']/g, '')}"]`).forEach(e => { e.classList.add('hkn'); if (kort) e.classList.add('kort'); }); }
     // een zijde die pas later bekend is: tot die tik een ? (de maatpijl blijft staan), daarna het getal.
     // Alleen bij een getal (Pythagoras) en bij de gezochte x; een uitdrukking als 12 - x of een tweede onbekende (y) verschijnt pas bij 'Stel …'
     const kaal = t => { if (t._kaal == null) t._kaal = t.textContent.trim(); return t._kaal; }, metVraag = k => /^[\d.,\s√½⅓⅔¼¾⅕⅛⁄⁰¹²³⁴-⁹₀-₉]+$|^x$/.test(k);
     // 'gelijkvormig+: BE=3, BC=12': wat uitgerekend is, komt op dat moment in de figuur (x wordt 3, x + 9 wordt 12)
     const nu = {}; tik.forEach(m => { if (n > m.i) for (const q of m.t.matchAll(/((?:[A-Z]'?){2})\s*=\s*([^\s;]+?)(?=,\s|\s*;|\s*$)/g)) nu[q[1].split('').sort().join('')] = q[2]; });
     const vraagZ = {}; svg.querySelectorAll('text.gvb[data-z]:not(.gt)').forEach(t => { vraagZ[t.dataset.z] = metVraag(kaal(t)); });
-    svg.querySelectorAll('.gvb[data-z]').forEach(t => { const m = tik.find(m => !/^(stel|dan)\s/.test(m.w) && m.w.toUpperCase().split(/[\s,]+/).some(z => z && z.split('').sort().join('') === t.dataset.z));
+    svg.querySelectorAll('.gvb[data-z]').forEach(t => { const m = tik.find(m => !/^(stel|dan|hoeken|knipper)\b/.test(m.w) && m.w.toUpperCase().split(/[\s,]+/).some(z => z && z.split('').sort().join('') === t.dataset.z));
       if (m) t.style.setProperty('--d', '0s');
       const wacht = !!m && n <= m.i, vr = t.dataset.later != null ? false : t.tagName === 'text' ? metVraag(kaal(t)) : vraagZ[t.dataset.z] !== false;
       if (m && t.tagName === 'text') { if (t._echt == null) t._echt = t.innerHTML; t.innerHTML = wacht && vr ? '?' : t._echt; }
