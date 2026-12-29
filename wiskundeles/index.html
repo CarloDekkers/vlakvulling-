@@ -2945,6 +2945,34 @@ function pijlNeer(tab, q, nu) {
   tab.insertAdjacentHTML('beforeend', `<svg class="tpl${nu ? ' speel' : ''}" viewBox="0 0 ${W} ${H}">${boog(-.12 * F, -1, D(0))}${boog(W + .12 * F, 1, D(m - 1))}</svg>`);
   if (nu) for (let j = 0; j < m; j++) for (const c of [C[van + j], C[k + van + j]]) for (const e of [c, ...c.querySelectorAll('*')]) e.animate && e.animate([{ color: '#d62f2f' }, { color: '#d62f2f', offset: .75 }, {}], { duration: 1100, delay: D(j) * 1000 });
 }
+/* een lengte in twee stukken (BD = 12, BC = x, dus CD = 12 - x; of AE = x, CE = 2, dus AC = x + 2):
+   'gelijkvormig+: stel BD BC': die lengtes knipperen, met een pijl langs het lijnstuk, tot de volgende tik;
+   'gelijkvormig+: dan CD: BD - BC': 12 en x vliegen naar CD en vormen daar 12 - x */
+function gvDeel(svg, m, el, vooruit, stil) {
+  (svg._deel || []).forEach(a => a.cancel()); svg._deel = []; svg.querySelectorAll('.gvd').forEach(g => g.remove()); if (!m || stil) return;
+  const NS = 'http://www.w3.org/2000/svg', P = JSON.parse(svg.dataset.punten || '{}'), sl = z => z.split('').sort().join(''), S = z => (z.match(/[A-Z](?:'|_\d)?/g) || []).map(q => P[q]);
+  const lab = z => { const t = svg.querySelector(`text.gvb[data-z="${sl(z)}"]:not(.gt)`); if (t) return t; const [a, b] = S(z); if (!a || !b) return null;   // het overige stuk van een zijde: het getal dat er het dichtst bij staat
+    return [...svg.querySelectorAll('text.gvb[data-z$="-rest"]')].map(t => [t, Math.hypot(t.getAttribute('x') - (a[0] + b[0]) / 2, t.getAttribute('y') - (a[1] + b[1]) / 2)]).sort((p, q) => p[1] - q[1]).map(q => q[0])[0] || null; };
+  const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'gvd'); svg.appendChild(g);
+  const knip = e => { if (e && e.animate) svg._deel.push(e.animate([{ opacity: 1 }, { opacity: 1, offset: .55 }, { opacity: .06, offset: .551 }, { opacity: .06 }], { duration: 900, iterations: Infinity })); };
+  // de maatpijl van die lengte, en anders een rode pijl op het lijnstuk zelf
+  const pijl = z => { const er = svg.querySelector(`g.gvb[data-z="${sl(z)}"]`); if (er) return er; const [a, b] = S(z); if (!a || !b) return null;
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], kop = Math.min(15, L / 3), pt = (q, d, n) => `${(q[0] + d * u[0] - n * u[1]).toFixed(1)} ${(q[1] + d * u[1] + n * u[0]).toFixed(1)}`;
+    const e = document.createElementNS(NS, 'path'); e.setAttribute('d', `M${pt(a, kop - 1, -1.8)}L${pt(b, 1 - kop, -1.8)}L${pt(b, 1 - kop, 1.8)}L${pt(a, kop - 1, 1.8)}ZM${pt(a, 0, 0)}L${pt(a, kop, 6.5)}L${pt(a, kop, -6.5)}ZM${pt(b, 0, 0)}L${pt(b, -kop, 6.5)}L${pt(b, -kop, -6.5)}Z`); e.setAttribute('fill', '#d62f2f'); g.appendChild(e); return e; };
+  if (/^stel/.test(m.w)) { m.t.replace(/^stel\s+/i, '').split(/[\s,]+/).forEach(z => { knip(pijl(z)); knip(lab(z)); }); return; }
+  const q = m.t.match(/^dan\s+(\S+)\s*:\s*(\S+)\s*([-+])\s*(\S+)/i); if (!q) return;
+  const doel = lab(q[1]), van = [q[2], q[4]].map(lab), pd = pijl(q[1]), rust = () => { knip(pd); knip(doel); };
+  if (!vooruit || !doel || van.some(v => !v)) return rust();
+  const T = doel.textContent, op = T.search(q[3] === '-' ? /\s[-\u2212\u2013]\s/ : /\s\+\s/); if (op < 0) return rust();
+  // elk stuk van het antwoord vertrekt bij zijn eigen getal
+  const plek = (t, i) => { const p = t.getStartPositionOfChar(i); return [p.x, p.y]; }, stukken = [[0, op], [op + 1, op + 2], [op + 3, T.length]], cs = getComputedStyle(doel);
+  const naar = stukken.map(([i]) => plek(doel, i)), start = [plek(van[0], 0), null, plek(van[1], 0)], K = [van[0], null, van[1]].map((v, k) => { const e = document.createElementNS(NS, 'text'); if (v) e.innerHTML = v.innerHTML; else e.textContent = T.slice(...stukken[k]);
+    Object.assign(e.style, { fontFamily: cs.fontFamily, fontSize: cs.fontSize, fontWeight: 800 }); e.setAttribute('fill', '#d62f2f'); g.appendChild(e); return e; });
+  const weg = [...svg.querySelectorAll(`text.gvb[data-z="${doel.dataset.z}"]`)]; weg.forEach(t => { t.style.visibility = 'hidden'; });
+  const L = vliegLaag(el), W8 = 500, VL = 1500, NA = 900;
+  L.speel(t => { [0, 2].forEach((k, j) => { const f = L.f01((t - W8 - j * NA) / VL); K[k].setAttribute('x', start[k][0] + (naar[k][0] - start[k][0]) * f); K[k].setAttribute('y', start[k][1] + (naar[k][1] - start[k][1]) * f); });
+    K[1].setAttribute('x', naar[1][0]); K[1].setAttribute('y', naar[1][1]); K[1].style.opacity = L.f01((t - W8 - VL + 300) / 400); }, W8 + NA + VL + 100, () => { K.forEach(e => e.remove()); weg.forEach(t => { t.style.visibility = ''; }); if (g.isConnected) rust(); });
+}
 function vliegLaag(blok) {   // een laag over het blok met losse getallen: plek van 'van' naar 'naar'
   const br = blok.getBoundingClientRect(), sc = br.width / blok.offsetWidth || 1, laag = document.createElement('div'); laag.className = 'ballaag'; blok.appendChild(laag);
   const mid = q => [((q.left + q.right) / 2 - br.left) / sc, ((q.top + q.bottom) / 2 - br.top) / sc];
@@ -6649,11 +6677,12 @@ function gelijkvormigSVG(regel) {
   const delen = regel.split(';').map(x => x.trim()).filter(Boolean);
   const PUNT = /([A-Z](?:'|_\d)?)\s*\(\s*(-?[\d.]+)\s*[,;]\s*(-?[\d.]+)\s*\)/g;
   const xy = {}; for (const q of (delen.shift() || '').matchAll(PUNT)) xy[q[1]] = [+q[2], -q[3]];   // y naar beneden
-  let T1, T2, recht = null, enkel = false, zijden = false; const metLetters = delen.includes('letters'); const later = new Set(), zl = [], hoeken = [], extra = [], keus = {}, evw = [];
+  let T1, T2, recht = null, enkel = false, zijden = false; const metLetters = delen.includes('letters'); const later = new Set(), plusPijl = new Set(), zl = [], hoeken = [], extra = [], keus = {}, evw = [];
   for (const d of delen) { let m;
     if ((m = d.match(/^((?:[A-Z](?:'|_\d)?){3})\s*[~∼]\s*((?:[A-Z](?:'|_\d)?){3})$/))) { T1 = m[1].match(/[A-Z](?:'|_\d)?/g); T2 = m[2].match(/[A-Z](?:'|_\d)?/g); }
     else if (/^zijden$/i.test(d)) zijden = true;   // met 'gelijkvormig+: knipper zijde AC BC' erna: die zijden knipperen dan in de figuur
     else if ((m = d.match(/^later\s*:\s*(.+)$/i))) for (const z of m[1].split(/[\s,]+/)) later.add(z.split('').sort().join(''));   // 'later: AB': tot 'gelijkvormig+: AB' staat er niets bij die zijde, ook geen ?
+    else if ((m = d.match(/^pijl\+\s*:\s*(.+)$/i))) for (const z of m[1].split(/[\s,]+/)) plusPijl.add(z.split('').sort().join(''));   // 'pijl+: AC': naast de getallen bij de stukken ook een maatpijl met x + 2 bij de hele zijde
     else if (/^enkel$/i.test(d)) enkel = true;   // de driehoeken schuiven niet uit elkaar: alleen de figuur, op volle breedte
     else if ((m = d.match(/^recht(?:e hoek)?\s*:\s*([A-Z](?:'|_\d)?)/i))) recht = m[1];
     else if ((m = d.match(/^hoek(?:en)?\s*:\s*(.+)$/i))) for (const h of m[1].split(/,(?!\d)/)) { const q = h.trim().match(/^([A-Z](?:'|_\d)?)\s*(?:=\s*(.+))?$/); if (q) { if (!recht && /^90\s*°?$/.test((q[2] || '').trim())) recht = q[1]; else hoeken.push([q[1], q[2] ? q[2].trim() : '']); } }
@@ -6693,7 +6722,7 @@ function gelijkvormigSVG(regel) {
     if (gedeeld && keus[zk(a, b)] !== 'pijl') { if (T.startsWith(I + '+')) rest = T.slice(I.length + 1); else if (T.endsWith('+' + I)) rest = T.slice(0, -I.length - 1);
       else if (keus[zk(a, b)] === 'stuk' && getal(t) > getal(t2)) rest = String(Math.round((getal(t) - getal(t2)) * 1000) / 1000).replace('.', ','); }
     return rest ? { soort: 'stuk', rest, vrijP, ander } : { soort: 'pijl' }; };
-  const metPijl = zl.some(([a, b, t]) => isZijde(a, b) && (deling(a, b, t) || {}).soort === 'pijl');
+  const metPijl = zl.some(([a, b, t]) => isZijde(a, b) && ((deling(a, b, t) || {}).soort === 'pijl' || plusPijl.has(zk(a, b))));
   // ruimte tussen de figuren: ook voor een zijdelabel als x + 2; met een maatpijl meer rand. Staat er rechts een getal en links van de volgende figuur ook, dan genoeg voor allebei
   const breed = t => 21 * 0.58 * String(t).replace(/[{}]/g, '').length, naast = (T, z, rechts) => { const d = doos(z), kant = rechts ? d[2] : d[0], tol = 0.04 * bw(d);
     return Math.max(0, ...zl.map(([a, b, t]) => { const i = T.indexOf(a), j = T.indexOf(b); return i >= 0 && j >= 0 && Math.abs(z[i][0] - kant) <= tol && Math.abs(z[j][0] - kant) <= tol ? breed(t) : 0; })); };
@@ -6751,7 +6780,7 @@ function gelijkvormigSVG(regel) {
     const C = middelpunt(a, b), dl = deling(a, b, t);
     if (!dl) zetBasis(S(xy[a]), S(xy[b]), C, t, zk(a, b));
     else if (dl.soort === 'stuk') zetBasis(S(xy[dl.vrijP]), S(xy[dl.ander]), C, dl.rest, zk(a, b) + '-rest');   // het andere stuk is gegeven: wacht niet op 'gelijkvormig+: RS'
-    else if (dl.soort === 'pijl' && !pijlZ.some(q => q[3] === zk(a, b))) pijlZ.push([a, b, t, zk(a, b)]); }
+    if (dl && (dl.soort === 'pijl' || plusPijl.has(zk(a, b))) && !pijlZ.some(q => q[3] === zk(a, b))) pijlZ.push([a, b, t, zk(a, b)]); }
   // de letters bij de punten: vrij van de lijnen en van de getallen
   const plek0 = labelPlekken(vlak, [...segs0, ...basis.flatMap(([x, y, t]) => { const [tw, th] = maat(t); return [[[x - tw / 2, y], [x + tw / 2, y]], [[x, y - th / 2], [x, y + th / 2]]]; })], [], mid0);
   // een punt midden op een rechte lijn (T op QR): de letter recht onder (of boven) het punt, aan de kant waar geen lijnen vertrekken
@@ -8616,7 +8645,7 @@ function zetStap(b, n, anim = true) {
     // 'gelijkvormig+: BE=3, BC=12': wat uitgerekend is, komt op dat moment in de figuur (x wordt 3, x + 9 wordt 12)
     const nu = {}; tik.forEach(m => { if (n > m.i) for (const q of m.t.matchAll(/((?:[A-Z]'?){2})\s*=\s*([^\s;]+?)(?=,\s|\s*;|\s*$)/g)) nu[q[1].split('').sort().join('')] = q[2]; });
     const vraagZ = {}; svg.querySelectorAll('text.gvb[data-z]:not(.gt)').forEach(t => { vraagZ[t.dataset.z] = metVraag(kaal(t)); });
-    svg.querySelectorAll('.gvb[data-z]').forEach(t => { const m = tik.find(m => m.w.toUpperCase().split(/[\s,]+/).some(z => z && z.split('').sort().join('') === t.dataset.z));
+    svg.querySelectorAll('.gvb[data-z]').forEach(t => { const m = tik.find(m => !/^(stel|dan)\s/.test(m.w) && m.w.toUpperCase().split(/[\s,]+/).some(z => z && z.split('').sort().join('') === t.dataset.z));
       if (m) t.style.setProperty('--d', '0s');
       const wacht = !!m && n <= m.i, vr = t.dataset.later != null ? false : t.tagName === 'text' ? metVraag(kaal(t)) : vraagZ[t.dataset.z] !== false;
       if (m && t.tagName === 'text') { if (t._echt == null) t._echt = t.innerHTML; t.innerHTML = wacht && vr ? '?' : t._echt; }
@@ -8624,6 +8653,7 @@ function zetStap(b, n, anim = true) {
         // breder dan wat er stond (x wordt 5,71...): schuif van de zijde af
         const br = q => [...q.replace(/\{\d+\/\d+\}/g, '00')].reduce((a, c) => a + (/[,.\s]/.test(c) ? .3 : .58), 0), kx = +t.dataset.kx || 0, d = v != null && Math.abs(kx) > .15 ? Math.max(0, br(v) - br(kaal(t))) / 2 : 0; if (d) t.setAttribute('dx', Math.sign(kx) * d.toFixed(2) + 'em'); else t.removeAttribute('dx'); } }
       t.classList.toggle('wacht', wacht && !vr); });
+    gvDeel(svg, tik.find(m => m.i === n - 1 && /^(stel|dan)\s/.test(m.w)), el, vooruit, stil || ZACHT);
     if (n > i && f !== oud && (f === 3 || oud === 3)) gvNu.push(svg); });
   el.querySelectorAll('.bogr[data-beweeg]').forEach(b => { const l = b.parentElement, i = +b.closest('.stap').dataset.i; if (l._na) l._na.classList.toggle('gedaan', n > i + 2); });   // vóór de beweging: die neemt de kleuren over
   st.forEach(s => {
