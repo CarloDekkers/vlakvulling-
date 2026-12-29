@@ -3000,7 +3000,7 @@ function hoekKnipper(el, n, stil) {
       for (const z of w) { const st = z.match(/^([A-Z])-([A-Z])-([A-Z])$/); if (st) { h += stukDik(P[st[1]], P[st[2]], P[st[3]], k, 6); continue; }   // 'A-P-B': AB zwart, met rode streepjes in elk gelijk stuk (twee stukken bij een midden, drie bij een zwaartepunt)
         const ev = z.match(/^([A-Z]{2})(?:\/\/([A-Z]{2}))?$/); if (ev) { for (const s of ev.slice(1).filter(Boolean)) h += zijdeDik(P[s[0]], P[s[1]], k, !!ev[2], 6); continue; }   // 'AD//BC': die zijden, dik en met een pijltje
         const [a, v, b] = (z.match(/[A-Z](?:'|_\d)?/g) || []).map(q => P[q]); if (!a || !v || !b) continue;
-        const ri = q => { const x = q[0] - v[0], y = q[1] - v[1], l = Math.hypot(x, y) || 1; return [x / l, y / l, l]; }, p = ri(a), q = ri(b), R = Math.min(44, .45 * p[2], .45 * q[2]), recht = Math.abs(p[0] * q[0] + p[1] * q[1]) < .02, op = (u, r) => `${f(v[0] + r * u[0])} ${f(v[1] + r * u[1])}`, z2 = .7 * R;
+        const ri = q => { const x = q[0] - v[0], y = q[1] - v[1], l = Math.hypot(x, y) || 1; return [x / l, y / l, l]; }, p = ri(a), q = ri(b), R = Math.min(+svg.dataset.br || 44, .45 * p[2], .45 * q[2]), recht = Math.abs(p[0] * q[0] + p[1] * q[1]) < .02, op = (u, r) => `${f(v[0] + r * u[0])} ${f(v[1] + r * u[1])}`, z2 = .7 * R;
         const boog = recht ? `M${op(p, z2)}L${f(v[0] + z2 * (p[0] + q[0]))} ${f(v[1] + z2 * (p[1] + q[1]))}L${op(q, z2)}` : `M${op(p, R)}A${f(R)} ${f(R)} 0 0 ${p[0] * q[1] - p[1] * q[0] > 0 ? 1 : 0} ${op(q, R)}`;
         const vlak = `d="${boog}L${f(v[0])} ${f(v[1])}Z"`, R2 = (recht ? z2 : R) + 3; h += `<path ${vlak} fill="#fff" stroke="none"/><path ${vlak} fill="${k || PAARKLEUR.oranje}" fill-opacity=".5" stroke="none"/><path d="${boog}" fill="none" stroke="${k || PAARKLEUR.oranje}" stroke-width="7" stroke-linejoin="round"/>`; benen += `<path d="M${op(p, R2)}L${f(v[0])} ${f(v[1])}L${op(q, R2)}" fill="none" stroke="#2e2a23" stroke-width="3.2" stroke-linejoin="round"/>`; } }
     g.innerHTML = h + benen; svg.appendChild(g); (svg._hb = svg._hb || []).push(g.animate([{ opacity: 1 }, { opacity: 1, offset: .55 }, { opacity: 0, offset: .551 }, { opacity: 0 }], { duration: 900, delay: 350, iterations: Infinity })); }
@@ -6594,6 +6594,7 @@ function driehoekSVG(regel, foto = null) {
     return `${metM ? `M${r1(M[0])} ${r1(M[1])}L` : 'M'}${r1(A[0])} ${r1(A[1])}A${r1(rr)} ${r1(rr)} 0 ${b.groot ? 1 : 0} ${sw} ${r1(Bq[0])} ${r1(Bq[1])}${metM ? 'Z' : ''}`; };
   bogen.filter(b => b.soort === 'sector').forEach(b => svg += `<path class="vs" style="--d:2s" d="${boogPad(b, true)}" fill="#e07b12" fill-opacity=".3"/>`);
   cirkels.forEach(([M, rr], i) => { if (pt[M]) svg += `<circle class="teken" pathLength="1" cx="${r1(pt[M][0])}" cy="${r1(pt[M][1])}" r="${r1(rr * k)}" stroke="#2e2a23" stroke-width="3" style="--d:${0.2 + i * 0.4}s;--t:1.1s"/>`; });
+  const NUMMER = /^[A-Z][₁-₉]$/, BR = Object.values({ ...reserve, ...hoeken }).some(w => NUMMER.test(w)) ? 30 : 0;   // genummerde hoeken: alle boogjes in de figuur klein
   // hoek bij V tussen de stralen naar Y en Z
   const boog = (V, Y, Z, r) => { const u1 = nrm([pt[Y][0] - pt[V][0], pt[Y][1] - pt[V][1]]), u2 = nrm([pt[Z][0] - pt[V][0], pt[Z][1] - pt[V][1]]);
     const sw = u1[0] * u2[1] - u1[1] * u2[0] > 0 ? 1 : 0;
@@ -6642,7 +6643,7 @@ function driehoekSVG(regel, foto = null) {
     if (h.every(n => pt[n]) && (h[0] === recht && namen.includes(h[1]) && namen.includes(h[2]) || rechten.some(x => { const l = x.match(/[A-Z](?:'|_\d)?/g) || []; return l.length === 3 && l[1] === h[0] && l.includes(h[1]) && l.includes(h[2]); }))) { const b = boog(...h, 1), V = pt[h[0]], z = Math.min(40, .3 * Math.hypot(pt[h[1]][0] - V[0], pt[h[1]][1] - V[1]), .3 * Math.hypot(pt[h[2]][0] - V[0], pt[h[2]][1] - V[1])); rechtKleur.add(h[0]);
       const hp = (i, j) => [V[0] + z * (i * b.u1[0] + j * b.u2[0]), V[1] + z * (i * b.u1[1] + j * b.u2[1])]; rechtRand.push([hp(1, 0), hp(1, 1)], [hp(1, 1), hp(0, 1)]);
       svg += `<path class="vs" style="--d:${d}s" d="M${r1(V[0])} ${r1(V[1])}l${r1(z * b.u1[0])} ${r1(z * b.u1[1])}l${r1(z * b.u2[0])} ${r1(z * b.u2[1])}l${r1(-z * b.u1[0])} ${r1(-z * b.u1[1])}Z" fill="none" stroke="${k}" stroke-width="8" stroke-linejoin="round" opacity=".8"/>`; return; }
-    const b = boog(...h, 44); svg += `<path class="vs" style="--d:${d}s" d="M${r1(pt[h[0]][0])} ${r1(pt[h[0]][1])}L${b.d.slice(1)}Z" fill="${k}" fill-opacity=".3" stroke="none"/><path class="vs" style="--d:${d}s" d="${b.d}" fill="none" stroke="${k}" stroke-width="3"/>`; };
+    const b = boog(...h, BR || 44); svg += `<path class="vs" style="--d:${d}s" d="M${r1(pt[h[0]][0])} ${r1(pt[h[0]][1])}L${b.d.slice(1)}Z" fill="${k}" fill-opacity=".3" stroke="none"/><path class="vs" style="--d:${d}s" d="${b.d}" fill="none" stroke="${k}" stroke-width="3"/>`; };
   paren.forEach((pr, i) => { const h = paarHoekVan(pr), z = pr.z.match(/[A-Z](?:'|_\d)?/g), d = pr.dl || 2.5 + i * 0.5;
     if (h) kleurHoek(h, pr.k, d);
     if (z && z.length === 2 && pt[z[0]] && pt[z[1]]) svg += lijn(z[0], z[1], 'teken', `stroke="${pr.k}" stroke-width="8" stroke-linecap="round" opacity=".8" style="--d:${d + 0.2}s;--t:.6s"`); });
@@ -6654,6 +6655,10 @@ function driehoekSVG(regel, foto = null) {
     svg += `<path class="vs" style="--d:1.8s" d="M${r1(V[0] + z * b.u1[0])} ${r1(V[1] + z * b.u1[1])}l${r1(z * b.u2[0])} ${r1(z * b.u2[1])}l${r1(-z * b.u1[0])} ${r1(-z * b.u1[1])}" fill="none" stroke="#2e2a23" stroke-width="2.5"/>`; }
   const hoekVakken = [], boogTel = {};   // twee hoeken bij hetzelfde punt (ADC en CDE): elk een eigen straal, anders vallen de boogjes samen
   for (const [naam, w] of Object.entries({ ...reserve, ...hoeken })) { const h = hoekVan(naam); if (!h || (naam === recht)) continue;
+    const nr = NUMMER.test(w) && h.every(n => pt[n]) ? '₀₁₂₃₄₅₆₇₈₉'.indexOf(w.slice(-1)) : 0;   // 'hoek: ACB=C₁': een klein boogje en een zwarte 1 erbuiten, vrij van de benen
+    if (nr) { const b = boog(...h, BR), bis = nrm([b.u1[0] + b.u2[0], b.u1[1] + b.u2[1]]), V = pt[h[0]], half = Math.acos(Math.max(-1, Math.min(1, b.u1[0] * b.u2[0] + b.u1[1] * b.u2[1]))) / 2, been = Math.min(...h.slice(1).map(n => Math.hypot(pt[n][0] - V[0], pt[n][1] - V[1]))), R = Math.min(.8 * been, Math.max(BR + 17, 15 / Math.sin(half))), x = V[0] + R * bis[0], y = V[1] + R * bis[1], pk = hoekKleur(h);
+      if (pk) kleurHoek(h, pk, 1.9); hoekVakken.push([x, y, 14, 20]);
+      svg += `<g class="vs" style="--d:1.9s">${pk ? '' : `<path d="${b.d}" fill="none" stroke="#2e2a23" stroke-width="2.2"/>`}<text data-nr data-hv="${r1(V[0])} ${r1(V[1])} ${Math.round(bis[0] * 1000) / 1000} ${Math.round(bis[1] * 1000) / 1000} ${r1(R)} ${r1(.85 * been)} ${Math.round(half * 1000) / 1000}" x="${r1(x)}" y="${r1(y + 7)}" font-size="19" text-anchor="middle" fill="#2e2a23">${nr}</text></g>`; continue; }
     const alleenPlek = !(naam in hoeken);
     const nB = h.every(n => pt[n]) ? (boogTel[h[0]] = (boogTel[h[0]] || 0) + 1) - 1 : 0;
     let b = boog(...h, 38 + 14 * nB); const bis = nrm([b.u1[0] + b.u2[0], b.u1[1] + b.u2[1]]), V = pt[h[0]];
@@ -6780,7 +6785,7 @@ function driehoekSVG(regel, foto = null) {
     const x0 = Math.min(0, ...uit.map(p => p[0] - 8)), y0 = Math.min(0, ...uit.map(p => p[1] - 8)), x1 = Math.max(W, ...uit.map(p => p[0] + 8)), y1 = Math.max(H, ...uit.map(p => p[1] + 8));
     svg = svg.replace(`width="${r1(W)}" height="${r1(H)}" viewBox="0 0 ${r1(W)} ${r1(H)}"`, `width="${r1(x1 - x0)}" height="${r1(y1 - y0)}" viewBox="${r1(x0)} ${r1(y0)} ${r1(x1 - x0)} ${r1(y1 - y0)}"`);
   }
-  return (foto ? svg : svg.replace('<svg ', `<svg data-punten='${JSON.stringify(Object.fromEntries(alle.filter(n => pt[n]).map(n => [n, pt[n].map(r1)]))).replace(/'/g, '&#39;')}' `)) + '</svg>';
+  return (foto ? svg : svg.replace('<svg ', `<svg${BR ? ` data-br="${BR}"` : ''} data-punten='${JSON.stringify(Object.fromEntries(alle.filter(n => pt[n]).map(n => [n, pt[n].map(r1)]))).replace(/'/g, '&#39;')}' `)) + '</svg>';
 }
 
 /* ---------- gelijkvormige driehoeken: los van elkaar en in dezelfde stand ---------- */
@@ -8176,13 +8181,14 @@ function figLabels(g) {
     return n; };
   const losse = [];   // labels zonder punt ernaast (bijvoorbeeld de vergelijking bij een lijn)
   // een hoeknaam met een cijfertje (A₁): de letter en het lage cijfer precies gemeten, minstens 5 punten vrij van elke lijn en zo dicht mogelijk bij het hoekpunt
-  const metCijfer = t => t.dataset.hv && /^[A-Z][0-9\u2080-\u2089]{1,2}$/.test(t.textContent.trim());
-  for (const t of teksten) { if (!metCijfer(t)) continue; const [vx, vy, bx, by, , , half] = t.dataset.hv.split(' ').map(Number), fs = parseFloat(getComputedStyle(t).fontSize) || 21, b = dozen.get(t), y0 = +t.getAttribute('y');
-    const w = b.width / 2, h = fs * .47, mx = b.x + w, my = y0 - fs * .27;   // van de bovenkant van de letter tot de onderkant van het cijfertje
+  const metCijfer = t => t.dataset.hv && (t.hasAttribute('data-nr') || /^[A-Z][0-9\u2080-\u2089]{1,2}$/.test(t.textContent.trim()));
+  for (const t of teksten) { if (!metCijfer(t)) continue; const los = t.hasAttribute('data-nr');   // alleen het cijfer (1), buiten het boogje
+    const [vx, vy, bx, by, , , half] = t.dataset.hv.split(' ').map(Number), fs = parseFloat(getComputedStyle(t).fontSize) || 21, b = dozen.get(t), y0 = +t.getAttribute('y');
+    const w = b.width / 2, h = fs * (los ? .34 : .47), mx = b.x + w, my = y0 - fs * (los ? .33 : .27), ruim = los ? 6.5 : 5;   // van de bovenkant van de letter tot de onderkant van het cijfertje
     const vrij = (x, y) => { let u = 99; const af = (a, c) => { u = Math.min(u, Math.hypot(Math.max(0, Math.abs(a - x) - w), Math.max(0, Math.abs(c - y) - h))); };
       for (const l of lijnen) { if (l.cirkel) continue; const m = l.sw / 2, voor = u; u = 99; for (let i = 0; i < l.p.length; i += 2) af(l.p[i], l.p[i + 1]); u = Math.min(voor, u - m); } for (const c of pc) { const voor = u; u = 99; af(c[0], c[1]); u = Math.min(voor, u - c[2]); }
       for (const [q, d] of dozen) if (q !== t && !figNooitSamen(q, t)) u = Math.min(u, Math.max(Math.abs(d.x + d.width / 2 - x) - d.width / 2 - w, Math.abs(d.y + d.height / 2 - y) - d.height * .32 - h)); return u; };
-    let keus = null, best = -1e9; for (let d = 30; d <= 230; d += 3) for (let e = -12; e <= 12; e += 3) { const x = vx + bx * d - by * e, y = vy + by * d + bx * e; if (Math.atan2(Math.abs(e), d) > .7 * half) continue; const u = vrij(x, y), sc = Math.min(u, 5) * 40 - d - Math.abs(e); if (sc > best) { best = sc; keus = [x - mx, y - my]; } }
+    let keus = null, best = -1e9; for (let d = 30; d <= 230; d += 3) for (let e = -12; e <= 12; e += 3) { const x = vx + bx * d - by * e, y = vy + by * d + bx * e; if (Math.atan2(Math.abs(e), d) > .7 * half) continue; const u = vrij(x, y), sc = Math.min(u, ruim) * 40 - d - Math.abs(e); if (sc > best) { best = sc; keus = [x - mx, y - my]; } }
     if (keus) { t.setAttribute('transform', `translate(${Math.round(keus[0] * 10) / 10} ${Math.round(keus[1] * 10) / 10})`); dozen.set(t, doos(t)); } }
   // een hoekwaarde (na het vergroten van de letters) die een been raakt: langs de deellijn verder de hoek in of eruit, tot hij vrij staat
   for (const t of teksten) { const hv = t.dataset.hv; if (!hv || metCijfer(t)) continue;
