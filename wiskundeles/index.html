@@ -8693,6 +8693,12 @@ function overRegel(root = vel) {
     const r = g.getBoundingClientRect(), a = ac.getBoundingClientRect(), w = v.getBoundingClientRect(), rij = ac.querySelector('.acc-r > span'); if (!r.width || r.left < a.right - 2 * sc) return;
     const m = (w.top + w.bottom - a.top - a.bottom) / 2 / sc, wil = (v.offsetHeight + rij.offsetHeight) / 2 + (r.left < a.right + 8 * sc ? 11 : 4); if (m > wil + 1) { v.style.marginTop = wil - m + 'px'; v.classList.add('aansluit'); } });
 }
+/* tan(hellingshoek) = verticale verplaatsing / horizontale verplaatsing: een breuk met woorden blijft achter zijn =-teken staan */
+const woordBreuk = d => [...d.querySelectorAll('.breuk')].some(b => /[a-z]{5}/i.test(b.textContent) && !b.closest('.acc, .vtab, .gvm'));
+function breukLos(d) {   // staat zo'n breuk op de regel onder zijn =-teken?
+  const is = d.querySelector('.is'), b = is && [...d.querySelectorAll('.breuk')].find(b => is.compareDocumentPosition(b) & 4); if (!b || !b.getClientRects().length) return false;
+  return b.getBoundingClientRect().top >= is.getBoundingClientRect().bottom - 3;
+}
 function rijIndeling(root = vel) {
   const sPas = Math.max(0.12, (bordB() - (bordB() > 900 ? 40 : 12)) / VELB);
   const hoog = bord.clientHeight / sPas - 120;
@@ -8717,7 +8723,7 @@ function rijIndeling(root = vel) {
       }
       const alleen = !reken || !reken.querySelector('.stap');   // geen tekst ernaast: de figuren krijgen de hele breedte
       let ruimte = alleen ? B - 50 : Math.max(0.33 * B, Math.min(0.5 * B, 0.7 * w), Math.min(0.55 * B, B - 24 - nodig - 30));
-      if (!alleen && !breed && gs.length === 1) { const cr = [...reken.querySelectorAll('.stap > div')].filter(cosRegel); if (cr.length) { reken.classList.add('meet'); const n = Math.max(...cr.map(d => { const q = d.style.whiteSpace; d.style.whiteSpace = 'nowrap'; const b = document.createRange(); b.selectNodeContents(d); const z = d.getBoundingClientRect().width / (d.offsetWidth || 1) || 1, w = b.getBoundingClientRect().width / z; d.style.whiteSpace = q; return w; })) + 26; reken.classList.remove('meet'); ruimte = Math.max(.34 * B, Math.min(ruimte, B - 54 - n)); } }   // de cosinusregel blijft heel: de figuur maakt plaats
+      if (!alleen && !breed && gs.length === 1) { const cr = [...reken.querySelectorAll('.stap > div')].filter(d => cosRegel(d) || woordBreuk(d)); if (cr.length) { reken.classList.add('meet'); const n = Math.max(0, ...cr.map(d => { const q = d.style.whiteSpace; d.style.whiteSpace = 'nowrap'; const b = document.createRange(); b.selectNodeContents(d); const z = d.getBoundingClientRect().width / (d.offsetWidth || 1) || 1, w = b.getBoundingClientRect().width / z; d.style.whiteSpace = q; return cosRegel(d) || w + 26 <= .66 * B - 54 ? w : 0; })) + 26; reken.classList.remove('meet'); ruimte = Math.max(.34 * B, Math.min(ruimte, B - 54 - n)); } }   // de cosinusregel blijft heel: de figuur maakt plaats
       // een figuur met een schuifregelaar (animatie) houdt zijn eigen grootte, anders worden de letters te klein
       if (!alleen && gs.length === 1 && gs[0].dataset.schuif) ruimte = Math.max(ruimte, Math.min(w, 0.56 * B));
       if (!alleen && gs.length === 1 && gs[0].classList.contains('weeg')) ruimte = Math.max(ruimte, Math.min(w, 0.55 * B, B - 24 - nodig - 30));   // de weegschaal zo groot als kan
@@ -8750,7 +8756,7 @@ function rijIndeling(root = vel) {
   root.querySelectorAll('.uitwerking .rij:not(.breed)').forEach(rij => {
     const figs = rij.querySelector(':scope > .figs'), reken = rij.querySelector(':scope > .reken'); if (!figs || !reken) return;
     const R = reken.getBoundingClientRect().right + 3, rg = document.createRange();
-    const uit = [...reken.querySelectorAll('.stap > div')].some(d => { rg.selectNodeContents(d); return rg.getBoundingClientRect().right > R; });
+    const uit = [...reken.querySelectorAll('.stap > div')].some(d => { rg.selectNodeContents(d); return rg.getBoundingClientRect().right > R || woordBreuk(d) && breukLos(d); });
     if (!uit) return;
     rij.classList.add('breed'); figs.style.maxWidth = 'none';
     figs.querySelectorAll('svg.grafiek').forEach(g => { g.style.width = ''; g.style.height = ''; });
