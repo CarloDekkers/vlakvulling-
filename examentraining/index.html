@@ -187,6 +187,8 @@ body:not(.streep) #vel{background:transparent;box-shadow:none}body:not(.streep) 
 .vraag,.uitwerking{font-family:"Times New Roman",Times,"STIX Two Text","Liberation Serif","Noto Serif",serif;font-size:31px}
 i.v{font-style:italic;padding-right:.05em}
 .tk{display:inline-block;width:.72em;height:.72em;vertical-align:-.03em;margin:0 .04em 0 .02em;overflow:visible}
+/* ∠S en △ABC: het teken staat in de ruimte voor de letter. Zo is het één woord en kan geen enkele browser het afbreken (Safari deed dat wel, ook met nowrap) */
+.tkn{position:relative;padding-left:.78em}.tkn>.tk{position:absolute;left:.02em;bottom:.186em;margin:0}
 b.dlk{font-style:normal}b.dlt{display:inline-block;width:1.2em;margin-left:-1.2em;font-weight:700}.dlr,.dlv{padding-left:1.2em}.dlr.dlwit{margin-top:.7em}
 b.dl{font-weight:700;margin-right:.45em}
 span.kader{font-weight:700}
@@ -1152,7 +1154,7 @@ function fmt(s) {
   h = h.replace(/[\u0012-\u0016]/g, c => `<span class="k-${'rood blauw groen oranje paars'.split(' ')[c.charCodeAt(0) - 0x12]}">`).replace(/\u001c/g, '<span class="weg">').replace(/\u0011/g, '</span>');
   h = h.replace(/\u0006(.)/, '<span class="is">$1</span>');
   while (/\u0004/.test(h)) h = h.replace(/\u0004(\d+)\u0005/g, (m, i) => blok[i]);
-  h = h.replace(/(<svg class="tk"(?:(?!<\/svg>)[\s\S])*<\/svg>)(<i class="v">[^<]*<\/i>)/g, '<span class="nw">$1$2</span>');   // △ABC en ∠A niet afbreken
+  h = h.replace(/(<svg class="tk"(?:(?!<\/svg>)[\s\S])*<\/svg>)(<i class="v">[^<]*<\/i>)/g, '<span class="nw tkn">$1$2</span>');   // △ABC en ∠A niet afbreken
   h = h.replace(/\u001a/g, '<span class="nw">').replace(/\u001b/g, '</span>');
   // −1⅚π, ¾√3 en 26,56...° niet midden in afbreken
   h = h.replace(/(−?\d*)\u2060?(<span class="breuk gemengd"><span>[^<]*<\/span><span>[^<]*<\/span><\/span>)\u2060?(π|√|<i class="v">[^<]*<\/i>)?/g, (m, v, br, n) => (v || n) ? `<span class="nw">${v}${br}${n || ''}</span>` : m)
