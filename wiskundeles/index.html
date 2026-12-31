@@ -541,7 +541,7 @@ svg.grafiek{display:block;margin:8px 0;font-family:Nunito,system-ui,sans-serif}
 svg.grafiek:not(.gr) text{stroke:none}   /* geen witte rand om getallen en letters: de tekst staat vrij van de lijnen */
 svg.grafiek g.pweg{transition:opacity .3s}svg.grafiek g.pweg.weg{text-decoration:none;opacity:0;transition:opacity 1.4s 3s}.zien svg.grafiek g[data-stap] .kromme{transition-duration:2.6s}
 .ivl,.witv,.abcm,.planm{display:none}.plan-nu{color:#1f5fd1;animation:planknip 1.5s ease .25s}.plan-eind{animation:planknip 1.5s ease .25s,plankleur 5s}@keyframes planknip{0%,40%,80%{opacity:1}20%,60%{opacity:.25}}@keyframes plankleur{0%,80%{color:#1f5fd1}}.abcw{position:relative;visibility:hidden}.abco{position:absolute!important;left:0;top:0;margin:0!important;width:max-content;visibility:visible}.abcf{position:absolute;left:0;top:0;visibility:visible;white-space:nowrap;pointer-events:none;z-index:3}.abcs{display:inline-block;position:relative;white-space:nowrap;transition:width .35s,color .5s}.abcl{position:absolute;left:0;top:0;transition:opacity .2s}.abcv{opacity:0;transition:opacity .2s}.abcs.vol>.abcl{opacity:0}.abcs.vol>.abcv{opacity:1}.stap>div:has(>.witv){margin-top:1.1em}.ivr>span{transition:opacity .45s}.ivr>span+span{transition-delay:1.3s}.ivr:not(.nu)>span{opacity:0;transition:none}
-svg.grafiek .mee text,svg.grafiek .fmi{white-space:pre}
+svg.grafiek .mee text,svg.grafiek .fmi{white-space:pre}.blok svg text.nogniet{visibility:hidden!important}
 svg.grafiek:not(.gr) text:not(.pt-info):not(.kinfo):not(.gt):not(.gvb):not(.zt){font-family:"Times New Roman",Times,"STIX Two Text","Liberation Serif","Noto Serif",serif;font-weight:400}
 svg.grafiek .zg *{vector-effect:non-scaling-stroke}
 svg.grafiek .kromme{fill:none;stroke-width:4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
@@ -9407,12 +9407,40 @@ function vraagKleurZet(el, o, n, anim) {
   for (const q of el._vk) { if (q.zet) q.zet(); const w = iv.get(q.van), uit = w != null && (q.kn == null || q.kn < w) && n > w; q.els.forEach(e => e.classList.toggle('aan', n > q.van && n <= q.tot && !uit)); q.voor.forEach(s => s.classList.toggle('dkuit', n > q.tot)); const k = [...q.els.filter(e => e.matches('.vkn')), ...q.doel]; k.forEach(e => e.classList.remove('vkknip'));
     if (anim && q.kn != null && n === q.kn + 1 && k.length) { void el.offsetWidth; k.forEach(e => e.classList.add('vkknip')); } }
 }
+// een nieuw getal komt pas in de figuur als het ook in de regel ernaast staat (en die regel zo ver geschreven is), niet al ervoor
+function laterGetal(el, stappen, n, aan) {
+  clearTimeout(el._lg); el.querySelectorAll('svg text.nogniet').forEach(t => t.classList.remove('nogniet'));
+  if (!aan || !stappen.length) return;
+  const BR = { '½': '12', '⅓': '13', '⅔': '23', '¼': '14', '¾': '34', '⅕': '15', '⅛': '18' }, nm = q => q.replace(/[\u2060\u200b\s]/g, '').replace(/−/g, '-').replace(/[½⅓⅔¼¾⅕⅛]/g, c => BR[c]).replace(/[⁰¹²³⁴-⁹]/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).replace(/[₀-₉]/g, c => c.charCodeAt(0) - 8320).replace(/[⁄√°]/g, '');
+  const lees = () => { const zc = new Map(); let t = '', z = '', k;   // de tekst van de regel, met per teken of het al te zien is
+    const zie = e => { if (!e || e === el) return true; if (zc.has(e)) return zc.get(e); const c = getComputedStyle(e), v = c.display !== 'none' && c.visibility !== 'hidden' && +c.opacity > .5 && zie(e.parentElement); zc.set(e, v); return v; };
+    for (const stap of stappen) for (const w = document.createTreeWalker(stap, 4); k = w.nextNode();) { if (k.parentElement.closest('svg,.gvm')) continue; const q = nm(k.data); t += q; z += (zie(k.parentElement) ? '1' : '0').repeat(q.length); } return [t, z]; };
+  const [T] = lees(); if (!T) return;
+  const bron = new Set(stappen.flatMap(s => [...s.querySelectorAll('.gvm[data-vl]')]).filter(m => !/^\s*toon\b/.test(m.dataset.vl)).flatMap(m => m.dataset.vl.split(/[^A-Za-z0-9_']+/))), om = q => q.split('').reverse().join(''), id = t => t.dataset.zy ? t.dataset.zy.split('').sort().join('') : t.dataset.hn || '', groep = t => { const g = t.closest('[data-stap]'); return g ? +g.dataset.stap : -1; };
+  const wacht = [], RM = stappen.flatMap(s => [...s.querySelectorAll('.gvm[data-rm]')]).flatMap(m => [...m.dataset.rm.matchAll(/([A-Z]{2})\s*=\s*([^\s;]+?)(?=,\s|\s*;|\s*$)/g)]).filter(q => !q[2].includes('?')).map(q => q[1]);   // RM: in een ruimtefiguur wordt het getal pas straks getekend
+  const rmT = (z, uit) => el.querySelectorAll(`.stap.zien svg.rfig text[data-zy="${z}"],.stap.zien svg.rfig text[data-zy="${om(z)}"]`).forEach(t => t.classList.toggle('nogniet', !uit));
+  const nieuw = [...el.querySelectorAll('.stap.zien svg text.gvb[data-z]:not(.wacht)')].filter(t => !stappen.includes(t.closest('.stap')) && t._vorig != null && t._vorig !== t.textContent).concat([...el.querySelectorAll('.stap.zien svg.rfig text[data-zy]')].filter(t => !stappen.includes(t.closest('.stap')) && el._rz && !el._rz.has(t.dataset.zy + t.textContent)));   // gelijkvormige driehoeken: het getal of de x bij een zijde verandert of komt erbij
+  [...el.querySelectorAll(`svg.grafiek .fv.nu[data-stap="${n - 1}"] text:is([data-zy],[data-hn])`), ...nieuw].forEach(t => { const z = t.dataset.zy || t.dataset.hn || t.dataset.z, w = nm(t.textContent); if (!/[\dx]/.test(w) || w.includes('?') || /[₀-₉]/.test(t.textContent) || bron.has(z) || bron.has(om(z)) || t.dataset.hn && bron.has(z[1])) return;
+    if ([...t.ownerSVGElement.querySelectorAll('text:is([data-zy],[data-hn])')].some(o => o !== t && groep(o) < n - 1 && id(o) === id(t) && nm(o.textContent) === w)) return;   // stond er al
+    const kort = w.replace(/\.{2,}$|…$/, ''), re = new RegExp('(?<![\\d,])' + kort.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (kort === w ? '(?!\\d|,\\d)' : ''), 'g'); let m = [...T.matchAll(re)].pop(), eind = m && m.index + kort.length;
+    if (!m && /^\d+,\d+$/.test(w)) { const g = +w.replace(',', '.'), f = .5 * 10 ** -w.split(',')[1].length + 1e-9; m = [...T.matchAll(/\d+,\d+/g)].filter(q => Math.abs(q[0].replace(',', '.') - g) <= f * 1.02 + (/^\.{2}/.test(T.slice(q.index + q[0].length)) ? f / 5 : 0)).pop(); eind = m && m.index + m[0].length; }   // in de regel met meer decimalen
+    if (m) wacht.push([t, m.index, eind]); });
+  RM.forEach(z => { if (/\d/.test(T) && !bron.has(z) && !bron.has(om(z))) wacht.push([z, 0, T.length]); });
+  if (!wacht.length) return;
+  const zetT = (t, uit) => typeof t === 'string' ? rmT(t, uit) : t.classList.toggle('nogniet', !uit); wacht.forEach(([t]) => zetT(t));
+  const t0 = performance.now(), schrijf = Math.max(...stappen.map(s => s.classList.contains('schrijf') ? parseFloat(s.style.getPropertyValue('--duur')) * 1000 || 0 : 0));
+  const kijk = () => { if (!el.isConnected) return; const [, z] = lees(), na = performance.now() - t0;
+    for (let i = wacht.length - 1; i >= 0; i--) { const [t, a, b] = wacht[i]; if (na > 15000 || na >= Math.max(150, schrijf * Math.min(1, b / T.length + .1)) && !z.slice(a, b).includes('0')) { zetT(t, true); wacht.splice(i, 1); } else if (typeof t === 'string') zetT(t); }
+    if (wacht.length) el._lg = setTimeout(kijk, RM.length ? 15 : 70); };
+  el._lg = setTimeout(kijk, 70);
+}
 function zetStap(b, n, anim = true) {
   if (inst.vraagVast) { requestAnimationFrame(() => vraagVastBij(true)); setTimeout(() => vraagVastBij(true), 700); }   // ook de figuur in de vraag kan veranderen
   const el = blokEl(b.id); if (!el) return;
   balKlaar();
   const st = el.querySelectorAll('.stap'), tot = telStappen(el); n = Math.max(0, Math.min(tot, n)); const vooruit = anim && n > (b.stap || 0), terug = n < (b.stap || 0); b.stap = n; const opg = b.soort === 'opgave' ? zoekOpgave(b.ref) : null, stil = !!(opg && opg.schakel && !b.anim); el.classList.toggle('stil', stil); if (b.soort === 'opgave') { vraagKleurZet(el, opg, n, vooruit && !stil); opgaveFiguurZet(el, opg, n, stil || !anim || ZACHT); }
   clearTimeout(el._gvw); const gvLaat = [];
+  el.querySelectorAll('.stap svg text.gvb[data-z]').forEach(t => { t._vorig = !t.closest('.stap.zien') ? null : t.classList.contains('wacht') || +getComputedStyle(t).opacity < .1 ? '' : t.textContent; }); el._rz = new Set([...el.querySelectorAll('.stap.zien svg.rfig text[data-zy]')].map(t => t.dataset.zy + t.textContent));
   const gvNu = [];   // gelijkvormig: welke tik van de figuur (1 getallen, 2 hoeken, 3 schuiven)
   const figs = [...el.querySelectorAll('.stap svg[data-fase]')].map(svg => ({ svg, i: +svg.closest('.stap').dataset.i }));
   figs.forEach(({ svg, i }, k) => {
@@ -9468,9 +9496,9 @@ function zetStap(b, n, anim = true) {
   weegZet(el, n, anim); planZet(el, n, anim && !stil && !terug);
   ruimteZet(el, n, vooruit, stil);
   el.querySelectorAll('.bogr[data-beweeg]').forEach(b => { if (b.parentElement._eq) bogStand(b.parentElement); });
-  if (gvLaat.length) { const T0 = Date.now(), regel = [...(st[n - 1] ? st[n - 1].children : [])].filter(d => d.textContent.trim() && !d.querySelector('.gvm,svg.grafiek')).pop();   // wacht op de regel zelf
+  if (gvLaat.length) { const T0 = Date.now(), SN = [...st].filter(s => +s.dataset.i === n - 1), regel = SN.flatMap(s => [...s.children]).filter(d => d.textContent.trim() && !d.querySelector('.gvm,svg.grafiek')).pop();   // wacht op de regel zelf
     const zicht = d => { for (let q = d; q && q !== el; q = q.parentElement) { const c = getComputedStyle(q); if (c.visibility === 'hidden' || +c.opacity < .6) return false; } return true; };
-    const kijk = () => { if (!regel || Date.now() - T0 > 6000 || Date.now() - T0 > 250 && zicht(regel)) gvLaat.forEach(f => f()); else el._gvw = setTimeout(kijk, 80); }; el._gvw = setTimeout(kijk, 80); }
+    const min = Math.max(250, ...SN.map(s => s.classList.contains('schrijf') ? parseFloat(s.style.getPropertyValue('--duur')) * 950 || 0 : 0)), kijk = () => { if (!regel || Date.now() - T0 > 15000 || Date.now() - T0 > min && zicht(regel)) gvLaat.forEach(f => f()); else el._gvw = setTimeout(kijk, 80); }; el._gvw = setTimeout(kijk, 80); }
   for (const svg of gvNu) if (svg.closest('.stap.zien')) startAnim(svg, !anim);
   el.querySelectorAll('svg.grafiek g[data-stap]').forEach(g => g.classList.toggle('nu', n > +g.dataset.stap));   // pas zichtbaar vanaf die stap
   el.querySelectorAll('.ivr[data-stap],.vhg[data-stap],.tpg[data-stap],.tpp[data-stap],.vtab.tlater[data-stap],.dlx[data-stap],.optil[data-stap],.mcg[data-stap],.tl2[data-stap]').forEach(g => g.classList.toggle('nu', n > +g.dataset.stap));
@@ -9494,6 +9522,7 @@ function zetStap(b, n, anim = true) {
   hoekKnipper(el, n, !anim || stil || ZACHT); roosterStap(el, n, vooruit && !stil && !ZACHT);
   if (vooruit && !stil) ruimteVlieg(el, n);
   if (vooruit && !stil && !ZACHT && !balNu) termVlieg(el, n);
+  laterGetal(el, [...st].filter(s => +s.dataset.i === n - 1), n, vooruit && !stil && !ZACHT);
   if (vooruit && !stil) new Set([...el.querySelectorAll(`g.kr.fv[data-stap="${n - 1}"]`)].map(g => g.ownerSVGElement)).forEach(s => krimpSpeel(s, n - 1));
   const t = el.querySelector('.teller'); if (t) t.textContent = `${n}/${tot}`;
   const v = el.querySelector('[data-k="verder"]'); if (v) v.disabled = n >= tot;
