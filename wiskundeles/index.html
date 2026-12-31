@@ -9004,7 +9004,10 @@ function naFiguur(root = vel) {
     if (nl > 0) k = nl;   // de markering gaat voor
     else if (k < 0) return;
     // een berekening niet halverwege splitsen: vervolgregels (= …) blijven bij de rest naast de figuur
-    let breder = false; const vervolg = d => { const r = d.querySelector(':scope > div'), e = r && r.firstElementChild;
+    let breder = false;   // een vergelijking met x die nog doorloopt (haakjes, samennemen, abc-formule) blijft bij elkaar: nooit halverwege naar links
+    const zin = d => [...d.children].find(q => !q.classList.contains('gvm') && q.textContent.trim() && !q.querySelector(':scope > .bogr, :scope > .bogv')), alsX = d => { const q = d && zin(d), e = q && [...q.childNodes].find(n => n.nodeType === 3 ? n.data.trim() : !n.matches('.uitl-m, .gvm')); return !!e && e.nodeType === 1 && !e.matches('.kader') && !!q.querySelector('.is') && [...q.querySelectorAll('i.v')].some(v => /^[a-z]$/.test(v.textContent)); };
+    const vergel = d => { if (d.querySelector(':scope > .bogna, .bogr, .abcm, .pso, .ontb')) { const q = zin(d); return !q || q.scrollWidth <= q.clientWidth + 1; } if (!alsX(d)) return false; let v = d.previousElementSibling; while (v && leeg(v)) v = v.previousElementSibling; const q = zin(d); return !!v && (alsX(v) || !!v.querySelector('.bogr, .abcm, .vgl, .pso, .ontb')) && q.scrollWidth <= q.clientWidth + 1; };
+    const vervolg = d => { if (vergel(d)) return true; const r = d.querySelector(':scope > div'), e = r && r.firstElementChild;
       return !!e && (e.classList.contains('kvs') || e.classList.contains('keten') && e.firstElementChild && e.firstElementChild.classList.contains('spook') || e.classList.contains('vgl') && e.classList.contains('vv') || e.classList.contains('uitl-m') && (breder || past(r))); };   // ook een |-regel: die hoort onder de regel erboven (als hij naast de figuur past)
     const past = r => { if (r.scrollWidth > r.clientWidth + 1) return false;   // niet breder dan de kolom en op één regel
       const rg = document.createRange(); rg.selectNodeContents(r); const rs = [...rg.getClientRects()].filter(q => q.width); if (rs.length < 2) return true;
@@ -9016,7 +9019,11 @@ function naFiguur(root = vel) {
     if (k !== nl) { for (let j; (j = door(k)) < st.length && (vervolg(st[j]) || inDeel(st[j]));) k = j + 1;
       const j = door(k); breder = true;   // past het vervolg er niet naast, dan gaat de hele berekening mee naar onder de figuur
       if (j < st.length && vervolg(st[j])) { let b = j; while (b > 0 && (leeg(st[b]) || vervolg(st[b]))) b--; if (b > 0) k = b; } }
+    if (k >= st.length) return;
+    if (k !== nl) { const tk = d => { const q = zin(d); return q ? q.textContent.replace(/[\u2060\u200b]/g, '').trim() : ''; }, L = /^(?:\d\.|SOS|CAS|TOA)/, vor = i => { do i--; while (i > 0 && leeg(st[i])); return i; };   // 'Bekijk △ABC.' en 'In △ABC is' horen bij de regel erna, en een rijtje 1., 2., 3. blijft bij elkaar
+      for (let i = vor(k); i > 0 && (/^(?:Bekijk|In|Nu)\s[^=]*$|^[A-Z][^=]*\s(?:geeft|geldt|is)$/.test(tk(st[i])) || L.test(tk(st[k])) && (L.test(tk(st[i])) || /^Stappenplan/.test(tk(st[i]))) && !zin(st[i]).querySelector('.kader')); i = vor(k)) k = i; }
     if (st.slice(k).every(d => d.querySelector('.kader'))) return;   // alleen het antwoord: dat blijft er ook naast
+    if (k !== nl) { const rest = st.slice(k).filter(d => !leeg(d)); if (rest.length < 4 && rest.every(d => !d.querySelector('svg.grafiek, img, table, .vtab') && [...d.children].every(q => q.scrollWidth <= q.clientWidth + 1))) return; }   // nog een paar regels: die ook
     const na = document.createElement('div'); na.className = 'rij rijna';
     const r = document.createElement('div'); r.className = 'reken'; na.appendChild(r);
     r.append(...st.slice(k)); rij.after(na);
@@ -9398,7 +9405,7 @@ function laterGetal(el, stappen, n, aan) {
   const wacht = [], RM = stappen.flatMap(s => [...s.querySelectorAll('.gvm[data-rm]')]).flatMap(m => [...m.dataset.rm.matchAll(/([A-Z]{2})\s*=\s*([^\s;]+?)(?=,\s|\s*;|\s*$)/g)]).filter(q => !q[2].includes('?')).map(q => q[1]);   // RM: in een ruimtefiguur wordt het getal pas straks getekend
   const rmT = (z, uit) => el.querySelectorAll(`.stap.zien svg.rfig text[data-zy="${z}"],.stap.zien svg.rfig text[data-zy="${om(z)}"]`).forEach(t => t.classList.toggle('nogniet', !uit));
   const nieuw = [...el.querySelectorAll('.stap.zien svg text.gvb[data-z]:not(.wacht)')].filter(t => !stappen.includes(t.closest('.stap')) && t._vorig != null && t._vorig !== t.textContent).concat([...el.querySelectorAll('.stap.zien svg.rfig text[data-zy]')].filter(t => !stappen.includes(t.closest('.stap')) && el._rz && !el._rz.has(t.dataset.zy + t.textContent)));   // gelijkvormige driehoeken: het getal of de x bij een zijde verandert of komt erbij
-  [...el.querySelectorAll(`svg.grafiek .fv.nu[data-stap="${n - 1}"] text:is([data-zy],[data-hn])`), ...nieuw].forEach(t => { const z = t.dataset.zy || t.dataset.hn || t.dataset.z, w = nm(t.textContent); if (!/[\dx]/.test(w) || w.includes('?') || /[₀-₉]/.test(t.textContent) || bron.has(z) || bron.has(om(z)) || t.dataset.hn && bron.has(z[1])) return;
+  [...el.querySelectorAll(`svg.grafiek .fv.nu[data-stap="${n - 1}"] text:is([data-zy],[data-hn])`), ...[...el.querySelectorAll(`svg.grafiek .nu[data-stap="${n - 1}"]:not(.fv) text`)].filter(t => !t.matches('[data-zy],[data-hn]') && /^(?:[A-Z]?\(.*\)|\d+(?:,\d+)?)$/.test(nm(t.textContent))), ...nieuw].forEach(t => { const z = t.dataset.zy || t.dataset.hn || t.dataset.z || '', w = nm(t.textContent); if (!/[\dx]/.test(w) || w.includes('?') || /[₀-₉]/.test(t.textContent) || bron.has(z) || bron.has(om(z)) || t.dataset.hn && bron.has(z[1])) return;
     if ([...t.ownerSVGElement.querySelectorAll('text:is([data-zy],[data-hn])')].some(o => o !== t && groep(o) < n - 1 && id(o) === id(t) && nm(o.textContent) === w)) return;   // stond er al
     const kort = w.replace(/\.{2,}$|…$/, ''), re = new RegExp('(?<![\\d,])' + kort.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (kort === w ? '(?!\\d|,\\d)' : ''), 'g'); let m = [...T.matchAll(re)].pop(), eind = m && m.index + kort.length;
     if (!m && /^\d+,\d+$/.test(w)) { const g = +w.replace(',', '.'), f = .5 * 10 ** -w.split(',')[1].length + 1e-9; m = [...T.matchAll(/\d+,\d+/g)].filter(q => Math.abs(q[0].replace(',', '.') - g) <= f * 1.02 + (/^\.{2}/.test(T.slice(q.index + q[0].length)) ? f / 5 : 0)).pop(); eind = m && m.index + m[0].length; }   // in de regel met meer decimalen
