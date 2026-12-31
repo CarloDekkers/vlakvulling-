@@ -7119,7 +7119,7 @@ function gelijkvormigSVG(regel) {
   const delen = regel.split(';').map(x => x.trim()).filter(Boolean);
   const PUNT = /([A-Z](?:'|_\d)?)\s*\(\s*(-?[\d.]+)\s*[,;]\s*(-?[\d.]+)\s*\)/g;
   const xy = {}; for (const q of (delen.shift() || '').matchAll(PUNT)) xy[q[1]] = [+q[2], -q[3]];   // y naar beneden
-  let T1, T2, recht = null, enkel = false, zijden = false; const metLetters = delen.includes('letters'); const nummers = [], ookRecht = [], vastePlek = {}, later = new Set(), plusPijl = new Set(), zl = [], hoeken = [], extra = [], keus = {}, evw = [];
+  let T1, T2, recht = null, enkel = false, groter = false, zijden = false; const metLetters = delen.includes('letters'); const nummers = [], ookRecht = [], vastePlek = {}, later = new Set(), plusPijl = new Set(), zl = [], hoeken = [], extra = [], keus = {}, evw = [];
   for (const d of delen) { let m;
     if ((m = d.match(/^((?:[A-Z](?:'|_\d)?){3})\s*[~∼]\s*((?:[A-Z](?:'|_\d)?){3})$/))) { T1 = m[1].match(/[A-Z](?:'|_\d)?/g); T2 = m[2].match(/[A-Z](?:'|_\d)?/g); }
     else if (/^zijden$/i.test(d)) zijden = true;   // met 'gelijkvormig+: knipper zijde AC BC' erna: die zijden knipperen dan in de figuur
@@ -7128,6 +7128,7 @@ function gelijkvormigSVG(regel) {
     else if ((m = d.match(/^ook recht\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(/([A-Z])([A-Z])([A-Z])/g)) ookRecht.push(q.slice(1));   // 'ook recht: ABC': een gegeven rechte hoek die niet bij de twee driehoeken hoort
     else if ((m = d.match(/^nummers?\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(/([A-Z])([A-Z])([A-Z])\s*=\s*(\d)/g)) nummers.push(q.slice(1));   // 'nummers: BAC=1, CAD=2': de cijfers uit de figuur van de opgave; 'hoek: A, C' zonder teken geeft dan gekleurde boogjes
     else if ((m = d.match(/^plek\s*:\s*(.+)$/i))) for (const q of m[1].matchAll(/([A-Z]{1,2})\s*\(\s*(-?[\d.]+)\s+(-?[\d.]+)\s*\)/g)) vastePlek[[...q[1]].sort().join('')] = [+q[2], +q[3]];   // 'plek: S(-38 -8)': de letter op dezelfde plek als in de figuur van de opgave
+    else if (/^groter$/i.test(d)) groter = true;   // een platte figuur met een kort stukje erin: minder lege ruimte ertussen, dus grotere driehoeken
     else if (/^enkel$/i.test(d)) enkel = true;   // de driehoeken schuiven niet uit elkaar: alleen de figuur, op volle breedte
     else if ((m = d.match(/^recht(?:e hoek)?\s*:\s*([A-Z](?:'|_\d)?)/i))) recht = m[1];
     else if ((m = d.match(/^hoek(?:en)?\s*:\s*(.+)$/i))) for (const h of m[1].split(/,(?!\d)/)) { const q = h.trim().match(/^([A-Z](?:'|_\d)?)\s*(?:=\s*(.+))?$/); if (q) { if (!recht && /^90\s*°?$/.test((q[2] || '').trim())) recht = q[1]; else hoeken.push([q[1], q[2] ? q[2].trim() : '']); } }
@@ -7174,10 +7175,10 @@ function gelijkvormigSVG(regel) {
   const breed = t => 21 * 0.58 * String(t).replace(/[{}]/g, '').length, naast = (T, z, rechts) => { const d = doos(z), kant = rechts ? d[2] : d[0], tol = 0.04 * bw(d);
     return Math.max(0, ...zl.map(([a, b, t]) => { const i = T.indexOf(a), j = T.indexOf(b); return i >= 0 && j >= 0 && Math.abs(z[i][0] - kant) <= tol && Math.abs(z[j][0] - kant) <= tol ? breed(t) : 0; })); };
   const rand = Math.max(...[T1, T2].map(T => Math.max(0, ...zl.map(([a, b, t]) => T.includes(a) && T.includes(b) && Math.abs(xy[a][0] - d0[2]) <= 0.02 * bw(d0) && Math.abs(xy[b][0] - d0[2]) <= 0.02 * bw(d0) ? breed(t) : 0))));
-  const m = metPijl ? 96 : 54, g = Math.max(104, ...[[rand, naast(T1, z1, false)], [naast(T1, z1, true), naast(T2, r2, false)]].map(([p, q]) => p && q ? p + q + 34 : 0));
+  const mh = metPijl ? 96 : 54, m = groter ? 58 : mh, g = Math.max(groter ? 84 : 104, ...[[rand, naast(T1, z1, false)], [naast(T1, z1, true), naast(T2, r2, false)]].map(([p, q]) => p && q ? p + q + 34 : 0));
   const k = enkel ? Math.min((1040 - 2 * m) / Math.max(bw(d0), 1e-6), 300 / Math.max(bh(d0), 1e-6))
     : Math.min((1040 - 2 * m - 2 * g) / Math.max(bw(d0) + bw(d1) + bw(d2), 1e-6), 300 / Math.max(bh(d0), bh(d1), bh(d2), 1e-6));
-  const H = (enkel ? bh(d0) : Math.max(bh(d0), bh(d1), bh(d2))) * k + 2 * m, yc = H / 2;
+  const H = (enkel ? bh(d0) : Math.max(bh(d0), bh(d1), bh(d2))) * k + 2 * mh, yc = H / 2;
   const S = p => [m + (p[0] - d0[0]) * k, yc + (p[1] - (d0[1] + d0[3]) / 2) * k];
   const s1x = m + bw(d0) * k + g, s2x = s1x + bw(d1) * k + g, W = enkel ? m + bw(d0) * k + m : s2x + bw(d2) * k + m;
   const P1 = z1.map(S), P2 = z2.map(S), C1 = zw(P1), C2 = zw(P2);
@@ -7205,12 +7206,13 @@ function gelijkvormigSVG(regel) {
   // een boogje op dezelfde plek als een rechte hoek (van de andere driehoek) wordt groter, zodat ze niet samenvallen; het overeenkomstige boogje ook
   const boogGroot = hi => { if (!recht || !T1.includes(recht)) return 0; const ri = T1.indexOf(recht), i = T1.indexOf(hoeken[hi][0]); if (i < 0 || i === ri) return 0;
     return [P1, P2].some(A => [P1, P2].some(B => Math.hypot(A[i][0] - B[ri][0], A[i][1] - B[ri][1]) < 2)) ? 12 : 0; };
-  const boogjes = []; for (const P of [P1, P2]) hoeken.forEach(([v], hi) => { const i = T1.indexOf(v); if (i >= 0) boogjes.push([P[i], 28 + boogGroot(hi) + 7 * Math.min(hi, 2) + 3]); });
-  const zetBasis = (Pa, Pb, C, t, z) => { const mid = [(Pa[0] + Pb[0]) / 2, (Pa[1] + Pb[1]) / 2], nn = uitN(Pa, Pb, C), [tw, th] = maat(t), u = nrm([Pb[0] - Pa[0], Pb[1] - Pa[1]]), L = Math.hypot(Pb[0] - Pa[0], Pb[1] - Pa[1]);
+  const boogjes = []; for (const P of [P1, P2]) hoeken.forEach(([v], hi) => { const i = T1.indexOf(v); if (i >= 0) boogjes.push([P[i], 28 + boogGroot(hi) + 7 * Math.min(hi, 2) + 3, P[(i + 1) % 3], P[(i + 2) % 3]]); });
+  const inHoek = (q, V, A, B) => { const kr = (a, b) => (a[0] - V[0]) * (b[1] - V[1]) - (a[1] - V[1]) * (b[0] - V[0]), s = Math.sign(kr(A, B)); return s * kr(A, q) > 0 && s * kr(q, B) > 0; };
+  const zetBasis = (Pa, Pb, C, t, z, stuk) => { const mid = [(Pa[0] + Pb[0]) / 2, (Pa[1] + Pb[1]) / 2], nn = uitN(Pa, Pb, C), [tw, th] = maat(t), u = nrm([Pb[0] - Pa[0], Pb[1] - Pa[1]]), L = Math.hypot(Pb[0] - Pa[0], Pb[1] - Pa[1]);
     // ruimte rond de tekst (iets groter gerekend: in beeld worden de getallen wat groter): tot de andere lijnen, de boogjes en de getallen die er al staan
     const vrij = q => { const hw = 1.15 * tw / 2, hh = 1.15 * th / 2; let r = 40;
       for (const sg of segs0) { if (opLijn(sg, Pa, Pb)) continue; const v = nrm([sg[1][0] - sg[0][0], sg[1][1] - sg[0][1]]); r = Math.min(r, dSeg(q, sg[0], sg[1]) - (Math.abs(v[1]) * hw + Math.abs(v[0]) * hh)); }
-      for (const [V, R] of boogjes) r = Math.min(r, Math.hypot(q[0] - V[0], q[1] - V[1]) - R - Math.max(hw, hh));
+      for (const [V, R, A, B] of boogjes) if (inHoek(q, V, A, B)) r = Math.min(r, Math.hypot(q[0] - V[0], q[1] - V[1]) - R - Math.max(hw, hh));
       for (const w of basis) r = Math.min(r, Math.max(Math.abs(q[0] - w[0]) - (hw + w[6].tw * 0.6), Math.abs(q[1] - w[1]) - (hh + w[6].th * 0.6)));
       return r; };
     // het liefst aan de buitenkant in het midden; zit daar een andere lijn of een boogje vlak langs (ST tussen twee evenwijdige lijnen), dan een stukje erlangs of aan de andere kant
@@ -7218,7 +7220,7 @@ function gelijkvormigSVG(regel) {
     for (const [k, n] of [[0, nn], [1, [-nn[0], -nn[1]]]]) { const af = Math.max(17, 8 + Math.abs(n[0]) * tw / 2 + Math.abs(n[1]) * th / 2);
       for (let d = 0; d <= L * 0.32; d += 4) for (const sg of d ? [1, -1] : [1]) { const q = [mid[0] + sg * d * u[0] + af * n[0], mid[1] + sg * d * u[1] + af * n[1]], vr = vrij(q);
         const sc = vr >= 4 ? k * 18 + d : 1000 - vr; if (!best || sc < best.sc) best = { sc, q, n }; } }
-    if (vastePlek[z]) { best.q = [mid[0] + vastePlek[z][0], mid[1] + vastePlek[z][1]]; best.n = [0, Math.sign(vastePlek[z][1])]; }
+    { const vp = vastePlek[z] || vastePlek[stuk]; if (vp) { best.q = [mid[0] + vp[0], mid[1] + vp[1]]; best.n = [0, Math.sign(vp[1])]; } }
     const q = best.q; if (!basis.some(w => Math.hypot(w[0] - q[0], w[1] - q[1]) < 4)) basis.push([q[0], q[1], t, '#d62f2f', 21, z, { Pa, Pb, n: best.n, tw, th }]); };
   // een getekende lijn die geen zijde is en geen punt ertussen heeft (PQ van een rechthoek): het getal gewoon ernaast, zoals bij een zijde
   const losLijn = (a, b) => !isZijde(a, b) && xy[a] && xy[b] && lijnen.some(l => sk(...l) === sk(a, b)) && !Object.keys(xy).some(v => v !== a && v !== b && inZijde(a, b, v));
@@ -7227,7 +7229,7 @@ function gelijkvormigSVG(regel) {
   for (const [a, b, t] of zl) { if (!isZijde(a, b) || basis.some(u => u[5] === zk(a, b) || u[5] === zk(a, b) + '-rest')) continue;
     const C = middelpunt(a, b), dl = deling(a, b, t);
     if (!dl) zetBasis(S(xy[a]), S(xy[b]), C, t, zk(a, b));
-    else if (dl.soort === 'stuk') zetBasis(S(xy[dl.vrijP]), S(xy[dl.ander]), C, dl.rest, zk(a, b) + '-rest');   // het andere stuk is gegeven: wacht niet op 'gelijkvormig+: RS'
+    else if (dl.soort === 'stuk') zetBasis(S(xy[dl.vrijP]), S(xy[dl.ander]), C, dl.rest, zk(a, b) + '-rest', zk(dl.vrijP, dl.ander));   // het andere stuk is gegeven: wacht niet op 'gelijkvormig+: RS'
     if (dl && (dl.soort === 'pijl' || plusPijl.has(zk(a, b))) && !pijlZ.some(q => q[3] === zk(a, b))) pijlZ.push([a, b, t, zk(a, b)]); }
   // de letters bij de punten: vrij van de lijnen en van de getallen
   const plek0 = labelPlekken(vlak, [...segs0, ...basis.flatMap(([x, y, t]) => { const [tw, th] = maat(t); return [[[x - tw / 2, y], [x + tw / 2, y]], [[x, y - th / 2], [x, y + th / 2]]]; })], [], mid0);
