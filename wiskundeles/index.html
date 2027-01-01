@@ -7210,7 +7210,7 @@ function gelijkvormigSVG(regel) {
   // de figuur zoals in de opgave
   const lijnen = [], sk = (a, b) => [a, b].sort().join('');
   // de breedte en hoogte van een zijdelabel, per teken geschat (vet schreefloos: cijfers en letters ruim een halve letterhoogte, komma en spatie smal)
-  const maat = t => { const kaal = String(t).replace(/\{([^{}/]*)\/([^{}]*)\}/g, '$1').replace(/[_^{}()]/g, ''); return [21 * Math.max(0.6, [...kaal].reduce((s, c) => s + (/[,.\s]/.test(c) ? 0.3 : /[−\-+=]/.test(c) ? 0.62 : 0.58), 0)), 21 * 0.72]; };
+  const maat = t => { const kaal = String(t).replace(/sqrt/g, '√').replace(/\{([^{}/]*)\/([^{}]*)\}/g, '$1').replace(/[_^{}()]/g, ''); return [21 * Math.max(0.6, [...kaal].reduce((s, c) => s + (/[,.\s]/.test(c) ? 0.3 : /[−\-+=]/.test(c) ? 0.62 : 0.58), 0)), 21 * 0.72]; };
   const uitN = (P, Q, C) => { let nn = nrm([-(Q[1] - P[1]), Q[0] - P[0]]); const mid = [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2]; if ((mid[0] - C[0]) * nn[0] + (mid[1] - C[1]) * nn[1] < 0) nn = [-nn[0], -nn[1]]; return nn; };
   const middelpunt = (a, b) => { const T = T1.includes(a) && T1.includes(b) ? [P1, C1] : [P2, C2]; return T[1]; };
   const vlak = Object.keys(xy).map(n => ({ n, p: S(xy[n]), w: 23 * 0.62 * n.replace(/['_\d]/g, '').length + (/'/.test(n) ? 5 : 0), h: 23 * 0.74 }));
@@ -7285,17 +7285,19 @@ function gelijkvormigSVG(regel) {
   // zijden waar een lijn dwars doorheen loopt: de pijl vlak langs de zijde (over die lijn heen) en precies even lang; het getal waar de meeste ruimte is.
   // Alle keuzes van de kanten samen proberen, zodat twee pijlen en hun getallen elkaar niet in de weg zitten
   const hoekV = [P1, P2].flatMap(X => [...hoeken.map(([v]) => [v, 46]), ...(recht ? [[recht, 30]] : [])].map(([v, r]) => [T1.indexOf(v), r]).filter(q => q[0] >= 0).map(([i, r]) => { const V = X[i], b = nrm([1, 2].map(j => nrm([X[(i + j) % 3][0] - V[0], X[(i + j) % 3][1] - V[1]])).reduce((x, y) => [x[0] + y[0], x[1] + y[1]])); return [V[0] + b[0] * r * .55, V[1] + b[1] * r * .55, r * .45]; }));
-  const dwarsPlek = ([a, b, t, z], kant, al) => { const P = S(xy[a]), Q = S(xy[b]), n0 = uitN(P, Q, middelpunt(a, b)), nn = [kant * n0[0], kant * n0[1]], [tw, th] = maat(t), hw = 1.25 * Math.max(tw, 34) / 2, hh = 1.25 * th / 2;
+  const ruimM = t => { const [w, h] = maat(t); return [/sqrt|√/.test(t) ? 2 * w : w, h]; };
+  const dwarsPlek = ([a, b, t, z], kant, al) => { const P = S(xy[a]), Q = S(xy[b]), n0 = uitN(P, Q, middelpunt(a, b)), nn = [kant * n0[0], kant * n0[1]], wtl = /sqrt|√/.test(t), [tw0, th] = maat(t), tw = tw0 * (wtl ? 2 : 1), hw = 1.25 * Math.max(tw, 34) / 2, hh = 1.25 * th / 2;
     const Ln = Math.hypot(Q[0] - P[0], Q[1] - P[1]) || 1, u = [(Q[0] - P[0]) / Ln, (Q[1] - P[1]) / Ln], ander = segs0.filter(sg => !opLijn(sg, P, Q)), voet = d => [P[0] + d * u[0], P[1] + d * u[1]], op = d => [P[0] + d * u[0] + 14 * nn[0], P[1] + d * u[1] + 14 * nn[1]];
     const d1 = 0, d2 = Ln; let best = null;   // de pijl is altijd even lang als het lijnstuk
     const A = op(d1), B = op(d2), langs = (c, w, h, p, q) => { const v = nrm([q[0] - p[0], q[1] - p[1]]); return dSeg(c, p, q) - (Math.abs(v[1]) * w + Math.abs(v[0]) * h); };
-    const door = al.filter(q => langs(q.tx, .6 * maat(q.t)[0], .6 * maat(q.t)[1], A, B) < 3).length + basis.filter(w => langs(w, .6 * w[6].tw, .6 * w[6].th, A, B) < 2).length + .7 * hoekV.filter(h => dSeg(h, A, B) < h[2] + 1).length;   // de pijl door een getal dat er al staat
+    const door = al.filter(q => langs(q.zx, .6 * ruimM(q.t)[0], .6 * ruimM(q.t)[1], A, B) < 3).length + basis.filter(w => langs(w, .6 * w[6].tw, .6 * w[6].th, A, B) < 2).length + .7 * hoekV.filter(h => dSeg(h, A, B) < h[2] + 1).length;   // de pijl door een getal dat er al staat
     for (let f = .2; f < .81; f += .05) { const m = voet(Ln * f), ex = Math.max(14, 6 + Math.abs(nn[0]) * tw / 2 + Math.abs(nn[1]) * th / 2), tx = [m[0] + ex * nn[0], m[1] + ex * nn[1]]; let r = 14;
       for (const sg of [...ander, ...al.map(q => [q.A, q.B])]) r = Math.min(r, langs(tx, hw, hh, sg[0], sg[1]));
       for (const h of hoekV) r = Math.min(r, Math.max(Math.abs(tx[0] - h[0]) - hw, Math.abs(tx[1] - h[1]) - hh) - h[2]);
-      for (const [x, y, w, h] of [...basis.map(w => [w[0], w[1], 1.25 * w[6].tw, 1.25 * w[6].th]), ...al.map(q => [...q.tx, ...maat(q.t).map(v => 1.25 * v)]), ...vlak.map(v => [...plek0[v.n], 1.1 * v.w, 1.1 * v.h])]) r = Math.min(r, Math.max(Math.abs(tx[0] - x) - hw - w / 2, Math.abs(tx[1] - y) - hh - h / 2));
-      const sc = r * 10 - Math.abs(f - .5) * 60 - (kant < 0 ? 40 : 0) - al.reduce((s, q) => s + Math.max(0, 130 - Math.hypot(q.tx[0] - tx[0], q.tx[1] - tx[1])) * 2, 0) - door * 150 - (ander.some(sg => snijdt(m, tx, sg[0], sg[1])) ? 500 : 0);
-      if (!best || sc > best.sc) best = { sc, z, A, B, t, tx, P, Q, off: 14, open: [tw / 2 + 5, th / 2 + 4] }; }
+      for (const [x, y, w, h] of [...basis.map(w => [w[0], w[1], 1.25 * w[6].tw, 1.25 * w[6].th]), ...al.map(q => [...q.zx, ...ruimM(q.t).map(v => 1.25 * v)]), ...vlak.map(v => [...plek0[v.n], 1.1 * v.w, 1.1 * v.h])]) r = Math.min(r, Math.max(Math.abs(tx[0] - x) - hw - w / 2, Math.abs(tx[1] - y) - hh - h / 2));
+      const sc = r * 10 - Math.abs(f - .5) * 60 - (kant < 0 ? 40 : 0) - al.reduce((s, q) => s + Math.max(0, 130 - Math.hypot(q.zx[0] - tx[0], q.zx[1] - tx[1])) * 2, 0) - door * 150 - (ander.some(sg => snijdt(m, tx, sg[0], sg[1])) ? 500 : 0);
+      const ew = Math.max(14, 7 + Math.abs(nn[0]) * tw0 * .57 + Math.abs(nn[1]) * th * .6);   // een wortel: met het wortelteken in de opening van de pijl, vlak naast de lijn
+      if (!best || sc > best.sc) best = { sc, z, A, B, t, zx: tx, tx: wtl ? [m[0] + ew * nn[0], m[1] + ew * nn[1]] : tx, wtl, P, Q, off: 14, open: [tw / 2 + 5, th / 2 + (wtl ? 8 : 4)] }; }
     return best; };
   if (dwars.length) { let top = null;
     const orden = dwars.length === 2 ? [dwars, [dwars[1], dwars[0]]] : [dwars];
@@ -7406,7 +7408,7 @@ function gelijkvormigSVG(regel) {
       if ((mid[0] - C[0]) * nn[0] + (mid[1] - C[1]) * nn[1] < 0) nn = [-nn[0], -nn[1]];
       // afstand tot de zijde: genoeg voor de breedte van de tekst, zodat 'x + 2' naast een schuine zijde niet over de lijn valt (net als bij driehoek:)
       // de breedte van de tekst per teken geschat (vet schreefloos: cijfers en letters ruim een halve letterhoogte, komma en spatie smal)
-      const kaal = String(t).replace(/\{([^{}/]*)\/([^{}]*)\}/g, (_, p, q) => '.'.repeat(Math.ceil((0.36 * (p + q).length + 0.15) / 0.3))).replace(/[_^{}()]/g, ''), tw = 21 * Math.max(0.6, [...kaal].reduce((s, c) => s + (/[,.\s]/.test(c) ? 0.3 : /[−\-+=]/.test(c) ? 0.62 : 0.58), 0)), th = 21 * 0.72;
+      const kaal = String(t).replace(/sqrt/g, '√').replace(/\{([^{}/]*)\/([^{}]*)\}/g, (_, p, q) => '.'.repeat(Math.ceil((0.36 * (p + q).length + 0.15) / 0.3))).replace(/[_^{}()]/g, ''), tw = 21 * Math.max(0.6, [...kaal].reduce((s, c) => s + (/[,.\s]/.test(c) ? 0.3 : /[−\-+=]/.test(c) ? 0.62 : 0.58), 0)), th = 21 * 0.72;
       const nf = j ? nrm(mul(M1, nn)) : nn, af = Math.max(17, 8 + Math.abs(nf[0]) * tw / 2 + Math.abs(nf[1]) * th / 2);   // de tekst blijft rechtop terwijl de driehoek draait: meet in de eindstand; 8 px vrij van de lijn
       tekst.push([mid[0] + af * nn[0], mid[1] + af * nn[1], t, '#d62f2f', 21, zk(a, b), nf[0]]); }
     return tekst; };
@@ -7423,7 +7425,7 @@ function gelijkvormigSVG(regel) {
     svg += basis.filter(t => !t[6].gum).map(t => tekstSVG(t, `class="gvb vs"${bijPijl(t[0], t[1], q => opLijn([t[6].Pa, t[6].Pb], q.P, q.Q))} data-z="${t[5]}" data-kx="${r1(t[6].n[0])}" data-gr="z" style="--d:${r1(lijnen.length * 0.18 + 0.6)}s"`)).join('');   // pas als de lijnen getekend zijn
     for (const [qi, q] of pijlen.entries()) { const pr = q.nn ? ` data-pijl="${qi} ${[...q.nn, ...q.P, q.off].map(v => Math.round(v * 1000) / 1000).join(' ')}"` : '', u = nrm([q.B[0] - q.A[0], q.B[1] - q.A[1]]), n = [-u[1], u[0]], kop = (E, s) => `<path d="M${r1(E[0])} ${r1(E[1])}L${r1(E[0] - s * 11 * u[0] + 5 * n[0])} ${r1(E[1] - s * 11 * u[1] + 5 * n[1])}L${r1(E[0] - s * 11 * u[0] - 5 * n[0])} ${r1(E[1] - s * 11 * u[1] - 5 * n[1])}Z" fill="#d62f2f"/>`;
       svg += `<g class="gvb vs"${pr} data-z="${q.z}" style="--d:${r1(lijnen.length * 0.18 + 0.6)}s"><path d="M${r1(q.A[0] + 6 * u[0])} ${r1(q.A[1] + 6 * u[1])}${(() => { if (!q.open) return ''; const L = Math.hypot(q.B[0] - q.A[0], q.B[1] - q.A[1]), D = []; for (let d = 0; d <= L; d++) if (Math.abs(q.A[0] + d * u[0] - q.tx[0]) < q.open[0] && Math.abs(q.A[1] + d * u[1] - q.tx[1]) < q.open[1]) D.push(d); return D.length && D[0] > 16 && D.at(-1) < L - 16 ? `L${r1(q.A[0] + D[0] * u[0])} ${r1(q.A[1] + D[0] * u[1])}M${r1(q.A[0] + D.at(-1) * u[0])} ${r1(q.A[1] + D.at(-1) * u[1])}` : ''; })()}L${r1(q.B[0] - 6 * u[0])} ${r1(q.B[1] - 6 * u[1])}" stroke="#d62f2f" stroke-width="2.5"/>${kop(q.A, -1)}${kop(q.B, 1)}</g>`;
-      svg += tekstSVG([q.tx[0], q.tx[1], q.t, '#d62f2f', 21], `class="gvb vs"${pr} data-z="${q.z}" data-gr="z" style="--d:${r1(lijnen.length * 0.18 + 0.6)}s"`); }
+      svg += tekstSVG([q.tx[0], q.tx[1], q.t, '#d62f2f', 21], `class="gvb vs"${q.wtl ? ' data-vast data-gum="1"' : ''}${pr} data-z="${q.z}" data-gr="z" style="--d:${r1(lijnen.length * 0.18 + 0.6)}s"`); }
     // de stippellijntjes van de punten tot de pijlpunten: achter de lijnen van de figuur
     const stip = pijlen.filter(q => q.nn || hulpPijlen.includes(q)).map(q => [[q.P, q.A], [q.Q, q.B]].map(([p, e]) => { const v = nrm([e[0] - p[0], e[1] - p[1]]);
       return `<path class="gvb vs"${q.nn ? ` data-stip="${pijlen.indexOf(q)}"` : ''} data-z="${q.z}" style="--d:${r1(lijnen.length * 0.18 + 0.6)}s" d="M${r1(p[0] + 5 * v[0])} ${r1(p[1] + 5 * v[1])}L${r1(e[0])} ${r1(e[1])}" stroke="#8f8a80" stroke-width="1.6" stroke-dasharray="5 4" fill="none"/>`; }).join('')).join('');
