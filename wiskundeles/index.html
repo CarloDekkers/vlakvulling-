@@ -1055,6 +1055,7 @@ dialog.grdlg.telgr{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh
 /* het voorscherm van de iPhone Duo: alleen het scherm en de toetsen, even breed; rechts onder de klok en het wifi-teken zwart het kruisje en het plaksymbool (voorKnoppen) */
 dialog.grdlg.grdlg.voor{padding-right:0;padding-bottom:min(22px,env(safe-area-inset-bottom))}   /* de strook rechts regelen we zelf: iOS geeft hem soms wel en soms niet door, en dan telde hij dubbel */
 dialog.grdlg.voor :is(.dkop,#grEmuBalk){display:none}dialog.grdlg.voor .grbody{padding:10px 80px 8px 10px}dialog.grdlg.voor:not(.staand) .grbody{padding-right:92px}
+.grdlg.emu.voor.staand:not(.uitst) #grScherm svg{height:125%;transform:scaleY(.8);transform-origin:0 0}   /* dichtgeklapt: het beeld 20% platter, zie grMaatTel */
 dialog.grdlg.grdlg.voor.uitst{padding-top:0}dialog.grdlg.voor.uitst.staand .grbody{padding:72px 100px 8px 22px}.grdlg.voor.uitst:not(.staand) .grbody{height:100%;box-sizing:border-box;justify-content:center;padding:12px 96px 12px 22px}.telgr.uitst:not(.staand) .grrij{gap:20px}.uitst .voorkn button{right:16px}.uitst .voorkn svg{width:29px;height:29px}   /* opengeklapt: rechtop staan de klok en het wifi-teken bovenaan, gedraaid rechtsboven; de knoppen komen boven de plek van het potloodje */
 .voorkn{display:none}.voor>.voorkn{display:block}.voorkn button{position:absolute;right:calc(10.29vmin - 24px);width:48px;height:48px;margin:0;padding:0;border:0;background:none;color:#000;display:grid;place-items:center;outline:none;border-radius:12px}.voorkn button[hidden]{display:none}.voorkn button:active{background:#0002}
 .voorkn svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
@@ -6533,9 +6534,10 @@ function grMaatTel() {
   const W = vw - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - parseFloat(bodyCs.paddingLeft) - parseFloat(bodyCs.paddingRight) - (duoVoor() ? staand ? 0 : 4 : staand ? 0 : 66);   // liggend: rechts een kolom met sluiten en wissen
   const H = vh - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (staand ? d.querySelector('.dkop').offsetHeight : 0) - parseFloat(bodyCs.paddingBottom) - (duoVoor() ? parseFloat(bodyCs.paddingTop) : staand ? 4 : 12);
   pad.style.width = '340px'; const h0 = pad.offsetHeight, gap = 10;
-  let sc, pw, SH;
+  let sc, pw, SH, SB = 0;
   if (staand) {   // scherm boven (zo breed als het kan, hooguit 40% van de hoogte), toetsen eronder over de hele breedte
-    SH = Math.min(W * R, H * (duoVoor() ? 0.5 : 0.42)); sc = Math.min((H - SH - gap) / h0, W / 340 * 1.25);
+    SH = Math.min(W * R, H * (duoVoor() ? 0.5 : 0.42)); SB = SH / R; if (duoVoor() && !duoOpen()) SH *= 0.8;   // dichtgeklapte Duo: het scherm even breed maar 20% lager, de toetsen hoger
+    sc = Math.min((H - SH - gap) / h0, W / 340 * 1.25);
     pw = Math.max(340, Math.min(W / sc, duoVoor() ? 900 : 560));
     if (pw * sc > W) sc = W / pw;
   } else {         // toetsen links (de hele hoogte), scherm rechts
@@ -6545,7 +6547,7 @@ function grMaatTel() {
   pad.style.width = pw + 'px'; const h1 = pad.offsetHeight;
   pad.style.transform = `scale(${sc.toFixed(4)})`;
   huls.style.width = pw * sc + 'px'; huls.style.height = h1 * sc + 'px';
-  sch.style.height = SH + 'px'; sch.style.width = SH / R + 'px';
+  sch.style.height = SH + 'px'; sch.style.width = (SB || SH / R) + 'px';
   if (d.classList.contains('voor')) voorKnoppen(d, pad.querySelector('[data-g="clear"]'), pad.querySelector('[data-g="×"]'), $('grEmuBord'), $('grEmuTerug'));
 }
 window.addEventListener('resize', grMaat); if (window.visualViewport) visualViewport.addEventListener('resize', grMaat);
