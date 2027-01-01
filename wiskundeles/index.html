@@ -2059,7 +2059,7 @@ Controleer: kloppen berekeningen en figuren, staat alles (ook svg) in één code
   <div class="dkop"><h2>Widget voor je beginscherm</h2><button class="ik" data-sluit title="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="dinh"><p id="wvStatus">Het script wordt gemaakt…</p>
     <div class="rij"><button class="hoofd" id="wvKopieer" disabled>Kopieer het script</button><button id="wvDeel" disabled hidden>Via het deelmenu</button></div>
-    <ol id="wvStappen"><li>Installeer de gratis app Scriptable (App Store).</li><li>Open in Scriptable je script (of tik op + voor een nieuw script), selecteer alles en plak het nieuwe script eroverheen. Geef het als naam bijvoorbeeld Rooster.</li><li>Houd je beginscherm ingedrukt, tik op + (of Wijzig &gt; Voeg widget toe), kies Scriptable en een middelgrote of grote widget.</li><li>Houd de widget ingedrukt, kies Wijzig widget en bij Script: Rooster.</li></ol>
+    <ol id="wvStappen"><li>Installeer de gratis app Scriptable (App Store).</li><li>Open in Scriptable je script (of tik op + voor een nieuw script), selecteer alles en plak het nieuwe script eroverheen. Geef het als naam bijvoorbeeld Rooster.</li><li>Houd je beginscherm ingedrukt, tik op + (of Wijzig &gt; Voeg widget toe), kies Scriptable en een middelgrote of grote widget.</li><li>Houd de widget ingedrukt, kies Wijzig widget en bij Script: Rooster.</li><li>Tik op de widget: je agenda opent over het hele scherm. Het symbooltje rechtsboven opent Wiskundeles.</li></ol>
     <p id="wvNoot"></p></div>
 </dialog>
 <dialog id="maxVenster" class="klein">
@@ -11755,9 +11755,12 @@ async function wlWidgetMain(DATA) {   // dit draait in Scriptable, niet in de ap
   const TIJDLETTER = new Font('HelveticaNeue-Bold', 9.5), LOKAALLETTER = new Font('HelveticaNeue-Medium', 10.5);
   const fm = FileManager.local(), cache = fm.joinPath(fm.documentsDirectory(), 'wiskundeles-rooster.json');
   let ev = DATA.ev || [];
+  const haal = async () => { const rq = new Request(DATA.url); rq.timeoutInterval = 20; const e = icsAfspraken(await rq.loadString()); if (e.length) fm.writeString(cache, JSON.stringify(e)); return e; };
+  const bewaard = () => { try { return fm.fileExists(cache) ? JSON.parse(fm.readString(cache)) : []; } catch (er) { return []; } };
+  const agenda = !config.runsInWidget; let later = false;   // een tik op de widget opent het script in Scriptable: dan de agenda over het hele scherm
   if (DATA.url) {
-    try { const rq = new Request(DATA.url); rq.timeoutInterval = 20; const e = icsAfspraken(await rq.loadString()); if (e.length) { ev = e; fm.writeString(cache, JSON.stringify(e)); } }
-    catch (er) { if (fm.fileExists(cache)) ev = JSON.parse(fm.readString(cache)); }
+    if (agenda && (ev = bewaard()).length) later = true;   // meteen laten zien wat er al is, en intussen het nieuwste rooster ophalen
+    else try { const e = await haal(); ev = e.length ? e : ev; } catch (er) { ev = bewaard(); }
   }
   ev = ev.concat(DATA.eigen || []);
   // licht en donker: de widget gaat mee met de donkere modus van de iPhone
@@ -11771,6 +11774,15 @@ async function wlWidgetMain(DATA) {   // dit draait in Scriptable, niet in de ap
     let d = String(e.t || '').split(/\s+-\s+/).map(x => x.trim()).filter(Boolean); if (d.length > 1 && (d[0] === e.p || /^\d+[a-z]?$/i.test(d[0]))) d.shift();
     if (!toets(e)) while (d.length > 1 && /^[a-z]{2,3}$/i.test(d[d.length - 1])) d.pop(); return d.join(' - ') || 'Afspraak'; };   // bij een toets alles: welk vak, welke toets
   const kleur = e => { const g = roosterGroep(e); return (g && DATA.kleur[g.key]) || null; };
+  if (agenda) {
+    const lokaal = e => { const d = String(e.p || '').split(/\s*[,;/]\s*/).filter(Boolean); return d.length ? (d[0].length > 9 ? d[0].slice(0, 8).trim() + '…' : d[0]) + (d.length > 1 ? '+' : '') : ''; };
+    const lessen = l => l.map(e => { const t = toets(e), k = kleur(e); return { s: e.s, e: e.e, n: t ? ('Toets ' + (naam(e).replace(/^toets\s*(-\s*)?/i, '').split(/\s+-\s+/).filter((x, i) => !i || !/^[a-z]{2,3}$/i.test(x))[0] || '')).trim() : naam(e), l: lokaal(e), k: t ? '#b3362d' : k ? k.k : '#a89d88', t, x: !!e.x, o: t && e.o || '' }; });
+    const wv = new WebView(); wv.shouldAllowRequest = rq => { if (/^https:\/\/open\.wiskundeles/.test(rq.url)) { Safari.open(DATA.app); return false; } return true; };   // het knopje rechtsboven opent Wiskundeles
+    await wv.loadHTML(wlAgendaHTML(wlAgendaStijl, wlAgendaPagina.toString(), { ev: lessen(ev) }));
+    const dicht = wv.present(true);
+    if (later) try { const e = await haal(); if (e.length) await wv.evaluateJavaScript('nieuw(' + JSON.stringify(lessen(e.concat(DATA.eigen || []))) + ');0'); } catch (er) { /* geen internet: het bewaarde rooster blijft staan */ }
+    await dicht; Script.complete(); return;
+  }
   const fam = config.widgetFamily || 'large', nu = Date.now(), dagen = [0], aantal = fam === 'small' ? 1 : fam === 'large' ? 4 : 2;
   for (let n = 1; dagen.length < aantal && n < 10; n++) { const d = new Date(nu); d.setDate(d.getDate() + n); if (d.getDay() % 6 || ev.some(e => ymd(new Date(e.s)) === ymd(d))) dagen.push(n); }   // vandaag en de volgende dagen (groot: vier); het weekend alleen als er iets is
   // de echte maat van de widget (breedte, hoogte van middelgroot) bij de schermmaat van de iPhone; iOS houdt er zelf nog ongeveer 16 punten rand binnen
@@ -11779,7 +11791,7 @@ async function wlWidgetMain(DATA) {   // dit draait in Scriptable, niet in de ap
   const MAAT = Device.isPad() ? [330, 155] : sw >= 428 ? [364, 170] : sw === 414 ? (sh < 800 ? [348, 157] : [360, 169]) : sw >= 390 ? [338, 158] : sw === 375 && sh < 700 ? [321, 148] : sw >= 360 ? [329, 155] : sw >= 320 ? [292, 141] : [Math.round(sw * 0.86), Math.round(sw * 0.4)];
   const RAND = 16 + 2, TUSSEN = 6;   // rand van iOS plus onze eigen 2 punten; ruimte tussen de twee dagen
   const groot = fam === 'large', max = groot ? 7 : 6, W = fam === 'small' ? MAAT[1] - 2 * RAND : Math.floor((MAAT[0] - 2 * RAND - TUSSEN) / 2);   // W: breedte van een kolom (punten); max: zoveel lessen passen per dag
-  const w = new ListWidget(); w.backgroundColor = D('#fbf8f2', '#1c1b1f'); w.setPadding(4, 2, 2, 2); w.url = DATA.app; w.refreshAfterDate = new Date(nu + 15 * 6e4);
+  const w = new ListWidget(); w.backgroundColor = D('#fbf8f2', '#1c1b1f'); w.setPadding(4, 2, 2, 2); w.url = URLScheme.forRunningScript(); w.refreshAfterDate = new Date(nu + 15 * 6e4);
   let rij;   // twee dagen naast elkaar; groot: nog twee eronder
   dagen.forEach((n, i) => {
     if (i % 2 === 0) { if (i) w.addSpacer(10); rij = w.addStack(); rij.layoutHorizontally(); rij.topAlignContent(); } else rij.addSpacer(TUSSEN);
@@ -11840,9 +11852,69 @@ async function wlWidgetMain(DATA) {   // dit draait in Scriptable, niet in de ap
     if (lijst.length > max) { kol.addSpacer(1); const t = kol.addText('+ ' + (lijst.length - max + 1) + ' meer'); t.font = Font.systemFont(10.5); t.textColor = SOFT; }
   });
   w.addSpacer();
-  if (config.runsInWidget) Script.setWidget(w); else if (fam === 'small') await w.presentSmall(); else if (fam === 'medium') await w.presentMedium(); else await w.presentLarge();
+  Script.setWidget(w);
   Script.complete();
 }
+/* de schermvullende agenda na een tik op de widget: een pagina in Scriptable. Smal scherm (Duo dicht, iPhone): één dag groot; breed (Duo open, iPad): de hele week.
+   De pagina tekent opnieuw als het scherm van maat verandert, dus ook bij open- en dichtklappen. */
+function wlAgendaPagina(D) {   // dit draait in de pagina zelf: D = { ev: [{ s, e, n: naam, l: lokaal, k: kleur, t: toets, x: vervalt, o: omschrijving }] }
+  const DG = 864e5, $ = i => document.getElementById(i), esc = t => String(t).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';'), nul = ms => { const d = new Date(ms); d.setHours(0, 0, 0, 0); return d; };
+  const plus = (d, n) => { const q = new Date(d); q.setDate(q.getDate() + n); return q; }, zelfde = (a, b) => +nul(a) === +nul(b), uur = ms => { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  const KORT = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'], MND = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+  const breed = () => innerWidth >= 560, maandag = d => plus(nul(d), -((d.getDay() + 6) % 7)), van = d => D.ev.filter(e => e.s < +plus(d, 1) && Math.max(e.e, e.s + 1) > +d).sort((a, b) => a.s - b.s || a.e - b.e);
+  const begin = () => { let d = nul(Date.now()); while (d.getDay() % 6 === 0 && !van(d).length) d = plus(d, 1); return d; };   // in het weekend: meteen maandag
+  let dag = begin();
+  const week = () => { const m = maandag(dag); return [0, 1, 2, 3, 4, 5, 6].map(i => plus(m, i)).filter(d => d.getDay() % 6 || van(d).length || zelfde(d, dag)); };   // het weekend alleen als er iets is
+  const heel = (e, d) => e.e - e.s >= 20 * 36e5 || e.s < +d && e.e > +plus(d, 1);   // een hele dag: bovenaan, niet in de tijdbalk
+  function teken() {
+    const nu = Date.now(), W = week(), B = breed(), z = W.map(d => van(d).filter(e => !heel(e, d))), u = ms => { const d = new Date(ms); return d.getHours() + d.getMinutes() / 60; };
+    // van het eerste tot het laatste uur van deze week (zo blijft alles op zijn plek als je naar een andere dag gaat), en minstens van half negen tot vier
+    const t0 = Math.max(0, Math.min(8.25, ...z.flatMap((l, i) => l.map(e => e.s < +W[i] ? 0 : u(e.s) - .25)))), t1 = Math.min(24, Math.max(16.25, ...z.flatMap((l, i) => l.map(e => e.e >= +plus(W[i], 1) ? 24 : u(e.e) + .25)))), pr = t => (t - t0) / (t1 - t0) * 100;
+    const m0 = W[0], m1 = W[W.length - 1], mn = d => MND[d.getMonth()]; $('kop').textContent = (B && mn(m0) !== mn(m1) ? mn(m0) + ' – ' + mn(m1) : mn(B ? m0 : dag)) + ' ' + (B ? m1 : dag).getFullYear();
+    $('vandaag').hidden = B ? W.some(d => zelfde(d, begin())) : zelfde(dag, begin());
+    $('strip').innerHTML = W.map((d, i) => `<button class="${zelfde(d, nu) ? 'nu ' : ''}${zelfde(d, dag) ? 'kies' : ''}" data-d="${i}">${KORT[d.getDay()].toUpperCase()}<i>${d.getDate()}</i></button>`).join('');
+    const hd = W.map(d => van(d).filter(e => heel(e, d))), toonH = B ? hd.some(l => l.length) : hd[W.findIndex(d => zelfde(d, dag))].length > 0;
+    $('heel').hidden = !toonH; $('heel').innerHTML = '<div class="uren"></div>' + W.map((d, i) => `<div class="dag${zelfde(d, dag) ? ' kies' : ''}">${hd[i].map(e => `<div class="hd" style="--k:${e.k}">${esc(e.n)}</div>`).join('')}</div>`).join('');
+    let h = '<div class="uren">'; for (let t = Math.ceil(t0); t <= t1; t++) if (pr(t) > 1.5) h += `<span style="top:${pr(t)}%">${t}:00</span>`; h += '</div>';
+    W.forEach((d, i) => {
+      h += `<div class="dag${zelfde(d, dag) ? ' kies' : ''}">`; for (let t = Math.ceil(t0); t <= t1; t++) h += `<div class="uurl" style="top:${pr(t)}%"></div>`;
+      // lessen die tegelijk zijn: naast elkaar
+      const L = z[i], baan = []; let groep = [], eind = 0; const klaar = () => { const n = Math.max(1, ...groep.map(e => e.b + 1)); groep.forEach(e => { e.van = n; }); groep = []; baan.length = 0; };
+      for (const e of L) { if (groep.length && e.s >= eind) klaar(); let b = baan.findIndex(x => x <= e.s); if (b < 0) b = baan.length; baan[b] = e.e; const q = { e, b }; groep.push(q); eind = groep.length === 1 ? e.e : Math.max(eind, e.e); e.q = q; } klaar();
+      for (const e of L) { const a = e.s < +d ? 0 : u(e.s), b = e.e >= +plus(d, 1) ? 24 : Math.max(u(e.e), a + .25), bezig = e.s <= nu && e.e > nu && !e.x, { b: bn, van: n } = e.q;
+        h += `<div class="les${e.t ? ' toets' : ''}${e.e <= nu ? ' voorbij' : ''}${bezig ? ' bezig' : ''}${e.x ? ' weg' : ''}" style="--k:${e.t ? '#b3362d' : e.k};top:${pr(a)}%;height:calc(${pr(b) - pr(a)}% - 3px);left:calc(${bn / n * 100}% + 4px);width:calc(${100 / n}% - 8px)"><div><b>${esc(e.n)}</b><small>${uur(e.s)}–${uur(e.e)}</small>${e.o ? `<p>${esc(e.o)}</p>` : ''}</div><em>${e.x ? 'vervalt' : esc(e.l)}</em>${bezig ? `<u style="width:${(nu - e.s) / (e.e - e.s) * 100}%"></u>` : ''}</div>`; delete e.q; }
+      if (!L.length && !hd[i].length) h += '<div class="leeg">Geen lessen</div>';
+      if (zelfde(d, nu) && u(nu) >= t0 && u(nu) <= t1) h += `<div class="nul" style="top:${pr(u(nu))}%"></div>`;
+      h += '</div>'; });
+    $('rooster').innerHTML = h; document.body.classList.toggle('klok', B && innerWidth > innerHeight && Math.max(screen.width, screen.height) < 1000);   // Duo open en dwars: rechtsboven vrij voor de klok
+    // past de omschrijving niet onder de tijd, dan weg; een lage les: naam en tijd naast elkaar
+    document.querySelectorAll('.les').forEach(l => { const p = l.querySelector('p'); l.classList.toggle('laag', l.clientHeight < 36); if (p && l.firstChild.offsetTop + p.offsetTop + p.offsetHeight > l.clientHeight) p.remove();
+      // wat er niet in past, gaat weg: eerst de tijd, dan het lokaal (twee afspraken tegelijk in een smalle kolom)
+      if (!l.offsetWidth) return; const R = l.getBoundingClientRect(), b = l.querySelector('b'), t = l.querySelector('small'), m = l.querySelector('em'), vak = e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); }, raakt = (a, c) => a.width && c.width && a.left < c.right + 2 && a.right > c.left - 2 && a.top < c.bottom - 2 && a.bottom > c.top + 2, uit = a => a.right > R.right + 1 || a.bottom > R.bottom + 1 || a.left < R.left;
+      if (uit(vak(t)) || raakt(vak(t), m.getBoundingClientRect()) || b.clientWidth < 50 && b.scrollWidth > b.clientWidth) t.style.display = 'none';
+      if (raakt(b.getBoundingClientRect(), m.getBoundingClientRect()) && raakt(vak(b), m.getBoundingClientRect()) || uit(m.getBoundingClientRect()) || b.clientWidth < 70 && b.scrollWidth > b.clientWidth + 1 && m.offsetTop < b.offsetTop + b.offsetHeight) m.style.display = 'none'; });
+  }
+  const stap = r => { if (breed()) dag = plus(dag, 7 * r); else { do dag = plus(dag, r); while (dag.getDay() % 6 === 0 && !van(dag).length); } teken(); };
+  $('strip').onclick = e => { const b = e.target.closest('[data-d]'); if (b) { dag = week()[+b.dataset.d]; teken(); } };
+  $('vorig').onclick = () => { dag = plus(dag, -7); teken(); }; $('volgend').onclick = () => { dag = plus(dag, 7); teken(); }; $('vandaag').onclick = () => { dag = begin(); teken(); };
+  let x0 = 0, y0 = 0; addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) stap(dx < 0 ? 1 : -1); }, { passive: true });
+  addEventListener('resize', teken); setInterval(teken, 30000); window.nieuw = ev => { D.ev = ev; teken(); }; teken();
+}
+const wlAgendaStijl = `:root{--bg:#fbf8f2;--ink:#2f2a24;--soft:#857a68;--lijn:#e6dfd1;--groen:#56703f;--rood:#b3362d;--kaart:#fff}@media(prefers-color-scheme:dark){:root{--bg:#1c1b1f;--ink:#f2eee6;--soft:#9b958b;--lijn:#34323a;--groen:#9cc27a;--rood:#ff8a80;--kaart:#26252b}}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}html{-webkit-text-size-adjust:100%;background:var(--bg)}body{background:var(--bg);color:var(--ink);font:15px/1.25 -apple-system,"Helvetica Neue",Arial,sans-serif;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;-webkit-user-select:none;user-select:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;border:0;background:none;padding:0}header{display:flex;align-items:center;gap:4px;padding:10px 14px 8px 16px}#kop{font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#kop::first-letter{text-transform:uppercase}header .pl{width:34px;height:36px;font-size:25px;line-height:30px;color:var(--soft)}#vandaag{font-size:13.5px;font-weight:700;color:var(--groen);height:36px;padding:0 6px}header s{flex:1}#open{flex:none;width:36px;height:36px;display:grid;place-items:center}#open svg{width:21px;height:21px;fill:none;stroke:var(--soft);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#strip{display:flex;padding:0 12px 8px;gap:4px}#strip button{flex:1;min-width:0;text-align:center;border-radius:14px;padding:6px 0 7px;color:var(--soft);font-weight:700;font-size:11.5px;letter-spacing:.04em}#strip i{display:block;font-style:normal;font-size:21px;color:var(--ink);letter-spacing:0;margin-top:1px}#strip .nu i{color:var(--groen)}#strip .kies{background:var(--ink);color:var(--bg)}#strip .kies i{color:var(--bg)}
+#veld{flex:1;min-height:0;overflow-y:auto;margin-bottom:12px}#rooster{position:relative;display:flex;margin-right:12px;height:100%;min-height:400px}.uren{flex:none;width:52px;position:relative}.uren span{position:absolute;right:8px;transform:translateY(-50%);font-size:12px;font-weight:600;color:var(--soft);font-variant-numeric:tabular-nums}
+.dag{flex:1;min-width:0;position:relative;display:none}.dag.kies{display:block}#rooster .dag+.dag{border-left:1px solid var(--lijn)}.uurl{position:absolute;left:0;right:0;border-top:1px solid var(--lijn)}.leeg{position:absolute;top:30%;left:0;right:0;text-align:center;color:var(--soft);font-weight:600;font-size:17px;z-index:1}.leeg{background:linear-gradient(var(--bg),var(--bg)) center/60% 100% no-repeat}
+#heel{display:flex;margin:0 12px 6px 0}.hd{margin:0 4px 3px;padding:4px 9px;border-radius:8px;background:color-mix(in srgb,var(--k) 20%,var(--kaart));font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.les{position:absolute;z-index:1;border-radius:10px;background:color-mix(in srgb,var(--k) 20%,var(--kaart));border-left:5px solid var(--k);padding:6px 10px;overflow:hidden;display:flex;gap:10px}.les>div{flex:1;min-width:0}.les b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.les small{font-size:13.5px;color:var(--soft);font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}.les em{font-style:normal;font-weight:700;font-size:17px;white-space:nowrap}.les p{font-size:13px;color:var(--rood);margin-top:1px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.les.toets b,.les.weg em{color:var(--rood)}.les.weg b{text-decoration:line-through}.les.voorbij{background:color-mix(in srgb,var(--k) 8%,var(--bg));border-left-color:color-mix(in srgb,var(--k) 40%,var(--bg))}.les.voorbij>*{opacity:.5}.les.bezig{box-shadow:0 0 0 2px var(--k)}.les u{position:absolute;left:0;bottom:0;height:3px;background:var(--k)}.les.laag{padding-top:2px;padding-bottom:0}.les.laag>div{display:flex;gap:8px;align-items:baseline}.les.laag b{font-size:14px}.les.laag small{font-size:11.5px}.les.laag em{font-size:13px}
+.nul{position:absolute;left:0;z-index:2}.nul::before{content:'';position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:5px;background:var(--rood)}
+@media(max-width:400px){#kop{font-size:17px}header .pl{width:28px}}
+@media(min-width:560px){.dag{display:block}#strip{padding-left:52px;gap:0}#strip button{margin:0 4px;padding:4px 0 5px;display:flex;justify-content:center;align-items:center;gap:7px}#strip i{margin:0;order:-1}#strip .kies:not(.nu){background:none;color:var(--soft)}#strip .kies:not(.nu) i{color:var(--ink)}#strip .nu{background:var(--ink);color:var(--bg)}#strip .nu i{color:var(--bg)}.klok header{padding-right:104px}.leeg{font-size:12.5px;background-size:100% 100%;margin:0 4px}
+.les{padding:2px 7px;border-left-width:4px;display:block}.les b{font-size:14.5px;line-height:1.2}.les small{font-size:11.5px}.les em{font-size:12.5px;position:absolute;right:7px;bottom:4px;color:var(--soft)}.les p{font-size:11.5px;padding-right:22px}.les.laag>div{display:block;padding-right:24px}.les.laag small{display:none}}`;
+const wlAgendaHTML = (stijl, pagina, data) => '<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><style>' + stijl + '</style><header><div id="kop"></div><button class="pl" id="vorig" aria-label="Vorige week">‹</button><button class="pl" id="volgend" aria-label="Volgende week">›</button><button id="vandaag" hidden>Vandaag</button><s></s><a id="open" href="https://open.wiskundeles/" aria-label="Open Wiskundeles" title="Open Wiskundeles"><svg viewBox="0 0 24 24"><path d="M13.5 5H19v5.5M19 5l-8 8"/><path d="M18 14.5v3A1.5 1.5 0 0 1 16.5 19h-10A1.5 1.5 0 0 1 5 17.5v-10A1.5 1.5 0 0 1 6.5 6h3"/></svg></a></header><div id="strip"></div><div id="heel" hidden></div><div id="veld"><div id="rooster"></div></div><script>(' + pagina + ')(' + JSON.stringify(data).replace(/</g, '\\u003c') + ')<\/script></html>';
 async function widgetScript() {
   const mappen = await lsDoe('mappen', 'alle').catch(() => []), kleur = {};
   for (const [k, id] of Object.entries(rooster.klas || {})) { const m = id && mappen.find(x => x.id === id), c = mapKleur(m, true); if (m) kleur[k] = { n: m.naam, k: c ? c[1] : '#c9bda6', l: c ? c[2] : '#ffffff' }; }
@@ -11851,7 +11923,7 @@ async function widgetScript() {
     eigen: (rooster.eigen || []).filter(e => e.e > nu - 864e5).map(e => Object.assign(kort(e), { eigen: 1 })),
     ev: rooster.url ? [] : rooster.ev.filter(e => e.s > nu - 864e5 && e.s < nu + 42 * 864e5).map(kort) };
   return '// Rooster uit Wiskundeles · widget met tijdlijn (gemaakt ' + widgetStempel() + ').\n// Opnieuw maken (in Wiskundeles: ... > Widget voor je beginscherm) als je de kleur van een klas verandert.\n'
-    + 'const DATA = ' + JSON.stringify(data) + ';\n' + roosterGroep.toString() + '\n' + icsAfspraken.toString() + '\n' + '(' + wlWidgetMain.toString() + ')(DATA);\n';
+    + 'const DATA = ' + JSON.stringify(data) + ';\n' + roosterGroep.toString() + '\n' + icsAfspraken.toString() + '\n' + wlAgendaPagina.toString() + '\nconst wlAgendaStijl = ' + JSON.stringify(wlAgendaStijl) + ', wlAgendaHTML = ' + wlAgendaHTML.toString() + ';\n(' + wlWidgetMain.toString() + ')(DATA);\n';
 }
 const widgetStempel = (d = new Date()) => d.toLocaleDateString('nl-NL') + ' om ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
 let wvTekst = '';
