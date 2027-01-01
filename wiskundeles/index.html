@@ -3078,12 +3078,17 @@ function gvDeel(svg, m, el, vooruit, stil) {
   const T = doel.textContent, op = T.search(q[3] === '-' ? /\s[-\u2212\u2013]\s/ : /\s\+\s/); if (op < 0) return rust();
   // elk stuk van het antwoord vertrekt bij zijn eigen getal
   const plek = (t, i) => { const p = t.getStartPositionOfChar(i); return [p.x, p.y]; }, stukken = [[0, op], [op + 1, op + 2], [op + 3, T.length]], cs = getComputedStyle(doel);
-  const naar = stukken.map(([i]) => plek(doel, i)), start = [plek(van[0], 0), null, plek(van[1], 0)], K = [van[0], null, van[1]].map((v, k) => { const e = document.createElementNS(NS, 'text'); if (v) e.innerHTML = v.innerHTML; else e.textContent = T.slice(...stukken[k]);
-    Object.assign(e.style, { fontFamily: cs.fontFamily, fontSize: cs.fontSize, fontWeight: 800 }); e.setAttribute('fill', '#d62f2f'); g.appendChild(e); return e; });
+  const naar = stukken.map(([i]) => plek(doel, i)), start = [plek(van[0], 0), null, plek(van[1], 0)];
   const weg = [...svg.querySelectorAll(`text.gvb[data-z="${doel.dataset.z}"]`)]; weg.forEach(t => { t.style.visibility = 'hidden'; });
   const L = vliegLaag(el), W8 = 500, VL = 1500, NA = 900;
-  L.speel(t => { [0, 2].forEach((k, j) => { const f = L.f01((t - W8 - j * NA) / VL); K[k].setAttribute('x', start[k][0] + (naar[k][0] - start[k][0]) * f); K[k].setAttribute('y', start[k][1] + (naar[k][1] - start[k][1]) * f); });
-    K[1].setAttribute('x', naar[1][0]); K[1].setAttribute('y', naar[1][1]); K[1].style.opacity = L.f01((t - W8 - VL + 300) / 400); }, W8 + NA + VL + 100, () => { K.forEach(e => e.remove()); weg.forEach(t => { t.style.visibility = ''; }); if (g.isConnected) rust(); });
+  // elk stuk in een eigen laag boven de figuur (.ballaag>div): een schuine x of y die in de figuur zelf beweegt, laat in Safari een spoor van stipjes achter
+  const er = el.getBoundingClientRect(), sc = er.width / el.offsetWidth || 1, cm = svg.getScreenCTM(), sm = cm.a / sc;
+  const K = [van[0], null, van[1]].map((v, k) => { const e = document.createElement('div'), f = document.createElementNS(NS, 'svg'), x = document.createElementNS(NS, 'text'); if (v) x.innerHTML = v.innerHTML; else x.textContent = T.slice(...stukken[k]);
+    Object.assign(x.style, { fontFamily: cs.fontFamily, fontSize: cs.fontSize, fontWeight: 800 }); x.setAttribute('fill', '#d62f2f'); f.appendChild(x); e.appendChild(f); L.laag.appendChild(e);
+    const b = x.getBBox(), m = 12, w = b.width + 2 * m, h = b.height + 2 * m, [nx, ny] = naar[k]; f.setAttribute('viewBox', `${b.x - m} ${b.y - m} ${w} ${h}`); f.style.cssText = `display:block;position:static;margin:0;max-width:none;overflow:visible;width:${w * sm}px;height:${h * sm}px`;
+    Object.assign(e.style, { width: w * sm + 'px', height: h * sm + 'px', left: (cm.a * (nx + b.x - m) + cm.e - er.left) / sc + 'px', top: (cm.d * (ny + b.y - m) + cm.f - er.top) / sc + 'px' }); return e; });
+  L.speel(t => { [0, 2].forEach((k, j) => { const f = 1 - L.f01((t - W8 - j * NA) / VL); K[k].style.transform = `translate(${(start[k][0] - naar[k][0]) * f * sm}px,${(start[k][1] - naar[k][1]) * f * sm}px)`; });
+    K[1].style.opacity = L.f01((t - W8 - VL + 300) / 400); }, W8 + NA + VL + 100, () => { weg.forEach(t => { t.style.visibility = ''; }); if (g.isConnected) rust(); });
 }
 function vliegLaag(blok, boven) {   // een laag over het blok met losse getallen: plek van 'van' naar 'naar'
   const br = blok.getBoundingClientRect(), sc = br.width / blok.offsetWidth || 1, laag = document.createElement('div'); laag.className = 'ballaag'; blok.appendChild(laag);
@@ -7604,6 +7609,9 @@ const ANIM = {
     const M = j => { const a = j ? d.phi * t : 0, sy = j && d.sp ? 1 - 2 * t : 1, c = Math.cos(a), s2 = Math.sin(a), C = d.C[j], D = d.D[j];
       const m = [c, s2, -s2 * sy, c * sy]; return [...m, C[0] + t * D[0] - (m[0] * C[0] + m[2] * C[1]), C[1] + t * D[1] - (m[1] * C[0] + m[3] * C[1])]; };
     const Ms = [M(0), M(1)];
+    // zolang het schuift elk beeld de hele figuur opnieuw: anders laten schuine letters in Safari stipjes achter
+    { let v = svg.querySelector('.fris'); if (t > 0 && t < 1) { if (!v) { const q = svg.viewBox.baseVal; v = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); v.setAttribute('class', 'fris'); v.setAttribute('x', q.x); v.setAttribute('y', q.y); v.setAttribute('width', q.width); v.setAttribute('height', q.height); v.setAttribute('pointer-events', 'none'); const e = svg.querySelector('.gt'); svg.insertBefore(v, e && e.parentNode === svg ? e : null); }
+        v.setAttribute('fill', v.getAttribute('fill') === '#ffffff01' ? '#ffffff02' : '#ffffff01'); } else if (v) v.remove(); }
     svg.querySelectorAll('.gk').forEach(g => g.setAttribute('transform', `matrix(${Ms[+g.dataset.j].map(v => Math.round(v * 1000) / 1000).join(' ')})`));
     const z = Math.max(0, (t - 0.65) / 0.35);
     svg.querySelectorAll('.gt').forEach(e => { const m = Ms[+e.dataset.j], x = +e.dataset.x, y = +e.dataset.y;
