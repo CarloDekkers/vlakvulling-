@@ -2772,6 +2772,7 @@ function bogTermen(eq, na) {   // de termen van de regel met haakjes naast die v
   const acc = tk.reduce((m, q, i) => q.n.parentElement.closest('.acc') ? i + 1 : m, 0), P = bogPijlen(str).filter(q => q.van >= acc); let p = /^[\s\u2060\u200b]*=/.test(nstr) ? str.lastIndexOf('=') + 1 : acc;   // achter een accolade telt alleen de vergelijking erachter
   P.forEach((q, i) => { if (!i || P[i - 1].g !== q.g) { los(p, q.van); p = q.tot; } A.push(q); });
   los(p, str.length); const B = [...nstr.matchAll(TERM)].map(m => ({ a: m.index, b: m.index + m[0].length }));
+  for (let i = B.length - 1; i > 0; i--) { const w = nk[B[i].a].n.parentElement.closest('.wortel'), t = nstr.slice(B[i - 1].a, B[i - 1].b); if (w && !/[+−=-]/.test(nstr.slice(B[i].a, B[i].a + 1)) && /\d[\s⁠​]*$/.test(t) && !nstr.slice(B[i - 1].b, B[i].a).trim()) { B[i - 1].b = B[i].b; B.splice(i, 1); } }   // 6√369 is één term
   return P.length && A.length === B.length ? { tk, nk, str, nstr, A, B } : null; }
 function bogKleur(eq, l) {
   const alle = [...eq.closest('.uitwerking').querySelectorAll('.stap > div')], na = alle[alle.indexOf(l) + 1]; if (!na) return false;
