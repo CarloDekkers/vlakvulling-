@@ -644,6 +644,8 @@ svg.grafiek .balk{transform:scaleX(0);transition:transform 1s ease-in-out}
 .par-k{font-weight:800;min-height:42px;font-size:14.5px;color:#8a6d3b;padding:10px 4px 8px 14px;border-bottom:1px solid var(--line)}
 .hst-k>span:nth-child(2),.par-k>span:nth-child(2){flex:1}
 .pijl{width:16px;text-align:center;font-size:14px}
+.hst-k.oudv .hnr{position:relative;align-self:flex-start}.hst-k.oudv .hnr::before{content:'';position:absolute;left:-10px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#d62f2f;opacity:.85;pointer-events:none}   /* klein rood stipje: van dit hoofdstuk is een nieuwere versie; staat los, er verschuift niets */
+#meerKnop{position:relative}#verKlein{position:absolute;left:50%;bottom:1px;transform:translateX(-50%);font-size:7.5px;line-height:1;font-weight:500;letter-spacing:0;opacity:.5;white-space:nowrap;pointer-events:none}@media (min-width:1181px){body:not(.zijbalk):not(.tel1) #balk:not(.k1) #verKlein{display:none}}
 .par-l{padding:4px 0 8px 28px}
 .opg .nr{white-space:nowrap}
 /* een eigen onderwerp staat al als kop boven de lijst; het blokje toont dan alleen het nummer. Wordt een naam toch te lang, dan breekt hij tussen woorden */
@@ -8229,7 +8231,8 @@ async function controleerVersie() {
 // welke versie draait er? het tijdstip waarop index.html online kwam, klein onder de naam van de app
 (() => { const d = new Date(document.lastModified), n = document.querySelector('#balk .naam'); if (!n || isNaN(d)) return;
   const t = d.toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  n.insertAdjacentHTML('beforeend', `<small style="display:block;font-size:10px;font-weight:500;opacity:.55;line-height:1.1;white-space:nowrap">versie ${t}</small>`); n.title = 'Versie van ' + t; })();
+  n.insertAdjacentHTML('beforeend', `<small style="display:block;font-size:10px;font-weight:500;opacity:.55;line-height:1.1;white-space:nowrap">versie ${t}</small>`); n.title = 'Versie van ' + t;
+  const m = document.getElementById('meerKnop'); if (m) { m.insertAdjacentHTML('beforeend', `<small id="verKlein" aria-hidden="true">${t.replace(/\.? om |, /, ' ')}</small>`); m.title = 'Meer (versie van ' + t + ')'; } })();
 controleerVersie();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') controleerVersie(); });
 setInterval(controleerVersie, 2 * 60 * 1000);   // elke twee minuten
@@ -14291,7 +14294,25 @@ async function opgWeg(o) {
   eigen = eigen.filter(x => sleutel(x) !== k); gekozen.delete(k); await bewaarEigen(); if (op) bewaarBord();
   vulBoeken(); vulLijst(); melding('Opgave verwijderd');
 }
-function vulLijst() {
+/* staat er van een hoofdstuk een nieuwer importbestand klaar? versies.json heeft per hoofdstuk alleen een versienummer en vingerafdrukken, geen opgaven.
+   Goed is: het nummer dat bij het importeren meekwam (ver) is nieuw genoeg, of (bestanden van voor de nummers) alle opgaven zijn letterlijk dezelfde. Zelf gemaakte opgaven tellen niet mee. */
+const HSTVER = { d: opslag.lees('hstVersies', null), bezig: false, om: 0, h: new WeakMap() };
+const hstPrint = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36).padStart(7, '0'); };
+const opgPrint = o => { let h = HSTVER.h.get(o); if (!h) HSTVER.h.set(o, h = hstPrint(JSON.stringify([String(o.nr), o.titel || '', o.vraag || '', o.stappen || [], (o.afbeelding || '').length])).slice(-5)); return h; };
+function hstOud() {   // de hoofdstukken (boek|hoofdstuk) met een oudere versie
+  const uit = new Set(), m = new Map(); if (!HSTVER.d) return uit;
+  for (const o of eigen) { const k = `${o.boek}|${o.hoofdstuk}`; if (!m.has(k)) m.set(k, []); m.get(k).push(o); }
+  for (const [k, l] of m) { const v = HSTVER.d[hstPrint(k)]; if (!v || l.every(o => o.zelf) || l.some(o => o.ver >= v.v)) continue;
+    const h = v.h && new Set(l.map(opgPrint)); if (!h || !v.h.match(/.{5}/g).every(x => h.has(x))) uit.add(k); }
+  return uit; }
+async function hstVersieHaal() {
+  if (HSTVER.bezig || Date.now() - HSTVER.om < 60000) return; HSTVER.bezig = true;
+  try { const q = await fetch('versies.json', { cache: 'no-store' }); if (q.ok) { const d = await q.json(), nieuw = JSON.stringify(d) !== JSON.stringify(HSTVER.d); HSTVER.om = Date.now(); if (nieuw) { HSTVER.d = d; opslag.schrijf('hstVersies', d); hstStip(); } } } catch (e) { /* geen internet: de vorige gegevens */ }
+  HSTVER.bezig = false; }
+function hstStip() { const oud = hstOud(); $('lijst').querySelectorAll('.hst-k').forEach(b => { const o = oud.has(b.dataset.open.slice(2)); b.classList.toggle('oudv', o); if (o) b.title = 'Er is een nieuwer importbestand van dit hoofdstuk'; else b.removeAttribute('title'); }); }
+addEventListener('load', hstVersieHaal); addEventListener('pageshow', hstVersieHaal); addEventListener('focus', hstVersieHaal); document.addEventListener('visibilitychange', () => { if (!document.hidden) hstVersieHaal(); }); setInterval(hstVersieHaal, 5 * 60 * 1000);
+function vulLijst() { vulLijst0(); hstStip(); }
+function vulLijst0() {
   const keuze = $('boekKeuze').value, alleenEigen = keuze === ALLE_EIGEN, boek = alleenEigen ? '' : keuze, z = [], zoekt = false;
   const lijst = alleOpgaven().filter(o => (!boek || o.boek === boek) && (!alleenEigen || zelfGemaakt(o)) && past(o, z));
   const groepen = new Map();
