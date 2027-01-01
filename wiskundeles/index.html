@@ -3129,13 +3129,16 @@ function vliegWeg(el, blok, svg, tab, C) {   // van een getal in de figuur naar 
   return { om, tk };
 }
 /* 'zwart+: ja': de berekening is klaar; is het antwoord ingevallen, dan worden de regels en de figuur rustig weer zwart. Komt er een nieuwe berekening bij dezelfde figuur, dan krijgt die gewoon haar kleuren */
+// stelling van Pythagoras met een x: de drie zijden en hun lengtes houden in de figuur hun kleur (rood, blauw, groen), alleen de berekening wordt zwart
+const pythX = (g, n) => { const zien = e => { const a = e.closest('[data-stap]'), b = e.closest('[data-tot]'); return !(a && +a.dataset.stap >= n) && !(b && +b.dataset.tot < n); }, K = new Set([...g.querySelectorAll('path[data-pz]')].filter(zien).map(e => e.getAttribute('stroke')));
+  return K.size === 3 && ['#1f5fd1', '#18904a', '#d62f2f'].every(k => K.has(k)) && [...g.querySelectorAll('text[data-zy]')].some(t => zien(t) && /[a-z]/.test(t.textContent)); };
 function zwartKleur(el, n, straks) {
   clearTimeout(el._zwt); const M = [...el.querySelectorAll('.gvm[data-zw]')]; if (!M.length) return; const nr = m => +m.closest('.stap').dataset.i, na = (a, b) => a.compareDocumentPosition(b) & 4;
   const zet = tot => { const nu = M.filter(m => nr(m) < tot), S = [...el.querySelectorAll('svg.grafiek')].filter(g => g.querySelector('[data-ph],[data-pz],.omt,.veeg,[data-bg]')), T = new Map(S.map(g => [g, [-1, -1]])), bij = m => S.filter(g => na(g, m)).pop();
     el.querySelectorAll('.stap:has(.gvm[data-vl$="kleur"],.krl,.optil,.ivl)').forEach(s => s.classList.toggle('kzw', nu.some(m => s.contains(m) && !s.querySelector('.ivl') || na(s, m))));
     nu.forEach(m => { const t = T.get(bij(m)); if (t) t[0] = Math.max(t[0], nr(m)); }); el.querySelectorAll('.gvm[data-vl$="kleur"]').forEach(m => { if (nr(m) >= n || /^[\d@#|\s-]*kleur$/.test(m.dataset.vl)) return; const t = T.get(bij(m)); if (t) t[1] = Math.max(t[1], nr(m)); });
     T.forEach((t, g) => g.querySelectorAll('.omt').forEach(e => { const q = e.closest('[data-stap]'); if (q && +q.dataset.stap < n) t[1] = Math.max(t[1], +q.dataset.stap); }));   // ook de oranje omtrek gaat weg als de hoekensom klaar is
-    T.forEach(([z, k], g) => g.classList.toggle('fzw', z >= 0 && z >= k)); };
+    T.forEach(([z, k], g) => g.classList.toggle('fzw', z >= 0 && z >= k && !pythX(g, n))); };
   if (!straks || ZACHT || !M.some(m => nr(m) === n - 1)) return zet(n);
   zet(n - 1); const wacht = () => { if (!el.isConnected) return; if (balNu) el._zwt = setTimeout(wacht, 200); else el._zwt = setTimeout(() => zet(n), 900); }; el._zwt = setTimeout(wacht, 200);
 }
