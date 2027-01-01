@@ -8167,7 +8167,7 @@ function regelHTML(r) {
     if (/^toenamediagram\s*:/i.test(t)) return toenamediagramSVG(t);
     if (/^driehoek\s*:/i.test(t)) return driehoekSVG(t.replace(/^driehoek\s*:/i, ''));
     if (/^passer\s*:/i.test(t)) return passerSVG(t.replace(/^passer\s*:/i, ''));
-    if (/^plan\s*:/i.test(t)) return planSVG(t.replace(/^plan\s*:/i, ''));
+    if (/^plan\s*:(?!\s*\d+\.\s)/i.test(t)) return planSVG(t.replace(/^plan\s*:/i, ''));
     if (/^ruimte\s*:/i.test(t)) return ruimteSVG(t.replace(/^ruimte\s*:/i, ''));
     if (/^gelijkvormig\s*:/i.test(t)) return gelijkvormigSVG(t.replace(/^gelijkvormig\s*:/i, ''));
     if (/^foto\s*:/i.test(t)) { if (!huidig || !huidig.afbeelding) throw new Error('deze opgave heeft geen plaatje'); return driehoekSVG(t.replace(/^foto\s*:/i, ''), huidig); }
@@ -8377,7 +8377,7 @@ function blokHTML(b) {
 /* plan: een plattegrond (terras, tuin) in vakken, recht van boven gezien, zonder assen
    'plan: lijn 0,0 16,0 16,8 0,8 0,0 ; blauw 2,2 14,2 … ; stippel 2,0 2,2 ; vak I 0,0 2,2 ; maat 2,2.6 14,2.6 12 ; tekst 8,4 zwembad'
    'plan+: I' de vakken I krijgen in deze tik een knipperende oranje rand; bij de volgende tik zijn ze weer zwart */
-const PLAN = /^\s*((?:[a-p]\.\s+)?)plan\s*:\s*/i, PLPLUS = /^\s*plan\+\s*:\s*/i;
+const PLAN = /^\s*((?:[a-p]\.\s+)?)plan\s*:(?!\s*\d+\.\s)\s*/i, PLPLUS = /^\s*plan\+\s*:\s*/i;
 function planSVG(regel, stand = []) {
   const D = regel.split(';').map(x => x.trim().match(/^(lijn|blauw|stippel|vak|maat|tekst)\s+(.+)$/)).filter(Boolean).map(m => { const w = m[2].split(/\s+/), naam = m[1] === 'vak' ? w.shift() : '', P = [], mx = m[1] === 'maat' ? 2 : m[1] === 'tekst' ? 1 : 99; while (w.length && P.length < mx && /^-?[\d.]+,-?[\d.]+$/.test(w[0])) P.push(w.shift().split(',').map(Number)); return { s: m[1], naam, P, t: w.join(' ') }; });
   const alle = D.filter(d => d.P.length).flatMap(d => d.P), X = alle.map(p => p[0]), Y = alle.map(p => p[1]), x0 = Math.min(...X), y1 = Math.max(...Y), k = Math.min(440 / (Math.max(...X) - x0), 400 / (y1 - Math.min(...Y))), f = v => Math.round(v * 10) / 10, z = p => [f(24 + (p[0] - x0) * k), f(20 + (y1 - p[1]) * k)], W = f(48 + (Math.max(...X) - x0) * k), H = f(40 + (y1 - Math.min(...Y)) * k), zw = '#2e2a23', or = '#e07b12';
@@ -8451,7 +8451,7 @@ function passerSpeel(el, n, speel) {
     rq = requestAnimationFrame(beeld); };
   beeld(t0);
 }
-const FIGREGEL = /^\s*(?:[a-p]\.\s+)?(?:figuur(?:\s+rechts)?\s*:|(?:gr|ti30|grafiek|getallenlijn|toenamediagram|driehoek|ruimte|passer|plan|gelijkvormig|foto|weegschaal)\s*:|hoek\s*:\s*-?\d|eenheidscirkel\b)/i;
+const FIGREGEL = /^\s*(?:[a-p]\.\s+)?(?:figuur(?:\s+rechts)?\s*:|(?:gr|ti30|grafiek|getallenlijn|toenamediagram|driehoek|ruimte|passer|plan(?!\s*:\s*\d+\.\s)|gelijkvormig|foto|weegschaal)\s*:|hoek\s*:\s*-?\d|eenheidscirkel\b)/i;
 /* een figuur die stap voor stap wordt aangevuld, op dezelfde plek: na "driehoek: ..." in de uitwerking regels als
      driehoek+: CE=? ; licht: DE CE      (bij die tik: CE met een vraagteken en die zijden oranje)
      driehoek+: CE=5                     (bij die tik: het uitgerekende getal in de figuur)
