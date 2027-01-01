@@ -3254,6 +3254,8 @@ function tabelVal(el, m, i) {
   C.forEach(c => c.classList.add('vers')); const V = C.map((c, k) => L.los(B[k], c, '#d62f2f', om(k, B[k]))), na = []; C.forEach((c, k) => { na[k] = k ? L.wacht(V.slice(0, k).map((v, i) => [v, na[i]]), V[k], VL, NA) : 0; }); const duur = KN + VL + na[na.length - 1] + 60;
   L.speel(t => { const kn = t < KN && t % 500 > 300 ? .08 : 1; B.forEach(b => { b.style.opacity = kn; b.style.fontWeight = t < KN ? 800 : ''; }); V.forEach((v, k) => { const g = (t - KN - na[k]) / VL, er = g >= 1; v.zet(g); v.e.style.opacity = g > 0 && !er ? 1 : 0; C[k].style.opacity = er ? 1 : 0; C[k].style.animation = 'none'; }); }, duur, () => { B.forEach(b => { b.style.opacity = b.style.fontWeight = ''; }); C.forEach(c => { c.style.opacity = ''; }); });
 }
+/* het kruisje blijft op het is-teken (of het kruispunt van de tabel), ook als de regel na het draaien van het scherm ergens anders begint */
+function krsPas(root = vel) { root.querySelectorAll('svg.krs').forEach(c => { if (!c._p0 || !c.parentElement.offsetWidth) return; const [x, y] = c._plek(), dx = x - c._p0[0], dy = y - c._p0[1]; c.style.transform = Math.hypot(dx, dy) > .5 ? `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px)` : ''; }); }
 function kruisSpeel(el, stap, krl) {
   if (ZACHT || balNu) return; const blok = el.closest('.blok') || el, regel = krl.parentElement, D = [...regel.querySelectorAll('[class^="k-"]')], deel = krl.matches('.dlg'), voor = q => q.compareDocumentPosition(krl) & 4;
   const bron = deel ? [...el.querySelectorAll('.stap.zien .krl')].filter(k => k !== krl && voor(k)).map(k => k.parentElement).pop() : [...el.querySelectorAll('.stap.zien .vtab, .stap.zien>div:has(.breuk)')].filter(q => voor(q) && q !== regel && (q.matches('.vtab') || !q.querySelector('.vtab') && q.querySelectorAll('.breuk').length === 2 && (/sin|cos|tan/.test(q.textContent) || q.querySelector('.optil')))).pop(); if (!bron || !D.length) return;
@@ -3291,7 +3293,9 @@ function kruisSpeel(el, stap, krl) {
           for (let k = K[0] + 1; k < K[1]; k++) for (const rij of [0, 1]) { const v = vak(k, rij), e = Math.max(c - v.l, v.r - c) + 2, vrij = (rij ? v.oo - cy : cy - v.ob) - 5; s = Math.min(s, Math.max(vrij, .08 * em) / e); }
           m = { x1: c - sx * w, y1: cy - sy * w * s, x2: c + sx * w, y2: cy + sy * w * s }; } }
       Object.entries({ ...m, pathLength: 1 }).forEach(([k, v]) => p.setAttribute(k, v)); p.style.stroke = brk ? '#2e2a23' : kleur[g.i[0]]; p.style.strokeDasharray = 1; p.style.strokeDashoffset = 1; svg.appendChild(p); g.lijn = p; });
-    bron.appendChild(svg); }
+    bron.appendChild(svg);
+    const K = brk ? null : G.flatMap(g => g.een ? [B[g.i[0]], g.een] : g.i.slice(0, 2).map(j => B[j])).map(e => vakken.indexOf(e) % kol), l = brk ? brk[0] : bron.children[Math.min(...K)], r = brk ? brk[1] : bron.children[Math.max(...K)], o = brk ? brk[1].children[1] : bron.children[kol];
+    svg._plek = () => { const q = bron.getBoundingClientRect(), z = q.width / bron.offsetWidth || 1; return [((l.getBoundingClientRect().right + r.getBoundingClientRect().left) / 2 - q.left) / z, (o.getBoundingClientRect().top - q.top) / z]; }; svg._p0 = svg._plek(); }
   // de weg: uit de bovenste rij door de ruimte tussen de kolommen omlaag, uit de onderste rij recht omlaag; bij de deling valt de teller schuin omlaag en gaat de noemer onder de streep door
   const L = vliegLaag(blok), V = D.map((d, j) => L.los(B[j], d, kleur[j], (a, b) => { if (deel) return d.closest('.breuk > :last-child') ? [[a[0], b[1]]] : []; const q = B[j].getBoundingClientRect(), x = (q.top + q.bottom) / 2 < midden && goot[j] != null ? goot[j] : a[0]; return b[0] > x ? [[x, a[1]]] : [[x, a[1]], [x, b[1]]]; }));
   const VL = deel ? 1100 : 1300, NA = deel ? 0 : 600, GR = deel ? 1900 : 3500, KN = deel ? 900 : 1300, start = [];
@@ -9968,7 +9972,7 @@ function schaal(teken = true) {   // teken = false: de inkt pas tekenen als het 
   vel.style.setProperty('--schermH', (bord.clientHeight / s) + 'px');   // het lege vel onderaan is minstens een scherm hoog: zo kun je het helemaal in beeld schuiven
   schaalEl.style.width = breed * s + 'px'; if (DUO) document.body.style.setProperty('--inv', (1 / s).toFixed(3));   // voor het kruisje van een leeg blad: op elke grootte even ver van de rand
   zetVrij(breed * s, pasB * s);
-  naTerug(); rijIndeling(); naFiguur(); cosPas(vel); lvPas(vel); wortelPas(vel); ketenPas(); vglPas(); lijnUit(); kaderOnder(); onderPas(); overRegel();
+  naTerug(); rijIndeling(); naFiguur(); cosPas(vel); lvPas(vel); wortelPas(vel); ketenPas(); vglPas(); lijnUit(); kaderOnder(); onderPas(); overRegel(); krsPas();
   tweeIndeling();
   schaalEl.style.height = Math.max(tweeNu ? tweeH : vel.offsetHeight, bord.clientHeight / s) * s + 'px';
   if (!afdrukS && plek && bord.clientHeight) { if (wissel || s0 !== s || plek.s !== s || plek.o !== schaalEl.offsetTop) plekTerug(); plekKlaar(); }
@@ -15479,7 +15483,7 @@ function klBlokZet(b, n, anim) {   // de eerste n stappen in beeld; met anim bew
 /* alle blokken op maat (zo groot mogelijk, maar altijd passend in hun vak) en dan de stand; w is het blok waarin de laatste stap beweegt */
 function klBlokken(stand, w) {
   const S = s, B = [...document.querySelectorAll('#kluis .spelb')]; s = 1;
-  try { for (const b of B) { const u = b.querySelector('.uitwerking'), pas = () => { lvPas(b); wortelPas(b); ketenPas(b); vglPas(b); lijnUit(b); onderPas(b); overRegel(b); };
+  try { for (const b of B) { const u = b.querySelector('.uitwerking'), pas = () => { lvPas(b); wortelPas(b); ketenPas(b); vglPas(b); lijnUit(b); onderPas(b); overRegel(b); krsPas(b); };
       let m = parseFloat(getComputedStyle(u).fontSize); const onder = m * .52; for (let k = 0; k < 14; k++) { u.style.fontSize = m + 'px'; const r = u.getBoundingClientRect(), v = b.getBoundingClientRect(), br = Math.max(0, ...[...u.querySelectorAll('.stap>div')].map(e => e.scrollWidth - e.clientWidth)); if (m <= onder || r.height <= v.height + 1 && br < 2) break; m *= .95; }
       pas(); for (let k = 0; k < 5 && u.getBoundingClientRect().height > b.getBoundingClientRect().height + 1; k++) { m *= .96; u.style.fontSize = m + 'px'; pas(); } const n = stand[b.dataset.w] || 0, nu = b.dataset.w === w; klBlokZet(b, nu ? n - 1 : n, false); if (nu) klBlokZet(b, n, true); } }
   finally { s = S; } }
