@@ -37,3 +37,5 @@
 - Bij invullen vliegt alleen het getal; het wortelteken en de breukstreep blijven staan.
 - Genummerde stukken in de uitleg blijven bij elkaar: een nieuw nummer begint zo nodig op de volgende kolom of bladzijde.
 - Regels onder elkaar staan met de =-tekens recht onder elkaar.
+- ax² + bx = 0: haal altijd alleen x buiten haakjes, ook als er een getal mee zou kunnen: 2x² − 12x = 0 → x(2x − 12) = 0 → x = 0 ∨ 2x − 12 = 0. De x’en knipperen en gaan naar voren, daarna zakt wat overblijft rustig mee.
+- Een plaatje bij een verhaaltje mag bewegen (bal, raket, speer), maar blijft gelijk aan het boek en verraadt geen uitkomst vóór de berekening.
