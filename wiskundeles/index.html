@@ -14896,12 +14896,12 @@ function hstOud() {   // de hoofdstukken (boek|hoofdstuk) met een oudere versie
     const h = v.h && new Set(l.map(opgPrint)); if (!h || !v.h.match(/.{5}/g).every(x => h.has(x))) uit.add(k); }
   return uit; }
 async function hstVersieHaal() {
-  if (HSTVER.bezig || Date.now() - HSTVER.om < 60000) return; HSTVER.bezig = true;
-  try { const q = await fetch('versies.json', { cache: 'no-store' }); if (q.ok) { const d = await q.json(), nieuw = JSON.stringify(d) !== JSON.stringify(HSTVER.d); HSTVER.om = Date.now(); if (nieuw) { HSTVER.d = d; opslag.schrijf('hstVersies', d); hstStip(); } } } catch (e) { /* geen internet: de vorige gegevens */ }
-  HSTVER.bezig = false; }
+  if (HSTVER.bezig || Date.now() - HSTVER.om < 20000) return; HSTVER.bezig = true; clearTimeout(HSTVER.t); let goed = false;
+  try { const q = await fetch('versies.json?' + Date.now(), { cache: 'no-store' }); if (q.ok) { const d = await q.json(), nieuw = JSON.stringify(d) !== JSON.stringify(HSTVER.d); HSTVER.om = Date.now(); goed = true; HSTVER.mis = 0; if (nieuw) { HSTVER.d = d; opslag.schrijf('hstVersies', d); hstStip(); } } } catch (e) { /* geen internet: de vorige gegevens */ }
+  HSTVER.bezig = false; if (!goed && (HSTVER.mis = (HSTVER.mis || 0) + 1) <= 6) HSTVER.t = setTimeout(hstVersieHaal, 2000 * HSTVER.mis); }   // mislukt (net opgestart, even geen internet): zo nog eens
 function hstStip() { const oud = hstOud(); $('lijst').querySelectorAll('.hst-k').forEach(b => { const o = oud.has(b.dataset.open.slice(2)); b.classList.toggle('oudv', o); if (o) b.title = 'Er is een nieuwer importbestand van dit hoofdstuk'; else b.removeAttribute('title'); }); }
 addEventListener('load', hstVersieHaal); addEventListener('pageshow', hstVersieHaal); addEventListener('focus', hstVersieHaal); document.addEventListener('visibilitychange', () => { if (!document.hidden) hstVersieHaal(); }); setInterval(hstVersieHaal, 5 * 60 * 1000);
-function vulLijst() { vulLijst0(); hstStip(); }
+function vulLijst() { vulLijst0(); hstStip(); hstVersieHaal(); }
 function vulLijst0() {
   const keuze = $('boekKeuze').value, alleenEigen = keuze === ALLE_EIGEN, boek = alleenEigen ? '' : keuze, z = [], zoekt = false;
   const lijst = alleOpgaven().filter(o => (!boek || o.boek === boek) && (!alleenEigen || zelfGemaakt(o)) && past(o, z));
