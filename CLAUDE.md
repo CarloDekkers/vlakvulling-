@@ -42,3 +42,9 @@
 - Macht = getal (x² = 16): eerst x = √16 ∨ x = −√16, daarna in dezelfde regel x = 4 ∨ x = −4.
 - Is een stuk breder dan wat eruit komt (3 · ⅓x² → x²), dan schuift de regel eerst open, landt het stuk netjes, en krimpt de regel daarna weer. Het oude verdwijnt voordat het nieuwe verschijnt.
 - In een bewegend plaatje gebeurt de oorzaak ook echt: de golfster slaat eerst, dan pas vertrekt de bal.
+- Elke vliegende stap wordt automatisch gemeten vóór levering (ook bij latere hoofdstukken): geen stuk door =, haakje, breukstreep of ander vliegend stuk. Meldingen met eigen ogen bekijken, niet wegredeneren.
+- Twee getallen die samen iets nieuws worden, landen eerst naast elkaar met hun teken (4 · 2, 2x + 1 − 16, 6 : −2) en worden dan pas de uitkomst.
+- a · a · a wordt a³: de a’s schuiven in elkaar, dan verschijnt de 3. (ab)³ = ab · ab · ab → a · b · a · b · a · b → a · a · a · b · b · b → a³ · b · b · b → a³ · b³ → a³b³.
+- Een macht naar meer letters: a, macht, b, macht. Gelijke factoren boven en onder de breuk worden zichtbaar per paar weggestreept.
+- Naast de overlapmeting loopt er bij elke levering een somcontrole: wat samen landt moet gelijk zijn aan de uitkomst (5 · (x − 2), niet 5 · x − 2), en na de animatie moet elke regel precies de bedoelde eindregel zijn. Bij buiten haakjes halen vallen twee gelijke factoren samen tot één (niet −2 · −2).
+- Een rij poppetjes of dingen mag geen verkeerd aantal suggereren: puntjes ertussen of een stroom die je niet kunt tellen.
