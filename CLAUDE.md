@@ -22,3 +22,18 @@
 - Moderniseer bij elk hoofdstuk (ook bij hoofdstukken die later worden geüpload) álle figuren naar scherpe SVG in de nieuwe opmaak, ook grafieken met assen. Alleen foto's en getekende situaties blijven als jpg.
 - Geen tekst door of tegen een lijn, zijde, as, grafiek of andere tekst (houd 4 px vrij).
 - Geen halo-kaders achter tekst.
+
+## Animaties in uitwerkingen (voor alle opgaven en voorbeelden)
+- Animatie is belangrijk: elke rekenstap beweegt zichtbaar. Een regel die alleen maar verschijnt is niet genoeg.
+- Sla geen tussenstap over: √(4(x − 3)) → √4 · √(x − 3) → 2√(x − 3); 4x − 12 → 4 · x − 4 · 3 → 4(x − 3); 4 · 1/x → (4 · 1)/x → 4/x.
+- Getal bij een breuk optellen: 3 → 3/1 → teller en noemer keer de noemer → samenvoegen, rustig en stukje voor stukje.
+- Uitrekenen in een breuk: eerst de teller, dan de noemer (mag in dezelfde tik).
+- Haakjes uitwerken met boogjes, ook in de teller van een breuk. Breuk = getal: getal/1 en kruislings, altijd geanimeerd.
+- Bij een breuk of wortel in een vergelijking: kort tussen haakjes dat de noemer niet 0 is, of controleren dat het onder de wortel niet negatief is.
+- Asymptoten gestippeld in de kleur van hun grafiek; een grafiek schuift in rood en eindigt in blauw (formule ook). Naam en lijn van een asymptoot knipperen samen.
+- Punten in een grafiek zijn zwarte stipjes.
+- Niets beweegt door tekst of een breukstreep heen.
+- Getal keer breuk: 4 · 1/x² → 4/1 · 1/x² → tellers keer elkaar, noemers keer elkaar → 4/x².
+- Bij invullen vliegt alleen het getal; het wortelteken en de breukstreep blijven staan.
+- Genummerde stukken in de uitleg blijven bij elkaar: een nieuw nummer begint zo nodig op de volgende kolom of bladzijde.
+- Regels onder elkaar staan met de =-tekens recht onder elkaar.
