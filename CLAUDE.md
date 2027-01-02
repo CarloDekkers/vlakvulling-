@@ -39,3 +39,6 @@
 - Regels onder elkaar staan met de =-tekens recht onder elkaar.
 - ax² + bx = 0: haal altijd alleen x buiten haakjes, ook als er een getal mee zou kunnen: 2x² − 12x = 0 → x(2x − 12) = 0 → x = 0 ∨ 2x − 12 = 0. De x’en knipperen en gaan naar voren, daarna zakt wat overblijft rustig mee.
 - Een plaatje bij een verhaaltje mag bewegen (bal, raket, speer), maar blijft gelijk aan het boek en verraadt geen uitkomst vóór de berekening.
+- Macht = getal (x² = 16): eerst x = √16 ∨ x = −√16, daarna in dezelfde regel x = 4 ∨ x = −4.
+- Is een stuk breder dan wat eruit komt (3 · ⅓x² → x²), dan schuift de regel eerst open, landt het stuk netjes, en krimpt de regel daarna weer. Het oude verdwijnt voordat het nieuwe verschijnt.
+- In een bewegend plaatje gebeurt de oorzaak ook echt: de golfster slaat eerst, dan pas vertrekt de bal.
